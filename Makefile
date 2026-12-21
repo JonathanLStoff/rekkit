@@ -26,7 +26,7 @@ COMPLETE ?= 0
 
 export CURSEFORGE_API_KEY
 
-.PHONY: fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
+.PHONY: fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
 	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find art play horizon-baseline horizon-status horizon-pull pull \
 	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit
 
@@ -158,18 +158,30 @@ fleet-next:
 agy:
 	$(PYTHON) scripts/fleet/agy.py $(ARGS)
 
-# omp in a bash planner/executor loop (scripts/omp_loop.sh): a fresh omp -p session per ticket or step.
-# omp: no planner, the signal files and the ticket queue pick each prompt.
+# Overnight mod builder on local models (scripts/fleet/omp-loop.sh, from orbitx's omporch): a planner and a builder
+# alternate on one mod, the builder in a write jail (mods/<id>, crates/rekkit_core, target only); make agent-gate and
+# contract-check judge each turn, ticket reports are filed with fleet-inbox. Memory and logs: target/omp/<id>/.
+# STOP_HOUR=8 by default; OMP_RESET=1 wipes the memory, OMP_ONCE=1 runs one iteration.
+# omp: no planner (gate, then ready tickets, then contract problems).
 omp:
-	MOD="$(MOD)" STAGE="$(STAGE)" bash scripts/omp_loop.sh
+	scripts/fleet/omp-loop.sh loop queue $(MOD)
 
-# omporch: the worker model plans between jobs (read-only turn that also recompacts target/omp/state.md).
+# omporch: a local model plans each turn from compacted memory, a fresh local builder does the piece.
 omporch:
-	ORCH=self MOD="$(MOD)" STAGE="$(STAGE)" bash scripts/omp_loop.sh
+	scripts/fleet/omp-loop.sh loop orch $(MOD)
 
-# ompm365: the same, a stronger planner (M365_MODEL, default m365/gpt-5.5-think-deeper) refocuses the worker.
+# ompm365: a stronger planner (M365_MODEL, default m365/gpt-5.5-think-deeper) refocuses the local builder.
 ompm365:
-	ORCH=m365 MOD="$(MOD)" STAGE="$(STAGE)" bash scripts/omp_loop.sh
+	scripts/fleet/omp-loop.sh loop m365 $(MOD)
+
+# ompstop: stop a running loop (kills its whole process group, escalates to KILL).
+ompstop:
+	@pgid=$$(ps -eo pgid,command | awk '/[o]mp-loop\.sh loop/{print $$1; exit}'); \
+	if [ -z "$$pgid" ]; then echo "no omp loop running"; exit 0; fi; \
+	echo "stopping omp loop (process group $$pgid)"; \
+	kill -TERM -$$pgid 2>/dev/null || true; sleep 1; \
+	if ps -eo command | grep -q '[o]mp-loop\.sh loop'; then kill -KILL -$$pgid 2>/dev/null || true; sleep 1; fi; \
+	if ps -eo command | grep -q '[o]mp-loop\.sh loop'; then echo "WARNING: omp loop still running"; else echo "stopped"; fi
 
 # The model chain headless runs use (.agents/models.json) and which models are resting after a limit.
 fleet-models:
@@ -334,10 +346,10 @@ make fleet-dispatch MOD=<id> [AGENT=<tool>] [MAX=2] [BUDGET=<tokens>] [FALLBACK=
                       alone), reports filed, tokens in target/fleet/usage.jsonl; exits 2 for the conductor, 3 for a person
 make agy [ARGS="--agent conductor"]
                       Start agy here with its terminal sandbox off (the fleet's hooks still guard it)
-make omp | omporch | ompm365 [MOD=<id>] [STAGE=spec|scaffold|code|check|assets|harness|package]
-                      omp -p in a bash loop, a fresh session per ticket or step, bash runs the gates (target/omp/loop.log,
-                      journal.md). omp: no planner; omporch: the worker model plans between jobs and recompacts
-                      target/omp/state.md; ompm365: a stronger planner (M365_MODEL) refocuses it
+make omp | omporch | ompm365 [MOD=<id>] [STOP_HOUR=8] [OMP_RESET=1] [OMP_ONCE=1] / make ompstop
+                      Overnight build loop on local models (omp): the next piece (failing gate, ready ticket,
+                      contract problem) goes to a jailed builder; agent-gate judges it (target/omp/<id>/).
+                      omp: no planner; omporch: a local planner; ompm365: m365 plans (M365_MODEL)
 make fleet-models [ARGS=--clear]
                       The model chain and which models are resting after a limit (--clear: none)
 make fleet-start MOD=<id>

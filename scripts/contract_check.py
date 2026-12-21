@@ -652,7 +652,38 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 continue  # a block item drawn as its block: the block's faces are checked above
             sprites = entry["sprite"] if isinstance(entry["sprite"], list) else [entry["sprite"]]
             check_any(name, "icon", [texture], sprites)
-    return problems
+    hook_problems: list[dict] = []
+    mixin_dir = ROOT / "mods" / mod_id / "native" / "mixins" / mod_id
+    ticks_reg = mixin_dir / "block_entity_ticks.rs"
+    ticks_impl = mixin_dir / "tick.rs"
+    if ticks_reg.is_file() and ticks_impl.is_file():
+        reg_text = ticks_reg.read_text(encoding="utf-8", errors="replace")
+        impl_text = ticks_impl.read_text(encoding="utf-8", errors="replace")
+        prefix = f'"{mod_id}:'
+        for name in sorted(set(re.findall(rf'"{re.escape(mod_id)}:([a-z0-9_]+)"', reg_text))):
+            if f"{prefix}{name}\"" not in impl_text:
+                hook_problems.append({
+                    "for": f"{mod_id}:{name}",
+                    "kind": "hook",
+                    "owner": "hook-engineer",
+                    "why": (f"registered in native/mixins/{mod_id}/block_entity_ticks.rs but has no handler "
+                            f"in tick.rs (falls through to _ => {{}}); wire it to mods/{mod_id}/src/"),
+                })
+    use_on = mixin_dir / "use_item_on.rs"
+    if use_on.is_file():
+        use_text = use_on.read_text(encoding="utf-8", errors="replace")
+        for pat, body in re.findall(r'((?:"[^"]+"\s*\|\s*)*"[^"]+")\s*=>\s*\{([^}]*)\}', use_text):
+            cleaned = re.sub(r'//[^\n]*', '', body).strip().rstrip(';').strip()
+            if cleaned == "*claimed = true":
+                for name in sorted(set(re.findall(rf'"{re.escape(mod_id)}:([a-z0-9_]+)"', pat))):
+                    hook_problems.append({
+                        "for": f"{mod_id}:{name}",
+                        "kind": "hook",
+                        "owner": "hook-engineer",
+                        "why": (f"stub handler in native/mixins/{mod_id}/use_item_on.rs only sets "
+                                f"*claimed = true without performing the item action; wire it to mods/{mod_id}/src/"),
+                    })
+    return hook_problems + problems
 
 
 def main() -> int:
