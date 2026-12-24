@@ -1,9 +1,7 @@
 {
   "shape": "full",
   "facing": "none",
-  "faces": {
-    "all": "eloraam/world/world1.png#52"
-  },
+  "faces": {},
   "scenarios": [
     {
       "name": "drops a rubber sapling when broken",
@@ -11,6 +9,40 @@
         "rubber_leaves"
       ],
       "level": 3,
+      "covers": [
+        "drops a rubber sapling when broken"
+      ],
+      "steps": [
+        {
+          "command": "fill ~0 ~ ~2 ~7 ~4 ~7 redpower_2:rubber_leaves[persistent=true]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "fill ~0 ~ ~2 ~7 ~4 ~7 minecraft:air destroy"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute if entity @e[type=item,distance=..24,nbt={Item:{id:\"redpower_2:rubber_sapling\"}}] run say saplings fell"
+        },
+        {
+          "expect_message": "saplings fell"
+        }
+      ],
+      "area": [
+        9,
+        7
+      ]
+    },
+    {
+      "name": "drops a rubber sapling when broken",
+      "for": [
+        "rubber_leaves"
+      ],
+      "level": 1,
       "covers": [
         "drops a rubber sapling when broken"
       ],
@@ -45,49 +77,35 @@
       "steps": [
         {
           "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:rubber_leaves"
+            1,
+            1,
+            1,
+            "redpower_2:rubber_leaves[persistent=false,distance=7]"
           ]
         },
         {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:rubber_leaves"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "drops a rubber sapling when broken",
-      "for": [
-        "rubber_leaves"
-      ],
-      "level": 1,
-      "covers": [
-        "drops a rubber sapling when broken"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:rubber_leaves"
-          ]
+          "command": "gamerule random_tick_speed 1000"
         },
         {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:rubber_leaves"
+          "wait": 100
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "redpower_2:rubber_leaves",
+            "==0"
           ]
         }
       ]
     }
-  ]
+  ],
+  "notes": " Sprite 48 of eloraam/world/world1.png, coloured as foliage (ColorizerFoliage), so no face equals a sprite."
 }

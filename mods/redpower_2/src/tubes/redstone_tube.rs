@@ -290,6 +290,7 @@ mod tests {
                 count,
                 damage: 0,
                 max_stack_size: 64,
+                extra: None,
             },
         );
         ti.color = color;
@@ -428,10 +429,10 @@ mod tests {
             fn find_route(&mut self, _ti: &TubeItem, _sides: u8, _mode: u8, _last_dir: u8) -> i32 {
                 1
             }
-            fn pass_to_tube(&mut self, _ti: &TubeItem) -> bool {
+            fn pass_to_tube(&mut self, _ti: &mut TubeItem) -> bool {
                 true
             }
-            fn add_to_inventory(&mut self, _ti: &TubeItem) -> bool {
+            fn add_to_inventory(&mut self, _ti: &mut TubeItem) -> bool {
                 false
             }
             fn eject(&mut self, _item: ItemStack) {}

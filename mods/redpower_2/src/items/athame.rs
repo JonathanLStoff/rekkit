@@ -21,9 +21,26 @@ pub fn calculate_athame_damage(victim_id: &str, disjunction_level: u32) -> i32 {
     athame_attack_damage(is_ender, disjunction_level)
 }
 
+/// What a blow of `amount` with an athame does to a `kind`: the bare hand's 1 against most
+/// things and 25 against what comes from the End, a half-drawn or critical blow in proportion.
+pub fn against(kind: &str, amount: f32) -> f32 {
+    if is_ender_mob(kind) {
+        amount * ATHAME_ENDER_DAMAGE as f32 / ATHAME_BASE_DAMAGE as f32
+    } else {
+        amount
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_blow_is_25_times_as_hard_on_an_enderman() {
+        assert_eq!(against("minecraft:enderman", 1.0), 25.0);
+        assert_eq!(against("minecraft:ender_dragon", 0.2), 5.0);
+        assert_eq!(against("minecraft:zombie", 1.0), 1.0);
+    }
 
     #[test]
     fn test_athame_damage_scaling() {

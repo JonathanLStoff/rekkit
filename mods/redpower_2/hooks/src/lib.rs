@@ -1,0 +1,1007 @@
+//! redpower_2 on the newest Horizon mod API: each machine's block entity ticks the domain
+//! logic through the glue in `glue/`.
+
+mod component_text;
+mod containers;
+mod game;
+mod glue;
+mod screens;
+
+pub use game::{Entity, Game, Stack};
+use std::sync::Arc;
+
+use mod_api::{
+    BlockEntityEvent, BlockEntityPart, BlockEntityRenderBoundingBoxEvent, BlockEntitySubmitEvent,
+    BlockEntityTickEvent, BlockEntityTicksEvent, BlockEntityUpdateTagEvent, BlockPart,
+    BlockSignalEvent, BlockState, CanSurviveEvent, ClientHost, ClientTickPreEvent, Compound,
+    ExpDropEvent, Flow, Host, HostSide, InteractionResult, IsBonemealSuccessEvent,
+    IsSignalSourceEvent, IsValidBonemealTargetEvent, ItemPart, ItemPickedUpEvent, ItemTooltipEvent,
+    LevelHost, LevelRandomHost, LevelSide, LevelWriteHost, MenuButtonEvent,
+    ModContainerViewersEvent, OnDestroyedByPlayerEvent, PerformBonemealEvent,
+    PreRemoveSideEffectsEvent, RandomTickEvent, Registrar, RegistrationContext, Screen,
+    ScreenCharTypedPreEvent, ScreenClickEvent, ScreenDrawV2Event, ScreenEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenTooltipEvent, ServerHost,
+    SetPlacedByEvent, Tag, Text, TickBlockEvent, TriState, UpdateShapeEvent, UseItemEvent,
+    UseItemOnEvent, UseOnEvent, UseWithoutItemEvent,
+};
+use rp2::flora::Near;
+use rp2::machine::project_table::Plan;
+
+/// The blocks whose block entity ticks.
+const TICKING: &[&str] = &[
+    "lamp_lit",
+    "lamp_inverted",
+    "inverted_lamp",
+    "lamp_inverted_lit",
+    "lumar_fixture",
+    "lumar_fixture_lit",
+    "lumar_fixture_inverted",
+    "lumar_fixture_inverted_lit",
+    "cage_lamp",
+    "cage_lamp_lit",
+    "cage_lamp_inverted",
+    "cage_lamp_inverted_lit",
+    "buffer",
+    "buffer_chest",
+    "project_table",
+    "alloy_furnace",
+    "rubber_sapling",
+    "flax_crop",
+    "wire",
+    "wire_red_alloy",
+    "wire_insulated",
+    "wire_bundled",
+    "pneumatic_tube",
+    "restrictor_tube",
+    "magtube",
+    "frame_tube",
+    "redstone_tube",
+    "frame_redstone_tube",
+    "wire_jacketed",
+    "not_gate",
+    "and_gate",
+    "logic_gate",
+    "or_gate",
+    "nand_gate",
+    "nor_gate",
+    "xor_gate",
+    "xnor_gate",
+    "buffer_gate",
+    "multiplexer",
+    "repeater",
+    "timer",
+    "counter",
+    "sequencer",
+    "pulse_former",
+    "toggle_latch",
+    "rs_latch",
+    "transparent_latch",
+    "state_cell",
+    "synchronizer",
+    "light_sensor",
+    "randomizer",
+    "null_cell",
+    "invert_cell",
+    "non_invert_cell",
+    "bus_transceiver",
+    "blulectric_furnace",
+    "blulectric_alloy_furnace",
+    "charging_bench",
+    "deployer",
+    "block_breaker",
+    "transposer",
+    "filter",
+    "item_detector",
+    "sorting_machine",
+    "battery_box",
+    "frame_motor",
+    "retriever",
+    "wind_turbine",
+    "regulator",
+    "thermopile",
+    "igniter",
+    "assembler",
+    "ejector",
+    "relay",
+    "sortron",
+    "manager",
+    "solar_panel",
+    "pump",
+    "accelerator",
+    "transformer",
+    "wire_blutricity",
+    "wire_blutricity_insulated",
+    "wire_jacketed_blutricity",
+    "blulectric_engine",
+    "cpu",
+    "display",
+    "monitor",
+    "disk_drive",
+    "io_expander",
+    "pipe",
+    "grate",
+];
+
+/// Blocks that put out a redstone signal.
+const SOURCES: &[&str] = &[
+    "redstone_tube",
+    "frame_redstone_tube",
+    "wire",
+    "wire_red_alloy",
+    "wire_insulated",
+    "wire_bundled",
+    "wire_jacketed",
+    "timer",
+    "sequencer",
+    "state_cell",
+    "rs_latch",
+    "nor_gate",
+    "or_gate",
+    "nand_gate",
+    "and_gate",
+    "logic_gate",
+    "xnor_gate",
+    "xor_gate",
+    "pulse_former",
+    "toggle_latch",
+    "not_gate",
+    "buffer_gate",
+    "multiplexer",
+    "repeater",
+    "synchronizer",
+    "randomizer",
+    "transparent_latch",
+    "light_sensor",
+    "null_cell",
+    "invert_cell",
+    "non_invert_cell",
+    "counter",
+    "item_detector",
+    "manager",
+    "regulator",
+];
+
+/// Holds the screens' shared input state.
+#[derive(Clone, Default)]
+struct Machine(Arc<screens::Input>);
+
+/// Blocks whose front turns to the player who places them.
+const FACING: &[&str] = &[
+    "accelerator",
+    "backplane",
+    "basalt",
+    "basalt_brick",
+    "basalt_chiseled",
+    "basalt_cobblestone",
+    "basalt_paver",
+    "block_basalt",
+    "block_breaker",
+    "block_green_sapphire",
+    "block_marble",
+    "block_ruby",
+    "block_sapphire",
+    "block_silver",
+    "block_tin",
+    "charging_bench",
+    "cpu",
+    "disk_drive",
+    "display",
+    "flax_crop",
+    "frame",
+    "grate",
+    "igniter",
+    "indigo_flower",
+    "io_expander",
+    "keyboard",
+    "light_sensor",
+    "marble",
+    "marble_brick",
+    "microblock",
+    "monitor",
+    "ore_green_sapphire",
+    "ore_nikolite",
+    "ore_ruby",
+    "ore_sapphire",
+    "ore_silver",
+    "ore_tin",
+    "ore_tungsten",
+    "project_table",
+    "pump",
+    "ram_module",
+    "rubber_leaves",
+    "rubber_log",
+    "rubber_sapling",
+    "solar_panel",
+    "thermopile",
+    "transformer",
+    "wind_turbine",
+];
+
+/// The tools that act on a clicked block.
+const TOOLS: &[&str] = &["screwdriver", "sonic_screwdriver", "voltmeter"];
+
+/// Seeds of the mod: they become crops.
+const SEEDS: &str = "redpower_2:flax_seeds";
+
+/// The tubes: what they join, and their paint.
+struct Tube;
+
+const TUBES: &[&str] = &[
+    "pneumatic_tube",
+    "frame_tube",
+    "redstone_tube",
+    "frame_redstone_tube",
+    "restrictor_tube",
+    "magtube",
+    "pipe",
+];
+
+#[mod_api::horizon_part]
+impl BlockPart for Tube {
+    fn update_shape(
+        &self,
+        level: &mut dyn mod_api::LevelTicksHost,
+        event: &mut UpdateShapeEvent,
+    ) -> Option<BlockState> {
+        let own = |key: &str| level.state_property(event.state, key).map(String::from);
+        let theirs = |key: &str| level.state_property(event.neighbour, key).map(String::from);
+        let states = level.block_states();
+        let block = mod_api::BlockMetadata::name(&states, event.state.block()).ok()?;
+        let other = mod_api::BlockMetadata::name(&states, event.neighbour.block()).ok()?;
+        let (side, joined) = if glue::tubes::weight(block).is_some() {
+            glue::tubes::shape(block, own, event.direction, other, theirs)?
+        } else if block == "redpower_2:pipe" {
+            glue::pipes::shape(event.direction, other, theirs)?
+        } else {
+            let to = glue::tubes::toward(event.direction)?;
+            glue::wires::shape(block, own, to, other, theirs)?
+        };
+        event.state.with(&states, side, joined).ok()
+    }
+
+    fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
+        if let Some(mut game) = Game::new(host) {
+            glue::tubes::join(&mut game, event.pos);
+            glue::pipes::join(&mut game, event.pos);
+        }
+    }
+}
+
+/// Wires that do not join every other wire.
+const COLOURED: &[&str] = &[
+    "wire_red_alloy",
+    "wire_jacketed",
+    "wire_insulated",
+    "wire_bundled",
+    "cable_jacketed",
+];
+
+struct Placed;
+
+#[mod_api::horizon_part]
+impl BlockPart for Placed {
+    fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
+        let Some(player) = event.placer.and_then(|e| e.uuid(&mut *host)) else {
+            return;
+        };
+        if let Some(game) = Game::new(host) {
+            glue::tools::orient(&mut game.with_player(player, event.stack), event.pos);
+        }
+    }
+}
+
+/// What a sickle sweeps: crops and leaves.
+const SWEPT: &[&str] = &[
+    "minecraft:wheat",
+    "minecraft:carrots",
+    "minecraft:potatoes",
+    "minecraft:beetroots",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:dead_bush",
+    "minecraft:oak_leaves",
+    "minecraft:spruce_leaves",
+    "minecraft:birch_leaves",
+    "minecraft:jungle_leaves",
+    "minecraft:acacia_leaves",
+    "minecraft:dark_oak_leaves",
+    "minecraft:mangrove_leaves",
+    "minecraft:cherry_leaves",
+    "minecraft:pale_oak_leaves",
+    "minecraft:azalea_leaves",
+    "minecraft:flowering_azalea_leaves",
+    "redpower_2:flax_crop",
+    "redpower_2:indigo_flower",
+    "redpower_2:rubber_leaves",
+];
+
+/// A block with a screen: a click opens it, whatever its template does.
+struct Clicked;
+
+#[mod_api::horizon_part]
+impl BlockPart for Clicked {
+    fn use_item_on(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseItemOnEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let held = event.click.stack?;
+        let player = host.player(event.click.player)?;
+        let game = Game::new(host)?;
+        let mut game = game.with_player(event.click.player, Some(held));
+        let id = game.item_id(held.item());
+        let tool = id.strip_prefix("redpower_2:");
+        if tool.is_some_and(|t| TOOLS.contains(&t)) {
+            // On to the tool's own use.
+            return Some(InteractionResult::Pass);
+        }
+        if glue::tools::click(&mut game, event.click.pos) {
+            return Some(InteractionResult::Success);
+        }
+        glue::computer::click(&mut game, event.click.pos, player, Some(held))
+    }
+
+    fn use_without_item(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseWithoutItemEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let player = host.player(event.click.player)?;
+        let mut game = Game::new(host)?;
+        if glue::tools::click(&mut game, event.click.pos) {
+            return Some(InteractionResult::Success);
+        }
+        glue::computer::click(&mut game, event.click.pos, player, None)
+    }
+}
+
+/// A project table about to break takes back the result it offers.
+struct Table;
+
+#[mod_api::horizon_part]
+impl BlockPart for Table {
+    fn on_destroyed_by_player(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut OnDestroyedByPlayerEvent<'_>,
+    ) -> Option<bool> {
+        glue::table::viewers(&mut Game::new(host)?, event.pos, 0);
+        None
+    }
+}
+
+struct Swept;
+
+#[mod_api::horizon_part]
+impl BlockPart for Swept {
+    fn on_destroyed_by_player(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut OnDestroyedByPlayerEvent<'_>,
+    ) -> Option<bool> {
+        if let Some(game) = Game::new(host) {
+            let mut game = game.with_player(event.player, event.tool);
+            glue::tools::harvest(&mut game, event.pos);
+        }
+        // The broken block itself goes as usual.
+        None
+    }
+}
+
+/// An ore gives its experience; the engine leaves it out for silk touch.
+struct Gem(rp2::ores::Ore);
+
+#[mod_api::horizon_part]
+impl BlockPart for Gem {
+    fn exp_drop(&self, _: &dyn mod_api::LevelHost, event: &mut ExpDropEvent<'_>) -> Option<i32> {
+        static BROKEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        let nth = BROKEN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let place = [event.pos.x, event.pos.y, event.pos.z];
+        let seed = place.iter().fold(nth, |h, &v| {
+            h.wrapping_mul(0x9E37_79B9).wrapping_add(v as u64)
+        });
+        let mut random = rp2::XorShift64::new(seed);
+        let mut roll = |n: u32| ((random.next_u64() >> 32) as u32) % n;
+        Some(self.0.experience(&mut roll) as i32)
+    }
+}
+
+/// Template blocks the machine drives itself: vanilla's repeater must not act on the gates,
+/// nor its dispenser spit out a machine's contents.
+const HELD_BACK: &[&str] = &[
+    "not_gate",
+    "and_gate",
+    "logic_gate",
+    "or_gate",
+    "nand_gate",
+    "nor_gate",
+    "xor_gate",
+    "xnor_gate",
+    "buffer_gate",
+    "multiplexer",
+    "repeater",
+    "timer",
+    "counter",
+    "sequencer",
+    "pulse_former",
+    "toggle_latch",
+    "rs_latch",
+    "transparent_latch",
+    "state_cell",
+    "synchronizer",
+    "light_sensor",
+    "randomizer",
+    "null_cell",
+    "invert_cell",
+    "non_invert_cell",
+    "bus_transceiver",
+    "block_breaker",
+    "deployer",
+    "ejector",
+    "filter",
+    "igniter",
+    "item_detector",
+    "relay",
+    "retriever",
+    "sortron",
+    "transposer",
+    "assembler",
+    "manager",
+    "regulator",
+    "sorting_machine",
+];
+
+struct HeldBack;
+
+#[mod_api::horizon_part]
+impl BlockPart for HeldBack {
+    fn tick_block(&self, _: &mut dyn LevelWriteHost, _: &mut TickBlockEvent) -> Flow {
+        Flow::Cancel
+    }
+}
+
+/// The rubber sapling and flax grow from their block entities, not as vanilla's oak and wheat.
+struct Sapling;
+
+fn plant_state(level: &dyn mod_api::LevelHost, state: BlockState) -> Near {
+    let states = level.block_states();
+    let block = mod_api::BlockMetadata::name(&states, state.block()).unwrap_or_default();
+    Near::new(block, |key| {
+        level.state_property(state, key).map(String::from)
+    })
+}
+
+/// The block `up` blocks above `pos`, as a plant looks at it.
+fn plant_at(level: &dyn mod_api::LevelHost, pos: mod_api::BlockPos, up: i32) -> Near {
+    match level.block_state([pos.x, pos.y + up, pos.z]) {
+        Some(state) => plant_state(level, state),
+        None => Near::new("", |_| None),
+    }
+}
+
+#[mod_api::horizon_part]
+impl BlockPart for Sapling {
+    fn random_tick(&self, _: &mut dyn LevelWriteHost, _: &mut RandomTickEvent) -> Flow {
+        Flow::Cancel
+    }
+
+    fn can_survive(
+        &self,
+        level: &dyn mod_api::LevelHost,
+        event: &mut CanSurviveEvent,
+    ) -> Option<bool> {
+        let stage = plant_state(level, event.state).stage?;
+        let (below, above) = (
+            plant_at(level, event.pos, -1),
+            plant_at(level, event.pos, 1),
+        );
+        Some(rp2::flora::flax_stands(stage, &below, &above))
+    }
+
+    fn is_valid_bonemeal_target(
+        &self,
+        level: mod_api::LevelSide,
+        event: &mut IsValidBonemealTargetEvent,
+    ) -> Option<bool> {
+        let level: &dyn LevelHost = match &level {
+            LevelSide::Server(level) => &**level,
+            LevelSide::Client(level) => &**level,
+        };
+        let plant = plant_state(level, event.state);
+        let (below, above) = (
+            plant_at(level, event.pos, -1),
+            plant_at(level, event.pos, 1),
+        );
+        rp2::flora::takes_bonemeal(&plant, &below, &above)
+    }
+
+    fn is_bonemeal_success(
+        &self,
+        _: &mut dyn mod_api::LevelRandomHost,
+        event: &mut IsBonemealSuccessEvent,
+    ) {
+        event.success = true;
+    }
+
+    fn perform_bonemeal(&self, level: &mut dyn LevelWriteHost, event: &mut PerformBonemealEvent) {
+        // Ripe at once; its block entity puts out the top.
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        level.set_block_property(pos, "age", "7", 3);
+    }
+}
+
+struct Tool;
+
+#[mod_api::horizon_part]
+impl ItemPart for Tool {
+    fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        let game = Game::new(host)?;
+        let mut game = game.with_player(event.player, Some(event.stack));
+        let stack = game.stack(event.stack);
+        if stack.item.ends_with("screwdriver")
+            && let Some(player) = game.host.player(event.player)
+            && player.is_secondary_use_active(&*game.host) == Some(true)
+            && glue::computer::address(&mut game, event.pos, player)
+        {
+            return Some(InteractionResult::Success);
+        }
+        let mut claimed = glue::tools::sow(&mut game, &stack, event.pos, event.face)
+            || glue::tools::plant(&mut game, &stack, event.pos, event.face);
+        glue::tools::use_on(&mut game, &stack, event.pos, &mut claimed);
+        claimed.then_some(InteractionResult::Success)
+    }
+}
+
+/// A can of paint fills a dry brush in the hotbar, a seed bag takes in seeds, a battery tops up
+/// a sonic screwdriver.
+struct Can;
+
+#[mod_api::horizon_part]
+impl ItemPart for Can {
+    fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        let game = Game::new(host)?;
+        let mut game = game.with_player(event.player, Some(event.stack));
+        let stack = game.stack(event.stack);
+        let done = glue::tools::dip(&mut game, &stack)
+            || glue::tools::fill(&mut game, &stack)
+            || glue::tools::recharge(&mut game, &stack);
+        done.then_some(InteractionResult::Success)
+    }
+}
+
+fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
+    let id = entity.id().to_string();
+    match id.as_str() {
+        "redpower_2:alloy_furnace" => glue::power::alloy_furnace(game, pos, entity),
+        "redpower_2:wire_blutricity"
+        | "redpower_2:wire_blutricity_insulated"
+        | "redpower_2:wire_jacketed_blutricity"
+        | "redpower_2:solar_panel"
+        | "redpower_2:thermopile"
+        | "redpower_2:wind_turbine"
+        | "redpower_2:battery_box"
+        | "redpower_2:blulectric_furnace"
+        | "redpower_2:blulectric_alloy_furnace"
+        | "redpower_2:pump"
+        | "redpower_2:blulectric_engine"
+        | "redpower_2:charging_bench"
+        | "redpower_2:transformer" => glue::power::tick(game, pos, entity),
+        "redpower_2:not_gate"
+        | "redpower_2:and_gate"
+        | "redpower_2:logic_gate"
+        | "redpower_2:or_gate"
+        | "redpower_2:nand_gate"
+        | "redpower_2:nor_gate"
+        | "redpower_2:xor_gate"
+        | "redpower_2:xnor_gate"
+        | "redpower_2:buffer_gate"
+        | "redpower_2:multiplexer"
+        | "redpower_2:repeater"
+        | "redpower_2:timer"
+        | "redpower_2:counter"
+        | "redpower_2:sequencer"
+        | "redpower_2:pulse_former"
+        | "redpower_2:toggle_latch"
+        | "redpower_2:rs_latch"
+        | "redpower_2:transparent_latch"
+        | "redpower_2:state_cell"
+        | "redpower_2:synchronizer"
+        | "redpower_2:light_sensor"
+        | "redpower_2:randomizer"
+        | "redpower_2:null_cell"
+        | "redpower_2:invert_cell"
+        | "redpower_2:non_invert_cell"
+        | "redpower_2:bus_transceiver" => glue::gates::tick(game, pos, entity),
+        "redpower_2:block_breaker" => glue::world::breaker(game, pos, entity),
+        "redpower_2:igniter" => glue::world::igniter(game, pos, entity),
+        "redpower_2:deployer" => glue::world::deployer(game, pos, entity),
+        "redpower_2:ejector" => glue::movers::ejector(game, pos, entity),
+        "redpower_2:relay" => glue::movers::relay(game, pos, entity),
+        "redpower_2:filter" => glue::movers::filter(game, pos, entity),
+        "redpower_2:transposer" => glue::movers::transposer(game, pos, entity),
+        "redpower_2:item_detector" => glue::movers::detector(game, pos, entity),
+        "redpower_2:sorting_machine" => glue::logistics::sorting_machine(game, pos, entity),
+        "redpower_2:retriever" => glue::logistics::retriever(game, pos, entity),
+        "redpower_2:regulator" => glue::logistics::regulator(game, pos, entity),
+        "redpower_2:frame_motor" => glue::frames::motor(game, pos, entity),
+        "redpower_2:manager" => glue::machines::manager(game, pos, entity),
+        "redpower_2:assembler" => glue::machines::assembler(game, pos, entity),
+        "redpower_2:accelerator" => glue::machines::accelerator(game, pos, entity),
+        "redpower_2:sortron" => glue::machines::sortron(game, pos, entity),
+        "redpower_2:wire"
+        | "redpower_2:wire_red_alloy"
+        | "redpower_2:wire_insulated"
+        | "redpower_2:wire_bundled"
+        | "redpower_2:wire_jacketed" => glue::wires::tick(game, pos),
+        "redpower_2:redstone_tube" | "redpower_2:frame_redstone_tube" => {
+            glue::wires::tick(game, pos);
+            glue::tubes::tick(game, pos, entity, None);
+        }
+        "redpower_2:pneumatic_tube"
+        | "redpower_2:restrictor_tube"
+        | "redpower_2:magtube"
+        | "redpower_2:frame_tube" => glue::tubes::tick(game, pos, entity, None),
+        "redpower_2:lamp_lit"
+        | "redpower_2:lamp_inverted"
+        | "redpower_2:inverted_lamp"
+        | "redpower_2:lamp_inverted_lit"
+        | "redpower_2:lumar_fixture"
+        | "redpower_2:lumar_fixture_lit"
+        | "redpower_2:lumar_fixture_inverted"
+        | "redpower_2:lumar_fixture_inverted_lit"
+        | "redpower_2:cage_lamp"
+        | "redpower_2:cage_lamp_lit"
+        | "redpower_2:cage_lamp_inverted"
+        | "redpower_2:cage_lamp_inverted_lit" => glue::world::lamp(game, pos),
+        "redpower_2:project_table" => glue::table::tick(game, pos, entity),
+        "redpower_2:cpu" => glue::computer::cpu(game, pos, entity),
+        "redpower_2:display"
+        | "redpower_2:monitor"
+        | "redpower_2:disk_drive"
+        | "redpower_2:io_expander" => glue::computer::device(game, pos, entity),
+        "redpower_2:flax_crop" => glue::flora::flax(game, pos, entity),
+        "redpower_2:grate" => glue::liquids::grate(game, pos, entity),
+        "redpower_2:pipe" => glue::pipes::pipe(game, pos, entity),
+        "redpower_2:rubber_sapling" => glue::flora::sapling(game, pos, entity),
+        _ => {}
+    }
+}
+
+#[mod_api::horizon_part]
+impl BlockPart for Machine {}
+
+/// The `facing` of a block's state on the client.
+fn facing(host: &dyn ClientHost, state: BlockState) -> Option<String> {
+    let state = host.block_state_string(state)?;
+    let (_, rest) = state.split_once("facing=")?;
+    rest.split([',', ']']).next().map(String::from)
+}
+
+#[mod_api::horizon_part]
+impl BlockEntityPart for Machine {
+    fn block_entity_ticks(&self, _: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
+        event.ticks = true;
+    }
+
+    fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+        let mut nbt = Compound::default();
+        nbt.insert("facing".into(), Tag::String("2".into()));
+        for (key, value) in [
+            ("charge", 0),
+            ("voltage", 0),
+            ("interval", 40),
+            ("count", 0),
+            ("max_count", 10),
+        ] {
+            nbt.insert(key.into(), Tag::Int(value));
+        }
+        Some(nbt)
+    }
+
+    fn block_entity_update_tag(
+        &self,
+        event: &mut BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<Compound> {
+        glue::drawing::sent(event.entity)
+    }
+
+    fn block_entity_render_bounding_box(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut BlockEntityRenderBoundingBoxEvent<'_>,
+    ) {
+        let front = facing(host, event.state);
+        let front = front.as_deref().unwrap_or("up");
+        if let Some(reach) = glue::pipes::reach(event.entity, front) {
+            *event.bounds = reach;
+        }
+    }
+
+    fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
+        if glue::drawing::on_gate(event.entity)
+            || [glue::pipes::PUMP, glue::pipes::TURBINE].contains(&event.entity.id())
+        {
+            let back = facing(host, event.state);
+            let back = back.as_deref().unwrap_or("south");
+            glue::drawing::gate(event.entity, back, event.draw);
+            glue::pipes::draw(event.entity, back, event.draw);
+        } else {
+            glue::pipes::draw(event.entity, "north", event.draw);
+        }
+        glue::drawing::load(host, event.entity, event.draw);
+    }
+
+    fn screen(&self, _: &dyn Host, event: &mut ScreenEvent<'_>) -> Option<Screen> {
+        screens::screen(event.block)
+    }
+
+    fn screen_click(&self, _: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
+        rp2::gui::click(event.block, event.data, event.at, event.right)
+    }
+
+    fn pre_remove_side_effects(
+        &self,
+        _: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        let mut nbt = glue::bridge::nbt(&event.entity.nbt);
+        for item in rp2::machines::take_buffered(&mut nbt) {
+            let stack = glue::bridge::engine_stack(&item);
+            let key = game::known_key(&stack.item);
+            event
+                .drops
+                .extend(key.and_then(|key| game::build(key, &stack)));
+        }
+    }
+
+    fn screen_draw_v2(&self, host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
+        self.0.drawn(event.pos, event.block, event.data);
+        let time = host.clock().map_or(0, |c| c.game_time);
+        screens::draw(event.draw, event.block, event.data, event.origin, time);
+        if event.block == rp2::machine::project_table::BLOCK_ID {
+            screens::ghosts(host, event.draw, event.origin);
+        }
+    }
+
+    fn screen_tooltip(&self, _: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
+        screens::hover(event.block, event.data, event.at, event.lines);
+    }
+
+    fn menu_button(&self, host: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
+        use rp2::machine::project_table;
+        let id = event.entity.id().to_string();
+        if id == project_table::BLOCK_ID && event.context.id == project_table::EVENT_CRAFT_MANY {
+            let Some(game) = Game::new(host) else {
+                return;
+            };
+            let mut game = game.with_player(event.context.player, None);
+            let mut entity = Entity::new(id, (*event.entity).clone());
+            glue::table::craft_many(&mut game, event.context.pos, &mut entity);
+            *event.entity = (*entity).clone();
+            return;
+        }
+        screens::button(&mut event.entity, event.context.id);
+    }
+
+    fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
+        let Some(mut game) = Game::new(host) else {
+            return;
+        };
+        let id = event.entity.id().to_string();
+        let mut entity = Entity::new(id, (*event.entity).clone());
+        tick(&mut game, event.pos, &mut entity);
+        screens::sync(&mut entity);
+        if *entity != *event.entity {
+            *event.entity = (*entity).clone();
+        }
+    }
+}
+
+/// The redstone side of a block that signals.
+struct Source;
+
+#[mod_api::horizon_part]
+impl BlockPart for Source {
+    fn is_signal_source(&self, _: &dyn LevelHost, event: &mut IsSignalSourceEvent) {
+        event.source = true;
+    }
+
+    fn block_signal(&self, level: &dyn LevelHost, event: &mut BlockSignalEvent) {
+        let states = level.block_states();
+        let Ok(block) = mod_api::BlockMetadata::name(&states, event.state.block()) else {
+            return;
+        };
+        // Wires only power what is beside them: strong power would come back through a block.
+        if event.direct && rp2::logic::is_wire(block) {
+            return;
+        }
+        let prop = |key: &str| level.state_property(event.state, key).map(String::from);
+        if glue::world::signal(block, prop, event.face) {
+            event.signal = 15;
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct RedPower {
+    input: Arc<screens::Input>,
+}
+
+#[mod_api::horizon_mod]
+impl mod_api::Hooks for RedPower {
+    fn living_incoming_damage(
+        &self,
+        _: &mut dyn LevelRandomHost,
+        event: &mut mod_api::LivingIncomingDamageEvent<'_>,
+    ) -> Flow {
+        let athame = game::known_key("redpower_2:athame");
+        if athame.is_some()
+            && event.weapon.map(|w| w.item()) == athame
+            && event.source.damage_type == "minecraft:player_attack"
+        {
+            let amount = rp2::items::athame::against(event.kind, event.container.new_damage());
+            event.container.set_new_damage(amount);
+        }
+        Flow::Continue
+    }
+
+    fn item_picked_up(&self, host: &mut dyn ServerHost, event: &mut ItemPickedUpEvent<'_>) {
+        // It is asked at every touch, also while the item cannot be taken yet.
+        let ready = event.item.pickup_delay(host) == Some(0);
+        let Some(lying) = event.item.stack(host).filter(|_| ready) else {
+            return;
+        };
+        let Some(game) = Game::new(host) else {
+            return;
+        };
+        let mut game = game.with_player(event.player, None);
+        let lying = game.stack(&lying);
+        if glue::tools::picked_up(&mut game, &lying) {
+            event.item.entity().discard(host);
+            *event.can_pickup = TriState::False;
+        }
+    }
+
+    fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
+        let id = event.stack.item().id(host);
+        if id.starts_with("redpower_2:") {
+            screens::item_lines(&id, event.lines);
+            if id == rp2::machine::project_table::FULL_PLAN
+                && let Some(text) = glue::bridge::custom_data(event.stack).get("plan")
+                && let Some(plan) = Plan::decode(text)
+            {
+                let lines = plan.lines().into_iter().map(Text::literal);
+                event.lines.extend(lines.map(|line| (line, 0xAA_AAAA)));
+            }
+        }
+    }
+
+    fn mod_container_viewers(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut ModContainerViewersEvent<'_>,
+    ) {
+        if let Some(level) = host.level(event.dimension) {
+            glue::table::viewers(&mut Game::at(host, level), event.pos, event.viewers);
+        }
+    }
+
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
+        let (rect, mouse) = (event.screen.rect, event.screen.mouse);
+        let shift = event.modifiers & 1 != 0;
+        self.input.mouse(host, rect, mouse, event.button, shift)
+    }
+
+    fn screen_key_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenKeyPressedPreEvent<'_>,
+    ) -> Flow {
+        self.input.key(host, event.key, event.modifiers)
+    }
+
+    fn screen_char_typed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenCharTypedPreEvent<'_>,
+    ) -> Flow {
+        self.input.typed(host, event.c, event.modifiers)
+    }
+
+    fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
+        self.input.send(host);
+    }
+
+    fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        let _ = game::DUST.set(r.particle_key("minecraft:dust"));
+        for name in TICKING {
+            let id = format!("redpower_2:{name}");
+            let kind = r.block_entity_type(name).blocks(&[name]).build();
+            if let Err(error) = r.block_entity_part(&kind, Machine(self.input.clone())) {
+                log::error!("{id}: {error:?}");
+            }
+            if let Some(container) = containers::container(&id) {
+                let block = r.block_key(&id);
+                if container.menu.is_some() {
+                    r.block_part(block, Clicked);
+                }
+                r.block_container(&block, container);
+            }
+        }
+        for name in ["repeater", "toggle_latch"] {
+            if containers::container(&format!("redpower_2:{name}")).is_none_or(|c| c.menu.is_none())
+            {
+                let block = r.block_key(&format!("redpower_2:{name}"));
+                r.block_part(block, Clicked);
+            }
+        }
+        for name in FACING {
+            let block = r.block_key(&format!("redpower_2:{name}"));
+            r.block_part(block, Placed);
+        }
+        let table = r.block_key("redpower_2:project_table");
+        r.block_part(table, Table);
+        for name in TUBES {
+            let block = r.block_key(&format!("redpower_2:{name}"));
+            r.block_part(block, Tube);
+        }
+        for name in COLOURED {
+            let block = r.block_key(&format!("redpower_2:{name}"));
+            r.block_part(block, Tube);
+        }
+        for ore in rp2::ores::ALL_ORES {
+            if ore.xp_range().1 > 0 {
+                let block = r.block_key(ore.block_id());
+                r.block_part(block, Gem(ore));
+            }
+        }
+        for name in SWEPT {
+            let block = r.block_key(name);
+            r.block_part(block, Swept);
+        }
+        game::remember("redpower_2:athame", r.item_key("redpower_2:athame"));
+        for name in TOOLS {
+            let item = r.item_key(&format!("redpower_2:{name}"));
+            r.item_part(item, Tool);
+        }
+        let seeds = r.item_key(SEEDS);
+        r.item_part(seeds, Tool);
+        let bag = r.item_key(rp2::items::seed_bag::SEED_BAG_ID);
+        r.item_part(bag, Tool);
+        r.item_part(bag, Can);
+        for battery in ["battery", "battery_powered"] {
+            let item = r.item_key(&format!("redpower_2:{battery}"));
+            r.item_part(item, Can);
+        }
+        for color in rp2::tubes::joins::PAINTS {
+            let brush = r.item_key(&rp2::items::paint::brush_id(color));
+            r.item_part(brush, Tool);
+            let can = r.item_key(&rp2::items::paint::can_id(color));
+            r.item_part(can, Can);
+        }
+        for name in HELD_BACK {
+            let block = r.block_key(&format!("redpower_2:{name}"));
+            r.block_part(block, HeldBack);
+        }
+        for name in ["redpower_2:rubber_sapling", rp2::flora::FLAX_CROP_ID] {
+            let plant = r.block_key(name);
+            r.block_part(plant, Sapling);
+        }
+        for name in SOURCES {
+            let block = r.block_key(&format!("redpower_2:{name}"));
+            r.block_part(block, Source);
+        }
+    }
+}

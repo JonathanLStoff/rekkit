@@ -44,7 +44,7 @@ fn block_entity_container(block: &str, container: &mut Option<ModContainer>) {
         }
         "redpower_2:blulectric_furnace" => {
             let input = vec![0];
-            let result = vec![1];
+            let result = vec![2];
             *container = Some(ModContainer {
                 slots: 3,
                 menu: Some("minecraft:furnace".into()),
@@ -66,7 +66,7 @@ fn block_entity_container(block: &str, container: &mut Option<ModContainer>) {
                 slots: 36,
                 menu: Some("minecraft:generic_9x4".into()),
                 inputs: storage.clone(),
-                outputs: vec![10],
+                outputs: storage.clone(),
                 faces: std::array::from_fn(|_| storage.clone()),
             });
         }
@@ -81,7 +81,7 @@ fn block_entity_container(block: &str, container: &mut Option<ModContainer>) {
             });
         }
         "redpower_2:manager" => {
-            let slots: Vec<usize> = (0..24).collect();
+            let slots: Vec<usize> = Vec::new();
             *container = Some(ModContainer {
                 slots: 27,
                 menu: Some("minecraft:generic_9x3".into()),
@@ -112,7 +112,7 @@ fn block_entity_container(block: &str, container: &mut Option<ModContainer>) {
             });
         }
         "redpower_2:assembler" => {
-            let inventory: Vec<usize> = (0..16).collect();
+            let inventory: Vec<usize> = (16..34).collect();
             *container = Some(ModContainer {
                 slots: 36,
                 menu: Some("minecraft:generic_9x4".into()),
@@ -164,9 +164,7 @@ fn block_entity_container(block: &str, container: &mut Option<ModContainer>) {
         | "redpower_2:filter"
         | "redpower_2:item_detector"
         | "redpower_2:relay"
-        | "redpower_2:retriever"
-        | "redpower_2:sortron"
-        | "redpower_2:transposer" => {
+        | "redpower_2:retriever" => {
             let slots: Vec<usize> = (0..9).collect();
             *container = Some(ModContainer {
                 slots: 9,
@@ -176,6 +174,8 @@ fn block_entity_container(block: &str, container: &mut Option<ModContainer>) {
                 faces: std::array::from_fn(|_| slots.clone()),
             });
         }
+        // Screens without slots: the menu only carries their data and buttons. The disk drive's
+        // first slot holds its disk, which only a click on the block moves.
         "redpower_2:counter"
         | "redpower_2:cpu"
         | "redpower_2:disk_drive"
@@ -183,11 +183,12 @@ fn block_entity_container(block: &str, container: &mut Option<ModContainer>) {
         | "redpower_2:io_expander"
         | "redpower_2:monitor"
         | "redpower_2:sequencer"
+        | "redpower_2:sortron"
         | "redpower_2:state_cell"
         | "redpower_2:timer" => {
             *container = Some(ModContainer {
-                slots: 0,
-                menu: None,
+                slots: 9,
+                menu: Some("minecraft:generic_9x1".into()),
                 inputs: vec![],
                 outputs: vec![],
                 faces: std::array::from_fn(|_| vec![]),

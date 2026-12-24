@@ -5,20 +5,18 @@ fn block_signal(
     direct: bool,
     signal: &mut i32,
 ) {
-    let _ = (face, direct);
-    let Some(block_name) = level.registry.state(state).map(|s| &*s.name) else {
+    let Some(block) = level.registry.state(state) else {
         return;
     };
-    if !block_name.starts_with("redpower_2:") {
+    if !block.name.starts_with("redpower_2:") {
         return;
     }
-    match block_name {
-        "redpower_2:not_gate" | "redpower_2:nand_gate" | "redpower_2:nor_gate" => {
-            *signal = (*signal).max(15);
-        }
-        "redpower_2:timer" | "redpower_2:sequencer" | "redpower_2:state_cell" => {
-            *signal = (*signal).max(15);
-        }
-        _ => {}
+    // Wires only power what is beside them: strong power would come back to them through a block.
+    if direct && rekkit_redpower_2::rp2::logic::is_wire(&block.name) {
+        return;
+    }
+    let prop = |key: &str| block.properties.get(key).cloned();
+    if rekkit_redpower_2::world::signal(&block.name, prop, face) {
+        *signal = 15;
     }
 }

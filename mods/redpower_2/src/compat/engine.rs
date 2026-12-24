@@ -83,8 +83,7 @@ impl TileBlueEngine {
     /// Draw power (in W-t) from the conductor.
     pub fn draw_power(&mut self, watts: f64) {
         if self.conductor.voltage > 1.0 && watts > 0.0 {
-            let dq = watts / self.conductor.voltage;
-            self.conductor.add_charge(-dq);
+            self.conductor.draw_power(watts);
         }
     }
 

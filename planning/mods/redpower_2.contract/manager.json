@@ -14,7 +14,7 @@
       "for": [
         "manager"
       ],
-      "level": 3,
+      "level": 1,
       "covers": [
         "provides 24-slot inventory template synchronization in GUI"
       ],
@@ -52,15 +52,139 @@
             0,
             0,
             0,
-            "redpower_2:manager"
+            "minecraft:chest"
           ]
         },
         {
-          "expect_block": [
+          "setblock": [
+            1,
+            0,
+            0,
+            "redpower_2:manager[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
             0,
             0,
             0,
-            "redpower_2:manager"
+            "minecraft:iron_ingot",
+            10
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            5
+          ]
+        },
+        {
+          "command": "data merge block ~1 ~ ~2 {charge:\"400.0\",Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:4}]}"
+        },
+        {
+          "wait": 160
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==4"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==6"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==5"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "provides 24-slot inventory template synchronization in GUI",
+      "for": [
+        "manager"
+      ],
+      "level": 3,
+      "covers": [
+        "provides 24-slot inventory template synchronization in GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "redpower_2:manager[facing=west]"
+          ]
+        },
+        {
+          "command": "data merge block ~1 ~ ~2 {charge:\"400.0\",Items:[{Slot:23b,id:\"minecraft:iron_ingot\",count:3}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "\"slot\": 323, \"stack\": \\{\"count\": 3[^}]*minecraft:iron_ingot"
+        },
+        {
+          "ctl": [
+            "close"
           ]
         }
       ]
@@ -77,30 +201,49 @@
       "steps": [
         {
           "setblock": [
+            1,
             0,
             0,
-            0,
-            "redpower_2:manager"
+            "redpower_2:manager[facing=west]"
           ]
         },
         {
-          "expect_block": [
+          "command": "data merge block ~1 ~ ~2 {charge:\"400.0\",Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:4}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "interact": [
+            1,
             0,
-            0,
-            0,
-            "redpower_2:manager"
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "\"slot\": 300, \"stack\": \\{\"count\": 4[^}]*minecraft:iron_ingot"
+        },
+        {
+          "ctl": [
+            "close"
           ]
         }
       ]
     },
     {
-      "name": "provides 24-slot inventory template synchronization in GUI",
+      "name": "a manager of lower priority supplies one that is short, past other chests",
       "for": [
         "manager"
       ],
-      "level": 1,
+      "level": 4,
       "covers": [
-        "provides 24-slot inventory template synchronization in GUI"
+        "balances and synchronizes adjacent inventory with tube network"
       ],
       "steps": [
         {
@@ -108,17 +251,96 @@
             0,
             0,
             0,
-            "redpower_2:manager"
+            "minecraft:chest"
           ]
         },
         {
-          "expect_block": [
+          "insert": [
             0,
             0,
             0,
-            "redpower_2:manager"
+            "minecraft:iron_ingot",
+            10
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "redpower_2:manager[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "redpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "redpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "redpower_2:manager[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "command": "data merge block ~1 ~ ~2 {charge:\"400.0\",Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:10}]}"
+        },
+        {
+          "command": "data merge block ~5 ~ ~2 {charge:\"400.0\",priority:\"1\",Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:4}]}"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            6,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==4"
           ]
         }
+      ],
+      "area": [
+        10,
+        8
       ]
     }
   ],

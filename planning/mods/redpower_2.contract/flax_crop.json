@@ -8,7 +8,7 @@
       "for": [
         "flax_crop"
       ],
-      "level": 3,
+      "level": 1,
       "covers": [
         "grows through stages on farmland to yield string and seeds"
       ],
@@ -16,17 +16,28 @@
         {
           "setblock": [
             0,
+            -1,
             0,
-            0,
-            "redpower_2:flax_crop"
+            "minecraft:farmland[moisture=7]"
           ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "redpower_2:flax_crop[age=7]"
+          ]
+        },
+        {
+          "wait": 2
         },
         {
           "expect_block": [
             0,
             0,
             0,
-            "redpower_2:flax_crop"
+            "redpower_2:flax_crop.*age[^0-9]+7"
           ]
         }
       ]
@@ -36,26 +47,279 @@
       "for": [
         "flax_crop"
       ],
-      "level": 1,
+      "level": 3,
       "covers": [
         "grows through stages on farmland to yield string and seeds"
       ],
       "steps": [
         {
           "setblock": [
+            1,
             0,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "redpower_2:flax_crop[age=0]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
             0,
+            1,
+            "minecraft:water"
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "gamerule random_tick_speed 1000"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "age[^0-9]+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ripe flax gives string and seeds",
+      "for": [
+        "flax_crop"
+      ],
+      "level": 3,
+      "covers": [
+        "grows through stages on farmland to yield string and seeds"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
             0,
-            "redpower_2:flax_crop"
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "redpower_2:flax_crop[age=7]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:string",
+            ">=2"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "bone meal makes flax ripe at once, two blocks tall",
+      "for": [
+        "flax_crop"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            -1,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "redpower_2:flax_crop[age=0]"
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "flax_crop.*age[^0-9]+7.*half[^a-z]+lower"
           ]
         },
         {
           "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:flax_crop"
+            1,
+            1,
+            1,
+            "flax_crop.*half[^a-z]+upper"
           ]
+        }
+      ]
+    },
+    {
+      "name": "its top breaks with the plant, and does not grow back when broken alone",
+      "for": [
+        "flax_crop"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            -1,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "redpower_2:flax_crop[age=7]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "flax_crop.*half[^a-z]+upper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if block ~1 ~1 ~3 minecraft:air"
+        },
+        {
+          "expect_message": "Test passed"
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "flax_crop.*age[^0-9]+7"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "redpower_2:flax_crop[age=7]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "flax_crop.*half[^a-z]+upper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute if block ~1 ~1 ~3 minecraft:air"
+        },
+        {
+          "expect_message": "Test passed"
         }
       ]
     }

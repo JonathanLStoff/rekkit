@@ -105,7 +105,7 @@ impl TileTransformer {
     /// Reflected current transfers back to primary side: $I_1 = I_2 \times 100.0$.
     pub fn conduct_high(&mut self, other: &mut BluePowerConductor) -> f64 {
         let flow = self.cond2.step_iterate(other);
-        self.cond.add_charge(-flow * VOLTAGE_RATIO);
+        self.cond.apply_direct(-flow * VOLTAGE_RATIO);
         self.step_transform();
         flow
     }

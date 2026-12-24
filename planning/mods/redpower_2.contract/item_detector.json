@@ -12,18 +12,34 @@
       "steps": [
         {
           "setblock": [
+            1,
             0,
             0,
-            0,
-            "redpower_2:item_detector"
+            "redpower_2:item_detector[facing=west]"
           ]
         },
         {
-          "expect_block": [
+          "command": "data merge block ~1 ~ ~2 {Items:[{Slot:8b,id:\"minecraft:stone\",count:1}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            1,
             0,
-            0,
-            0,
-            "redpower_2:item_detector"
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "\"slot\": 308, \"stack\": \\{\"count\": 1[^}]*minecraft:stone"
+        },
+        {
+          "ctl": [
+            "close"
           ]
         }
       ]
@@ -36,6 +52,105 @@
       "level": 4,
       "covers": [
         "emits redstone pulse when a passing tube item matches filter"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "redpower_2:relay[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "redpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:item_detector[facing=west]"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~2 {Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:1}]}"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "redpower_2:ejector[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:barrel"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {Items:[{Slot:0b,id:\"minecraft:dirt\",count:9}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            2,
+            "minecraft:dirt",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "holds 9 filter slots in GUI",
+      "for": [
+        "item_detector"
+      ],
+      "level": 1,
+      "covers": [
+        "holds 9 filter slots in GUI"
       ],
       "steps": [
         {
@@ -71,43 +186,28 @@
             0,
             0,
             0,
-            "redpower_2:item_detector"
+            "redpower_2:item_detector[facing=west]"
           ]
         },
         {
-          "expect_block": [
+          "insert": [
             0,
             0,
             0,
-            "redpower_2:item_detector"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "holds 9 filter slots in GUI",
-      "for": [
-        "item_detector"
-      ],
-      "level": 1,
-      "covers": [
-        "holds 9 filter slots in GUI"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:item_detector"
+            "minecraft:iron_ingot",
+            1
           ]
         },
         {
-          "expect_block": [
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
             0,
             0,
             0,
-            "redpower_2:item_detector"
+            "minecraft:iron_ingot",
+            "==1"
           ]
         }
       ]

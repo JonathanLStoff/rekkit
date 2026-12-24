@@ -53,8 +53,11 @@ pub mod flora;
 pub mod fluid;
 #[path = "world/gen.rs"]
 pub mod gen;
+pub mod gui;
 pub mod items;
 pub mod lighting;
+pub mod logic;
+pub mod looks;
 pub mod machine;
 pub mod machines;
 #[path = "world/mossifier.rs"]
@@ -82,7 +85,7 @@ use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
 pub const MOD_ID: &str = "redpower_2";
 
 /// All 113 canonical block IDs declared in `planning/mods/redpower_2.md` §6.1.
-pub const BLOCK_IDS: [&str; 113] = [
+pub const BLOCK_IDS: [&str; 115] = [
     "redpower_2:alloy_furnace",
     "redpower_2:project_table",
     "redpower_2:blulectric_furnace",
@@ -137,12 +140,15 @@ pub const BLOCK_IDS: [&str; 113] = [
     "redpower_2:lumar_fixture_inverted",
     "redpower_2:cage_lamp",
     "redpower_2:cage_lamp_inverted",
+    "redpower_2:lumar_fixture_lit",
+    "redpower_2:lumar_fixture_inverted_lit",
+    "redpower_2:cage_lamp_lit",
+    "redpower_2:cage_lamp_inverted_lit",
     "redpower_2:ore_ruby",
     "redpower_2:ore_green_sapphire",
     "redpower_2:ore_sapphire",
     "redpower_2:ore_silver",
     "redpower_2:ore_tin",
-    "redpower_2:ore_copper",
     "redpower_2:ore_tungsten",
     "redpower_2:ore_nikolite",
     "redpower_2:block_ruby",
@@ -150,7 +156,6 @@ pub const BLOCK_IDS: [&str; 113] = [
     "redpower_2:block_sapphire",
     "redpower_2:block_silver",
     "redpower_2:block_tin",
-    "redpower_2:block_copper",
     "redpower_2:marble",
     "redpower_2:basalt",
     "redpower_2:marble_brick",
@@ -199,14 +204,28 @@ pub const BLOCK_IDS: [&str; 113] = [
 ];
 
 /// All 88 canonical item IDs declared in `planning/mods/redpower_2.md` §6.2.
-pub const ITEM_IDS: [&str; 88] = [
+pub const ITEM_IDS: [&str; 130] = [
     "redpower_2:lumar",
+    "redpower_2:orange_lumar",
+    "redpower_2:magenta_lumar",
+    "redpower_2:light_blue_lumar",
+    "redpower_2:yellow_lumar",
+    "redpower_2:lime_lumar",
+    "redpower_2:pink_lumar",
+    "redpower_2:gray_lumar",
+    "redpower_2:light_gray_lumar",
+    "redpower_2:cyan_lumar",
+    "redpower_2:purple_lumar",
+    "redpower_2:blue_lumar",
+    "redpower_2:brown_lumar",
+    "redpower_2:green_lumar",
+    "redpower_2:red_lumar",
+    "redpower_2:black_lumar",
     "redpower_2:ruby",
     "redpower_2:green_sapphire",
     "redpower_2:sapphire",
     "redpower_2:silver_ingot",
     "redpower_2:tin_ingot",
-    "redpower_2:copper_ingot",
     "redpower_2:nikolite",
     "redpower_2:red_alloy_ingot",
     "redpower_2:blue_alloy_ingot",
@@ -221,10 +240,8 @@ pub const ITEM_IDS: [&str; 88] = [
     "redpower_2:copper_coil",
     "redpower_2:bl_motor",
     "redpower_2:canvas",
-    "redpower_2:iron_nugget",
     "redpower_2:silver_nugget",
     "redpower_2:tin_nugget",
-    "redpower_2:copper_nugget",
     "redpower_2:dye_indigo",
     "redpower_2:iron_handsaw",
     "redpower_2:diamond_handsaw",
@@ -274,8 +291,38 @@ pub const ITEM_IDS: [&str; 88] = [
     "redpower_2:wool_card",
     "redpower_2:dry_paint_brush",
     "redpower_2:paint_brush",
+    "redpower_2:orange_paint_brush",
+    "redpower_2:magenta_paint_brush",
+    "redpower_2:light_blue_paint_brush",
+    "redpower_2:yellow_paint_brush",
+    "redpower_2:lime_paint_brush",
+    "redpower_2:pink_paint_brush",
+    "redpower_2:gray_paint_brush",
+    "redpower_2:light_gray_paint_brush",
+    "redpower_2:cyan_paint_brush",
+    "redpower_2:purple_paint_brush",
+    "redpower_2:blue_paint_brush",
+    "redpower_2:brown_paint_brush",
+    "redpower_2:green_paint_brush",
+    "redpower_2:red_paint_brush",
+    "redpower_2:black_paint_brush",
     "redpower_2:empty_paint_can",
     "redpower_2:paint_can",
+    "redpower_2:orange_paint_can",
+    "redpower_2:magenta_paint_can",
+    "redpower_2:light_blue_paint_can",
+    "redpower_2:yellow_paint_can",
+    "redpower_2:lime_paint_can",
+    "redpower_2:pink_paint_can",
+    "redpower_2:gray_paint_can",
+    "redpower_2:light_gray_paint_can",
+    "redpower_2:cyan_paint_can",
+    "redpower_2:purple_paint_can",
+    "redpower_2:blue_paint_can",
+    "redpower_2:brown_paint_can",
+    "redpower_2:green_paint_can",
+    "redpower_2:red_paint_can",
+    "redpower_2:black_paint_can",
     "redpower_2:seed_bag",
     "redpower_2:voltmeter",
     "redpower_2:sonic_screwdriver",
@@ -1047,6 +1094,8 @@ pub const BLUTRICITY_MAX_SAFE_VOLTAGE: f64 = 120.0;
 pub const BLUTRICITY_WIND_MAX_VOLTAGE: f64 = 130.0;
 pub const BLUTRICITY_CONDUCTOR_RESISTANCE: f64 = 0.01;
 pub const BLUTRICITY_INDUCTIVE_SCALE: f64 = 0.07;
+/// How long a tick's current flows, in seconds.
+const TICK_SECONDS: f64 = 0.05;
 pub const BLUTRICITY_COND_PARALLEL: f64 = 0.5;
 
 /// Full dynamic RLC Blutricity conductor matching `BluePowerConductor` (§2.5).
@@ -1057,7 +1106,27 @@ pub struct BluePowerConductor {
     pub current: f64,
     pub resistance: f64,
     pub capacitance: f64,
+    /// The current in the link to the neighbour below, north and west (`currents`): the inductive
+    /// part, kept from tick to tick.
+    #[serde(default)]
+    pub links: [f64; 3],
+    /// All that went in and out since the last reading (`It1`).
+    #[serde(default)]
+    pub passed: f64,
+    /// Charge the links moved this tick, which counts from the next one on (`Icap`). Without the
+    /// wait a line of wires swept in order would feed its own swings.
+    #[serde(default)]
+    pub moving: f64,
+    /// The tick `moving` was last settled in (`lastTick`).
+    #[serde(default)]
+    pub settled: u16,
 }
+
+/// A 10 kV wire's capacitance as the 100 V side of a transformer sees it: 1/800 F at a hundred
+/// times the voltage.
+pub const HIGH_WIRE_CAPACITANCE: f64 = 12.5;
+/// A blue alloy wire's capacitance (`TileBluewire.getInvCap` 8).
+pub const BLUE_WIRE_CAPACITANCE: f64 = 0.125;
 
 impl Default for BluePowerConductor {
     fn default() -> Self {
@@ -1073,7 +1142,56 @@ impl BluePowerConductor {
             current: 0.0,
             resistance: BLUTRICITY_CONDUCTOR_RESISTANCE,
             capacitance: capacitance.max(0.01),
+            links: [0.0; 3],
+            passed: 0.0,
+            moving: 0.0,
+            settled: 0,
         }
+    }
+
+    /// The first look at it in tick `now` (`getVoltage`, `computeVoltage`): takes in what the links
+    /// moved in the last one, and reads the meter, half of all that passed.
+    pub fn settle(&mut self, now: i64) {
+        let now = (now & 0xffff) as u16;
+        if self.settled != now {
+            self.settled = now;
+            let moved = std::mem::take(&mut self.moving);
+            self.add_charge(moved);
+            self.current = 0.5 * std::mem::take(&mut self.passed);
+        }
+    }
+
+    /// What it can still give this tick.
+    fn spare(&self) -> f64 {
+        (self.charge + self.moving.min(0.0)).max(0.0)
+    }
+
+    /// One tick of link `n` to `other` (`iterate`). A 10 kV one is worked out in 100 V terms, at a
+    /// hundredth of the voltage and a hundred times the current, as transformers join them. Both
+    /// ends must have been settled.
+    pub fn link(&mut self, n: usize, other: &mut Self, high: bool) {
+        let (r, inductive, parallel) = if high {
+            (2.0 / 1e4, 7e-4 * 1e4, 0.005 * 1e4)
+        } else {
+            (
+                self.resistance + other.resistance,
+                BLUTRICITY_INDUCTIVE_SCALE,
+                BLUTRICITY_COND_PARALLEL,
+            )
+        };
+        let v = self.voltage - other.voltage;
+        let flow = self.links[n] + v * parallel;
+        self.links[n] += (v - self.links[n] * r) * inductive;
+        // Neither end gives more than it holds.
+        let moved = (TICK_SECONDS * flow).clamp(-other.spare(), self.spare());
+        if moved != TICK_SECONDS * flow {
+            self.links[n] = 0.0;
+        }
+        self.moving -= moved;
+        other.moving += moved;
+        let amps = (moved / TICK_SECONDS).abs();
+        self.passed += amps;
+        other.passed += amps;
     }
 
     pub fn is_operational(&self) -> bool {
@@ -1085,8 +1203,11 @@ impl BluePowerConductor {
         self.voltage = self.charge / self.capacitance;
     }
 
+    /// `i_in` amperes for one tick (`applyDirect`, `computeVoltage`): 0.05 s of them is what the
+    /// capacitor takes.
     pub fn apply_direct(&mut self, i_in: f64) {
-        self.add_charge(i_in);
+        self.add_charge(TICK_SECONDS * i_in);
+        self.passed += i_in.abs();
     }
 
     pub fn draw_power(&mut self, p: f64) {
@@ -1110,18 +1231,18 @@ impl BluePowerConductor {
 
     /// Dynamic transfer step between two conductors (`BluePowerConductor.iterate()`, §2.5):
     /// R = R1 + R2,   V = V1 - V2
+    /// I_flow = I + V * 0.5
     /// I_next = I + (V - I * R) * 0.07
-    /// I_flow = I_next + V * 0.5
-    /// Apply -I_flow to local node, +I_flow to neighbor node.
+    /// Apply -I_flow to local node, +I_flow to neighbor node, for one tick.
     pub fn step_iterate(&mut self, other: &mut Self) -> f64 {
         let r = self.resistance + other.resistance;
         let v = self.voltage - other.voltage;
         let i_next = self.current + (v - self.current * r) * BLUTRICITY_INDUCTIVE_SCALE;
-        let i_flow = i_next + v * BLUTRICITY_COND_PARALLEL;
+        let i_flow = self.current + v * BLUTRICITY_COND_PARALLEL;
 
         self.current = i_next;
-        self.add_charge(-i_flow);
-        other.add_charge(i_flow);
+        self.apply_direct(-i_flow);
+        other.apply_direct(i_flow);
         i_flow
     }
 }
@@ -1361,6 +1482,14 @@ impl WindTurbineState {
 
 pub const BT_BATTERY_EMPTY_ID: &str = "redpower_2:battery_empty";
 pub const BT_BATTERY_POWERED_ID: &str = "redpower_2:battery_powered";
+/// Whether `id` is a charged BT Battery; the pack also has a plain `battery`, which is the same.
+pub fn is_bt_battery(id: &str) -> bool {
+    id == BT_BATTERY_POWERED_ID || id == "redpower_2:battery"
+}
+/// What takes charge from a battery or the bench (`IChargeable`); a battery itself does not.
+pub fn is_chargeable(id: &str) -> bool {
+    id == "redpower_2:sonic_screwdriver"
+}
 /// BT Battery durability (`ItemBattery`: `setMaxDamage(1500)`, stack size 1); damage 1 is full.
 pub const BT_BATTERY_MAX_DAMAGE: u16 = 1500;
 /// Largest charge moved per use or tick.
@@ -1440,7 +1569,7 @@ impl BatteryBoxState {
                 if s.item_id == BT_BATTERY_EMPTY_ID {
                     *s = bt_battery_powered(BT_BATTERY_MAX_DAMAGE);
                 }
-                if s.item_id == BT_BATTERY_POWERED_ID {
+                if is_bt_battery(&s.item_id) {
                     let n = (s.damage.saturating_sub(1) as f64)
                         .min(self.stored_units.floor())
                         .min(Self::MAX_RATE_PER_TICK);
@@ -1450,7 +1579,7 @@ impl BatteryBoxState {
             }
         }
         if let Some(s) = self.battery_slot_1.as_mut() {
-            if s.item_id == BT_BATTERY_POWERED_ID {
+            if is_bt_battery(&s.item_id) {
                 let n = (max - s.damage as f64)
                     .min(Self::MAX_STORAGE_UNITS - self.stored_units)
                     .clamp(0.0, Self::MAX_RATE_PER_TICK);
@@ -1701,10 +1830,15 @@ impl Cpu6502 {
     pub fn sync_with_backplane(&mut self, mmap: &machine::backplane::MemoryMap) {
         let onboard_len = mmap.onboard.len().min(machine::backplane::RAM_BANK_SIZE);
         self.ram[..onboard_len].copy_from_slice(&mmap.onboard[..onboard_len]);
-        for bank in 0..machine::backplane::MAX_BACKPLANES {
+        for (bank, bp_opt) in mmap
+            .backplanes
+            .iter()
+            .enumerate()
+            .take(machine::backplane::MAX_BACKPLANES)
+        {
             let start = (bank + 1) * machine::backplane::RAM_BANK_SIZE;
             let end = start + machine::backplane::RAM_BANK_SIZE;
-            if let Some(bp) = &mmap.backplanes[bank] {
+            if let Some(bp) = bp_opt {
                 if let Some(mem) = bp.memory() {
                     self.ram[start..end].copy_from_slice(mem);
                 } else {
@@ -2121,7 +2255,7 @@ pub fn vanilla_smelting_result(item_id: &str) -> Option<ItemStack> {
         "minecraft:chicken" => "minecraft:cooked_chicken",
         "minecraft:fish" => "minecraft:cooked_fish",
         "minecraft:potato" => "minecraft:baked_potato",
-        "redpower_2:copper_ore" => "redpower_2:copper_ingot",
+        "redpower_2:copper_ore" => "minecraft:copper_ingot",
         "redpower_2:tin_ore" => "redpower_2:tin_ingot",
         "redpower_2:silver_ore" => "redpower_2:silver_ingot",
         "redpower_2:nikolite_ore" => "redpower_2:nikolite",
@@ -2264,12 +2398,12 @@ impl AlloyFurnaceState {
     pub fn match_recipe(&self) -> Option<(&'static str, u32, &'static str, u32, ItemStack)> {
         // Red Alloy: 4x redstone + 1x copper (or iron) -> 1x red_alloy_ingot
         if self.count_input("minecraft:redstone") >= 4
-            && self.count_input("redpower_2:copper_ingot") >= 1
+            && self.count_input("minecraft:copper_ingot") >= 1
         {
             Some((
                 "minecraft:redstone",
                 4,
-                "redpower_2:copper_ingot",
+                "minecraft:copper_ingot",
                 1,
                 ItemStack::new("redpower_2:red_alloy_ingot", 1),
             ))
@@ -2297,11 +2431,11 @@ impl AlloyFurnaceState {
             ))
         }
         // Brass: 3x copper + 1x tin -> 4x brass_ingot
-        else if self.count_input("redpower_2:copper_ingot") >= 3
+        else if self.count_input("minecraft:copper_ingot") >= 3
             && self.count_input("redpower_2:tin_ingot") >= 1
         {
             Some((
-                "redpower_2:copper_ingot",
+                "minecraft:copper_ingot",
                 3,
                 "redpower_2:tin_ingot",
                 1,
@@ -2619,6 +2753,7 @@ impl HorizonNativeMod for RedPower2Mod {
                 | "redpower_2:wind_turbine"
                 | Self::BLOCK_CPU
                 | "redpower_2:io_expander"
+                | "redpower_2:pump"
         ) {
             *ticks = true;
         }
@@ -2741,6 +2876,10 @@ impl HorizonNativeMod for RedPower2Mod {
             machine::glue::tick_igniter(entity);
         } else if entity.id == machine::glue::DEPLOYER {
             machine::glue::tick_deployer(entity);
+        } else if entity.id == crate::control::display::BLOCK_ID_DISPLAY {
+            let mut tile = crate::control::display::Display::from_nbt_map(&entity.nbt);
+            tile.tick();
+            entity.nbt = tile.to_nbt_map();
         } else if entity.id == Self::BLOCK_ALLOY_FURNACE {
             let facing = entity
                 .nbt
@@ -2807,7 +2946,13 @@ impl HorizonNativeMod for RedPower2Mod {
             ];
         } else if entity.id == "redpower_2:wind_turbine" {
             let mut state = blutricity::TileWindTurbine::from_nbt(&entity.nbt);
-            state.tick(10000);
+            let front = Direction::Up;
+            state.tick(
+                &mut Some(ItemStack::new("redpower_2:wood_turbine", 1)),
+                front,
+                |_| true,
+                || 10000,
+            );
             state.to_nbt(&mut entity.nbt);
             entity.data = vec![state.cond.voltage.round() as i32, state.power, state.speed];
         } else if entity.id == "redpower_2:transformer" {
@@ -3406,6 +3551,48 @@ mod tests {
         );
     }
 
+    /// A line of `wires` between a held 100 V source and a load of `amps`: the far end's volts.
+    fn line(wires: usize, cap: f64, high: bool, amps: f64) -> f64 {
+        let mut nodes = vec![BluePowerConductor::new(4.0)];
+        nodes.extend((0..wires).map(|_| BluePowerConductor::new(cap)));
+        nodes.push(BluePowerConductor::new(4.0));
+        for now in 1..=20_000 {
+            nodes.iter_mut().for_each(|n| n.settle(now));
+            let missing = 400.0 - nodes[0].charge;
+            nodes[0].add_charge(missing);
+            nodes[wires + 1].add_charge(-TICK_SECONDS * amps);
+            for i in 1..nodes.len() {
+                let (before, rest) = nodes.split_at_mut(i);
+                rest[0].link(0, &mut before[i - 1], high);
+            }
+            assert!(nodes.iter().all(|n| (0.0..200.0).contains(&n.voltage)));
+        }
+        nodes[wires + 1].voltage
+    }
+
+    #[test]
+    fn a_blue_wire_costs_volts_and_a_10kv_one_hardly_any() {
+        // 0.02 ohm a link: ten amps over eleven of them drop 2.2 V.
+        let low = line(10, BLUE_WIRE_CAPACITANCE, false, 10.0);
+        assert!((low - 97.8).abs() < 0.3, "{low}");
+        let high = line(10, HIGH_WIRE_CAPACITANCE, true, 10.0);
+        assert!((high - 99.98).abs() < 0.1, "{high}");
+    }
+
+    #[test]
+    fn a_link_makes_no_charge() {
+        let mut a = BluePowerConductor::new(4.0);
+        let mut b = BluePowerConductor::new(BLUE_WIRE_CAPACITANCE);
+        a.add_charge(400.0);
+        for now in 1..=500 {
+            a.settle(now);
+            b.settle(now);
+            assert!((a.charge + b.charge - 400.0).abs() < 1e-6);
+            a.link(1, &mut b, false);
+        }
+        assert!((a.voltage - b.voltage).abs() < 0.1);
+    }
+
     #[test]
     fn test_blutricity_dynamic_iteration() {
         let mut node_a = BluePowerConductor::new(4.0);
@@ -3445,8 +3632,21 @@ mod tests {
         let mut nbt = HashMap::new();
         s.save(&mut nbt);
         let r = SolarPanelState::load(&nbt);
-        assert_eq!(r.conductor.charge, 2.0);
+        assert_eq!(r.conductor.charge, 0.1);
         assert_eq!(r.conductor.voltage, s.conductor.voltage);
+    }
+
+    /// A unit is 1000 W for a tick: what a battery gives up is in the box or on its conductor.
+    #[test]
+    fn a_battery_gives_no_more_than_it_holds() {
+        let mut b = BatteryBoxState::new();
+        b.battery_slot_1 = Some(bt_battery_powered(1));
+        for _ in 0..200 {
+            b.tick(false);
+        }
+        let on_line = b.conductor.voltage.powi(2) * b.conductor.capacitance / 100.0;
+        assert_eq!(b.battery_slot_1.unwrap().item_id, BT_BATTERY_EMPTY_ID);
+        assert!((b.stored_units + on_line - 1499.0).abs() < 1e-6);
     }
 
     #[test]
@@ -3454,7 +3654,7 @@ mod tests {
         let mut solar = SolarPanelState::new();
         let gen = solar.tick(true, true, false);
         assert_eq!(gen, 2.0);
-        assert_eq!(solar.conductor.charge, 2.0);
+        assert_eq!(solar.conductor.charge, 0.1);
 
         let mut therm = ThermopileState::new();
         therm.t_hot = 100;
@@ -3624,7 +3824,7 @@ mod tests {
     fn test_more_alloy_furnace_recipes() {
         let mut furnace = AlloyFurnaceState::new();
         // Brass recipe: 3 copper + 1 tin -> 4 brass
-        furnace.inventory.slots[0] = Some(ItemStack::new("redpower_2:copper_ingot", 3));
+        furnace.inventory.slots[0] = Some(ItemStack::new("minecraft:copper_ingot", 3));
         furnace.inventory.slots[1] = Some(ItemStack::new("redpower_2:tin_ingot", 1));
         furnace.inventory.slots[AlloyFurnaceState::FUEL_SLOT] =
             Some(ItemStack::new("minecraft:coal", 1));

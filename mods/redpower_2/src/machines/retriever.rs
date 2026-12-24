@@ -43,8 +43,8 @@ pub const RETRIEVER_ACTIVE_DELAY: u32 = 5;
 pub const GUI_SIZE: [u32; 2] = [176, 166];
 /// GUI title string.
 pub const GUI_TITLE: &str = "Retriever";
-/// Input tube entry state.
-pub const TUBE_STATE_ENTER: i32 = 1;
+/// The tube state of what a retriever asked for.
+pub const TUBE_STATE_RETRIEVE: i32 = 3;
 
 /// Convert color index (0..=16) to optional `DyeColor`.
 pub fn color_to_tag(c: u8) -> Option<DyeColor> {
@@ -154,12 +154,8 @@ impl TileRetriever {
             return true;
         }
 
-        // Must enter from the front input face in ENTER state
-        if side != self.input_side() || state != TUBE_STATE_ENTER {
-            return false;
-        }
-
-        if self.voltage < RETRIEVER_MIN_VOLTAGE {
+        // What it asked for comes in at its front, one at a time; it was paid for when it left.
+        if side != self.input_side() || state != TUBE_STATE_RETRIEVE || !self.buffer.is_empty() {
             return false;
         }
 
@@ -169,11 +165,23 @@ impl TileRetriever {
             return false;
         }
 
-        let count = item.count;
         let color = color_to_tag(self.color);
         self.buffer.add_new_color(item, color);
-        self.draw_power(RETRIEVER_POWER_PER_ITEM * count);
         true
+    }
+
+    /// `InRouteFinder`: takes what matches out of an inventory on the network, for the tube beside
+    /// that inventory to bring here. The buffer stays as it is.
+    pub fn retrieve(
+        &mut self,
+        inv: &mut Slots,
+        range: SlotRange,
+        cat: &dyn ItemCatalog,
+    ) -> Option<ItemStack> {
+        let kept = std::mem::take(&mut self.buffer);
+        self.handle_extract(inv, range, cat);
+        let got = std::mem::replace(&mut self.buffer, kept);
+        got.last().map(|b| b.item.clone())
     }
 
     /// Extract matching items from adjacent inventory slice or network.
@@ -299,10 +307,10 @@ impl TileRetriever {
             r.voltage = v;
         }
 
-        for i in 0..RETRIEVER_SLOTS {
+        for (i, slot) in r.contents.iter_mut().enumerate().take(RETRIEVER_SLOTS) {
             if let Some(json) = map.get(&format!("slot_{i}")) {
                 if let Ok(item) = serde_json::from_str::<ItemStack>(json) {
-                    r.contents[i] = Some(item);
+                    *slot = Some(item);
                 }
             }
         }
@@ -450,6 +458,26 @@ mod tests {
         assert_eq!(inv[0].as_ref().unwrap().count, 8); // 2 extracted
         assert_eq!(ret.power_drawn, (25 * 2) as f64);
         assert_eq!(ret.buffer.size(), 1);
+    }
+
+    #[test]
+    fn what_it_asked_for_arrives_at_its_front() {
+        let mut t = TileRetriever::new(Direction::East);
+        t.voltage = 100.0;
+        t.contents[0] = Some(ItemStack::new("minecraft:iron_ingot", 1));
+        let mut inv = [Some(ItemStack::new("minecraft:iron_ingot", 5))];
+        let range = SlotRange::all(1);
+        let got = t
+            .retrieve(&mut inv, range, &PlainCatalog)
+            .expect("it is there");
+        assert!(t.buffer.is_empty() && t.power_drawn > 0.0);
+        let paid = t.power_drawn;
+        let front = t.input_side();
+        let mut enter = |state| t.tube_item_enter(front, state, got.clone(), None, &PlainCatalog);
+        assert!(!enter(1), "only what it asked for");
+        assert!(enter(TUBE_STATE_RETRIEVE));
+        assert!(!enter(TUBE_STATE_RETRIEVE), "one at a time");
+        assert_eq!(t.power_drawn, paid);
     }
 
     #[test]

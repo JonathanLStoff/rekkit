@@ -5,7 +5,7 @@
   "use": "Craft with solid blocks in crafting grid to cut into covers and panels",
   "scenarios": [
     {
-      "name": "cuts solid blocks into covers and panels in crafting grid losing durability",
+      "name": "iron_handsaw cuts a block into two slabs",
       "for": [
         "iron_handsaw"
       ],
@@ -15,18 +15,148 @@
       ],
       "steps": [
         {
-          "use": "redpower_2:iron_handsaw",
-          "on": [
+          "setblock": [
             0,
             0,
-            0
+            0,
+            "minecraft:crafter[orientation=north_up]"
           ]
         },
         {
-          "ctl": [
-            "inventory"
-          ],
-          "expect": "redpower_2:iron_handsaw"
+          "command": "data merge block ~0 ~ ~2 {Items:[{Slot:1b,id:\"redpower_2:iron_handsaw\",count:1},{Slot:4b,id:\"minecraft:dirt\",count:1}]}"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "redpower_2:half_dirt",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "redpower_2:iron_handsaw",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "iron_handsaw cuts a panel into two covers from below",
+      "for": [
+        "iron_handsaw"
+      ],
+      "level": 2,
+      "covers": [
+        "cuts solid blocks into covers and panels in crafting grid losing durability"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=north_up]"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {Items:[{Slot:1b,id:\"redpower_2:panel_dirt\",count:1},{Slot:4b,id:\"redpower_2:iron_handsaw\",count:1}]}"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "redpower_2:cover_dirt",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "iron_handsaw is too dull for cobblestone",
+      "for": [
+        "iron_handsaw"
+      ],
+      "level": 2,
+      "covers": [
+        "cuts solid blocks into covers and panels in crafting grid losing durability"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=north_up]"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {Items:[{Slot:1b,id:\"redpower_2:iron_handsaw\",count:1},{Slot:4b,id:\"minecraft:cobblestone\",count:1}]}"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "redpower_2:half_cobblestone",
+            "==0"
+          ]
         }
       ]
     }

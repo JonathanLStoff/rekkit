@@ -444,11 +444,12 @@ impl CraftLib {
             count: n,
             damage: 0,
             max_stack_size: 64,
+            extra: None,
         };
         let rp = |n: &str| format!("redpower_2:{n}");
         self.add_alloy_result(
             out(&rp("red_alloy_ingot"), 1),
-            vec![it("minecraft:redstone", 4), it(&rp("copper_ingot"), 1)],
+            vec![it("minecraft:redstone", 4), it("minecraft:copper_ingot", 1)],
         );
         self.add_alloy_result(
             out(&rp("red_alloy_ingot"), 1),
@@ -460,7 +461,7 @@ impl CraftLib {
         );
         self.add_alloy_result(
             out(&rp("brass_ingot"), 4),
-            vec![it(&rp("copper_ingot"), 3), it(&rp("tin_ingot"), 1)],
+            vec![it("minecraft:copper_ingot", 3), it(&rp("tin_ingot"), 1)],
         );
         self.add_alloy_result(
             out(&rp("tinplate"), 4),
@@ -488,8 +489,13 @@ impl CraftLib {
             ("minecraft:cauldron".into(), 1, "minecraft:iron_ingot", 7),
             ("minecraft:bucket".into(), 1, "minecraft:iron_ingot", 3),
             ("minecraft:shears".into(), 1, "minecraft:iron_ingot", 2),
-            (rp("iron_nugget"), 9, "minecraft:iron_ingot", 1),
-            (rp("fine_copper_wire"), 1, "redpower_2:copper_ingot", 1),
+            (
+                "minecraft:iron_nugget".to_string(),
+                9,
+                "minecraft:iron_ingot",
+                1,
+            ),
+            (rp("fine_copper_wire"), 1, "minecraft:copper_ingot", 1),
             (rp("fine_iron_wire"), 1, "minecraft:iron_ingot", 1),
         ];
         let gear = [
@@ -796,6 +802,7 @@ mod tests {
             count: n,
             damage: 0,
             max_stack_size: 64,
+            extra: None,
         }
     }
 
@@ -909,7 +916,7 @@ mod tests {
         let mut c = CraftLib::default();
         c.register_default_alloy_recipes();
         let mut inv = vec![
-            Some(stack("redpower_2:copper_ingot", 3)),
+            Some(stack("minecraft:copper_ingot", 3)),
             Some(stack("redpower_2:tin_ingot", 2)),
         ];
         let o = c.get_alloy_result(&mut inv, 0, 2, true).unwrap();

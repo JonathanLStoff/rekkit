@@ -9,20 +9,18 @@
   ],
   "facing": "horizontal",
   "faces": {
-    "top": "eloraam/machine/machine1.png#230",
-    "bottom": "eloraam/machine/machine1.png#84",
-    "side": "eloraam/machine/machine1.png#231"
+    "top": "eloraam/machine/machine1.png#85",
+    "bottom": "eloraam/machine/machine1.png#85",
+    "side": "eloraam/machine/machine1.png#86"
   },
   "scenarios": [
     {
-      "name": "generates blutricity in daylight",
+      "name": "places as a thin panel",
       "for": [
         "solar_panel"
       ],
-      "level": 3,
-      "covers": [
-        "generates blutricity in daylight"
-      ],
+      "level": 1,
+      "covers": [],
       "steps": [
         {
           "setblock": [
@@ -39,6 +37,49 @@
             0,
             "redpower_2:solar_panel"
           ]
+        }
+      ]
+    },
+    {
+      "name": "generates blutricity in daylight",
+      "for": [
+        "solar_panel"
+      ],
+      "level": 3,
+      "covers": [
+        "generates blutricity in daylight"
+      ],
+      "steps": [
+        {
+          "command": "fill ~-2 ~5 ~ ~4 ~60 ~7 minecraft:air"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "redpower_2:solar_panel"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "use": "redpower_2:voltmeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Reading (?!0\\.00V)\\d+\\.\\d\\dV \\d+\\.\\d\\dA"
         }
       ]
     },
@@ -53,6 +94,15 @@
       ],
       "steps": [
         {
+          "command": "fill ~-2 ~5 ~ ~4 ~60 ~7 minecraft:air"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
           "setblock": [
             0,
             0,
@@ -61,13 +111,39 @@
           ]
         },
         {
-          "expect_block": [
+          "setblock": [
+            1,
             0,
             0,
+            "redpower_2:wire_blutricity"
+          ]
+        },
+        {
+          "setblock": [
+            2,
             0,
-            "redpower_2:solar_panel"
+            0,
+            "redpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~2 {charge:\"364.0\"}"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "stored: \"(?!0(\\.0)?\")[0-9.]+\""
           ]
         }
+      ],
+      "area": [
+        8,
+        6
       ]
     },
     {
@@ -81,33 +157,14 @@
       ],
       "steps": [
         {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:solar_panel"
-          ]
+          "command": "fill ~-2 ~5 ~ ~4 ~60 ~7 minecraft:air"
         },
         {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:solar_panel"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "generates blutricity in daylight",
-      "for": [
-        "solar_panel"
-      ],
-      "level": 1,
-      "covers": [
-        "generates blutricity in daylight"
-      ],
-      "steps": [
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
         {
           "setblock": [
             0,
@@ -117,12 +174,29 @@
           ]
         },
         {
-          "expect_block": [
+          "wait": 200
+        },
+        {
+          "setblock": [
             0,
+            1,
             0,
-            0,
-            "redpower_2:solar_panel"
+            "minecraft:stone"
           ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "use": "redpower_2:voltmeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Reading (?!0\\.00V)\\d+\\.\\d\\dV \\d+\\.\\d\\dA"
         }
       ]
     }

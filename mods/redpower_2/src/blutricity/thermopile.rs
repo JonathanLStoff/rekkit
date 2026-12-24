@@ -8,7 +8,7 @@
 //! - Thermal interaction hazards:
 //!   - If $T_{\text{hot}} \ge 100$ and $T_{\text{cold}} \ge 200$, adjacent lava cools into stone/cobble.
 //!   - If $T_{\text{hot}} \ge 100$, adjacent ice, snow and water may melt.
-//! - Conductor dynamics with `inv_cap = 0.25` ($C = 4.0\text{ F}$).
+//! - Conductor dynamics with `inv_cap = 4` ($C = 0.25\text{ F}$).
 //! - Chunk reload persistence for conductor state, tick counter, and temperatures.
 
 use crate::BluePowerConductor;
@@ -27,8 +27,10 @@ pub const THERMOPILE_NOMINAL_VOLTAGE: f64 = BLUTRICITY_NOMINAL_VOLTAGE;
 pub const THERMOPILE_GEN_RATE: f64 = 0.005;
 /// Scan interval in ticks (20 ticks = 1 second).
 pub const THERMOPILE_SCAN_INTERVAL: u32 = 20;
-/// Capacitance in Farads ($C = 4.0\text{ F}$, $1/C = 0.25$).
-pub const THERMOPILE_CAPACITANCE: f64 = 4.0;
+/// A block beside a hot thermopile changes once in this many rescans.
+pub const WEATHER_CHANCE: u32 = 300;
+/// Capacitance in Farads (`getInvCap` 4: $C = 0.25\text{ F}$).
+pub const THERMOPILE_CAPACITANCE: f64 = 0.25;
 
 /// State machine for `TileThermopile`.
 #[derive(Debug, Clone, PartialEq)]
@@ -52,7 +54,7 @@ impl Default for TileThermopile {
 }
 
 impl TileThermopile {
-    /// Creates a new `TileThermopile` instance with $C = 4.0\text{ F}$.
+    /// Creates a new `TileThermopile` instance with $C = 0.25\text{ F}$.
     pub fn new() -> Self {
         Self {
             cond: BluePowerConductor::new(THERMOPILE_CAPACITANCE),
@@ -75,10 +77,10 @@ impl TileThermopile {
     /// - Ice, Snow Block: cold +100
     /// - Snow layer: cold +50
     /// - Torch: hot +5
-    /// - Fire: hot +3
+    /// - Fire: hot +25
+    /// - Jack o'lantern: hot +3
     /// - Water / Flowing Water: cold +25
     /// - Lava / Flowing Lava: hot +100
-    /// - Lit Furnace / Burning Furnace: hot +25
     pub fn block_heat(block_id: &str, is_nether: bool) -> (i32, i32) {
         let id = block_id.strip_prefix("minecraft:").unwrap_or(block_id);
         match id {
@@ -94,8 +96,8 @@ impl TileThermopile {
             "water" | "flowing_water" => (0, 25),
             "lava" | "flowing_lava" => (100, 0),
             "torch" | "wall_torch" => (5, 0),
-            "fire" => (3, 0),
-            "lit_furnace" | "burning_furnace" => (25, 0),
+            "fire" | "soul_fire" => (25, 0),
+            "jack_o_lantern" => (3, 0),
             _ => (0, 0),
         }
     }
@@ -116,6 +118,47 @@ impl TileThermopile {
     /// Whether thermal conditions permit melting adjacent ice, snow or water ($T_{\text{hot}} \ge 100$).
     pub fn melts_neighbors(&self) -> bool {
         self.t_hot >= 100
+    }
+
+    /// What a rescan does to the blocks around while it runs hot: their index in `around` and what
+    /// each becomes. Lava sets, one block at a time (`source`: a still block, and obsidian), and
+    /// ice and snow melt. `one_in(n)` is true once in `n` times.
+    pub fn weathers(
+        &self,
+        around: &[(&str, bool); 6],
+        nether: bool,
+        mut one_in: impl FnMut(u32) -> bool,
+    ) -> Vec<(usize, &'static str)> {
+        let mut out = Vec::new();
+        if self.lava_cools() {
+            for (i, &(block, source)) in around.iter().enumerate() {
+                if block == "minecraft:lava" && one_in(WEATHER_CHANCE) {
+                    let stone = if source {
+                        "minecraft:obsidian"
+                    } else {
+                        "redpower_2:basalt"
+                    };
+                    out.push((i, stone));
+                    break;
+                }
+            }
+        }
+        if self.melts_neighbors() {
+            for (i, &(block, _)) in around.iter().enumerate() {
+                if !one_in(WEATHER_CHANCE) {
+                    continue;
+                }
+                let left = match block {
+                    "minecraft:snow" => "minecraft:air",
+                    "minecraft:ice" | "minecraft:snow_block" if nether => "minecraft:air",
+                    "minecraft:ice" | "minecraft:snow_block" => "minecraft:water",
+                    _ => continue,
+                };
+                out.push((i, left));
+                break;
+            }
+        }
+        out
     }
 
     /// Returns true if the next tick will trigger a neighbor rescan.
@@ -146,7 +189,7 @@ impl TileThermopile {
 
         let min_temp = self.t_hot.min(self.t_cold).max(0);
         let gen = THERMOPILE_GEN_RATE * (min_temp as f64);
-        self.cond.add_charge(gen);
+        self.cond.apply_direct(gen);
         (gen, rescanned)
     }
 
@@ -282,6 +325,45 @@ mod tests {
         therm.t_cold = 200;
         assert!(therm.lava_cools());
         assert!(therm.melts_neighbors());
+    }
+
+    #[test]
+    fn fire_is_hot_and_a_furnace_is_not() {
+        let heat = |id| TileThermopile::block_heat(id, false);
+        assert_eq!(heat("minecraft:fire"), (25, 0));
+        assert_eq!(heat("minecraft:jack_o_lantern"), (3, 0));
+        assert_eq!(heat("minecraft:torch"), (5, 0));
+        assert_eq!(heat("minecraft:furnace"), (0, 0));
+    }
+
+    #[test]
+    fn a_hot_thermopile_wears_what_is_around_it() {
+        let mut t = TileThermopile::new();
+        let around = [
+            ("minecraft:lava", false),
+            ("minecraft:lava", true),
+            ("minecraft:ice", false),
+            ("minecraft:snow", false),
+            ("minecraft:stone", false),
+            ("minecraft:air", false),
+        ];
+        assert!(t.weathers(&around, false, |_| true).is_empty(), "cool");
+        (t.t_hot, t.t_cold) = (200, 150);
+        let melted = [(2, "minecraft:water")];
+        assert_eq!(t.weathers(&around, false, |_| true), melted);
+        assert_eq!(
+            t.weathers(&around, true, |_| true),
+            [(2, "minecraft:air")],
+            "the Nether"
+        );
+        t.t_cold = 200;
+        let both = [(0, "redpower_2:basalt"), (2, "minecraft:water")];
+        assert_eq!(t.weathers(&around, false, |_| true), both);
+        // The second lava is a source, and the snow is next after the ice is spared.
+        let mut rolls = [false, true, true, true, false, true].into_iter();
+        let late = t.weathers(&around, false, |_| rolls.next().unwrap());
+        assert_eq!(late, [(1, "minecraft:obsidian"), (3, "minecraft:air")]);
+        assert!(t.weathers(&around, false, |_| false).is_empty());
     }
 
     #[test]

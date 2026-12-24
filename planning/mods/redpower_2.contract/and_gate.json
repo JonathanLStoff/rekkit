@@ -15,6 +15,38 @@
   },
   "scenarios": [
     {
+      "name": "outputs redstone signal when one input is high",
+      "for": [
+        "and_gate"
+      ],
+      "level": 1,
+      "covers": [
+        "outputs redstone signal when one input is high"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "redpower_2:and_gate[facing=west]"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "redpower_2:and_gate"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
       "name": "outputs redstone signal only when all active inputs are high",
       "for": [
         "and_gate"
@@ -26,46 +58,94 @@
       "steps": [
         {
           "setblock": [
+            2,
             0,
-            0,
-            0,
-            "redpower_2:and_gate"
+            1,
+            "minecraft:redstone_lamp"
           ]
         },
         {
-          "expect_block": [
+          "setblock": [
+            1,
             0,
-            0,
-            0,
-            "redpower_2:and_gate"
+            1,
+            "redpower_2:and_gate[facing=west]"
           ]
-        }
-      ]
-    },
-    {
-      "name": "outputs redstone signal only when all active inputs are high",
-      "for": [
-        "and_gate"
-      ],
-      "level": 1,
-      "covers": [
-        "outputs redstone signal only when all active inputs are high"
-      ],
-      "steps": [
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "redstone_lamp.*lit[^a-z]+false"
+          ]
+        },
         {
           "setblock": [
             0,
             0,
-            0,
-            "redpower_2:and_gate"
+            1,
+            "minecraft:redstone_block"
           ]
         },
         {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
           "expect_block": [
+            2,
+            0,
+            1,
+            "redstone_lamp.*lit[^a-z]+false"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "redstone_lamp.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
             0,
             0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            2,
             0,
-            "redpower_2:and_gate"
+            1,
+            "redstone_lamp.*lit[^a-z]+false"
           ]
         }
       ]

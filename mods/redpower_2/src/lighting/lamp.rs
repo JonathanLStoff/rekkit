@@ -113,6 +113,36 @@ impl LampKind {
     }
 }
 
+/// The block a lamp should be, `powered` or not, where that is another one: these lamps are a
+/// dark and a lit block each, as the original's were. [`LAMP_BLOCK_ID`] is not one of them.
+pub fn swapped(id: &str, powered: bool) -> Option<&'static str> {
+    let (dark, lit, inverted) = match id.strip_prefix("redpower_2:")? {
+        "lamp_lit" => (LAMP_BLOCK_ID, "redpower_2:lamp_lit", false),
+        "lamp_inverted" | "inverted_lamp" | "lamp_inverted_lit" => {
+            (LAMP_INVERTED_BLOCK_ID, LAMP_INVERTED_LIT_BLOCK_ID, true)
+        }
+        "lumar_fixture" | "lumar_fixture_lit" => (
+            "redpower_2:lumar_fixture",
+            "redpower_2:lumar_fixture_lit",
+            false,
+        ),
+        "lumar_fixture_inverted" | "lumar_fixture_inverted_lit" => (
+            "redpower_2:lumar_fixture_inverted",
+            "redpower_2:lumar_fixture_inverted_lit",
+            true,
+        ),
+        "cage_lamp" | "cage_lamp_lit" => (CAGE_LAMP_BLOCK_ID, "redpower_2:cage_lamp_lit", false),
+        "cage_lamp_inverted" | "cage_lamp_inverted_lit" => (
+            CAGE_LAMP_INVERTED_BLOCK_ID,
+            "redpower_2:cage_lamp_inverted_lit",
+            true,
+        ),
+        _ => return None,
+    };
+    let wanted = if powered != inverted { lit } else { dark };
+    (wanted != id).then_some(wanted)
+}
+
 /// Determine whether a given block ID is any lamp variant.
 pub fn is_lamp_block(id: &str) -> bool {
     LampKind::from_block_id(id).is_some()
@@ -255,6 +285,26 @@ pub fn pass1_bloom(block_id: &str, color: u8) -> Option<Pass1BloomInfo> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lamps_swap_for_their_lit_block() {
+        assert_eq!(
+            swapped("redpower_2:lumar_fixture", true),
+            Some("redpower_2:lumar_fixture_lit")
+        );
+        assert_eq!(swapped("redpower_2:lumar_fixture", false), None);
+        assert_eq!(
+            swapped("redpower_2:lamp_inverted", false),
+            Some(LAMP_INVERTED_LIT_BLOCK_ID)
+        );
+        assert_eq!(
+            swapped("redpower_2:lamp_inverted_lit", true),
+            Some(LAMP_INVERTED_BLOCK_ID)
+        );
+        assert_eq!(swapped("redpower_2:cage_lamp_inverted_lit", false), None);
+        assert_eq!(swapped("redpower_2:lamp_lit", false), Some(LAMP_BLOCK_ID));
+        assert_eq!(swapped(LAMP_BLOCK_ID, true), None);
+    }
 
     #[test]
     fn test_lamp_constants_and_colors() {

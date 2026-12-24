@@ -40,6 +40,11 @@ fn tooltip(stack: &ItemStack, lines: &mut Vec<(Text, u32)>) {
         "redpower_2:athame" => {
             lines.push((Text::literal("+25 Damage vs Endermen"), 0xFFAA00));
         }
+        "redpower_2:plan" => {
+            for line in rekkit_redpower_2::table::lines(stack) {
+                lines.push((Text::literal(line), 0xAAAAAA));
+            }
+        }
         _ => {}
     }
 }

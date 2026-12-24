@@ -493,7 +493,7 @@ fn test_blutricity_devices_solar_thermopile_wind_battery_transformer() {
     let mut solar = SolarPanelState::new();
     let current = solar.tick(true, true, false);
     assert_eq!(current, 2.0);
-    assert_eq!(solar.conductor.charge, 2.0);
+    assert_eq!(solar.conductor.charge, 0.1); // for a twentieth of a second
 
     // Nighttime or storm -> 0 current
     assert_eq!(solar.tick(true, false, false), 0.0);
@@ -676,7 +676,7 @@ fn test_alloy_furnace_recipes_solid_fuel_and_blulectric() {
     // 1. Red Alloy: 4x redstone + 1x copper -> 1x red_alloy_ingot
     let mut f1 = AlloyFurnaceState::new();
     f1.inventory.slots[0] = Some(ItemStack::new("minecraft:redstone", 4));
-    f1.inventory.slots[1] = Some(ItemStack::new("redpower_2:copper_ingot", 1));
+    f1.inventory.slots[1] = Some(ItemStack::new("minecraft:copper_ingot", 1));
     f1.inventory.slots[AlloyFurnaceState::FUEL_SLOT] = Some(ItemStack::new("minecraft:coal", 1));
     for _ in 0..AlloyFurnaceState::SMELT_TICKS {
         f1.tick(false);
@@ -702,7 +702,7 @@ fn test_alloy_furnace_recipes_solid_fuel_and_blulectric() {
 
     // 3. Brass: 3x copper + 1x tin -> 4x brass_ingot
     let mut f3 = AlloyFurnaceState::new();
-    f3.inventory.slots[0] = Some(ItemStack::new("redpower_2:copper_ingot", 3));
+    f3.inventory.slots[0] = Some(ItemStack::new("minecraft:copper_ingot", 3));
     f3.inventory.slots[1] = Some(ItemStack::new("redpower_2:tin_ingot", 1));
     f3.inventory.slots[AlloyFurnaceState::FUEL_SLOT] = Some(ItemStack::new("minecraft:coal", 1));
     for _ in 0..AlloyFurnaceState::SMELT_TICKS {
@@ -959,11 +959,11 @@ fn test_serialization_round_trips_all_domain_types() {
 
     // AlloyFurnaceState
     let mut furnace = AlloyFurnaceState::new();
-    furnace.inventory.slots[0] = Some(ItemStack::new("redpower_2:copper_ingot", 3));
+    furnace.inventory.slots[0] = Some(ItemStack::new("minecraft:copper_ingot", 3));
     let furnace_rt = roundtrip(&furnace);
     assert_eq!(
         furnace_rt.inventory.slots[0].as_ref().unwrap().item_id,
-        "redpower_2:copper_ingot"
+        "minecraft:copper_ingot"
     );
 
     // SickleVariant
@@ -1037,8 +1037,8 @@ fn test_spatial_vector3_and_worldcoord_parity() {
 
 #[test]
 fn test_native_hooks_api40_lifecycle_and_namespace_isolation() {
-    assert_eq!(BLOCK_IDS.len(), 113);
-    assert_eq!(ITEM_IDS.len(), 88);
+    assert_eq!(BLOCK_IDS.len(), 115);
+    assert_eq!(ITEM_IDS.len(), 130);
 
     let mut rp = RedPower2Mod::default();
 

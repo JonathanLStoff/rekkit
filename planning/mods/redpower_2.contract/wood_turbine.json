@@ -14,19 +14,74 @@
       ],
       "steps": [
         {
-          "use": "redpower_2:wood_turbine",
-          "on": [
+          "command": "weather rain"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "fill ~-2 ~ ~ ~6 ~10 ~8 minecraft:air"
+        },
+        {
+          "setblock": [
+            2,
             0,
-            0,
-            0
+            1,
+            "redpower_2:wind_turbine[facing=north]"
           ]
         },
         {
-          "ctl": [
-            "inventory"
-          ],
-          "expect": "redpower_2:wood_turbine"
+          "command": "data merge block ~2 ~ ~3 {Items:[{Slot:0b,id:\"redpower_2:wood_turbine\",count:1}]}"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "wmt: \"0\""
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "redpower_2:wind_turbine[facing=up]"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {Items:[{Slot:0b,id:\"redpower_2:wood_turbine\",count:1}]}"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "voltage: \"([1-9]|0\\.[1-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "minecraft:damage[^}]*1"
+          ]
+        },
+        {
+          "command": "weather clear"
         }
+      ],
+      "area": [
+        9,
+        9,
+        10
       ]
     }
   ],

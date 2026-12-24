@@ -14,65 +14,9 @@
       "for": [
         "thermopile"
       ],
-      "level": 3,
+      "level": 1,
       "covers": [
         "generates blutricity from temperature differential between adjacent blocks"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:thermopile"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:thermopile"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "conducts blutricity to adjacent conductors",
-      "for": [
-        "thermopile"
-      ],
-      "level": 4,
-      "covers": [
-        "conducts blutricity to adjacent conductors"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:thermopile"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:thermopile"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "keeps its power state when its chunk reloads",
-      "for": [
-        "thermopile"
-      ],
-      "level": 5,
-      "covers": [
-        "keeps its power state when its chunk reloads"
       ],
       "steps": [
         {
@@ -98,26 +42,182 @@
       "for": [
         "thermopile"
       ],
-      "level": 1,
+      "level": 3,
       "covers": [
         "generates blutricity from temperature differential between adjacent blocks"
       ],
       "steps": [
         {
           "setblock": [
-            0,
+            1,
             0,
             0,
             "redpower_2:thermopile"
           ]
         },
         {
-          "expect_block": [
+          "setblock": [
+            1,
             0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "use": "redpower_2:voltmeter",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Reading (?!0\\.00V)\\d+\\.\\d\\dV \\d+\\.\\d\\dA"
+        }
+      ]
+    },
+    {
+      "name": "conducts blutricity to adjacent conductors",
+      "for": [
+        "thermopile"
+      ],
+      "level": 4,
+      "covers": [
+        "conducts blutricity to adjacent conductors"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
             0,
             0,
             "redpower_2:thermopile"
           ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:snow_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:wire_blutricity"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "redpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~1 ~ ~2 {charge:\"364.0\"}"
+        },
+        {
+          "command": "data merge block ~3 ~ ~2 {charge:\"364.0\"}"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "stored: \"(?!0(\\.0)?\")[0-9.]+\""
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "keeps its power state when its chunk reloads",
+      "for": [
+        "thermopile"
+      ],
+      "level": 5,
+      "covers": [
+        "keeps its power state when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "redpower_2:thermopile"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "use": "redpower_2:voltmeter",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Reading (?!0\\.00V)\\d+\\.\\d\\dV \\d+\\.\\d\\dA"
         }
       ]
     }

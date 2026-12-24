@@ -2,7 +2,12 @@
   "shape": "full",
   "facing": "all",
   "faces": {
-    "all": "eloraam/machine/machine1.png#226"
+    "north": "eloraam/machine/machine2.png#16",
+    "east": "eloraam/machine/machine2.png#30",
+    "south": "eloraam/machine/machine2.png#23",
+    "west": "eloraam/machine/machine2.png#19",
+    "up": "eloraam/machine/machine2.png#24",
+    "down": "eloraam/machine/machine2.png#25"
   },
   "scenarios": [
     {
@@ -20,17 +25,86 @@
             0,
             0,
             0,
-            "redpower_2:transformer"
+            "redpower_2:battery_box"
           ]
         },
         {
-          "expect_block": [
+          "setblock": [
+            1,
             0,
             0,
+            "redpower_2:transformer[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
             0,
-            "redpower_2:transformer"
+            0,
+            "redpower_2:transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "redpower_2:battery_box"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "redpower_2:transformer[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "redpower_2:battery_box"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "redpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "command": "data merge block ~-1 ~ ~4 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "charge: \"[1-9]"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            2,
+            "charge: \"0\\.0"
           ]
         }
+      ],
+      "area": [
+        8,
+        6
       ]
     },
     {
@@ -48,17 +122,78 @@
             0,
             0,
             0,
-            "redpower_2:transformer"
+            "redpower_2:battery_box"
           ]
         },
         {
-          "expect_block": [
+          "command": "data merge block ~0 ~ ~2 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "setblock": [
+            1,
             0,
             0,
+            "redpower_2:wire_blutricity"
+          ]
+        },
+        {
+          "setblock": [
+            2,
             0,
-            "redpower_2:transformer"
+            0,
+            "redpower_2:transformer[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "redpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "voltage: \"0\\.0000"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "redpower_2:transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "redpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "voltage: \"[1-9]\\d"
           ]
         }
+      ],
+      "area": [
+        8,
+        6
       ]
     },
     {
@@ -73,20 +208,33 @@
       "steps": [
         {
           "setblock": [
-            0,
+            1,
             0,
             0,
             "redpower_2:transformer"
           ]
         },
         {
-          "expect_block": [
+          "command": "data merge block ~1 ~ ~2 {charge:\"400.0\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            1,
             0,
             0,
-            0,
-            "redpower_2:transformer"
+            "voltage: \"([1-9]|0\\.[1-9])"
           ]
         }
+      ],
+      "area": [
+        8,
+        6
       ]
     },
     {

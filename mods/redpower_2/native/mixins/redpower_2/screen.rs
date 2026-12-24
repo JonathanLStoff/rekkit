@@ -2,6 +2,8 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
     if screen.is_some() || !block.starts_with("redpower_2:") {
         return;
     }
+    // Screens the original shows without the player's inventory.
+    const OFF: f32 = -9999.0;
     match block {
         "redpower_2:alloy_furnace" => {
             let mut slots: Vec<Option<[f32; 2]>> = vec![
@@ -24,8 +26,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 84.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:blulectric_alloy_furnace" => {
@@ -48,20 +49,19 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 84.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:blulectric_furnace" => {
-            let slots = vec![Some([62.0, 35.0]), Some([126.0, 35.0]), None];
+            // The furnace menu's fuel slot is not used: the result is its third.
+            let slots = vec![Some([62.0, 35.0]), None, Some([126.0, 35.0])];
             *screen = Some(NativeScreen {
                 width: 176.0,
                 height: 166.0,
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 84.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:project_table" => {
@@ -103,8 +103,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 140.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:buffer_chest" | "redpower_2:buffer" => {
@@ -121,8 +120,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 104.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:manager" => {
@@ -139,8 +137,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 104.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:charging_bench" => {
@@ -157,8 +154,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 104.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:deployer"
@@ -166,9 +162,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
         | "redpower_2:item_detector"
         | "redpower_2:retriever"
         | "redpower_2:ejector"
-        | "redpower_2:relay"
-        | "redpower_2:transposer"
-        | "redpower_2:sortron" => {
+        | "redpower_2:relay" => {
             let slots = vec![
                 Some([62.0, 17.0]),
                 Some([80.0, 17.0]),
@@ -186,8 +180,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 84.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:battery_box" => {
@@ -208,8 +201,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 88.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:wind_turbine" => {
@@ -221,8 +213,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 85.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:regulator" => {
@@ -248,8 +239,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 25.0,
                 inventory_y: 85.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:assembler" => {
@@ -271,8 +261,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 113.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:sorting_machine" => {
@@ -289,8 +278,7 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 slots,
                 inventory_x: 8.0,
                 inventory_y: 140.0,
-                own_labels: false,
-                own_background: false,
+                own_labels: true,
             });
         }
         "redpower_2:timer" | "redpower_2:sequencer" | "redpower_2:state_cell" => {
@@ -298,10 +286,9 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 width: 228.0,
                 height: 82.0,
                 slots: Vec::new(),
-                inventory_x: 8.0,
-                inventory_y: 84.0,
+                inventory_x: OFF,
+                inventory_y: OFF,
                 own_labels: true,
-                own_background: false,
             });
         }
         "redpower_2:counter" => {
@@ -309,10 +296,9 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 width: 228.0,
                 height: 117.0,
                 slots: Vec::new(),
-                inventory_x: 8.0,
-                inventory_y: 84.0,
+                inventory_x: OFF,
+                inventory_y: OFF,
                 own_labels: true,
-                own_background: false,
             });
         }
         "redpower_2:display" | "redpower_2:monitor" => {
@@ -320,10 +306,9 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 width: 350.0,
                 height: 230.0,
                 slots: Vec::new(),
-                inventory_x: 8.0,
-                inventory_y: 140.0,
+                inventory_x: OFF,
+                inventory_y: OFF,
                 own_labels: true,
-                own_background: false,
             });
         }
         "redpower_2:cpu" => {
@@ -331,21 +316,19 @@ fn custom_screen(block: &str, screen: &mut Option<NativeScreen>) {
                 width: 227.0,
                 height: 145.0,
                 slots: Vec::new(),
-                inventory_x: 8.0,
-                inventory_y: 84.0,
+                inventory_x: OFF,
+                inventory_y: OFF,
                 own_labels: true,
-                own_background: false,
             });
         }
-        "redpower_2:disk_drive" | "redpower_2:io_expander" => {
+        "redpower_2:disk_drive" | "redpower_2:io_expander" | "redpower_2:sortron" => {
             *screen = Some(NativeScreen {
                 width: 123.0,
                 height: 81.0,
                 slots: Vec::new(),
-                inventory_x: 8.0,
-                inventory_y: 84.0,
+                inventory_x: OFF,
+                inventory_y: OFF,
                 own_labels: true,
-                own_background: false,
             });
         }
         _ => {}

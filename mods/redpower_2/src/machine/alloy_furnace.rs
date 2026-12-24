@@ -461,4 +461,16 @@ mod tests {
         assert_eq!(quick_move_range(3), (11, 47, true));
         assert_eq!(quick_move_range(20), (0, 9, false));
     }
+
+    #[test]
+    fn rotation_and_side_mapping() {
+        // rotation 0 -> side 5
+        assert_eq!(rot_to_side(0), 5);
+        // rotation 1 -> side 3
+        assert_eq!(rot_to_side(1), 3);
+        // rotation 2 -> side 4
+        assert_eq!(rot_to_side(2), 4);
+        // rotation 3 -> side 2
+        assert_eq!(rot_to_side(3), 2);
+    }
 }

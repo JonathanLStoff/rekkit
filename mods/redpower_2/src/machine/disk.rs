@@ -55,6 +55,16 @@ pub fn read_system_image_sector(img: &[u8], sector: u32) -> [u8; SECTOR_SIZE] {
     buf
 }
 
+/// A sector's bytes from hex.
+fn sector_bytes(hex: &str) -> Option<Vec<u8>> {
+    if hex.len() != SECTOR_SIZE * 2 || !hex.is_ascii() {
+        return None;
+    }
+    (0..SECTOR_SIZE)
+        .map(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).ok())
+        .collect()
+}
+
 /// Generate a 16-character hexadecimal serial number (matching `DiskLib.generateSerialNumber`).
 pub fn generate_serial_number() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -214,6 +224,38 @@ impl FloppyDisk {
         }
     }
 
+    /// Saves what was written to a blank disk: `disk_label`, `disk_serial` and `disk_<sector>`.
+    pub fn save_nbt(&self, nbt: &mut HashMap<String, String>) {
+        if self.disk_type != FloppyDiskType::Blank {
+            return;
+        }
+        if let Some(label) = &self.label {
+            nbt.insert("disk_label".into(), label.clone());
+        }
+        if let Some(serial) = &self.serial {
+            nbt.insert("disk_serial".into(), serial.clone());
+        }
+        for (sector, bytes) in &self.sectors {
+            let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+            nbt.insert(format!("disk_{sector}"), hex);
+        }
+    }
+
+    pub fn load_nbt(&mut self, nbt: &HashMap<String, String>) {
+        if self.disk_type != FloppyDiskType::Blank {
+            return;
+        }
+        self.label = nbt.get("disk_label").cloned();
+        self.serial = nbt.get("disk_serial").cloned();
+        self.sectors = nbt
+            .iter()
+            .filter_map(|(k, v)| {
+                let sector = k.strip_prefix("disk_")?.parse().ok()?;
+                Some((sector, sector_bytes(v)?))
+            })
+            .collect();
+    }
+
     /// Low-level disk kind for command execution.
     pub fn disk_kind(&self) -> DiskKind {
         match self.disk_type {
@@ -357,6 +399,47 @@ impl DiskDrive {
         let disk = self.inserted_disk.take();
         self.has_disk = false;
         disk
+    }
+
+    /// Saves the drive, and the disk in it with every sector written to it.
+    pub fn save_nbt(&self, nbt: &mut HashMap<String, String>) {
+        let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+        nbt.insert("rbaddr".into(), self.rbaddr.to_string());
+        nbt.insert("act".into(), u8::from(self.active).to_string());
+        nbt.insert("actime".into(), self.access_time.to_string());
+        nbt.insert("sect".into(), self.sector.to_string());
+        nbt.insert("cmd".into(), (self.cmdreg & 0xFF).to_string());
+        nbt.insert("data".into(), hex(&self.databuf));
+        nbt.retain(|k, _| !k.starts_with("disk"));
+        let Some(disk) = &self.inserted_disk else {
+            return;
+        };
+        nbt.insert("disk".into(), disk.item_id().into());
+        disk.save_nbt(nbt);
+    }
+
+    pub fn from_nbt_map(nbt: &HashMap<String, String>) -> Self {
+        fn number<T: std::str::FromStr>(nbt: &HashMap<String, String>, key: &str, or: T) -> T {
+            nbt.get(key).and_then(|v| v.parse().ok()).unwrap_or(or)
+        }
+        let mut drive = Self::new();
+        drive.rbaddr = number(nbt, "rbaddr", DEFAULT_RBADDR);
+        drive.active = number(nbt, "act", 0u8) != 0;
+        drive.access_time = number(nbt, "actime", 0);
+        drive.sector = number(nbt, "sect", 0);
+        drive.cmdreg = match number(nbt, "cmd", 0) {
+            0xFF => -1,
+            command => command,
+        };
+        if let Some(data) = nbt.get("data").and_then(|t| sector_bytes(t)) {
+            drive.databuf = data;
+        }
+        if let Some(mut disk) = nbt.get("disk").and_then(|id| FloppyDisk::from_item_id(id)) {
+            disk.load_nbt(nbt);
+            drive.inserted_disk = Some(disk);
+            drive.has_disk = true;
+        }
+        drive
     }
 
     /// Read Redbus register (`TileDiskDrive.rbRead`).

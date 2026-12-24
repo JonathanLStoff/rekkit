@@ -60,7 +60,7 @@
   * Available in Neutral form (damage 768) and 16 dyed color variants (damage 769..784).
   * Connects directly to Insulated Wires (splitting out the matching color bit), Logic Gates, and Computer I/O Expanders.
 * **Bluewire (`TileBluewire`):**
-  * Transmits Blutricity (100V DC). Uninsulated (damage 1280) and Insulated (damage 1281).
+  * Blue Alloy Wire (damage 1280) carries 100V. Damage 1281 (`wire_blutricity_insulated`) is the 10kV Wire (`tile.bluewire10`, connect class 68): it joins only itself and the 10kV side of a transformer.
   * Internal resistance: $R = 0.01\,\Omega/\text{block}$ (`BluePowerConductor.getResistance`).
 * **Jacketed Wires / Cables (`MicroPlacementJacket`):**
   * Freestanding, rigid 1-block columnar conduits that do not require attachment to a solid supporting block face.
@@ -127,8 +127,8 @@
     Apply $-I_{\text{flow}}$ to local node, $+I_{\text{flow}}$ to neighbor node (using the pre-update current $I$ for parallel flow, followed by updating internal state to $I_{\text{next}}$).
 * **Generation Devices:**
   * **Solar Panel (`TileSolarPanel`):** Generates $2.0\text{ A}$ current when $V \le 100\text{V}$, block can see sky, is daytime, and world has no storm (`applyDirect(2.0)`).
-  * **Thermopile (`TileThermopile`):** Scans 6 faces every 20 ticks. Generates $0.005 \times \min(T_{\text{hot}}, T_{\text{cold}})\text{ A}$ when $V \le 100\text{V}$. Temperature ratings: Air (Nether +1, Overworld -1), Torch (+5), Fire (+3), Lava (+100), Burning Furnace (+25), Water (-25), Snow layer (-50), Ice/Snow block (-100).
-  * **Wind Turbine (`TileWindTurbine`):** Raytraces unobstructed air in 4 cardinal directions (224 rays for vertical turbine, 340 rays for horizontal windmill). Applies $P / 5\text{ W}$ per tick when $V \le 130\text{V}$ and brakes released. Durability wear: 1 damage to sails every 6,600 ticks (~5.5 minutes). Redstone signal engages mechanical brakes, halting generation.
+  * **Thermopile (`TileThermopile`):** Scans 6 faces every 20 ticks. Generates $0.005 \times \min(T_{\text{hot}}, T_{\text{cold}})\text{ A}$ when $V \le 100\text{V}$. Temperature ratings: Air (Nether +1, Overworld -1), Torch (+5), Fire (+25), Jack o'lantern (+3), Lava (+100), Water (-25), Snow layer (-50), Ice/Snow block (-100).
+  * **Wind Turbine (`TileWindTurbine`):** The rotor unfolds only with room for it: a wind turbine (7 x 7 x 7 above) on a machine that faces up, a windmill (17 x 17 in front) on one that faces sideways. Once a second it feels one line of air (224 lines of 10 blocks for the turbine, 289 of 20 for the windmill; their sum is the efficiency) and reads the wind (`EnvironLib.getWindSpeed`: noise over time, times $\sqrt{y}/16$, more in rain and thunder, 0.5 in the Nether). Power is $2 w e / 2240$ (turbine) or $w e / 5780$ (windmill) with $w$ in ten thousandths; $P / 5\text{ W}$ goes in per tick when $V \le 130\text{V}$. Brakes close above 110 V and open below 100 V; there is no redstone brake. A rotor wears by 1 of 1,000 every 6,600 ticks of turning and leaves its iron core.
 * **Storage & Transmission:**
   * **Battery Box (`TileBatteryBox`):** Stores 6,000 storage units (~1,200,000 W-t). Charges when $V > 90\text{V}$ ($n = \min((V\times 10 - 900)/10, 10)$, draws $n \times 1000\text{ W}$); discharges when $V < 80\text{V}$ and not redstone-powered ($n = \min((800 - V\times 10)/10, 10)$, applies $n \times 1000\text{ W}$). Charges/discharges BT Battery items in slots 0 and 1 at up to 25 units/tick.
   * **Transformer (`TileTransformer`):** Steps voltage between 100V low-voltage network and 10,000V high-voltage long-distance transmission line ($100\times$ step-up/down, `Vcap2 = Vcap1 * 100.0`, `Iin2 = Iin1 * 100.0`).
@@ -251,8 +251,10 @@
 1. **Solar Panel (`redpower_2:solar_panel`):** 1/4-block flat panel. Generates 2.0A daytime current.
 2. **Thermopile (`redpower_2:thermopile`):** Solid block. Generates current from thermal gradients across 6 faces.
 3. **Wind Turbine (`redpower_2:wind_turbine`):** Multiblock mast turbine. Converts wind speed into current.
-4. **Pump (`redpower_2:pump`):** Pumping station with +1000 outlet pressure and -1000 inlet pressure. Moves fluids through pipes.
-5. **Grate (`redpower_2:grate`):** Sucks liquid blocks from the world under suction, or pours liquids into the world under pressure.
+4. **Pump (`redpower_2:pump`):** +1000 pressure at its outlet and -1000 at its intake while it is at a stroke (16 ticks), 0 between two. At tick 8 it draws 10,000 units and moves what its intake buffer holds to its outlet buffer (1000 mB each); it draws 200 a tick besides. It never touches the world: liquid comes in and goes out by a grate, a pipe or a tank.
+5. **Grate (`redpower_2:grate`):** Holds 1000 mB; its pressure is its pipe's, one step nearer 0. Every 5 ticks it takes a whole source from the world below -100 (farthest of the highest first, through at most 32,768 connected blocks), or pours one above +100 (lowest open cell first).
+   * **Pipes** hold 1000 mB each. Pressure is the mean of the neighbours plus their sign, at least a step short of the strongest. On every tick liquid goes to each joined neighbour whose pressure is no higher: $\max(25 \text{ if the pressure is lower}, (l_1 - l_2) / 2)$, one kind of liquid only (`PipeLib.movePipeLiquid`).
+   * **Facing when placed** (`TileMachine.getFacing`): the front looks back at the player; up or down when they stand within 2 blocks and their eyes are more than 2 above or below the block's floor. Grate and accelerator face away; a transformer's 100 V side is the far one; a pump lies across, outlet to the player's right.
 6. **Transformer (`redpower_2:transformer`):** Steps voltage between 100V and 10,000V.
 7. **Battery Box (`redpower_2:battery_box`):** 6,000 storage units capacity. Discharges when unpowered.
 8. **Blulectric Engine (`redpower_2:blulectric_engine`):** Converts Blutricity into BuildCraft MJ (512 MJ flywheel).
@@ -342,8 +344,8 @@
 | `redpower_2:wire_red_alloy` | Red Alloy Wire | `BlockMicro` damage 256 |
 | `redpower_2:wire_insulated` | Insulated Wire (16 colors) | `BlockMicro` damage 512..527 |
 | `redpower_2:wire_bundled` | Bundled Cable (Neutral + 16 colors) | `BlockMicro` damage 768..784 |
-| `redpower_2:wire_blutricity` | Bluewire | `BlockMicro` damage 1280 |
-| `redpower_2:wire_blutricity_insulated` | Insulated Bluewire | `BlockMicro` damage 1281 |
+| `redpower_2:wire_blutricity` | Blue Alloy Wire | `BlockMicro` damage 1280 |
+| `redpower_2:wire_blutricity_insulated` | 10kV Wire | `BlockMicro` damage 1281 |
 | `redpower_2:wire_jacketed` | Jacketed Wire | `BlockMicro` damage 16384+ |
 | `redpower_2:cable_jacketed` | Jacketed Cable | `BlockMicro` damage 16640+ |
 | `redpower_2:wire_jacketed_blutricity` | Jacketed Bluewire | `BlockMicro` damage 16896+ |

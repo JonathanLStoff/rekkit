@@ -225,6 +225,26 @@ class Mod:
         return px[: w * w]  # an animated strip's first frame
 
 
+# What eloraam's sheets hold where no sprite is.
+UNUSED_TILE = (214, 127, 255)
+
+
+def unused_tiles(mod: "Mod") -> list[tuple[str, str]]:
+    """Models that draw a sprite number the original's sheet leaves empty, with that texture."""
+    found, blank = [], {}
+    for kind in ("block", "item"):
+        for path in sorted((mod.assets / "models" / kind).glob("*.json")):
+            if not path.is_file():
+                continue
+            for ref in {r for r in mod.json(path).get("textures", {}).values() if isinstance(r, str)}:
+                if ref not in blank:
+                    pixels = mod.texture_pixels(ref)
+                    blank[ref] = bool(pixels) and all(tuple(p[:3]) == UNUSED_TILE for p in pixels)
+                if blank[ref]:
+                    found.append((path.stem, ref))
+    return found
+
+
 def default_variant(blockstate: dict) -> dict | None:
     """The variant a block placed facing north (or with no state) shows."""
     variants = blockstate.get("variants")
@@ -561,6 +581,10 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 del problems[mark:]
         if first:
             problems.append(first)
+
+    for name, ref in unused_tiles(mod):
+        problem(name, "texture", "asset-smith",
+                f"{ref} is an empty tile of the original's sheet: the sprite number is wrong; read it from the renderer's Java")
 
     required_block = ("shape", "facing", "gui")
     for name, entry in sorted(blocks.items()):

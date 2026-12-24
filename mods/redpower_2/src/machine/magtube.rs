@@ -264,6 +264,7 @@ mod tests {
             count: n,
             damage: 0,
             max_stack_size: 64,
+            extra: None,
         }
     }
 

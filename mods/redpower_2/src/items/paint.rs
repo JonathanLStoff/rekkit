@@ -9,6 +9,7 @@
 //! - Dips dry brushes into paint cans to load them with color.
 //! - Colors pneumatic tubes, bundled cables, jacketed wires, and canvas bags on right-click.
 
+use crate::tubes::joins::PAINTS;
 use crate::ItemStack;
 
 pub const DRY_PAINT_BRUSH_ID: &str = "redpower_2:dry_paint_brush";
@@ -45,6 +46,44 @@ pub fn color_name(color_idx: u8) -> &'static str {
         .unwrap_or("white")
 }
 
+/// The paint of an item of a family of 16: `paint_brush` itself is the white one, the others
+/// carry their colour in front.
+fn paint_in(item: &str, kind: &str) -> Option<&'static str> {
+    let color = item.strip_prefix("redpower_2:")?.strip_suffix(kind)?;
+    let color = if color.is_empty() {
+        "white"
+    } else {
+        color.strip_suffix('_').filter(|c| *c != "white")?
+    };
+    PAINTS.into_iter().find(|p| *p == color)
+}
+
+/// The colour a loaded brush paints.
+pub fn brush_paint(item: &str) -> Option<&'static str> {
+    paint_in(item, "paint_brush")
+}
+
+/// The colour in a paint can.
+pub fn can_paint(item: &str) -> Option<&'static str> {
+    paint_in(item, "paint_can")
+}
+
+/// The brush loaded with `color`.
+pub fn brush_id(color: &str) -> String {
+    match color {
+        "white" => PAINT_BRUSH_ID.to_string(),
+        color => format!("redpower_2:{color}_paint_brush"),
+    }
+}
+
+/// The can of `color`.
+pub fn can_id(color: &str) -> String {
+    match color {
+        "white" => PAINT_CAN_ID.to_string(),
+        color => format!("redpower_2:{color}_paint_can"),
+    }
+}
+
 /// Fills an empty paint can with a dye to produce a loaded paint can with 15 applications.
 pub fn fill_paint_can(empty_can: &ItemStack, _dye_color_idx: u8) -> Option<ItemStack> {
     if empty_can.item_id != EMPTY_PAINT_CAN_ID {
@@ -61,7 +100,8 @@ pub fn fill_paint_can(empty_can: &ItemStack, _dye_color_idx: u8) -> Option<ItemS
 /// Decrements the paint can's remaining uses. When exhausted, replaces can with `empty_paint_can`.
 /// Returns the loaded paint brush.
 pub fn dip_paint_brush(can: &mut ItemStack, dry_brush: &ItemStack) -> Option<ItemStack> {
-    if can.item_id != PAINT_CAN_ID || dry_brush.item_id != DRY_PAINT_BRUSH_ID {
+    let color = can_paint(&can.item_id)?;
+    if dry_brush.item_id != DRY_PAINT_BRUSH_ID {
         return None;
     }
 
@@ -70,16 +110,14 @@ pub fn dip_paint_brush(can: &mut ItemStack, dry_brush: &ItemStack) -> Option<Ite
         *can = ItemStack::new(EMPTY_PAINT_CAN_ID, 1);
     }
 
-    let mut brush = ItemStack::new(PAINT_BRUSH_ID, 1);
-    brush.damage = 0;
-    Some(brush)
+    Some(ItemStack::new(brush_id(color), 1))
 }
 
 /// Applies one coating of paint to a target block/item, degrading brush durability.
 ///
 /// When the brush reaches 15 uses, it reverts into a `dry_paint_brush`.
 pub fn use_paint_brush(brush: &mut ItemStack) -> bool {
-    if brush.item_id != PAINT_BRUSH_ID {
+    if brush_paint(&brush.item_id).is_none() {
         return false;
     }
 
@@ -115,6 +153,19 @@ mod tests {
 
         // Can is now empty
         assert_eq!(can.item_id, EMPTY_PAINT_CAN_ID);
+    }
+
+    #[test]
+    fn a_can_colours_the_brush_it_fills() {
+        let mut can = ItemStack::new("redpower_2:light_blue_paint_can", 1);
+        let dry = ItemStack::new(DRY_PAINT_BRUSH_ID, 1);
+        let brush = dip_paint_brush(&mut can, &dry).expect("dips brush");
+        assert_eq!(brush.item_id, "redpower_2:light_blue_paint_brush");
+        assert_eq!(can.damage, 1);
+        assert_eq!(brush_paint(&brush.item_id), Some("light_blue"));
+        assert_eq!(brush_paint(PAINT_BRUSH_ID), Some("white"));
+        assert_eq!(brush_paint(DRY_PAINT_BRUSH_ID), None);
+        assert_eq!(can_paint(EMPTY_PAINT_CAN_ID), None);
     }
 
     #[test]

@@ -1,89 +1,189 @@
-//! Wind Turbine (`redpower_2:wind_turbine`): port of `TileWindTurbine` and `ContainerWindTurbine`.
+//! Wind Turbine (`redpower_2:wind_turbine`): `TileWindTurbine`, `ItemWindmill` and `EnvironLib`.
 //!
-//! Features:
-//! - 1-slot GUI layout at `[80, 35]` holding the turbine rotor (`ItemWindmill` / `wood_sail`).
-//! - Raytraces clear air space in front of the rotor across 289 samples for up to 5780 efficiency.
-//! - Rotor durability degradation: 1 point of durability lost per 6600 ticks of operation.
-//! - Broken rotor converts into broken item / wooden sail (`redpower_2:wood_sail`).
-//! - Mechanical redstone brake: halts rotation and generation when powered by redstone.
-//! - Automatic overvoltage brake: engages at $V > 110.0\text{V}$, releases at $V < 100.0\text{V}$.
-//! - Power application into Blutricity grid up to $130.0\text{V}$ safe limit.
-//! - Chunk reload persistence for rotor slot, power state, efficiency, and brake engagement.
+//! The rotor in its one slot unfolds where there is room for it: a turbine stands on a machine
+//! that faces up, a windmill hangs before one that faces sideways. It feels for walls one line of
+//! air a second, turns with the wind and brakes itself above 110 V until it is below 100 V.
 
-use crate::BluePowerConductor;
-use crate::{
-    ItemStack, BLUTRICITY_CONDUCTOR_RESISTANCE, BLUTRICITY_NOMINAL_VOLTAGE,
-    BLUTRICITY_WIND_MAX_VOLTAGE,
-};
+use crate::{BluePowerConductor, Direction, ItemStack};
 use std::collections::HashMap;
 
-/// Block ID in `redpower_2`.
-pub const TURBINE_BLOCK_ID: &str = "redpower_2:wind_turbine";
-/// Tile entity name in `GameRegistry`.
-pub const TURBINE_TE_NAME: &str = "RPWindTurbine";
-/// Wooden sail item ID.
-pub const WOOD_SAIL_ID: &str = "redpower_2:wood_sail";
-/// Wooden windmill item ID.
-pub const WINDMILL_WOOD_ID: &str = "redpower_2:windmill_wood";
-/// Metadata index in `BlockMachine`.
-pub const TURBINE_METADATA: u8 = 9;
-/// Overvoltage brake threshold in Volts (110V).
-pub const TURBINE_BRAKE_VOLTAGE: f64 = 110.0;
-/// Brake release voltage in Volts (100V).
-pub const TURBINE_BRAKE_RELEASE_VOLTAGE: f64 = BLUTRICITY_NOMINAL_VOLTAGE;
-/// Maximum operational voltage in Volts (130V).
-pub const TURBINE_MAX_SAFE_VOLTAGE: f64 = BLUTRICITY_WIND_MAX_VOLTAGE;
-/// Default capacitance in Farads ($C = 4.0\text{ F}$, $1/C = 0.25$).
-pub const TURBINE_CAPACITANCE: f64 = 4.0;
-/// Ticks of continuous operation per point of rotor durability damage (6600 ticks).
-pub const ROTOR_DEGRADE_INTERVAL: u32 = 6600;
-/// Default maximum durability for a wooden windmill rotor.
-pub const ROTOR_DEFAULT_MAX_DURABILITY: u16 = 1500;
-/// Total raytrace sample buffer size (17x17 = 289 samples).
-pub const RAYTRACE_SAMPLES: usize = 289;
-/// Maximum efficiency rating with full 20-block clearance (289 * 20 = 5780).
-pub const MAX_EFFICIENCY: i32 = 5780;
+/// The brakes close above this voltage and open again below the other.
+pub const BRAKE_ABOVE: f64 = 110.0;
+pub const RELEASE_BELOW: f64 = 100.0;
+/// No power goes in above this voltage.
+pub const FULL: f64 = 130.0;
+/// Ticks of turning that wear a rotor by one.
+pub const WEAR_TICKS: i32 = 6600;
+/// How much a rotor stands.
+pub const ROTOR_DURABILITY: u16 = 1000;
+/// Ticks between two looks at the wind and the surroundings.
+const LOOK_EVERY: u8 = 20;
 
-/// Windmill rotor orientation type.
+/// A kind of rotor (`ItemWindmill.windmillType`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WindmillType {
-    /// Vertical axis turbine (type 1).
-    Vertical = 1,
-    /// Horizontal axis turbine (type 2).
-    Horizontal = 2,
+pub enum Rotor {
+    /// The wind turbine: it turns about an upright axis.
+    Turbine,
+    /// The windmill, on an axis that lies.
+    Windmill,
 }
 
-/// State machine for `TileWindTurbine`.
+impl Rotor {
+    /// The rotor an item is.
+    pub fn of(item: &str) -> Option<Self> {
+        match item {
+            "redpower_2:wood_turbine" => Some(Self::Turbine),
+            "redpower_2:wood_windmill" => Some(Self::Windmill),
+            _ => None,
+        }
+    }
+
+    fn number(self) -> u8 {
+        match self {
+            Self::Turbine => 1,
+            Self::Windmill => 2,
+        }
+    }
+
+    fn numbered(n: u8) -> Option<Self> {
+        [Self::Turbine, Self::Windmill]
+            .into_iter()
+            .find(|r| r.number() == n)
+    }
+
+    /// Whether it fits a machine whose front looks to `front` (`canFaceDirection`).
+    pub fn fits(self, front: Direction) -> bool {
+        match self {
+            Self::Turbine => front == Direction::Up,
+            Self::Windmill => !matches!(front, Direction::Up | Direction::Down),
+        }
+    }
+
+    /// What is left of a worn out one (`getBrokenItem`): the iron of its core.
+    pub fn broken(self) -> ItemStack {
+        let count = match self {
+            Self::Turbine => 3,
+            Self::Windmill => 1,
+        };
+        ItemStack::new("minecraft:iron_ingot", count)
+    }
+
+    /// The blocks it takes up, from the machine (`getRelayBlockList`).
+    pub fn room(self, front: Direction) -> Vec<[i32; 3]> {
+        match self {
+            Self::Turbine => (-3..=3)
+                .flat_map(|x| (-3..=3).flat_map(move |z| (1..8).map(move |y| [x, y, z])))
+                .collect(),
+            Self::Windmill => {
+                let (f, s) = (front.offset(), beside(front));
+                (-8..=8)
+                    .flat_map(|a| (-8..=8).map(move |y| [f[0] + a * s[0], y, f[2] + a * s[2]]))
+                    .collect()
+            }
+        }
+    }
+
+    /// How many lines of air it feels along, and how far.
+    fn lines(self) -> (usize, u8) {
+        match self {
+            Self::Turbine => (224, 10),
+            Self::Windmill => (289, 20),
+        }
+    }
+
+    /// Line `n`: its first block from the machine and the way it goes (`traceAir0`, `traceAir1`).
+    fn line(self, n: usize, front: Direction) -> ([i32; 3], [i32; 3]) {
+        let n = n as i32;
+        match self {
+            Self::Turbine => {
+                let (y, a) = (1 + n / 28, n % 7 - 3);
+                match n / 7 % 4 {
+                    0 => ([a, y, -4], [0, 0, -1]),
+                    1 => ([-4, y, a], [-1, 0, 0]),
+                    2 => ([a, y, 4], [0, 0, 1]),
+                    _ => ([4, y, a], [1, 0, 0]),
+                }
+            }
+            Self::Windmill => {
+                let (f, s) = (front.offset(), beside(front));
+                let (y, a) = (n / 17, n % 17 - 8);
+                ([2 * f[0] + a * s[0], y, 2 * f[2] + a * s[2]], f)
+            }
+        }
+    }
+
+    /// Power and speed in wind of `wind` with `clear` blocks of air felt around it.
+    fn turns(self, wind: i32, clear: i32) -> (i32, i32) {
+        let (power, slow) = match self {
+            Self::Turbine => (2 * wind * clear / 2240, 20000),
+            Self::Windmill => (wind * clear / 5780, 5000),
+        };
+        let speed = i64::from(power) * i64::from(power) / slow;
+        (power, speed.min(i64::from(i32::MAX)) as i32)
+    }
+}
+
+/// One step sideways of `front`.
+fn beside(front: Direction) -> [i32; 3] {
+    let [x, _, z] = front.offset();
+    [-z, 0, x]
+}
+
+fn hash(key: i64) -> f64 {
+    let mut k = (!key).wrapping_add(key << 21);
+    k ^= (k as u64 >> 24) as i64;
+    k = k.wrapping_add(k << 3).wrapping_add(k << 8);
+    k ^= (k as u64 >> 14) as i64;
+    k = k.wrapping_add(k << 2).wrapping_add(k << 4);
+    k ^= (k as u64 >> 28) as i64;
+    k = k.wrapping_add(k << 31);
+    // The low 52 bits as a fraction.
+    (k & 0x000F_FFFF_FFFF_FFFF) as f64 / (1_u64 << 52) as f64
+}
+
+/// `FractalLib.noise1D`: 0 to 1, smooth along `at`.
+fn noise(seed: i64, at: f64, rough: f64, octaves: i32) -> f64 {
+    (0..octaves).fold(0.5, |sum, i| {
+        let p = at * f64::from(1 << (octaves - i));
+        let whole = p.floor() as i64;
+        let near = 0.5 + 0.5 * (std::f64::consts::PI * (p - p.floor())).cos();
+        let v = near * hash(seed + whole) + (1.0 - near) * hash(seed + whole + 1);
+        (1.0 - rough) * sum + rough * v
+    })
+}
+
+/// The wind at height `y` (`EnvironLib.getWindSpeed`) in ten thousandths: it comes and goes, is
+/// stronger higher up and in bad weather, and half as strong under a roof of bedrock.
+pub fn wind(time: i64, y: i32, sky: bool, rain: bool, thunder: bool) -> i32 {
+    if !sky {
+        return 5000;
+    }
+    let calm = noise(2_576_710, time as f64 * 1.0e-4, f64::from(0.6_f32), 5);
+    let mut wind = (1.6 * (calm - 0.5) + 0.5).max(0.0) * f64::from(y.max(0)).sqrt() / 16.0;
+    if thunder {
+        wind *= 4.0;
+    } else if rain {
+        wind = 0.5 + 0.5 * wind;
+    }
+    (10000.0 * wind) as i32
+}
+
+/// State of a `TileWindTurbine`; what it holds is the caller's.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TileWindTurbine {
-    /// RLC Blutricity conductor.
     pub cond: BluePowerConductor,
-    /// Mounted rotor item stack in the 1-slot inventory.
-    pub rotor: Option<ItemStack>,
-    /// Whether blades are actively deployed.
-    pub has_blades: bool,
-    /// Whether mechanical brakes are actively engaged.
-    pub has_brakes: bool,
-    /// External redstone brake signal applied.
-    pub redstone_brake: bool,
-    /// Windmill rotor type (1 = vertical, 2 = horizontal).
-    pub windmill_type: u8,
-    /// Countdown ticks until next rotor durability loss.
-    pub prop_ticks: u32,
-    /// Current electrical output power in Watts.
+    /// The rotor that is unfolded.
+    pub blades: Option<Rotor>,
+    pub brakes: bool,
     pub power: i32,
-    /// Mechanical rotational speed.
     pub speed: i32,
-    /// Rotational phase for visual rendering.
-    pub phase: i32,
-    /// Obstruction clearance efficiency rating (0..=5780).
-    pub efficiency: i32,
-    /// Raytrace sample history ring buffer.
-    pub ray_trace: [u8; RAYTRACE_SAMPLES],
-    /// Ring buffer pointer for next raytrace sample.
-    pub tracer: usize,
-    /// Conductor connection mask.
-    pub con_mask: i32,
+    pub wind: i32,
+    /// Ticks of turning until the rotor wears.
+    pub wear: i32,
+    /// The air felt along each line, and the line that is next.
+    rays: Vec<u8>,
+    tracer: usize,
+    wait: u8,
 }
 
 impl Default for TileWindTurbine {
@@ -93,238 +193,148 @@ impl Default for TileWindTurbine {
 }
 
 impl TileWindTurbine {
-    /// Creates a new `TileWindTurbine` instance.
     pub fn new() -> Self {
         Self {
-            cond: BluePowerConductor::new(TURBINE_CAPACITANCE),
-            rotor: None,
-            has_blades: false,
-            has_brakes: false,
-            redstone_brake: false,
-            windmill_type: WindmillType::Horizontal as u8,
-            prop_ticks: ROTOR_DEGRADE_INTERVAL,
+            cond: BluePowerConductor::new(4.0),
+            blades: None,
+            brakes: false,
             power: 0,
             speed: 0,
-            phase: 0,
-            efficiency: MAX_EFFICIENCY,
-            ray_trace: [20; RAYTRACE_SAMPLES],
+            wind: 0,
+            wear: 0,
+            rays: Vec::new(),
             tracer: 0,
-            con_mask: -1,
+            wait: 5,
         }
     }
 
-    /// Returns the current terminal voltage.
-    pub fn voltage(&self) -> f64 {
-        self.cond.voltage
-    }
-
-    /// Mounts and deploys a turbine rotor into slot 0.
-    pub fn deploy_rotor(&mut self, item: ItemStack) {
-        self.rotor = Some(item);
-        self.has_blades = true;
-        self.prop_ticks = ROTOR_DEGRADE_INTERVAL;
-    }
-
-    /// Tears down and dismounts active blades.
-    pub fn teardown_blades(&mut self) {
-        self.has_blades = false;
-        self.power = 0;
+    fn fold(&mut self) {
+        self.blades = None;
         self.speed = 0;
+        self.rays.clear();
     }
 
-    /// Sets the external redstone brake signal.
-    pub fn set_redstone_brake(&mut self, brake: bool) {
-        self.redstone_brake = brake;
-        self.update_brakes();
-    }
-
-    /// Evaluates brake engagement based on redstone signal and voltage thresholds.
-    pub fn update_brakes(&mut self) {
-        if self.redstone_brake || (!self.has_brakes && self.cond.voltage > TURBINE_BRAKE_VOLTAGE) {
-            self.has_brakes = true;
-        } else if self.has_brakes
-            && self.cond.voltage < TURBINE_BRAKE_RELEASE_VOLTAGE
-            && !self.redstone_brake
-        {
-            self.has_brakes = false;
+    /// One tick with `slot` in the machine, whose front looks to `front`. `air` tells whether a
+    /// block, from the machine, is empty, and `wind` how it blows.
+    pub fn tick(
+        &mut self,
+        slot: &mut Option<ItemStack>,
+        front: Direction,
+        air: impl Fn([i32; 3]) -> bool,
+        wind: impl Fn() -> i32,
+    ) {
+        self.turn(slot, front);
+        if self.wait > 0 {
+            self.wait -= 1;
+            return;
         }
-    }
-
-    /// Records an air clearance raytrace sample (0..=20 blocks unobstructed).
-    pub fn record_raytrace(&mut self, clear_blocks: u8) {
-        let sample = clear_blocks.min(20);
-        let old_sample = self.ray_trace[self.tracer];
-        self.efficiency =
-            (self.efficiency - (old_sample as i32) + (sample as i32)).clamp(0, MAX_EFFICIENCY);
-        self.ray_trace[self.tracer] = sample;
-        self.tracer = (self.tracer + 1) % RAYTRACE_SAMPLES;
-    }
-
-    /// Advances one game tick given the current wind speed.
-    ///
-    /// - Checks redstone and overvoltage brakes.
-    /// - If brakes are engaged, rotation and power generation are halted.
-    /// - Degrades rotor durability by 1 every 6600 ticks.
-    /// - Generates power: $P / 5\text{ W}$ applied as current $I = (P / 5) / \max(V, 1.0)$ up to 130V.
-    pub fn tick(&mut self, wind_speed: i32) -> f64 {
-        self.update_brakes();
-
-        if !self.has_blades || self.rotor.is_none() {
-            self.power = 0;
-            self.speed = 0;
-            return 0.0;
-        }
-
-        // Calculate power from wind speed and efficiency
-        match self.windmill_type {
-            1 => {
-                // Vertical axis
-                self.power = (2 * wind_speed * self.efficiency) / 2240;
-                self.speed = (self.power * self.power) / 20000;
+        self.wait = LOOK_EVERY - 1;
+        let holds = slot.as_ref().and_then(|s| Rotor::of(&s.item_id));
+        let room = |r: Rotor| r.room(front).into_iter().all(&air);
+        match self.blades {
+            None => {
+                self.blades = holds.filter(|&r| r.fits(front) && room(r));
             }
-            _ => {
-                // Horizontal axis
-                self.power = (wind_speed * self.efficiency) / 5780;
-                self.speed = (self.power * self.power) / 5000;
-            }
+            // The original's blades are blocks nothing can be put in; ours make way.
+            Some(r) if !room(r) => self.fold(),
+            Some(_) => {}
         }
-
-        // Durability degradation
-        if self.prop_ticks == 0 {
-            if let Some(rotor) = self.rotor.as_mut() {
-                rotor.damage += 1;
-                let max_durability = ROTOR_DEFAULT_MAX_DURABILITY;
-                if rotor.damage > max_durability {
-                    // Rotor breaks -> replaced by wooden sail
-                    self.rotor = Some(ItemStack::new(WOOD_SAIL_ID, 1));
-                    self.teardown_blades();
-                    return 0.0;
-                }
-            }
-            self.prop_ticks = ROTOR_DEGRADE_INTERVAL;
-        } else {
-            self.prop_ticks -= 1;
+        if self.cond.voltage > BRAKE_ABOVE {
+            self.brakes = true;
+        } else if self.cond.voltage < RELEASE_BELOW {
+            self.brakes = false;
         }
-
-        // Brakes halt generation
-        if self.has_brakes {
-            return 0.0;
-        }
-
-        // Safe voltage ceiling
-        if self.cond.voltage > TURBINE_MAX_SAFE_VOLTAGE {
-            return 0.0;
-        }
-
-        // Apply power (power / 5 W)
-        let power_w = (self.power as f64) / 5.0;
-        if power_w > 0.0 {
-            let current = power_w / self.cond.voltage.max(1.0);
-            self.cond.add_charge(current);
-            power_w
-        } else {
-            0.0
+        self.wind = wind();
+        if let Some(rotor) = self.blades {
+            let clear = self.rays.iter().map(|&n| i32::from(n)).sum();
+            (self.power, self.speed) = rotor.turns(self.wind, clear);
+            self.feel(rotor, front, air);
         }
     }
 
-    /// Equalizes charge and steps RLC iteration against an adjacent conductor.
-    pub fn conduct(&mut self, other: &mut BluePowerConductor) -> f64 {
-        self.cond.step_iterate(other)
+    /// Wears the rotor and puts its power in.
+    fn turn(&mut self, slot: &mut Option<ItemStack>, front: Direction) {
+        let Some(rotor) = self.blades else {
+            return;
+        };
+        let held = slot
+            .as_mut()
+            .filter(|s| Rotor::of(&s.item_id) == Some(rotor));
+        let Some(item) = held.filter(|_| rotor.fits(front)) else {
+            return self.fold();
+        };
+        if self.wear <= 0 {
+            item.damage += 1;
+            if item.damage > ROTOR_DURABILITY {
+                *slot = Some(rotor.broken());
+                return self.fold();
+            }
+            self.wear += WEAR_TICKS;
+        }
+        if self.brakes {
+            return;
+        }
+        self.wear -= 1;
+        if self.cond.voltage <= FULL {
+            self.cond.apply_power(f64::from(self.power / 5));
+        }
     }
 
-    /// Deserializes state from NBT string map for chunk reload.
+    /// Feels along the next line of air.
+    fn feel(&mut self, rotor: Rotor, front: Direction, air: impl Fn([i32; 3]) -> bool) {
+        let (lines, far) = rotor.lines();
+        self.rays.resize(lines, 0);
+        self.tracer %= lines;
+        let (from, way) = rotor.line(self.tracer, front);
+        let free = (0..far).take_while(|&n| {
+            let n = i32::from(n);
+            air(std::array::from_fn(|i| from[i] + n * way[i]))
+        });
+        self.rays[self.tracer] = free.count() as u8;
+        self.tracer = (self.tracer + 1) % lines;
+    }
+
+    /// Everything but the conductor's part, which its owner stores.
     pub fn from_nbt(nbt: &HashMap<String, String>) -> Self {
-        let mut turbine = Self::new();
-        let get_f = |k: &str| nbt.get(k).and_then(|v| v.parse::<f64>().ok());
-        let get_i = |k: &str| nbt.get(k).and_then(|v| v.parse::<i32>().ok());
-        let get_u = |k: &str| nbt.get(k).and_then(|v| v.parse::<u32>().ok());
-
-        turbine.cond.charge = get_f("charge").unwrap_or(0.0).max(0.0);
-        turbine.cond.current = get_f("current").unwrap_or(0.0);
-        turbine.cond.resistance = get_f("resistance").unwrap_or(BLUTRICITY_CONDUCTOR_RESISTANCE);
-        turbine.cond.capacitance = get_f("capacitance")
-            .unwrap_or(TURBINE_CAPACITANCE)
-            .max(0.01);
-        turbine.cond.voltage = turbine.cond.charge / turbine.cond.capacitance;
-
-        turbine.has_blades = nbt
-            .get("has_blades")
-            .is_some_and(|v| v == "1" || v == "true");
-        turbine.has_brakes = nbt
-            .get("has_brakes")
-            .is_some_and(|v| v == "1" || v == "true");
-        turbine.redstone_brake = nbt
-            .get("redstone_brake")
-            .is_some_and(|v| v == "1" || v == "true");
-
-        if let Some(wt) = nbt.get("windmill_type").and_then(|v| v.parse::<u8>().ok()) {
-            turbine.windmill_type = wt;
+        fn read<T: std::str::FromStr>(nbt: &HashMap<String, String>, key: &str) -> Option<T> {
+            nbt.get(key).and_then(|v| v.parse().ok())
         }
-        if let Some(pt) = get_u("prop_ticks") {
-            turbine.prop_ticks = pt;
+        let blades = read(nbt, "wmt").and_then(Rotor::numbered);
+        // A letter for each line, from `a` for no air.
+        let rays = nbt.get("rays").map(String::as_str).unwrap_or_default();
+        let rays: Vec<u8> = rays
+            .bytes()
+            .map(|b| b.saturating_sub(b'a').min(20))
+            .collect();
+        let whole = blades.is_some_and(|r| r.lines().0 == rays.len());
+        Self {
+            blades,
+            brakes: read(nbt, "brakes") == Some(1),
+            power: read(nbt, "power").unwrap_or(0),
+            speed: read(nbt, "speed").unwrap_or(0),
+            wind: read(nbt, "wind").unwrap_or(0),
+            wear: read(nbt, "proptick").unwrap_or(0),
+            rays: if whole { rays } else { Vec::new() },
+            tracer: read(nbt, "tracer").unwrap_or(0),
+            wait: read(nbt, "wait").unwrap_or(5),
+            ..Self::new()
         }
-        if let Some(p) = get_i("power") {
-            turbine.power = p;
-        }
-        if let Some(s) = get_i("speed") {
-            turbine.speed = s;
-        }
-        if let Some(eff) = get_i("efficiency") {
-            turbine.efficiency = eff;
-        }
-        if let Some(mask) = get_i("con_mask") {
-            turbine.con_mask = mask;
-        }
-
-        if let Some(rotor_id) = nbt.get("rotor_id") {
-            let count = nbt
-                .get("rotor_count")
-                .and_then(|v| v.parse::<u32>().ok())
-                .unwrap_or(1);
-            let damage = nbt
-                .get("rotor_damage")
-                .and_then(|v| v.parse::<u16>().ok())
-                .unwrap_or(0);
-            let mut stack = ItemStack::new(rotor_id, count);
-            stack.damage = damage;
-            turbine.rotor = Some(stack);
-        }
-
-        turbine
     }
 
-    /// Serializes state into NBT string map for chunk reload persistence.
     pub fn to_nbt(&self, nbt: &mut HashMap<String, String>) {
-        nbt.insert("charge".into(), self.cond.charge.to_string());
-        nbt.insert("current".into(), self.cond.current.to_string());
-        nbt.insert("resistance".into(), self.cond.resistance.to_string());
-        nbt.insert("capacitance".into(), self.cond.capacitance.to_string());
-
-        nbt.insert(
-            "has_blades".into(),
-            if self.has_blades { "1" } else { "0" }.into(),
+        let mut put = |key: &str, value: String| nbt.insert(key.into(), value);
+        put("wmt", self.blades.map_or(0, Rotor::number).to_string());
+        put("brakes", i32::from(self.brakes).to_string());
+        put("power", self.power.to_string());
+        put("speed", self.speed.to_string());
+        put("wind", self.wind.to_string());
+        put("proptick", self.wear.to_string());
+        put("tracer", self.tracer.to_string());
+        put("wait", self.wait.to_string());
+        put(
+            "rays",
+            self.rays.iter().map(|&n| char::from(b'a' + n)).collect(),
         );
-        nbt.insert(
-            "has_brakes".into(),
-            if self.has_brakes { "1" } else { "0" }.into(),
-        );
-        nbt.insert(
-            "redstone_brake".into(),
-            if self.redstone_brake { "1" } else { "0" }.into(),
-        );
-
-        nbt.insert("windmill_type".into(), self.windmill_type.to_string());
-        nbt.insert("prop_ticks".into(), self.prop_ticks.to_string());
-        nbt.insert("power".into(), self.power.to_string());
-        nbt.insert("speed".into(), self.speed.to_string());
-        nbt.insert("efficiency".into(), self.efficiency.to_string());
-        nbt.insert("con_mask".into(), self.con_mask.to_string());
-
-        if let Some(rotor) = &self.rotor {
-            nbt.insert("rotor_id".into(), rotor.item_id.clone());
-            nbt.insert("rotor_count".into(), rotor.count.to_string());
-            nbt.insert("rotor_damage".into(), rotor.damage.to_string());
-        }
     }
 }
 
@@ -332,132 +342,111 @@ impl TileWindTurbine {
 mod tests {
     use super::*;
 
-    #[test]
-    fn test_wind_turbine_unobstructed_generation() {
-        let mut turbine = TileWindTurbine::new();
-        assert_eq!(turbine.voltage(), 0.0);
-
-        // Without blades, no power generated
-        let gen0 = turbine.tick(10000);
-        assert_eq!(gen0, 0.0);
-
-        // Mount rotor
-        turbine.deploy_rotor(ItemStack::new(WINDMILL_WOOD_ID, 1));
-        assert!(turbine.has_blades);
-
-        // Tick with wind speed 10,000 and full efficiency (5780)
-        let power_w = turbine.tick(10000);
-        assert!(power_w > 0.0);
-        assert!(turbine.voltage() > 0.0);
-        assert!(turbine.power > 0);
-        assert!(turbine.speed > 0);
+    fn rotor(id: &str) -> Option<ItemStack> {
+        Some(ItemStack::new(id, 1))
     }
 
-    #[test]
-    fn test_wind_turbine_redstone_brake() {
-        let mut turbine = TileWindTurbine::new();
-        turbine.deploy_rotor(ItemStack::new(WINDMILL_WOOD_ID, 1));
-        turbine.cond.voltage = 50.0;
-        turbine.cond.charge = 200.0;
-
-        // Apply redstone brake
-        turbine.set_redstone_brake(true);
-        assert!(turbine.has_brakes);
-
-        // Generation should immediately halt
-        let gen_braked = turbine.tick(1000);
-        assert_eq!(gen_braked, 0.0);
-
-        // Release redstone brake
-        turbine.set_redstone_brake(false);
-        assert!(!turbine.has_brakes);
-        let gen_released = turbine.tick(1000);
-        assert!(gen_released > 0.0);
-    }
-
-    #[test]
-    fn test_wind_turbine_overvoltage_brake() {
-        let mut turbine = TileWindTurbine::new();
-        turbine.deploy_rotor(ItemStack::new(WINDMILL_WOOD_ID, 1));
-
-        // Set voltage above 110V
-        turbine.cond.voltage = 111.0;
-        turbine.cond.charge = 111.0 * 4.0;
-
-        let gen = turbine.tick(10000);
-        assert_eq!(gen, 0.0);
-        assert!(turbine.has_brakes);
-
-        // Discharge below 100V
-        turbine.cond.voltage = 99.0;
-        turbine.cond.charge = 99.0 * 4.0;
-        let gen2 = turbine.tick(10000);
-        assert!(gen2 > 0.0);
-        assert!(!turbine.has_brakes);
-    }
-
-    #[test]
-    fn test_wind_turbine_rotor_degradation_and_breakage() {
-        let mut turbine = TileWindTurbine::new();
-        let mut rotor = ItemStack::new(WINDMILL_WOOD_ID, 1);
-        rotor.damage = 1500;
-        turbine.deploy_rotor(rotor);
-
-        turbine.prop_ticks = 0;
-        turbine.tick(10000);
-
-        // Rotor should have broken into wood_sail
-        assert!(!turbine.has_blades);
-        assert!(turbine.rotor.is_some());
-        assert_eq!(turbine.rotor.as_ref().unwrap().item_id, WOOD_SAIL_ID);
-    }
-
-    #[test]
-    fn test_wind_turbine_raytrace_clearance() {
-        let mut turbine = TileWindTurbine::new();
-        assert_eq!(turbine.efficiency, MAX_EFFICIENCY);
-
-        // Sample with obstruction (0 clear blocks)
-        for _ in 0..RAYTRACE_SAMPLES {
-            turbine.record_raytrace(0);
+    fn run(
+        t: &mut TileWindTurbine,
+        slot: &mut Option<ItemStack>,
+        front: Direction,
+        ticks: usize,
+        air: impl Fn([i32; 3]) -> bool,
+    ) {
+        for _ in 0..ticks {
+            t.tick(slot, front, &air, || 5000);
         }
-        assert_eq!(turbine.efficiency, 0);
-
-        // Half clearance (10 blocks)
-        for _ in 0..RAYTRACE_SAMPLES {
-            turbine.record_raytrace(10);
-        }
-        assert_eq!(turbine.efficiency, 289 * 10);
     }
 
     #[test]
-    fn test_wind_turbine_chunk_reload_persistence() {
-        let mut turbine = TileWindTurbine::new();
-        let mut rotor = ItemStack::new(WINDMILL_WOOD_ID, 1);
-        rotor.damage = 42;
-        turbine.deploy_rotor(rotor);
-        turbine.power = 1500;
-        turbine.speed = 450;
-        turbine.efficiency = 5000;
-        turbine.set_redstone_brake(true);
-        turbine.con_mask = 255;
-        turbine.cond.add_charge(80.0);
+    fn a_rotor_unfolds_where_it_fits() {
+        for (id, front, unfolds) in [
+            ("redpower_2:wood_turbine", Direction::Up, true),
+            ("redpower_2:wood_turbine", Direction::North, false),
+            ("redpower_2:wood_windmill", Direction::Up, false),
+            ("redpower_2:wood_windmill", Direction::East, true),
+            ("minecraft:stick", Direction::Up, false),
+        ] {
+            let (mut t, mut slot) = (TileWindTurbine::new(), rotor(id));
+            run(&mut t, &mut slot, front, 30, |_| true);
+            assert_eq!(t.blades.is_some(), unfolds, "{id} {front:?}");
+        }
+        let (mut t, mut slot) = (TileWindTurbine::new(), rotor("redpower_2:wood_windmill"));
+        run(&mut t, &mut slot, Direction::East, 30, |p| p != [1, -8, 8]);
+        assert_eq!(t.blades, None, "no room");
+    }
 
+    #[test]
+    fn it_makes_what_the_air_allows() {
+        let (mut t, mut slot) = (TileWindTurbine::new(), rotor("redpower_2:wood_windmill"));
+        run(&mut t, &mut slot, Direction::East, 289 * 20 + 40, |_| true);
+        assert_eq!((t.power, t.speed), (5000, 5000));
+        assert!(t.brakes && t.cond.voltage > BRAKE_ABOVE, "nothing takes it");
+        // A wall ten blocks off halves it.
+        let mut t = TileWindTurbine::new();
+        run(&mut t, &mut slot, Direction::East, 289 * 20 + 40, |p| {
+            p[0] < 12
+        });
+        assert_eq!(t.power, 2500);
+        let (mut t, mut slot) = (TileWindTurbine::new(), rotor("redpower_2:wood_turbine"));
+        run(&mut t, &mut slot, Direction::Up, 224 * 20 + 40, |_| true);
+        assert_eq!((t.power, t.speed), (10000, 5000));
+    }
+
+    #[test]
+    fn the_lines_start_past_the_blades() {
+        for (r, front) in [
+            (Rotor::Turbine, Direction::Up),
+            (Rotor::Windmill, Direction::North),
+            (Rotor::Windmill, Direction::West),
+        ] {
+            let room = r.room(front);
+            for n in 0..r.lines().0 {
+                let (at, way) = r.line(n, front);
+                assert!(!room.contains(&at), "{r:?} {n}");
+                let back = std::array::from_fn(|i| at[i] - way[i]);
+                // The upper lines of the turbine pass over its blades.
+                assert!(room.contains(&back) || back[1] > 7, "{r:?} {n}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_worn_rotor_leaves_its_core() {
+        let mut item = ItemStack::new("redpower_2:wood_turbine", 1);
+        item.damage = ROTOR_DURABILITY - 1;
+        let (mut t, mut slot) = (TileWindTurbine::new(), Some(item));
+        run(&mut t, &mut slot, Direction::Up, 30, |_| true);
+        assert_eq!(slot.as_ref().map(|s| s.damage), Some(ROTOR_DURABILITY));
+        t.wear = 0;
+        run(&mut t, &mut slot, Direction::Up, 1, |_| true);
+        assert_eq!(slot, Some(ItemStack::new("minecraft:iron_ingot", 3)));
+        assert_eq!(t.blades, None);
+    }
+
+    #[test]
+    fn the_wind_comes_and_goes() {
+        let day: Vec<i32> = (0..240)
+            .map(|h| wind(h * 1000, 100, true, false, false))
+            .collect();
+        let (low, high) = (day.iter().min().unwrap(), day.iter().max().unwrap());
+        assert!(
+            *low >= 0 && *high <= 8125 && high - low > 2000,
+            "{low} {high}"
+        );
+        assert_eq!(wind(7, 100, false, true, true), 5000);
+        assert!(wind(7, 200, true, false, false) >= wind(7, 60, true, false, false));
+        assert!(wind(7, 60, true, true, false) >= 5000);
+    }
+
+    #[test]
+    fn it_keeps_its_state() {
+        let (mut t, mut slot) = (TileWindTurbine::new(), rotor("redpower_2:wood_windmill"));
+        run(&mut t, &mut slot, Direction::South, 500, |_| true);
         let mut nbt = HashMap::new();
-        turbine.to_nbt(&mut nbt);
-
-        let restored = TileWindTurbine::from_nbt(&nbt);
-        assert!(restored.has_blades);
-        assert!(restored.has_brakes);
-        assert!(restored.redstone_brake);
-        assert_eq!(restored.power, 1500);
-        assert_eq!(restored.speed, 450);
-        assert_eq!(restored.efficiency, 5000);
-        assert_eq!(restored.con_mask, 255);
-        assert!((restored.voltage() - turbine.voltage()).abs() < 1e-6);
-
-        let restored_rotor = restored.rotor.unwrap();
-        assert_eq!(restored_rotor.item_id, WINDMILL_WOOD_ID);
-        assert_eq!(restored_rotor.damage, 42);
+        t.to_nbt(&mut nbt);
+        let mut back = TileWindTurbine::from_nbt(&nbt);
+        back.cond = t.cond.clone();
+        assert_eq!(back, t);
     }
 }

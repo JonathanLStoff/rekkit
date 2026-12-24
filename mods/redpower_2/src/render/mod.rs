@@ -1,11 +1,13 @@
 //! RedPower 2 sub-voxel transformation, procedural meshes, and model rendering engine.
 
+pub mod blades;
 pub mod context;
 pub mod covers;
 pub mod highlight;
 pub mod lib;
 pub mod machine_power_renders;
 pub mod model;
+pub mod moving;
 
 pub use context::{blend_light, RenderContext, TEX_ROT_TABLE};
 pub use lib::{

@@ -23,9 +23,10 @@ pub trait FlowContext {
     fn find_route(&mut self, ti: &TubeItem, sides: u8, mode: u8, last_dir: u8) -> i32;
     /// Hand the item to the neighbour across `ti.side`: a flow tube always takes it
     /// (`addTubeItem`), another connectable via `tubeItemEnter((side ^ 1), mode, ti)`.
-    fn pass_to_tube(&mut self, ti: &TubeItem) -> bool;
-    /// `handleItem`: `MachineLib.addToInventory` into the neighbour inventory.
-    fn add_to_inventory(&mut self, ti: &TubeItem) -> bool;
+    /// True when all of it went; what is left of a stack taken in part stays in `ti`.
+    fn pass_to_tube(&mut self, ti: &mut TubeItem) -> bool;
+    /// `handleItem`: `MachineLib.addToInventory` into the neighbour inventory. As above.
+    fn add_to_inventory(&mut self, ti: &mut TubeItem) -> bool;
     /// `MachineLib.ejectItem`: no connection at all, the item leaves as an entity.
     fn eject(&mut self, item: ItemStack);
 }
@@ -204,10 +205,19 @@ impl Tube {
             }
         }
         self.contents = keep;
+        changed |= self.settle(done, cons, ctx);
+        if changed {
+            self.has_changed = true;
+        }
+        changed
+    }
 
+    /// The end of `TubeFlow.update`: hands on what has come to the side it leaves by.
+    pub fn settle<C: FlowContext>(&mut self, done: Vec<TubeItem>, cons: u8, ctx: &mut C) -> bool {
+        let changed = !done.is_empty();
         for mut ti in done {
             if ti.side < 6 && cons & (1 << ti.side) != 0 {
-                if ctx.pass_to_tube(&ti) || ctx.add_to_inventory(&ti) {
+                if ctx.pass_to_tube(&mut ti) || ctx.add_to_inventory(&mut ti) {
                     continue;
                 }
                 ti.progress = 0;
@@ -221,11 +231,7 @@ impl Tube {
                 ti.progress = TUBE_PROGRESS_DONE;
                 ti.scheduled = false;
                 self.contents.push(ti);
-                changed = true;
             }
-        }
-        if changed {
-            self.has_changed = true;
         }
         changed
     }
@@ -238,6 +244,51 @@ impl Tube {
             .map(|t| t.item)
             .collect()
     }
+}
+
+/// What a tube or accelerator holds, as its block entity keeps it and clients get it.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Load {
+    pub contents: Vec<TubeItem>,
+    /// The game time `contents` were last moved on at.
+    pub at: i64,
+}
+
+impl Load {
+    /// None for text that is no load: nothing to write over.
+    pub fn read(text: &str) -> Option<Self> {
+        serde_json::from_str(text).ok()
+    }
+    /// The text to save; empty with nothing inside.
+    pub fn text(&self) -> String {
+        if self.contents.is_empty() {
+            return String::new();
+        }
+        serde_json::to_string(self).unwrap_or_default()
+    }
+    /// Whether something turns or leaves on the next tick.
+    pub fn due(&self) -> bool {
+        self.contents
+            .iter()
+            .any(|ti| ti.progress + step(ti) >= TUBE_PROGRESS_DONE)
+    }
+    /// A tick in which nothing turns or leaves.
+    pub fn advance(&mut self) {
+        for ti in &mut self.contents {
+            ti.progress += step(ti);
+        }
+    }
+    /// How far from the tube's centre towards its side `ti` is, `after` ticks on
+    /// (`TileTubeRenderer`): it comes in from its side, and leaves by it once scheduled.
+    pub fn out(ti: &TubeItem, after: f32) -> f32 {
+        let done = TUBE_PROGRESS_DONE as f32;
+        let way = (ti.progress as f32 + after.max(0.0) * step(ti) as f32).clamp(0.0, done) / done;
+        0.5 * if ti.scheduled { way } else { 1.0 - way }
+    }
+}
+
+fn step(ti: &TubeItem) -> i32 {
+    i32::from(ti.power) + TUBE_BASE_STEP
 }
 
 #[cfg(test)]
@@ -256,6 +307,7 @@ mod tests {
             count: n,
             damage: 0,
             max_stack_size: 64,
+            extra: None,
         }
     }
 
@@ -265,6 +317,7 @@ mod tests {
         modes: Vec<u8>,
         tube_takes: bool,
         inv_takes: bool,
+        room: u32,
         passed: Vec<u8>,
         ejected: Vec<ItemStack>,
     }
@@ -277,12 +330,13 @@ mod tests {
                 self.routes.remove(0)
             }
         }
-        fn pass_to_tube(&mut self, ti: &TubeItem) -> bool {
+        fn pass_to_tube(&mut self, ti: &mut TubeItem) -> bool {
             self.passed.push(ti.side);
             self.tube_takes
         }
-        fn add_to_inventory(&mut self, _: &TubeItem) -> bool {
-            self.inv_takes
+        fn add_to_inventory(&mut self, ti: &mut TubeItem) -> bool {
+            ti.item.count -= self.room.min(ti.item.count);
+            self.inv_takes || ti.item.count == 0
         }
         fn eject(&mut self, item: ItemStack) {
             self.ejected.push(item);
@@ -475,5 +529,44 @@ mod tests {
         let s = serde_json::to_string(&t).unwrap();
         let u: Tube = serde_json::from_str(&s).unwrap();
         assert_eq!(u.contents, t.contents);
+    }
+
+    #[test]
+    fn what_a_full_chest_leaves_goes_back() {
+        let mut t = Tube::default();
+        let mut c = Ctx {
+            room: 3,
+            ..Default::default()
+        };
+        t.tube_item_enter(2, 0, TubeItem::new(2, stack(5)));
+        run(&mut t, 0b1100, &mut c, 16);
+        assert_eq!(t.contents.len(), 1);
+        assert_eq!(t.contents[0].item.count, 2, "neither lost nor doubled");
+        assert_eq!(t.contents[0].mode, MODE_BOUNCE);
+        c.room = 0;
+        c.tube_takes = true;
+        run(&mut t, 0b1100, &mut c, 16);
+        assert!(t.contents.is_empty());
+        assert_eq!(c.passed.last(), Some(&2), "back where it came from");
+    }
+
+    #[test]
+    fn a_load_saves_and_shows_where_things_are() {
+        let mut load = Load::default();
+        assert_eq!(load.text(), "");
+        assert_eq!(Load::read(""), None);
+        load.contents.push(TubeItem::new(4, stack(7)));
+        load.at = 90;
+        assert_eq!(Load::read(&load.text()), Some(load.clone()));
+        assert_eq!(Load::out(&load.contents[0], 0.0), 0.5);
+        assert_eq!(Load::out(&load.contents[0], 4.0), 0.25);
+        assert_eq!(Load::out(&load.contents[0], 100.0), 0.0);
+        for _ in 0..7 {
+            assert!(!load.due());
+            load.advance();
+        }
+        assert!(load.due());
+        load.contents[0].scheduled = true;
+        assert_eq!(Load::out(&load.contents[0], 9.0), 0.5);
     }
 }

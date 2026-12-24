@@ -89,18 +89,14 @@ impl TileDeployer {
         &mut self,
         use_item: &mut dyn FnMut(usize, &mut ItemStack) -> bool,
     ) -> bool {
-        for i in 0..DEPLOYER_SLOTS {
-            let Some(stack) = self.contents[i].as_mut() else {
-                continue;
-            };
-            if stack.count == 0 {
-                continue;
-            }
-            if use_item(i, stack) {
-                if self.contents[i].as_ref().is_some_and(|s| s.count == 0) {
-                    self.contents[i] = None;
+        for (i, slot) in self.contents.iter_mut().enumerate().take(DEPLOYER_SLOTS) {
+            if let Some(stack) = slot.as_mut() {
+                if use_item(i, stack) {
+                    if stack.count == 0 {
+                        *slot = None;
+                    }
+                    return true;
                 }
-                return true;
             }
         }
         false

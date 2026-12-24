@@ -24,6 +24,7 @@ pub mod machine_blocks;
 pub mod magtube;
 pub mod motor;
 pub mod pipe;
+pub mod placing;
 pub mod project_table;
 pub mod proxy;
 pub mod redbus;

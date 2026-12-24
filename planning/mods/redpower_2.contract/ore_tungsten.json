@@ -2,67 +2,11 @@
   "shape": "full",
   "facing": "none",
   "faces": {
-    "all": "eloraam/world/world1.png#6"
+    "all": "eloraam/world/world1.png#38"
   },
   "scenarios": [
     {
-      "name": "drops itself and smelts to tungsten ingot in a furnace",
-      "for": [
-        "ore_tungsten"
-      ],
-      "level": 3,
-      "covers": [
-        "drops itself and smelts to tungsten ingot in a furnace"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:ore_tungsten"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:ore_tungsten"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "generates underground in world generation",
-      "for": [
-        "ore_tungsten"
-      ],
-      "level": 3,
-      "covers": [
-        "generates underground in world generation"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:ore_tungsten"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:ore_tungsten"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "drops itself and smelts to tungsten ingot in a furnace",
+      "name": "drops itself when mined; no furnace smelts it",
       "for": [
         "ore_tungsten"
       ],
@@ -86,6 +30,182 @@
             0,
             "redpower_2:ore_tungsten"
           ]
+        }
+      ]
+    },
+    {
+      "name": "drops itself; no furnace smelts it (only silver, tin and copper ore have a recipe)",
+      "for": [
+        "ore_tungsten"
+      ],
+      "level": 3,
+      "covers": [
+        "drops itself and smelts to tungsten ingot in a furnace"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "redpower_2:ore_tungsten"
+          ]
+        },
+        {
+          "give": "minecraft:iron_pickaxe"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "select",
+            "minecraft:iron_pickaxe"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "redpower_2:ore_tungsten",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 1\\b"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~ {Items:[{Slot:0b,id:\"redpower_2:ore_tungsten\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+        },
+        {
+          "wait": 230
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "redpower_2:ore_tungsten",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "generates underground in world generation",
+      "for": [
+        "ore_tungsten"
+      ],
+      "level": 3,
+      "covers": [
+        "generates underground in world generation"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "blocks": [
+            -16,
+            -160,
+            -16,
+            15,
+            -129,
+            15,
+            "redpower_2:ore_tungsten"
+          ],
+          "save": "n0"
+        },
+        {
+          "blocks": [
+            -16,
+            -128,
+            -16,
+            15,
+            -97,
+            15,
+            "redpower_2:ore_tungsten"
+          ],
+          "save": "n1"
+        },
+        {
+          "blocks": [
+            -16,
+            -96,
+            -16,
+            15,
+            -65,
+            15,
+            "redpower_2:ore_tungsten"
+          ],
+          "save": "n2"
+        },
+        {
+          "blocks": [
+            -16,
+            -64,
+            -16,
+            15,
+            -33,
+            15,
+            "redpower_2:ore_tungsten"
+          ],
+          "save": "n3"
+        },
+        {
+          "expect_value": "n0 + n1 + n2 + n3 >= 1"
         }
       ]
     }

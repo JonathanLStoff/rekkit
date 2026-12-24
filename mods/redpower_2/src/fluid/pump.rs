@@ -107,7 +107,7 @@ impl TilePump {
         if self.active {
             self.pump_tick = self.pump_tick.wrapping_add(1);
             if self.pump_tick == 8 {
-                self.cond.add_charge(-100.0);
+                self.cond.draw_power(10_000.0);
                 self.pump_fluid();
             }
 
@@ -116,7 +116,7 @@ impl TilePump {
                 self.active = false;
             }
 
-            self.cond.add_charge(-2.0);
+            self.cond.draw_power(200.0);
         }
 
         if self.cond.voltage < 60.0 {

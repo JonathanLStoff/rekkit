@@ -1,28 +1,20 @@
-fn use_item_on(stack: &ItemStack, pos: [i32; 3], face: [i32; 3], claimed: &mut bool) {
-    let _ = (pos, face);
-    if *claimed || !stack.item.starts_with("redpower_2:") {
+fn use_item_on(
+    stack: &ItemStack,
+    pos: [i32; 3],
+    face: [i32; 3],
+    claimed: &mut bool,
+    game: &mut Game<'_>,
+) {
+    if *claimed || !stack.item.starts_with("redpower_2:") || !game.native_on("redpower_2") {
         return;
     }
     match stack.item.as_ref() {
-        "redpower_2:screwdriver" | "redpower_2:sonic_screwdriver" => {
-            *claimed = true;
-        }
-        "redpower_2:paint_brush" => {
-            *claimed = true;
-        }
-        "redpower_2:voltmeter" => {
-            *claimed = true;
-        }
         "redpower_2:seed_bag" => {
-            *claimed = true;
+            *claimed = rekkit_redpower_2::tools::sow(game, stack, pos, face);
         }
-        "redpower_2:iron_handsaw"
-        | "redpower_2:diamond_handsaw"
-        | "redpower_2:ruby_handsaw"
-        | "redpower_2:green_sapphire_handsaw"
-        | "redpower_2:sapphire_handsaw" => {
-            *claimed = true;
+        "redpower_2:flax_seeds" => {
+            *claimed = rekkit_redpower_2::tools::plant(game, stack, pos, face);
         }
-        _ => {}
+        _ => rekkit_redpower_2::tools::use_on(game, stack, pos, claimed),
     }
 }

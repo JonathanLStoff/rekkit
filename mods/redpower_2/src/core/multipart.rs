@@ -448,7 +448,7 @@ impl<'a> Validator<'a> {
                     return false;
                 }
             }
-            for j in 0..6 {
+            for (j, _) in self.q.iter().enumerate().take(6) {
                 if j >> 1 != i && self.q[j] + q1 > 4 {
                     return false;
                 }
@@ -657,12 +657,12 @@ impl TileCovered {
         let m = cvm as u32 & SLOT_MASK;
         t.cover_sides = m;
         let mut sp = 0;
-        for i in 0..COVER_SLOTS {
+        for (i, item) in t.covers.iter_mut().enumerate().take(COVER_SLOTS) {
             if m & (1 << i) != 0 {
                 if sp + 2 > cvs.len() {
                     break;
                 }
-                t.covers[i] = u16::from_le_bytes([cvs[sp], cvs[sp + 1]]) as i16;
+                *item = u16::from_le_bytes([cvs[sp], cvs[sp + 1]]) as i16;
                 sp += 2;
             }
         }

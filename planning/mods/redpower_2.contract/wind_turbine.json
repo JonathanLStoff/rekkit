@@ -1,6 +1,6 @@
 {
   "shape": "full",
-  "facing": "horizontal",
+  "facing": "all",
   "faces": {
     "front": "eloraam/machine/machine1.png#157",
     "back": "eloraam/machine/machine1.png#157",
@@ -9,90 +9,6 @@
     "bottom": "eloraam/machine/machine1.png#150"
   },
   "scenarios": [
-    {
-      "name": "generates blutricity from mounted turbine rotor based on unobstructed wind clearance",
-      "for": [
-        "wind_turbine"
-      ],
-      "level": 3,
-      "covers": [
-        "generates blutricity from mounted turbine rotor based on unobstructed wind clearance"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:wind_turbine"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:wind_turbine"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "engages mechanical brake halting generation when powered by redstone",
-      "for": [
-        "wind_turbine"
-      ],
-      "level": 4,
-      "covers": [
-        "engages mechanical brake halting generation when powered by redstone"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:wind_turbine"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:wind_turbine"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "keeps its rotor item and power state when its chunk reloads",
-      "for": [
-        "wind_turbine"
-      ],
-      "level": 5,
-      "covers": [
-        "keeps its rotor item and power state when its chunk reloads"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:wind_turbine"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:wind_turbine"
-          ]
-        }
-      ]
-    },
     {
       "name": "generates blutricity from mounted turbine rotor based on unobstructed wind clearance",
       "for": [
@@ -119,6 +35,234 @@
             "redpower_2:wind_turbine"
           ]
         }
+      ]
+    },
+    {
+      "name": "generates blutricity from mounted turbine rotor based on unobstructed wind clearance",
+      "for": [
+        "wind_turbine"
+      ],
+      "level": 3,
+      "covers": [
+        "generates blutricity from mounted turbine rotor based on unobstructed wind clearance"
+      ],
+      "steps": [
+        {
+          "command": "weather rain"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "fill ~-2 ~ ~ ~6 ~10 ~8 minecraft:air"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "redpower_2:wind_turbine[facing=up]"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "wmt: \"0\""
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "voltage: (\"0\\.0000|0\\b)"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {Items:[{Slot:0b,id:\"redpower_2:wood_turbine\",count:1}]}"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "wmt: \"1\""
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "voltage: \"([1-9]|0\\.[1-9])"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "wmt: \"0\""
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ],
+      "area": [
+        9,
+        9,
+        10
+      ]
+    },
+    {
+      "name": "brakes itself above 110 V and turns freely again below 100 V",
+      "for": [
+        "wind_turbine"
+      ],
+      "level": 4,
+      "covers": [
+        "brakes itself above 110 V and turns freely again below 100 V"
+      ],
+      "steps": [
+        {
+          "command": "weather rain"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "fill ~-2 ~ ~ ~6 ~10 ~8 minecraft:air"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "redpower_2:wind_turbine[facing=up]"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {Items:[{Slot:0b,id:\"redpower_2:wood_turbine\",count:1}]}"
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {charge:\"460.0\"}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "brakes: \"1\""
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {charge:\"380.0\"}"
+        },
+        {
+          "wait": 22
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "brakes: \"0\""
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ],
+      "area": [
+        9,
+        9,
+        10
+      ]
+    },
+    {
+      "name": "keeps its rotor item and power state when its chunk reloads",
+      "for": [
+        "wind_turbine"
+      ],
+      "level": 5,
+      "covers": [
+        "keeps its rotor item and power state when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "command": "weather rain"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "fill ~-2 ~ ~ ~6 ~10 ~8 minecraft:air"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "redpower_2:wind_turbine[facing=up]"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {Items:[{Slot:0b,id:\"redpower_2:wood_turbine\",count:1}]}"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            1,
+            "redpower_2:wood_turbine",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "voltage: \"([1-9]|0\\.[1-9])"
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ],
+      "area": [
+        9,
+        9,
+        10
       ]
     }
   ],

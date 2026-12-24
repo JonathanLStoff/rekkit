@@ -1,73 +1,22 @@
 {
   "shape": [
+    6,
     0,
-    0,
-    0,
-    16,
+    4,
+    10,
     3,
-    16
+    12
   ],
   "facing": "none",
   "faces": {
-    "all": "eloraam/wiring/redpower1.png#98"
+    "up": "eloraam/wiring/redpower1.png#8",
+    "down": "eloraam/wiring/redpower1.png#8",
+    "east": "eloraam/wiring/redpower1.png#8",
+    "west": "eloraam/wiring/redpower1.png#8",
+    "north": "eloraam/wiring/redpower1.png#9",
+    "south": "eloraam/wiring/redpower1.png#9"
   },
   "scenarios": [
-    {
-      "name": "conducts 100V DC blutricity power between machines and generators",
-      "for": [
-        "wire_blutricity"
-      ],
-      "level": 4,
-      "covers": [
-        "conducts 100V DC blutricity power between machines and generators"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:wire_blutricity"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:wire_blutricity"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "conducts 100V DC blutricity power between machines and generators",
-      "for": [
-        "wire_blutricity"
-      ],
-      "level": 3,
-      "covers": [
-        "conducts 100V DC blutricity power between machines and generators"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:wire_blutricity"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:wire_blutricity"
-          ]
-        }
-      ]
-    },
     {
       "name": "wire_blutricity keeps state across chunk reload",
       "for": [
@@ -81,24 +30,62 @@
             0,
             0,
             0,
+            "redpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
             "redpower_2:wire_blutricity"
           ]
         },
         {
-          "reload_chunk": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "expect_block": [
-            0,
+          "setblock": [
+            2,
             0,
             0,
             "redpower_2:wire_blutricity"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "redpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "voltage: \"([1-9]|0\\.[1-9])"
           ]
         }
+      ],
+      "area": [
+        8,
+        6
       ]
     },
     {
@@ -127,6 +114,137 @@
             "redpower_2:wire_blutricity"
           ]
         }
+      ]
+    },
+    {
+      "name": "conducts 100V DC blutricity power between machines and generators",
+      "for": [
+        "wire_blutricity"
+      ],
+      "level": 4,
+      "covers": [
+        "conducts 100V DC blutricity power between machines and generators"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "redpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "redpower_2:wire_blutricity"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:wire_blutricity"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "redpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "data merge block ~3 ~ ~2 {Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:1}]}"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "wire_blutricity works",
+      "for": [
+        "wire_blutricity"
+      ],
+      "level": 3,
+      "covers": [
+        "conducts 100V DC blutricity power between machines and generators"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "redpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "redpower_2:wire_blutricity"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:wire_blutricity"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "redpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "voltage: \"([6-9]\\d|1\\d\\d)\\."
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
       ]
     }
   ],

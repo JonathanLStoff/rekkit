@@ -56,7 +56,7 @@ impl Ore {
             Self::Sapphire => "redpower_2:ore_sapphire",
             Self::Silver => "redpower_2:ore_silver",
             Self::Tin => "redpower_2:ore_tin",
-            Self::Copper => "redpower_2:ore_copper",
+            Self::Copper => "minecraft:copper_ore",
             Self::Tungsten => "redpower_2:ore_tungsten",
             Self::Nikolite => "redpower_2:ore_nikolite",
         }
@@ -76,7 +76,7 @@ impl Ore {
         match self {
             Self::Silver => Some("redpower_2:silver_ingot"),
             Self::Tin => Some("redpower_2:tin_ingot"),
-            Self::Copper => Some("redpower_2:copper_ingot"),
+            Self::Copper => Some("minecraft:copper_ingot"),
             Self::Tungsten => Some("redpower_2:tungsten_ingot"),
             _ => None,
         }
@@ -111,6 +111,16 @@ impl Ore {
             Self::Nikolite => (1, 5),
             _ => (0, 0),
         }
+    }
+    /// The ore whose block is `id`.
+    pub fn of(id: &str) -> Option<Self> {
+        ALL_ORES.into_iter().find(|o| o.block_id() == id)
+    }
+    /// The experience it gives when broken for its gems; none when silk touch takes the ore
+    /// itself. `rng(n)` returns `0..n`.
+    pub fn experience(self, rng: &mut dyn FnMut(u32) -> u32) -> u32 {
+        let (min, max) = self.xp_range();
+        min + rng(max - min + 1)
     }
     /// Drop count (`BlockCustomOre#quantityDropped`); `rng(n)` returns `0..n`.
     pub fn quantity_dropped(self, fortune: u32, rng: &mut dyn FnMut(u32) -> u32) -> u32 {
@@ -161,7 +171,7 @@ impl StorageBlock {
             Self::Sapphire => "redpower_2:block_sapphire",
             Self::Silver => "redpower_2:block_silver",
             Self::Tin => "redpower_2:block_tin",
-            Self::Copper => "redpower_2:block_copper",
+            Self::Copper => "minecraft:copper_block",
         }
     }
 
@@ -172,7 +182,7 @@ impl StorageBlock {
             Self::Sapphire => "redpower_2:sapphire",
             Self::Silver => "redpower_2:silver_ingot",
             Self::Tin => "redpower_2:tin_ingot",
-            Self::Copper => "redpower_2:copper_ingot",
+            Self::Copper => "minecraft:copper_ingot",
         }
     }
 
@@ -331,7 +341,7 @@ mod tests {
         assert_eq!(StorageBlock::Tin.component_id(), "redpower_2:tin_ingot");
         assert_eq!(
             StorageBlock::Copper.component_id(),
-            "redpower_2:copper_ingot"
+            "minecraft:copper_ingot"
         );
     }
 
@@ -339,12 +349,17 @@ mod tests {
     fn ore_smelting_and_xp() {
         assert_eq!(Ore::Silver.smelts_to(), Some("redpower_2:silver_ingot"));
         assert_eq!(Ore::Tin.smelts_to(), Some("redpower_2:tin_ingot"));
-        assert_eq!(Ore::Copper.smelts_to(), Some("redpower_2:copper_ingot"));
+        assert_eq!(Ore::Copper.smelts_to(), Some("minecraft:copper_ingot"));
         assert_eq!(Ore::Tungsten.smelts_to(), Some("redpower_2:tungsten_ingot"));
         assert_eq!(Ore::Ruby.smelts_to(), None);
 
         assert_eq!(Ore::Ruby.xp_range(), (3, 7));
         assert_eq!(Ore::Nikolite.xp_range(), (1, 5));
         assert_eq!(Ore::Copper.xp_range(), (0, 0));
+        assert_eq!(Ore::of("redpower_2:ore_nikolite"), Some(Ore::Nikolite));
+        assert_eq!(Ore::of("redpower_2:marble"), None);
+        assert_eq!(Ore::Nikolite.experience(&mut |n| n - 1), 5);
+        assert_eq!(Ore::Ruby.experience(&mut |_| 0), 3);
+        assert_eq!(Ore::Tin.experience(&mut |n| n - 1), 0);
     }
 }

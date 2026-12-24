@@ -52,6 +52,24 @@ impl FluidBuffer {
         self.fluid_type = fluid_type;
         self.delta += lvl;
     }
+
+    /// How a block entity keeps it.
+    pub fn text(&self) -> String {
+        let (n, at) = (self.fluid_type, self.last_tick);
+        format!("{n} {} {} {at}", self.level, self.delta)
+    }
+
+    /// Reads `text`; an empty one for anything else.
+    pub fn read(text: &str) -> Self {
+        let mut n = text.split(' ').map_while(|n| n.parse().ok());
+        let mut next = || n.next().unwrap_or(0);
+        Self {
+            fluid_type: next(),
+            level: next(),
+            delta: next(),
+            last_tick: next(),
+        }
+    }
 }
 
 /// `TilePipe` state. `cover_sides`/`covers` mirror `TileCovered` (cover class is `covers[i] >> 8`).
@@ -216,6 +234,31 @@ pub fn move_liquid_tank(
     }
 }
 
+/// What goes from one buffer at its pressure to the next (`PipeLib.movePipeLiquid`); false for
+/// nothing.
+pub fn flow(from: (i32, &mut FluidBuffer), to: (i32, &mut FluidBuffer), world_tick: i64) -> bool {
+    let ((p1, f1), (p2, f2)) = (from, to);
+    if p1 < p2 {
+        return false;
+    }
+    let l1 = f1.get_level(world_tick) + f1.delta;
+    if f1.fluid_type == 0 || l1 <= 0 {
+        return false;
+    }
+    let l2 = f2.get_level(world_tick);
+    if f2.fluid_type != 0 && f2.fluid_type != f1.fluid_type {
+        return false;
+    }
+    let least = if p1 > p2 { PRESSURE_FLOW } else { 0 };
+    let qty = least.max((l1 - l2) / 2).min(f2.max_level() - l2).min(l1);
+    if qty <= 0 {
+        return false;
+    }
+    f1.add_level(f1.fluid_type, -qty);
+    f2.add_level(f1.fluid_type, qty);
+    true
+}
+
 /// A set of pipes by position.
 #[derive(Debug, Default, Clone)]
 pub struct PipeWorld {
@@ -276,28 +319,10 @@ impl PipeWorld {
                 continue;
             };
             let (p1, p2) = (src.pressure, dst.pressure);
-            if p1 < p2 {
+            let (mut f1, mut f2) = (src.buffer, dst.buffer);
+            if !flow((p1, &mut f1), (p2, &mut f2), world_tick) {
                 continue;
             }
-            let mut f1 = src.buffer;
-            let mut f2 = dst.buffer;
-            let mut l1 = f1.get_level(world_tick);
-            l1 += f1.delta;
-            if f1.fluid_type == 0 || l1 <= 0 {
-                continue;
-            }
-            let l2 = f2.get_level(world_tick);
-            if f2.fluid_type != 0 && f2.fluid_type != f1.fluid_type {
-                continue;
-            }
-            let mut qty = (if p1 > p2 { PRESSURE_FLOW } else { 0 }).max((l1 - l2) / 2);
-            qty = qty.min(f2.max_level() - l2).min(l1);
-            if qty <= 0 {
-                continue;
-            }
-            let t = f1.fluid_type;
-            f1.add_level(t, -qty);
-            f2.add_level(t, qty);
             self.pipes.get_mut(&pos).unwrap().buffer = f1;
             self.pipes.get_mut(&npos).unwrap().buffer = f2;
         }

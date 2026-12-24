@@ -362,6 +362,10 @@ pub fn collect_one_stack(
         let Some(m) = matchst else {
             return inv[n].take();
         };
+        // Items that only look alike (another name, other contents) stay apart.
+        if tr.as_ref().is_some_and(|t| !t.can_merge(s)) {
+            continue;
+        }
         if compare_item(m, s, cat) == 0 {
             let take = s.count.min(fc);
             let slot = inv[n].as_mut().unwrap();
@@ -393,6 +397,19 @@ mod tests {
     }
     fn all(len: usize) -> SlotRange {
         SlotRange::all(len)
+    }
+
+    #[test]
+    fn a_named_item_is_not_melted_into_a_plain_one() {
+        let mut named = ItemStack::new("minecraft:dirt", 3);
+        named.extra = Some("name".into());
+        let mut inv = [st("minecraft:dirt", 2), Some(named.clone())];
+        let want = ItemStack::new("minecraft:dirt", 5);
+        let got = collect_one_stack(&mut inv, all(2), Some(&want), &PlainCatalog);
+        assert_eq!(got, st("minecraft:dirt", 2));
+        assert_eq!(inv, [None, Some(named.clone())]);
+        let got = collect_one_stack(&mut inv, all(2), Some(&want), &PlainCatalog);
+        assert_eq!(got, Some(named));
     }
 
     #[test]

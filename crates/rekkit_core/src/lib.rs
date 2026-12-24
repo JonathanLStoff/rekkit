@@ -430,6 +430,10 @@ pub mod inventory {
         pub damage: u16,
         #[serde(default = "ItemStack::default_max_stack")]
         pub max_stack_size: u32,
+        /// Everything else the engine's stack carries (its name, enchantments, contents), as
+        /// text only the engine glue reads. Stacks that differ in it do not merge.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub extra: Option<String>,
     }
 
     impl ItemStack {
@@ -443,6 +447,7 @@ pub mod inventory {
                 count,
                 damage: 0,
                 max_stack_size: 64,
+                extra: None,
             }
         }
 
@@ -455,6 +460,7 @@ pub mod inventory {
             self.item_id == other.item_id
                 && self.damage == other.damage
                 && self.max_stack_size == other.max_stack_size
+                && self.extra == other.extra
         }
     }
 

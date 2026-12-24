@@ -43,8 +43,8 @@ impl SpiralSearch {
             y: center.1,
             x: center.0,
             z: center.2,
-            dx: 1,
-            dz: 0,
+            dx: 0,
+            dz: -1,
             step_count: 0,
             leg_length: 1,
             leg_index: 0,
@@ -66,10 +66,10 @@ impl SpiralSearch {
 
         if self.step_count >= self.leg_length {
             self.step_count = 0;
-            // Turn 90 degrees right: (dx, dz) -> (-dz, dx)
+            // North, west, south, east.
             let old_dx = self.dx;
-            self.dx = -self.dz;
-            self.dz = old_dx;
+            self.dx = self.dz;
+            self.dz = -old_dx;
             self.leg_index += 1;
             if self.leg_index % 2 == 0 {
                 self.leg_length += 1;
@@ -78,6 +78,23 @@ impl SpiralSearch {
 
         Some(current)
     }
+}
+
+/// The crop a seed grows into, and the soil it wants.
+pub fn crop(seed: &str) -> Option<(&'static str, &'static str)> {
+    let farmland = "minecraft:farmland";
+    Some(match seed {
+        "redpower_2:flax_seeds" => ("redpower_2:flax_crop", farmland),
+        "minecraft:wheat_seeds" => ("minecraft:wheat", farmland),
+        "minecraft:beetroot_seeds" => ("minecraft:beetroots", farmland),
+        "minecraft:carrot" => ("minecraft:carrots", farmland),
+        "minecraft:potato" => ("minecraft:potatoes", farmland),
+        "minecraft:melon_seeds" => ("minecraft:melon_stem", farmland),
+        "minecraft:pumpkin_seeds" => ("minecraft:pumpkin_stem", farmland),
+        "minecraft:torchflower_seeds" => ("minecraft:torchflower_crop", farmland),
+        "minecraft:nether_wart" => ("minecraft:nether_wart", "minecraft:soul_sand"),
+        _ => return None,
+    })
 }
 
 /// 9-slot Seed Bag state machine.
@@ -107,6 +124,15 @@ impl SeedBagInventory {
     /// Item damage value (0 is full 576 seeds, 576 is completely empty).
     pub fn damage(&self) -> u16 {
         (SEED_BAG_MAX_CAPACITY.saturating_sub(self.total_seeds())).min(576) as u16
+    }
+
+    /// The bag item's wear bar (`InventorySeedBag.packInventory`): none on an empty bag, and
+    /// shorter the fewer seeds are left.
+    pub fn wear(&self) -> u16 {
+        match self.total_seeds() {
+            0 => 0,
+            n => 577_u32.saturating_sub(n) as u16,
+        }
     }
 
     /// Returns the primary seed type held in the bag.
@@ -150,6 +176,21 @@ impl SeedBagInventory {
         })
     }
 
+    /// Seeds picked up from the ground (`WorldEvents.onPickupItem`): a bag that has some of them
+    /// already takes them, if all fit.
+    pub fn picks_up(&mut self, item: &ItemStack) -> bool {
+        let known = crop(&item.item_id).is_some() && self.primary_seed_type().is_some();
+        if !known || item.count == 0 || !self.can_add(item) {
+            return false;
+        }
+        let mut with = self.clone();
+        let whole = with.add_seeds(item.clone()).is_none();
+        if whole {
+            *self = with;
+        }
+        whole
+    }
+
     /// Inserts seed items into the bag. Returns any excess items.
     pub fn add_seeds(&mut self, mut item: ItemStack) -> Option<ItemStack> {
         if !self.can_add(&item) {
@@ -190,8 +231,8 @@ impl SeedBagInventory {
         }
     }
 
-    /// Executes outward spiral planting around `center` position.
-    /// Returns the coordinates of planted crops.
+    /// Plants outward from the block at `center` (`ItemSeedBag`). The block itself has to take a
+    /// seed; past the first one, blocks that don't are skipped. Returns where the crops go.
     pub fn spiral_plant(
         &mut self,
         center: (i32, i32, i32),
@@ -209,6 +250,8 @@ impl SeedBagInventory {
                 if let Some(_seed) = self.take_one_seed() {
                     planted.push((pos.0, pos.1 + 1, pos.2));
                 }
+            } else if planted.is_empty() {
+                break;
             }
         }
 
@@ -218,18 +261,32 @@ impl SeedBagInventory {
     /// Restores 9-slot inventory from NBT string map.
     pub fn from_nbt(nbt: &HashMap<String, String>) -> Self {
         let mut bag = Self::new();
-        for i in 0..SEED_BAG_SLOTS {
+        for (i, slot) in bag.slots.iter_mut().enumerate() {
             if let Some(id) = nbt.get(&format!("slot_{}_id", i)) {
                 let count = nbt
                     .get(&format!("slot_{}_count", i))
                     .and_then(|v| v.parse::<u32>().ok())
                     .unwrap_or(0);
                 if count > 0 {
-                    bag.slots[i] = Some(ItemStack::new(id, count));
+                    *slot = Some(ItemStack::new(id, count));
                 }
             }
         }
         bag
+    }
+
+    /// Everything to write on the bag item, emptied slots included.
+    pub fn entries(&self) -> HashMap<String, String> {
+        let mut out: HashMap<String, String> = (0..SEED_BAG_SLOTS)
+            .map(|i| (format!("slot_{i}_count"), "0".to_string()))
+            .collect();
+        for (i, stack) in self.slots.iter().enumerate() {
+            if let Some(stack) = stack {
+                out.insert(format!("slot_{i}_id"), stack.item_id.clone());
+                out.insert(format!("slot_{i}_count"), stack.count.to_string());
+            }
+        }
+        out
     }
 
     /// Serializes 9-slot inventory into NBT string map.
@@ -263,6 +320,19 @@ mod tests {
     }
 
     #[test]
+    fn a_bag_with_seeds_picks_up_more_of_them() {
+        let seeds = |n| ItemStack::new("redpower_2:flax_seeds", n);
+        let mut bag = SeedBagInventory::new();
+        assert!(!bag.picks_up(&seeds(1)), "an empty bag has no kind yet");
+        bag.add_seeds(seeds(570));
+        assert!(!bag.picks_up(&ItemStack::new("minecraft:wheat_seeds", 1)));
+        assert!(!bag.picks_up(&ItemStack::new("minecraft:dirt", 1)));
+        assert!(bag.picks_up(&seeds(5)));
+        assert!(!bag.picks_up(&seeds(2)), "only whole stacks");
+        assert_eq!(bag.total_seeds(), 575);
+    }
+
+    #[test]
     fn test_seed_bag_storage_and_damage() {
         let mut bag = SeedBagInventory::new();
         assert_eq!(bag.total_seeds(), 0);
@@ -293,12 +363,32 @@ mod tests {
     }
 
     #[test]
+    fn planting_starts_on_the_clicked_block_and_goes_north_first() {
+        let mut bag = SeedBagInventory::new();
+        bag.add_seeds(ItemStack::new("minecraft:wheat_seeds", 30));
+        // Clicked beside the field: nothing.
+        assert!(bag.spiral_plant((0, 64, 0), |x, _, _| x != 0).is_empty());
+        assert_eq!(bag.total_seeds(), 30);
+        let planted = bag.spiral_plant((0, 64, 0), |_, _, _| true);
+        assert_eq!(planted.len(), 25);
+        assert_eq!(planted[..3], [(0, 65, 0), (0, 65, -1), (-1, 65, -1)]);
+        assert_eq!((bag.total_seeds(), bag.wear()), (5, 572));
+        assert_eq!(SeedBagInventory::new().wear(), 0);
+    }
+
+    #[test]
     fn test_seed_bag_nbt_persistence() {
         let mut bag = SeedBagInventory::new();
         bag.add_seeds(ItemStack::new("redpower_2:flax_seeds", 100));
 
         let mut nbt = HashMap::new();
         bag.to_nbt(&mut nbt);
+
+        let mut on_item = bag.entries();
+        assert_eq!(SeedBagInventory::from_nbt(&on_item).total_seeds(), 100);
+        // Written over a fuller bag, an emptied slot is empty.
+        on_item.extend(SeedBagInventory::new().entries());
+        assert_eq!(SeedBagInventory::from_nbt(&on_item).total_seeds(), 0);
 
         let restored = SeedBagInventory::from_nbt(&nbt);
         assert_eq!(restored.total_seeds(), 100);

@@ -11,7 +11,7 @@
 
 use crate::core::foundation::{Packet211TileDesc, PacketError};
 use crate::core::machine_lib::{
-    collect_one_stack, compare_item, FilterMap, ItemCatalog, SlotRange, Slots,
+    add_to_inventory, collect_one_stack, compare_item, FilterMap, ItemCatalog, SlotRange, Slots,
 };
 use crate::machine::base::{
     FrameSupport, MachineFlags, Rotatable, TubeConnectable, SUBID_TILE_MACHINE,
@@ -122,6 +122,168 @@ impl TileRegulator {
         true
     }
 
+    /// What `filter`'s nine slots still want beyond what `inv` holds; None for an empty filter.
+    fn missing(filter: &Slots, inv: &Slots, cat: &dyn ItemCatalog) -> Option<Vec<u32>> {
+        let map = FilterMap::new(filter, cat);
+        if map.size() == 0 {
+            return None;
+        }
+        let mut counts = map.gen_match_counts();
+        map.dec_match_counts(&mut counts, inv, SlotRange::all(inv.len()));
+        Some(counts)
+    }
+
+    /// A tube bringing `item` to the input side: how many it took into storage (`inCount`, then
+    /// `addToInventoryCore`).
+    pub fn accept(&mut self, item: &ItemStack, cat: &dyn ItemCatalog) -> u32 {
+        let map = FilterMap::new(&self.contents[..9], cat);
+        if !map.contains_key(item) {
+            return 0;
+        }
+        let mut counts = map.gen_match_counts();
+        let storage = &self.contents[9..18];
+        map.dec_match_counts(&mut counts, storage, SlotRange::all(9));
+        let mut add = item.clone();
+        add.count = map.dec_match_count(&mut counts, item);
+        let want = add.count;
+        if want == 0 {
+            return 0;
+        }
+        let range = SlotRange { start: 9, len: 9 };
+        let all = add_to_inventory(&mut self.contents, &mut add, range, 64, true);
+        self.scheduled_tick = Some(2);
+        if all {
+            want
+        } else {
+            want - add.count
+        }
+    }
+
+    /// One game tick. `out` is the inventory behind, None when there is none.
+    pub fn tick(
+        &mut self,
+        out: Option<&Slots>,
+        cat: &dyn ItemCatalog,
+        handle_item: &mut dyn FnMut(&BufferedItem) -> bool,
+    ) {
+        match self.scheduled_tick {
+            Some(t) if t <= 1 => {
+                self.scheduled_tick = None;
+                self.on_tile_tick(out, cat, handle_item);
+            }
+            Some(t) => self.scheduled_tick = Some(t - 1),
+            None => self.scheduled_tick = Some(10),
+        }
+    }
+
+    /// `onTileTick`: once the inputs in its first nine slots are all in storage, they go out,
+    /// until what is behind holds the outputs in its last nine; then it signals.
+    fn on_tile_tick(
+        &mut self,
+        out: Option<&Slots>,
+        cat: &dyn ItemCatalog,
+        handle_item: &mut dyn FnMut(&BufferedItem) -> bool,
+    ) {
+        if self.flags.active {
+            if !self.buffer.is_empty() {
+                self.flags.powered = true;
+                self.drain_buffer(handle_item);
+                if !self.buffer.is_empty() {
+                    self.scheduled_tick = Some(10);
+                }
+                return;
+            }
+            self.flags.active = false;
+        }
+        let full = |counts: &Option<Vec<u32>>| {
+            let counts = counts.as_ref();
+            counts.is_some_and(|c| c.iter().all(|&n| n == 0))
+        };
+        let short = out.and_then(|inv| Self::missing(&self.contents[18..], inv, cat));
+        let stocked = full(&short);
+        let ready = full(&Self::missing(
+            &self.contents[..9],
+            &self.contents[9..18],
+            cat,
+        ));
+        if self.flags.powered {
+            if stocked {
+                return;
+            }
+            if short.is_some() && ready {
+                self.transfer(short, cat, handle_item);
+            } else {
+                self.flags.powered = false;
+            }
+        } else if stocked {
+            self.flags.powered = true;
+        } else if ready || short.is_some() && self.mode == 1 {
+            self.transfer(short, cat, handle_item);
+        }
+    }
+
+    /// `handleTransfer`: all of the storage, or in mode 1 only what is short behind.
+    fn transfer(
+        &mut self,
+        short: Option<Vec<u32>>,
+        cat: &dyn ItemCatalog,
+        handle_item: &mut dyn FnMut(&BufferedItem) -> bool,
+    ) {
+        let color = color_to_tag(self.color);
+        match short.filter(|_| self.mode != 0) {
+            Some(short) => {
+                let mut moved = false;
+                for (i, mut left) in short.into_iter().enumerate() {
+                    while left > 0 {
+                        let Some(mut want) = self.contents[18 + i].clone() else {
+                            break;
+                        };
+                        want.count = want.count.min(left);
+                        if want.count == 0 {
+                            break;
+                        }
+                        left -= want.count;
+                        let range = SlotRange { start: 9, len: 9 };
+                        let found = collect_one_stack(&mut self.contents, range, Some(&want), cat);
+                        if let Some(found) = found {
+                            self.buffer.add_new_color(found, color);
+                            moved = true;
+                        }
+                    }
+                }
+                if !moved {
+                    return;
+                }
+            }
+            None => {
+                for slot in &mut self.contents[9..18] {
+                    if let Some(item) = slot.take().filter(|s| s.count > 0) {
+                        self.buffer.add_new_color(item, color);
+                    }
+                }
+            }
+        }
+        self.flags.powered = true;
+        self.flags.active = true;
+        self.drain_buffer(handle_item);
+        self.scheduled_tick = Some(if self.buffer.is_empty() { 5 } else { 10 });
+    }
+
+    /// `drainBuffer`.
+    fn drain_buffer(&mut self, handle_item: &mut dyn FnMut(&BufferedItem) -> bool) {
+        while let Some(last) = self.buffer.last() {
+            if !handle_item(last) {
+                self.buffer.plugged = true;
+                return;
+            }
+            let plugged = self.buffer.plugged;
+            self.buffer.pop();
+            if plugged {
+                return;
+            }
+        }
+    }
+
     /// Balance contents between buffer (slots 9..18) and target stocking template (slots 0..9).
     pub fn sync_stocking(
         &mut self,
@@ -210,19 +372,17 @@ impl TileRegulator {
         let export_map = FilterMap::new(&self.contents[18..27], cat);
         let end = (range.start + range.len).min(adjacent_inv.len());
 
-        for i in 0..9 {
-            if let Some(template) = &self.contents[i] {
-                let current_have: u32 = (range.start..end)
-                    .filter_map(|idx| adjacent_inv.get(idx).and_then(|s| s.as_ref()))
-                    .filter(|s| compare_item(s, template, cat) == 0)
-                    .map(|s| s.count)
-                    .sum();
+        for template in self.contents.iter().take(9).flatten() {
+            let current_have: u32 = (range.start..end)
+                .filter_map(|idx| adjacent_inv.get(idx).and_then(|s| s.as_ref()))
+                .filter(|s| compare_item(s, template, cat) == 0)
+                .map(|s| s.count)
+                .sum();
 
-                if current_have > template.count {
-                    // Check if excess matches export filter
-                    if export_map.size() == 0 || export_map.contains_key(template) {
-                        return collect_one_stack(adjacent_inv, range, Some(template), cat);
-                    }
+            if current_have > template.count {
+                // Check if excess matches export filter
+                if export_map.size() == 0 || export_map.contains_key(template) {
+                    return collect_one_stack(adjacent_inv, range, Some(template), cat);
                 }
             }
         }
@@ -246,15 +406,15 @@ impl TileRegulator {
         }
 
         // Incoming stock supplies buffer slots 9..18
-        for i in 9..18 {
-            if self.contents[i].is_none() {
-                self.contents[i] = Some(item);
+        for slot in self.contents.iter_mut().skip(9).take(9) {
+            if slot.is_none() {
+                *slot = Some(item);
                 return true;
-            } else if let Some(slot) = &mut self.contents[i] {
-                if slot.item_id == item.item_id && slot.damage == item.damage {
-                    let space = slot.max_stack_size.saturating_sub(slot.count);
+            } else if let Some(s) = slot {
+                if s.item_id == item.item_id && s.damage == item.damage {
+                    let space = s.max_stack_size.saturating_sub(s.count);
                     if space >= item.count {
-                        slot.count += item.count;
+                        s.count += item.count;
                         return true;
                     }
                 }
@@ -317,10 +477,10 @@ impl TileRegulator {
             r.voltage = v;
         }
 
-        for i in 0..REGULATOR_SLOTS {
+        for (i, slot) in r.contents.iter_mut().enumerate().take(REGULATOR_SLOTS) {
             if let Some(json) = map.get(&format!("slot_{i}")) {
                 if let Ok(item) = serde_json::from_str::<ItemStack>(json) {
-                    r.contents[i] = Some(item);
+                    *slot = Some(item);
                 }
             }
         }
@@ -524,5 +684,60 @@ mod tests {
         frame_restored.handle_frame_packet(&frame_pkt).unwrap();
         assert_eq!(frame_restored.rotation, Direction::North);
         assert!(frame_restored.flags.active);
+    }
+
+    fn item(id: &str, n: u32) -> Option<ItemStack> {
+        Some(ItemStack::new(id, n))
+    }
+
+    fn run(r: &mut TileRegulator, out: Option<&Slots>, ticks: u32) -> Vec<BufferedItem> {
+        let mut sent = Vec::new();
+        for _ in 0..ticks {
+            r.tick(out, &PlainCatalog, &mut |b| {
+                sent.push(b.clone());
+                true
+            });
+        }
+        sent
+    }
+
+    #[test]
+    fn takes_only_its_recipe_and_sends_it_whole() {
+        let mut r = TileRegulator::new(Direction::North);
+        r.color = 4;
+        r.contents[0] = item("minecraft:sand", 4);
+        r.contents[1] = item("minecraft:dirt", 1);
+        let cat = PlainCatalog;
+        assert_eq!(r.accept(&ItemStack::new("minecraft:stone", 1), &cat), 0);
+        assert_eq!(r.accept(&ItemStack::new("minecraft:sand", 9), &cat), 4);
+        assert_eq!(r.accept(&ItemStack::new("minecraft:sand", 9), &cat), 0);
+        assert!(run(&mut r, None, 40).is_empty(), "the dirt is missing");
+        assert_eq!(r.accept(&ItemStack::new("minecraft:dirt", 9), &cat), 1);
+        let sent = run(&mut r, None, 40);
+        let total: u32 = sent.iter().map(|b| b.item.count).sum();
+        assert_eq!((sent.len(), total), (2, 5));
+        assert!(sent.iter().all(|b| b.color == color_to_tag(4)));
+        assert!(r.contents[9..18].iter().all(Option::is_none));
+    }
+
+    #[test]
+    fn signals_while_the_output_is_stocked() {
+        let mut r = TileRegulator::new(Direction::North);
+        r.contents[18] = item("minecraft:sand", 8);
+        run(&mut r, Some(&[item("minecraft:sand", 8)]), 20);
+        assert!(r.flags.powered);
+        run(&mut r, Some(&[item("minecraft:sand", 7)]), 20);
+        assert!(!r.flags.powered);
+    }
+
+    #[test]
+    fn mode_one_tops_up_what_is_short() {
+        let mut r = TileRegulator::new(Direction::North);
+        r.mode = 1;
+        r.contents[9] = item("minecraft:sand", 20);
+        r.contents[18] = item("minecraft:sand", 8);
+        let sent = run(&mut r, Some(&[item("minecraft:sand", 5)]), 12);
+        assert_eq!(sent.iter().map(|b| b.item.count).sum::<u32>(), 3);
+        assert_eq!(r.contents[9], item("minecraft:sand", 17));
     }
 }

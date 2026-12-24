@@ -4,10 +4,19 @@
 
 [mod]
 id = "redpower_2"
-version = "0.1.10"
+version = "0.1.12"
 
 [compatibility]
 horizon_revision = "ed102e0592eded5585c610c205488f771f52ac40"
+
+# The domain crate, flattened by native/gen_runtime.py: helpers reach it as
+# rekkit_redpower_2::{rekkit_core, rp2}.
+[[module]]
+id = "runtime"
+file = "crates/horizon-client/src/game/native_hooks.rs"
+name = "rekkit_redpower_2"
+source = "runtime.rs"
+visibility = "pub(crate)"
 
 [[injection]]
 id = "list-in-options"
@@ -53,7 +62,8 @@ kind = "HEAD"
 helper = "tick.rs"
 bindings = [
     { name = "pos", ty = "[i32; 3]", value = "pos" },
-    { name = "entity", ty = "&mut ModBlockEntity", value = "&mut *entity" }
+    { name = "entity", ty = "&mut ModBlockEntity", value = "&mut *entity" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" }
 ]
 
 [[injection]]
@@ -99,7 +109,8 @@ helper = "menu_button.rs"
 bindings = [
     { name = "pos", ty = "[i32; 3]", value = "pos" },
     { name = "entity", ty = "&mut ModBlockEntity", value = "&mut *entity" },
-    { name = "id", ty = "i32", value = "id" }
+    { name = "id", ty = "i32", value = "id" },
+    { name = "game", ty = "&mut Game<'_>", value = "self" }
 ]
 
 [[injection]]
@@ -111,7 +122,8 @@ bindings = [
     { name = "stack", ty = "&ItemStack", value = "stack" },
     { name = "pos", ty = "[i32; 3]", value = "pos" },
     { name = "face", ty = "[i32; 3]", value = "face" },
-    { name = "claimed", ty = "&mut bool", value = "&mut *claimed" }
+    { name = "claimed", ty = "&mut bool", value = "&mut *claimed" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" }
 ]
 
 [[injection]]
@@ -121,7 +133,8 @@ kind = "HEAD"
 helper = "use_item.rs"
 bindings = [
     { name = "stack", ty = "&ItemStack", value = "stack" },
-    { name = "claimed", ty = "&mut bool", value = "&mut *claimed" }
+    { name = "claimed", ty = "&mut bool", value = "&mut *claimed" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" }
 ]
 
 [[injection]]
@@ -197,14 +210,96 @@ bindings = [
 ]
 
 [[injection]]
-id = "hurt-enemy"
-target = "horizon_client::game::native_hooks::Game<'_>::native_hurt_enemy"
+id = "can-survive"
+target = "horizon_client::game::native_hooks::GameLevel<'_>::native_can_survive"
 kind = "HEAD"
-helper = "hurt_enemy.rs"
+helper = "can_survive.rs"
 bindings = [
-    { name = "stack", ty = "&ItemStack", value = "stack" },
-    { name = "entity", ty = "u32", value = "entity" },
-    { name = "kind", ty = "&str", value = "kind" }
+    { name = "level", ty = "&GameLevel<'_>", value = "self" },
+    { name = "pos", ty = "BlockPos", value = "pos" },
+    { name = "state", ty = "BlockStateId", value = "state" },
+    { name = "survives", ty = "&mut Option<bool>", value = "&mut *survives" }
+]
+
+[[injection]]
+id = "bonemeal-target"
+target = "horizon_client::game::native_hooks::GameLevel<'_>::native_is_valid_bonemeal_target"
+kind = "HEAD"
+helper = "bonemeal.rs"
+bindings = [
+    { name = "level", ty = "&GameLevel<'_>", value = "self" },
+    { name = "pos", ty = "BlockPos", value = "pos" },
+    { name = "state", ty = "BlockStateId", value = "state" },
+    { name = "valid", ty = "&mut Option<bool>", value = "&mut *valid" }
+]
+
+[[injection]]
+id = "bonemeal-success"
+target = "horizon_client::game::native_hooks::GameLevel<'_>::native_is_bonemeal_success"
+kind = "HEAD"
+helper = "bonemeal_success.rs"
+bindings = [
+    { name = "level", ty = "&GameLevel<'_>", value = "self" },
+    { name = "state", ty = "BlockStateId", value = "state" },
+    { name = "success", ty = "&mut bool", value = "&mut *success" }
+]
+
+[[injection]]
+id = "perform-bonemeal"
+target = "horizon_client::game::native_hooks::GameLevel<'_>::native_perform_bonemeal"
+kind = "HEAD"
+helper = "perform_bonemeal.rs"
+bindings = [
+    { name = "level", ty = "&mut GameLevel<'_>", value = "self" },
+    { name = "ticks", ty = "&mut Ticks", value = "&mut *ticks" },
+    { name = "pos", ty = "BlockPos", value = "pos" },
+    { name = "state", ty = "BlockStateId", value = "state" }
+]
+
+[[injection]]
+id = "loot-drops"
+target = "horizon_client::game::native_hooks::Game<'_>::native_loot_drops"
+kind = "HEAD"
+helper = "loot_drops.rs"
+bindings = [
+    { name = "context", ty = "&NativeLootDrops<'_>", value = "context" },
+    { name = "drops", ty = "&mut Vec<ItemStack>", value = "&mut *drops" },
+    { name = "game", ty = "&mut Game<'_>", value = "self" }
+]
+
+[[injection]]
+id = "interact-entity"
+target = "horizon_client::game::native_hooks::Game<'_>::native_interact_entity"
+kind = "HEAD"
+helper = "interact_entity.rs"
+bindings = [
+    { name = "entity", ty = "i32", value = "entity" },
+    { name = "kind", ty = "&str", value = "kind" },
+    { name = "stack", ty = "Option<&ItemStack>", value = "stack" },
+    { name = "claimed", ty = "&mut bool", value = "&mut *claimed" },
+    { name = "game", ty = "&mut Game<'_>", value = "self" }
+]
+
+[[injection]]
+id = "attack-entity"
+target = "horizon_client::game::native_hooks::Game<'_>::native_attack_entity"
+kind = "HEAD"
+helper = "attack_entity.rs"
+bindings = [
+    { name = "entity", ty = "i32", value = "entity" },
+    { name = "game", ty = "&mut Game<'_>", value = "self" }
+]
+
+[[injection]]
+id = "incoming-damage"
+target = "horizon_client::game::native_hooks::Game<'_>::native_living_incoming_damage"
+kind = "HEAD"
+helper = "incoming_damage.rs"
+bindings = [
+    { name = "entity", ty = "i32", value = "entity" },
+    { name = "kind", ty = "&str", value = "kind" },
+    { name = "damage_type", ty = "&str", value = "damage_type" },
+    { name = "amount", ty = "&mut f32", value = "&mut *amount" }
 ]
 
 [[injection]]
@@ -216,4 +311,146 @@ bindings = [
     { name = "player", ty = "u128", value = "player" },
     { name = "channel", ty = "&str", value = "channel" },
     { name = "data", ty = "&[u8]", value = "data" }
+]
+
+[[injection]]
+id = "container-viewers"
+target = "horizon_client::game::native_hooks::Game<'_>::native_mod_container_viewers"
+kind = "HEAD"
+helper = "container_viewers.rs"
+bindings = [
+    { name = "dimension", ty = "&str", value = "dimension" },
+    { name = "pos", ty = "[i32; 3]", value = "pos" },
+    { name = "viewers", ty = "u32", value = "viewers" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" }
+]
+
+[[injection]]
+id = "destroy-block"
+target = "horizon_client::game::native_hooks::Game<'_>::native_destroy_block"
+kind = "HEAD"
+helper = "destroy_block.rs"
+bindings = [
+    { name = "pos", ty = "[i32; 3]", value = "pos" },
+    { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" }
+]
+
+[[injection]]
+id = "item-picked-up"
+target = "horizon_client::game::native_hooks::Game<'_>::native_item_picked_up"
+kind = "HEAD"
+helper = "item_picked_up.rs"
+bindings = [
+    { name = "item", ty = "&str", value = "item" },
+    { name = "count", ty = "u32", value = "count" },
+    { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" }
+]
+
+[[injection]]
+id = "place-block"
+target = "horizon_client::game::native_hooks::Game<'_>::native_place_block"
+kind = "HEAD"
+helper = "place_block.rs"
+bindings = [
+    { name = "pos", ty = "[i32; 3]", value = "pos" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" }
+]
+
+[[injection]]
+id = "screen-draw"
+target = "horizon_client::game::native_hooks::Game<'_>::native_screen_draw"
+kind = "HEAD"
+helper = "screen_draw.rs"
+bindings = [
+    { name = "block", ty = "&str", value = "block" },
+    { name = "data", ty = "&[i32]", value = "data" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+    { name = "origin", ty = "[f32; 2]", value = "origin" },
+    { name = "game", ty = "&Game<'_>", value = "self" }
+]
+
+[[injection]]
+id = "screen-press"
+target = "horizon_client::game::native_hooks::Game<'_>::native_screen_mouse_button_pressed_pre"
+kind = "HEAD"
+helper = "screen_press.rs"
+bindings = [
+    { name = "view", ty = "&NativeScreenView<'_>", value = "screen" },
+    { name = "button", ty = "i32", value = "button" },
+    { name = "modifiers", ty = "u32", value = "modifiers" },
+    { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+    { name = "game", ty = "&Game<'_>", value = "self" }
+]
+
+[[injection]]
+id = "screen-key"
+target = "horizon_client::game::native_hooks::Game<'_>::native_screen_key_pressed_pre"
+kind = "HEAD"
+helper = "screen_key.rs"
+bindings = [
+    { name = "key", ty = "&str", value = "key" },
+    { name = "modifiers", ty = "u32", value = "modifiers" },
+    { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+    { name = "game", ty = "&Game<'_>", value = "self" }
+]
+
+[[injection]]
+id = "screen-char"
+target = "horizon_client::game::native_hooks::Game<'_>::native_screen_char_typed_pre"
+kind = "HEAD"
+helper = "screen_char.rs"
+bindings = [
+    { name = "c", ty = "char", value = "c" },
+    { name = "modifiers", ty = "u32", value = "modifiers" },
+    { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+    { name = "game", ty = "&Game<'_>", value = "self" }
+]
+
+[[injection]]
+id = "right-click-block"
+target = "horizon_client::game::native_hooks::Game<'_>::native_right_click_block"
+kind = "HEAD"
+helper = "right_click_block.rs"
+bindings = [
+    { name = "pos", ty = "[i32; 3]", value = "pos" },
+    { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" }
+]
+
+[[injection]]
+id = "block-entity-update-tag"
+target = "horizon_client::game::native_hooks::Game<'_>::native_block_entity_update_tag"
+kind = "HEAD"
+helper = "update_tag.rs"
+bindings = [
+    { name = "entity", ty = "&ModBlockEntity", value = "entity" },
+    { name = "tag", ty = "&mut Option<Compound>", value = "&mut *tag" }
+]
+
+[[injection]]
+id = "block-entity-render-bounding-box"
+target = "horizon_client::game::native_hooks::Game<'_>::native_block_entity_render_bounding_box"
+kind = "HEAD"
+helper = "draw_bounds.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "pos", ty = "[i32; 3]", value = "pos" },
+    { name = "block", ty = "&str", value = "block" },
+    { name = "entity", ty = "&ModBlockEntity", value = "entity" },
+    { name = "bounds", ty = "&mut [f32; 6]", value = "&mut *bounds" }
+]
+
+[[injection]]
+id = "block-entity-submit"
+target = "horizon_client::game::native_hooks::Game<'_>::native_block_entity_submit"
+kind = "HEAD"
+helper = "draw_block_entity.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "pos", ty = "[i32; 3]", value = "pos" },
+    { name = "block", ty = "&str", value = "block" },
+    { name = "entity", ty = "&ModBlockEntity", value = "entity" },
+    { name = "draw", ty = "&mut BlockEntityDraw", value = "&mut *draw" }
 ]

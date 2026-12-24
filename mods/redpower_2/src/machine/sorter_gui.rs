@@ -45,8 +45,8 @@ impl SorterSettings {
             defcolor: g(2),
             colors: [0; COLUMNS],
         };
-        for n in 0..COLUMNS {
-            s.colors[n] = g(3 + n);
+        for (n, color) in s.colors.iter_mut().enumerate() {
+            *color = g(3 + n);
         }
         s
     }
@@ -81,8 +81,8 @@ impl SorterSettings {
             defcolor: g("defcolor"),
             colors: [0; COLUMNS],
         };
-        for n in 0..COLUMNS {
-            s.colors[n] = g(&format!("color{n}"));
+        for (n, color) in s.colors.iter_mut().enumerate() {
+            *color = g(&format!("color{n}"));
         }
         s
     }

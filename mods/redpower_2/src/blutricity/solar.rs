@@ -45,14 +45,9 @@ impl SolarEnvironment {
         self.sky_light >= 15
     }
 
-    /// Returns true if it is daytime (ticks 0..12000 of the 24000-tick day cycle).
+    /// Whether the sky is bright enough: not at dusk, nor in a thunderstorm.
     pub fn is_day(&self) -> bool {
-        self.day_time.rem_euclid(24000) < 12000
-    }
-
-    /// Returns true if there is rain or thunderstorm.
-    pub fn is_storm(&self) -> bool {
-        self.rain > 0.2 || self.thunder > 0.2
+        crate::logic::is_daytime(self.day_time, self.rain, self.thunder)
     }
 }
 
@@ -91,10 +86,9 @@ impl TileSolarPanel {
     /// - Voltage does not exceed nominal cutoff ($V \le 100\text{V}$)
     /// - The block can see the sky
     /// - It is daytime
-    /// - There is no storm
-    pub fn tick(&mut self, sees_sky: bool, is_day: bool, is_storm: bool) -> f64 {
-        if sees_sky && is_day && !is_storm && self.cond.voltage <= SOLAR_NOMINAL_VOLTAGE {
-            self.cond.add_charge(SOLAR_CURRENT_GEN);
+    pub fn tick(&mut self, sees_sky: bool, is_day: bool) -> f64 {
+        if sees_sky && is_day && self.cond.voltage <= SOLAR_NOMINAL_VOLTAGE {
+            self.cond.apply_direct(SOLAR_CURRENT_GEN);
             SOLAR_CURRENT_GEN
         } else {
             0.0
@@ -103,7 +97,7 @@ impl TileSolarPanel {
 
     /// Advances one game tick against a `SolarEnvironment` snapshot.
     pub fn tick_env(&mut self, env: &SolarEnvironment) -> f64 {
-        self.tick(env.sees_sky(), env.is_day(), env.is_storm())
+        self.tick(env.sees_sky(), env.is_day())
     }
 
     /// Equalizes charge and steps RLC iteration against an adjacent conductor.
@@ -146,23 +140,19 @@ mod tests {
         assert_eq!(solar.voltage(), 0.0);
 
         // Daytime, clear sky, sees sky -> should generate 2.0A
-        let generated = solar.tick(true, true, false);
+        let generated = solar.tick(true, true);
         assert_eq!(generated, 2.0);
-        // Voltage = Charge / Capacitance = 2.0 / 0.25 = 8.0V
-        assert!((solar.voltage() - 8.0).abs() < 1e-6);
+        // 2 A for a twentieth of a second into 0.25 F: 0.4 V
+        assert!((solar.voltage() - 0.4).abs() < 1e-6);
 
         // Night time -> 0 generation
-        let gen_night = solar.tick(true, false, false);
+        let gen_night = solar.tick(true, false);
         assert_eq!(gen_night, 0.0);
-        assert!((solar.voltage() - 8.0).abs() < 1e-6);
+        assert!((solar.voltage() - 0.4).abs() < 1e-6);
 
         // Obstructed sky -> 0 generation
-        let gen_obstructed = solar.tick(false, true, false);
+        let gen_obstructed = solar.tick(false, true);
         assert_eq!(gen_obstructed, 0.0);
-
-        // Storm -> 0 generation
-        let gen_storm = solar.tick(true, true, true);
-        assert_eq!(gen_storm, 0.0);
     }
 
     #[test]
@@ -172,13 +162,13 @@ mod tests {
         solar.cond.charge = 100.1 * 0.25;
 
         // V > 100.0V -> should not generate even in ideal conditions
-        let generated = solar.tick(true, true, false);
+        let generated = solar.tick(true, true);
         assert_eq!(generated, 0.0);
 
         // V <= 100.0V -> should generate
         solar.cond.voltage = 100.0;
         solar.cond.charge = 100.0 * 0.25;
-        let generated = solar.tick(true, true, false);
+        let generated = solar.tick(true, true);
         assert_eq!(generated, 2.0);
     }
 
@@ -192,7 +182,6 @@ mod tests {
         };
         assert!(env_day.sees_sky());
         assert!(env_day.is_day());
-        assert!(!env_day.is_storm());
 
         let mut solar = TileSolarPanel::new();
         let gen = solar.tick_env(&env_day);
@@ -206,6 +195,18 @@ mod tests {
         };
         assert!(!env_night.is_day());
         assert_eq!(solar.tick_env(&env_night), 0.0);
+
+        // A thunderstorm darkens the sky enough to stop it; rain alone does not.
+        let rain = SolarEnvironment {
+            rain: 1.0,
+            ..env_day
+        };
+        let storm = SolarEnvironment {
+            thunder: 1.0,
+            ..rain
+        };
+        assert_eq!(solar.tick_env(&rain), 2.0);
+        assert_eq!(solar.tick_env(&storm), 0.0);
     }
 
     #[test]
@@ -225,8 +226,8 @@ mod tests {
     #[test]
     fn test_solar_panel_chunk_reload_persistence() {
         let mut solar = TileSolarPanel::new();
-        solar.tick(true, true, false);
-        solar.tick(true, true, false);
+        solar.tick(true, true);
+        solar.tick(true, true);
         solar.con_mask = 42;
 
         let mut nbt = HashMap::new();

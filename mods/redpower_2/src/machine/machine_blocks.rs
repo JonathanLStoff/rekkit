@@ -560,12 +560,12 @@ mod tests {
     fn test_fake_player_simulation_helper() {
         let mut fake = EntityPlayerFake::new();
         // Check dummy item slots 9..35
-        for i in 0..9 {
-            assert!(fake.inventory[i].is_none());
+        for item in fake.inventory.iter().take(9) {
+            assert!(item.is_none());
         }
-        for i in 9..36 {
+        for item in fake.inventory.iter().skip(9).take(27) {
             assert_eq!(
-                fake.inventory[i].as_ref().map(|s| s.item_id.as_str()),
+                item.as_ref().map(|s| s.item_id.as_str()),
                 Some(FAKE_PLAYER_DUMMY_ITEM)
             );
         }

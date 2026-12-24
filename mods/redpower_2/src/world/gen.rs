@@ -221,7 +221,7 @@ mod tests {
         assert!(!blocks.is_empty());
 
         let has_ruby = blocks.iter().any(|b| b.block_id == "redpower_2:ore_ruby");
-        let has_copper = blocks.iter().any(|b| b.block_id == "redpower_2:ore_copper");
+        let has_copper = blocks.iter().any(|b| b.block_id == "minecraft:copper_ore");
         let has_marble = blocks.iter().any(|b| b.block_id == "redpower_2:marble");
         let has_indigo = blocks
             .iter()

@@ -2,65 +2,9 @@
   "shape": "full",
   "facing": "none",
   "faces": {
-    "all": "eloraam/world/world1.png#0"
+    "all": "eloraam/world/world1.png#32"
   },
   "scenarios": [
-    {
-      "name": "drops ruby when mined with an iron pickaxe or better",
-      "for": [
-        "ore_ruby"
-      ],
-      "level": 3,
-      "covers": [
-        "drops ruby when mined with an iron pickaxe or better"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:ore_ruby"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:ore_ruby"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "generates underground in world generation",
-      "for": [
-        "ore_ruby"
-      ],
-      "level": 3,
-      "covers": [
-        "generates underground in world generation"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:ore_ruby"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:ore_ruby"
-          ]
-        }
-      ]
-    },
     {
       "name": "drops ruby when mined with an iron pickaxe or better",
       "for": [
@@ -86,6 +30,316 @@
             0,
             "redpower_2:ore_ruby"
           ]
+        }
+      ]
+    },
+    {
+      "name": "drops ruby when mined with an iron pickaxe or better",
+      "for": [
+        "ore_ruby"
+      ],
+      "level": 3,
+      "covers": [
+        "drops ruby when mined with an iron pickaxe or better"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "redpower_2:ore_ruby"
+          ]
+        },
+        {
+          "give": "minecraft:iron_pickaxe"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "select",
+            "minecraft:iron_pickaxe"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "redpower_2:ruby",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 1\\b"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "generates underground in world generation",
+      "for": [
+        "ore_ruby"
+      ],
+      "level": 3,
+      "covers": [
+        "generates underground in world generation"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "blocks": [
+            -16,
+            -160,
+            -16,
+            15,
+            -129,
+            15,
+            "redpower_2:ore_ruby"
+          ],
+          "save": "n0"
+        },
+        {
+          "blocks": [
+            -16,
+            -128,
+            -16,
+            15,
+            -97,
+            15,
+            "redpower_2:ore_ruby"
+          ],
+          "save": "n1"
+        },
+        {
+          "blocks": [
+            -16,
+            -96,
+            -16,
+            15,
+            -65,
+            15,
+            "redpower_2:ore_ruby"
+          ],
+          "save": "n2"
+        },
+        {
+          "blocks": [
+            -16,
+            -64,
+            -16,
+            15,
+            -33,
+            15,
+            "redpower_2:ore_ruby"
+          ],
+          "save": "n3"
+        },
+        {
+          "expect_value": "n0 + n1 + n2 + n3 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "gives experience when broken, none with silk touch",
+      "for": [
+        "ore_ruby"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "redpower_2:ore_ruby"
+          ]
+        },
+        {
+          "command": "give @s minecraft:iron_pickaxe[enchantments={\"minecraft:silk_touch\":1}]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "select",
+            "minecraft:iron_pickaxe"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "experience query @s points"
+        },
+        {
+          "expect_message": "has 0 experience points"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "redpower_2:ore_ruby"
+          ]
+        },
+        {
+          "command": "clear"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "tp": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "experience query @s points"
+        },
+        {
+          "expect_message": "has [1-7] experience points"
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     }

@@ -27,67 +27,26 @@
           ]
         },
         {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:battery_box"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "connects to blutricity network",
-      "for": [
-        "battery_box"
-      ],
-      "level": 4,
-      "covers": [
-        "connects to blutricity network"
-      ],
-      "steps": [
+          "command": "data merge block ~0 ~ ~2 {Items:[{Slot:0b,id:\"redpower_2:battery_empty\",count:1},{Slot:1b,id:\"redpower_2:battery_powered\",count:1}]}"
+        },
         {
-          "setblock": [
+          "wait": 160
+        },
+        {
+          "expect_container": [
             0,
             0,
             0,
-            "redpower_2:battery_box"
+            "redpower_2:battery_empty",
+            "==1"
           ]
         },
         {
-          "expect_block": [
+          "expect_data": [
             0,
             0,
             0,
-            "redpower_2:battery_box"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "keeps its stored energy and battery items when its chunk reloads",
-      "for": [
-        "battery_box"
-      ],
-      "level": 5,
-      "covers": [
-        "keeps its stored energy and battery items when its chunk reloads"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "redpower_2:battery_box"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:battery_box"
+            "redpower_2:battery_powered[^}]*Slot: 0b|Slot: 0b[^}]*redpower_2:battery_powered"
           ]
         }
       ]
@@ -118,6 +77,129 @@
             "redpower_2:battery_box"
           ]
         }
+      ]
+    },
+    {
+      "name": "connects to blutricity network",
+      "for": [
+        "battery_box"
+      ],
+      "level": 4,
+      "covers": [
+        "connects to blutricity network"
+      ],
+      "steps": [
+        {
+          "command": "fill ~-2 ~5 ~ ~4 ~60 ~7 minecraft:air"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "redpower_2:solar_panel"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "redpower_2:wire_blutricity"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~2 {charge:\"356.0\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "stored: \"0(\\.0)?\""
+          ]
+        },
+        {
+          "wait": 900
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "stored: \"(?!0(\\.0)?\")[0-9.]+\""
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "keeps its stored energy and battery items when its chunk reloads",
+      "for": [
+        "battery_box"
+      ],
+      "level": 5,
+      "covers": [
+        "keeps its stored energy and battery items when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~2 {charge:\"400.0\"}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "stored: \"(?!0(\\.0)?\")[0-9.]+\""
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "stored: \"(?!0(\\.0)?\")[0-9.]+\""
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
       ]
     }
   ],

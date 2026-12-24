@@ -334,6 +334,7 @@ mod tests {
             count: 1,
             damage: 1,
             max_stack_size: 64,
+            extra: None,
         };
         let mut b = a.clone();
         b.damage = 2;

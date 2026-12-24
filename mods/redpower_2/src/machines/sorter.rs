@@ -81,6 +81,21 @@ pub fn slot_positions() -> Vec<[f32; 2]> {
     layout().slots
 }
 
+/// `collectOneStackFuzzy`: up to a whole stack of the template's item.
+fn collect_whole_stack(
+    inv: &mut Slots,
+    range: SlotRange,
+    template: Option<&ItemStack>,
+    cat: &dyn ItemCatalog,
+) -> Option<ItemStack> {
+    let whole = template.map(|t| {
+        let mut t = t.clone();
+        t.count = t.max_stack_size;
+        t
+    });
+    collect_one_stack(inv, range, whole.as_ref(), cat)
+}
+
 /// `TileSorter` state machine.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TileSorter {
@@ -208,22 +223,38 @@ impl TileSorter {
         true
     }
 
-    /// Drain one buffered item across main and 8 channel buffers.
-    pub fn try_drain_buffer(&mut self) -> bool {
-        for _ in 0..9 {
+    /// `tryDrainBuffer(buf)`: hands on what `buf` holds until something is refused. False when
+    /// it held nothing.
+    fn drain(buf: &mut TubeBuffer, handle_item: &mut dyn FnMut(&BufferedItem) -> bool) -> bool {
+        if buf.is_empty() {
+            return false;
+        }
+        while let Some(last) = buf.last() {
+            if !handle_item(last) {
+                buf.plugged = true;
+                return true;
+            }
+            let plugged = buf.plugged;
+            buf.pop();
+            if plugged {
+                return true;
+            }
+        }
+        true
+    }
+
+    /// `tryDrainBuffer()`: the next buffer in turn that holds something. True when none did.
+    pub fn try_drain_buffer(&mut self, handle_item: &mut dyn FnMut(&BufferedItem) -> bool) -> bool {
+        for _ in 0..=SORTER_COLUMNS {
             self.draining += 1;
-            if self.draining > 7 {
+            let buf = if self.draining > 7 {
                 self.draining = -1;
-                if !self.buffer.is_empty() {
-                    self.buffer.pop();
-                    return false;
-                }
+                &mut self.buffer
             } else {
-                let col = self.draining as usize;
-                if !self.channel_buffers[col].is_empty() {
-                    self.channel_buffers[col].pop();
-                    return false;
-                }
+                &mut self.channel_buffers[self.draining as usize]
+            };
+            if Self::drain(buf, handle_item) {
+                return false;
             }
         }
         true
@@ -237,6 +268,7 @@ impl TileSorter {
         item: ItemStack,
         color: Option<DyeColor>,
         cat: &dyn ItemCatalog,
+        handle_item: &mut dyn FnMut(&BufferedItem) -> bool,
     ) -> bool {
         // Rear bounce re-entry
         if side == self.rotation && state == TUBE_STATE_BOUNCE {
@@ -247,6 +279,7 @@ impl TileSorter {
                 &mut self.buffer
             };
             buf.add_bounce(BufferedItem { item, color });
+            self.fire_match();
             return true;
         }
 
@@ -276,32 +309,31 @@ impl TileSorter {
             return false;
         }
 
-        let item_count = item.count;
-        if cm >= 0 {
-            let col = cm as usize;
-            let col_color = color_to_tag(self.colors[col]);
-            let buf = if buf_is_channel {
-                &mut self.channel_buffers[col]
-            } else {
-                &mut self.buffer
-            };
-            buf.add_new_color(item, col_color);
-            self.draw_power(SORTER_POWER_PER_ITEM * item_count);
-            self.try_drain_buffer();
-            true
+        let color = if cm >= 0 {
+            color_to_tag(self.colors[cm as usize])
         } else if self.mode == 4 || self.mode == 6 {
-            self.buffer.add_new_color(item, color_to_tag(self.defcolor));
-            self.draw_power(SORTER_POWER_PER_ITEM * item_count);
-            self.try_drain_buffer();
-            true
+            color_to_tag(self.defcolor)
         } else if cm == -2 {
-            self.buffer.add_new_color(item, None);
-            self.draw_power(SORTER_POWER_PER_ITEM * item_count);
-            self.try_drain_buffer();
-            true
+            None
         } else {
-            false
-        }
+            return false;
+        };
+        self.draw_power(SORTER_POWER_PER_ITEM * item.count);
+        self.fire_match();
+        let buf = if buf_is_channel {
+            &mut self.channel_buffers[cm as usize]
+        } else {
+            &mut self.buffer
+        };
+        buf.add_new_color(item, color);
+        Self::drain(buf, handle_item);
+        true
+    }
+
+    /// `fireMatch`.
+    fn fire_match(&mut self) {
+        self.flags.active = true;
+        self.scheduled_tick = Some(SORTER_ACTIVE_DELAY);
     }
 
     /// Extract matching items from adjacent inventory slice based on configured mode.
@@ -310,6 +342,7 @@ impl TileSorter {
         inv: &mut Slots,
         range: SlotRange,
         cat: &dyn ItemCatalog,
+        handle_item: &mut dyn FnMut(&BufferedItem) -> bool,
     ) -> bool {
         if self.voltage < SORTER_MIN_VOLTAGE {
             return false;
@@ -330,7 +363,7 @@ impl TileSorter {
             }
 
             self.draw_power(SORTER_POWER_PER_ITEM * count);
-            self.try_drain_buffer();
+            self.try_drain_buffer(handle_item);
             return true;
         }
 
@@ -353,7 +386,7 @@ impl TileSorter {
                 self.buffer.add_new_color(item, color);
                 self.draw_power(SORTER_POWER_PER_ITEM * count);
                 self.step_column();
-                self.try_drain_buffer();
+                self.try_drain_buffer(handle_item);
                 true
             }
 
@@ -379,7 +412,7 @@ impl TileSorter {
 
                 self.draw_power(SORTER_POWER_PER_ITEM * total_count);
                 self.step_column();
-                self.try_drain_buffer();
+                self.try_drain_buffer(handle_item);
                 true
             }
 
@@ -411,7 +444,7 @@ impl TileSorter {
                 if self.pulses > 0 {
                     self.pulses -= 1;
                 }
-                self.try_drain_buffer();
+                self.try_drain_buffer(handle_item);
                 true
             }
 
@@ -434,7 +467,7 @@ impl TileSorter {
                 if self.pulses > 0 {
                     self.pulses -= 1;
                 }
-                self.try_drain_buffer();
+                self.try_drain_buffer(handle_item);
                 true
             }
 
@@ -464,11 +497,11 @@ impl TileSorter {
                 if self.pulses > 0 {
                     self.pulses -= 1;
                 }
-                self.try_drain_buffer();
+                self.try_drain_buffer(handle_item);
                 true
             }
 
-            // Mode 5: Even distribution / fuzzy match
+            // Mode 5: As mode 3, but up to a whole stack whatever the template counts
             5 => {
                 let sm = fmap.match_any_stack(inv, range);
                 if sm < 0 {
@@ -477,7 +510,7 @@ impl TileSorter {
 
                 let col = (sm & 7) as usize;
                 let target = self.contents[sm as usize].as_ref();
-                let coll = collect_one_stack(inv, range, target, cat);
+                let coll = collect_whole_stack(inv, range, target, cat);
                 let Some(item) = coll else { return false };
 
                 let count = item.count;
@@ -487,7 +520,7 @@ impl TileSorter {
                 if self.pulses > 0 {
                     self.pulses -= 1;
                 }
-                self.try_drain_buffer();
+                self.try_drain_buffer(handle_item);
                 true
             }
 
@@ -504,7 +537,7 @@ impl TileSorter {
                 } else {
                     let col = (sm & 7) as usize;
                     let target = self.contents[sm as usize].as_ref();
-                    let Some(item) = collect_one_stack(inv, range, target, cat) else {
+                    let Some(item) = collect_whole_stack(inv, range, target, cat) else {
                         return false;
                     };
                     let color = color_to_tag(self.colors[col]);
@@ -517,7 +550,7 @@ impl TileSorter {
                 if self.pulses > 0 {
                     self.pulses -= 1;
                 }
-                self.try_drain_buffer();
+                self.try_drain_buffer(handle_item);
                 true
             }
 
@@ -525,48 +558,108 @@ impl TileSorter {
         }
     }
 
-    /// Redstone pulse event (`onBlockNeighborChange` / pulse trigger).
-    pub fn on_pulse(&mut self, powered: bool) {
-        if powered && !self.flags.powered {
-            self.flags.powered = true;
-            if self.automode == 0 || self.automode == 2 {
-                self.pulses += 1;
+    /// Whether this tick does anything that needs the inventory in front.
+    pub fn is_due(&self, powered: bool) -> bool {
+        powered != self.flags.powered || self.scheduled_tick.is_some_and(|t| t <= 1)
+    }
+
+    /// One game tick: the redstone edge (`onBlockNeighborChange`), the scheduling in `g()`, and
+    /// the scheduled tick when it is due.
+    pub fn tick(
+        &mut self,
+        powered: bool,
+        inv: &mut Slots,
+        range: SlotRange,
+        cat: &dyn ItemCatalog,
+        handle_item: &mut dyn FnMut(&BufferedItem) -> bool,
+    ) {
+        match self.automode {
+            0 if powered => {
+                if !self.flags.powered {
+                    self.flags.powered = true;
+                    if !self.flags.active {
+                        self.flags.active = true;
+                        self.handle_extract(inv, range, cat, handle_item);
+                    }
+                }
             }
-        } else if !powered {
-            self.flags.powered = false;
+            0 => {
+                if self.flags.active && self.scheduled_tick.is_none() {
+                    self.scheduled_tick = Some(SORTER_ACTIVE_DELAY);
+                }
+                self.flags.powered = false;
+            }
+            2 if powered && !self.flags.powered => {
+                self.flags.powered = true;
+                if !self.flags.delay {
+                    self.flags.delay = true;
+                    self.pulses += 1;
+                }
+            }
+            2 => self.flags.powered = powered,
+            _ => self.flags.powered = false,
+        }
+        if !self.flags.powered {
+            self.flags.delay = false;
+        }
+        match self.scheduled_tick {
+            Some(t) if t <= 1 => {
+                self.scheduled_tick = None;
+                self.on_tile_tick(inv, range, cat, handle_item);
+            }
+            Some(t) => self.scheduled_tick = Some(t - 1),
+            None if self.pulls() => self.scheduled_tick = Some(SORTER_SCHEDULE_DELAY),
+            None => {}
         }
     }
 
-    /// Periodic machine tick (`onTileTick` / `autoTick`).
-    pub fn on_tick(&mut self, inv: &mut Slots, range: SlotRange, cat: &dyn ItemCatalog) -> bool {
-        if self.automode == 1 && self.flags.powered {
-            self.flags.powered = false;
-        }
+    /// Whether it extracts without a new pulse.
+    fn pulls(&self) -> bool {
+        self.automode == 1 || self.automode == 2 && self.pulses > 0
+    }
 
-        if self.automode > 0 {
-            if self.flags.active {
-                return false;
-            }
-            if self.automode == 2 && self.pulses == 0 {
-                return false;
-            }
-
-            if self.handle_extract(inv, range, cat) {
-                self.flags.active = true;
-                self.scheduled_tick = Some(SORTER_ACTIVE_DELAY);
-                return true;
+    /// `onTileTick`.
+    fn on_tile_tick(
+        &mut self,
+        inv: &mut Slots,
+        range: SlotRange,
+        cat: &dyn ItemCatalog,
+        handle_item: &mut dyn FnMut(&BufferedItem) -> bool,
+    ) {
+        if self.pulls() && !self.flags.active {
+            // `autoTick`.
+            if self.handle_extract(inv, range, cat, handle_item) {
+                self.fire_match();
             } else {
                 self.scheduled_tick = Some(SORTER_SCHEDULE_DELAY);
-                return false;
             }
-        } else if self.pulses > 0 && self.handle_extract(inv, range, cat) {
-            self.pulses = self.pulses.saturating_sub(1);
-            self.flags.active = true;
-            self.scheduled_tick = Some(SORTER_ACTIVE_DELAY);
-            return true;
+            return;
         }
+        if !self.flags.active {
+            return;
+        }
+        if self.try_drain_buffer(handle_item) {
+            if !self.flags.powered || self.automode == 2 {
+                self.flags.active = false;
+            }
+            if self.pulls() {
+                self.scheduled_tick = Some(SORTER_ACTIVE_DELAY);
+            }
+        } else {
+            self.scheduled_tick = Some(if self.is_buffer_empty() {
+                SORTER_ACTIVE_DELAY
+            } else {
+                SORTER_SCHEDULE_DELAY
+            });
+        }
+    }
 
-        false
+    /// `onBlockRemoval`: what is still buffered.
+    pub fn take_all_for_drop(&mut self) -> Vec<ItemStack> {
+        let channels = self.channel_buffers.iter_mut();
+        let mut out = self.buffer.take_all_for_drop();
+        out.extend(channels.flat_map(TubeBuffer::take_all_for_drop));
+        out
     }
 
     /// Process GUI networking packet event (`ContainerSorter.handleGuiEvent`).
@@ -612,6 +705,13 @@ impl TileSorter {
         map.insert("pulses".into(), self.pulses.to_string());
         map.insert("drain".into(), self.draining.to_string());
         map.insert("voltage".into(), self.voltage.to_string());
+
+        if !self.is_buffer_empty() {
+            let buffers = (&self.buffer, &self.channel_buffers);
+            if let Ok(json) = serde_json::to_string(&buffers) {
+                map.insert("buffers".into(), json);
+            }
+        }
 
         for (i, c) in self.colors.iter().enumerate() {
             map.insert(format!("col_{i}"), c.to_string());
@@ -663,19 +763,24 @@ impl TileSorter {
             s.voltage = v;
         }
 
-        for i in 0..SORTER_COLUMNS {
+        let buffers = map.get("buffers").map(|v| serde_json::from_str(v));
+        if let Some(Ok(buffers)) = buffers {
+            (s.buffer, s.channel_buffers) = buffers;
+        }
+
+        for (i, color) in s.colors.iter_mut().enumerate().take(SORTER_COLUMNS) {
             if let Some(c) = map
                 .get(&format!("col_{i}"))
                 .and_then(|v| v.parse::<u8>().ok())
             {
-                s.colors[i] = c;
+                *color = c;
             }
         }
 
-        for i in 0..SORTER_SLOTS {
+        for (i, slot) in s.contents.iter_mut().enumerate().take(SORTER_SLOTS) {
             if let Some(json) = map.get(&format!("slot_{i}")) {
                 if let Ok(item) = serde_json::from_str::<ItemStack>(json) {
-                    s.contents[i] = Some(item);
+                    *slot = Some(item);
                 }
             }
         }
@@ -727,6 +832,7 @@ impl TileSorter {
     }
 
     pub fn write_nbt(&self, nbt: &mut HashMap<String, String>) {
+        nbt.remove("buffers");
         nbt.extend(self.to_nbt());
     }
 
@@ -849,14 +955,14 @@ mod tests {
 
         // Current column is 0; cobblestone matches (extracts 1 as template count is 1)
         assert_eq!(sorter.column, 0);
-        let ok = sorter.handle_extract(&mut inv, range, &cat);
+        let ok = sorter.handle_extract(&mut inv, range, &cat, &mut |_| true);
         assert!(ok);
         assert_eq!(sorter.power_drawn, 25.0);
         assert_eq!(sorter.column, 1); // Advanced to column 1
         assert_eq!(inv[1].as_ref().unwrap().count, 63); // 1 cobblestone extracted
 
         // Next extract pulls sand from column 1
-        let ok2 = sorter.handle_extract(&mut inv, range, &cat);
+        let ok2 = sorter.handle_extract(&mut inv, range, &cat, &mut |_| true);
         assert!(ok2);
         assert_eq!(inv[0].as_ref().unwrap().count, 9); // 1 sand extracted
         assert_eq!(sorter.column, 0); // Cycled back to 0
@@ -876,7 +982,7 @@ mod tests {
         ];
         let range = SlotRange::all(2);
 
-        let ok = sorter.handle_extract(&mut inv, range, &cat);
+        let ok = sorter.handle_extract(&mut inv, range, &cat, &mut |_| true);
         assert!(ok);
         assert_eq!(inv[0], None);
         assert_eq!(inv[1], None);
@@ -892,7 +998,7 @@ mod tests {
         let mut inv = vec![Some(ItemStack::new("minecraft:dirt", 10))];
         let range = SlotRange::all(1);
 
-        assert!(!sorter.handle_extract(&mut inv, range, &cat));
+        assert!(!sorter.handle_extract(&mut inv, range, &cat, &mut |_| true));
         assert_eq!(inv[0].as_ref().unwrap().count, 10);
     }
 
@@ -954,6 +1060,7 @@ mod tests {
             redstone.clone(),
             None,
             &cat,
+            &mut |_| true,
         );
         assert!(routed);
         assert_eq!(sorter.power_drawn, (25 * 4) as f64);
@@ -965,6 +1072,7 @@ mod tests {
             redstone,
             color_to_tag(6),
             &cat,
+            &mut |_| true,
         );
         assert!(bounced);
     }
@@ -992,5 +1100,93 @@ mod tests {
         frame_restored.handle_frame_packet(&frame_pkt).unwrap();
         assert_eq!(frame_restored.rotation, Direction::South);
         assert!(frame_restored.flags.active);
+    }
+
+    fn run(
+        s: &mut TileSorter,
+        ticks: u32,
+        powered: bool,
+        inv: &mut [Option<ItemStack>],
+        room: bool,
+    ) -> Vec<BufferedItem> {
+        let mut out = Vec::new();
+        for _ in 0..ticks {
+            let range = SlotRange::all(inv.len());
+            s.tick(powered, inv, range, &PlainCatalog, &mut |b| {
+                if room {
+                    out.push(b.clone());
+                }
+                room
+            });
+        }
+        out
+    }
+
+    /// Every mode: all that leaves the chest comes out of the back, in its column's colour.
+    #[test]
+    fn nothing_is_lost_in_any_mode() {
+        for mode in 0..=6 {
+            let mut s = TileSorter::new(Direction::North);
+            (s.mode, s.automode, s.defcolor) = (mode, 1, 16);
+            s.colors[0] = 1;
+            s.colors[3] = 5;
+            s.contents[0] = Some(ItemStack::new("minecraft:sand", 1));
+            s.contents[3] = Some(ItemStack::new("minecraft:dirt", 2));
+            let mut inv = vec![
+                Some(ItemStack::new("minecraft:sand", 3)),
+                Some(ItemStack::new("minecraft:dirt", 6)),
+                Some(ItemStack::new("minecraft:stone", 9)),
+            ];
+            let out = run(&mut s, 400, false, &mut inv, true);
+            let sent = |id: &str| -> u32 {
+                let of = out.iter().filter(|b| b.item.item_id == id);
+                of.map(|b| b.item.count).sum()
+            };
+            assert_eq!(sent("minecraft:sand"), 3, "mode {mode}");
+            assert_eq!(sent("minecraft:dirt"), 6, "mode {mode}");
+            let rest = if mode == 4 || mode == 6 { 9 } else { 0 };
+            assert_eq!(sent("minecraft:stone"), rest, "mode {mode}");
+            for b in &out {
+                let color = match b.item.item_id.as_str() {
+                    "minecraft:sand" => 1,
+                    "minecraft:dirt" => 5,
+                    _ => 16,
+                };
+                assert_eq!(tag_to_color(b.color), color, "mode {mode}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_blocked_sorter_keeps_its_items_across_a_reload() {
+        let mut s = TileSorter::new(Direction::North);
+        s.mode = 3;
+        s.colors[2] = 7;
+        s.contents[2] = Some(ItemStack::new("minecraft:sand", 4));
+        let mut inv = vec![Some(ItemStack::new("minecraft:sand", 64))];
+        assert!(run(&mut s, 1, true, &mut inv, false).is_empty());
+        assert_eq!(inv[0].as_ref().map(|i| i.count), Some(60));
+        let flags = s.flags;
+        let mut s = TileSorter::from_nbt(&s.to_nbt());
+        s.flags = flags;
+        let out = run(&mut s, 20, false, &mut inv, true);
+        assert_eq!(out.len(), 1);
+        assert_eq!((out[0].item.count, tag_to_color(out[0].color)), (4, 7));
+        assert!(!s.flags.active && s.is_buffer_empty());
+        assert_eq!(inv[0].as_ref().map(|i| i.count), Some(60));
+    }
+
+    #[test]
+    fn one_pulse_is_one_extraction() {
+        for automode in [0, 2] {
+            let mut s = TileSorter::new(Direction::North);
+            s.automode = automode;
+            s.contents[0] = Some(ItemStack::new("minecraft:sand", 1));
+            let mut inv = vec![Some(ItemStack::new("minecraft:sand", 64))];
+            // Held on, then released: still one.
+            let mut out = run(&mut s, 60, true, &mut inv, true);
+            out.extend(run(&mut s, 60, false, &mut inv, true));
+            assert_eq!(out.len(), 1, "automode {automode}");
+        }
     }
 }

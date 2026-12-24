@@ -104,9 +104,81 @@ pub fn flax_can_stay(
     meta == FLAX_RIPE_LOWER || above_air
 }
 
+/// The ages of the crop block that show stages 0 to 4; the top half has the last one.
+pub const FLAX_AGES: [u8; 5] = [0, 2, 4, 6, 7];
+
+/// The stage of a flax block from its `age` and `half`.
+pub fn flax_stage(age: &str, half: &str) -> u8 {
+    if half == "upper" {
+        return FLAX_UPPER;
+    }
+    let age: u8 = age.parse().unwrap_or(0);
+    let past = FLAX_AGES.iter().filter(|&&a| a <= age).count();
+    past as u8 - 1
+}
+
+/// A block as a flax plant looks at it: its name, and its stage where it is flax.
+pub struct Near {
+    pub block: String,
+    pub stage: Option<u8>,
+}
+
+impl Near {
+    pub fn new(block: &str, prop: impl Fn(&str) -> Option<String>) -> Self {
+        let read = |key: &str| prop(key).unwrap_or_default();
+        Self {
+            stage: (block == FLAX_CROP_ID).then(|| flax_stage(&read("age"), &read("half"))),
+            block: block.to_string(),
+        }
+    }
+
+    pub fn is_air(&self) -> bool {
+        self.block.ends_with(":air") || self.block.ends_with("_air")
+    }
+}
+
+/// Whether flax of `stage` stays between `below` and `above`.
+pub fn flax_stands(stage: u8, below: &Near, above: &Near) -> bool {
+    let farmland = below.block == "minecraft:farmland";
+    flax_can_stay(stage, farmland, below.stage, above.is_air())
+}
+
+/// Whether bone meal does anything to `plant`; None for a block that is no plant of the mod.
+/// A sapling takes none, as in the original.
+pub fn takes_bonemeal(plant: &Near, below: &Near, above: &Near) -> Option<bool> {
+    if plant.block == RUBBER_SAPLING_ID {
+        return Some(false);
+    }
+    let farmland = below.block == "minecraft:farmland";
+    let stage = plant.stage?;
+    Some(flax_fertilize(
+        stage,
+        FLAX_MIN_LIGHT,
+        farmland,
+        above.is_air(),
+    ))
+}
+
 /// Hitbox height of a flax stage (`BlockCustomCrops#a`): `min(1, 0.1 + 0.25 * meta)`.
 pub fn flax_height(meta: u8) -> f32 {
     (0.1 + 0.25 * meta as f32).min(1.0)
+}
+
+/// Vanilla's `randomTickSpeed` unless a world says otherwise.
+pub const RANDOM_TICK_SPEED: i32 = 3;
+
+/// The random numbers of the plant at `pos` at `time`, when it is one the game picks: `speed`
+/// (`randomTickSpeed`) of a section's 4096 blocks a tick.
+pub fn random_tick(time: i64, pos: [i32; 3], speed: i32) -> Option<crate::XorShift64> {
+    let seed = (time as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        ^ (pos[0] as u64).wrapping_mul(0x9E37_79B9)
+        ^ (pos[2] as u64).wrapping_mul(0x85EB_CA6B)
+        ^ ((pos[1] as u64) << 40);
+    let mut rng = crate::XorShift64::new(seed | 1);
+    // The first numbers of near seeds are alike.
+    rng.next_u64();
+    rng.next_u64();
+    (((rng.next_u64() >> 20) % 4096) < speed.max(0) as u64).then_some(rng)
 }
 
 /// Result of a flax random tick.
@@ -281,6 +353,60 @@ pub fn indigo_patches_for_biome(biome: &str) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn flax_stands_two_blocks_tall() {
+        let at = |block: &str, age: &'static str, half: &'static str| {
+            Near::new(block, move |k| {
+                Some(if k == "age" { age } else { half }.into())
+            })
+        };
+        for (stage, age) in FLAX_AGES.iter().enumerate() {
+            assert_eq!(flax_stage(&age.to_string(), "lower"), stage as u8);
+        }
+        assert_eq!(flax_stage("3", "lower"), 1);
+        assert_eq!(flax_stage("7", "upper"), FLAX_UPPER);
+        let (soil, air) = (
+            at("minecraft:farmland", "", ""),
+            at("minecraft:air", "", ""),
+        );
+        let (ripe, top) = (
+            at(FLAX_CROP_ID, "7", "lower"),
+            at(FLAX_CROP_ID, "7", "upper"),
+        );
+        let young = at(FLAX_CROP_ID, "2", "lower");
+        assert!(flax_stands(FLAX_UPPER, &ripe, &air));
+        assert!(!flax_stands(FLAX_UPPER, &young, &air));
+        assert!(!flax_stands(FLAX_UPPER, &air, &air));
+        assert!(flax_stands(FLAX_RIPE_LOWER, &soil, &top));
+        assert!(!flax_stands(1, &soil, &soil));
+        assert_eq!(takes_bonemeal(&young, &soil, &air), Some(true));
+        assert_eq!(takes_bonemeal(&ripe, &soil, &air), Some(false));
+        assert_eq!(takes_bonemeal(&young, &soil, &soil), Some(false));
+        let sapling = at(RUBBER_SAPLING_ID, "", "");
+        assert_eq!(takes_bonemeal(&sapling, &soil, &air), Some(false));
+        assert_eq!(takes_bonemeal(&soil, &soil, &air), None);
+    }
+
+    #[test]
+    fn random_ticks_keep_their_odds() {
+        let odds = |speed: i32, ticks: i64, sides: u64| {
+            let (mut picks, mut hits) = (0, 0);
+            for t in 0..ticks {
+                if let Some(mut rng) = random_tick(t, [2771, 100, 1026], speed) {
+                    picks += 1;
+                    hits += u32::from(rng.next_u64() % sides == 0);
+                }
+            }
+            (picks, hits)
+        };
+        let (picks, _) = odds(RANDOM_TICK_SPEED, 1_000_000, 1);
+        assert!((600..870).contains(&picks), "{picks} of about 732");
+        let (picks, hits) = odds(4096, 300_000, 300);
+        assert_eq!(picks, 300_000);
+        assert!((850..1150).contains(&hits), "{hits} of about 1000");
+        assert_eq!(odds(0, 10_000, 1).0, 0);
+    }
 
     #[test]
     fn flax_growth_and_height() {

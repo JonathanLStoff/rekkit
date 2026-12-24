@@ -387,7 +387,7 @@ impl TileRelay {
         if let Some(ps) = nbt.get("ps").and_then(|v| v.parse::<u8>().ok()) {
             self.flags = MachineFlags::from_bits(ps);
         }
-        for i in 0..RELAY_SLOTS {
+        for (i, slot) in self.contents.iter_mut().enumerate().take(RELAY_SLOTS) {
             if let Some(slot_str) = nbt.get(&format!("slot_{i}")) {
                 if let Some((id_dmg, cnt)) = slot_str.rsplit_once('*') {
                     if let Ok(count) = cnt.parse::<u32>() {
@@ -397,11 +397,11 @@ impl TileRelay {
                             .unwrap_or((id_dmg, 0));
                         let mut st = ItemStack::new(id, count);
                         st.damage = dmg as u16;
-                        self.contents[i] = Some(st);
+                        *slot = Some(st);
                     }
                 }
             } else {
-                self.contents[i] = None;
+                *slot = None;
             }
         }
         if let Some(buf_str) = nbt.get("buffer") {

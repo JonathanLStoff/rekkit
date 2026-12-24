@@ -2,7 +2,12 @@
   "shape": "full",
   "facing": "all",
   "faces": {
-    "all": "eloraam/machine/machine1.png#225"
+    "north": "eloraam/machine/machine1.png#20",
+    "east": "eloraam/machine/machine1.png#20",
+    "south": "eloraam/machine/machine1.png#20",
+    "west": "eloraam/machine/machine1.png#20",
+    "up": "eloraam/machine/machine1.png#16",
+    "down": "eloraam/machine/machine1.png#16"
   },
   "gui": null,
   "energy": {
@@ -24,45 +29,104 @@
             0,
             0,
             0,
-            "redpower_2:accelerator"
+            "redpower_2:relay[facing=east]"
           ]
         },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "redpower_2:accelerator"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "connects magtubes to pneumatic tube networks",
-      "for": [
-        "accelerator"
-      ],
-      "level": 4,
-      "covers": [
-        "connects magtubes to pneumatic tube networks"
-      ],
-      "steps": [
         {
           "setblock": [
+            1,
             0,
             0,
-            0,
-            "redpower_2:accelerator"
+            "redpower_2:pneumatic_tube"
           ]
         },
         {
-          "expect_block": [
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:accelerator[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "redpower_2:magtube"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "redpower_2:magtube"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "redpower_2:accelerator[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "redpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~2 {charge:\"400.0\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
             0,
             0,
             0,
-            "redpower_2:accelerator"
+            "minecraft:iron_ingot",
+            4
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_container": [
+            7,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==4"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "charge: \"[0-3]?\\d?\\d\\."
           ]
         }
+      ],
+      "area": [
+        12,
+        6
       ]
     },
     {
@@ -77,20 +141,33 @@
       "steps": [
         {
           "setblock": [
+            1,
             0,
             0,
-            0,
-            "redpower_2:accelerator"
+            "redpower_2:accelerator[facing=east]"
           ]
         },
         {
-          "expect_block": [
+          "command": "data merge block ~1 ~ ~2 {charge:\"400.0\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            1,
             0,
             0,
-            0,
-            "redpower_2:accelerator"
+            "voltage: \"([1-9]|0\\.[1-9])"
           ]
         }
+      ],
+      "area": [
+        8,
+        6
       ]
     },
     {
@@ -117,6 +194,192 @@
             0,
             0,
             "redpower_2:accelerator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "joins what a magtube alone does not",
+      "for": [
+        "accelerator"
+      ],
+      "level": 4,
+      "covers": [
+        "connects magtubes to pneumatic tube networks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "redpower_2:relay[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "redpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:magtube"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "redpower_2:accelerator[facing=east]"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==2"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "accelerator"
+      ],
+      "covers": [
+        "connects magtubes to pneumatic tube networks"
+      ],
+      "name": "grows an arm of the kind of tube at each end",
+      "level": 4,
+      "area": [
+        9,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "redpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "redpower_2:accelerator[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "redpower_2:magtube"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "accelerator.*front[^a-z]+magtube"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "accelerator.*back[^a-z]+tube"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "accelerator.*charged[^a-z]+false"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {charge:\"400.0\"}"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "accelerator.*front[^a-z]+none"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "accelerator.*charged[^a-z]+true"
           ]
         }
       ]
