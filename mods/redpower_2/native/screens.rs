@@ -98,7 +98,9 @@ pub fn pressed(
     };
     let at = [mouse[0] - rect[0], mouse[1] - rect[1]];
     if shift && block == project_table::BLOCK_ID && project_table::on_result(at) {
-        send(game, project_table::EVENT_CRAFT_MANY);
+        if let Some(me) = game.remote.as_ref().map(|r| r.entity_id) {
+            send(game, project_table::craft_many_by(me));
+        }
         *canceled = true;
         return;
     }

@@ -483,7 +483,6 @@ impl<'a> Game<'a> {
         player.and_then(|p| p.is_secondary_use_active(&*self.host)) == Some(true)
     }
 
-    /// Into the player's inventory, or at their feet.
     /// Gives the player `stack` if all of it fits in their 36 slots.
     pub fn give_whole(&mut self, stack: &Stack) -> bool {
         const SLOTS: usize = 36;
@@ -508,6 +507,7 @@ impl<'a> Game<'a> {
         room >= stack.count && player.give_stack(self.host, new).is_ok()
     }
 
+    /// Into the player's inventory, or at their feet.
     pub fn give(&mut self, stack: &Stack) {
         let new = self.engine(stack);
         if let (Some(player), Some(new)) = (self.player.and_then(|id| self.host.player(id)), new)

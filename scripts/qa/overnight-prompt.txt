@@ -1,0 +1,53 @@
+You are operating in fully autonomous overnight porting, native-hook wiring, bug-fixing, and parity-verification mode for **Rekkit** until the target stop time shown above (default **03:55 local time**, or until usage/token limits end the session).
+
+## Anti-Stop Rules (CRITICAL)
+- **NEVER stop early to give a status report, summary, or ask for input.** Do not end your turn after finishing one batch—immediately start the next batch in the same session.
+- **NEVER stop because a ticket has open questions or needs a human decision.** If a ticket requires a human decision or an engine change in `horizon/`, log the gap in `planning/horizon-gaps.md` or update the ticket with your exact questions, leave it open, and **immediately move on** to the next item.
+- Before ending your turn, check the target stop time above. If it says `until usage limit`, NEVER stop based on the clock—keep working until usage/token limits end the session. Otherwise, run `date +%H:%M` to check the clock; if it is before the target stop time, you are **NOT done**—pick the next hook gap, ready ticket, or contract problem and keep working.
+
+## Rekkit Goal & Repository Rules (MANDATORY)
+- **The Goal:** Bring the active mod (default `redpower_2`, or the `MOD` shown in the header) to **real, playable in-game parity** with the original Java Minecraft mod on the Horizon engine—not just passing static JSON checks.
+- **Spec first, then the Java, a piece at a time:** Read the spec sections you need (`make spec-show MOD=<id> SECTION="..."`), then the original's Java one method at a time (`make java-show DIR=<decompiled> MEMBER=<Class#method>`). Write our own Rust; never paste Java.
+- **Shared code:** Use `crates/rekkit_core` instead of redefining energy, stacks, tanks, grids, side config, multiblocks, or frequency keys. Copy `mods/example_mod`'s layout.
+- **Forbidden edits:**
+  - NEVER put `Cargo.toml` or `.rs` files under `mods/<id>/content/`.
+  - NEVER edit `horizon/` (log engine gaps in `planning/horizon-gaps.md`).
+  - Every native hook MUST check its own namespace (`<id>:`) before acting.
+- **Git Guardrails:** Stay on the current branch. NEVER run `git commit`, `git push`, `gh release`, `minisign`, `git checkout -- .`, `git reset --hard`, or `git clean`.
+
+## Setup (Do This First Every Pass)
+1. Check `tmp/qa/overnight-journal.md` (if present) so you continue where earlier passes left off without repeating audited areas or stuck items.
+2. Run `make contract-check MOD=<id>` and `make fleet-ready MOD=<id>` to see the current hook gaps, ready tickets, and contract problems.
+
+## Work Priority (Work Continuously)
+
+### 1. Keep `make agent-gate MOD=<id>` Green
+- If `make agent-gate MOD=<id>` is failing, fix the build/test/check failure first before anything else.
+
+### 2. Wire Missing Native Hooks (`[hook -> hook-engineer]` in `make contract-check MOD=<id>`)
+- **Highest priority for real parity:** `mods/<id>/src/` already has extensive domain logic, but many blocks/items in `mods/<id>/native/mixins/<id>/` are unhandled or stubbed.
+- For every `[hook -> hook-engineer]` problem in `tick.rs` (blocks registered in `block_entity_ticks.rs` that fall through to `_ => {}`), wire the real domain logic from `mods/<id>/src/` into `tick.rs` (and replace hardcoded toy approximations with real domain behavior).
+- For every `[hook -> hook-engineer]` problem in `use_item_on.rs` (stubs that only set `*claimed = true`), implement the real item interaction wired to `mods/<id>/src/`.
+- Check `cargo test --offline --manifest-path mods/<id>/Cargo.toml` and `make agent-gate MOD=<id>` after every small batch (2–4 hooks).
+
+### 3. Complete Ready Open Tickets
+- Check `make fleet-ready MOD=<id>` and implement ready tickets cleanly in priority order.
+
+### 4. Fix Remaining Contract Problems (`make contract-check MOD=<id>`)
+- Fix missing textures, shapes, facings, recipes, or scenarios reported by `make contract-check MOD=<id>`.
+- **Never game the placeholder checker:** Every scenario in `planning/mods/<id>.contract/<name>.json` must test the block or item's **actual** behavior (e.g., power/smelting producing output, tool modifying target block/durability, persistence across chunk reload), never fake assertions that pass for a no-op block.
+
+### 5. Move to the Next Mod When Parity Is Clean
+- When `make agent-gate MOD=<id>` and `make contract-check MOD=<id>` are clean (0 problems) and no ready tickets remain for `<id>`, check `make board` / `issuectl` for the next mod and continue.
+
+## Mandatory Loop Per Batch
+1. Pick 1–4 related hook gaps, tickets, or contract problems.
+2. Read the relevant spec/Java/domain code narrowly and implement the fix cleanly in the working tree (uncommitted).
+3. Verify with `make agent-gate MOD=<id>` and `make contract-check MOD=<id>`. Never weaken or delete tests/checks to fake a pass.
+4. If stuck after 3 distinct attempts on one item, revert only that item's edits, log what failed in `tmp/qa/overnight-journal.md`, and immediately move on.
+5. Append a concise entry to `tmp/qa/overnight-journal.md` (timestamp, pass #, what was wired/fixed, contract count before -> after, next target).
+
+## Hard Guardrails
+- NEVER ask questions or pause for user input.
+- NEVER run `git commit`, `git push`, `git checkout -- .`, `git reset --hard`, or `git clean`.
+- NEVER modify `horizon/`, secrets, signing keys, or `.env` files.

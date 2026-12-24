@@ -31261,6 +31261,29 @@ g 0\nf 1/1 2/2 3/3 4/4\ng 1_2\nf 4/4 3/3 2/2 1/1\nusemtl foo\n";
             /// The menu button a shift-click on the result sends.
             pub const EVENT_CRAFT_MANY: i32 = 2;
 
+            /// How many of `item` still fit in `slots`.
+            pub fn room(slots: &[Option<ItemStack>], item: &ItemStack) -> u32 {
+                let most = item.max_stack_size;
+                let free = slots.iter().map(|slot| match slot {
+                    None => most,
+                    Some(s) if s.can_merge(item) => most.saturating_sub(s.count),
+                    Some(_) => 0,
+                });
+                free.sum()
+            }
+
+            /// A press by the player with entity id `player`, where the engine does not say who pressed.
+            pub fn craft_many_by(player: i32) -> i32 {
+                PRESSED_BY + player
+            }
+
+            /// The player of such a press.
+            pub fn pressed_by(id: i32) -> Option<i32> {
+                (id >= PRESSED_BY).then(|| id - PRESSED_BY)
+            }
+
+            const PRESSED_BY: i32 = 1 << 16;
+
             /// Whether a press at `at` on the screen is on the result slot.
             pub fn on_result(at: [f32; 2]) -> bool {
                 let slot = slot_positions()[CONTAINER_RESULT];
@@ -31388,6 +31411,10 @@ g 0\nf 1/1 2/2 3/3 4/4\ng 1_2\nf 4/4 3/3 2/2 1/1\nusemtl foo\n";
                     // No room for a third.
                     assert_eq!(make(2), (2, vec![3, 3, 3, 3, 1]));
                     assert!(on_result([150.0, 40.0]) && !on_result([130.0, 40.0]));
+                    assert_eq!(pressed_by(craft_many_by(7)), Some(7));
+                    assert_eq!(pressed_by(EVENT_CRAFT_MANY), None);
+                    let slots = [None, st(p, 60), st("minecraft:dirt", 1)];
+                    assert_eq!(room(&slots, &ItemStack::new(p, 1)), 68);
                 }
 
                 #[test]
@@ -54088,7 +54115,9 @@ pub mod screens {
         };
         let at = [mouse[0] - rect[0], mouse[1] - rect[1]];
         if shift && block == project_table::BLOCK_ID && project_table::on_result(at) {
-            send(game, project_table::EVENT_CRAFT_MANY);
+            if let Some(me) = game.remote.as_ref().map(|r| r.entity_id) {
+                send(game, project_table::craft_many_by(me));
+            }
             *canceled = true;
             return;
         }
@@ -54227,6 +54256,26 @@ pub mod table {
         }
     }
 
+    /// The player whose shift-click on the result waits for the table's next tick, by entity id: the
+    /// engine presses a menu's button without that player at hand.
+    const CRAFT_FOR: &str = "craft_for";
+
+    /// A shift-click on the result by the player with entity id `player`.
+    pub fn ask_many(entity: &mut Entity, player: i32) {
+        let player = bridge::string(&player.to_string());
+        entity.nbt.insert(CRAFT_FOR.into(), player);
+    }
+
+    /// The player with entity id `id`, if they have the table at `pos` open.
+    fn viewer(game: &Game, pos: [i32; 3], id: i32) -> Option<u128> {
+        let guests = &game.lan.as_ref()?.hub.guests;
+        let theirs = guests.iter().find(|g| {
+            let table = g.menu.as_ref().and_then(|m| m.pos);
+            g.entity_id == id && table == Some((pos[0], pos[1], pos[2]))
+        });
+        theirs.map(|g| g.uuid)
+    }
+
     /// True while someone has the table open.
     const OPEN: &str = "open";
 
@@ -54234,6 +54283,10 @@ pub mod table {
         let before = bridge::entity(entity);
         let mut after = before.clone();
         let open = after.nbt.contains_key(OPEN);
+        let asked = after.nbt.remove(CRAFT_FOR).and_then(|v| v.parse().ok());
+        if let Some(player) = asked.and_then(|id| viewer(game, pos, id)) {
+            craft_many(game, pos, &mut after, player);
+        }
         run(game, pos, &mut after, open);
         bridge::store(&before, &after, entity);
     }
@@ -54256,33 +54309,39 @@ pub mod table {
         bridge::save(game, pos, &before, &after);
     }
 
-    /// A shift-click on the result, by the acting player.
-    pub fn craft_many(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
-        let before = bridge::entity(entity);
-        let mut after = before.clone();
-        let plan = plan_of(&after);
+    /// Makes the result again and again into the pack of `player`.
+    fn craft_many(game: &mut Game, pos: [i32; 3], e: &mut rp2::ModBlockEntity, player: u128) {
+        let plan = plan_of(e);
         // The recipes are read while the player is given things.
         let shared = std::cell::RefCell::new(&mut *game);
         let spill = project_table::craft_many(
-            &mut after,
+            e,
             plan.as_ref(),
             |grid| lookup(&shared.borrow(), grid),
-            |item| give(&mut shared.borrow_mut(), item),
+            |item| give(&mut shared.borrow_mut(), player, item),
         );
         for item in &spill {
             game.pop_resource(pos, bridge::engine_stack(item));
         }
-        bridge::store(&before, &after, entity);
     }
 
-    /// Gives the acting player `item` if all of it fits.
-    fn give(game: &mut Game, item: &rp2::ItemStack) -> bool {
-        if game.native_room_for(&item.item_id) < item.count {
+    /// Gives `player` `item` if all of it fits in their 36 slots.
+    fn give(game: &mut Game, player: u128, item: &rp2::ItemStack) -> bool {
+        const SLOTS: usize = 36;
+        let kind = super::super::super::native_inventories::NativeInventoryKind::Player;
+        let Ok(held) = game.native_inventory(player, kind) else {
             return false;
-        }
-        let player = game.native_acting_id();
-        game.native_give_stack(player, bridge::engine_stack(item))
-            .is_none()
+        };
+        let held: Vec<_> = held
+            .slots
+            .iter()
+            .take(SLOTS)
+            .map(|s| s.as_ref().map(bridge::stack))
+            .collect();
+        project_table::room(&held, item) >= item.count
+            && game
+                .native_give_stack(player, bridge::engine_stack(item))
+                .is_none()
     }
 
     /// Draws what the plan in the open table wants, over its empty cells.

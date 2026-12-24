@@ -60,6 +60,26 @@ fn run(game: &mut Game, pos: [i32; 3], e: &mut rp2::ModBlockEntity, open: bool) 
     }
 }
 
+/// The player whose shift-click on the result waits for the table's next tick, by entity id: the
+/// engine presses a menu's button without that player at hand.
+const CRAFT_FOR: &str = "craft_for";
+
+/// A shift-click on the result by the player with entity id `player`.
+pub fn ask_many(entity: &mut Entity, player: i32) {
+    let player = bridge::string(&player.to_string());
+    entity.nbt.insert(CRAFT_FOR.into(), player);
+}
+
+/// The player with entity id `id`, if they have the table at `pos` open.
+fn viewer(game: &Game, pos: [i32; 3], id: i32) -> Option<u128> {
+    let guests = &game.lan.as_ref()?.hub.guests;
+    let theirs = guests.iter().find(|g| {
+        let table = g.menu.as_ref().and_then(|m| m.pos);
+        g.entity_id == id && table == Some((pos[0], pos[1], pos[2]))
+    });
+    theirs.map(|g| g.uuid)
+}
+
 /// True while someone has the table open.
 const OPEN: &str = "open";
 
@@ -67,6 +87,10 @@ pub fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let before = bridge::entity(entity);
     let mut after = before.clone();
     let open = after.nbt.contains_key(OPEN);
+    let asked = after.nbt.remove(CRAFT_FOR).and_then(|v| v.parse().ok());
+    if let Some(player) = asked.and_then(|id| viewer(game, pos, id)) {
+        craft_many(game, pos, &mut after, player);
+    }
     run(game, pos, &mut after, open);
     bridge::store(&before, &after, entity);
 }
@@ -89,33 +113,39 @@ pub fn viewers(game: &mut Game, pos: [i32; 3], viewers: u32) {
     bridge::save(game, pos, &before, &after);
 }
 
-/// A shift-click on the result, by the acting player.
-pub fn craft_many(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
-    let before = bridge::entity(entity);
-    let mut after = before.clone();
-    let plan = plan_of(&after);
+/// Makes the result again and again into the pack of `player`.
+fn craft_many(game: &mut Game, pos: [i32; 3], e: &mut rp2::ModBlockEntity, player: u128) {
+    let plan = plan_of(e);
     // The recipes are read while the player is given things.
     let shared = std::cell::RefCell::new(&mut *game);
     let spill = project_table::craft_many(
-        &mut after,
+        e,
         plan.as_ref(),
         |grid| lookup(&shared.borrow(), grid),
-        |item| give(&mut shared.borrow_mut(), item),
+        |item| give(&mut shared.borrow_mut(), player, item),
     );
     for item in &spill {
         game.pop_resource(pos, bridge::engine_stack(item));
     }
-    bridge::store(&before, &after, entity);
 }
 
-/// Gives the acting player `item` if all of it fits.
-fn give(game: &mut Game, item: &rp2::ItemStack) -> bool {
-    if game.native_room_for(&item.item_id) < item.count {
+/// Gives `player` `item` if all of it fits in their 36 slots.
+fn give(game: &mut Game, player: u128, item: &rp2::ItemStack) -> bool {
+    const SLOTS: usize = 36;
+    let kind = super::super::super::native_inventories::NativeInventoryKind::Player;
+    let Ok(held) = game.native_inventory(player, kind) else {
         return false;
-    }
-    let player = game.native_acting_id();
-    game.native_give_stack(player, bridge::engine_stack(item))
-        .is_none()
+    };
+    let held: Vec<_> = held
+        .slots
+        .iter()
+        .take(SLOTS)
+        .map(|s| s.as_ref().map(bridge::stack))
+        .collect();
+    project_table::room(&held, item) >= item.count
+        && game
+            .native_give_stack(player, bridge::engine_stack(item))
+            .is_none()
 }
 
 /// Draws what the plan in the open table wants, over its empty cells.

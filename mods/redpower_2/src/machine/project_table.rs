@@ -547,6 +547,29 @@ pub fn ghosts(items: &[Option<ItemStack>], plan: Plan) -> Vec<Ghost> {
 /// The menu button a shift-click on the result sends.
 pub const EVENT_CRAFT_MANY: i32 = 2;
 
+/// How many of `item` still fit in `slots`.
+pub fn room(slots: &[Option<ItemStack>], item: &ItemStack) -> u32 {
+    let most = item.max_stack_size;
+    let free = slots.iter().map(|slot| match slot {
+        None => most,
+        Some(s) if s.can_merge(item) => most.saturating_sub(s.count),
+        Some(_) => 0,
+    });
+    free.sum()
+}
+
+/// A press by the player with entity id `player`, where the engine does not say who pressed.
+pub fn craft_many_by(player: i32) -> i32 {
+    PRESSED_BY + player
+}
+
+/// The player of such a press.
+pub fn pressed_by(id: i32) -> Option<i32> {
+    (id >= PRESSED_BY).then(|| id - PRESSED_BY)
+}
+
+const PRESSED_BY: i32 = 1 << 16;
+
 /// Whether a press at `at` on the screen is on the result slot.
 pub fn on_result(at: [f32; 2]) -> bool {
     let slot = slot_positions()[CONTAINER_RESULT];
@@ -667,6 +690,10 @@ mod tests {
         // No room for a third.
         assert_eq!(make(2), (2, vec![3, 3, 3, 3, 1]));
         assert!(on_result([150.0, 40.0]) && !on_result([130.0, 40.0]));
+        assert_eq!(pressed_by(craft_many_by(7)), Some(7));
+        assert_eq!(pressed_by(EVENT_CRAFT_MANY), None);
+        let slots = [None, st(p, 60), st("minecraft:dirt", 1)];
+        assert_eq!(room(&slots, &ItemStack::new(p, 1)), 68);
     }
 
     #[test]

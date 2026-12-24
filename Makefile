@@ -408,6 +408,30 @@ CURSEFORGE_API_KEY is optional for Agrarian Skies 2: without a working key it fa
                       to the public CurseForge download of pack 2.0.6 (file 3016703).
 endef
 
+STOP_HOUR        ?= 3
+STOP_MINUTE      ?= 55
+OVERNIGHT_PASSES ?= 0
+IDLE_SEC         ?= 180
+OVERNIGHT_MODEL  ?= claude-opus-5-6
+REMOTE           ?= 1
+
+.PHONY: overnight overnight-inf
+overnight:
+	@scripts/qa/run-overnight.sh \
+		--stop-hour $(STOP_HOUR) --stop-minute $(STOP_MINUTE) \
+		--max-passes $(OVERNIGHT_PASSES) --idle-seconds $(IDLE_SEC) \
+		--model "$(OVERNIGHT_MODEL)" \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,)
+
+overnight-inf:
+	@scripts/qa/run-overnight.sh \
+		--until-limit \
+		--max-passes $(OVERNIGHT_PASSES) --idle-seconds $(IDLE_SEC) \
+		--model "$(OVERNIGHT_MODEL)" \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,)
+
 help:
 	$(info $(HELP))
 	@cd .
