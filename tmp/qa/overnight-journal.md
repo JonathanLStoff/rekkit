@@ -164,3 +164,12 @@ E; date +%H:%M- 2026-12-23 20:52 pass 1: machines.rs (manager, assembler, accele
 - **Project table**: shift-click on the result crafts up to a stack; a plan shows its items in the empty cells, red where storage lacks them. Shift-click from the inventory still fills the grid first (engine gap logged).
 - **Seed bag** in the hotbar takes in picked-up seeds of its kind.
 - Suite `m` runs on the build before all this.
+
+## 2026-12-24 15:45 redpower_2: PAUSED by the user
+- Committed and pushed: `c586098` (the port) and the user's `84d49e5` "all" (15:19), which also holds the shift-click rework below and all of `tmp/qa` (logs, traces, 23.7M lines). Since then only `tmp/qa` files changed.
+- Seen in game: liquid in pipes (water, lava); a plan's missing items in the project table (they were not drawn at first: `table.rs::ghosts` now reads the open menu's slots).
+- **Not yet seen in game:** shift-click on the project table's result. A real shifted click crafted nothing. Now the button carries the player's entity id (`craft_many_by`), and the table's next tick crafts for that viewer (`craft_for`). Compiles; needs a build. The harness's `click-slot … shift` skips the press hook: test with `key shift down`, `click-at 276 53`, `key shift up` (2560x1440).
+- Regulator and wind/wood turbine scenarios corrected (chest gap; gravel sliding in); both pass on the rerun, seed bag too.
+- Suite `q`, build 3d95110bfe19 (BEFORE the shift-click rework), stopped by the pause: parts 1, 2, 4-8 OK; part 3 had 7 errors; 9 and 10 cut off; 11 and 12 not run.
+- Part 3: the player died in the filter's reload trip and stayed dead for the next two scenarios. Likely cause: falling out of the world before its chunks load. `run_part.py` now waits as a spectator. Not yet confirmed: rerun the filter, wire_jacketed and wool_card scenarios.
+- Next: agent-gate, build, shift-click by hand, those three scenarios, then the full suite.

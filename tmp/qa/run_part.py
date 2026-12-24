@@ -34,8 +34,20 @@ def part(spec, plot_index=0):
     for g in mine:
         for s in g:
             if s['stage'] == '10_scenario_loads': s['args']['ticks'] = 100  # far chunks can take longer than 40
-    # A player who fell while the plot was made can miss the first teleport back up: stand them there again.
-    out = [x for g in mine for s in g for x in ([s, {**s, 'stage': '10_scenario_again', 'cmd': 'wait', 'args': {'ticks': 4}}, dict(s)] if s['stage'] == '10_scenario_stand' else [s])]
+    # The player waits for far chunks as a spectator: anyone else falls out of a world that is not there yet,
+    # dies, and stays dead for every later scenario. Survival in between ends the spectator's flight.
+    out = []; mode = 'creative'; back = None
+    def say(stage, text): return {**step, 'stage': stage, 'cmd': 'command', 'args': {'command': text}}
+    for g in mine:
+        for step in g:
+            st = step['stage']; text = (step.get('args') or {}).get('command', '')
+            if st == '10_scenario_reset' and text == 'gamemode creative': out.append(say('10_scenario_land', 'gamemode survival'))
+            if text.startswith('gamemode '): mode = text.split()[1]
+            if st in ('10_scenario_go', '10_scenario_away'): out.append(say('10_scenario_float', 'gamemode spectator'))
+            if st == '10_scenario_back': back = step
+            out.append(step)
+            if st == '10_scenario_stand': out += [{**step, 'stage': '10_scenario_again', 'cmd': 'wait', 'args': {'ticks': 4}}, dict(step)]
+            if st == '10_scenario_reload': out += [dict(back), say('10_scenario_land', 'gamemode survival'), say('10_scenario_land', f'gamemode {mode}'), {**step, 'stage': '10_scenario_settle', 'args': {'ticks': 5}}]
     return head + out
 h.build_action_plan = part
 h.creative_check = lambda *x: ([], set())
