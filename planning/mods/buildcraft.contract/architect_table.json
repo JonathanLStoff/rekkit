@@ -1,0 +1,394 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "buildcraft/blocks/blocks.png#52",
+    "top": "buildcraft/blocks/blocks.png#51",
+    "all": "buildcraft/blocks/blocks.png#48"
+  },
+  "gui": {
+    "size": [
+      175,
+      225
+    ],
+    "title": "Architect Table",
+    "slots": [
+      [
+        55,
+        35
+      ],
+      [
+        114,
+        35
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "architect_table"
+      ],
+      "name": "keeps its box (5)",
+      "level": 5,
+      "covers": [
+        "keeps its box when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "buildcraft:architect_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "area\\W+-?\\d"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "area\\W+-?\\d"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "architect_table"
+      ],
+      "name": "its screen shows its slots (2)",
+      "level": 2,
+      "covers": [
+        "two slots, input at (55,35) and output at (114,35)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:architect_table"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"buildcraft:template\",count:1}},{{Slot:1b,id:\"buildcraft:blueprint\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "buildcraft:template",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "buildcraft:blueprint",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "architect_table"
+      ],
+      "name": "starts with a blank item (3)",
+      "level": 3,
+      "covers": [
+        "starts computing only with a blueprint item in slot 0 and an empty slot 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "buildcraft:architect_table"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "computing\\W+false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"buildcraft:template\",count:1}},{{Slot:1b,id:\"buildcraft:template\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "computing\\W+false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"buildcraft:template\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "computing\\W+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "architect_table"
+      ],
+      "name": "writes what is in the box (4)",
+      "level": 4,
+      "covers": [
+        "writes a template or blueprint item from a marker box"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              2,
+              0,
+              3
+            ]
+          }
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            4,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            6,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            5,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            6,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:architect_table[facing=north]{{Items:[{{Slot:0b,id:\"buildcraft:template\",count:1}}]}}"
+          ],
+          "at": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            4,
+            "buildcraft:template",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            3,
+            1,
+            4,
+            "bpt\\W+[1-9]"
+          ]
+        }
+      ],
+      "area": [
+        14,
+        20,
+        8
+      ]
+    }
+  ]
+}

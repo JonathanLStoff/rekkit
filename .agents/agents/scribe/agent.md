@@ -14,7 +14,7 @@ tools:
 
 # System Prompt
 You own mods/<id>/README.md and the mod table in README.md. Describe what was
-ported, what was deferred (from the spec, and `bd list --label horizon` for engine gaps), and
+ported, what was deferred (from the spec, and `issuectl ls "label:horizon" --all` for engine gaps), and
 how to test it. Match the tone of mods/example_mod/README.md. Plain sentences,
 no marketing.
 

@@ -1,0 +1,372 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    9,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "up": "buildcraft/blocks/blocks.png#63",
+    "down": "buildcraft/blocks/blocks.png#47",
+    "side": "buildcraft/blocks/blocks.png#62"
+  },
+  "gui": {
+    "size": [
+      175,
+      240
+    ],
+    "title": "Assembly Workbench",
+    "slots": [
+      [
+        8,
+        85
+      ],
+      [
+        26,
+        85
+      ],
+      [
+        44,
+        85
+      ],
+      [
+        62,
+        85
+      ],
+      [
+        80,
+        85
+      ],
+      [
+        98,
+        85
+      ],
+      [
+        116,
+        85
+      ],
+      [
+        134,
+        85
+      ],
+      [
+        152,
+        85
+      ],
+      [
+        8,
+        103
+      ],
+      [
+        26,
+        103
+      ],
+      [
+        44,
+        103
+      ],
+      [
+        62,
+        103
+      ],
+      [
+        80,
+        103
+      ],
+      [
+        98,
+        103
+      ],
+      [
+        116,
+        103
+      ],
+      [
+        134,
+        103
+      ],
+      [
+        152,
+        103
+      ],
+      [
+        8,
+        121
+      ],
+      [
+        26,
+        121
+      ],
+      [
+        44,
+        121
+      ],
+      [
+        62,
+        121
+      ],
+      [
+        80,
+        121
+      ],
+      [
+        98,
+        121
+      ],
+      [
+        116,
+        121
+      ],
+      [
+        134,
+        121
+      ],
+      [
+        152,
+        121
+      ]
+    ]
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "advanced_crafting_table"
+      ],
+      "name": "keeps its power and its grid (5)",
+      "level": 5,
+      "covers": [
+        "keeps its power and its grid when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:advanced_crafting_table{{filters:'[{{\"item_id\":\"minecraft:oak_log\",\"count\":1}},null,null,null,null,null,null,null,null]',state:'{{\"ledger\":{{\"stored\":300.0,\"recent\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tick\":0}}}}',Items:[{{Slot:0b,id:\"minecraft:oak_log\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored\\W+300\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "filters.*oak_log"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored\\W+300\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "filters.*oak_log"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "advanced_crafting_table"
+      ],
+      "name": "its screen shows its slots (2)",
+      "level": 2,
+      "covers": [
+        "GUI 1 (advanced) 175x240 with 27 storage slots at (8+j*18, 85+k*18), a 3x3 grid at (31+j*18, 16+k*18), result (124,35)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:advanced_crafting_table"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"minecraft:coal\",count:1}},{{Slot:26b,id:\"minecraft:stone\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            26,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "advanced_crafting_table"
+      ],
+      "name": "500 MJ a craft (3)",
+      "level": 3,
+      "covers": [
+        "holds 27 storage slots and 500 MJ per craft"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:advanced_crafting_table{{filters:'[{{\"item_id\":\"minecraft:oak_log\",\"count\":1}},null,null,null,null,null,null,null,null]',state:'{{\"ledger\":{{\"stored\":499.0,\"recent\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tick\":0}}}}',Items:[{{Slot:0b,id:\"minecraft:oak_log\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:advanced_crafting_table{{filters:'[{{\"item_id\":\"minecraft:oak_log\",\"count\":1}},null,null,null,null,null,null,null,null]',state:'{{\"ledger\":{{\"stored\":700.0,\"recent\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tick\":0}}}}',Items:[{{Slot:0b,id:\"minecraft:oak_log\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored\\W+200\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "advanced_crafting_table"
+      ],
+      "name": "crafts what its grid shows (4)",
+      "level": 4,
+      "covers": [
+        "crafts the recipe when it has 500 MJ and the grid matches"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:advanced_crafting_table{{filters:'[{{\"item_id\":\"minecraft:oak_log\",\"count\":1}},null,null,null,null,null,null,null,null]',state:'{{\"ledger\":{{\"stored\":500.0,\"recent\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tick\":0}}}}',Items:[{{Slot:0b,id:\"minecraft:oak_log\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "minecraft:oak_planks.*4|4.*minecraft:oak_planks"
+        }
+      ]
+    }
+  ]
+}

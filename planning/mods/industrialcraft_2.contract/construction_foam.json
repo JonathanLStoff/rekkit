@@ -1,0 +1,218 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "ic2/sprites/block_0.png#37"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "construction_foam"
+      ],
+      "name": "a torch cannot hang on construction foam (not shown: light passing through it) (2)",
+      "level": 2,
+      "covers": [
+        "a non-cube"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:construction_foam"
+          ]
+        },
+        {
+          "give": "minecraft:torch",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:torch"
+        },
+        {
+          "use": "minecraft:torch",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            -1,
+            "minecraft:wall_torch",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            -1,
+            "minecraft:torch",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "construction_foam"
+      ],
+      "name": "a torch hangs on stone beside the construction foam test (control) (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "minecraft:torch",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:torch"
+        },
+        {
+          "use": "minecraft:torch",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            -1,
+            "minecraft:wall_torch",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "construction_foam"
+      ],
+      "name": "a sprayed construction foam appears round the block (not shown: its non-cube shape) (2)",
+      "level": 2,
+      "covers": [
+        "placed by the CF sprayer"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:cf_sprayer",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:cf_sprayer"
+        },
+        {
+          "use": "industrialcraft_2:cf_sprayer",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            2,
+            2,
+            "industrialcraft_2:construction_foam",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "construction_foam"
+      ],
+      "name": "construction foam hardens to a foam wall on random ticks (not shown: the 500-tick retry) (3)",
+      "level": 3,
+      "covers": [
+        "each random tick sets to a foam wall with chance light x 6 / 1000 (9% at light 15), else retries after 500 ticks"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 1000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:construction_foam"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "industrialcraft_2:construction_foam_wall",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

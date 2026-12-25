@@ -63,4 +63,4 @@ Never edit `horizon/`. An engine gap is a bug labelled `horizon` (`issuectl ls "
  "why": "Needed for: spec section / registry entry. Missing: what the engine lacks (no hook, wrong signature...). Proposed hook: fn native_<name>(&mut self, ...). Workaround: what the mod does meanwhile, or deferred."}
 ```
 
-The conductor files it with `bd create "horizon: ..." -t bug -l horizon,mod:<id> -d "..."`.
+The conductor files it with `issuectl create "horizon: ..." --type bug --label horizon,mod:<id> --description "..."`.

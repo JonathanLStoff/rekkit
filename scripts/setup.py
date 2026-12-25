@@ -78,7 +78,7 @@ class Report:
 
 def sh(cmd: list, **kw) -> subprocess.CompletedProcess:
     args = [str(c) for c in cmd]
-    args[0] = shutil.which(args[0]) or args[0]  # resolves Windows .cmd/.bat shims such as npm's bd
+    args[0] = shutil.which(args[0]) or args[0]  # resolves Windows .cmd/.bat shims
     return subprocess.run(args, cwd=kw.pop("cwd", ROOT), text=True, encoding="utf-8",
                           errors="replace", **kw)
 

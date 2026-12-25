@@ -1,0 +1,223 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#159"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_liquids_sandstone"
+      ],
+      "name": "joins only its own kind",
+      "level": 3,
+      "covers": [
+        "joins a pipe of its own kind and no other"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_sandstone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_gold"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_sandstone.*east[^a-z]+true.*"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_sandstone.*west[^a-z]+false.*"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_liquids_sandstone"
+      ],
+      "name": "joins (2)",
+      "level": 2,
+      "covers": [
+        "sandstone liquid pipe; only joins pipes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_sandstone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_sandstone.*east[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_sandstone.*west[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_liquids_sandstone"
+      ],
+      "name": "takes liquid from a pipe (3)",
+      "level": 3,
+      "covers": [
+        "accepts fill only from pipes"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_sandstone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildcraft:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_liquids_wood{{mj:1.0f}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 260
+        },
+        {
+          "data": [
+            3,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "came"
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "fluids[0].Amount"
+          ],
+          "save": "beside"
+        },
+        {
+          "expect_value": "$came > 800"
+        },
+        {
+          "expect_value": "$beside == 4000"
+        }
+      ]
+    }
+  ]
+}

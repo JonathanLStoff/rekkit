@@ -1,0 +1,488 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ic2/sprites/block_machine.png#14",
+    "up": "ic2/sprites/block_machine.png#30",
+    "north": "ic2/sprites/block_machine.png#62",
+    "south": "ic2/sprites/block_machine.png#46",
+    "west": "ic2/sprites/block_machine.png#78",
+    "east": "ic2/sprites/block_machine.png#94"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Mass Fabricator",
+    "slots": [
+      [
+        114,
+        54
+      ],
+      [
+        114,
+        18
+      ]
+    ]
+  },
+  "active_faces": {
+    "down": "ic2/sprites/block_machine.png#110",
+    "up": "ic2/sprites/block_machine.png#126",
+    "north": "ic2/sprites/block_machine.png#158",
+    "south": "ic2/sprites/block_machine.png#142",
+    "west": "ic2/sprites/block_machine.png#174",
+    "east": "ic2/sprites/block_machine.png#190"
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "mass_fabricator"
+      ],
+      "name": "keeps its items (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mass_fabricator{{Items:[{{Slot:0b,id:\"industrialcraft_2:scrap\",count:1}},{{Slot:1b,id:\"industrialcraft_2:uu_matter\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "scrap"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "scrap"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mass_fabricator"
+      ],
+      "name": "mass_fabricator buffer is 1100000 EU (3)",
+      "level": 3,
+      "covers": [
+        "buffer 1100000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:mass_fabricator"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "eu_capacity"
+          ],
+          "save": "cap"
+        },
+        {
+          "expect_value": "$cap == 1100000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mass_fabricator"
+      ],
+      "name": "scrap makes each EU worth six in a mass fabricator (3)",
+      "level": 3,
+      "covers": [
+        "while scrap lasts each EU in is worth 6 EU (one scrap per EU, scrap up to about 1000)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mass_fabricator{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mass_fabricator{{energy:0,state:'{{\"scrap\":1000}}'}}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare"
+        },
+        {
+          "data": [
+            5,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "fed"
+        },
+        {
+          "expect_value": "$bare > 0"
+        },
+        {
+          "expect_value": "$fed >= $bare * 5"
+        },
+        {
+          "expect_value": "$fed <= $bare * 7"
+        }
+      ],
+      "area": [
+        8,
+        4
+      ]
+    },
+    {
+      "for": [
+        "mass_fabricator"
+      ],
+      "name": "mass fabricator with redstone takes no energy (4)",
+      "level": 4,
+      "covers": [
+        "redstone power stops it taking energy"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mass_fabricator{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e == 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mass_fabricator"
+      ],
+      "name": "mass fabricator without redstone takes energy (4)",
+      "level": 4,
+      "covers": [
+        "redstone power stops it taking energy"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mass_fabricator{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e > 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mass_fabricator"
+      ],
+      "name": "mass fabricator makes no UU-matter under 1000000 EU (3)",
+      "level": 3,
+      "covers": [
+        "1000000 EU per UU-matter, at most one per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mass_fabricator{{energy:999999}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:uu_matter",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mass_fabricator"
+      ],
+      "name": "mass fabricator makes UU-matter at 1000000 EU (3)",
+      "level": 3,
+      "covers": [
+        "1000000 EU per UU-matter, at most one per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mass_fabricator{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:uu_matter",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mass_fabricator"
+      ],
+      "name": "mass fabricator explodes on an injection over 512 EU (not shown: explosion power 15) (3)",
+      "level": 3,
+      "covers": [
+        "explodes with power 15 on an injection over 512 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mass_fabricator[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "mass_fabricator"
+      ],
+      "name": "its screen shows its slots (2)",
+      "level": 2,
+      "covers": [
+        "GUI with the amplifier slot at [114,54] and the UU-matter output at [114,18]"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:mass_fabricator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:scrap\",count:1}},{{Slot:1b,id:\"industrialcraft_2:uu_matter\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "industrialcraft_2:scrap",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "industrialcraft_2:uu_matter",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

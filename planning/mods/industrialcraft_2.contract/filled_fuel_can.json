@@ -1,0 +1,84 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#52",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "filled_fuel_can"
+      ],
+      "name": "a filled fuel can holds the fuel total of six coal fuel cells (15288) (3)",
+      "level": 3,
+      "covers": [
+        "its NBT value is the fuel total"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:canning_machine{{energy:1000,Items:[{{Slot:0b,id:\"industrialcraft_2:coalfuel_cell\",count:6}},{{Slot:3b,id:\"industrialcraft_2:empty_fuel_can\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 620
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "value\\D+15288"
+        }
+      ]
+    },
+    {
+      "for": [
+        "filled_fuel_can"
+      ],
+      "name": "an iron furnace burns a filled fuel can (not shown: the value x 2 ticks) (3)",
+      "level": 3,
+      "covers": [
+        "an iron furnace burns value x 2 ticks"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:iron_furnace{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:filled_fuel_can[custom_data={value:15288}]",
+            1
+          ]
+        },
+        {
+          "wait": 260
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

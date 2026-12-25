@@ -8,8 +8,7 @@
 
 use example_mod::{
     ChannelOwner, DyeColor, ExampleMod, FrequencyKey, FrequencyStorage, HorizonMod,
-    HorizonNativeMod, ItemStack, ModBlockEntity, HORIZON_REVISION, MIXINS_REVISION,
-    NATIVE_HOOKS_API,
+    HorizonNativeMod, ItemStack, ModBlockEntity, NATIVE_HOOKS_API,
 };
 use std::path::Path;
 
@@ -272,8 +271,8 @@ fn test_dual_artifact_manifests_and_assets_structure() {
     assert_eq!(native_json["schema"], 1);
     assert_eq!(native_json["id"], "example_mod");
     assert_eq!(native_json["version"], env!("CARGO_PKG_VERSION"));
-    assert_eq!(native_json["game"], "26.3");
-    assert_eq!(native_json["horizon"], HORIZON_REVISION);
-    assert_eq!(native_json["mixins"], MIXINS_REVISION);
+    assert_eq!(native_json["game"], "26.4.1");
+    assert!(native_json.get("horizon").is_none());
+    assert!(native_json.get("mixins").is_none());
     assert_eq!(native_json["hooks"], NATIVE_HOOKS_API);
 }

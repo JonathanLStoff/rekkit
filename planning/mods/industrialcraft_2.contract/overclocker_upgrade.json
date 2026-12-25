@@ -1,0 +1,198 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#176",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "overclocker_upgrade"
+      ],
+      "name": "an overclocker raises the EU per tick and shortens the operation (not shown: exactly 0.7, max 32) (2)",
+      "level": 2,
+      "covers": [
+        "in a machine's upgrade slot: EU per tick x1.6 and operation time x0.7 per upgrade (max 32)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}},{{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}}]}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "a0"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "b0"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "a1"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "b1"
+        },
+        {
+          "expect_value": "$a0 - $a1 >= ($b0 - $b1) * 1.05"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "gravel"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "^(?!.*gravel)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "overclocker_upgrade"
+      ],
+      "name": "an overclocker uses 1.6 times the EU per tick and finishes the op early (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}},{{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}}]}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare_before"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare_after"
+        },
+        {
+          "expect_value": "$before - $after >= 280"
+        },
+        {
+          "expect_value": "$bare_before - $bare_after <= 240"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:gravel",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "minecraft:gravel",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

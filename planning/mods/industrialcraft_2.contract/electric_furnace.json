@@ -1,0 +1,601 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ic2/sprites/block_machine.png#2",
+    "up": "ic2/sprites/block_machine.png#18",
+    "north": "ic2/sprites/block_machine.png#50",
+    "south": "ic2/sprites/block_machine.png#34",
+    "west": "ic2/sprites/block_machine.png#66",
+    "east": "ic2/sprites/block_machine.png#82"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Electric Furnace",
+    "slots": [
+      [
+        56,
+        17
+      ],
+      [
+        56,
+        53
+      ],
+      [
+        116,
+        35
+      ],
+      [
+        152,
+        8
+      ],
+      [
+        152,
+        26
+      ],
+      [
+        152,
+        44
+      ],
+      [
+        152,
+        62
+      ]
+    ]
+  },
+  "active_faces": {
+    "down": "ic2/sprites/block_machine.png#98",
+    "up": "ic2/sprites/block_machine.png#114",
+    "north": "ic2/sprites/block_machine.png#146",
+    "south": "ic2/sprites/block_machine.png#130",
+    "west": "ic2/sprites/block_machine.png#162",
+    "east": "ic2/sprites/block_machine.png#178"
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "electric_furnace"
+      ],
+      "name": "electric_furnace with an overclocker uses more EU a tick and finishes sooner (not shown: the 0.7 time, the max 32) (4)",
+      "level": 4,
+      "covers": [
+        "upgrades: overclocker x1.6 EU and x0.7 time (max 32), transformer x4 input (max 10), storage +10000 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electric_furnace[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electric_furnace[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}}]}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare_before"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare_after"
+        },
+        {
+          "expect_value": "$before - $after >= 1.4 * ($bare_before - $bare_after)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_furnace"
+      ],
+      "name": "electric_furnace with a transformer takes more EU a tick than a bare one (not shown: the tier 2 and the max 10) (4)",
+      "level": 4,
+      "covers": [
+        "upgrades: overclocker x1.6 EU and x0.7 time (max 32), transformer x4 input (max 10), storage +10000 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electric_furnace[facing=north]{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:3b,id:\"industrialcraft_2:transformer_upgrade\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:54000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electric_furnace[facing=north]{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}}]}}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:54000}}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "t"
+        },
+        {
+          "data": [
+            4,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$t - $b >= 150"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_furnace"
+      ],
+      "name": "an electric furnace storage upgrade adds 10000 EU to its buffer (not shown: the other upgrades) (4)",
+      "level": 4,
+      "covers": [
+        "upgrades: overclocker x1.6 EU and x0.7 time (max 32), transformer x4 input (max 10), storage +10000 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electric_furnace[facing=north]{{energy:10500,Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:3b,id:\"industrialcraft_2:energy_storage_upgrade\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electric_furnace[facing=north]{{energy:10500,Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}}]}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "kept"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare"
+        },
+        {
+          "expect_value": "$kept >= 10400"
+        },
+        {
+          "expect_value": "$bare < 10000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_furnace"
+      ],
+      "name": "electric_furnace takes 32 EU a tick and stays (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over 32 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:electric_furnace[facing=north]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:electric_furnace",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_furnace"
+      ],
+      "name": "electric_furnace explodes on an injection over 32 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over 32 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:electric_furnace[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "electric_furnace"
+      ],
+      "name": "electric_furnace runs its op for 390 EU (3)",
+      "level": 3,
+      "covers": [
+        "3 EU per tick for 130 ticks (390 EU per smelt)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electric_furnace{{energy:1170,Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:sand",
+            "==0"
+          ]
+        },
+        {
+          "expect_value": "$before - $after >= 383"
+        },
+        {
+          "expect_value": "$before - $after <= 397"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_furnace"
+      ],
+      "name": "electric_furnace buffer is 421 EU (3)",
+      "level": 3,
+      "covers": [
+        "buffer 421"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:electric_furnace"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "eu_capacity"
+          ],
+          "save": "cap"
+        },
+        {
+          "expect_value": "$cap == 421"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_furnace"
+      ],
+      "name": "keeps electric_furnace input (5)",
+      "level": 5,
+      "covers": [
+        "keeps electric_furnace input when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electric_furnace{{energy:400,Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sand"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sand"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_furnace"
+      ],
+      "name": "its screen shows its slots (2)",
+      "level": 2,
+      "covers": [
+        "GUI with input [56,17], charge [56,53], output [116,35] and four upgrade slots at x 152"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:electric_furnace"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:1b,id:\"industrialcraft_2:re_battery\",count:1}},{{Slot:2b,id:\"minecraft:glass\",count:1}},{{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}},{{Slot:4b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}},{{Slot:5b,id:\"industrialcraft_2:transformer_upgrade\",count:1}},{{Slot:6b,id:\"industrialcraft_2:energy_storage_upgrade\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:sand",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "industrialcraft_2:re_battery",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            2,
+            "minecraft:glass",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            3,
+            "industrialcraft_2:overclocker_upgrade",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            4,
+            "industrialcraft_2:overclocker_upgrade",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            5,
+            "industrialcraft_2:transformer_upgrade",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            6,
+            "industrialcraft_2:energy_storage_upgrade",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

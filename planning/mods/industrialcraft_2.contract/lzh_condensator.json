@@ -1,0 +1,163 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#227",
+  "max_stack": 1,
+  "durability": 100001,
+  "scenarios": [
+    {
+      "for": [
+        "lzh_condensator"
+      ],
+      "name": "lzh_condensator absorbs reactor heat until full (2)",
+      "level": 2,
+      "covers": [
+        "absorbs reactor heat until its 100000 limit is full"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:lzh_condensator\",count:1,components:{{\"minecraft:damage\":0}}}}],state:'{{\"heat\":1000,\"output\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:lzh_condensator\",count:1,components:{{\"minecraft:damage\":99999}}}}],state:'{{\"heat\":1000,\"output\":0}}'}}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "industrialcraft_2:lzh_condensator\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "save": {
+            "name": "f0",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "industrialcraft_2:lzh_condensator\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "save": {
+            "name": "f1",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 > $c0"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "expect_value": "$f1 >= $f0"
+        }
+      ]
+    }
+  ]
+}

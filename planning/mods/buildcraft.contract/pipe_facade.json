@@ -1,0 +1,204 @@
+{
+  "type": "item",
+  "sprite": "buildcraft/blocks/blocks.png#125",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_facade"
+      ],
+      "name": "covers a side of a pipe (2)",
+      "level": 2,
+      "covers": [
+        "facade; shows an opaque full cube's texture on one face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "use": "buildcraft:pipe_facade[custom_data={block:\"minecraft:stone\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "facades.*minecraft:stone"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "covered",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_facade"
+      ],
+      "name": "goes on once and comes off (3)",
+      "level": 3,
+      "covers": [
+        "sneak-use removes it and returns the item; one item consumed unless creative"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "buildcraft:pipe_facade[custom_data={block:\"minecraft:stone\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "buildcraft:pipe_facade",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "facades.*minecraft:stone"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "buildcraft:pipe_facade[custom_data={block:\"minecraft:stone\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?!.*minecraft:stone)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_facade"
+      ],
+      "name": "is solid (4)",
+      "level": 4,
+      "covers": [
+        "solid: one on top holds a player at the block's full height"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "pipe"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "buildcraft:pipe_facade[custom_data={block:\"minecraft:stone\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "facade"
+        },
+        {
+          "expect_value": "abs($facade - $pipe - 0.25) < 0.05"
+        }
+      ]
+    }
+  ]
+}

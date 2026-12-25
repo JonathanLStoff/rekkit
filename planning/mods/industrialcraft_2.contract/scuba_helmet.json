@@ -1,0 +1,226 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#228",
+  "max_stack": 1,
+  "durability": 64,
+  "scenarios": [
+    {
+      "for": [
+        "scuba_helmet"
+      ],
+      "name": "scuba_helmet has max damage 64 (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "64 durability"
+      ],
+      "steps": [
+        {
+          "give": "industrialcraft_2:scuba_helmet",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:scuba_helmet"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "max_damage\\W+64\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "scuba_helmet"
+      ],
+      "name": "scuba_helmet absorbs electric and radiation with the full set (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "with the full set it absorbs electric and radiation damage"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:hazmat_suit",
+          "slot": "chest"
+        },
+        {
+          "equip": "industrialcraft_2:hazmat_suit_leggings",
+          "slot": "legs"
+        },
+        {
+          "equip": "industrialcraft_2:rubber_boots",
+          "slot": "feet"
+        },
+        {
+          "equip": "industrialcraft_2:scuba_helmet",
+          "slot": "head"
+        },
+        {
+          "damage": 10,
+          "type": "industrialcraft_2:electricity",
+          "save": "e"
+        },
+        {
+          "damage": 10,
+          "type": "industrialcraft_2:radiation",
+          "save": "r"
+        },
+        {
+          "expect_value": "$e < 0.5"
+        },
+        {
+          "expect_value": "$r < 0.5"
+        }
+      ]
+    },
+    {
+      "for": [
+        "scuba_helmet"
+      ],
+      "name": "scuba helmet uses an air cell at breath 100 or less (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "at breath 100 or less it uses an air cell (+150)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "industrialcraft_2:scuba_helmet",
+          "slot": "head"
+        },
+        {
+          "give": "industrialcraft_2:compressed_air_cell",
+          "count": 1
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Air"
+          ],
+          "save": {
+            "name": "a",
+            "regex": "Air\\D+(-?\\d+)"
+          }
+        },
+        {
+          "expect_item": [
+            "industrialcraft_2:compressed_air_cell",
+            "==0"
+          ]
+        },
+        {
+          "expect_value": "$a > 100"
+        }
+      ]
+    },
+    {
+      "for": [
+        "scuba_helmet"
+      ],
+      "name": "scuba helmet in lava gives fire resistance (not shown: its 20 ticks, a hit by the lava gives 60) (3)",
+      "level": 3,
+      "covers": [
+        "in lava it applies a 20-tick effect"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "industrialcraft_2:hazmat_suit",
+          "slot": "chest"
+        },
+        {
+          "equip": "industrialcraft_2:hazmat_suit_leggings",
+          "slot": "legs"
+        },
+        {
+          "equip": "industrialcraft_2:rubber_boots",
+          "slot": "feet"
+        },
+        {
+          "equip": "industrialcraft_2:scuba_helmet",
+          "slot": "head"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "duration\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d >= 1"
+        },
+        {
+          "expect_value": "$d <= 60"
+        }
+      ]
+    }
+  ]
+}

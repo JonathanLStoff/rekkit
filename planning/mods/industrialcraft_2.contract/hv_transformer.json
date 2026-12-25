@@ -1,0 +1,598 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "down": "ic2/sprites/block_electric.png#5",
+    "up": "ic2/sprites/block_electric.png#21",
+    "north": "ic2/sprites/block_electric.png#53",
+    "south": "ic2/sprites/block_electric.png#37",
+    "west": "ic2/sprites/block_electric.png#69",
+    "east": "ic2/sprites/block_electric.png#85"
+  },
+  "gui": null,
+  "active_faces": {
+    "down": "ic2/sprites/block_electric.png#101",
+    "up": "ic2/sprites/block_electric.png#117",
+    "north": "ic2/sprites/block_electric.png#149",
+    "south": "ic2/sprites/block_electric.png#133",
+    "west": "ic2/sprites/block_electric.png#165",
+    "east": "ic2/sprites/block_electric.png#181"
+  },
+  "energy": {
+    "role": "conductor"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "hv_transformer takes 512 EU a tick unpowered and passes it on (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_transformer[facing=east]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs(($before - $after) - 20 * 512) <= 512"
+        },
+        {
+          "expect_value": "abs($sink - ($before - $after)) <= 512"
+        }
+      ],
+      "area": [
+        8,
+        4
+      ]
+    },
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "hv_transformer takes 512 EU a tick powered and sends it four times over (3)",
+      "level": 3,
+      "covers": [
+        "powered it sends 2048 per tick and takes 512"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs(($before - $after) - 20 * 512) <= 512"
+        },
+        {
+          "expect_value": "abs($sink - 4 * ($before - $after)) <= 2048"
+        }
+      ],
+      "area": [
+        8,
+        4
+      ]
+    },
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "hv_transformer turns with the wrench (2)",
+      "level": 2,
+      "covers": [
+        "wrench sets its facing side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:hv_transformer[facing=east]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:hv_transformer\\[.*facing=east"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "use": "industrialcraft_2:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:hv_transformer\\[.*facing=north"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "hv_transformer sends small packets unpowered (2)",
+      "level": 2,
+      "covers": [
+        "redstone flips it between stepping down and stepping up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:4096}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:mfsu",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "hv_transformer sends one big packet powered (2)",
+      "level": 2,
+      "covers": [
+        "redstone flips it between stepping down and stepping up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:4096}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "hv_transformer explodes at 513 EU powered (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over 512 EU while powered"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:513}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "hv_transformer holds at 512 EU powered (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over 512 EU while powered"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:512}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_transformer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "hv_transformer sends its 2048 EU out unpowered (not shown: no input limit, the rate per tick) (3)",
+      "level": 3,
+      "covers": [
+        "unpowered it sends up to 4 packets of 512 EU per tick with no input limit"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:2048}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs($sink - 2048) < 0.5"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "hv_transformer buffers 4096 EU (3)",
+      "level": 3,
+      "covers": [
+        "buffer 4096 EU"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:hv_transformer"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "eu_capacity"
+          ],
+          "save": "cap"
+        },
+        {
+          "expect_value": "$cap == 4096"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_transformer"
+      ],
+      "name": "keeps hv_transformer energy (5)",
+      "level": 5,
+      "covers": [
+        "keeps hv_transformer energy when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer{{energy:2048}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+2048"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+2048"
+          ]
+        }
+      ]
+    }
+  ]
+}

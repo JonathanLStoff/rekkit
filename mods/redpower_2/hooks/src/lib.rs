@@ -1,23 +1,23 @@
 //! redpower_2 on the newest Horizon mod API: each machine's block entity ticks the domain
 //! logic through the glue in `glue/`.
 
-mod component_text;
 mod containers;
-mod game;
 mod glue;
 mod screens;
 
-pub use game::{Entity, Game, Stack};
+use rekkit_hooks::game;
+pub use rekkit_hooks::{Entity, Game, Stack};
 use std::sync::Arc;
 
 use mod_api::{
     BlockEntityEvent, BlockEntityPart, BlockEntityRenderBoundingBoxEvent, BlockEntitySubmitEvent,
     BlockEntityTickEvent, BlockEntityTicksEvent, BlockEntityUpdateTagEvent, BlockPart,
     BlockSignalEvent, BlockState, CanSurviveEvent, ClientHost, ClientTickPreEvent, Compound,
-    ExpDropEvent, Flow, Host, HostSide, InteractionResult, IsBonemealSuccessEvent,
+    ExpDropEvent, Flow, Hand, Host, HostSide, InteractionResult, IsBonemealSuccessEvent,
     IsSignalSourceEvent, IsValidBonemealTargetEvent, ItemPart, ItemPickedUpEvent, ItemTooltipEvent,
-    LevelHost, LevelRandomHost, LevelSide, LevelWriteHost, MenuButtonEvent,
-    ModContainerViewersEvent, OnDestroyedByPlayerEvent, PerformBonemealEvent,
+    LevelHost, LevelRandomHost, LevelSide, LevelWriteHost, MenuButtonEvent, MenuClosedEvent,
+    MenuContainer, MenuPart, MenuReplace, MenuScreenDrawEvent, MenuScreenEvent, MenuSlotPlace,
+    MenuSlotRulesEvent, ModContainerViewersEvent, OnDestroyedByPlayerEvent, PerformBonemealEvent,
     PreRemoveSideEffectsEvent, RandomTickEvent, Registrar, RegistrationContext, Screen,
     ScreenCharTypedPreEvent, ScreenClickEvent, ScreenDrawV2Event, ScreenEvent,
     ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenTooltipEvent, ServerHost,
@@ -557,7 +557,7 @@ impl ItemPart for Tool {
     }
 }
 
-/// A can of paint fills a dry brush in the hotbar, a seed bag takes in seeds, a battery tops up
+/// A can of paint fills a dry brush in the hotbar, a battery tops up
 /// a sonic screwdriver.
 struct Can;
 
@@ -570,10 +570,132 @@ impl ItemPart for Can {
         let game = Game::new(host)?;
         let mut game = game.with_player(event.player, Some(event.stack));
         let stack = game.stack(event.stack);
-        let done = glue::tools::dip(&mut game, &stack)
-            || glue::tools::fill(&mut game, &stack)
-            || glue::tools::recharge(&mut game, &stack);
+        let done = glue::tools::dip(&mut game, &stack) || glue::tools::recharge(&mut game, &stack);
         done.then_some(InteractionResult::Success)
+    }
+}
+
+/// A cover, panel or half block: one more goes into a space that already holds some.
+struct Cover;
+
+#[mod_api::horizon_part]
+impl ItemPart for Cover {
+    fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        let game = Game::new(host)?;
+        let mut game = game.with_player(event.player, Some(event.stack));
+        let stack = game.stack(event.stack);
+        let point = event.hit.point;
+        match glue::covers::place(&mut game, &stack, event.pos, event.face, point)? {
+            glue::covers::Placed::Vanilla => None,
+            glue::covers::Placed::Done => Some(InteractionResult::Success),
+            glue::covers::Placed::Refused => Some(InteractionResult::Fail),
+        }
+    }
+}
+
+/// The block that holds several covers.
+struct Shared;
+
+#[mod_api::horizon_part]
+impl BlockPart for Shared {
+    fn on_destroyed_by_player(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut OnDestroyedByPlayerEvent<'_>,
+    ) -> Option<bool> {
+        let mut game = Game::new(host)?.with_player(event.player, event.tool);
+        glue::covers::take(&mut game, event.pos).then_some(false)
+    }
+}
+
+#[mod_api::horizon_part]
+impl BlockEntityPart for Shared {
+    fn block_entity_update_tag(
+        &self,
+        event: &mut BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<Compound> {
+        Some(glue::covers::sent(event.entity))
+    }
+
+    fn pre_remove_side_effects(
+        &self,
+        _: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        event.drops.extend(glue::covers::drops(&event.entity.nbt));
+    }
+
+    fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
+        glue::covers::draw(host, &event.entity.nbt, event.draw);
+    }
+}
+
+/// The canvas bag: a right-click opens the 27 slots it carries, and no bag goes into a bag.
+struct Bag {
+    id: &'static str,
+    title: &'static str,
+    slots: usize,
+    /// Opened by a sneaking player only: the seed bag plants otherwise.
+    sneaking: bool,
+}
+
+#[mod_api::horizon_part]
+impl ItemPart for Bag {
+    fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        let player = host.player(event.player)?;
+        let game = Game::new(host)?;
+        let mut game = game.with_player(event.player, Some(event.stack));
+        if game.is_sneaking() != self.sneaking {
+            return None;
+        }
+        if event.hand == Hand::Main {
+            let stack = game.stack(event.stack);
+            glue::tools::settle(&mut game, &stack);
+        }
+        let mut menus = host.menu_keys().into_iter();
+        let menu = menus.find(|&key| key.id(host) == self.id)?;
+        let title = Text::literal(self.title);
+        let first = MenuReplace::CloseFirst;
+        let window = player.open_mod_menu(host, menu, title, Vec::new(), None, first);
+        let window = window.ok().flatten()?;
+        let hand = event.hand;
+        let places = (0..self.slots).map(|slot| MenuSlotPlace::HeldItem { hand, slot });
+        if let Err(error) = player.back_mod_menu_slots(host, window, places.collect()) {
+            log::error!("redpower_2: {} did not open: {error:?}", self.id);
+            host.close_menu(event.player);
+        }
+        Some(InteractionResult::Success)
+    }
+}
+
+#[mod_api::horizon_part]
+impl MenuPart for Bag {
+    fn menu_slot_rules(&self, host: &dyn Host, event: &mut MenuSlotRulesEvent<'_>) {
+        if event.container != MenuContainer::Main {
+            return;
+        }
+        let item = event.stack.item();
+        event.may_place &= if self.id == screens::CANVAS_BAG {
+            item.id(host) != self.id
+        } else {
+            // One kind of seed to a bag.
+            let mut held = (0..self.slots).filter_map(|at| event.context.slot(event.container, at));
+            rp2::items::seed_bag::crop(&item.id(host)).is_some() && held.all(|s| s.item() == item)
+        };
+    }
+
+    fn menu_screen(&self, _: &dyn ClientHost, event: &mut MenuScreenEvent<'_>) -> Option<Screen> {
+        screens::screen(event.menu)
+    }
+
+    fn menu_screen_draw(&self, _: &dyn ClientHost, event: &mut MenuScreenDrawEvent<'_>) {
+        screens::draw(event.draw, event.menu, event.data, event.origin, 0);
     }
 }
 
@@ -727,7 +849,8 @@ impl BlockEntityPart for Machine {
 
     fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
         if glue::drawing::on_gate(event.entity)
-            || [glue::pipes::PUMP, glue::pipes::TURBINE].contains(&event.entity.id())
+            || [glue::pipes::PUMP, glue::pipes::TURBINE, glue::pipes::ENGINE]
+                .contains(&event.entity.id())
         {
             let back = facing(host, event.state);
             let back = back.as_deref().unwrap_or("south");
@@ -870,6 +993,12 @@ impl mod_api::Hooks for RedPower {
         }
     }
 
+    fn menu_closed(&self, host: &mut dyn ServerHost, event: &mut MenuClosedEvent) {
+        if let Some(game) = Game::new(host) {
+            glue::tools::weigh(&mut game.with_player(event.uuid, None));
+        }
+    }
+
     fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
         let id = event.stack.item().id(host);
         if id.starts_with("redpower_2:") {
@@ -980,7 +1109,39 @@ impl mod_api::Hooks for RedPower {
         r.item_part(seeds, Tool);
         let bag = r.item_key(rp2::items::seed_bag::SEED_BAG_ID);
         r.item_part(bag, Tool);
-        r.item_part(bag, Can);
+        r.item_container(&bag, |_: &dyn Host| Some(9));
+        let open = || Bag {
+            id: rp2::items::seed_bag::SEED_BAG_ID,
+            title: "Seed Bag",
+            slots: 9,
+            sneaking: true,
+        };
+        r.item_part(bag, open());
+        r.menu_part(rp2::items::seed_bag::SEED_BAG_ID, open());
+        let kind = r
+            .block_entity_type("microblock")
+            .blocks(&["microblock"])
+            .build();
+        if let Err(error) = r.block_entity_part(&kind, Shared) {
+            log::error!("{}: {error:?}", glue::covers::SHARED);
+        }
+        let shared = r.block_key(glue::covers::SHARED);
+        r.block_part(shared, Shared);
+        for id in rp2::core::covers::ids() {
+            let cover = r.item_key(&id);
+            game::remember(&id, cover);
+            r.item_part(cover, Cover);
+        }
+        let canvas = r.item_key(screens::CANVAS_BAG);
+        r.item_container(&canvas, |_: &dyn Host| Some(27));
+        let open = || Bag {
+            id: screens::CANVAS_BAG,
+            title: "Canvas Bag",
+            slots: 27,
+            sneaking: false,
+        };
+        r.item_part(canvas, open());
+        r.menu_part(screens::CANVAS_BAG, open());
         for battery in ["battery", "battery_powered"] {
             let item = r.item_key(&format!("redpower_2:{battery}"));
             r.item_part(item, Can);

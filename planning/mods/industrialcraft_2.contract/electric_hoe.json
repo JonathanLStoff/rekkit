@@ -1,0 +1,241 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#154",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 10000,
+  "tier": 1,
+  "transfer": 100,
+  "scenarios": [
+    {
+      "for": [
+        "electric_hoe"
+      ],
+      "name": "electric_hoe charges at 100 per tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 1",
+        "charges at 100 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_hoe\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 800"
+        },
+        {
+          "expect_value": "$c0 <= 1200"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_hoe"
+      ],
+      "name": "electric_hoe holds 10000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 1",
+        "charges at 100 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_hoe\",count:1,components:{{\"minecraft:custom_data\":{{charge:9999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 10000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_hoe"
+      ],
+      "name": "electric_hoe drains 50 EU a break started (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "50 EU per break started"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:electric_hoe[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:electric_hoe[custom_data={charge:10000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 50"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_hoe"
+      ],
+      "name": "electric_hoe costs 50 EU (2)",
+      "level": 2,
+      "covers": [
+        "speed 16 on its dirt, grass and plant set"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:electric_hoe[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:electric_hoe[custom_data={charge:10000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "hold": "industrialcraft_2:electric_hoe[custom_data={charge:10000}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after == $before - 50"
+        }
+      ]
+    }
+  ]
+}

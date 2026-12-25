@@ -1,8 +1,8 @@
 ---
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-24
 type: epic
-status: open
+status: needs-info
 priority: high
 labels:
 - mod
@@ -25,3 +25,9 @@ rk-x3e
 - Beads priority: `1`
 - Beads type: `epic`
 - Created (Beads): 2026-11-07T05:45:01Z
+
+## Comments
+
+### 2026-12-25T02:26:45Z · @claude
+
+Blocked on a person: Minecraft 26.4.1 is not on this PC, so nothing has run in a game. Contract-check has 4 facts left that no harness step can read (solar panel sun icon, wind mill gauges, water mill without storage bar, seed bag tooltip at scan 4): check by eye. Code is done, gate green, packaged in target/package/industrialcraft_2.

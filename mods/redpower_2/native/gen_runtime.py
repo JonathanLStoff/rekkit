@@ -98,7 +98,7 @@ if __name__ == "__main__":
         ["rustfmt", "--edition", "2024", "--emit", "stdout", "--quiet"],
         input=generate(),
         capture_output=True,
-        text=True,
+        encoding="utf-8",  # Windows defaults to cp1252: an Ω then hangs rustfmt
         check=True,
     ).stdout
     if "--check" in sys.argv[1:]:

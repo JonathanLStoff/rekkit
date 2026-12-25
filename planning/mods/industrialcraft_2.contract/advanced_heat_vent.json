@@ -1,0 +1,146 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#72",
+  "max_stack": 1,
+  "durability": 10000,
+  "scenarios": [
+    {
+      "for": [
+        "advanced_heat_vent"
+      ],
+      "name": "advanced_heat_vent vents its heat each cycle (2)",
+      "level": 2,
+      "covers": [
+        "vents 12 of its own heat each cycle"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:advanced_heat_vent\",count:1,components:{{\"minecraft:damage\":500}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "v0",
+            "regex": "industrialcraft_2:advanced_heat_vent\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "industrialcraft_2:advanced_heat_vent\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v0 - $v1 >= 48"
+        },
+        {
+          "expect_value": "$v0 - $v1 <= 72"
+        }
+      ]
+    },
+    {
+      "for": [
+        "advanced_heat_vent"
+      ],
+      "name": "advanced_heat_vent melts when it overflows at 1000 heat (2)",
+      "level": 2,
+      "covers": [
+        "stores 1000"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:quad_uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:advanced_heat_vent\",count:1,components:{{\"minecraft:damage\":999}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:quad_uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:advanced_heat_vent\",count:1,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "^(?!.*advanced_heat_vent)"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "advanced_heat_vent"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    }
+  ]
+}

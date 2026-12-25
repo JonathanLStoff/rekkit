@@ -1,0 +1,232 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ic2/sprites/block_personal.png#1",
+    "up": "ic2/sprites/block_personal.png#17",
+    "north": "ic2/sprites/block_personal.png#49",
+    "south": "ic2/sprites/block_personal.png#33",
+    "west": "ic2/sprites/block_personal.png#65",
+    "east": "ic2/sprites/block_personal.png#81"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Trade-O-Mat",
+    "slots": [
+      [
+        24,
+        17
+      ],
+      [
+        24,
+        53
+      ],
+      [
+        80,
+        17
+      ],
+      [
+        80,
+        53
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "trade_o_mat"
+      ],
+      "name": "a Trade-O-Mat trades the input for the offer out of the chest beside it (3)",
+      "level": 3,
+      "covers": [
+        "a trade takes the offer and puts the wanted items in",
+        "trades with adjacent inventories of the same owner with 18+ slots"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:trade_o_mat{{Items:[{{Slot:0b,id:\"minecraft:gold_ingot\",count:1}},{{Slot:1b,id:\"minecraft:dirt\",count:2}},{{Slot:2b,id:\"minecraft:gold_ingot\",count:10}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:dirt\",count:30}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==22"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:gold_ingot",
+            "==10"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:dirt",
+            "==10"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "trade_o_mat"
+      ],
+      "name": "keeps its trade count (5)",
+      "level": 5,
+      "covers": [
+        "keeps its trade count when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:trade_o_mat{{Items:[{{Slot:0b,id:\"minecraft:gold_ingot\",count:1}},{{Slot:1b,id:\"minecraft:dirt\",count:2}},{{Slot:2b,id:\"minecraft:gold_ingot\",count:10}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:dirt\",count:30}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "trades\\W+10"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "trades\\W+10"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "trade_o_mat"
+      ],
+      "name": "its screen shows its slots (not shown: a customer's) (2)",
+      "level": 2,
+      "covers": [
+        "the owner's GUI has the wanted stock at [24,17], the offer at [24,53], input [80,17] and output [80,53], and a customer's shows them at [50,19], [50,38], [143,17] and [143,53]"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:trade_o_mat"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"minecraft:gold_ingot\",count:1}},{{Slot:1b,id:\"minecraft:dirt\",count:1}},{{Slot:2b,id:\"minecraft:stone\",count:1}},{{Slot:3b,id:\"minecraft:sand\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:gold_ingot",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            3,
+            "minecraft:sand",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

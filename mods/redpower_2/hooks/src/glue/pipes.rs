@@ -1,10 +1,11 @@
 // What moves on a machine or shows what is beside it: the flanges and joins of pipes (RenderPipe),
-// the slide of a pump at work (TilePumpRenderer) and the blades of a wind turbine
+// the slide of a pump at work (TilePumpRenderer), the plate and gear of the blulectric engine and the blades of a wind turbine
 // (TileWindTurbineRenderer). The server works it out, the client draws it.
 
 use super::world::{offset, opposite};
 use rp2::Direction;
 use rp2::fluid::{liquid, pipes};
+use rp2::render::engine_parts;
 use rp2::render::moving::{self, Quad, Spin};
 use rp2::tubes::joins::named;
 
@@ -15,6 +16,7 @@ type Draw<'a> = dyn BlockEntityDrawContext + 'a;
 
 const PIPE: &str = "redpower_2:pipe";
 pub const PUMP: &str = "redpower_2:pump";
+pub const ENGINE: &str = "redpower_2:blulectric_engine";
 pub const TURBINE: &str = "redpower_2:wind_turbine";
 const BLADES: &str = "redpower_2:block/vawt";
 const FLANGE: &str = "redpower_2:block/machine1_027";
@@ -25,6 +27,8 @@ const JOINED: &str = "joined";
 const LIQUID: &str = "liquid";
 /// The game time at which a pump's stroke began; -1 at rest.
 const SINCE: &str = "since";
+/// The ticks of the engine's stroke out, which take as many back.
+const BEAT: &str = "beat";
 /// The blades of a wind turbine: their phase, when they had it and what they turn by.
 const SPIN: [&str; 3] = ["phase", "phase_at", "rate"];
 /// The kind of rotor that is unfolded, as the turbine stores it.
@@ -143,11 +147,45 @@ pub fn spin(game: &mut Game, pos: [i32; 3], entity: &mut Entity, speed: i32, bra
     game.sync(pos);
 }
 
+/// Shows the engine at `pos` as charged or at work, `tick` ticks into a stroke of `speed` out and
+/// `speed` back.
+pub fn engine(
+    game: &mut Game,
+    pos: [i32; 3],
+    entity: &mut Entity,
+    charged: bool,
+    stroke: Option<(u8, u8)>,
+) {
+    let yes = |on: bool| if on { "true" } else { "false" };
+    game.native_set_block_property(pos, "charged", yes(charged));
+    game.native_set_block_property(pos, "active", yes(stroke.is_some()));
+    let now = game.game_time();
+    let was = number(&entity.nbt, SINCE).filter(|&at| at >= 0);
+    let beat = number(&entity.nbt, BEAT).unwrap_or(0);
+    // Clients go on by themselves while the strokes stay as long.
+    let same = match (was, stroke) {
+        (None, None) => true,
+        (Some(at), Some((tick, speed))) => {
+            let whole = i64::from(speed).max(1) * 2;
+            beat == i64::from(speed) && (now - at - i64::from(tick)).rem_euclid(whole) == 0
+        }
+        _ => false,
+    };
+    if !same {
+        let (tick, speed) = stroke.unwrap_or_default();
+        let since = stroke.map_or(-1, |_| now - i64::from(tick));
+        entity.nbt.insert(SINCE.into(), Tag::Long(since));
+        entity.nbt.insert(BEAT.into(), Tag::Int(i32::from(speed)));
+        game.sync(pos);
+    }
+}
+
 /// What clients need to draw a pipe's flanges or a pump's slide.
 pub fn sent(entity: &Entity) -> Option<Nbt> {
     let keys: &[&str] = match entity.id() {
         PIPE => &[FLANGES, JOINED, LIQUID],
         PUMP => &[SINCE],
+        ENGINE => &[SINCE, BEAT],
         TURBINE => &[ROTOR, SPIN[0], SPIN[1], SPIN[2]],
         _ => return None,
     };
@@ -212,6 +250,26 @@ pub fn draw(entity: &Entity, front: &str, draw: &mut Draw<'_>) {
             for (plate, quad) in moving::pump_slide() {
                 let sprite = if plate { moving::PLATE } else { moving::EDGE };
                 show(draw, sprite, quad, PLAIN);
+            }
+            draw.pop();
+        }
+        ENGINE => {
+            let since = number(&entity.nbt, SINCE).filter(|&at| at >= 0);
+            let age = since.map_or(0.0, |at| (draw.game_time() - at) as f32 + draw.partial());
+            let beat = since.and(number(&entity.nbt, BEAT)).unwrap_or(0);
+            let (lift, turned) = moving::engine(age, beat as f32);
+            draw.push();
+            let (axis, turn) = match front {
+                "down" => ([1.0, 0.0, 0.0], 180.0),
+                _ => moving::lay(front),
+            };
+            draw.rotate_about(axis, turn, [0.5; 3]);
+            for (quad, sprite) in moving::engine_part(&engine_parts::PLATE, [0.0, lift, 0.0]) {
+                show(draw, &sprite, quad, PLAIN);
+            }
+            draw.rotate_about([0.0, 1.0, 0.0], turned, [0.5; 3]);
+            for (quad, sprite) in moving::engine_part(&engine_parts::GEAR, [0.5, 0.34375, 0.5]) {
+                show(draw, &sprite, quad, PLAIN);
             }
             draw.pop();
         }

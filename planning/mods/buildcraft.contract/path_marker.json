@@ -1,0 +1,239 @@
+{
+  "shape": [
+    6,
+    0,
+    6,
+    10,
+    10,
+    10
+  ],
+  "facing": "none",
+  "faces": {
+    "side": "buildcraft/blocks/blocks.png#58"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "path_marker"
+      ],
+      "name": "searches and links (2)",
+      "level": 2,
+      "covers": [
+        "places as a marker with two path links"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:path_marker"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:path_marker.*linking[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "buildcraft:path_marker"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "links\\W+-?\\d"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            2,
+            "links\\W+-?\\d"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "path_marker"
+      ],
+      "name": "links to the nearest (3)",
+      "level": 3,
+      "covers": [
+        "links to the nearest free path marker within 64 blocks and forms a chain"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:path_marker"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildcraft:path_marker"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "buildcraft:path_marker"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "links\\W+-?\\d"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ],
+          "expect": "^(?!.*links\\W+-?\\d)"
+        },
+        {
+          "interact": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            5,
+            0,
+            0,
+            "links\\W+-?\\d"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "path_marker"
+      ],
+      "name": "a builder takes the chain (4)",
+      "level": 4,
+      "covers": [
+        "a builder beside the chain takes the chain as its path"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:path_marker"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "buildcraft:path_marker"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:builder"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "path\\W+-?\\d"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#68",
+  "max_stack": 1,
+  "durability": 18002,
+  "scenarios": [
+    {
+      "for": [
+        "jetpack"
+      ],
+      "name": "jetpack burns 9 units a tick flying (not shown: hovering) (2)",
+      "level": 2,
+      "covers": [
+        "9 units per tick flying, 6 hovering"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:jetpack",
+          "slot": "chest"
+        },
+        {
+          "tp": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d0",
+            "regex": "[^_]damage\\W+(\\d+)"
+          }
+        },
+        {
+          "key": "space",
+          "seconds": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "[^_]damage\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d1 - $d0 >= 140"
+        },
+        {
+          "expect_value": "$d1 - $d0 <= 220"
+        }
+      ]
+    },
+    {
+      "for": [
+        "jetpack"
+      ],
+      "name": "jetpack hover mode toggles with jump and the mode key (not shown: the exact 6 units) (2)",
+      "level": 2,
+      "covers": [
+        "jump with the mode key toggles hover mode"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:jetpack",
+          "slot": "chest"
+        },
+        {
+          "tp": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "key": "space",
+          "seconds": 0.1
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d0",
+            "regex": "[^_]damage\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "[^_]damage\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d1 - $d0 >= 100"
+        }
+      ]
+    },
+    {
+      "for": [
+        "jetpack"
+      ],
+      "name": "jetpack lifts the player (2)",
+      "level": 2,
+      "covers": [
+        "holds 18000 units of combustion fuel (its damage bar)"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:jetpack",
+          "slot": "chest"
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "key": "space",
+          "seconds": 2
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 5"
+        }
+      ]
+    }
+  ]
+}

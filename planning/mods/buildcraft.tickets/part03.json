@@ -1,0 +1,329 @@
+{
+  "tickets": [
+    {
+      "key": "part03-marker-logic",
+      "title": "Marker and path marker: box linking, path chain",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": [
+        "marker",
+        "path_marker"
+      ],
+      "files": [
+        "mods/buildcraft/src/builders/marker.rs",
+        "mods/buildcraft/src/builders/path_marker.rs"
+      ],
+      "spec": [
+        "3.7 Architect Table, Builder & Filler"
+      ],
+      "java": [
+        "TileMarker:90-100",
+        "TileMarker:131-157",
+        "TilePathMarker:66-81",
+        "TilePathMarker:106-125"
+      ],
+      "after": [],
+      "description": "Pure Rust model of the marker box: three axis vectors per marker, linkTo joining two markers into one shared origin box, maxSize 64 cap, refusal when both ends are already set. Path marker: two links, nearest free marker within 64, getPath as the ordered cell list. No engine types. Done: contract-check clean for marker and path_marker; their L3 scenarios pass."
+    },
+    {
+      "key": "part03-filler-logic",
+      "title": "Filler: pattern steps, 25 MJ per block, pattern registry",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "filler",
+        "filler_patterns"
+      ],
+      "files": [
+        "mods/buildcraft/src/builders/filler.rs",
+        "mods/buildcraft/src/builders/filler_patterns.rs"
+      ],
+      "spec": [
+        "3.7 Architect Table, Builder & Filler"
+      ],
+      "java": [
+        "TileFiller:45-64",
+        "TileFiller:83-116",
+        "TileFiller:126-153",
+        "FillerFillPyramid:8-42",
+        "FillerFillAll:8-16",
+        "FillerFlattener:10-63",
+        "FillerRegistry:12-65"
+      ],
+      "after": [],
+      "description": "Filler model: 36 slots (pattern grid 0..8, storage 9..35), doWork takes the first stack from slot 9, each block step costs 25 MJ and repeats while stored energy is at least 25, done when the pattern iterator returns true. Six patterns (fill all, pyramid, flattener; stairs, walls and remover are read by this agent from their Java) implement one block per step. Registry: 3x3 shaped recipes map to the pattern id. Done: scenarios for filler and filler_patterns pass at L3 and L4; the seventh pattern is resolved or listed as open."
+    },
+    {
+      "key": "part03-blueprint-logic",
+      "title": "Architect, blueprint library, template and blueprint items",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 170,
+      "covers": [
+        "architect_table",
+        "blueprint_library",
+        "template",
+        "blueprint",
+        "blueprints"
+      ],
+      "files": [
+        "mods/buildcraft/src/builders/architect.rs",
+        "mods/buildcraft/src/builders/library.rs"
+      ],
+      "spec": [
+        "3.7 Architect Table, Builder & Filler",
+        "6.2 Items"
+      ],
+      "java": [
+        "TileArchitect:271-286",
+        "TileArchitect:58-104",
+        "TileBlueprintLibrary:44-62",
+        "TileBlueprintLibrary:121-134",
+        "ItemBptBase:11-16",
+        "ItemBptTemplate:3-12"
+      ],
+      "after": [],
+      "description": "Architect: two slots, computing starts only when the box is initialized, slot 0 holds a blueprint-kind item and slot 1 is empty; computingTime counts up; the output is a template or blueprint item built from the marker box. Library: four item slots, pages of 12 names, next, prev, lock and delete commands. Template and blueprint item kinds for the builder. Read the architect tick (TileArchitect:29-38) and the scan yourself. Done: contract-check clean for architect_table, blueprint_library, template and blueprint; their L3 scenarios pass."
+    },
+    {
+      "key": "part03-builder-logic",
+      "title": "Builder: path walk, 25 MJ per step, 28 slots",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 180,
+      "covers": [
+        "builder",
+        "fake_player"
+      ],
+      "files": [
+        "mods/buildcraft/src/builders/builder.rs",
+        "mods/buildcraft/src/builders/path_iterator.rs"
+      ],
+      "spec": [
+        "3.7 Architect Table, Builder & Filler",
+        "2.1 Energy System: Minecraft Joules (MJ)"
+      ],
+      "java": [
+        "TileBuilder:51-80",
+        "TileBuilder:130-140",
+        "TileBuilder:142-209",
+        "TileBuilder:430-521"
+      ],
+      "after": [
+        "part03-blueprint-logic"
+      ],
+      "description": "Builder model: 28 slots (blueprint input slot 0, storage 1..27), initialize takes the path from an adjacent path marker and clears those cells, doWork spends 25 MJ per iterateBpt step only when the robot is ready and the blueprint is not done, PathIterator walks the path cell by cell. The blueprint base class BptBuilderBase is in core/blueprints; locate it with java-outline if its lines are needed. Done: scenarios for builder pass at L3 and L4 and the 25 MJ step cost is checked."
+    },
+    {
+      "key": "part03-spring-logic",
+      "title": "Eternal spring: fluid above when air, world placement",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "eternal_spring"
+      ],
+      "files": [
+        "mods/buildcraft/src/world/spring.rs"
+      ],
+      "spec": [
+        "4. World Generation & Fluids",
+        "1.1 Systems"
+      ],
+      "java": [
+        "BlockSpring:1-29",
+        "SpringPopulate:21-47",
+        "SpringPopulate:49-61"
+      ],
+      "after": [],
+      "description": "Spring rule: on random tick and on neighbour change, if the block above is air, place the fluid block there; blast resistance 6000000. SpringPopulate bores springs during world generation (chance and depth from the Java, read by this agent). Identify the fluid block amq.E before coding; if unknown, use a placeholder constant and say so in the report. Done: scenarios for eternal_spring pass at L3 and L4."
+    },
+    {
+      "key": "part03-markers-glue",
+      "title": "Marker and path marker glue: tick, wrench, box to logic",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "marker",
+        "path_marker"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/builders.rs"
+      ],
+      "spec": [
+        "5. Hazards and Hooks",
+        "3.7 Architect Table, Builder & Filler"
+      ],
+      "java": [
+        "TileMarker:131-157",
+        "TilePathMarker:66-81"
+      ],
+      "after": [
+        "part03-marker-logic",
+        "part05-content-blocks",
+        "part05-engine-glue"
+      ],
+      "description": "Glue for marker and path_marker on the marker logic: place and break update the box, link on placement with the nearest marker, signals drawn as lasers. Namespace check buildcraft: before acting. Done: contract-check clean for marker and path_marker; their L2 and L4 scenarios pass."
+    },
+    {
+      "key": "part03-filler-glue",
+      "title": "Filler glue: tick, power, pattern GUI",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "filler",
+        "filler_patterns"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/builders.rs"
+      ],
+      "spec": [
+        "5. Hazards and Hooks",
+        "3.7 Architect Table, Builder & Filler"
+      ],
+      "java": [
+        "TileFiller:83-116",
+        "ContainerFiller:9-35",
+        "GuiFiller:17-23"
+      ],
+      "after": [
+        "part03-markers-glue",
+        "part03-filler-logic",
+        "part05-content-blocks",
+        "part05-engine-glue"
+      ],
+      "description": "Glue for the filler: block entity tick runs doWork, power consumer takes 25 MJ per step from the power provider, the 36-slot inventory and the GUI at 175 x 240 with the pattern grid. Done: contract-check clean for filler; its L2, L3 and L4 scenarios pass."
+    },
+    {
+      "key": "part03-builder-glue",
+      "title": "Builder glue: tick, power, 28-slot GUI",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "builder"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/builders.rs"
+      ],
+      "spec": [
+        "5. Hazards and Hooks",
+        "3.7 Architect Table, Builder & Filler"
+      ],
+      "java": [
+        "TileBuilder:51-80",
+        "TileBuilder:130-140",
+        "ContainerBuilder:10-31",
+        "GuiBuilder:15-28"
+      ],
+      "after": [
+        "part03-filler-glue",
+        "part03-builder-logic",
+        "part05-content-blocks",
+        "part05-engine-glue"
+      ],
+      "description": "Glue for the builder: tick runs doWork, initialize takes the path from an adjacent path marker, power consumer 25 MJ per step, 28-slot GUI at 176 x 225 with the 7 x 4 advanced grid. Done: contract-check clean for builder; its L2, L3 and L4 scenarios pass."
+    },
+    {
+      "key": "part03-blueprints-glue",
+      "title": "Architect, library, template and blueprint glue: GUIs and item menus",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "architect_table",
+        "blueprint_library",
+        "template",
+        "blueprint"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/builders.rs"
+      ],
+      "spec": [
+        "5. Hazards and Hooks",
+        "6.1 Blocks"
+      ],
+      "java": [
+        "TileArchitect:271-286",
+        "ContainerTemplate:11-27",
+        "TileBlueprintLibrary:37-42"
+      ],
+      "after": [
+        "part03-builder-glue",
+        "part03-blueprint-logic",
+        "part05-content-blocks",
+        "part03-content-items",
+        "part05-engine-glue"
+      ],
+      "description": "Glue for the architect (tick runs initializeComputing, slots 55,35 and 114,35), the library (four slots, page commands from the GUI) and the template and blueprint item menus. Done: contract-check clean for architect_table, blueprint_library, template and blueprint; their L2 and L4 scenarios pass."
+    },
+    {
+      "key": "part03-spring-wrench-glue",
+      "title": "Eternal spring and wrench glue: tick, neighbour, wrench use",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 80,
+      "covers": [
+        "eternal_spring",
+        "wrench"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/core.rs"
+      ],
+      "spec": [
+        "5. Hazards and Hooks",
+        "4. World Generation & Fluids"
+      ],
+      "java": [
+        "BlockSpring:1-29",
+        "ItemWrench:11-13"
+      ],
+      "after": [
+        "part03-spring-logic",
+        "part05-content-blocks",
+        "part03-content-items",
+        "part05-engine-glue"
+      ],
+      "description": "Glue for eternal_spring: random tick and neighbour change call the spring rule, world generation calls SpringPopulate. Glue for the wrench: right-click rotates the clicked machine through canWrench and calls wrenchUsed. Done: contract-check clean for eternal_spring and wrench; their L2 and L3 scenarios pass."
+    },
+    {
+      "key": "part03-content-items",
+      "title": "Item content: wrench, templates, gears, chipsets",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 200,
+      "covers": [
+        "blueprint",
+        "diamond_chipset",
+        "diamond_gear",
+        "gold_gear",
+        "golden_chipset",
+        "iron_chipset",
+        "iron_gear",
+        "pulsating_chipset",
+        "redstone_chipset",
+        "stone_gear",
+        "template",
+        "wooden_gear",
+        "wrench"
+      ],
+      "files": [
+        "mods/buildcraft/gen_items.py"
+      ],
+      "spec": [
+        "6.2 Items",
+        "7.1 Basic Components",
+        "7.3 Assembly Recipes (D20; energy from the Java `AssemblyRecipe`, units unconfirmed)"
+      ],
+      "java": [],
+      "after": [
+        "part05-engine-content"
+      ],
+      "description": "A data table in mods/buildcraft/gen_items.py that writes, through mods/buildcraft/gen_lib.py as gen_engines.py does, the block or item JSON, blockstates, models, loot tables, English names and planning/mods/buildcraft.contract/<id>.json of: blueprint, diamond_chipset, diamond_gear, gold_gear, golden_chipset, iron_chipset, iron_gear, pulsating_chipset, redstone_chipset, stone_gear, template, wooden_gear, wrench. The art is already sliced in content/assets/buildcraft/textures. Done: make contract-check reports only scenario problems for these ids."
+    }
+  ]
+}

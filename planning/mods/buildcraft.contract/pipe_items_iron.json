@@ -1,0 +1,247 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#18"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_items_iron"
+      ],
+      "name": "joins only its own kind",
+      "level": 3,
+      "covers": [
+        "joins a pipe of its own kind and no other"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_iron"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_items_gold"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_iron.*east[^a-z]+true.*"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_iron.*west[^a-z]+false.*"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_iron"
+      ],
+      "name": "a wrench turns its exit (2)",
+      "level": 2,
+      "covers": [
+        "iron item pipe; wrench cycles its single output side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_iron"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_iron.*facing[^a-z]+up"
+          ]
+        },
+        {
+          "use": "buildcraft:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_iron.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "use": "buildcraft:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_iron.*facing[^a-z]+up"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_iron"
+      ],
+      "name": "sends items out of one side, which redstone changes (3)",
+      "level": 3,
+      "covers": [
+        "sends items only out of the stored side; redstone toggles it; default speed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_iron"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{state:'{{\"next_id\":2,\"items\":[{{\"id\":0,\"stack\":{{\"item_id\":\"minecraft:coal\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.01,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}},{{\"id\":1,\"stack\":{{\"item_id\":\"minecraft:coal\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.01,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}}]}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:coal",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:coal",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_iron.*facing[^a-z]+east"
+          ]
+        }
+      ]
+    }
+  ]
+}

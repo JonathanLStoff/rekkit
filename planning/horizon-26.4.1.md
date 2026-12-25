@@ -29,7 +29,7 @@ Since then: the computer blocks, every machine's drawn screen, terminal typing, 
 clicks (`glue/computer.rs`, `screens.rs`). `python3 mods/redpower_2/hooks/port_glue.py`
 derives `glue/{logistics,machines,movers,tubes}.rs` from `native/`; edit them there.
 
-`python3 mods/redpower_2/hooks/package.py` assembles the flat 26.4.1 package in
+`python3 scripts/package_hooks.py redpower_2` assembles the flat 26.4.1 package in
 `target/package/redpower_2` (content, hooks, domain and core crates). It passed `cargo check`
 with `.horizon/sdk/api` linked to the clone; the launcher has not built it. Remove that link
 before packing it.
@@ -43,5 +43,5 @@ before packing it.
    every mod's package layout, and `rekkit_core` docs that name API 40.
 3. Decide how the package is assembled: the new format wants `horizon-mod.toml`,
    `assets/`, `data/`, `Cargo.toml` and `src/` in one flat crate. Today content, domain
-   crate and hooks are three folders; `hooks/package.py` is a stopgap that vendors them.
+   crate and hooks are three folders; `scripts/package_hooks.py <id>` is a stopgap that vendors them.
 4. Check `content/` data against 26.4.1's formats (not verified).

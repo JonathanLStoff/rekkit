@@ -1,0 +1,198 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#16"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_items_wood"
+      ],
+      "name": "joins only its own kind",
+      "level": 3,
+      "covers": [
+        "joins a pipe of its own kind and no other"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_wood"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_items_gold"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_wood.*east[^a-z]+true.*"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_wood.*west[^a-z]+false.*"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_wood"
+      ],
+      "name": "joins (2)",
+      "level": 2,
+      "covers": [
+        "wood item pipe; joins inventories, not wood pipes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_wood"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_items_wood"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_wood.*east[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_wood.*west[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_wood"
+      ],
+      "name": "pulls an item for each MJ (3)",
+      "level": 3,
+      "covers": [
+        "extracts from the inventory it points at, 1 MJ per item; MJ left over is lost"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:coal\",count:10}}]}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_wood{{mj:5.0f}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:coal",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "minecraft:coal",
+            "==5"
+          ]
+        }
+      ]
+    }
+  ]
+}

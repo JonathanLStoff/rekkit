@@ -1,0 +1,313 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/base_iron.png",
+    "up": "buildcraft/blocks/trunk_blue.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Combustion Engine",
+    "slots": [
+      [
+        52,
+        41
+      ]
+    ]
+  },
+  "energy": {
+    "role": "producer"
+  },
+  "attributes": [
+    "L2: right-clicking opens a screen with one slot and two gauges",
+    "L3: empties a bucket of lava from its slot into its fuel tank and leaves the bucket",
+    "L4: burns lava at 1 MJ a tick while it has a redstone signal, and gets as much hotter",
+    "L5: keeps its fuel, energy and heat when its chunk reloads",
+    "L6: takes fuel and coolant from pipes on every side, 10000 mB of each"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "engine_iron"
+      ],
+      "name": "right-clicking opens a screen with one slot and two gauges",
+      "level": 2,
+      "covers": [
+        "right-clicking opens a screen with one slot and two gauges"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:engine_iron"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "Combustion Engine|generic_9x1"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_iron"
+      ],
+      "name": "empties a bucket of lava from its slot into its fuel tank and leaves the bucket",
+      "level": 3,
+      "covers": [
+        "empties a bucket of lava from its slot into its fuel tank and leaves the bucket"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:engine_iron"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:lava_bucket",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount: 1000"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_iron"
+      ],
+      "name": "burns lava at 1 MJ a tick while it has a redstone signal, and gets as much hotter",
+      "level": 4,
+      "covers": [
+        "burns lava at 1 MJ a tick while it has a redstone signal, and gets as much hotter"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:engine_iron"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:lava_bucket",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+(9\\d|1[0-2]\\d)\\."
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "heat\\W+(9\\d|1[0-2]\\d)\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount: 99\\d"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_iron"
+      ],
+      "name": "keeps its fuel, energy and heat when its chunk reloads",
+      "level": 5,
+      "covers": [
+        "keeps its fuel, energy and heat when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:engine_iron"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:lava_bucket",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+\\d\\d+\\."
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "heat\\W+\\d\\d+"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_iron"
+      ],
+      "name": "takes fuel and coolant from pipes on every side, 10000 mB of each",
+      "level": 6,
+      "covers": [
+        "takes fuel and coolant from pipes on every side, 10000 mB of each"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:engine_iron"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:water_bucket",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        }
+      ]
+    }
+  ]
+}

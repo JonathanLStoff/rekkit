@@ -1,0 +1,168 @@
+{
+  "shape": [
+    7,
+    0,
+    7,
+    9,
+    16,
+    9
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "ic2/sprites/block_0.png#1"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "iron_fence"
+      ],
+      "name": "iron fences beside each other connect (not shown: the pole model's thickness) (2)",
+      "level": 2,
+      "covers": [
+        "a pole fence"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:iron_fence"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:iron_fence"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:iron_fence\\[.*east=true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "iron_fence"
+      ],
+      "name": "a raised iron fence loses its state in metal boots (not shown: the 0.075 climb speed) (3)",
+      "level": 3,
+      "covers": [
+        "each boosted tick uses one of its redstone meta and adds 0.075 climb speed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:iron_fence[state=5]"
+          ]
+        },
+        {
+          "equip": "industrialcraft_2:quantumsuit_boots[custom_data={charge:1000000}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:iron_fence\\[.*state=[0-4]\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "iron_fence"
+      ],
+      "name": "an iron pole with iron boots climbs while redstone-powered (not shown: the climb per boosted tick) (2)",
+      "level": 2,
+      "covers": [
+        "an iron pole with metal boots climbs while redstone-powered"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:iron_fence"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "industrialcraft_2:iron_fence"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "industrialcraft_2:iron_fence"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "equip": "minecraft:iron_boots",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            0.5
+          ]
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "key": "space",
+          "seconds": 2
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 >= 1"
+        }
+      ]
+    }
+  ]
+}

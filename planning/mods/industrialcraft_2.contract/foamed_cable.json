@@ -1,0 +1,186 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "ic2/sprites/block_0.png#37"
+  },
+  "gui": null,
+  "hard_sprites": "96 + colour",
+  "scenarios": [
+    {
+      "for": [
+        "foamed_cable"
+      ],
+      "name": "a cable sprayed with CF foam becomes a foamed cable (not shown: the spread to other cells) (2)",
+      "level": 2,
+      "covers": [
+        "a cable sealed in construction foam"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:uninsulated_copper_cable"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:cf_sprayer[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:cf_sprayer[custom_data={charge:10000}]"
+        },
+        {
+          "equip": "industrialcraft_2:cf_backpack[damage=0,max_damage=260]",
+          "slot": "chest"
+        },
+        {
+          "use": "industrialcraft_2:cf_sprayer[custom_data={charge:10000}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:foamed_cable\\[.*hard=false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "foamed_cable"
+      ],
+      "name": "soft foamed cable keeps its foam colour under paint (not shown: the other colours) (2)",
+      "level": 2,
+      "covers": [
+        "soft foam can only be repainted in its foam colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:foamed_cable[hard=false,color=light_gray]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:construction_foam_wall"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:red_painter",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:red_painter"
+        },
+        {
+          "use": "industrialcraft_2:red_painter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "industrialcraft_2:red_painter",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:construction_foam_wall\\[.*color[^a-z]+red"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:foamed_cable\\[.*color[^a-z]+light_gray"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "foamed_cable"
+      ],
+      "name": "soft foamed cable hardens in light (not shown: the exact 1/500 roll) (3)",
+      "level": 3,
+      "covers": [
+        "soft foam hardens on a 1/500 tick roll that also needs light x 6 >= random 1000"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 1000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:foamed_cable[hard=false,color=light_gray]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:glowstone"
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:foamed_cable\\[.*hard=true"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    }
+  ]
+}

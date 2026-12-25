@@ -47,12 +47,15 @@ MANIFEST_KEYS = {
 }
 NATIVE_JSON_KEYS = {"schema", "id", "version", "game", "horizon", "mixins", "hooks"}
 REGISTRY_TOML_KEYS = {"name", "summary", "description", "authors", "license"}
-BLOCK_FILE_KEYS = {"template", "properties", "shapes", "collision_shapes", "default_state", "state_properties", "connects_to", "thickness", "wood_type", "wall_block", "item", "components"}
+BLOCK_FILE_KEYS = {"template", "properties", "shapes", "collision_shapes", "default_state", "state_properties", "connects_to", "thickness", "wood_type", "wall_block", "item", "components",
+                   "shapes_from_block_entity", "state_light"}
 BLOCK_PROP_KEYS = {
     "hardness",
     "explosion_resistance",
     "light",
     "requires_tool",
+    "random_ticks",
+    "dynamic_light",
     "friction",
     "map_color",
     "sounds",
@@ -113,6 +116,11 @@ def validate_block_json(rel_path: str, data: dict) -> bool:
     unknown = set(data.keys()) - BLOCK_FILE_KEYS
     if unknown:
         raise ValidationError(f"{rel_path}: unknown keys {sorted(unknown)}")
+    light = data.get("state_light")
+    if light is not None:
+        levels = [*light.get("values", {}).values(), light.get("default", 0)]
+        if any(type(level) is not int or not 0 <= level <= 15 for level in levels):
+            raise ValidationError(f"{rel_path}: state_light values are integers 0 to 15")
     template = data.get("template", "")
     if not isinstance(template, str) or not VANILLA_ID_RE.match(template):
         raise ValidationError(f"{rel_path}: template {template!r} is not a vanilla block (minecraft:...)")
@@ -133,6 +141,8 @@ def validate_block_json(rel_path: str, data: dict) -> bool:
     if components and not has_item:
         raise ValidationError(f"{rel_path}: components requires item = true")
     validate_components(rel_path, components, allow_stack_and_rarity=True)
+    if not all(isinstance(v, str) for v in data.get("default_state", {}).values()):
+        raise ValidationError(f"{rel_path}: default_state values must be strings (\"false\", not false)")
     sp = data.get("state_properties", {})
     if sp and not isinstance(sp, dict):
         raise ValidationError(f"{rel_path}: state_properties must be an object")
@@ -176,10 +186,11 @@ def validate_item_json(rel_path: str, data: dict) -> str | None:
 
 
 def horizon_has(commit: str, pin: str | None) -> bool | None:
-    """Whether Horizon at `pin` includes `commit` (from the horizon submodule); None when it cannot tell."""
-    if not pin or not (HORIZON_GIT / ".git").exists():
+    """Whether Horizon at `pin` (or the checked-out horizon submodule HEAD when unpinned) includes `commit`."""
+    if not (HORIZON_GIT / ".git").exists():
         return None
-    r = subprocess.run(["git", "merge-base", "--is-ancestor", commit, pin], cwd=HORIZON_GIT, capture_output=True)
+    target = pin or "HEAD"
+    r = subprocess.run(["git", "merge-base", "--is-ancestor", commit, target], cwd=HORIZON_GIT, capture_output=True)
     return {0: True, 1: False}.get(r.returncode)
 
 
@@ -315,10 +326,26 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                         "bundle's horizon_revision to a newer Horizon.")
                 for item in validate_creative_tab_json(rel, json.loads(raw.decode("utf-8"))):
                     tab_items.append((rel, item))
+            elif sub.startswith("menu/") and sub.endswith(".json"):
+                # Menu types (26.4.1): {"slots": 1-256, "data_slots": 0-256, "results": [slot, ...]}.
+                menu = json.loads(raw.decode("utf-8"))
+                slots = menu.get("slots")
+                if "/" in sub.removeprefix("menu/") or type(slots) is not int or not 1 <= slots <= 256:
+                    raise ValidationError(f"{rel}: a menu type is menu/<name>.json with \"slots\" from 1 to 256")
+            elif sub.startswith("fluid/") and sub.endswith(".json"):
+                # A fluid's look; with "world" it's also a block, and a bucket unless that says no.
+                name = sub.removeprefix("fluid/").removesuffix(".json")
+                fluid = json.loads(raw.decode("utf-8"))
+                unknown = set(fluid) - {"sprite", "tint", "bucket_item", "light_level", "world"}
+                if "/" in name or unknown:
+                    raise ValidationError(f"{rel}: a fluid is fluid/<name>.json; unknown keys {sorted(unknown)}")
+                if isinstance(fluid.get("world"), dict):
+                    fluid_id = f"{mod_id}:{name}"
+                    if fluid["world"].get("bucket", True):
+                        declared_ids.add(fluid.get("bucket_item", f"{fluid_id}_bucket"))
             else:
-                raise ValidationError(
-                    f"{rel}: data/{mod_id}/horizon/ holds block/, item/, mob_effect/ and creative_tab/*.json only"
-                )
+                raise ValidationError(f"{rel}: data/{mod_id}/horizon/ holds block/, item/, mob_effect/, "
+                                      "creative_tab/, menu/ and fluid/*.json only")
 
     for rel, item in tab_items:
         # Horizon silently leaves out items nobody registers: a typo would just vanish from the tab.
@@ -351,10 +378,10 @@ def validate_native_dir(
         raise ValidationError(f"{manifest_path}: id must be {mod_id!r}")
     if not manifest.get("version") or not manifest.get("game"):
         raise ValidationError(f"{manifest_path}: version and game are required")
-    if not HEX40_RE.match(str(manifest.get("horizon", ""))):
-        raise ValidationError(f"{manifest_path}: horizon must be a 40-digit lowercase hex commit SHA")
-    if not HEX40_RE.match(str(manifest.get("mixins", ""))):
-        raise ValidationError(f"{manifest_path}: mixins must be a 40-digit lowercase hex commit SHA")
+    if manifest.get("horizon") is not None and not HEX40_RE.match(str(manifest.get("horizon", ""))):
+        raise ValidationError(f"{manifest_path}: horizon, if set, must be a 40-digit lowercase hex commit SHA")
+    if manifest.get("mixins") is not None and not HEX40_RE.match(str(manifest.get("mixins", ""))):
+        raise ValidationError(f"{manifest_path}: mixins, if set, must be a 40-digit lowercase hex commit SHA")
     hooks = manifest.get("hooks")
     if hooks is not None and (not isinstance(hooks, int) or hooks < 1):
         raise ValidationError(f"{manifest_path}: hooks must be a positive integer")
@@ -385,7 +412,7 @@ def validate_native_dir(
         raise ValidationError(
             f"{mixin_toml_path}: [mod].version ({mod_sec.get('version')!r}) != horizon-native.json ({manifest['version']!r})"
         )
-    if compat_sec.get("horizon_revision") != manifest["horizon"]:
+    if compat_sec.get("horizon_revision") and manifest.get("horizon") and compat_sec.get("horizon_revision") != manifest["horizon"]:
         raise ValidationError(
             f"{mixin_toml_path}: [compatibility].horizon_revision != horizon-native.json horizon"
         )
@@ -593,9 +620,17 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
     except (OSError, ValueError):
         pin = None
     manifest_text, content_manifest, content_files = validate_content_dir(mod_id, mod_dir / "content", pin)
-    native_bytes, native_manifest, native_files = validate_native_dir(
-        mod_id, mod_dir / "native", mod_dir / "src"
-    )
+    # 26.4.1 compiles a mod's hooks/ crate; the older mixin bundle in native/ is only for a mod that still has one.
+    has_native = (mod_dir / "native").is_dir()
+    if has_native:
+        native_bytes, native_manifest, native_files = validate_native_dir(
+            mod_id, mod_dir / "native", mod_dir / "src"
+        )
+    elif (mod_dir / "hooks" / "Cargo.toml").is_file():
+        native_manifest = {"version": cargo_version, "hooks": "mod_api"}
+        native_files = sorted((mod_dir / "hooks" / "src").rglob("*.rs"))
+    else:
+        raise ValidationError(f"{mod_id}: needs a hooks/ crate (26.4.1) or a native/ bundle")
 
     if not (cargo_version == content_manifest["version"] == native_manifest["version"]):
         raise ValidationError(
@@ -617,6 +652,8 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
         hmod_sha = write_deterministic_zip(hmod_path, hmod_entries)
         print(f"     -> Built {hmod_path} ({hmod_path.stat().st_size} bytes, sha256={hmod_sha[:16]}...)")
 
+        if not has_native:
+            return
         hnmod_path = out_dir / f"{mod_id}.hnmod"
         hnmod_entries = [("horizon-native.json", native_bytes), *native_files]
         hnmod_sha = write_deterministic_zip(hnmod_path, hnmod_entries)

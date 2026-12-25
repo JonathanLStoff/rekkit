@@ -1,17 +1,70 @@
 # rekkit
 Rust port of classic Tekkit and legacy FTB mods targeting the **[Horizon](https://github.com/horizon-rust/horizon)** engine.
 
-## Quick start
+## Quick start & Contributing
 
 ```sh
 git clone https://github.com/JonathanLStoff/rekkit.git && cd rekkit
-./setup.sh          # sets up everything a machine can; names anything that needs you
-                    # same as `make setup`; on Windows: setup.cmd (or make setup)
+make workit         # checks your build env first, then runs swam-inf -> rename-mod -> assets-inf
 ```
 
-Then read [CONTRIBUTING.md](CONTRIBUTING.md) to pick a mod from [the board](planning/fleet-board.md). Using an AI agent? Tell it **"Follow AGENTS.md."**
+`make workit` automatically verifies your environment (`make doctor`, `cargo`, `claude`, `python`) so you know you can build before it starts, then loops through porting mods (`make swam-inf`), prompting for the Rust-themed name switch (`make rename-mod`), and replacing copied original textures/sounds (`make assets-inf`; pass `ASSET_TOOL=agy` or run `make assets-agy-inf` to use `agy`).
 
-The only manual step: own Minecraft: Java Edition and play version 26.3 once in the official launcher (Horizon builds its game files from your copy).
+For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Windows) and see [CONTRIBUTING.md](CONTRIBUTING.md) and [the board](planning/fleet-board.md).
+
+The only manual step for live game tests: own Minecraft: Java Edition and play version **26.4.1** once in the official launcher (Horizon builds its game files from your copy).
+
+## Mod Progress
+
+<!-- MOD-PROGRESS:START -->
+| Mod | Planning | Code Finished | Parity Tested | Assets Created | Done |
+|---|:---:|:---:|:---:|:---:|:---:|
+| RustPower 2 | ✅ | ✅ | ✅ | ❌ | ❌ |
+| BuildRust | ✅ | ✅ | ✅ | ❌ | ❌ |
+| InrustrialCraft 2 | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Equivalent Rust 2 | ✅ | ✅ | ❌ | ❌ | ❌ |
+| ComputerRust | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Applied Rustistics | ✅ | ❌ | ❌ | ❌ | ❌ |
+| RustyRails | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Thermal Rustpansion | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Forustry | ✅ | ❌ | ❌ | ❌ | ❌ |
+| EnderRustage | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Oxidized Chests | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Compact SolRust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Extra RustPipes | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Advanced Rustchines | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Power Conrustors | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rusty Nether Ores | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Wireless Ruststone | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ThaumRust 3 | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Twilight Forust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Mystic Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Portal Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| GravRust Gun | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Ferris Carts 2 | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Modular RustSuits | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rustorization | ❌ | ❌ | ❌ | ❌ | ❌ |
+| XyRust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Oxidized Shards | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Ferris Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
+| RustyBiomes XL | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rustitation Suite | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Ferris Weaponry | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ccRustSensors | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ChargeRust Pads | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Charging RustBench | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Chickenchunksofrust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Dimensional RustAnchors | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Equivalent Rust 3 | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Inrustrial Nuclear Control | ❌ | ❌ | ❌ | ❌ | ❌ |
+| MRFS (Modular Rust Forcefield) | ❌ | ❌ | ❌ | ❌ | ❌ |
+| FerrisPeripherals | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Oxidized Pressure Plates | ❌ | ❌ | ❌ | ❌ | ❌ |
+| OmniRust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ThaumRust Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
+| RustTubes | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Oxidized Reliquary | ❌ | ❌ | ❌ | ❌ | ❌ |
+<!-- MOD-PROGRESS:END -->
 
 ## Architecture: Horizon Dual-Artifact Mod System
 

@@ -1,0 +1,255 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#120"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_power_stone"
+      ],
+      "name": "joins only its own kind",
+      "level": 3,
+      "covers": [
+        "joins a pipe of its own kind and no other"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_power_stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_power_gold"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_power_stone.*east[^a-z]+true.*"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_power_stone.*west[^a-z]+false.*"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_power_stone"
+      ],
+      "name": "joins (2)",
+      "level": 2,
+      "covers": [
+        "stone power pipe; joins power pipes and machines"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_power_stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:laser"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_power_gold"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_power_stone.*east[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_power_stone.*west[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_power_stone.*south[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_power_stone"
+      ],
+      "name": "explodes at 10000 MJ in a side (3)",
+      "level": 3,
+      "covers": [
+        "10000 MJ per side explodes; resistance 0.05 with usePipeLoss"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_power_stone{{state:'{{\"stored_now\":[0,0,0,0,0,0],\"stored_next\":[10000.0,0,0,0,0,0],\"query_now\":[0,0,0,0,0,0],\"query_next\":[0,0,0,0,0,0],\"display\":[0,0,0,0,0,0],\"overload\":false,\"resistance\":0.05,\"at\":0}}'}}"
+          ],
+          "at": [
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            5,
+            0,
+            0,
+            5,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6,
+        10
+      ]
+    },
+    {
+      "for": [
+        "pipe_power_stone"
+      ],
+      "name": "the share of the power it lets through (3)",
+      "level": 3,
+      "covers": [
+        "10000 MJ per side explodes; resistance 0.05 with usePipeLoss"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildcraft:laser"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_power_stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_power_wood{{mj:500.0f}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "mj"
+          ],
+          "save": "came"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mj"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$came > 50"
+        },
+        {
+          "expect_value": "$came <= (500 - $left) * 0.96"
+        },
+        {
+          "expect_value": "$came >= (500 - $left) * 0.8"
+        }
+      ]
+    }
+  ]
+}

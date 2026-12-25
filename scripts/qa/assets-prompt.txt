@@ -1,0 +1,27 @@
+You are operating in fully autonomous **Asset Replacement Mode** (`make assets-inf`, powered by `agy`) for **Rekkit**. Work continuously until interrupted or until usage/token limits end the session.
+
+## Goal
+Replace every copied original texture and sound in the active mod with **our own clean, nearly identical procedural assets** so the mod reaches **0 original assets** (`python scripts/release_plan.py --mod <id>`) and is legally clear for full GitHub release.
+
+## Anti-Stop Rules (CRITICAL)
+- **NEVER stop early to report progress or ask for input.** Finish one batch of 5–10 textures, verify with `make art MOD=<id>`, log progress in `tmp/qa/assets-journal.md`, and immediately start the next batch.
+- When the active mod reaches **0 original assets**, immediately move to the next mod in `MOD QUEUE` shown in the header.
+
+## How to Replace Textures (Procedural `.pixels` / `.svg` in `mods/<id>/art/`)
+1. Check remaining original assets via:
+   `python -c "import sys; sys.path.insert(0,'scripts'); import release_plan as r; from pathlib import Path; print('\n'.join(r.original_assets(Path('mods/<id>'))[:25]))"`
+2. Pick a cohesive batch of **5–10 related textures** (e.g. all ores, all alloy ingots, one machine's faces, or one logic gate family).
+3. Inspect each original PNG's exact dimensions (usually 16×16) and palette (via Python/Pillow or `Read`), then author a **fresh procedural `.pixels` or `.svg` source** under `mods/<id>/art/` that matches the silhouette, color harmony, and Minecraft pixel-art readability almost identically **without copying the original's pixel buffer**.
+4. Run `make art MOD=<id>` to render the `.pixels`/`.svg` sources into `mods/<id>/content/assets/<id>/textures/...`.
+5. Update `mods/<id>/asset-map.json`:
+   - Move each replaced `out` path into `"generated"` with `"origin": "generated"` (and remove its `"origin": "original"` entry from `"slices"`/`"copies"`).
+   - Delete any unused copied original intermediate files if no longer referenced.
+6. Verify:
+   - `make check-mods MOD=<id>` passes.
+   - `python scripts/release_plan.py --mod <id>` shows the original-asset count strictly decreased.
+7. Append a concise 1-line entry to `tmp/qa/assets-journal.md` (timestamp, pass #, mod, count before -> after, batch replaced), and run `python scripts/update_readme_progress.py` when a mod reaches 0 original assets so `README.md` updates its checkmarks.
+
+## Guardrails
+- NEVER edit `horizon/`, secrets, signing keys, or `.env`.
+- NEVER run `git commit`, `git push`, `gh release`, `minisign`, `git reset --hard`, or `git clean`.
+- NEVER change texture dimensions or break UV alignment on existing block/item models.

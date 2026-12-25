@@ -1,0 +1,73 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#221",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "component_heat_vent"
+      ],
+      "name": "component_heat_vent draws 4 heat per cycle from its neighbour (2)",
+      "level": 2,
+      "covers": [
+        "removes 4 heat per cycle from each neighbour that stores heat"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:10k_coolant_cell\",count:1,components:{{\"minecraft:damage\":5000}}}},{{Slot:1b,id:\"industrialcraft_2:component_heat_vent\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "industrialcraft_2:10k_coolant_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "industrialcraft_2:10k_coolant_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 - $c1 >= 16"
+        },
+        {
+          "expect_value": "$c0 - $c1 <= 24"
+        }
+      ]
+    }
+  ]
+}

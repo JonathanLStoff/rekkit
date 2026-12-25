@@ -1,0 +1,489 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ic2/sprites/block_machine.png#13",
+    "up": "ic2/sprites/block_machine.png#29",
+    "north": "ic2/sprites/block_machine.png#61",
+    "south": "ic2/sprites/block_machine.png#45",
+    "west": "ic2/sprites/block_machine.png#77",
+    "east": "ic2/sprites/block_machine.png#93"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Induction Furnace",
+    "slots": [
+      [
+        47,
+        17
+      ],
+      [
+        63,
+        17
+      ],
+      [
+        56,
+        53
+      ],
+      [
+        113,
+        35
+      ],
+      [
+        131,
+        35
+      ]
+    ]
+  },
+  "active_faces": {
+    "down": "ic2/sprites/block_machine.png#109",
+    "up": "ic2/sprites/block_machine.png#125",
+    "north": "ic2/sprites/block_machine.png#157",
+    "south": "ic2/sprites/block_machine.png#141",
+    "west": "ic2/sprites/block_machine.png#173",
+    "east": "ic2/sprites/block_machine.png#189"
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "induction_furnace"
+      ],
+      "name": "keeps its items (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:induction_furnace{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:1b,id:\"minecraft:sand\",count:1}},{{Slot:2b,id:\"industrialcraft_2:re_battery\",count:1}},{{Slot:3b,id:\"minecraft:glass\",count:1}},{{Slot:4b,id:\"minecraft:gold_ingot\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sand"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sand"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "induction_furnace"
+      ],
+      "name": "an induction furnace draws about 15 EU a tick while it smelts (not shown: the progress rate) (3)",
+      "level": 3,
+      "covers": [
+        "a recipe adds 15 EU per tick and 4000 progress at floor(heat/30) per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:induction_furnace{{energy:5000,Heat:10000,Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e0"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e1"
+        },
+        {
+          "expect_value": "$e0 - $e1 >= 100"
+        },
+        {
+          "expect_value": "$e0 - $e1 <= 140"
+        }
+      ]
+    },
+    {
+      "for": [
+        "induction_furnace"
+      ],
+      "name": "an idle induction furnace cools 4 heat a tick (not shown: the heat it gains) (3)",
+      "level": 3,
+      "covers": [
+        "cools 4 heat per tick when idle"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:induction_furnace{{energy:5000,Heat:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Heat"
+          ],
+          "save": "h0"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Heat"
+          ],
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 - $h1 >= 180"
+        },
+        {
+          "expect_value": "$h0 - $h1 <= 220"
+        }
+      ]
+    },
+    {
+      "for": [
+        "induction_furnace"
+      ],
+      "name": "induction furnace explodes on an injection over 128 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over 128 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:induction_furnace[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "induction_furnace"
+      ],
+      "name": "induction furnace heats at 1 EU a tick with redstone (not shown: heat reaching 10000) (3)",
+      "level": 3,
+      "covers": [
+        "heats at 1 EU per tick to heat 10000"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:induction_furnace{{energy:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$before - $after >= 80"
+        }
+      ]
+    },
+    {
+      "for": [
+        "induction_furnace"
+      ],
+      "name": "induction furnace draws EU with redstone and no work (not shown: the heat gain) (4)",
+      "level": 4,
+      "covers": [
+        "redstone power keeps the heater running with no work"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:induction_furnace{{energy:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$before - $after >= 80"
+        }
+      ]
+    },
+    {
+      "for": [
+        "induction_furnace"
+      ],
+      "name": "induction furnace with no redstone and no work draws no EU (not shown: the heat gain) (4)",
+      "level": 4,
+      "covers": [
+        "redstone power keeps the heater running with no work"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:induction_furnace{{energy:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ]
+    },
+    {
+      "for": [
+        "induction_furnace"
+      ],
+      "name": "its screen shows its slots (2)",
+      "level": 2,
+      "covers": [
+        "GUI with inputs [47,17] and [63,17], charge [56,53], outputs [113,35] and [131,35]"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:induction_furnace"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:1b,id:\"minecraft:sand\",count:1}},{{Slot:2b,id:\"industrialcraft_2:re_battery\",count:1}},{{Slot:3b,id:\"minecraft:glass\",count:1}},{{Slot:4b,id:\"minecraft:gold_ingot\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:sand",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "minecraft:sand",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            2,
+            "industrialcraft_2:re_battery",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            3,
+            "minecraft:glass",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            4,
+            "minecraft:gold_ingot",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

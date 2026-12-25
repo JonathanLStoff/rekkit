@@ -1,0 +1,291 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "down": "ic2/sprites/block_personal.png#2",
+    "up": "ic2/sprites/block_personal.png#18",
+    "north": "ic2/sprites/block_personal.png#50",
+    "south": "ic2/sprites/block_personal.png#34",
+    "west": "ic2/sprites/block_personal.png#66",
+    "east": "ic2/sprites/block_personal.png#82"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Energy-O-Mat",
+    "slots": [
+      [
+        24,
+        17
+      ],
+      [
+        80,
+        17
+      ],
+      [
+        24,
+        53
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "energy_o_mat"
+      ],
+      "name": "an Energy-O-Mat takes no energy unpaid, and as much as is paid for (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:energy_o_mat[facing=west]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:40000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "unpaid"
+        },
+        {
+          "expect_value": "$unpaid == 40000"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:energy_o_mat[facing=west]{{Items:[{{Slot:0b,id:\"minecraft:gold_ingot\",count:1}},{{Slot:1b,id:\"minecraft:gold_ingot\",count:2}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "paid"
+        },
+        {
+          "expect_value": "$paid == 38000"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "for": [
+        "energy_o_mat"
+      ],
+      "name": "the owner's button raises the price by 1000 EU (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:energy_o_mat"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            126,
+            61
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "price\\W+2000"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_o_mat"
+      ],
+      "name": "the wrench leaves another player's Energy-O-Mat and takes one's own (2)",
+      "level": 2,
+      "covers": [
+        "the wrench takes it only with owner access"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:energy_o_mat[facing=north]{{state:'{{\"owner\":7}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "industrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "use": "industrialcraft_2:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "industrialcraft_2:energy_o_mat",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:energy_o_mat[facing=north]"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "use": "industrialcraft_2:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_o_mat"
+      ],
+      "name": "keeps its price (5)",
+      "level": 5,
+      "covers": [
+        "keeps its price when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:energy_o_mat{{state:'{{\"owner\":7,\"price\":3000}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "price\\W+3000"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "price\\W+3000"
+          ]
+        }
+      ]
+    }
+  ]
+}

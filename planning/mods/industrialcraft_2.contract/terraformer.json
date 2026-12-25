@@ -1,0 +1,985 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ic2/sprites/block_machine.png#15",
+    "up": "ic2/sprites/block_machine.png#31",
+    "north": "ic2/sprites/block_machine.png#63",
+    "south": "ic2/sprites/block_machine.png#47",
+    "west": "ic2/sprites/block_machine.png#79",
+    "east": "ic2/sprites/block_machine.png#95"
+  },
+  "gui": null,
+  "active_faces": {
+    "down": "ic2/sprites/block_machine.png#111",
+    "up": "ic2/sprites/block_machine.png#127",
+    "north": "ic2/sprites/block_machine.png#159",
+    "south": "ic2/sprites/block_machine.png#143",
+    "west": "ic2/sprites/block_machine.png#175",
+    "east": "ic2/sprites/block_machine.png#191"
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "terraformer"
+      ],
+      "name": "a terraformer works as far as its blueprint's range (not shown: the other five ranges) (3)",
+      "level": 3,
+      "covers": [
+        "range 25 to 60 blocks"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~19 ~0 ~19 minecraft:stone"
+          ],
+          "at": [
+            28,
+            0,
+            28
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~7 ~0 ~7 minecraft:stone"
+          ],
+          "at": [
+            52,
+            0,
+            52
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:terraformer{{energy:100000,Items:[{{Slot:0b,id:\"industrialcraft_2:tfbp_chilling\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{energy:100000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{energy:100000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{energy:100000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{energy:100000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "blocks": [
+            28,
+            1,
+            28,
+            47,
+            1,
+            47,
+            "minecraft:snow"
+          ],
+          "save": "in"
+        },
+        {
+          "blocks": [
+            52,
+            1,
+            52,
+            59,
+            1,
+            59,
+            "minecraft:snow"
+          ],
+          "save": "out"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_value": "$in >= 1"
+        },
+        {
+          "expect_value": "$out == 0"
+        }
+      ],
+      "area": [
+        62,
+        62
+      ]
+    },
+    {
+      "for": [
+        "terraformer"
+      ],
+      "name": "the wrench ejects the blueprint that was clicked in (2)",
+      "level": 2,
+      "covers": [
+        "right-click inserts a blueprint, the wrench ejects it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            5,
+            3,
+            5,
+            "industrialcraft_2:terraformer"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:tfbp_chilling",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:tfbp_chilling"
+        },
+        {
+          "use": "industrialcraft_2:tfbp_chilling",
+          "on": [
+            5,
+            3,
+            5
+          ]
+        },
+        {
+          "expect_container": [
+            5,
+            3,
+            5,
+            "industrialcraft_2:tfbp_chilling",
+            "==1"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:wrench"
+        },
+        {
+          "use": "industrialcraft_2:wrench",
+          "on": [
+            5,
+            3,
+            5
+          ]
+        },
+        {
+          "expect_container": [
+            5,
+            3,
+            5,
+            "industrialcraft_2:tfbp_chilling",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "for": [
+        "terraformer"
+      ],
+      "name": "its screen shows its blueprint slot (2)",
+      "level": 2,
+      "covers": [
+        "GUI with one blueprint slot"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            5,
+            3,
+            5,
+            "industrialcraft_2:terraformer"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:tfbp_chilling\",count:1}}]}}"
+          ],
+          "at": [
+            5,
+            3,
+            5
+          ]
+        },
+        {
+          "interact": [
+            5,
+            3,
+            5
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "industrialcraft_2:tfbp_chilling",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "terraformer"
+      ],
+      "name": "each attempt spends the blueprint's EU (2000 to 8000) (not shown: the other blueprints' costs here) (3)",
+      "level": 3,
+      "covers": [
+        "each attempt spends the blueprint's EU (2000 to 8000)"
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              1,
+              2,
+              1,
+              "minecraft:water"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:water"
+            ],
+            [
+              1,
+              2,
+              3,
+              "minecraft:water"
+            ],
+            [
+              1,
+              2,
+              4,
+              "minecraft:water"
+            ],
+            [
+              1,
+              2,
+              5,
+              "minecraft:water"
+            ],
+            [
+              1,
+              2,
+              6,
+              "minecraft:water"
+            ],
+            [
+              1,
+              2,
+              7,
+              "minecraft:water"
+            ],
+            [
+              1,
+              2,
+              8,
+              "minecraft:water"
+            ],
+            [
+              1,
+              2,
+              9,
+              "minecraft:water"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:water"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:water"
+            ],
+            [
+              2,
+              2,
+              3,
+              "minecraft:water"
+            ],
+            [
+              2,
+              2,
+              4,
+              "minecraft:water"
+            ],
+            [
+              2,
+              2,
+              5,
+              "minecraft:water"
+            ],
+            [
+              2,
+              2,
+              6,
+              "minecraft:water"
+            ],
+            [
+              2,
+              2,
+              7,
+              "minecraft:water"
+            ],
+            [
+              2,
+              2,
+              8,
+              "minecraft:water"
+            ],
+            [
+              2,
+              2,
+              9,
+              "minecraft:water"
+            ],
+            [
+              3,
+              2,
+              1,
+              "minecraft:water"
+            ],
+            [
+              3,
+              2,
+              2,
+              "minecraft:water"
+            ],
+            [
+              3,
+              2,
+              3,
+              "minecraft:water"
+            ],
+            [
+              3,
+              2,
+              4,
+              "minecraft:water"
+            ],
+            [
+              3,
+              2,
+              5,
+              "minecraft:water"
+            ],
+            [
+              3,
+              2,
+              6,
+              "minecraft:water"
+            ],
+            [
+              3,
+              2,
+              7,
+              "minecraft:water"
+            ],
+            [
+              3,
+              2,
+              8,
+              "minecraft:water"
+            ],
+            [
+              3,
+              2,
+              9,
+              "minecraft:water"
+            ],
+            [
+              4,
+              2,
+              1,
+              "minecraft:water"
+            ],
+            [
+              4,
+              2,
+              2,
+              "minecraft:water"
+            ],
+            [
+              4,
+              2,
+              3,
+              "minecraft:water"
+            ],
+            [
+              4,
+              2,
+              4,
+              "minecraft:water"
+            ],
+            [
+              4,
+              2,
+              5,
+              "minecraft:water"
+            ],
+            [
+              4,
+              2,
+              6,
+              "minecraft:water"
+            ],
+            [
+              4,
+              2,
+              7,
+              "minecraft:water"
+            ],
+            [
+              4,
+              2,
+              8,
+              "minecraft:water"
+            ],
+            [
+              4,
+              2,
+              9,
+              "minecraft:water"
+            ],
+            [
+              5,
+              2,
+              1,
+              "minecraft:water"
+            ],
+            [
+              5,
+              2,
+              2,
+              "minecraft:water"
+            ],
+            [
+              5,
+              2,
+              3,
+              "minecraft:water"
+            ],
+            [
+              5,
+              2,
+              4,
+              "minecraft:water"
+            ],
+            [
+              5,
+              2,
+              5,
+              "minecraft:water"
+            ],
+            [
+              5,
+              2,
+              6,
+              "minecraft:water"
+            ],
+            [
+              5,
+              2,
+              7,
+              "minecraft:water"
+            ],
+            [
+              5,
+              2,
+              8,
+              "minecraft:water"
+            ],
+            [
+              5,
+              2,
+              9,
+              "minecraft:water"
+            ],
+            [
+              6,
+              2,
+              1,
+              "minecraft:water"
+            ],
+            [
+              6,
+              2,
+              2,
+              "minecraft:water"
+            ],
+            [
+              6,
+              2,
+              3,
+              "minecraft:water"
+            ],
+            [
+              6,
+              2,
+              4,
+              "minecraft:water"
+            ],
+            [
+              6,
+              2,
+              5,
+              "minecraft:water"
+            ],
+            [
+              6,
+              2,
+              6,
+              "minecraft:water"
+            ],
+            [
+              6,
+              2,
+              7,
+              "minecraft:water"
+            ],
+            [
+              6,
+              2,
+              8,
+              "minecraft:water"
+            ],
+            [
+              6,
+              2,
+              9,
+              "minecraft:water"
+            ],
+            [
+              7,
+              2,
+              1,
+              "minecraft:water"
+            ],
+            [
+              7,
+              2,
+              2,
+              "minecraft:water"
+            ],
+            [
+              7,
+              2,
+              3,
+              "minecraft:water"
+            ],
+            [
+              7,
+              2,
+              4,
+              "minecraft:water"
+            ],
+            [
+              7,
+              2,
+              5,
+              "minecraft:water"
+            ],
+            [
+              7,
+              2,
+              6,
+              "minecraft:water"
+            ],
+            [
+              7,
+              2,
+              7,
+              "minecraft:water"
+            ],
+            [
+              7,
+              2,
+              8,
+              "minecraft:water"
+            ],
+            [
+              7,
+              2,
+              9,
+              "minecraft:water"
+            ],
+            [
+              8,
+              2,
+              1,
+              "minecraft:water"
+            ],
+            [
+              8,
+              2,
+              2,
+              "minecraft:water"
+            ],
+            [
+              8,
+              2,
+              3,
+              "minecraft:water"
+            ],
+            [
+              8,
+              2,
+              4,
+              "minecraft:water"
+            ],
+            [
+              8,
+              2,
+              5,
+              "minecraft:water"
+            ],
+            [
+              8,
+              2,
+              6,
+              "minecraft:water"
+            ],
+            [
+              8,
+              2,
+              7,
+              "minecraft:water"
+            ],
+            [
+              8,
+              2,
+              8,
+              "minecraft:water"
+            ],
+            [
+              8,
+              2,
+              9,
+              "minecraft:water"
+            ],
+            [
+              9,
+              2,
+              1,
+              "minecraft:water"
+            ],
+            [
+              9,
+              2,
+              2,
+              "minecraft:water"
+            ],
+            [
+              9,
+              2,
+              3,
+              "minecraft:water"
+            ],
+            [
+              9,
+              2,
+              4,
+              "minecraft:water"
+            ],
+            [
+              9,
+              2,
+              5,
+              "minecraft:water"
+            ],
+            [
+              9,
+              2,
+              6,
+              "minecraft:water"
+            ],
+            [
+              9,
+              2,
+              7,
+              "minecraft:water"
+            ],
+            [
+              9,
+              2,
+              8,
+              "minecraft:water"
+            ],
+            [
+              9,
+              2,
+              9,
+              "minecraft:water"
+            ]
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:terraformer{{energy:20000,Items:[{{Slot:0b,id:\"industrialcraft_2:tfbp_chilling\",count:1}}]}}"
+          ],
+          "at": [
+            5,
+            3,
+            5
+          ]
+        },
+        {
+          "data": [
+            5,
+            3,
+            5,
+            "energy"
+          ],
+          "save": "s0"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            5,
+            3,
+            5,
+            "energy"
+          ],
+          "save": "s1"
+        },
+        {
+          "expect_value": "$s0 - $s1 >= 2000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "terraformer"
+      ],
+      "name": "a failure costs a tenth of the blueprint's EU (not shown: exact tick count) (3)",
+      "level": 3,
+      "covers": [
+        "a failure costs a tenth"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:terraformer{{energy:20000,Items:[{{Slot:0b,id:\"industrialcraft_2:tfbp_chilling\",count:1}}]}}"
+          ],
+          "at": [
+            5,
+            3,
+            5
+          ]
+        },
+        {
+          "data": [
+            5,
+            3,
+            5,
+            "energy"
+          ],
+          "save": "f0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            5,
+            3,
+            5,
+            "energy"
+          ],
+          "save": "f1"
+        },
+        {
+          "expect_value": "$f0 - $f1 >= 3200"
+        },
+        {
+          "expect_value": "$f0 - $f1 <= 4800"
+        }
+      ]
+    },
+    {
+      "for": [
+        "terraformer"
+      ],
+      "name": "idle for 30 ticks it goes inactive (not shown: the exact 30) (3)",
+      "level": 3,
+      "covers": [
+        "idle for 30 ticks it goes inactive"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:terraformer{{energy:2000,Items:[{{Slot:0b,id:\"industrialcraft_2:tfbp_chilling\",count:1}}]}}"
+          ],
+          "at": [
+            5,
+            3,
+            5
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            5,
+            3,
+            5,
+            "industrialcraft_2:terraformer.*active[^a-z]+true"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            5,
+            3,
+            5,
+            "industrialcraft_2:terraformer.*active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "terraformer"
+      ],
+      "name": "keeps blueprint and energy (5)",
+      "level": 5,
+      "covers": [
+        "keeps blueprint and energy when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:terraformer{{energy:5000,Items:[{{Slot:0b,id:\"industrialcraft_2:tfbp_chilling\",count:1}}]}}"
+          ],
+          "at": [
+            5,
+            3,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            5,
+            3,
+            5,
+            "tfbp_chilling"
+          ]
+        },
+        {
+          "expect_data": [
+            5,
+            3,
+            5,
+            "energy[^0-9]+[1-9]"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            5,
+            3,
+            5,
+            "tfbp_chilling"
+          ]
+        },
+        {
+          "expect_data": [
+            5,
+            3,
+            5,
+            "energy[^0-9]+[1-9]"
+          ]
+        }
+      ]
+    }
+  ]
+}

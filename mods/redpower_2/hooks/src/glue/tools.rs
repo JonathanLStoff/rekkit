@@ -1,5 +1,6 @@
 // Right-clicking a block with a tool.
 
+use mod_api::{Compound, Tag};
 use rp2;
 use rp2::items::paint;
 use rp2::items::seed_bag::{self, SeedBagInventory};
@@ -271,31 +272,31 @@ pub fn sow(game: &mut Game, stack: &Stack, pos: [i32; 3], face: [i32; 3]) -> boo
     true
 }
 
-/// Sneaking with a seed bag takes in the player's seeds, or gives them back when there are none
-/// to take. The original opens the bag's nine slots here; this engine has no menu for an item.
-pub fn fill(game: &mut Game, stack: &Stack) -> bool {
-    if !is_seed_bag(stack) || !sneaking(game) {
-        return false;
+/// Before its menu opens, seeds a bag still keeps the old way (as custom data) go into its slots.
+pub fn settle(game: &mut Game, stack: &Stack) {
+    let extra = stack.extra.as_deref();
+    let old = SeedBagInventory::from_nbt(&super::bridge::custom_data_text(extra));
+    if is_seed_bag(stack) && old.total_seeds() > 0 {
+        keep_bag(game, stack, &bag_on(stack));
     }
-    let mut bag = bag_on(stack);
-    let had = bag.total_seeds();
+}
+
+/// The wear bars of the player's seed bags, after a menu may have changed what they hold.
+pub fn weigh(game: &mut Game) {
     for at in 0..36 {
-        let Some(seeds) = slot(game, at).map(|s| super::bridge::stack(&s)) else {
+        let Some(mut bag) = slot(game, at).filter(is_seed_bag) else {
             continue;
         };
-        if seed_bag::crop(&seeds.item_id).is_some() && bag.can_add(&seeds) {
-            let left = bag.add_seeds(seeds);
-            set_slot(game, at, left.as_ref());
+        let wear = u32::from(bag_on(&bag).wear());
+        if bag.damage != wear {
+            bag.damage = wear;
+            game.set_slot(at, Some(&bag));
         }
     }
-    if bag.total_seeds() == had {
-        for seeds in std::mem::take(&mut bag.slots).into_iter().flatten() {
-            give(game, &seeds);
-        }
-    }
-    keep_bag(game, stack, &bag);
-    true
 }
+
+/// The item component that holds a bag's slots.
+const CONTAINER: &str = "minecraft:container";
 
 fn is_seed_bag(stack: &Stack) -> bool {
     *stack.item == *seed_bag::SEED_BAG_ID
@@ -309,18 +310,62 @@ fn sneaking(game: &Game) -> bool {
     game.is_sneaking()
 }
 
-fn give(game: &mut Game, stack: &rp2::ItemStack) {
-    game.give(&super::bridge::engine_stack(stack));
-}
-
 fn bag_on(stack: &Stack) -> SeedBagInventory {
     let extra = stack.extra.as_deref();
-    SeedBagInventory::from_nbt(&super::bridge::custom_data_text(extra))
+    let patch = extra.and_then(rekkit_hooks::component_text::read);
+    let Some(Tag::List(slots)) = patch.as_ref().and_then(|p| p.get(&CONTAINER.into())) else {
+        return SeedBagInventory::from_nbt(&super::bridge::custom_data_text(extra));
+    };
+    let mut bag = SeedBagInventory::new();
+    for entry in slots {
+        let Tag::Compound(entry) = entry else {
+            continue;
+        };
+        let at = entry.get(&"slot".into()).and_then(whole);
+        let Some(Tag::Compound(item)) = entry.get(&"item".into()) else {
+            continue;
+        };
+        if let Some(at) = at
+            && let Some(slot) = bag.slots.get_mut(at as usize)
+            && let Some(Tag::String(id)) = item.get(&"id".into())
+        {
+            let count = item.get(&"count".into()).and_then(whole).unwrap_or(1);
+            *slot = Some(rp2::ItemStack::new(id.to_string_lossy(), count));
+        }
+    }
+    bag
+}
+
+fn whole(tag: &Tag) -> Option<u32> {
+    match tag {
+        Tag::Byte(n) => u32::try_from(*n).ok(),
+        Tag::Int(n) => u32::try_from(*n).ok(),
+        _ => None,
+    }
 }
 
 fn with_bag(game: &Game, stack: &Stack, bag: &SeedBagInventory) -> Option<Stack> {
     let mut new = game.engine(stack)?;
-    super::bridge::set_custom_data(&mut new, &bag.entries(), None);
+    if !super::bridge::custom_data(&new).is_empty() {
+        super::bridge::set_custom_data(&mut new, &SeedBagInventory::new().entries(), None);
+    }
+    let full = bag.slots.iter().enumerate();
+    let slots = full.filter_map(|(at, seeds)| {
+        let seeds = seeds.as_ref()?;
+        let mut item = Compound::default();
+        item.insert("id".into(), Tag::String(seeds.item_id.as_str().into()));
+        item.insert("count".into(), Tag::Int(seeds.count as i32));
+        let mut entry = Compound::default();
+        entry.insert("slot".into(), Tag::Int(at as i32));
+        entry.insert("item".into(), Tag::Compound(item));
+        Some(Tag::Compound(entry))
+    });
+    let mut patch = Compound::default();
+    patch.insert(CONTAINER.into(), Tag::List(slots.collect()));
+    if let Err(error) = new.apply_components(&patch) {
+        log::error!("redpower_2: a seed bag's contents could not be written: {error:?}");
+        return None;
+    }
     let mut new = game.stack(&new);
     new.damage = u32::from(bag.wear());
     Some(new)

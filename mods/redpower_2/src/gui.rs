@@ -258,6 +258,17 @@ pub fn draw(block: &str, data: &[i32], game_time: i64) -> Vec<Op> {
             p.titles("Wind Turbine", 60.0, [8.0, 73.0]);
             p
         }
+        "seed_bag" => {
+            // The original draws the game's own trap screen.
+            let mut p = Page::new("gui/container/dispenser", [176.0, 167.0]);
+            p.titles("Seed Bag", 65.0, [8.0, 75.0]);
+            p
+        }
+        "canvas_bag" => {
+            let mut p = Page::new("redpower_2:gui/baggui", [176.0, 167.0]);
+            p.titles("Canvas Bag", 8.0, [8.0, 75.0]);
+            p
+        }
         "buffer" | "buffer_chest" => {
             let mut p = Page::new("redpower_2:gui/buffer", [176.0, 186.0]);
             p.titles("Buffer", 70.0, [8.0, 92.0]);

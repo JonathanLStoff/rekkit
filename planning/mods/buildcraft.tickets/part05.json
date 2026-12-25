@@ -1,0 +1,577 @@
+{
+  "tickets": [
+    {
+      "key": "part05-power-provider",
+      "title": "MJ power provider: buffer, activation, loss",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "mj_power"
+      ],
+      "files": [
+        "mods/buildcraft/src/power/mod.rs",
+        "mods/buildcraft/src/power/provider.rs"
+      ],
+      "spec": [
+        "2.1 Energy System: Minecraft Joules (MJ)"
+      ],
+      "java": [
+        "TileEngine#initialize"
+      ],
+      "after": [],
+      "description": "Pure Rust model of the MJ buffer: stored, capacity, min_in, max_in, receive, update, activation energy, loss of 1 per 100 ticks, useEnergy. The buffer implements the existing MjReceiver trait in crates/rekkit_hooks/src/power.rs; do not define a trait here. Done: its scenarios for mj_power pass at L3 and L4."
+    },
+    {
+      "key": "part05-engine-logic",
+      "title": "Engines: wood, stone, iron; heat and iron fuel",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "engine_wood",
+        "engine_stone",
+        "engine_iron",
+        "engine_heat",
+        "iron_engine_fuel"
+      ],
+      "files": [
+        "mods/buildcraft/src/energy/mod.rs",
+        "mods/buildcraft/src/energy/engine.rs",
+        "mods/buildcraft/src/energy/iron.rs"
+      ],
+      "spec": [
+        "2.1 Energy System: Minecraft Joules (MJ)",
+        "7.2 Machines & Engines"
+      ],
+      "java": [
+        "EngineWood",
+        "EngineStone",
+        "EngineIron",
+        "TileEngine#g"
+      ],
+      "after": [
+        "part05-power-provider"
+      ],
+      "description": "Engine rules on the power provider. Wood: 1000 MJ, receive 50, +1 per 20 ticks when redstone-powered, explosion range 1. Stone: 10000 MJ, extract 100, receive 200, range 4, burns one fuel item at 1 MJ per tick. Iron: 100000 MJ, extract 500, receive 2000, range 8, heat with 100000 max, coolant threshold 49000, fuel tables (lava 1.0 burn 20000; oil 1000 mB 3.0 burn 20000; Fuel 1000 mB 6.0 burn 100000). Stage colours from energy or heat percent. Done: scenarios for engine_wood, engine_stone, engine_iron, engine_heat and iron_engine_fuel pass at their levels."
+    },
+    {
+      "key": "part05-engine-content",
+      "title": "Engine content: three engine blocks",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 80,
+      "covers": [
+        "engine_wood",
+        "engine_stone",
+        "engine_iron"
+      ],
+      "files": [
+        "mods/buildcraft/content/data/buildcraft/horizon/block/engine_wood.json",
+        "mods/buildcraft/content/data/buildcraft/horizon/block/engine_stone.json",
+        "mods/buildcraft/content/data/buildcraft/horizon/block/engine_iron.json",
+        "planning/mods/buildcraft.contract/engine_wood.json",
+        "planning/mods/buildcraft.contract/engine_stone.json",
+        "planning/mods/buildcraft.contract/engine_iron.json"
+      ],
+      "spec": [
+        "6.1 Blocks"
+      ],
+      "java": [
+        "BlockEngine",
+        "RenderEngine#inventoryRender"
+      ],
+      "after": [],
+      "description": "Block JSON for engine_wood (Redstone Engine), engine_stone (Stirling Engine, name from the language file) and engine_iron (Combustion Engine): facing, no GUI on wood, GUI ids 21 stone and 20 iron, face sprites per the contracts. Contracts give shape, face sprites, GUI slots and a scenario per attribute. Done: make contract-check clean for engine_wood, engine_stone and engine_iron."
+    },
+    {
+      "key": "part05-engine-glue",
+      "title": "Engine glue: tick, wrench, redstone, GUIs, output",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "engine_wood",
+        "engine_stone",
+        "engine_iron"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/energy.rs"
+      ],
+      "spec": [
+        "2.1 Energy System: Minecraft Joules (MJ)",
+        "5. Hazards and Hooks"
+      ],
+      "java": [
+        "TileEngine#g",
+        "BlockEngine",
+        "GuiEngine"
+      ],
+      "after": [
+        "part05-engine-logic",
+        "part05-engine-content",
+        "part05-power-provider"
+      ],
+      "description": "Engine block entity tick on the engine logic, wrench switches orientation to a powered face, redstone change re-checks power, right-click opens GUI 21 (stone) or 20 (iron), break removes contents, output pushes into the receptor at progress 0.5. Fluid and fuel slots as the contract. Done: contract-check clean for the three engines; their L2, L3 and L4 scenarios pass."
+    },
+    {
+      "key": "part05-tank-pump-logic",
+      "title": "Tank and pump: liquid storage and flood fill",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 110,
+      "covers": [
+        "tank",
+        "pump"
+      ],
+      "files": [
+        "mods/buildcraft/src/factory/tank.rs",
+        "mods/buildcraft/src/factory/pump.rs"
+      ],
+      "spec": [
+        "3.3 Pump (`BlockPump`, `TilePump`)",
+        "4. World Generation & Fluids"
+      ],
+      "java": [
+        "TilePump",
+        "TileTank#moveLiquidBelow"
+      ],
+      "after": [
+        "part05-engine-glue"
+      ],
+      "description": "Tank: 16000 mB, moves liquid below. Pump: 1000 mB store, configure(20,1,10,10,100), 10 MJ per pumped block, flood fill of the same liquid with horizontal radius 64 (dx^2 + dz^2 > 4096 excluded), rescan every 100 ticks, tube lowers 0.01 per tick, outputs to an adjacent tank, optional removal of water sources. Creates src/factory/mod.rs for the other factory tickets. Done: its scenarios for tank and pump pass at L3 and L4. The conductor has declared the module; power is `crate::power::{Config, Power}`, tanks `rekkit_core::fluid::FluidTank`; copy the shape of src/energy/engine.rs."
+    },
+    {
+      "key": "part05-tank-pump-glue",
+      "title": "Tank and pump glue: fluid faces, bucket fill",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "tank",
+        "pump"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/fluids.rs"
+      ],
+      "spec": [
+        "3.3 Pump (`BlockPump`, `TilePump`)",
+        "5. Hazards and Hooks"
+      ],
+      "java": [
+        "BlockTank",
+        "TileTank#moveLiquidBelow"
+      ],
+      "after": [
+        "part05-tank-pump-logic",
+        "part05-content-blocks"
+      ],
+      "description": "Fluid tanks per face: the tank and pump expose their liquid on every face the contract names. Right-click on a tank fills it from a bucket and draws from it into an empty bucket. The pump ticks the flood fill and feeds the adjacent tank. Creates glue/factory.rs for the other factory glue tickets. Done: contract-check clean for tank and pump; their L2, L3 and L4 scenarios pass. Copy the shape of hooks/src/glue/energy.rs."
+    },
+    {
+      "key": "part05-well-logic",
+      "title": "Mining well and mining pipe: column drill logic",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": [
+        "mining_well",
+        "mining_pipe"
+      ],
+      "files": [
+        "mods/buildcraft/src/factory/mining_well.rs"
+      ],
+      "spec": [
+        "3.2 Mining Well (`BlockMiningWell`, `TileMiningWell`)"
+      ],
+      "java": [
+        "TileMiningWell",
+        "BlockPlainPipe"
+      ],
+      "after": [
+        "part05-engine-glue"
+      ],
+      "description": "configure(50,1,25,25,1000); 25 MJ per operation. Each operation converts the first non-pipe block below into a mining_pipe and sends its drops to an inventory, a pipe, or the ground; it stops when it cannot change one (no extension to bedrock). Done: its scenarios for mining_well and mining_pipe pass at L3 and L4. The conductor has declared the module; power is `crate::power::{Config, Power}`, tanks `rekkit_core::fluid::FluidTank`; copy the shape of src/energy/engine.rs."
+    },
+    {
+      "key": "part05-hopper-autowb-logic",
+      "title": "Hopper and auto workbench logic",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 130,
+      "covers": [
+        "hopper",
+        "auto_workbench"
+      ],
+      "files": [
+        "mods/buildcraft/src/factory/hopper.rs",
+        "mods/buildcraft/src/factory/auto_workbench.rs"
+      ],
+      "spec": [
+        "3.5 Auto Workbench (`BlockAutoWorkbench`, `TileAutoWorkbench`)",
+        "6.1 Blocks"
+      ],
+      "java": [
+        "TileHopper",
+        "TileAutoWorkbench"
+      ],
+      "after": [
+        "part05-engine-glue"
+      ],
+      "description": "Hopper: 4 slots of stack 64, every 5 ticks moves one item into the block below. Auto workbench: a 9-slot 3x3 recipe grid, materials pulled from neighbouring inventories (not stored), crafts when every input is supplied, result to (124,35). Done: its scenarios for hopper and auto_workbench pass at L3 and L4. The conductor has declared the module; power is `crate::power::{Config, Power}`, tanks `rekkit_core::fluid::FluidTank`; copy the shape of src/energy/engine.rs."
+    },
+    {
+      "key": "part05-frame-logic",
+      "title": "Frame: decay and collision widening",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "frame"
+      ],
+      "files": [
+        "mods/buildcraft/src/factory/frame.rs"
+      ],
+      "spec": [
+        "6.1 Blocks",
+        "2.2 Pipe Network Mechanics"
+      ],
+      "java": [
+        "BlockFrame"
+      ],
+      "after": [
+        "part05-engine-glue"
+      ],
+      "description": "Frame meta 1 decays on a random tick with a 40 percent chance (nextInt(10) > 5). Frames connect only to pipes and frames. Collision box 0.25..0.75, widened to the face of a frame or pipe neighbour. Done: its scenarios for frame pass at L3 and L4. The conductor has declared the module; power is `crate::power::{Config, Power}`, tanks `rekkit_core::fluid::FluidTank`; copy the shape of src/energy/engine.rs."
+    },
+    {
+      "key": "part05-machines-glue",
+      "title": "Well, hopper, auto workbench, frame glue and menus",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 180,
+      "covers": [
+        "mining_well",
+        "mining_pipe",
+        "hopper",
+        "auto_workbench",
+        "frame"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/factory.rs",
+        "mods/buildcraft/hooks/src/glue/factory_menus.rs"
+      ],
+      "spec": [
+        "3.2 Mining Well (`BlockMiningWell`, `TileMiningWell`)",
+        "3.5 Auto Workbench (`BlockAutoWorkbench`, `TileAutoWorkbench`)",
+        "5. Hazards and Hooks"
+      ],
+      "java": [
+        "TileMiningWell",
+        "TileAutoWorkbench",
+        "ContainerAutoWorkbench",
+        "ContainerHopper"
+      ],
+      "after": [
+        "part05-tank-pump-glue",
+        "part05-well-logic",
+        "part05-hopper-autowb-logic",
+        "part05-frame-logic",
+        "part05-content-blocks"
+      ],
+      "description": "Block entity ticks for the mining well, hopper and auto workbench on their logic; mining pipe placement; frame random tick and collision; menus for GUI 30 (auto workbench, slots as the contract) and GUI 32 (hopper, slots (62,18),(80,18),(98,18),(80,36)). Shares glue/factory.rs with the tank and pump glue, so it runs after it. Done: contract-check clean for the five; their L2, L3 and L4 scenarios pass. Copy the shape of hooks/src/glue/energy.rs."
+    },
+    {
+      "key": "part05-refinery-logic",
+      "title": "Refinery: oil to fuel recipe and tanks",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 110,
+      "covers": [
+        "refinery",
+        "refinery_recipe"
+      ],
+      "files": [
+        "mods/buildcraft/src/oil/refinery.rs"
+      ],
+      "spec": [
+        "3.4 Refinery (`BlockRefinery`, `TileRefinery`)",
+        "7.2 Machines & Engines"
+      ],
+      "java": [
+        "TileRefinery",
+        "RenderRefinery"
+      ],
+      "after": [
+        "part05-engine-glue"
+      ],
+      "description": "configure(20,25,100,25,1000); two 4000 mB ingredient tanks and one 4000 mB result tank; recipe oil 1 mB to fuel 1 mB, 12 MJ, one tick per operation. Creates src/oil/mod.rs for the oil tickets. Done: its scenarios for refinery and refinery_recipe pass at L4 and L5. The conductor has declared the module; power is `crate::power::{Config, Power}`, tanks `rekkit_core::fluid::FluidTank`; copy the shape of src/energy/engine.rs."
+    },
+    {
+      "key": "part05-refinery-glue",
+      "title": "Refinery glue: fluid faces, GUI 31, render",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "refinery"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/refinery.rs",
+        "mods/buildcraft/hooks/src/glue/refinery_menu.rs"
+      ],
+      "spec": [
+        "3.4 Refinery (`BlockRefinery`, `TileRefinery`)",
+        "5. Hazards and Hooks"
+      ],
+      "java": [
+        "TileRefinery",
+        "GuiRefinery",
+        "RenderRefinery"
+      ],
+      "after": [
+        "part05-refinery-logic",
+        "part05-content-blocks",
+        "part05-tank-pump-glue"
+      ],
+      "description": "Block entity tick on the refinery logic; a liquid container in hand fills the tank, otherwise right-click opens GUI 31; tank faces per the contract; the liquid level renders as the tank box 0.26..0.74 with 100 display stages. Done: contract-check clean for refinery; its L2 to L5 scenarios pass. Copy the shape of hooks/src/glue/energy.rs."
+    },
+    {
+      "key": "part05-oil-world-logic",
+      "title": "Oil world generation and buckets",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 110,
+      "covers": [
+        "oil_world_gen",
+        "bucket_oil",
+        "bucket_fuel",
+        "fuel"
+      ],
+      "files": [
+        "mods/buildcraft/src/oil/populate.rs",
+        "mods/buildcraft/src/oil/bucket.rs"
+      ],
+      "spec": [
+        "4. World Generation & Fluids"
+      ],
+      "java": [
+        "OilPopulate",
+        "OilBucketHandler#fillCustomBucket",
+        "ItemBucketOil"
+      ],
+      "after": [
+        "part05-engine-glue"
+      ],
+      "description": "OilPopulate: desert surface deposits 3 percent per chunk (y128 down to 66, radius 3); medium 0.15 percent (sphere radius 4..7 at y 20..29, surface 5..9, column to y+4); large 0.005 percent (radius 8..16, surface 20..39, column to y+30 capped at 128). Bucket rule: a meta 0 source of oil becomes air and returns bucket_oil. Fuel bucket holds 1000 mB. Done: its scenarios for oil_world_gen, bucket_oil, bucket_fuel and fuel pass at L3 and L4. Check the two excluded biomes against the Java before finishing. The conductor has declared the module; power is `crate::power::{Config, Power}`, tanks `rekkit_core::fluid::FluidTank`; copy the shape of src/energy/engine.rs."
+    },
+    {
+      "key": "part05-oil-glue",
+      "title": "Oil fluid, buckets and world generation glue",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "oil_still",
+        "oil_flowing",
+        "bucket_oil",
+        "bucket_fuel",
+        "fuel",
+        "oil_world_gen"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/oil.rs"
+      ],
+      "spec": [
+        "4. World Generation & Fluids",
+        "5. Hazards and Hooks"
+      ],
+      "java": [
+        "BlockOilFlowing",
+        "OilBucketHandler#fillCustomBucket"
+      ],
+      "after": [
+        "part05-oil-world-logic",
+        "part05-content-blocks"
+      ],
+      "description": "Oil fluid block glue: flowing and still behave per the contract; bucket pickup on a source block via the fill event; world generation runs OilPopulate per chunk. Done: contract-check clean for oil_still, oil_flowing and the three items; their L2 to L4 scenarios pass. Copy the shape of hooks/src/glue/energy.rs."
+    },
+    {
+      "key": "part05-quarry-logic",
+      "title": "Quarry: area, head movement, mining, drops",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 190,
+      "covers": [
+        "quarry"
+      ],
+      "files": [
+        "mods/buildcraft/src/factory/quarry.rs",
+        "mods/buildcraft/src/factory/quarry_area.rs"
+      ],
+      "spec": [
+        "3.1 Quarry (`BlockQuarry`, `TileQuarry`)",
+        "8. Recreation Implementation Notes for Rekkit (Rust)"
+      ],
+      "java": [
+        "TileQuarry"
+      ],
+      "after": [
+        "part05-engine-glue"
+      ],
+      "description": "configure(20,25,100,25,15000); dig() configure(20,30,500,50,15000) and 60 MJ per target. Area defaults to 11 by 11 by 5 behind the quarry (offsets 10,4,10; minimum 3 by 3, height at least 5). Per tick energy = 2 + stored/500 used; head moves 0.1 + energy/200 blocks. Mines blocks that can change and are not soft; drops go to an adjacent inventory, then a pipe, then the ground. Wrench re-initialises the area; break marks frames to decay. Done: its scenarios for quarry at L3 to L5 pass and make contract-check is clean for quarry. The conductor has declared the module; power is `crate::power::{Config, Power}`, tanks `rekkit_core::fluid::FluidTank`; copy the shape of src/energy/engine.rs."
+    },
+    {
+      "key": "part05-quarry-glue",
+      "title": "Quarry glue: tick, chunk forcing, wrench",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 130,
+      "covers": [
+        "quarry",
+        "quarry_chunkload"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/quarry.rs"
+      ],
+      "spec": [
+        "3.1 Quarry (`BlockQuarry`, `TileQuarry`)",
+        "5. Hazards and Hooks"
+      ],
+      "java": [
+        "TileQuarry"
+      ],
+      "after": [
+        "part05-quarry-logic",
+        "part05-content-blocks"
+      ],
+      "description": "Block entity tick on the quarry logic; forces the chunk while running and reports a chat message and stops when no chunk slot is free; wrench resets the area; placement faces away from the player. Done: contract-check clean for quarry; its L3 to L5 scenarios and the quarry_chunkload scenarios pass. Copy the shape of hooks/src/glue/energy.rs."
+    },
+    {
+      "key": "part05-laser-logic",
+      "title": "Laser: target search and energy draw",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": [
+        "laser"
+      ],
+      "files": [
+        "mods/buildcraft/src/silicon/laser.rs"
+      ],
+      "spec": [
+        "3.6 Assembly Table & Lasers (Direwolf20 3.x only)"
+      ],
+      "java": [
+        "TileLaser"
+      ],
+      "after": [
+        "part05-engine-glue"
+      ],
+      "description": "configure(20,25,25,25,1000); draws up to 4 MJ per tick into the target; powerRequest 25 while a laser exists or stored >= 200; with no power the laser is removed. Searches a 5-block box each way, half on the facing axis, for an ILaserTarget with work, picks one at random. Creates src/silicon/mod.rs. Done: its scenarios for laser pass at L3 and L4. The conductor has declared the module; power is `crate::power::{Config, Power}`, tanks `rekkit_core::fluid::FluidTank`; copy the shape of src/energy/engine.rs."
+    },
+    {
+      "key": "part05-assembly-logic",
+      "title": "Assembly table and advanced workbench logic",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 190,
+      "covers": [
+        "assembly_table",
+        "advanced_crafting_table",
+        "assembly_recipes"
+      ],
+      "files": [
+        "mods/buildcraft/src/silicon/assembly.rs",
+        "mods/buildcraft/src/silicon/recipes.rs"
+      ],
+      "spec": [
+        "3.6 Assembly Table & Lasers (Direwolf20 3.x only)",
+        "7.3 Assembly Recipes (D20; energy from the Java `AssemblyRecipe`, units unconfirmed)"
+      ],
+      "java": [
+        "TileAssemblyTable",
+        "TileAssemblyAdvancedWorkbench"
+      ],
+      "after": [
+        "part05-engine-glue"
+      ],
+      "description": "Assembly table: 12 slots, planned recipe list, energy from receiveLaserEnergy, a recipe runs when stored >= recipe energy, output to adjacent inventory, then pipe, then the ground. Advanced workbench: 500 MJ per craft, 27 storage slots, 3x3 grid, output (124,35). Recipe table: chipsets (redstone 10000, iron 20000, golden 40000, diamond 80000, pulsating 40000) per the spec 7.3; gates are part06. Done: its scenarios for assembly_table, advanced_crafting_table and assembly_recipes pass at L4 and L5. The conductor has declared the module; power is `crate::power::{Config, Power}`, tanks `rekkit_core::fluid::FluidTank`; copy the shape of src/energy/engine.rs."
+    },
+    {
+      "key": "part05-silicon-glue",
+      "title": "Laser and table glue: menus, laser beam, power",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 160,
+      "covers": [
+        "laser",
+        "assembly_table",
+        "advanced_crafting_table"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/silicon.rs",
+        "mods/buildcraft/hooks/src/glue/silicon_menus.rs"
+      ],
+      "spec": [
+        "3.6 Assembly Table & Lasers (Direwolf20 3.x only)",
+        "5. Hazards and Hooks"
+      ],
+      "java": [
+        "GuiAssemblyTable",
+        "ContainerAssemblyTable"
+      ],
+      "after": [
+        "part05-content-blocks",
+        "part05-laser-logic",
+        "part05-assembly-logic"
+      ],
+      "description": "Block entity ticks for laser and both tables on their logic; laser power input through MjReceiver; GUI 0 and 1 for the assembly tables (175x207 and 175x240, slots as the contracts); energy ledger in MJ. Done: contract-check clean for laser, assembly_table and advanced_crafting_table; their L2 to L5 scenarios pass. Copy the shape of hooks/src/glue/energy.rs."
+    },
+    {
+      "key": "part05-content-blocks",
+      "title": "Block content: every block but the engines and pipes",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 200,
+      "covers": [
+        "advanced_crafting_table",
+        "architect_table",
+        "assembly_table",
+        "auto_workbench",
+        "blueprint_library",
+        "bucket_fuel",
+        "bucket_oil",
+        "builder",
+        "eternal_spring",
+        "filler",
+        "frame",
+        "fuel",
+        "hopper",
+        "laser",
+        "marker",
+        "mining_pipe",
+        "mining_well",
+        "oil_flowing",
+        "oil_still",
+        "path_marker",
+        "pump",
+        "quarry",
+        "refinery",
+        "tank"
+      ],
+      "files": [
+        "mods/buildcraft/gen_blocks.py"
+      ],
+      "spec": [
+        "6.1 Blocks",
+        "6.2 Items"
+      ],
+      "java": [],
+      "after": [
+        "part05-engine-content"
+      ],
+      "description": "A data table in mods/buildcraft/gen_blocks.py that writes, through mods/buildcraft/gen_lib.py as gen_engines.py does, the block or item JSON, blockstates, models, loot tables, English names and planning/mods/buildcraft.contract/<id>.json of: advanced_crafting_table, architect_table, assembly_table, auto_workbench, blueprint_library, bucket_fuel, bucket_oil, builder, eternal_spring, filler, frame, fuel, hopper, laser, marker, mining_pipe, mining_well, oil_flowing, oil_still, path_marker, pump, quarry, refinery, tank. The art is already sliced in content/assets/buildcraft/textures. Done: make contract-check reports only scenario problems for these ids."
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#232",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 20000,
+  "tier": 1,
+  "transfer": 200,
+  "scenarios": [
+    {
+      "for": [
+        "nightvision_goggles"
+      ],
+      "name": "nightvision_goggles stores 20000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 20000 EU at tier 1, 200 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:nightvision_goggles\",count:1,components:{{\"minecraft:custom_data\":{{charge:19999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 20000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nightvision_goggles"
+      ],
+      "name": "nightvision_goggles charges 200 EU a tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 20000 EU at tier 1, 200 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:nightvision_goggles\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 1600"
+        },
+        {
+          "expect_value": "$c0 <= 2400"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nightvision_goggles"
+      ],
+      "name": "nightvision goggles cost 1 EU a tick while on (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "costs 1 EU per tick while on"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:nightvision_goggles[custom_data={charge:20000}]",
+          "slot": "head"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "abs(($before - $after) - 100) <= 10"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nightvision_goggles"
+      ],
+      "name": "nightvision goggles in sky light give an effect for 100 + (light - 13) x 50 ticks (not shown: the effect's kind) (3)",
+      "level": 3,
+      "covers": [
+        "in sky light over 12 it applies one effect for 100 + (light - 13) x 50 ticks"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:nightvision_goggles[custom_data={charge:20000}]",
+          "slot": "head"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "duration\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d >= 150"
+        },
+        {
+          "expect_value": "$d <= 210"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nightvision_goggles"
+      ],
+      "name": "nightvision goggles under a roof give the other effect for 250 ticks (not shown: the effect's kind) (3)",
+      "level": 3,
+      "covers": [
+        "under a roof the other for 250 ticks"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:nightvision_goggles[custom_data={charge:20000}]",
+          "slot": "head"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "duration\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d >= 230"
+        },
+        {
+          "expect_value": "$d <= 255"
+        }
+      ]
+    }
+  ]
+}

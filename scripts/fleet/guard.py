@@ -84,7 +84,10 @@ FLEET_TASK = re.compile(r"(?:make\s+fleet-task|guard\.py\s+task)\s+(?:BEAD=)?['\
 DECOMPILED = "assets/decompiled"
 MAX_IDLE_STOPS = 10
 MAX_JAVA_READ = 200  # lines of decompiled Java one read may take
-MAX_SUBAGENTS = 2  # subagents working tickets at once; the conductor waits for a report before starting more
+try:
+    MAX_SUBAGENTS = max(1, int(os.environ.get("REKKIT_MAX_SUBAGENTS", "2")))
+except ValueError:
+    MAX_SUBAGENTS = 2  # subagents working tickets at once; override via REKKIT_MAX_SUBAGENTS (e.g. 4 for Haiku swarm)
 WAIT_FOR_REPORTS = 600  # seconds a conductor's turn end waits for running subagents (hook timeout: 900)
 LIVE_WINDOW = 15 * 60  # a session with no tool call for this long is gone (died, out of credits, offline)
 JOURNAL = tracker.STATE_DIR / "journal.jsonl"  # every session's commands, writes and subagent launches
@@ -638,11 +641,15 @@ def check_paths(payload: dict) -> str | None:
 
 
 BIG_READ_LINES = 400  # lines of one file a single read may take (a 1,700-line file is ~25k tokens of context)
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".ico", ".svg"}
 
 
 def big_read(payload: dict, paths: list[str]) -> str | None:
     """A read that pulls hundreds of lines of one file into the context, where it stays for every later
     turn (and a local model runs out of GPU memory): refused for every agent, with how to find the part."""
+    tool_name = str(payload.get("tool_name") or payload.get("tool") or "").lower()
+    if any(k in tool_name for k in ("grep", "glob", "find")):
+        return None
     args = tool_input(payload)
     if not isinstance(args, dict):
         return None
@@ -656,7 +663,7 @@ def big_read(payload: dict, paths: list[str]) -> str | None:
             start, end = int(m.group(2)), int(m.group(3)) if m.group(3) else None
     for rel in candidates:
         full = ROOT / rel
-        if not full.is_file() or SPEC_FILE.match(rel) or SKILL_FILE.match(rel) or rel.startswith(DECOMPILED):
+        if not full.is_file() or full.suffix.lower() in IMAGE_EXTS or SPEC_FILE.match(rel) or SKILL_FILE.match(rel) or rel.startswith(DECOMPILED):
             continue
         try:
             n = full.read_text(encoding="utf-8", errors="replace").count("\n") + 1

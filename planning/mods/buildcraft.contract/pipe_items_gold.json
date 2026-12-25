@@ -1,0 +1,181 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#30"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_items_gold"
+      ],
+      "name": "joins only its own kind",
+      "level": 3,
+      "covers": [
+        "joins a pipe of its own kind and no other"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_gold"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_items_gold"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_gold.*east[^a-z]+true.*"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_gold.*west[^a-z]+false.*"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_gold"
+      ],
+      "name": "joins (2)",
+      "level": 2,
+      "covers": [
+        "gold item pipe; joins item pipes and inventories"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_gold"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_gold.*east[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_gold.*west[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_gold"
+      ],
+      "name": "changes an item's speed as it comes in (3)",
+      "level": 3,
+      "covers": [
+        "doubles the speed of an item that comes in"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_gold{{state:'{{\"next_id\":1,\"items\":[{{\"id\":0,\"stack\":{{\"item_id\":\"minecraft:coal\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.01,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}}]}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "speed\\W+0\\.02\\b"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:coal",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

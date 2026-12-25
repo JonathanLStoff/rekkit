@@ -1,0 +1,356 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ic2/sprites/block_generator.png#4",
+    "up": "ic2/sprites/block_generator.png#20",
+    "north": "ic2/sprites/block_generator.png#52",
+    "south": "ic2/sprites/block_generator.png#36",
+    "west": "ic2/sprites/block_generator.png#68",
+    "east": "ic2/sprites/block_generator.png#84"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Wind Mill",
+    "slots": [
+      [
+        80,
+        26
+      ]
+    ]
+  },
+  "active_faces": {
+    "down": "ic2/sprites/block_generator.png#100",
+    "up": "ic2/sprites/block_generator.png#116",
+    "north": "ic2/sprites/block_generator.png#148",
+    "south": "ic2/sprites/block_generator.png#132",
+    "west": "ic2/sprites/block_generator.png#164",
+    "east": "ic2/sprites/block_generator.png#180"
+  },
+  "energy": {
+    "role": "producer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "wind_mill"
+      ],
+      "name": "keeps its energy (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:wind_mill{{energy:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+1000"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+1000"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wind_mill"
+      ],
+      "name": "its screen shows its slots (2)",
+      "level": 2,
+      "covers": [
+        "charge slot at [80,26]"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:wind_mill"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "industrialcraft_2:re_battery",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wind_mill"
+      ],
+      "name": "a wind mill makes more power high up than near the ground (not shown: the exact power) (3)",
+      "level": 3,
+      "covers": [
+        "power = wind strength (10 to 19 at start, a slow random walk) x (y - 64 - obscured blocks) / 750, every 128 ticks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            180,
+            0,
+            "industrialcraft_2:wind_mill"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            60,
+            0,
+            "industrialcraft_2:wind_mill"
+          ]
+        },
+        {
+          "wait": 700
+        },
+        {
+          "data": [
+            0,
+            180,
+            0,
+            "energy"
+          ],
+          "save": "high"
+        },
+        {
+          "data": [
+            0,
+            60,
+            0,
+            "energy"
+          ],
+          "save": "low"
+        },
+        {
+          "expect_value": "$high > $low"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wind_mill"
+      ],
+      "name": "a storm turns the mill faster (not shown: 1.5 and 1.2) (3)",
+      "level": 3,
+      "covers": [
+        "x1.5 or x1.2 in bad weather"
+      ],
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            180,
+            0,
+            "industrialcraft_2:wind_mill"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            180,
+            0
+          ],
+          "save": {
+            "name": "calm",
+            "regex": "subproduction\\D+(\\d+)"
+          }
+        },
+        {
+          "command": "weather thunder"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            180,
+            0
+          ],
+          "save": {
+            "name": "storm",
+            "regex": "subproduction\\D+(\\d+)"
+          }
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "expect_value": "$storm >= $calm"
+        },
+        {
+          "expect_value": "$storm >= 1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wind_mill"
+      ],
+      "name": "a gale breaks the mill into a generator (not shown: the sticks, the 1 in 5000 odds) (3)",
+      "level": 3,
+      "covers": [
+        "above 5 power, a roll of nextInt(5000) at or below power - 5 breaks it into a Generator and drops 0 to 4 sticks"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:wind_mill{{state:'{{\"obscured\":-1000000}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:wind_mill{{state:'{{\"obscured\":-1000000}}'}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "industrialcraft_2:generator",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "wind_mill"
+      ],
+      "name": "keeps its power (5)",
+      "level": 5,
+      "covers": [
+        "keeps its power when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:wind_mill"
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "subproduction"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "subproduction"
+          ]
+        }
+      ]
+    }
+  ]
+}

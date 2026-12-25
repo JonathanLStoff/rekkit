@@ -1,0 +1,105 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#40",
+  "max_stack": 1,
+  "durability": 10000,
+  "scenarios": [
+    {
+      "for": [
+        "depleted_isotope_cell"
+      ],
+      "name": "depleted isotope cell loses one damage per pulse (not shown: the reactor heat term) (2)",
+      "level": 2,
+      "covers": [
+        "each pulse sets damage to damage - 1 - reactor heat / 3000"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:depleted_isotope_cell\",count:1,components:{{\"minecraft:damage\":100}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "d0",
+            "regex": "industrialcraft_2:depleted_isotope_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "industrialcraft_2:depleted_isotope_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d0 - $d1 >= 3"
+        },
+        {
+          "expect_value": "$d0 - $d1 <= 6"
+        }
+      ]
+    },
+    {
+      "for": [
+        "depleted_isotope_cell"
+      ],
+      "name": "depleted isotope cell at 0 damage becomes a re-enriched cell (2)",
+      "level": 2,
+      "covers": [
+        "at 0 or less it becomes a re-enriched cell"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:depleted_isotope_cell\",count:1,components:{{\"minecraft:damage\":2}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:re_enriched_uranium_cell",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

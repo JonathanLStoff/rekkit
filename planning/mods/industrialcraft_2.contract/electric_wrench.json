@@ -1,0 +1,203 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#94",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 12000,
+  "tier": 1,
+  "transfer": 250,
+  "scenarios": [
+    {
+      "for": [
+        "electric_wrench"
+      ],
+      "name": "electric_wrench charges at 250 per tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 12000 EU at tier 1, 250 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_wrench\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 2000"
+        },
+        {
+          "expect_value": "$c0 <= 3000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_wrench"
+      ],
+      "name": "electric_wrench holds 12000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 12000 EU at tier 1, 250 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_wrench\",count:1,components:{{\"minecraft:custom_data\":{{charge:11999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 12000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_wrench"
+      ],
+      "name": "electric wrench right-click in air sets lossless mode in its NBT (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "right-click air toggles lossless mode, stored in NBT"
+      ],
+      "steps": [
+        {
+          "give": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "losslessMode\\W+1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_wrench"
+      ],
+      "name": "electric_wrench costs 50 EU (2)",
+      "level": 2,
+      "covers": [
+        "a turn costs 50 EU, a removal 500 EU, a lossless removal 10000 EU"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:macerator[facing=north]"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:macerator.*facing[^a-z]+(east|south|west)"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after == $before - 50"
+        }
+      ]
+    }
+  ]
+}

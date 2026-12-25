@@ -36,16 +36,7 @@ pub fn opposite(d: Direction) -> Direction {
     }
 }
 
-pub fn face(d: Direction) -> Face {
-    match d {
-        Direction::Down => Face::Down,
-        Direction::Up => Face::Up,
-        Direction::North => Face::North,
-        Direction::South => Face::South,
-        Direction::West => Face::West,
-        Direction::East => Face::East,
-    }
-}
+pub use rekkit_hooks::game::face;
 
 /// The block state's `facing`; north when it has none.
 pub fn facing(game: &Game, pos: [i32; 3]) -> Direction {

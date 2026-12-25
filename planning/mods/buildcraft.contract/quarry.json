@@ -1,0 +1,371 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "buildcraft/blocks/blocks.png#39",
+    "top": "buildcraft/blocks/blocks.png#40",
+    "all": "buildcraft/blocks/blocks.png#41"
+  },
+  "gui": null,
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "quarry"
+      ],
+      "name": "faces the player, without a screen (2)",
+      "level": 2,
+      "covers": [
+        "placed facing away from the player, front 39 top 40 side 41, no GUI, hardness 1.5"
+      ],
+      "steps": [
+        {
+          "use": "buildcraft:quarry",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:quarry.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildcraft:quarry"
+          ]
+        },
+        {
+          "interact": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?!.*\"slot-)"
+        }
+      ],
+      "area": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "for": [
+        "quarry"
+      ],
+      "name": "says what it loads (2)",
+      "level": 2,
+      "covers": [
+        "tells who placed it how many chunks it keeps loaded"
+      ],
+      "steps": [
+        {
+          "use": "buildcraft:quarry",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_message": "The quarry at -?\\d+ -?\\d+ -?\\d+ will keep \\d+ chunks loaded"
+        }
+      ],
+      "area": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "for": [
+        "quarry"
+      ],
+      "name": "pays for its frame (3)",
+      "level": 3,
+      "covers": [
+        "holds up to 15000 MJ and draws 25 MJ per tick at minimum energy"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              1,
+              5,
+              1
+            ]
+          }
+        },
+        {
+          "setblock": [
+            6,
+            7,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:quarry[facing=north]{{mj:6000.0f}}"
+          ],
+          "at": [
+            6,
+            6,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            6,
+            6,
+            0,
+            "mj"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left < 6000"
+        },
+        {
+          "expect_blocks": [
+            0,
+            6,
+            0,
+            13,
+            11,
+            13,
+            "buildcraft:frame",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "for": [
+        "quarry"
+      ],
+      "name": "frames its box and digs (4)",
+      "level": 4,
+      "covers": [
+        "mines an 11 by 11 by 5 default area behind it, drops items into an adjacent inventory or pipe, then the ground"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              1,
+              5,
+              1
+            ]
+          }
+        },
+        {
+          "setblock": [
+            6,
+            7,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:quarry[facing=north]{{mj:6000.0f}}"
+          ],
+          "at": [
+            6,
+            6,
+            0
+          ]
+        },
+        {
+          "wait": 900
+        },
+        {
+          "expect_blocks": [
+            1,
+            6,
+            1,
+            11,
+            10,
+            11,
+            "buildcraft:frame",
+            ">=80"
+          ]
+        },
+        {
+          "expect_container": [
+            6,
+            7,
+            0,
+            "minecraft:cobblestone",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "for": [
+        "quarry"
+      ],
+      "name": "goes on with nobody near (5)",
+      "level": 5,
+      "covers": [
+        "forces its chunk while it runs; without a chunk loader it reports and stops"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              1,
+              5,
+              1
+            ]
+          }
+        },
+        {
+          "setblock": [
+            6,
+            7,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:quarry[facing=north]{{mj:6000.0f}}"
+          ],
+          "at": [
+            6,
+            6,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            6,
+            6,
+            0,
+            "mj"
+          ],
+          "save": "near"
+        },
+        {
+          "tp": [
+            2000,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            6,
+            6,
+            0,
+            "mj"
+          ],
+          "save": "far"
+        },
+        {
+          "expect_value": "$far < $near"
+        }
+      ],
+      "area": [
+        16,
+        16,
+        16
+      ]
+    }
+  ]
+}

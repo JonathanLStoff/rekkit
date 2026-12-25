@@ -418,16 +418,33 @@ fn charge_items(game: &mut Game, entity: &mut Entity, own: &mut BluePowerConduct
 /// `TileChargingBench.getMaxStorage`.
 const BENCH_STORAGE: i32 = 3000;
 
-/// The blulectric engine winds its flywheel while powered by redstone. Nothing here takes MJ,
-/// so the flywheel keeps what it gathers.
+/// The blulectric engine winds its flywheel while powered by redstone, and each stroke pushes MJ
+/// into the machine it faces (`TileBlueEngine.updateEntity`).
 fn engine(game: &mut Game, pos: [i32; 3], entity: &mut Entity, own: &mut BluePowerConductor) {
     use rp2::compat::engine::TileBlueEngine;
     let before = bridge::entity(game, entity);
     let mut e = before.clone();
     let mut t = TileBlueEngine::from_nbt(&e.nbt);
+    // It drives what its block faces; `Rotation` is the side it stands on.
+    t.rotation = super::world::facing(game, pos).opposite();
     t.conductor = own.clone();
     t.flags.powered = super::world::powered(game, pos);
-    t.tick(|_, _| 0.0);
+    let target = rekkit_hooks::power::receiver(game, pos, t.output_side());
+    let store = target.as_ref().map(|to| to.store(game.host));
+    let mut pushed = 0.0;
+    t.tick(|_, flywheel| {
+        let Some(to) = store else {
+            return 0.0;
+        };
+        let mj = (to.capacity - to.stored).min(to.max_in).min(flywheel);
+        if mj > 0.0 && mj >= to.min_in {
+            pushed = mj;
+        }
+        pushed
+    });
+    if let Some(to) = target.filter(|_| pushed > 0.0) {
+        to.receive(game.host, pushed);
+    }
     *own = t.conductor.clone();
     for (k, v) in t.to_nbt() {
         if !matches!(k.as_str(), "charge" | "current" | "voltage") {
@@ -435,6 +452,8 @@ fn engine(game: &mut Game, pos: [i32; 3], entity: &mut Entity, own: &mut BluePow
         }
     }
     bridge::store(game, &before, &e, entity);
+    let stroke = t.flags.active.then_some((t.pump_tick, t.pump_speed));
+    super::pipes::engine(game, pos, entity, t.flags.charged, stroke);
 }
 
 /// The pump: while powered, each stroke moves what is at its intake to its outlet.

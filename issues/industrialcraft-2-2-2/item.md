@@ -1,0 +1,19 @@
+---
+created: 2026-12-24
+updated: 2026-12-24
+type: task
+status: done
+priority: normal
+epic: industrialcraft-2
+labels:
+- mod:industrialcraft_2
+- step:2
+- story
+blocked_by: ['@industrialcraft-2-1']
+closed: 2026-12-24
+---
+
+# industrialcraft_2: 2 Scaffold
+
+## Description
+

@@ -1,0 +1,214 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#217",
+  "max_stack": 1,
+  "durability": 10000,
+  "scenarios": [
+    {
+      "for": [
+        "advanced_heat_exchanger"
+      ],
+      "name": "advanced_heat_exchanger melts when it overflows at 10000 heat (not shown: no drop) (2)",
+      "level": 2,
+      "covers": [
+        "stores 10000 heat"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:advanced_heat_exchanger\",count:1,components:{{\"minecraft:damage\":9999}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:advanced_heat_exchanger\",count:1,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "^(?!.*advanced_heat_exchanger)"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "advanced_heat_exchanger"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "advanced_heat_exchanger"
+      ],
+      "name": "advanced_heat_exchanger moves heat each cycle (2)",
+      "level": 2,
+      "covers": [
+        "each cycle moves up to 24 with neighbours and 8 with the reactor"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:advanced_heat_exchanger\",count:1,components:{{\"minecraft:damage\":5000}}}},{{Slot:1b,id:\"industrialcraft_2:10k_coolant_cell\",count:1,components:{{\"minecraft:damage\":0}}}}],state:'{{\"heat\":1000,\"output\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "x0",
+            "regex": "industrialcraft_2:advanced_heat_exchanger\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "industrialcraft_2:10k_coolant_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "x1",
+            "regex": "industrialcraft_2:advanced_heat_exchanger\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "industrialcraft_2:10k_coolant_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$x0 - $x1 >= 128"
+        },
+        {
+          "expect_value": "$x0 - $x1 <= 192"
+        },
+        {
+          "expect_value": "$c1 - $c0 >= 96"
+        },
+        {
+          "expect_value": "$c1 - $c0 <= 144"
+        },
+        {
+          "expect_value": "$h1 - $h0 >= 32"
+        },
+        {
+          "expect_value": "$h1 - $h0 <= 48"
+        }
+      ]
+    }
+  ]
+}

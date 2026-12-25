@@ -1,0 +1,156 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#160",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "fertilizer"
+      ],
+      "name": "the cropmatron adds 90 nutrients to the crop it scans (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "the cropmatron adds 90"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop_matron{{energy:1000,Items:[{{Slot:0b,id:\"industrialcraft_2:fertilizer\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            -2,
+            -4,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":\"wheat\",\"size\":1,\"growth\":1,\"gain\":1,\"resistance\":1,\"nutrients\":0}}'}}"
+          ],
+          "at": [
+            -3,
+            -1,
+            -4
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            -3,
+            -1,
+            -4
+          ],
+          "save": {
+            "name": "n",
+            "regex": "[^_a-z]nutrients\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$n >= 85"
+        },
+        {
+          "expect_value": "$n <= 90"
+        }
+      ]
+    },
+    {
+      "for": [
+        "fertilizer"
+      ],
+      "name": "fertilizer adds 100 nutrients, refused at 100 or more (2)",
+      "level": 2,
+      "covers": [
+        "right-click a crop: nutrients +100 (refused at 100 or more)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":\"wheat\",\"size\":1,\"growth\":1,\"gain\":1,\"resistance\":1,\"nutrients\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "industrialcraft_2:fertilizer",
+          "count": 2
+        },
+        {
+          "hold": "industrialcraft_2:fertilizer"
+        },
+        {
+          "use": "industrialcraft_2:fertilizer",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\\bnutrients\\W+100\\b"
+          ]
+        },
+        {
+          "use": "industrialcraft_2:fertilizer",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "industrialcraft_2:fertilizer",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\\bnutrients\\W+100\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

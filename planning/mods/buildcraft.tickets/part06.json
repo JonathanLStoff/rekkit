@@ -1,0 +1,573 @@
+{
+  "tickets": [
+    {
+      "key": "part06-connect",
+      "title": "Pipe connection rules and shape",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "pipe"
+      ],
+      "files": [
+        "mods/buildcraft/src/transport/connect.rs",
+        "mods/buildcraft/src/transport/shape.rs"
+      ],
+      "spec": [
+        "2.2 Pipe Network Mechanics",
+        "6.1 Blocks"
+      ],
+      "java": [
+        "TileGenericPipe#isPipeConnected",
+        "TileGenericPipe#computeConnections",
+        "PipeLogicCobblestone#isPipeConnected",
+        "PipeLogicWood#isPipeConnected",
+        "PipeLogicSandstone#isPipeConnected",
+        "BlockGenericPipe:52-180"
+      ],
+      "after": [],
+      "description": "Pure Rust: which neighbour a pipe joins, per transport family (items, liquids, power, structure) and per logic (cobblestone and stone refuse each other unless alwaysConnectPipes is on; wood refuses wood; obsidian refuses stripes; sandstone joins pipes only). Arm and centre box 4/16..12/16 with arms to each connected face; facade thickness 1/16. Done: contract-check OWNER=domain-builder clean for pipe; the connection table in planning/mods/buildcraft.parts/part06.md holds for every pipe row."
+    },
+    {
+      "key": "part06-items-core",
+      "title": "Travelling items: speed, routing, stack limit, no exit",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 180,
+      "covers": [
+        "pipe_items_iron",
+        "pipe_items_wood",
+        "pipe_items"
+      ],
+      "files": [
+        "mods/buildcraft/src/transport/items.rs",
+        "mods/buildcraft/src/transport/routing.rs"
+      ],
+      "spec": [
+        "2.2 Pipe Network Mechanics",
+        "6.2 Items"
+      ],
+      "java": [
+        "PipeTransportItems:43-150",
+        "PipeTransportItems:184-281"
+      ],
+      "after": [
+        "part06-connect"
+      ],
+      "description": "Pure Rust item transport: normal speed 0.01 blocks per tick, default readjust (above normal drops 0.01 per block, floor 0.01); 100-item stack limit per pipe, grouping at 32, over-limit explosion power 1.0; routing never back, only open sides that accept (same-kind pipe, pipe entry, inventory with room), random choice; no exit drops at the input side; reaching a non-pipe drops at the output side; inventory leftovers reversed. Done: contract-check OWNER=domain-builder-pro clean for pipe_items_iron and pipe_items_wood; their level 3 scenarios for speed and routing pass."
+    },
+    {
+      "key": "part06-items-kinds",
+      "title": "Item pipe kinds: stone, gold, diamond filter, iron side, void",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "pipe_items_stone",
+        "pipe_items_gold",
+        "pipe_items_diamond",
+        "pipe_items_void",
+        "pipe_items_cobblestone",
+        "pipe_items_sandstone"
+      ],
+      "files": [
+        "mods/buildcraft/src/transport/item_kinds.rs",
+        "mods/buildcraft/src/transport/filter.rs"
+      ],
+      "spec": [
+        "6.2 Items",
+        "2.2 Pipe Network Mechanics"
+      ],
+      "java": [
+        "PipeItemsStone:29-37",
+        "PipeItemsGold:30-42",
+        "PipeItemsDiamond:33-62",
+        "PipeLogicIron:80-82",
+        "PipeItemsVoid:27-29"
+      ],
+      "after": [
+        "part06-items-core"
+      ],
+      "description": "Pure Rust per-kind rules: stone speed drops 0.005 per block (floor 0.01) with no routing filter; gold speed doubles per block, capped at 0.3 (30x normal), floor 0.01; diamond has 9 filter slots per side (item id match, subtype match if damageable, unfiltered sides route by default); iron routes only out of its stored side (wrench and redstone change it, wood and structure cobblestone skipped); void destroys items (stack size 0). Done: contract-check OWNER=domain-builder clean for the six kinds; their level 3 scenarios pass."
+    },
+    {
+      "key": "part06-extraction",
+      "title": "Item extraction: wood, emerald, obsidian suction",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "pipe_items_wood",
+        "pipe_items_emerald",
+        "pipe_items_obsidian",
+        "pipe_extraction"
+      ],
+      "files": [
+        "mods/buildcraft/src/transport/extract.rs",
+        "mods/buildcraft/src/transport/suck.rs"
+      ],
+      "spec": [
+        "6.3 Features (subsystems)",
+        "2.1 Energy System"
+      ],
+      "java": [
+        "PipeItemsWood:65-97",
+        "PipeItemsWood:169-182",
+        "PipeItemsEmerald:50-68",
+        "PipeItemsObsidian:55-162",
+        "PipeItemsObsidian:231-252"
+      ],
+      "after": [
+        "part06-items-kinds"
+      ],
+      "description": "Pure Rust extraction: wood pulls from the inventory in front, configure(50,1,64,1,64), 1 MJ per item moved and 1 MJ per empty tick; emerald pulls through selective inventories with 9 round-robin filter slots, stack count MJ per extract; obsidian configure(25,1,64,1,256), tries distances 1..4, idle 1 MJ, distance MJ per item, sucks items and minecarts (minecarts at distance 1), sucking box per getSuckingBox. Energy comes from the MjReceiver store of the pipe (crates/rekkit_hooks/src/power.rs). Done: contract-check OWNER=domain-builder-pro clean for the three; their level 3 scenarios for cost per item pass."
+    },
+    {
+      "key": "part06-liquids",
+      "title": "Liquid transport and liquid pipe kinds",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 180,
+      "covers": [
+        "pipe_liquids_wood",
+        "pipe_liquids_cobblestone",
+        "pipe_liquids_stone",
+        "pipe_liquids_iron",
+        "pipe_liquids_gold",
+        "pipe_liquids_emerald",
+        "pipe_liquids_void",
+        "pipe_liquids_sandstone",
+        "pipe_liquids"
+      ],
+      "files": [
+        "mods/buildcraft/src/transport/liquid.rs",
+        "mods/buildcraft/src/transport/liquid_kinds.rs"
+      ],
+      "spec": [
+        "2.2 Pipe Network Mechanics",
+        "6.3 Features (subsystems)"
+      ],
+      "java": [
+        "PipeTransportLiquids:20-120",
+        "PipeLiquidsWood:33-57",
+        "PipeLiquidsWood:70-90",
+        "PipeLiquidsSandstone:27-35",
+        "PipeLiquidsVoid:26-28",
+        "PipeLiquidsGold:9-13"
+      ],
+      "after": [
+        "part06-connect"
+      ],
+      "description": "Pure Rust liquid flow: 250 mB per section, default flowRate 10 per tick and travelDelay 12, TTLs 60/80/30; gold flowRate 40 and travelDelay 4; wood buffers up to 1000 mB from the tank in front at 1 MJ per 1000 mB and moves up to flowRate per tick; iron routes to one output side; sandstone fills only from pipes; void destroys the fluid. The flow in PipeTransportLiquids beyond line 120 is not read by the spec: read it here. Emerald liquid: confirm against its Java before finishing. Done: contract-check OWNER=domain-builder-pro clean for the eight liquid pipes; their level 3 scenarios for flow rate pass."
+    },
+    {
+      "key": "part06-power",
+      "title": "Power pipes: per-side store, loss, overheat",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "pipe_power_wood",
+        "pipe_power_stone",
+        "pipe_power_gold",
+        "pipe_power"
+      ],
+      "files": [
+        "mods/buildcraft/src/transport/power.rs",
+        "mods/buildcraft/src/transport/power_wood.rs"
+      ],
+      "spec": [
+        "2.1 Energy System",
+        "2.2 Pipe Network Mechanics"
+      ],
+      "java": [
+        "PipeTransportPower:187-213",
+        "PipeTransportPower:170-185",
+        "PipeTransportPower:150-160",
+        "PipePowerWood:14-86",
+        "PipePowerGold:10-11"
+      ],
+      "after": [
+        "part06-connect"
+      ],
+      "description": "Pure Rust power pipe: six per-side stores; receive stores val*(1-resistance) when pipe loss is on (default resistance 0.05, gold 0.005); a side reaching 10000 MJ explodes; each tick a side with no request loses 1 MJ; requests are summed per side and energy moves to the neighbours that asked (read the update of PipeTransportPower for the exact split, not read yet). Wood: configure(50,2,1000,1,1000), perdition(1,100), overheat counter of 100 ticks, above 40 MJ leaks at 1/40 of stored to neighbours. Implement the rekkit_hooks MjReceiver trait for the store (stored, capacity, min_in, max_in; receive), do not define a new one. Done: contract-check OWNER=domain-builder-pro clean for the three power pipes; their level 3 scenarios pass."
+    },
+    {
+      "key": "part06-gates",
+      "title": "Gate logic, energy pulser and wire signal",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 180,
+      "covers": [
+        "pipe_gate",
+        "pipe_gate_autarchic",
+        "pipe_wire_red",
+        "pipe_wire_blue",
+        "pipe_wire_green",
+        "pipe_wire_yellow",
+        "pipe_gate_logic"
+      ],
+      "files": [
+        "mods/buildcraft/src/transport/gate.rs",
+        "mods/buildcraft/src/transport/wire.rs",
+        "mods/buildcraft/src/transport/pulser.rs"
+      ],
+      "spec": [
+        "2.3 Pipe Gates & Logic",
+        "6.3 Features (subsystems)"
+      ],
+      "java": [
+        "Gate:67-97",
+        "GateVanilla:149-209",
+        "EnergyPulser#update",
+        "Pipe:203-258",
+        "Pipe:519-534",
+        "PipeTriggerProvider:11-34"
+      ],
+      "after": [
+        "part06-connect",
+        "part06-power"
+      ],
+      "description": "Pure Rust gate logic: seven kinds (Single, AND_2, OR_2, AND_3, OR_3, AND_4, OR_4; the port's ids split them, meta 1..6 map to iron, gold and diamond AND/OR); AND needs all triggers, OR any; wire colours by kind (>= AND_2 red, >= AND_3 blue, >= AND_4 green and yellow); 8 trigger and 8 action slots per pipe; the energy pulser (autarchic only) runs a pulse from 0 to 1 per tick progress and sends 1.0 MJ at progress past 0.5 to the WEST side of the pipe's power store; wire signal starts at 255 and decays 1 per pipe, same colour neighbours only. Done: contract-check OWNER=domain-builder-pro clean for the gate and wire ids; their level 3 scenarios for logic and signal decay pass."
+    },
+    {
+      "key": "part06-facades",
+      "title": "Facades: which blocks, placement and removal",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 80,
+      "covers": [
+        "pipe_facade"
+      ],
+      "files": [
+        "mods/buildcraft/src/transport/facade.rs"
+      ],
+      "spec": [
+        "6.2 Items",
+        "2.2 Pipe Network Mechanics"
+      ],
+      "java": [
+        "ItemFacade:55-82",
+        "ItemFacade:84-111",
+        "TileGenericPipe:458-496"
+      ],
+      "after": [
+        "part06-connect"
+      ],
+      "description": "Pure Rust facade rules: allowed blocks are opaque full cubes with no tile entity, excluding block ids 7, 18, 19 and 95; encoded as meta 0..14 by unique name; place on the clicked face, one item consumed unless creative; sneak-use removes and returns the item; a facade on a connected face leaves the arm's 0.25..0.75 hole. Done: contract-check OWNER=domain-builder clean for pipe_facade; its level 3 scenarios for place and remove pass."
+    },
+    {
+      "key": "part06-glue-pipes",
+      "title": "Glue: pipe block placement, shape, wrench and equipment",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 130,
+      "covers": [
+        "pipe"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/pipes.rs"
+      ],
+      "spec": [
+        "5. Hazards and Hooks",
+        "8. Recreation Implementation Notes"
+      ],
+      "java": [
+        "BlockGenericPipe:315-427",
+        "TileGenericPipe:120-160"
+      ],
+      "after": [
+        "part06-connect",
+        "part06-content"
+      ],
+      "description": "Engine glue for the pipe block: place and break, shape and collision from the connect and shape rules, the wrench cycling (via the item pipe kinds), sneak with empty hand stripping gate and wires, drop of the pipe item and its gate and wires. Every hook checks its own namespace (buildcraft:) before acting. Done: contract-check OWNER=hook-engineer clean for pipe; its level 1 and level 3 scenarios for place and connect pass."
+    },
+    {
+      "key": "part06-glue-items",
+      "title": "Glue: item pipes moving entities and extraction",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "pipe_items_wood",
+        "pipe_items_cobblestone",
+        "pipe_items_stone",
+        "pipe_items_iron",
+        "pipe_items_gold",
+        "pipe_items_diamond",
+        "pipe_items_obsidian",
+        "pipe_items_emerald",
+        "pipe_items_void",
+        "pipe_items_sandstone"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/pipe_items.rs"
+      ],
+      "spec": [
+        "2.2 Pipe Network Mechanics",
+        "6.3 Features (subsystems)"
+      ],
+      "java": [
+        "PipeTransportItems:57-94"
+      ],
+      "after": [
+        "part06-items-core",
+        "part06-items-kinds",
+        "part06-extraction",
+        "part06-content",
+        "part06-glue-pipes"
+      ],
+      "description": "Engine glue for item pipes: items on the belt as entities, entering and leaving a pipe, drop at the input or output side, void destruction, extraction calls into the domain code, inventory access through the engine's container hooks. Namespace check first. Done: contract-check OWNER=hook-engineer clean for the ten item pipes; their level 3 scenarios for moving and dropping pass."
+    },
+    {
+      "key": "part06-glue-liquids",
+      "title": "Glue: liquid pipes fluid tanks and flow",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 130,
+      "covers": [
+        "pipe_liquids_wood",
+        "pipe_liquids_cobblestone",
+        "pipe_liquids_stone",
+        "pipe_liquids_iron",
+        "pipe_liquids_gold",
+        "pipe_liquids_emerald",
+        "pipe_liquids_void",
+        "pipe_liquids_sandstone"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/pipe_liquids.rs"
+      ],
+      "spec": [
+        "2.2 Pipe Network Mechanics",
+        "6.3 Features (subsystems)"
+      ],
+      "java": [
+        "PipeTransportLiquids:327-345"
+      ],
+      "after": [
+        "part06-liquids",
+        "part06-content",
+        "part06-glue-pipes"
+      ],
+      "description": "Engine glue for liquid pipes: fill and drain against tanks and machines in the engine's fluid API, connection to tanks and IMachine liquid managers, the per-tick flow from the liquid domain code, destruction for void. Namespace check first. Done: contract-check OWNER=hook-engineer clean for the eight liquid pipes; their level 3 scenarios for fill and drain pass."
+    },
+    {
+      "key": "part06-glue-power",
+      "title": "Glue: power pipes as MJ receivers and transmitters",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "pipe_power_wood",
+        "pipe_power_stone",
+        "pipe_power_gold"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/pipe_power.rs"
+      ],
+      "spec": [
+        "2.1 Energy System",
+        "2.2 Pipe Network Mechanics"
+      ],
+      "java": [
+        "PipeTransportPower:187-203"
+      ],
+      "after": [
+        "part06-power",
+        "part06-content",
+        "part06-glue-pipes"
+      ],
+      "description": "Engine glue for power pipes: the MJ store per side through the rekkit_hooks MjReceiver trait (stored, capacity, min_in, max_in; receive), connection to machines and power receptors, the explosion at 10000 MJ on a side, the wood overheat leak. Namespace check first. Done: contract-check OWNER=hook-engineer clean for the three power pipes; their level 3 scenarios for storing and leaking pass."
+    },
+    {
+      "key": "part06-glue-wires",
+      "title": "Glue: wires placed on pipes and signal",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 100,
+      "covers": [
+        "pipe_wire_red",
+        "pipe_wire_blue",
+        "pipe_wire_green",
+        "pipe_wire_yellow"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/pipe_wires.rs"
+      ],
+      "spec": [
+        "2.3 Pipe Gates & Logic"
+      ],
+      "java": [
+        "BlockGenericPipe:315-402",
+        "Pipe:519-534"
+      ],
+      "after": [
+        "part06-gates",
+        "part06-content",
+        "part06-glue-pipes"
+      ],
+      "description": "Engine glue for wires: placing one wire of a colour per pipe from the hand, the wire render texture index (on/off per colour), signal update each tick through the domain's wire code, connection to same-colour neighbours. Namespace check first. Done: contract-check OWNER=hook-engineer clean for the four wires; their level 3 scenarios for placing and signal pass."
+    },
+    {
+      "key": "part06-glue-gates",
+      "title": "Glue: gates on pipes, triggers and actions",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "pipe_gate",
+        "pipe_gate_iron_and",
+        "pipe_gate_iron_or",
+        "pipe_gate_gold_and",
+        "pipe_gate_gold_or",
+        "pipe_gate_diamond_and",
+        "pipe_gate_diamond_or",
+        "pipe_gate_autarchic",
+        "pipe_gate_autarchic_iron_and",
+        "pipe_gate_autarchic_iron_or",
+        "pipe_gate_autarchic_gold_and",
+        "pipe_gate_autarchic_gold_or",
+        "pipe_gate_autarchic_diamond_and",
+        "pipe_gate_autarchic_diamond_or"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/pipe_gates.rs"
+      ],
+      "spec": [
+        "2.3 Pipe Gates & Logic",
+        "6.2 Items"
+      ],
+      "java": [
+        "BlockGenericPipe:315-402",
+        "GateVanilla:22-27"
+      ],
+      "after": [
+        "part06-gates",
+        "part06-content",
+        "part06-glue-wires"
+      ],
+      "description": "Engine glue for gates: a gate item on a pipe face (not on a gate interface), redstone triggers from the engine, the gate's action output to the pipe, the autarchic pulse into the power store, stub render position per side. Namespace check first. Done: contract-check OWNER=hook-engineer clean for the 14 gate ids; their level 3 scenarios for AND, OR and the pulse pass."
+    },
+    {
+      "key": "part06-glue-facade",
+      "title": "Glue: facades on pipe faces",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 90,
+      "covers": [
+        "pipe_facade"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/pipe_facade.rs"
+      ],
+      "spec": [
+        "6.2 Items",
+        "2.2 Pipe Network Mechanics"
+      ],
+      "java": [
+        "PipeWorldRenderer:129-203"
+      ],
+      "after": [
+        "part06-facades",
+        "part06-content",
+        "part06-glue-pipes"
+      ],
+      "description": "Engine glue for facades: use on a pipe face adds the facade and consumes one item unless creative, sneak-use removes it and returns the item, render as a full plate or four edge plates on a connected face, collision widened to the plate. Namespace check first. Done: contract-check OWNER=hook-engineer clean for pipe_facade; its level 3 scenarios for place and remove pass."
+    },
+    {
+      "key": "part06-glue-gui",
+      "title": "Glue: pipe GUIs for diamond filter, emerald filter and gate",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "pipe_items_diamond",
+        "pipe_items_emerald",
+        "pipe_gate"
+      ],
+      "files": [
+        "mods/buildcraft/hooks/src/glue/pipe_gui.rs"
+      ],
+      "spec": [
+        "6.2 Items",
+        "2.3 Pipe Gates & Logic"
+      ],
+      "java": [
+        "ContainerDiamondPipe:14-22",
+        "GuiDiamondPipe:17-38",
+        "GuiEmeraldPipe:16-27",
+        "GuiGateInterface:18-86"
+      ],
+      "after": [
+        "part06-glue-items",
+        "part06-glue-gates"
+      ],
+      "description": "Engine glue for three GUIs: diamond filter (175x225, 6 rows of 9 filter slots at x 8+18c, y 18+18r; player rows at 140, hotbar at 198), emerald filter (175x132, 9 slots at y 18; player rows 50, hotbar 108), gate (175x207; slot positions per kind as in the spec; title centred y 15; inventory label y 110). Namespace check first. Done: contract-check OWNER=hook-engineer clean for the three; their level 3 scenarios for slots and labels pass."
+    },
+    {
+      "key": "part06-content",
+      "title": "Pipe, wire, gate and facade content",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 200,
+      "covers": [
+        "pipe",
+        "pipe_facade",
+        "pipe_gate",
+        "pipe_gate_autarchic",
+        "pipe_gate_autarchic_diamond_and",
+        "pipe_gate_autarchic_diamond_or",
+        "pipe_gate_autarchic_gold_and",
+        "pipe_gate_autarchic_gold_or",
+        "pipe_gate_autarchic_iron_and",
+        "pipe_gate_autarchic_iron_or",
+        "pipe_gate_diamond_and",
+        "pipe_gate_diamond_or",
+        "pipe_gate_gold_and",
+        "pipe_gate_gold_or",
+        "pipe_gate_iron_and",
+        "pipe_gate_iron_or",
+        "pipe_items_cobblestone",
+        "pipe_items_diamond",
+        "pipe_items_emerald",
+        "pipe_items_gold",
+        "pipe_items_iron",
+        "pipe_items_obsidian",
+        "pipe_items_sandstone",
+        "pipe_items_stone",
+        "pipe_items_void",
+        "pipe_items_wood",
+        "pipe_liquids_cobblestone",
+        "pipe_liquids_emerald",
+        "pipe_liquids_gold",
+        "pipe_liquids_iron",
+        "pipe_liquids_sandstone",
+        "pipe_liquids_stone",
+        "pipe_liquids_void",
+        "pipe_liquids_wood",
+        "pipe_power_gold",
+        "pipe_power_stone",
+        "pipe_power_wood",
+        "pipe_structure_cobblestone",
+        "pipe_waterproof",
+        "pipe_wire_blue",
+        "pipe_wire_green",
+        "pipe_wire_red",
+        "pipe_wire_yellow"
+      ],
+      "files": [
+        "mods/buildcraft/gen_pipes.py"
+      ],
+      "spec": [
+        "6.1 Blocks",
+        "6.2 Items"
+      ],
+      "java": [],
+      "after": [
+        "part05-engine-content"
+      ],
+      "description": "A data table in mods/buildcraft/gen_pipes.py that writes, through mods/buildcraft/gen_lib.py as gen_engines.py does, the block or item JSON, blockstates, models, loot tables, English names and planning/mods/buildcraft.contract/<id>.json of: pipe, pipe_facade, pipe_gate, pipe_gate_autarchic, pipe_gate_autarchic_diamond_and, pipe_gate_autarchic_diamond_or, pipe_gate_autarchic_gold_and, pipe_gate_autarchic_gold_or, pipe_gate_autarchic_iron_and, pipe_gate_autarchic_iron_or, pipe_gate_diamond_and, pipe_gate_diamond_or, pipe_gate_gold_and, pipe_gate_gold_or, pipe_gate_iron_and, pipe_gate_iron_or, pipe_items_cobblestone, pipe_items_diamond, pipe_items_emerald, pipe_items_gold, pipe_items_iron, pipe_items_obsidian, pipe_items_sandstone, pipe_items_stone, pipe_items_void, pipe_items_wood, pipe_liquids_cobblestone, pipe_liquids_emerald, pipe_liquids_gold, pipe_liquids_iron, pipe_liquids_sandstone, pipe_liquids_stone, pipe_liquids_void, pipe_liquids_wood, pipe_power_gold, pipe_power_stone, pipe_power_wood, pipe_structure_cobblestone, pipe_waterproof, pipe_wire_blue, pipe_wire_green, pipe_wire_red, pipe_wire_yellow. The art is already sliced in content/assets/buildcraft/textures. Done: make contract-check reports only scenario problems for these ids."
+    }
+  ]
+}

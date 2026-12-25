@@ -1,0 +1,109 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#219",
+  "max_stack": 1,
+  "durability": 10000,
+  "scenarios": [
+    {
+      "for": [
+        "reactor_heat_vent"
+      ],
+      "name": "reactor_heat_vent vents its heat each cycle (2)",
+      "level": 2,
+      "covers": [
+        "vents 5 of its own heat and 5 of the reactor's each cycle"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:reactor_heat_vent\",count:1,components:{{\"minecraft:damage\":500}}}}],state:'{{\"heat\":1000,\"output\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "v0",
+            "regex": "industrialcraft_2:reactor_heat_vent\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "industrialcraft_2:reactor_heat_vent\"[^}]*?minecraft:damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v0 - $v1 >= 20"
+        },
+        {
+          "expect_value": "$v0 - $v1 <= 30"
+        },
+        {
+          "expect_value": "$h0 - $h1 >= 20"
+        },
+        {
+          "expect_value": "$h0 - $h1 <= 30"
+        }
+      ]
+    }
+  ]
+}

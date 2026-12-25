@@ -1,0 +1,321 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#50",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 10000,
+  "tier": 1,
+  "transfer": 100,
+  "scenarios": [
+    {
+      "for": [
+        "chainsaw"
+      ],
+      "name": "chainsaw charges at 100 per tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 1",
+        "charges at 100 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:chainsaw\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 800"
+        },
+        {
+          "expect_value": "$c0 <= 1200"
+        }
+      ]
+    },
+    {
+      "for": [
+        "chainsaw"
+      ],
+      "name": "chainsaw holds 10000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 1",
+        "charges at 100 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:chainsaw\",count:1,components:{{\"minecraft:custom_data\":{{charge:9999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 10000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "chainsaw"
+      ],
+      "name": "chainsaw shears a sheep for 100 EU (not shown: shearing a block) (2)",
+      "level": 2,
+      "covers": [
+        "shearing an entity or block costs 100 EU"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "give": "industrialcraft_2:chainsaw[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:chainsaw[custom_data={charge:10000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "interact_entity": "minecraft:sheep"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 100"
+        }
+      ]
+    },
+    {
+      "for": [
+        "chainsaw"
+      ],
+      "name": "chainsaw breaks leaves at once (not shown: speed 12) (2)",
+      "level": 2,
+      "covers": [
+        "speed 12 on leaves and shearable blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_leaves"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:chainsaw[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:chainsaw[custom_data={charge:10000}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "chainsaw"
+      ],
+      "name": "chainsaw costs 100 EU (2)",
+      "level": 2,
+      "covers": [
+        "100 EU per block broken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_leaves"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:chainsaw[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:chainsaw[custom_data={charge:10000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after == $before - 100"
+        }
+      ]
+    },
+    {
+      "for": [
+        "chainsaw"
+      ],
+      "name": "chainsaw costs 100 EU (2)",
+      "level": 2,
+      "covers": [
+        "a hit does 9 damage for 100 EU"
+      ],
+      "steps": [
+        {
+          "give": "industrialcraft_2:chainsaw[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:chainsaw[custom_data={charge:10000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "hold": "industrialcraft_2:chainsaw[custom_data={charge:10000}]"
+        },
+        {
+          "attack": "minecraft:zombie",
+          "save": "hit"
+        },
+        {
+          "expect_value": "$hit == 9"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after == $before - 100"
+        }
+      ]
+    }
+  ]
+}

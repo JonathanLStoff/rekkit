@@ -1,0 +1,153 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    2,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "ic2/sprites/block_0.png#40"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "rubber_sheet"
+      ],
+      "name": "a rubber sheet bounces a pig falling on it with no fall damage (not shown: the speed x1.1) (2)",
+      "level": 2,
+      "covers": [
+        "a non-cube that bounces falling entities (no fall damage, speed x1.1)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "industrialcraft_2:rubber_sheet"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            7,
+            0
+          ],
+          "nbt": "{NoAI:0b}"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 >= $h0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "rubber_sheet"
+      ],
+      "name": "a rubber sheet breaks when both side blocks are gone (not shown: a chain of sheets) (3)",
+      "level": 3,
+      "covers": [
+        "needs a supporting side neighbour and breaks when that support goes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "industrialcraft_2:rubber_sheet"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "remove": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

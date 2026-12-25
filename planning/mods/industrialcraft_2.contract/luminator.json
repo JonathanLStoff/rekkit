@@ -1,0 +1,163 @@
+{
+  "shape": [
+    6,
+    3,
+    14,
+    10,
+    13,
+    16
+  ],
+  "facing": "facing",
+  "faces": {
+    "all": "ic2/sprites/block_0.png#31"
+  },
+  "gui": null,
+  "active_sprite": "ic2/sprites/block_0.png#30",
+  "light": {
+    "active": 15,
+    "dark": 0
+  },
+  "scenarios": [
+    {
+      "for": [
+        "luminator"
+      ],
+      "name": "a luminator fed by a cable lights up (4)",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_copper_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:luminator[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:luminator.*active[^a-z]+true"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "luminator"
+      ],
+      "name": "a cable feeds a luminator from the block it hangs on, not from its front (4)",
+      "level": 4,
+      "covers": [
+        "a cable feeds it only when it accepts power (canCableConnectFrom)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:2000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_copper_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "industrialcraft_2:luminator[facing=up]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:2000}}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "industrialcraft_2:insulated_copper_cable"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            0,
+            "industrialcraft_2:luminator[facing=down]"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "industrialcraft_2:luminator\\[.*active=true"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            1,
+            0,
+            "industrialcraft_2:luminator\\[.*active=false"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        4
+      ]
+    }
+  ]
+}

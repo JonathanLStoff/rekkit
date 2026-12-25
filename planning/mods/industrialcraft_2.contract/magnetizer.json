@@ -1,0 +1,352 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ic2/sprites/block_machine.png#9",
+    "up": "ic2/sprites/block_machine.png#25",
+    "north": "ic2/sprites/block_machine.png#57",
+    "south": "ic2/sprites/block_machine.png#41",
+    "west": "ic2/sprites/block_machine.png#73",
+    "east": "ic2/sprites/block_machine.png#89"
+  },
+  "gui": null,
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "magnetizer"
+      ],
+      "name": "a magnetizer raises an iron fence in its column to state 15 (not shown: the 20-block reach) (2)",
+      "level": 2,
+      "covers": [
+        "raises iron fences in its column up to 20 blocks each way to meta 15"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:magnetizer{{energy:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "industrialcraft_2:iron_fence"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            3,
+            0,
+            "industrialcraft_2:iron_fence.*state[^a-z]+15"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "magnetizer"
+      ],
+      "name": "magnetizer takes 32 EU a tick and stays (3)",
+      "level": 3,
+      "covers": [
+        "buffer 100 EU, max input 32 (over 32 explodes it)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:magnetizer[facing=north]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:magnetizer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "magnetizer"
+      ],
+      "name": "magnetizer explodes on an injection over 32 EU (3)",
+      "level": 3,
+      "covers": [
+        "buffer 100 EU, max input 32 (over 32 explodes it)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:magnetizer[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "magnetizer"
+      ],
+      "name": "magnetizer buffer is 100 EU (2)",
+      "level": 2,
+      "covers": [
+        "buffer 100 EU, max input 32 (over 32 explodes it)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:magnetizer"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "eu_capacity"
+          ],
+          "save": "cap"
+        },
+        {
+          "expect_value": "$cap == 100"
+        }
+      ]
+    },
+    {
+      "for": [
+        "magnetizer"
+      ],
+      "name": "magnetizer spends EU to raise a fence in its column (not shown: the 20 block reach, meta 15) (3)",
+      "level": 3,
+      "covers": [
+        "each raise costs EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:magnetizer{{energy:100}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "industrialcraft_2:iron_fence"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$after < 100"
+        }
+      ]
+    },
+    {
+      "for": [
+        "magnetizer"
+      ],
+      "name": "magnetizer retries a fence placed after it looked (not shown: the exact 10 tick retry) (3)",
+      "level": 3,
+      "covers": [
+        "the tick retries after 10 ticks when nothing changed"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:magnetizer{{energy:100}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "industrialcraft_2:iron_fence"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$after < 100"
+        }
+      ]
+    },
+    {
+      "for": [
+        "magnetizer"
+      ],
+      "name": "magnetizer keeps its buffer when its chunk reloads (5)",
+      "level": 5,
+      "covers": [
+        "buffer 100 EU, max input 32 (over 32 explodes it)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:magnetizer{{energy:60}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ]
+    }
+  ]
+}

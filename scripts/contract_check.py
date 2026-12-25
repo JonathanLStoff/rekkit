@@ -62,6 +62,8 @@ VANILLA_PARENTS = {
                           "up": "#top", "down": "#top"}, CUBE),
     "block/orientable_with_bottom": ({"north": "#front", "east": "#side", "south": "#side", "west": "#side",
                                       "up": "#top", "down": "#bottom"}, CUBE),
+    **{f"block/door_{half}_{hinge}{opened}": ({d: "#top" if half == "top" else "#bottom" for d in DIRS}, "door")
+       for half in ("bottom", "top") for hinge in ("left", "right") for opened in ("", "_open")},
     "block/cross": ({}, "cross"),
     "block/tinted_cross": ({}, "cross"),
     "block/crop": ({}, "cross"),
@@ -143,6 +145,8 @@ def parse_ref(ref: object) -> dict | str | None:
         m = re.fullmatch(r"(?:(\w+):)?(.+\.png)#(\d+)", ref)
         if m:
             return {"sheet": m.group(2), "index": int(m.group(3)), "archive": m.group(1)}
+        if re.fullmatch(r"[^#]+\.png", ref):  # a model's own texture, compared whole
+            return {"sheet": ref, "index": None, "archive": None}
     return None
 
 
@@ -203,7 +207,7 @@ class Mod:
                 for d, face in el.get("faces", {}).items():
                     faces.setdefault(d, [])
                     faces[d] = faces[d] + [face.get("texture", "")]
-            shape = tuple(round(v) for v in (min(b[0] for b in boxes), min(b[1] for b in boxes), min(b[2] for b in boxes),
+            shape = tuple(round(v, 2) for v in (min(b[0] for b in boxes), min(b[1] for b in boxes), min(b[2] for b in boxes),
                                              max(b[3] for b in boxes), max(b[4] for b in boxes), max(b[5] for b in boxes)))
         return faces, textures, shape
 
@@ -214,15 +218,14 @@ class Mod:
             value = textures.get(value[1:], value)
         return value
 
-    def texture_pixels(self, ref: str) -> list | None:
+    def whole_texture(self, ref: str) -> tuple[int, int, list] | None:
         ns, _, rel = ref.partition(":") if ":" in ref else ("minecraft", "", ref)
-        if ns != self.id:
-            return None
         path = self.assets / "textures" / f"{rel}.png"
-        if not path.is_file():
-            return None
-        w, h, px = read_png(path)
-        return px[: w * w]  # an animated strip's first frame
+        return read_png(path) if ns == self.id and path.is_file() else None
+
+    def texture_pixels(self, ref: str) -> list | None:
+        got = self.whole_texture(ref)
+        return got and got[2][: got[0] * got[0]]  # an animated strip's first frame
 
 
 # What eloraam's sheets hold where no sprite is.
@@ -272,10 +275,10 @@ def turns(blockstate: dict) -> bool:
 
 ACTING = ("interact", "use", "command", "wait", "ctl", "reload_chunk", "give", "equip", "hold", "use_item",
           "key", "tp", "look", "summon", "attack", "interact_entity", "damage", "fall", "jump_height",
-          "walk_speed", "insert", "click_slot", "place", "craft", "smelt", "state", "attribute", "blocks",
-          "build", "break", "remove", "data")
+          "walk_speed", "insert", "click_slot", "click_at", "place", "craft", "smelt", "state", "attribute", "blocks",
+          "build", "break", "remove", "data", "photo")
 OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_item", "expect_entity",
-             "expect_container", "expect_slot", "expect_blocks", "expect_effect")
+             "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo")
 
 
 def vanilla_registry() -> dict:
@@ -287,8 +290,11 @@ def vanilla_registry() -> dict:
 
 @lru_cache(maxsize=1)
 def _vanilla_registry() -> dict:
-    roots = [ROOT / "horizon" / ".local" / "horizon-client" / "26.3"]
-    roots += sorted((ROOT / "target" / "e2e" / "source").glob("*/.local/horizon-client/26.3"),
+    roots = [
+        ROOT / "horizon" / ".local" / "horizon-client" / "26.4.1",
+        ROOT / "horizon" / ".local" / "horizon-client" / "26.3",
+    ]
+    roots += sorted((ROOT / "target" / "e2e" / "source").glob("*/.local/horizon-client/26.*"),
                     key=lambda p: p.stat().st_mtime, reverse=True)
     for root in roots:
         reg = root / "command-registries.json"
@@ -363,7 +369,7 @@ def vacuous_scenario(sc: dict) -> str:
     for st in steps:
         if isinstance(st.get("setblock"), list):
             placed.add(tuple(st["setblock"][:3]))
-        if "build" in st or "place" in st or re.search(r"\b(?:fill|setblock|place|clone)\b", str(st.get("command", ""))):
+        if "build" in st or "place" in st or re.search(r"\b(?:fill|setblock|place|clone)\b", f"{st.get('command', '')} {st.get('ctl', '')}"):
             anything = True
         target = st.get("on") if "use" in st else st.get("interact")
         if (isinstance(target, list) and len(target) >= 3 and not anything and tuple(target[:3]) not in placed
@@ -470,6 +476,15 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
 
     port_blocks = {p.stem for p in (mod.data / "block").glob("*.json")}
     port_items = {p.stem for p in (mod.data / "item").glob("*.json")}
+    from_fluids = set()
+    for path in (mod.data / "fluid").glob("*.json"):
+        fluid = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(fluid.get("world"), dict):  # the engine makes its block and its bucket
+            from_fluids.add(path.stem)
+            if fluid["world"].get("bucket", True):
+                from_fluids.add(fluid.get("bucket_item", f"{path.stem}_bucket").split(":")[-1])
+    port_blocks |= from_fluids & set(blocks)
+    port_items |= from_fluids & set(items)
     for name in sorted(port_blocks - set(blocks)):
         problem(name, "contract", "spec-writer", "a block of the port with no contract entry (or no original)")
     for name in sorted(port_items - set(items)):
@@ -541,6 +556,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 problem(name, "level", "content-author", f"needs a level-{level} scenario ({LEVELS[level]})")
 
     def check_face(name: str, label: str, tex: str | None, want: object) -> None:
+        if want == "drawn by the original's code":
+            return  # no picture of it to compare with (a TextureFX)
         ref = parse_ref(want)
         if ref is None:
             problem(name, "contract", "content-author", f"{label}: {want!r} is not a sprite reference (sheet.png#index)")
@@ -551,6 +568,13 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         if isinstance(ref, str):
             if tex != ref:
                 problem(name, "texture", "content-author", f"{label} is {tex}; the original uses vanilla's {ref}")
+            return
+        if ref["index"] is None:
+            whole, ours = mod.sheets.sheet(ref["sheet"], None), mod.whole_texture(tex)
+            if whole is None:
+                problem(name, "contract", "content-author", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
+            elif ours is None or ours[:2] != whole[:2] or any(p != q and (p[3] or q[3]) for p, q in zip(ours[2], whole[2])):
+                problem(name, "texture", "asset-smith", f"{label}: {tex} is not {ref['sheet']}")
             return
         original = mod.sheets.sprite(ref)
         where = f"sprite {ref['index']} of {ref['sheet']}"
@@ -594,6 +618,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         if lacking:
             problem(name, "contract", "content-author",
                     f"planning/mods/{mod_id}.contract/{name}.json lacks " + ", ".join(lacking) + " (read them from the Java)")
+        if name in from_fluids:
+            continue
         blockstate = mod.json(mod.assets / "blockstates" / f"{name}.json")
         variant = default_variant(blockstate)
         if not variant or "model" not in variant:
@@ -649,6 +675,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             problem(name, "contract", "content-author",
                     f"planning/mods/{mod_id}.contract/{name}.json lacks " + ", ".join(lacking) + " (read them from the Java)")
         item = mod.json(mod.data / "item" / f"{name}.json")
+        if name in from_fluids:
+            item = {"max_stack_size": 1}
         if "max_stack" in entry and item.get("max_stack_size", None) not in (entry["max_stack"],) \
                 and not (entry["max_stack"] == 64 and "max_stack_size" not in item):
             problem(name, "item", "content-author",

@@ -72,7 +72,7 @@ The summary lists `items`, `entities`, `worldgen` and `recipes` beside `blocks`,
 
 ### Scenario steps
 
-A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row (`"area": [w, d]` for a bigger one; a `walk_speed` gets a 48-block runway), starting in creative with an empty inventory and no effects. Positions are `[dx, dy, dz]` from the patch's origin; the player stands at `[0, 0, -1.5]` facing it.
+A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row (`"area": [w, d]` for a bigger one; a `walk_speed` gets a 48-block runway), starting in creative with an empty inventory and no effects. Positions are `[dx, dy, dz]` from the patch's origin; the player stands at `[0, 0, -1.5]` facing it. One that needs another mod says so (`"with": ["buildcraft"]`): it is skipped, and named, in a session without it.
 
 | Step | Does |
 | :--- | :--- |
@@ -83,6 +83,7 @@ A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row 
 | `{"key": k, "seconds": s}`, `{"tp": [..]}`, `{"look": [yaw, pitch]}` | hold a key (space to fly a jetpack), move, turn |
 | `{"summon": type, "at": [..], "nbt": "{NoAI:1b}"}`, `{"attack": type}`, `{"interact_entity": type}` | entities (attack replies `value`: the health it took) |
 | `{"insert": [dx,dy,dz,item,n]}`, `{"click_slot": id, "right": true, "shift": true}` | a container's items, the open menu |
+| `{"click_at": [x, y], "size": [w, h], "right": true}` | a click at a spot of the open screen, which is `size` big, from its top left (a button, a cell that is no slot) |
 | measurements, each with `"save": "name"`: `{"damage": amount, "type": damage_type}` (health lost, in survival), `{"fall": height}` (fall damage), `{"jump_height": true}` (blocks risen), `{"walk_speed": seconds, "sprint": true}` (blocks a second), `{"attack": type}`, `{"attribute": id, "target": "@s"}`, `{"state": "path.in.reply"}` (`health`, `position.1`, `on_ground`), `{"blocks": [x1,y1,z1,x2,y2,z2, block?]}` (count), and `"save"` on `ctl` / `command` (the number in its reply, or `"save": {"name", "regex"\|"path"}`) | keep a number for `expect_value` |
 | `{"build": {"layers": [...], "key": {...}, "at": [..], "player": "last"\|"all", "rotate": 90}}` (or `{"build": [[dx,dy,dz,block], ...]}`) | a structure of many blocks: layers bottom to top, rows north to south, characters west to east (`" "` air, `"."` untouched); a key value `"mod:x[facing=north]"`, or `{"item": "mod:chalk", "by_player": true}` for a block a player must place (chalk, a ritual's last block, the wither's last skull: `/setblock` never runs placement logic). Cells by `/setblock` first, then by hand with horizon-ctl `place` from a spot in reach |
 | `{"break": [..]}` (a player mines it), `{"remove": [..]}` (`/setblock` air), `{"data": [dx,dy,dz,"Path"], "save": "e"}` / `{"data": {"entity": "@e[type=x,limit=1]", "path": "Health"}, "save": "h"}` | take a structure apart; read a block's or entity's NBT number (energy stored, progress, a mob's health) |

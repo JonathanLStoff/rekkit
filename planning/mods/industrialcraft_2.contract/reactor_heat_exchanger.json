@@ -1,0 +1,146 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#215",
+  "max_stack": 1,
+  "durability": 10000,
+  "scenarios": [
+    {
+      "for": [
+        "reactor_heat_exchanger"
+      ],
+      "name": "reactor_heat_exchanger moves heat to the reactor (2)",
+      "level": 2,
+      "covers": [
+        "each cycle moves up to 72 heat with the reactor"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:reactor_heat_exchanger\",count:1,components:{{\"minecraft:damage\":5000}}}}],state:'{{\"heat\":1000,\"output\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$h1 - $h0 >= 288"
+        },
+        {
+          "expect_value": "$h1 - $h0 <= 432"
+        }
+      ]
+    },
+    {
+      "for": [
+        "reactor_heat_exchanger"
+      ],
+      "name": "reactor_heat_exchanger melts when it overflows at 5000 heat (2)",
+      "level": 2,
+      "covers": [
+        "stores 5000 heat"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:quad_uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:reactor_heat_exchanger\",count:1,components:{{\"minecraft:damage\":4999}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:quad_uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:reactor_heat_exchanger\",count:1,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "^(?!.*reactor_heat_exchanger)"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "reactor_heat_exchanger"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    }
+  ]
+}

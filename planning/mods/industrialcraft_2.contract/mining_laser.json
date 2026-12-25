@@ -1,0 +1,658 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#70",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 200000,
+  "tier": 2,
+  "transfer": 120,
+  "scenarios": [
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "mining_laser stores 200000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 200000 EU at tier 2"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:mining_laser\",count:1,components:{{\"minecraft:custom_data\":{{charge:199999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 200000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "mining_laser charges 120 EU a tick (2)",
+      "level": 2,
+      "covers": [
+        "charges at 120 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:mining_laser\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 960"
+        },
+        {
+          "expect_value": "$c0 <= 1440"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "mining laser mining mode costs 1250 EU a shot (not shown: beam power) (2)",
+      "level": 2,
+      "covers": [
+        "seven modes: mining 1250 EU, low-focus 100, long-range 5000, horizontal 3000, super-heat 2500, scatter 10000, explosive 5000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:0}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:0}]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1250"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "mining laser low focus mode costs 100 EU a shot (not shown: beam power) (2)",
+      "level": 2,
+      "covers": [
+        "seven modes: mining 1250 EU, low-focus 100, long-range 5000, horizontal 3000, super-heat 2500, scatter 10000, explosive 5000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:1}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:1}]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 100"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "mining laser long range mode costs 5000 EU a shot (not shown: beam power) (2)",
+      "level": 2,
+      "covers": [
+        "seven modes: mining 1250 EU, low-focus 100, long-range 5000, horizontal 3000, super-heat 2500, scatter 10000, explosive 5000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:2}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:2}]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 5000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "mining laser horizontal mode costs 3000 EU a shot (not shown: beam power) (2)",
+      "level": 2,
+      "covers": [
+        "seven modes: mining 1250 EU, low-focus 100, long-range 5000, horizontal 3000, super-heat 2500, scatter 10000, explosive 5000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:3}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:3}]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 3000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "mining laser super heat mode costs 2500 EU a shot (not shown: beam power) (2)",
+      "level": 2,
+      "covers": [
+        "seven modes: mining 1250 EU, low-focus 100, long-range 5000, horizontal 3000, super-heat 2500, scatter 10000, explosive 5000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:4}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:4}]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 2500"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "mining laser scatter mode costs 10000 EU a shot (not shown: beam power) (2)",
+      "level": 2,
+      "covers": [
+        "seven modes: mining 1250 EU, low-focus 100, long-range 5000, horizontal 3000, super-heat 2500, scatter 10000, explosive 5000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:5}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:5}]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 10000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "mining laser explosive mode costs 5000 EU a shot (not shown: beam power) (2)",
+      "level": 2,
+      "covers": [
+        "seven modes: mining 1250 EU, low-focus 100, long-range 5000, horizontal 3000, super-heat 2500, scatter 10000, explosive 5000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:6}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:6}]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 5000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "the mining laser's mining shot hits for 5 (not shown: the other modes' power) (3)",
+      "level": 3,
+      "covers": [
+        "beam power mining 5, low-focus 5 (range 4), long-range 20, super-heat 8, scatter 12 (25 beams), explosive 12 with a blast of 5"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "give": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:0}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:0}]"
+        },
+        {
+          "look": [
+            0,
+            10
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "abs($h0 - $h1 - 5) <= 1"
+        }
+      ],
+      "area": [
+        3,
+        6
+      ]
+    },
+    {
+      "for": [
+        "mining_laser"
+      ],
+      "name": "the mining laser's long-range shot hits for 20 (not shown: the other modes' power) (3)",
+      "level": 3,
+      "covers": [
+        "beam power mining 5, low-focus 5 (range 4), long-range 20, super-heat 8, scatter 12 (25 beams), explosive 12 with a blast of 5"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "give": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:2}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:mining_laser[custom_data={charge:200000,laserSetting:2}]"
+        },
+        {
+          "look": [
+            0,
+            10
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "abs($h0 - $h1 - 20) <= 1"
+        }
+      ],
+      "area": [
+        3,
+        6
+      ]
+    }
+  ]
+}

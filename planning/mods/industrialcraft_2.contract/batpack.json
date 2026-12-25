@@ -1,0 +1,136 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#73",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 60000,
+  "tier": 1,
+  "transfer": 100,
+  "scenarios": [
+    {
+      "for": [
+        "batpack"
+      ],
+      "name": "batpack holds 60000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 60000 EU at tier 1"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:batpack\",count:1,components:{{\"minecraft:custom_data\":{{charge:59999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 60000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "batpack"
+      ],
+      "name": "batpack gives no armour (2)",
+      "level": 2,
+      "covers": [
+        "no armour protection"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "bare"
+        },
+        {
+          "equip": "industrialcraft_2:batpack",
+          "slot": "chest"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn == $bare"
+        }
+      ]
+    },
+    {
+      "for": [
+        "batpack"
+      ],
+      "name": "batpack gives 100 EU a tick to the tool in hand (not shown: the other sides) (2)",
+      "level": 2,
+      "covers": [
+        "gives EU out at 100 per tick"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:batpack[custom_data={charge:60000}]",
+          "slot": "chest"
+        },
+        {
+          "give": "industrialcraft_2:electric_hoe[custom_data={charge:0}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:electric_hoe[custom_data={charge:0}]"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$t1 - $t0 >= 800"
+        },
+        {
+          "expect_value": "$t1 - $t0 <= 1200"
+        }
+      ]
+    }
+  ]
+}

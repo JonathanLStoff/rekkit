@@ -1,0 +1,765 @@
+{
+  "shape": [
+    4.0,
+    4.0,
+    4.0,
+    12.0,
+    12.0,
+    12.0
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "ic2/sprites/block_cable.png#176"
+  },
+  "gui": null,
+  "energy": {
+    "role": "conductor"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable loss per packet over 10 cables (2)",
+      "level": 2,
+      "covers": [
+        "loss 0.5 EU per block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            10,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            11,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            11,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs($sink - 27.0) < 0.05"
+        }
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable holds at 2048 EU (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:2048}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable shows active while energy passes (3)",
+      "level": 3,
+      "covers": [
+        "every 20 ticks reads the EU that has passed through it",
+        "active while that total rises"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable.*active[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable shows inactive without energy (3)",
+      "level": 3,
+      "covers": [
+        "active while that total rises"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable.*active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable still carries after its chunk reloads (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$after > $before"
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable loses 1.0 EU per packet over 2 cables (2)",
+      "level": 2,
+      "covers": [
+        "loss 0.5 EU per block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            3,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$before - $after >= 32"
+        },
+        {
+          "expect_value": "abs(32 * ($before - $after - $sink) / ($before - $after) - 1.0) < 0.01"
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable stays under mfsu (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:10000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable joins its neighbour (4)",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            3,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$sink > 0"
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable cannot be painted (2)",
+      "level": 2,
+      "covers": [
+        "cannot be painted"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_copper_cable"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:red_painter",
+          "count": 1
+        },
+        {
+          "use": "industrialcraft_2:red_painter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "industrialcraft_2:red_painter",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_copper_cable.*color[^a-z]+red"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable(?!.*color)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable passes EU through (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$sink > 0"
+        },
+        {
+          "expect_value": "$before - $after >= $sink"
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
+      "name": "eu_detector_cable holds at 2048 EU (not shown: 2049, no source reaches it) (2)",
+      "level": 2,
+      "covers": [
+        "melts at 2049 EU or more per path"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:2048}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

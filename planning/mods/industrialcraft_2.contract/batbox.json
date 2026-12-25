@@ -1,0 +1,776 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "down": "ic2/sprites/block_electric.png#0",
+    "up": "ic2/sprites/block_electric.png#16",
+    "north": "ic2/sprites/block_electric.png#48",
+    "south": "ic2/sprites/block_electric.png#32",
+    "west": "ic2/sprites/block_electric.png#64",
+    "east": "ic2/sprites/block_electric.png#80"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "BatBox",
+    "slots": [
+      [
+        56,
+        17
+      ],
+      [
+        56,
+        53
+      ]
+    ]
+  },
+  "active_faces": {
+    "down": "ic2/sprites/block_electric.png#96",
+    "up": "ic2/sprites/block_electric.png#112",
+    "north": "ic2/sprites/block_electric.png#144",
+    "south": "ic2/sprites/block_electric.png#128",
+    "west": "ic2/sprites/block_electric.png#160",
+    "east": "ic2/sprites/block_electric.png#176"
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox explodes on an injection of mfe (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox turns with the wrench (2)",
+      "level": 2,
+      "covers": [
+        "wrench sets the output side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:batbox[facing=east]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:batbox\\[.*facing=east"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "use": "industrialcraft_2:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:batbox\\[.*facing=north"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox explodes at 33 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on any injection over 32 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:33}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:batbox"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox holds at 32 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on any injection over 32 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:batbox"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:batbox",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox accepts from the north side (4)",
+      "level": 4,
+      "covers": [
+        "accepts from five sides"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=south]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e > 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox accepts from the south side (4)",
+      "level": 4,
+      "covers": [
+        "accepts from five sides"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=north]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e > 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox accepts from the west side (4)",
+      "level": 4,
+      "covers": [
+        "accepts from five sides"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e > 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox accepts from the up side (4)",
+      "level": 4,
+      "covers": [
+        "accepts from five sides"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=down]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e > 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox accepts from the down side (4)",
+      "level": 4,
+      "covers": [
+        "accepts from five sides"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=up]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e > 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox cycles its six redstone modes (not shown: what each mode does to its signal) (4)",
+      "level": 4,
+      "covers": [
+        "redstone modes 0 to 5 (always, when full, partly full, empty, or held by redstone)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "click_at": [
+            162,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "expect_message": "Redstone Behavior: Emit if full"
+        },
+        {
+          "click_at": [
+            162,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "expect_message": "Redstone Behavior: Emit if partially filled"
+        },
+        {
+          "click_at": [
+            162,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "expect_message": "Redstone Behavior: Emit if empty"
+        },
+        {
+          "click_at": [
+            162,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "expect_message": "Redstone Behavior: Do not output energy(?! unless)"
+        },
+        {
+          "click_at": [
+            162,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "expect_message": "Redstone Behavior: Do not output energy unless full"
+        },
+        {
+          "click_at": [
+            162,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "expect_message": "Redstone Behavior: Nothing"
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "its screen shows its slots (2)",
+      "level": 2,
+      "covers": [
+        "GUI with a charge slot at [56,17] and a dischargeable slot at [56,53]"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:batbox"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1}},{{Slot:1b,id:\"industrialcraft_2:re_battery\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "industrialcraft_2:re_battery",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "industrialcraft_2:re_battery",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "batbox stores and outputs from its facing side (3)",
+      "level": 3,
+      "covers": [
+        "stores 40000 EU and outputs 32 EU per tick from its facing side"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=north]{{energy:40000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "eu_capacity"
+          ],
+          "save": "cap"
+        },
+        {
+          "expect_value": "$cap == 40000"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            0,
+            -1,
+            "energy"
+          ],
+          "save": "north"
+        },
+        {
+          "data": [
+            0,
+            0,
+            1,
+            "energy"
+          ],
+          "save": "south"
+        },
+        {
+          "expect_value": "$north >= 576"
+        },
+        {
+          "expect_value": "$north <= 640"
+        },
+        {
+          "expect_value": "$south == 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "batbox"
+      ],
+      "name": "keeps batbox energy (5)",
+      "level": 5,
+      "covers": [
+        "keeps batbox energy when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:20000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+20000"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+20000"
+          ]
+        }
+      ]
+    }
+  ]
+}

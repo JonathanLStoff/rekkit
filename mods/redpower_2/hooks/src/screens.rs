@@ -9,6 +9,9 @@ use rp2::gui::{self, Op};
 use rp2::machine::project_table;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+/// The canvas bag: its item, its menu and its screen share the id.
+pub const CANVAS_BAG: &str = "redpower_2:canvas_bag";
+
 /// Screens the original shows without the player's inventory.
 const OFF: f32 = -9999.0;
 
@@ -120,6 +123,28 @@ pub fn screen(block: &str) -> Option<Screen> {
                 ..Screen::default()
             }
         }
+        rp2::items::seed_bag::SEED_BAG_ID => Screen {
+            width: 176.0,
+            height: 167.0,
+            slots: (0..9)
+                .map(|i| Some([(62 + i % 3 * 18) as f32, (17 + i / 3 * 18) as f32]))
+                .collect(),
+            inventory_x: 8.0,
+            inventory_y: 84.0,
+            own_labels: true,
+            ..Screen::default()
+        },
+        CANVAS_BAG => Screen {
+            width: 176.0,
+            height: 167.0,
+            slots: (0..27)
+                .map(|i| Some([(8 + i % 9 * 18) as f32, (18 + i / 9 * 18) as f32]))
+                .collect(),
+            inventory_x: 8.0,
+            inventory_y: 86.0,
+            own_labels: true,
+            ..Screen::default()
+        },
         "redpower_2:buffer_chest" | "redpower_2:buffer" => {
             let mut slots: Vec<Option<[f32; 2]>> = Vec::with_capacity(27);
             for x in [44.0, 62.0, 80.0, 98.0, 116.0] {

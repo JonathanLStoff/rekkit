@@ -45,7 +45,7 @@ STATIONS = {
 }
 FUEL = "minecraft:coal"
 COMPOUND = {"none", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
-            "c_entity_attr"}
+            "c_entity_attr", "c_click_at"}
 NUMBER = r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
 
 
@@ -771,8 +771,27 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
         return [raw("10_scenario_insert", "container", p["x"], p["y"], p["z"], st["insert"][3], st["insert"][4] if len(st["insert"]) > 4 else 1),
                 wait("10_scenario_insert_lands", 2)]
     if "click_slot" in st:
-        words = ["click-slot", st["click_slot"]] + (["right"] if st.get("right") else []) + (["shift"] if st.get("shift") else [])
-        return [raw("10_scenario_click_slot", *words), wait("10_scenario_click_lands", 2)]
+        return [{"stage": "10_scenario_click_slot", "cmd": "c_click_slot",
+                 "args": {"slot": int(st["click_slot"]), "right": bool(st.get("right")), "shift": bool(st.get("shift"))}},
+                wait("10_scenario_click_lands", 2)]
+    if "click_at" in st:
+        return [{"stage": "10_scenario_click_at", "cmd": "c_click_at",
+                 "args": {"at": st["click_at"], "size": st["size"], "right": bool(st.get("right"))}},
+                wait("10_scenario_click_lands", 5)]
+    if "photo" in st:
+        name = st["photo"] if isinstance(st["photo"], str) else st["photo"]["name"]
+        return [{"stage": "10_scenario_photo", "cmd": "screenshot", "args": {"path": f"photo_{name}.png"}}]
+    if "expect_photo" in st:
+        cfg = st["expect_photo"]
+        if isinstance(cfg, str):
+            cfg = {"name": cfg}
+        else:
+            cfg = dict(cfg)
+        for k in ("diff_from", "region", "min_changed", "no_magenta", "min_colors"):
+            if k in st and k not in cfg:
+                cfg[k] = st[k]
+        return [{"stage": "10_scenario_expect_photo", "cmd": "screenshot",
+                 "args": {"path": f"photo_{cfg['name']}.png"}, "photo_check": cfg}]
     if "place" in st:
         p = at(st.get("at", [0, 0, 0]))
         x, y, z = p["x"], p["y"], p["z"]
@@ -1114,11 +1133,52 @@ def _menu_slots(menu: dict) -> list[dict]:
     return [d for d in walk(menu) if isinstance(d, dict) and isinstance(d.get("slot"), int)]
 
 
+def _click_slot_real(ctl, slot: int, right: bool = False, shift: bool = False) -> tuple[int, dict]:
+    """Click a menu/inventory slot through Horizon's real mouse+keyboard input pipeline (`ui` ->
+    `key shift down` + `click-at X Y [right]` + `key shift up`) so shift-click and native screen
+    mouse hooks run identically to a human click. Falls back to `click-slot` only when headless
+    (no renderer, so `ui` has no slot rectangles)."""
+    _, ui = ctl("ui")
+    target_id = f"slot-{slot}"
+    node = next(
+        (d for d in walk(ui) if isinstance(d, dict) and d.get("id") == target_id and isinstance(d.get("bounds"), list) and len(d["bounds"]) >= 4),
+        None,
+    )
+    if node is None:
+        words = ["click-slot", slot] + (["right"] if right else []) + (["shift"] if shift else [])
+        code, reply = ctl(*words)
+        return code, ({**reply, "fallback": "headless_click_slot"} if isinstance(reply, dict) else reply)
+    x, y, w, h = (float(v) for v in node["bounds"][:4])
+    cx, cy = round(x + w / 2.0, 2), round(y + h / 2.0, 2)
+    click_words = ["click-at", cx, cy] + (["right"] if right else [])
+    if shift:
+        ctl("key", "shift", "down")
+        ctl("wait", 1)
+    try:
+        code, reply = ctl(*click_words)
+    finally:
+        if shift:
+            ctl("key", "shift", "up")
+            ctl("wait", 1)
+    if isinstance(reply, dict):
+        reply = {**reply, "real_input": True, "slot": slot, "at": [cx, cy], "shift": shift, "right": right}
+    return code, reply
+
+
 def run_compound(ctl, step: dict) -> tuple[int, dict]:
     """Run a compound step (several horizon-ctl calls) and reply with {"ok", "value", ...}."""
     cmd, a = step["cmd"], step.get("args", {})
     if cmd == "none":
         return 0, {"ok": True}
+    if cmd == "c_click_slot":
+        return _click_slot_real(ctl, int(a["slot"]), right=bool(a.get("right")), shift=bool(a.get("shift")))
+    if cmd == "c_click_at":
+        # A mod's screen stands in the middle of the window, `size` big.
+        _, ui = ctl("ui")
+        if not isinstance(ui.get("gui_size"), list):
+            return 1, {"error": "the ui has no size", "kind": "unparsed"}
+        left, top = ((int(whole) - int(own)) // 2 for whole, own in zip(ui["gui_size"], a["size"]))
+        return ctl("click-at", left + a["at"][0], top + a["at"][1], *(["right"] if a.get("right") else []))
     if cmd == "c_damage":
         _survival(ctl)
         before = _state(ctl)
@@ -1229,9 +1289,9 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
                 src = next((d for d in _menu_slots(menu) if d["slot"] < 36 and d.get("item") == item), None)
                 if src is None:
                     return 1, {"error": f"{item} is not in the inventory to put in slot {slot}", "kind": "state"}
-                ctl("click-slot", src["slot"])
-                ctl("click-slot", slot, "right")
-                ctl("click-slot", src["slot"])
+                _click_slot_real(ctl, src["slot"])
+                _click_slot_real(ctl, slot, right=True)
+                _click_slot_real(ctl, src["slot"])
                 _, menu = ctl("menu")
         ctl("wait", a.get("ticks", 2))
         _, menu = ctl("menu")

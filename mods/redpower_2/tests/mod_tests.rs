@@ -43,9 +43,9 @@ use redpower_2::{
     TransformerState, TubePayload, Vector3, WindTurbineState, WireKind, WorldCoord,
     ATHAME_BASE_DAMAGE, ATHAME_DURABILITY, ATHAME_ENDER_DAMAGE, BLOCK_IDS,
     BLUTRICITY_CONDUCTOR_RESISTANCE, BLUTRICITY_MAX_SAFE_VOLTAGE, BLUTRICITY_WIND_MAX_VOLTAGE,
-    DISJUNCTION_PER_LEVEL_DAMAGE, HORIZON_REVISION, ITEM_IDS, MIXINS_REVISION, MOD_ID,
-    NATIVE_HOOKS_API, REPEATER_SCHEDULE, RESTRICTOR_TUBE_WEIGHT, SICKLE_CROP_RADIUS,
-    SICKLE_LEAF_RADIUS, VORPAL_CRIT_BONUS_DAMAGE, VORPAL_DECAPITATION_OVERKILL_THRESHOLD,
+    DISJUNCTION_PER_LEVEL_DAMAGE, ITEM_IDS, MOD_ID, NATIVE_HOOKS_API, REPEATER_SCHEDULE,
+    RESTRICTOR_TUBE_WEIGHT, SICKLE_CROP_RADIUS, SICKLE_LEAF_RADIUS, VORPAL_CRIT_BONUS_DAMAGE,
+    VORPAL_DECAPITATION_OVERKILL_THRESHOLD,
 };
 use rekkit_core::frequency::BundledSignal;
 use rekkit_core::grid::{GridGraph, GridNode};
@@ -1262,8 +1262,9 @@ fn test_dual_artifact_manifests_and_content_structure() {
     let native_json: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&native_json_path).unwrap()).unwrap();
     assert_eq!(native_json["id"], MOD_ID);
-    assert_eq!(native_json["horizon"], HORIZON_REVISION);
-    assert_eq!(native_json["mixins"], MIXINS_REVISION);
+    assert_eq!(native_json["game"], "26.4.1");
+    assert!(native_json.get("horizon").is_none());
+    assert!(native_json.get("mixins").is_none());
     assert_eq!(native_json["hooks"], NATIVE_HOOKS_API);
 
     // Native mixin TOML verification

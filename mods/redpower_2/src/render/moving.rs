@@ -144,6 +144,31 @@ impl Spin {
     }
 }
 
+/// How high the blulectric engine's plate stands and how far its gear has turned, in blocks and
+/// degrees, `age` ticks into a stroke of `speed` ticks out and as many back
+/// (`TileBlueEngineRenderer`).
+pub fn engine(age: f32, speed: f32) -> (f32, f32) {
+    let f = if speed > 0.0 {
+        (age / speed).rem_euclid(2.0)
+    } else {
+        0.0
+    };
+    let lift = 0.1875 * (0.5 - 0.5 * (std::f32::consts::PI * f).cos());
+    (lift, 90.0 * f)
+}
+
+/// The faces of some of the engine's parts, moved by `by`, and the sprite each is cut from.
+pub fn engine_part(
+    part: &[super::engine_parts::Part],
+    by: [f32; 3],
+) -> impl Iterator<Item = (Quad, String)> + '_ {
+    part.iter().map(move |&(corners, uv, sprite)| {
+        let corners = corners.map(|c| std::array::from_fn(|i| f32::from(c[i]) / 256.0 + by[i]));
+        let sprite = format!("redpower_2:block/compat1_{sprite:03}");
+        ((corners, uv.map(f32::from)), sprite)
+    })
+}
+
 /// The axis and degrees that lay what stands upright towards `front`.
 pub fn lay(front: &str) -> ([f32; 3], f32) {
     match front {

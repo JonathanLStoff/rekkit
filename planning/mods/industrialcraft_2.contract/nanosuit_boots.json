@@ -1,0 +1,200 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#107",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 100000,
+  "tier": 2,
+  "transfer": 160,
+  "scenarios": [
+    {
+      "for": [
+        "nanosuit_boots"
+      ],
+      "name": "nanosuit_boots takes 0.135 off a hit (2)",
+      "level": 2,
+      "covers": [
+        "absorbs 13.5% of hits and spends 800 EU per damage point"
+      ],
+      "steps": [
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "bare"
+        },
+        {
+          "equip": "industrialcraft_2:nanosuit_boots[custom_data={charge:100000}]",
+          "slot": "feet"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "abs($worn - $bare * 0.865) <= 0.5"
+        },
+        {
+          "expect_value": "abs($before - $after - 1080.0) <= 150"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nanosuit_boots"
+      ],
+      "name": "nanosuit_boots changes a fall of 9 (2)",
+      "level": 2,
+      "covers": [
+        "a fall under 8 damage is cancelled for 800 EU per point"
+      ],
+      "steps": [
+        {
+          "fall": 9,
+          "save": "bare"
+        },
+        {
+          "equip": "industrialcraft_2:nanosuit_boots[custom_data={charge:100000}]",
+          "slot": "feet"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "fall": 9,
+          "save": "worn"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$bare > 0"
+        },
+        {
+          "expect_value": "$worn == 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nanosuit_boots"
+      ],
+      "name": "nanosuit_boots stores 100000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 100000 EU at tier 2, 160 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:nanosuit_boots\",count:1,components:{{\"minecraft:custom_data\":{{charge:99999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 100000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nanosuit_boots"
+      ],
+      "name": "nanosuit_boots charges 160 EU a tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 100000 EU at tier 2, 160 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:nanosuit_boots\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 1280"
+        },
+        {
+          "expect_value": "$c0 <= 1920"
+        }
+      ]
+    }
+  ]
+}

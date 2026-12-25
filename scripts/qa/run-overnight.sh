@@ -8,7 +8,7 @@ MODEL="${OVERNIGHT_MODEL:-claude-opus-5-6}"
 MAX_PASSES=0
 MAX_CONSECUTIVE_ERRORS=4
 IDLE_SECONDS=180
-REMOTE_CONTROL=0
+REMOTE_CONTROL="auto"
 MOD="${MOD:-redpower_2}"
 PROMPT_FILE=""
 
@@ -21,6 +21,7 @@ while [ $# -gt 0 ]; do
     --max-passes) MAX_PASSES="$2"; shift 2 ;;
     --idle-seconds) IDLE_SECONDS="$2"; shift 2 ;;
     --remote-control) REMOTE_CONTROL=1; shift ;;
+    --no-remote-control) REMOTE_CONTROL=0; shift ;;
     --mod) MOD="$2"; shift 2 ;;
     --prompt-file) PROMPT_FILE="$2"; shift 2 ;;
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
@@ -29,6 +30,14 @@ done
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
+
+# Only Opus sessions enable remote control by default.
+if [ "$REMOTE_CONTROL" = "auto" ]; then
+  case "$MODEL" in
+    *[Oo][Pp][Uu][Ss]*) REMOTE_CONTROL=1 ;;
+    *) REMOTE_CONTROL=0 ;;
+  esac
+fi
 
 command -v claude >/dev/null 2>&1 || { echo "claude CLI not found on PATH." >&2; exit 1; }
 [ -n "$PROMPT_FILE" ] || PROMPT_FILE="$ROOT/scripts/qa/overnight-prompt.txt"
@@ -101,68 +110,53 @@ while [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt "$STOP_EPOCH" ]; do
   pass_out_file="$QA_DIR/pass-$run.out"
   : >"$pass_out_file"
 
+  run_headless=0
   if [ "$REMOTE_CONTROL" = 1 ]; then
     launch_prompt="Read tmp/qa/current-prompt.txt and execute all instructions autonomously. Start immediately."
     claude_args=(--remote-control --dangerously-skip-permissions)
     [ -n "$MODEL" ] && claude_args=(--model "$MODEL" "${claude_args[@]}")
     claude_args+=(-- "$launch_prompt")
 
-    log "Remote Control enabled. Watchdog idle=${IDLE_SECONDS}s, hard stop=$STOP_CLOCK."
-    claude "${claude_args[@]}" &
-    pid=$!
+    log "Remote Control enabled (foreground TTY supervisor). Watchdog idle=${IDLE_SECONDS}s, hard stop=$STOP_CLOCK."
+    PYTHON_BIN="$("$ROOT/scripts/fleet/python.sh" 2>/dev/null || command -v python3 || command -v python)"
+    sup_args=(--idle-seconds "$IDLE_SECONDS" --stop-epoch "$STOP_EPOCH" --pass-start "$pass_start")
+    [ "$UNTIL_LIMIT" = 1 ] && sup_args+=(--until-limit)
 
-    while kill -0 "$pid" 2>/dev/null; do
-      sleep 10
-      kill -0 "$pid" 2>/dev/null || break
-
-      if [ "$UNTIL_LIMIT" != 1 ] && [ "$(date +%s)" -ge "$STOP_EPOCH" ]; then
+    "$PYTHON_BIN" "$ROOT/scripts/qa/claude_supervised.py" "${sup_args[@]}" -- "${claude_args[@]}"
+    sup_rc=$?
+    case "$sup_rc" in
+      42)
+        log "Detected Claude usage/rate limit in session log. Stopping loop."
+        hit_limit=1
+        exit_code=0
+        ;;
+      43)
+        log "Claude idle for ${IDLE_SECONDS}s with no active tool processes. Restarting with a fresh pass."
+        restarted_for_idle=1
+        exit_code=0
+        ;;
+      44)
         log "Reached stop time ($STOP_CLOCK). Stopping Claude pass #$run."
-        kill -TERM "$pid" 2>/dev/null || true
         hit_stop_time=1
-        break
-      fi
-
-      latest_log="$(python3 - "$CLAUDE_PROJECTS_DIR" "$((pass_start - 5))" <<'PY'
-import pathlib, sys
-root, since = pathlib.Path(sys.argv[1]), int(sys.argv[2])
-best, best_m = "", 0
-if root.is_dir():
-    for p in root.rglob("*.jsonl"):
-        try:
-            m = p.stat().st_mtime
-        except OSError:
-            continue
-        if m >= since and m > best_m:
-            best_m, best = m, str(p)
-print(best)
-PY
-)"
-      if [ -n "$latest_log" ]; then
-        tail_text="$(tail -n 25 "$latest_log" 2>/dev/null || true)"
-        if printf '%s\n' "$tail_text" | grep -Eiq "$LIMIT_RE" \
-           && printf '%s\n' "$tail_text" | grep -Eiq '"isApiErrorMessage"[[:space:]]*:[[:space:]]*true|rate_limit|credit balance|hit your limit|resets '; then
-          log "Detected Claude usage/rate limit in $(basename "$latest_log"). Stopping loop."
-          kill -TERM "$pid" 2>/dev/null || true
-          hit_limit=1
-          break
-        fi
-        mtime="$(stat -f %m "$latest_log" 2>/dev/null || echo "$pass_start")"
-        idle_sec=$(( $(date +%s) - mtime ))
-        if [ "$idle_sec" -ge "$IDLE_SECONDS" ] && ! pgrep -P "$pid" >/dev/null 2>&1; then
-          log "Claude idle for ${idle_sec}s with no active tool processes. Restarting with a fresh pass."
-          kill -TERM "$pid" 2>/dev/null || true
-          restarted_for_idle=1
-          break
-        fi
-      fi
-    done
-
-    wait "$pid" 2>/dev/null
-    exit_code=$?
-    if [ "$restarted_for_idle" = 1 ] || [ "$hit_stop_time" = 1 ] || [ "$hit_limit" = 1 ]; then
-      exit_code=0
-    fi
+        exit_code=0
+        ;;
+      45)
+        log "No interactive console TTY detected for --remote-control; falling back to headless -p mode for pass #$run."
+        run_headless=1
+        ;;
+      130)
+        log "Interrupted by user. Stopping overnight loop."
+        exit 130
+        ;;
+      *)
+        exit_code="$sup_rc"
+        ;;
+    esac
   else
+    run_headless=1
+  fi
+
+  if [ "$run_headless" = 1 ]; then
     claude_args=(--dangerously-skip-permissions -p "$(cat "$CURRENT_PROMPT_FILE")")
     [ -n "$MODEL" ] && claude_args=(--model "$MODEL" "${claude_args[@]}")
 

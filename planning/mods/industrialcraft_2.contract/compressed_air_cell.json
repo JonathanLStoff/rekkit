@@ -1,0 +1,84 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#231",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "compressed_air_cell"
+      ],
+      "name": "a scuba helmet swaps one air cell at breath 100 or less (not shown: nothing) (4)",
+      "level": 4,
+      "covers": [
+        "the scuba helmet uses one at breath 100 or less, adding 150 breath"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "industrialcraft_2:scuba_helmet",
+          "slot": "head"
+        },
+        {
+          "give": "industrialcraft_2:compressed_air_cell",
+          "count": 1
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Air"
+          ],
+          "save": {
+            "name": "a",
+            "regex": "Air\\D+(-?\\d+)"
+          }
+        },
+        {
+          "expect_item": [
+            "industrialcraft_2:compressed_air_cell",
+            "==0"
+          ]
+        },
+        {
+          "expect_value": "$a > 100"
+        }
+      ]
+    }
+  ]
+}

@@ -9066,6 +9066,168 @@ pub mod rp2 {
                 }
             }
         }
+        pub mod covers {
+            //! Cover items and blocks by name, and the parts one shared block holds (`CoverLib`'s materials,
+            //! as `RedPowerBase` and `RedPowerWorld` number them).
+
+            use super::multipart::{
+                TileCovered, cover_value_to_damage, damage_to_cover_data, ray_box,
+            };
+
+            /// The materials with their original numbers, which saved covers keep.
+            const MATERIALS: [(u8, &str); 64] = [
+                (0, "cobblestone"),
+                (1, "stone"),
+                (2, "oak_planks"),
+                (3, "sandstone"),
+                (4, "mossy_cobblestone"),
+                (5, "bricks"),
+                (6, "obsidian"),
+                (7, "glass"),
+                (8, "dirt"),
+                (9, "clay"),
+                (10, "bookshelf"),
+                (11, "netherrack"),
+                (12, "oak_log"),
+                (13, "spruce_log"),
+                (14, "birch_log"),
+                (15, "soul_sand"),
+                (16, "smooth_stone"),
+                (17, "iron_block"),
+                (18, "gold_block"),
+                (19, "diamond_block"),
+                (20, "lapis_block"),
+                (21, "snow_block"),
+                (22, "pumpkin"),
+                (23, "stone_bricks"),
+                (24, "mossy_stone_bricks"),
+                (25, "cracked_stone_bricks"),
+                (26, "nether_bricks"),
+                (27, "chiseled_stone_bricks"),
+                (28, "spruce_planks"),
+                (29, "birch_planks"),
+                (30, "jungle_planks"),
+                (31, "chiseled_sandstone"),
+                (32, "white_wool"),
+                (33, "orange_wool"),
+                (34, "magenta_wool"),
+                (35, "light_blue_wool"),
+                (36, "yellow_wool"),
+                (37, "lime_wool"),
+                (38, "pink_wool"),
+                (39, "gray_wool"),
+                (40, "light_gray_wool"),
+                (41, "cyan_wool"),
+                (42, "purple_wool"),
+                (43, "blue_wool"),
+                (44, "brown_wool"),
+                (45, "green_wool"),
+                (46, "red_wool"),
+                (47, "black_wool"),
+                (48, "marble"),
+                (49, "basalt"),
+                (50, "marble_brick"),
+                (51, "basalt_cobblestone"),
+                (52, "basalt_brick"),
+                (53, "rubber_log"),
+                (54, "block_ruby"),
+                (55, "block_green_sapphire"),
+                (56, "block_sapphire"),
+                (57, "basalt_chiseled"),
+                (58, "basalt_paver"),
+                (64, "cut_sandstone"),
+                (65, "jungle_log"),
+                (66, "block_silver"),
+                (67, "block_tin"),
+                (68, "copper_block"),
+            ];
+
+            /// The thicknesses the port has as items, with the plate's item damage class.
+            const SIZES: [(i32, &str); 3] = [(0, "cover"), (16, "panel"), (17, "half")];
+
+            /// The `facing` of a lone cover block in each face slot: it looks away from the face it lies on.
+            const FACINGS: [&str; 6] = ["up", "down", "south", "north", "east", "west"];
+
+            /// Every cover, panel and half block.
+            pub fn ids() -> impl Iterator<Item = String> {
+                SIZES.iter().flat_map(|(_, size)| {
+                    MATERIALS
+                        .iter()
+                        .map(move |(_, material)| format!("redpower_2:{size}_{material}"))
+                })
+            }
+
+            /// A cover item's plate damage.
+            pub fn damage(id: &str) -> Option<i32> {
+                let (size, material) = id.strip_prefix("redpower_2:")?.split_once('_')?;
+                let class = SIZES.iter().find(|s| s.1 == size)?.0;
+                let number = MATERIALS.iter().find(|m| m.1 == material)?.0;
+                Some(class << 8 | i32::from(number))
+            }
+
+            /// The item of the cover `cov` in `slot`.
+            pub fn id(slot: usize, cov: i32) -> Option<String> {
+                let damage = cover_value_to_damage(slot, cov);
+                let size = SIZES.iter().find(|s| s.0 == damage >> 8)?.1;
+                let material = MATERIALS
+                    .iter()
+                    .find(|m| i32::from(m.0) == damage & 0xFF)?
+                    .1;
+                Some(format!("redpower_2:{size}_{material}"))
+            }
+
+            /// The slots and values of the covers in `tile`.
+            pub fn parts(tile: &TileCovered) -> impl Iterator<Item = (usize, i32)> + '_ {
+                let held = tile.covers.iter().enumerate();
+                held.filter(|(slot, _)| tile.cover_sides & (1 << slot) != 0)
+                    .map(|(slot, &cov)| (slot, i32::from(cov)))
+            }
+
+            /// A lone cover block as a tile.
+            pub fn lone(block: &str, facing: &str) -> Option<TileCovered> {
+                let slot = FACINGS.iter().position(|&f| f == facing)?;
+                let mut tile = TileCovered {
+                    cover_sides: 1 << slot,
+                    ..TileCovered::default()
+                };
+                tile.covers[slot] = (damage_to_cover_data(damage(block)?) & 0xFFFF) as i16;
+                Some(tile)
+            }
+
+            /// The lone cover block, and its facing, that stands for a tile with one face cover.
+            pub fn as_lone(tile: &TileCovered) -> Option<(String, &'static str)> {
+                let mut held = parts(tile);
+                let (slot, cov) = held.next()?;
+                if held.next().is_some() {
+                    return None;
+                }
+                Some((id(slot, cov)?, FACINGS.get(slot)?))
+            }
+
+            /// The part whose surface `point` (from the block's corner) is on, seen against `normal`.
+            pub fn part_at(tile: &TileCovered, point: [f64; 3], normal: [i32; 3]) -> Option<usize> {
+                let inside: [f64; 3] =
+                    std::array::from_fn(|i| point[i] - f64::from(normal[i]) * 0.01);
+                parts(tile).map(|(slot, _)| slot).find(|&slot| {
+                    tile.part_bounds(slot).is_some_and(|b| {
+                        (0..3).all(|i| (f64::from(b[i])..=f64::from(b[i + 3])).contains(&inside[i]))
+                    })
+                })
+            }
+
+            /// The first part a look from `eye` along `view` meets, both from the block's corner.
+            pub fn looked_at(tile: &TileCovered, eye: [f64; 3], view: [f64; 3]) -> Option<usize> {
+                let end: [f64; 3] = std::array::from_fn(|i| eye[i] + view[i] * 16.0);
+                let distance = |slot: usize| {
+                    let bounds = tile.part_bounds(slot)?.map(f64::from);
+                    Some(ray_box(&bounds, eye, end)?.dist_sq)
+                };
+                parts(tile)
+                    .filter_map(|(slot, _)| Some((distance(slot)?, slot)))
+                    .min_by(|a, b| a.0.total_cmp(&b.0))
+                    .map(|(_, slot)| slot)
+            }
+        }
         pub mod foundation {
             //! Core runtime foundation: orientation math (`MathLib`, `Matrix3`, `Quat`), floppy disk image
             //! utilities (`DiskLib`), recipe matching (`CraftLib`, `OreStack`) and the VLC packet descriptors
@@ -16640,6 +16802,17 @@ g 0\nf 1/1 2/2 3/3 4/4\ng 1_2\nf 4/4 3/3 2/2 1/1\nusemtl foo\n";
                     let wind = (at(2) * 48 / 13333).clamp(0, 48) as f32;
                     p.part([55.0, 65.0 - wind], [176.0, 0.0], [5.0, 3.0]);
                     p.titles("Wind Turbine", 60.0, [8.0, 73.0]);
+                    p
+                }
+                "seed_bag" => {
+                    // The original draws the game's own trap screen.
+                    let mut p = Page::new("gui/container/dispenser", [176.0, 167.0]);
+                    p.titles("Seed Bag", 65.0, [8.0, 75.0]);
+                    p
+                }
+                "canvas_bag" => {
+                    let mut p = Page::new("redpower_2:gui/baggui", [176.0, 167.0]);
+                    p.titles("Canvas Bag", 8.0, [8.0, 75.0]);
                     p
                 }
                 "buffer" | "buffer_chest" => {
@@ -40388,6 +40561,60 @@ pub const WINDMILL: [Blade; 38] = [
                 }
             }
         }
+        pub mod engine_parts {
+            //! Written by gen_content.py from the original's btengine2.obj and btengine3.obj: what moves on the
+            //! blulectric engine, standing upright.
+
+            /// A face: its corners in 256ths of a block, its part of its sprite in pixels, and which sprite of
+            /// compat1.png that is.
+            pub type Part = ([[i16; 3]; 4], [i16; 4], u8);
+
+            #[rustfmt::skip]
+pub const PLATE: [Part; 6] = [
+    ([[32, 160, 32], [32, 208, 32], [224, 208, 32], [224, 160, 32]], [14, 16, 2, 13], 26),
+    ([[224, 208, 224], [224, 160, 224], [224, 160, 32], [224, 208, 32]], [2, 13, 14, 16], 26),
+    ([[32, 208, 224], [32, 160, 224], [224, 160, 224], [224, 208, 224]], [2, 13, 14, 16], 26),
+    ([[32, 160, 224], [32, 208, 224], [32, 208, 32], [32, 160, 32]], [14, 16, 2, 13], 26),
+    ([[32, 160, 32], [224, 160, 32], [224, 160, 224], [32, 160, 224]], [14, 14, 2, 2], 25),
+    ([[32, 208, 224], [224, 208, 224], [224, 208, 32], [32, 208, 32]], [2, 2, 14, 14], 25),
+];
+
+            #[rustfmt::skip]
+pub const GEAR: [Part; 32] = [
+    ([[23, 24, -116], [23, -24, -116], [0, -24, -118], [0, 24, -118]], [3, 9, 5, 12], 26),
+    ([[79, 24, -33], [79, -24, -33], [98, -24, -66], [98, 24, -66]], [10, 9, 13, 12], 26),
+    ([[83, 24, 83], [83, -24, 83], [71, -24, 48], [71, 24, 48]], [5, 9, 8, 12], 26),
+    ([[-23, 24, 116], [-23, -24, 116], [0, -24, 118], [0, 24, 118]], [3, 9, 5, 12], 26),
+    ([[-79, 24, 33], [-79, -24, 33], [-98, -24, 66], [-98, 24, 66]], [10, 9, 13, 12], 26),
+    ([[-71, 24, -48], [-71, -24, -48], [-79, -24, -33], [-79, 24, -33]], [8, 9, 10, 12], 26),
+    ([[0, 24, -118], [0, -24, -118], [-17, -24, -84], [-17, 24, -84]], [5, 9, 8, 12], 26),
+    ([[98, 24, -66], [98, -24, -66], [83, -24, -83], [83, 24, -83]], [5, 12, 3, 9], 26),
+    ([[71, 24, 48], [71, -24, 48], [79, -24, 33], [79, 24, 33]], [8, 9, 10, 12], 26),
+    ([[0, 24, 118], [0, -24, 118], [17, -24, 84], [17, 24, 84]], [5, 9, 8, 12], 26),
+    ([[-98, 24, 66], [-98, -24, 66], [-83, -24, 83], [-83, 24, 83]], [3, 9, 5, 12], 26),
+    ([[-79, 24, -33], [-79, -24, -33], [-116, -24, -23], [-116, 24, -23]], [10, 9, 13, 12], 26),
+    ([[-17, 24, -84], [-17, -24, -84], [-33, -24, -79], [-33, 24, -79]], [8, 9, 10, 12], 26),
+    ([[83, 24, -83], [83, -24, -83], [48, -24, -71], [48, 24, -71]], [5, 9, 8, 12], 26),
+    ([[79, 24, 33], [79, -24, 33], [116, -24, 23], [116, 24, 23]], [10, 9, 13, 12], 26),
+    ([[17, 24, 84], [17, -24, 84], [33, -24, 79], [33, 24, 79]], [8, 9, 10, 12], 26),
+    ([[-83, 24, 83], [-83, -24, 83], [-48, -24, 71], [-48, 24, 71]], [5, 9, 8, 12], 26),
+    ([[-116, 24, -23], [-116, -24, -23], [-118, -24, 0], [-118, 24, 0]], [3, 9, 5, 12], 26),
+    ([[-33, 24, -79], [-33, -24, -79], [-66, -24, -98], [-66, 24, -98]], [10, 9, 13, 12], 26),
+    ([[48, 24, -71], [48, -24, -71], [33, -24, -79], [33, 24, -79]], [8, 9, 10, 12], 26),
+    ([[84, -24, -17], [84, 24, -17], [118, 24, 0], [118, -24, 0]], [8, 12, 5, 9], 26),
+    ([[118, -24, 0], [118, 24, 0], [116, 24, 23], [116, -24, 23]], [5, 12, 3, 9], 26),
+    ([[33, 24, 79], [33, -24, 79], [66, -24, 98], [66, 24, 98]], [10, 9, 13, 12], 26),
+    ([[-48, 24, 71], [-48, -24, 71], [-33, -24, 79], [-33, 24, 79]], [8, 9, 10, 12], 26),
+    ([[-118, 24, 0], [-118, -24, 0], [-84, -24, 17], [-84, 24, 17]], [5, 9, 8, 12], 26),
+    ([[-66, 24, -98], [-66, -24, -98], [-83, -24, -83], [-83, 24, -83]], [3, 9, 5, 12], 26),
+    ([[33, 24, -79], [33, -24, -79], [23, -24, -116], [23, 24, -116]], [10, 9, 13, 12], 26),
+    ([[84, 24, -17], [84, -24, -17], [79, -24, -33], [79, 24, -33]], [8, 9, 10, 12], 26),
+    ([[66, 24, 98], [66, -24, 98], [83, -24, 83], [83, 24, 83]], [3, 9, 5, 12], 26),
+    ([[-33, 24, 79], [-33, -24, 79], [-23, -24, 116], [-23, 24, 116]], [10, 9, 13, 12], 26),
+    ([[-84, 24, 17], [-84, -24, 17], [-79, -24, 33], [-79, 24, 33]], [8, 9, 10, 12], 26),
+    ([[-83, 24, -83], [-83, -24, -83], [-71, -24, -48], [-71, 24, -48]], [5, 9, 8, 12], 26),
+];
+        }
         pub mod highlight {
             //! Microblock Selection Box & Raytracing Highlight (`RenderHighlight`).
             //!
@@ -41266,6 +41493,32 @@ pub const WINDMILL: [Blade; 38] = [
                     let steps = self.phase as f64 + self.rate as f64 * after;
                     (360.0 * (steps / Self::TURN).fract()) as f32
                 }
+            }
+
+            /// How high the blulectric engine's plate stands and how far its gear has turned, in blocks and
+            /// degrees, `age` ticks into a stroke of `speed` ticks out and as many back
+            /// (`TileBlueEngineRenderer`).
+            pub fn engine(age: f32, speed: f32) -> (f32, f32) {
+                let f = if speed > 0.0 {
+                    (age / speed).rem_euclid(2.0)
+                } else {
+                    0.0
+                };
+                let lift = 0.1875 * (0.5 - 0.5 * (std::f32::consts::PI * f).cos());
+                (lift, 90.0 * f)
+            }
+
+            /// The faces of some of the engine's parts, moved by `by`, and the sprite each is cut from.
+            pub fn engine_part(
+                part: &[super::engine_parts::Part],
+                by: [f32; 3],
+            ) -> impl Iterator<Item = (Quad, String)> + '_ {
+                part.iter().map(move |&(corners, uv, sprite)| {
+                    let corners =
+                        corners.map(|c| std::array::from_fn(|i| f32::from(c[i]) / 256.0 + by[i]));
+                    let sprite = format!("redpower_2:block/compat1_{sprite:03}");
+                    ((corners, uv.map(f32::from)), sprite)
+                })
             }
 
             /// The axis and degrees that lay what stands upright towards `front`.

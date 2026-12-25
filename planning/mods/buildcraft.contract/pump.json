@@ -1,0 +1,275 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "up": "buildcraft/blocks/blocks.png#101",
+    "down": "buildcraft/blocks/blocks.png#100",
+    "side": "buildcraft/blocks/blocks.png#99"
+  },
+  "gui": null,
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "pump"
+      ],
+      "name": "keeps its liquid (5)",
+      "level": 5,
+      "covers": [
+        "keeps its liquid when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pump{{fluids:[{{Fluid:\"minecraft:water\",Amount:700}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+700\\b"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+700\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pump"
+      ],
+      "name": "has no screen (2)",
+      "level": 2,
+      "covers": [
+        "right-click has no GUI; bottom 100, top 101, sides 99, hardness 5"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pump"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?!.*\"slot-)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "pump"
+      ],
+      "name": "holds a bucket (3)",
+      "level": 3,
+      "covers": [
+        "holds 1000 mB"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSS",
+                "SOOS",
+                "SSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone",
+              "O": "buildcraft:oil[level=0]"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pump{{mj:100.0f}}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "fluids[0].Amount"
+          ],
+          "save": "held"
+        },
+        {
+          "expect_value": "$held == 1000"
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            1,
+            2,
+            0,
+            1,
+            "buildcraft:oil",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pump"
+      ],
+      "name": "empties a pool into a tank (4)",
+      "level": 4,
+      "covers": [
+        "draws 10 MJ per pumped block and pumps the same liquid from a flood fill of radius 64, outputs to an adjacent tank"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSS",
+                "SOOS",
+                "SSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone",
+              "O": "buildcraft:oil[level=0]"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pump{{mj:100.0f}}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 500
+        },
+        {
+          "data": [
+            1,
+            2,
+            1,
+            "fluids[0].Amount"
+          ],
+          "save": "came"
+        },
+        {
+          "expect_value": "$came == 2000"
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            1,
+            2,
+            0,
+            1,
+            "buildcraft:oil",
+            "==0"
+          ]
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "mj"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left <= 80"
+        },
+        {
+          "expect_value": "$left >= 70"
+        }
+      ]
+    }
+  ]
+}

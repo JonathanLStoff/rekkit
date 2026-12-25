@@ -1,0 +1,133 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#46",
+  "max_stack": 1,
+  "durability": 260,
+  "scenarios": [
+    {
+      "for": [
+        "cf_backpack"
+      ],
+      "name": "a CF backpack holds 259 pellets (not shown: the 100 EU per spray) (2)",
+      "level": 2,
+      "covers": [
+        "holds 259 CF pellets (its damage counts them)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:cf_sprayer[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:cf_sprayer[custom_data={charge:10000}]"
+        },
+        {
+          "equip": "industrialcraft_2:cf_backpack[damage=258,max_damage=260]",
+          "slot": "chest"
+        },
+        {
+          "use": "industrialcraft_2:cf_sprayer[custom_data={charge:10000}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "cf_backpack\\D*damage\\D+(\\d+)"
+          }
+        },
+        {
+          "use": "industrialcraft_2:cf_sprayer[custom_data={charge:10000}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d2",
+            "regex": "cf_backpack\\D*damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d1 == 259"
+        },
+        {
+          "expect_value": "$d2 == 259"
+        }
+      ]
+    },
+    {
+      "for": [
+        "cf_backpack"
+      ],
+      "name": "each CF spray uses one pellet from the backpack (2)",
+      "level": 2,
+      "covers": [
+        "each spray uses one"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:cf_backpack[damage=5]",
+          "count": 1
+        },
+        {
+          "give": "industrialcraft_2:cf_sprayer",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:cf_sprayer"
+        },
+        {
+          "use": "industrialcraft_2:cf_sprayer",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 6\\b"
+        }
+      ]
+    }
+  ]
+}

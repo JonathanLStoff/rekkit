@@ -1,0 +1,307 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#114"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_liquids_stone"
+      ],
+      "name": "joins only its own kind",
+      "level": 3,
+      "covers": [
+        "joins a pipe of its own kind and no other"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_gold"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone.*east[^a-z]+true.*"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone.*west[^a-z]+false.*"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_liquids_stone"
+      ],
+      "name": "a section holds 250 mB (2)",
+      "level": 2,
+      "covers": [
+        "stone liquid pipe, 250 mB per section"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_liquids_emerald{{mj:4.0f}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "amount_mb\\W+250\\b"
+          ]
+        },
+        {
+          "data": [
+            -1,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left > 6500"
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_liquids_stone"
+      ],
+      "name": "its rate beside a pipe of the other rate (3)",
+      "level": 3,
+      "covers": [
+        "flowRate 10 per tick, travelDelay 12; refuses cobblestone pipes"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_liquids_emerald{{mj:4.0f}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            -1,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "buildcraft:pipe_liquids_gold"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_liquids_emerald{{mj:4.0f}}"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "this"
+        },
+        {
+          "data": [
+            2,
+            0,
+            2,
+            "fluids[0].Amount"
+          ],
+          "save": "other"
+        },
+        {
+          "expect_value": "$this > 0"
+        },
+        {
+          "expect_value": "$other > $this * 2"
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_liquids_stone"
+      ],
+      "name": "joins (3)",
+      "level": 3,
+      "covers": [
+        "flowRate 10 per tick, travelDelay 12; refuses cobblestone pipes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone.*east[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_stone.*west[^a-z]+true"
+          ]
+        }
+      ]
+    }
+  ]
+}

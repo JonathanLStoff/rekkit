@@ -3,6 +3,7 @@
 pub mod blades;
 pub mod context;
 pub mod covers;
+pub mod engine_parts;
 pub mod highlight;
 pub mod lib;
 pub mod machine_power_renders;

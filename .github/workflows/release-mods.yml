@@ -1,35 +1,27 @@
-# Releases every mod under mods/ (but example_mod) whose version is new, each as its own GitHub
-# release <id>-<version> (never bundled): tests and packs it, signs its .hmod and .hnmod with
-# minisign, and publishes the four files. A full release is the submission: Horizon's registry reads
-# the releases of a listed project's repository within the hour and publishes the version
-# (horizon/docs/mods.md, "Publish your mod"). A mod that still ships any of the original mod's art or
-# sound is published as a pre-release instead, which the registry skips (.agents/release.md).
+# Repo-versioned release pipeline for Rekkit 26.4.1 single-package .hmod mods:
+#   - Push to `rel-<num>` (e.g. `rel-0.1.0`): creates GitHub release `v<num>` and builds/uploads
+#     every complete mod (`<id>-<mod_version>.hmod` + `.minisig`).
+#   - Push to `main`: finds every complete mod whose version bumped compared to the current release
+#     and uploads the updated `<id>-<mod_version>.hmod` + `.minisig` directly onto that release.
 #
-# Only a mod the port process has packaged (its step 9 Package story closed in the issue tracker, read from
-# the committed issues/) is considered. Such a mod whose shipped files (content/, native/,
-# src/) changed since its last release without a version bump fails the run, on pull requests too
-# (scripts/release_plan.py).
-#
-# Needs, once:
-#   secrets MINISIGN_SECRET_KEY  the contents of ~/.minisign/minisign.key (from `minisign -G`)
-#           MINISIGN_PASSWORD    its password (leave unset for a key made with `minisign -G -W`)
-#   minisign.pub                 the public key, committed at the repository root
-# The release job runs in the `mod-release` environment: give it required reviewers in
-# Settings → Environments to approve each release before anything is signed.
+# Release gates (enforced by scripts/release_plan.py):
+#   1. Complete 26.4.1 hooks/ crate + content/horizon-mod.toml
+#   2. Human-approved Rust rename (`mods/<id>/rekkit-release.json` brand_approved=true)
+#   3. 0 copied original assets remaining (`make assets-inf`)
 name: Release mods
 
 on:
   push:
-    branches: [main]
+    branches:
+      - "rel-*"
+      - "main"
+  pull_request:
     paths:
       - "mods/**"
-      - "issues/**"
-      - "minisign.pub"
-      - "scripts/pack_mod.py"
+      - "crates/**"
+      - "scripts/package_hooks.py"
       - "scripts/release_plan.py"
       - ".github/workflows/release-mods.yml"
-  pull_request:
-    paths: ["mods/**"]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +29,7 @@ permissions:
 
 defaults:
   run:
-    shell: bash # -eo pipefail: a failed command anywhere in a pipe fails the step
+    shell: bash
 
 concurrency:
   group: release-mods-${{ github.ref }}
@@ -47,21 +39,61 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      release_tag: ${{ steps.plan.outputs.release_tag }}
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # every tag, to compare each mod with its last release
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - id: plan
-        run: python scripts/release_plan.py --exclude example_mod
+        run: |
+          branch="${GITHUB_REF_NAME:-main}"
+          if [[ "$branch" == rel-* ]]; then
+            num="${branch#rel-}"
+            tag="${num}"
+            [[ "$tag" == v* ]] || tag="v${tag}"
+            echo "mode=rel" >> "$GITHUB_OUTPUT"
+            python scripts/release_plan.py --mode rel --release-tag "$tag" --exclude example_mod
+          else
+            echo "mode=main" >> "$GITHUB_OUTPUT"
+            python scripts/release_plan.py --mode main --exclude example_mod
+          fi
+
+  ensure-release:
+    needs: plan
+    if: github.event_name != 'pull_request' && needs.plan.outputs.mode == 'rel' && needs.plan.outputs.release_tag != ''
+    runs-on: ubuntu-latest
+    environment: mod-release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.plan.outputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create repo release if missing
+        run: |
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            num="${RELEASE_TAG#v}"
+            gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Rekkit $num" \
+              --notes "Rekkit release $num — 26.4.1 single-package .hmod builds."
+          fi
 
   release:
-    needs: plan
-    if: github.event_name != 'pull_request' && needs.plan.outputs.count != '0'
+    needs: [plan, ensure-release]
+    if: |
+      always() &&
+      github.event_name != 'pull_request' &&
+      needs.plan.result == 'success' &&
+      (needs.ensure-release.result == 'success' || needs.ensure-release.result == 'skipped') &&
+      needs.plan.outputs.count != '0'
     runs-on: ubuntu-latest
     environment: mod-release
     permissions:
@@ -73,16 +105,13 @@ jobs:
     env:
       ID: ${{ matrix.id }}
       VERSION: ${{ matrix.version }}
-      TAG: ${{ matrix.tag }}
-      PREVIOUS_TAG: ${{ matrix.previous_tag }}
-      PRERELEASE: ${{ matrix.prerelease }}
-      ORIGINALS: ${{ matrix.originals }}
-      OUT: mods/${{ matrix.id }}/target/horizon-mod
+      RELEASE_TAG: ${{ matrix.release_tag }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          submodules: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -91,63 +120,41 @@ jobs:
       - name: Test
         run: cargo test --manifest-path "mods/$ID/Cargo.toml"
 
-      - name: Pack
-        run: python scripts/pack_mod.py --mod "$ID"
-
-      - name: Check the registry's key
-        # A listed project with a key refuses versions signed by any other: stop before releasing.
+      - name: Package 26.4.1 single-package .hmod
         run: |
-          test -f minisign.pub || { echo "::error::Commit your minisign public key as minisign.pub (minisign -G writes it)"; exit 1; }
-          ours="$(sed -n 2p minisign.pub)"
-          entry="$(curl -fsSL https://horizon-rust.github.io/horizon-mods/index.json \
-            | jq -c --arg id "$ID" '.projects[] | select(.id == $id)')" || entry=""
-          listed_key="$(jq -r '.key // ""' <<<"$entry")"
-          if [ -n "$listed_key" ] && [ "$listed_key" != "$ours" ]; then
-            echo "::error::The registry lists $ID with key $listed_key, not minisign.pub's $ours"; exit 1
-          fi
-          echo "LISTED=${entry:+yes}" >> "$GITHUB_ENV"
+          python scripts/package_hooks.py "$ID"
+          mkdir -p target/release-artifacts
+          python - "$ID" "$VERSION" <<'PY'
+          import sys, zipfile
+          from pathlib import Path
+          mod_id, version = sys.argv[1], sys.argv[2]
+          src = Path("target/package") / mod_id
+          out = Path("target/release-artifacts") / f"{mod_id}-{version}.hmod"
+          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+              for p in sorted(src.rglob("*")):
+                  if p.is_file():
+                      zi = zipfile.ZipInfo(p.relative_to(src).as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
+                      zf.writestr(zi, p.read_bytes())
+          print(f"Built {out} ({out.stat().st_size} bytes)")
+          PY
 
-      - name: Sign
+      - name: Sign with minisign
         env:
           MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
           MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
         run: |
+          test -f minisign.pub || { echo "::error::Commit your minisign public key as minisign.pub"; exit 1; }
           test -n "$MINISIGN_SECRET_KEY" || { echo "::error::Set the MINISIGN_SECRET_KEY secret"; exit 1; }
           sudo apt-get update -qq && sudo apt-get install -y -qq minisign >/dev/null
           key="$RUNNER_TEMP/minisign.key"
           (umask 077; printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key")
           trap 'rm -f "$key"' EXIT
-          for f in "$OUT/$ID.hmod" "$OUT/$ID.hnmod"; do
-            # minisign reads the password from stdin when it is not a terminal.
-            printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m "$f" -t "$ID $VERSION $(basename "$f")"
-            minisign -V -p minisign.pub -m "$f"
-          done
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m "$art" -t "$ID $VERSION $(basename "$art")"
+          minisign -V -p minisign.pub -m "$art"
 
-      - name: Publish the release
+      - name: Upload to repo release
         run: |
-          credits="$(jq -r '.credits // empty' "mods/$ID/asset-map.json" 2>/dev/null || true)"
-          {
-            echo "$ID $VERSION"
-            echo
-            if [ "$PRERELEASE" = "true" ]; then
-              echo "**Test build.** It still contains $ORIGINALS texture/sound file(s) from the original mod, kept"
-              echo "for testing until Rekkit's own art replaces them, so it is a pre-release and Horizon's registry"
-              echo "does not list it.${credits:+ Original art: $credits.}"
-              echo
-            fi
-            if [ -n "$PREVIOUS_TAG" ]; then range="$PREVIOUS_TAG..HEAD"; else range=HEAD; fi
-            git log --no-merges --format='- %s (%h)' "$range" -- "mods/$ID"
-          } > "$RUNNER_TEMP/notes.md"
-          pre=(); [ "$PRERELEASE" = "true" ] && pre=(--prerelease)
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$ID $VERSION" "${pre[@]}" \
-            --notes-file "$RUNNER_TEMP/notes.md" --latest=false \
-            "$OUT/$ID.hmod" "$OUT/$ID.hmod.minisig" "$OUT/$ID.hnmod" "$OUT/$ID.hnmod.minisig"
-          {
-            echo "### $ID $VERSION released$([ "$PRERELEASE" = "true" ] && echo " as a pre-release ($ORIGINALS original asset(s))")"
-            echo "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
-            if [ -z "$LISTED" ]; then
-              echo
-              echo "$ID is not in Horizon's registry yet, so it won't be published. List it once at"
-              echo "https://playhorizon.dev/mods/submit with this repository, its page and the key in minisign.pub."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          gh release upload "$RELEASE_TAG" "$art" "${art}.minisig" --clobber
+          echo "### Uploaded \`$(basename "$art")\` to \`$RELEASE_TAG\`" >> "$GITHUB_STEP_SUMMARY"

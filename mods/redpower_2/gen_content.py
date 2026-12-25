@@ -664,6 +664,57 @@ pub type Blade = ([[i16; 3]; 4], [i16; 4], bool);
     (Path(__file__).parent / "src/render/blades.rs").write_text(head + "\n".join(rows))
 
 
+def engine():
+    """The blulectric engine (RenderBlueEngine), and as a table its plate and gear, which the mod
+    draws moving (TileBlueEngineRenderer)."""
+    folder, name = JARS / "redpowercompat/eloraam/compat", "blulectric_engine"
+    # Its .obj files count in pixels, not in blocks.
+    base, plate, gear = ({g: [[(tuple(round(c / 16, 3) for c in p), uv) for p, uv in face] for face in faces]
+                          for g, faces in obj_groups(folder / f"btengine{n}.obj").items()} for n in (1, 2, 3))
+    compat = lambda n: sprite(folder / "compat1.png", n)
+    when = []
+    for state, charged, active in ((1, "false", None), (2, "true", "false"), (3, "true", "true")):
+        model = together(planes(base["0"] + base[f"1_{state}"], tile_of=compat), particle=compat(0))
+        write(ASSETS / f"models/block/{name}_{state}.json", model)
+        when += turns(name, {"charged": charged, **({"active": active} if active else {})}, f"{name}_{state}", STAND)
+    write(ASSETS / f"blockstates/{name}.json", {"multipart": when})
+    held = planes(base["0"] + base["1_1"] + plate["0"], tile_of=compat)
+    shown(name, {"display": DISPLAY, **together(held, particle=compat(0))})
+    path = DATA / f"horizon/block/{name}.json"
+    block = json.loads(path.read_text())
+    block["template"] = "minecraft:glass"
+    block["properties"]["requires_tool"] = True
+    block["state_properties"] = {"facing": {"type": "enum", "values": sorted(STAND)},
+                                 "charged": {"type": "boolean"}, "active": {"type": "boolean"}}
+    block["default_state"] = {"facing": "north", "charged": "false", "active": "false"}
+    write(path, block)
+
+    rows = []
+    for title, faces in (("PLATE", plate["0"]), ("GEAR", gear["0"])):
+        quads = []
+        for face in faces:
+            # Down the sprite first, as the engine takes a quad.
+            if abs(face[0][1][0] - face[1][1][0]) > abs(face[0][1][1] - face[1][1][1]):
+                face = face[1:] + face[:1]
+            tile = int(min(u for _, (u, _) in face) // 16 + min(v for _, (_, v) in face) // 16 * 16)
+            corners = ", ".join(f"[{', '.join(str(round(c * 16)) for c in p)}]" for p, _ in face)
+            (u0, v0), (u1, v1) = face[0][1], face[2][1]
+            x, y = tile % 16 * 16, tile // 16 * 16
+            uv = ", ".join(str(round(c)) for c in (u0 - x, v0 - y, u1 - x, v1 - y))
+            compat(tile)
+            quads.append(f"    ([{corners}], [{uv}], {tile}),\n")
+        rows.append(f"#[rustfmt::skip]\npub const {title}: [Part; {len(quads)}] = [\n{''.join(quads)}];\n")
+    head = """//! Written by gen_content.py from the original's btengine2.obj and btengine3.obj: what moves on the
+//! blulectric engine, standing upright.
+
+/// A face: its corners in 256ths of a block, its part of its sprite in pixels, and which sprite of
+/// compat1.png that is.
+pub type Part = ([[i16; 3]; 4], [i16; 4], u8);
+
+"""
+    (Path(__file__).parent / "src/render/engine_parts.rs").write_text(head + "\n".join(rows))
+
+
 def machine_models():
     """The machines the original draws from an .obj, and the panels that are a box."""
     folder, models = MACHINE.parent, ASSETS / "models/block"
@@ -1268,6 +1319,7 @@ def main():
     flax()
     facings()
     machine_models()
+    engine()
     pipes()
     machine = Image.open(MACHINE).convert("RGBA")
     for name, sprites in TUBES.items():

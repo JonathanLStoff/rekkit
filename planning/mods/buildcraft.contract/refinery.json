@@ -1,0 +1,249 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "buildcraft/blocks/refinery.png"
+  },
+  "gui": {
+    "size": [
+      175,
+      207
+    ],
+    "title": "Refinery",
+    "slots": []
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "refinery"
+      ],
+      "name": "opens its screen (2)",
+      "level": 2,
+      "covers": [
+        "right-click opens GUI 31 with arrows at (63,59) and (106,59), filter slots (38,54) and (126,54), result (82,54)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:refinery"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        }
+      ]
+    },
+    {
+      "for": [
+        "refinery"
+      ],
+      "name": "a tank holds 4000 mB (3)",
+      "level": 3,
+      "covers": [
+        "two 4000 mB ingredient tanks and one 4000 mB result tank"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:refinery{{fluids:[{{Fluid:\"buildcraft:oil\",Amount:3000}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "buildcraft:bucket_oil",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "first"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[2].Amount"
+          ],
+          "save": "result"
+        },
+        {
+          "expect_value": "$first == 4000"
+        },
+        {
+          "expect_value": "$result == 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "refinery"
+      ],
+      "name": "turns oil into fuel (4)",
+      "level": 4,
+      "covers": [
+        "turns 1 mB of oil into 1 mB of fuel a tick, for 12 MJ"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:refinery{{mj:1000.0f,fluids:[{{Fluid:\"buildcraft:oil\",Amount:50}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[2].Amount"
+          ],
+          "save": "fuel"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "oil"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mj"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$fuel == 50"
+        },
+        {
+          "expect_value": "$oil == 0"
+        },
+        {
+          "expect_value": "$left <= 400"
+        },
+        {
+          "expect_value": "$left >= 390"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "buildcraft:fuel"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "refinery"
+      ],
+      "name": "a wrench turns it (5)",
+      "level": 5,
+      "covers": [
+        "wrench turns it WEST to SOUTH to EAST to NORTH"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:refinery[facing=west]"
+          ]
+        },
+        {
+          "use": "buildcraft:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:refinery.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "use": "buildcraft:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:refinery.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "use": "buildcraft:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:refinery.*facing[^a-z]+north"
+          ]
+        }
+      ]
+    }
+  ]
+}

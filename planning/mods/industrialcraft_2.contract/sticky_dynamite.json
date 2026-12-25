@@ -1,0 +1,158 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#63",
+  "max_stack": 16,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "sticky_dynamite"
+      ],
+      "name": "sticky dynamite hangs on a wall and goes off with a small blast (not shown: the exact power) (2)",
+      "level": 2,
+      "covers": [
+        "sticks to any face it hits",
+        "thrown, it runs its fuse down 3 faster while stuck",
+        "a 1.0-power blast"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~4 ~0 minecraft:white_wool"
+          ],
+          "at": [
+            -3,
+            0,
+            6
+          ]
+        },
+        {
+          "give": "industrialcraft_2:sticky_dynamite",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:sticky_dynamite"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -10
+          ]
+        },
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 12
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:tnt,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:tnt,limit=1,sort=nearest]",
+            "path": "fuse"
+          },
+          "save": "fuse"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:tnt,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y2"
+        },
+        {
+          "expect_value": "$y1 == $y2"
+        },
+        {
+          "expect_value": "$y1 > $floor + 0.3"
+        },
+        {
+          "expect_value": "$fuse <= 25"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "blocks": [
+            -3,
+            0,
+            6,
+            3,
+            4,
+            6,
+            "minecraft:white_wool"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left < 35"
+        },
+        {
+          "expect_value": "$left >= 20"
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "for": [
+        "sticky_dynamite"
+      ],
+      "name": "sticky_dynamite stacks 16 (not shown: the fuse and the blast) (2)",
+      "level": 2,
+      "covers": [
+        "stacks 16"
+      ],
+      "steps": [
+        {
+          "give": "industrialcraft_2:sticky_dynamite",
+          "count": 17
+        },
+        {
+          "expect_slot": [
+            0,
+            ".*sticky_dynamite",
+            "==16"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            ".*sticky_dynamite",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

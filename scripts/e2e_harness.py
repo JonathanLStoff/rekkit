@@ -61,7 +61,7 @@ REPORT_DIR = ROOT / "target" / "e2e-report"
 FAILURES_SHOWN = 25  # failures a live run prints (the rest are in summary.json)
 E2E_ROOT = ROOT / "target" / "e2e"
 MIXINS_GIT = "https://github.com/horizon-rust/horizon-mixins"
-GAME_VERSION = "26.3"
+GAME_VERSION = "26.4.1"
 EXE = ".exe" if os.name == "nt" else ""
 # Resources carry the data version of the horizon-prepare that made them and the client refuses
 # others, so each build revision gets its own, prepared inside target/e2e/source/<rev12>.
@@ -90,7 +90,9 @@ def discover_mod_spec(mod_dir: Path) -> dict:
     native_dir = mod_dir / "native"
 
     manifest = tomllib.loads((content_dir / "horizon-mod.toml").read_text(encoding="utf-8"))
-    native_json = json.loads((native_dir / "horizon-native.json").read_text(encoding="utf-8"))
+    # A mod on the 26.4.1 API has a hooks/ crate and no mixin bundle to pin.
+    pins = native_dir / "horizon-native.json"
+    native_json = json.loads(pins.read_text(encoding="utf-8")) if pins.is_file() else {}
 
     blocks = []
     block_dir = content_dir / "data" / mod_id / "horizon" / "block"
@@ -204,9 +206,10 @@ def discover_mod_spec(mod_dir: Path) -> dict:
     return {**extra,
         "id": mod_id,
         "version": manifest["version"],
+        "game": native_json.get("game") or GAME_VERSION,
         "namespaces": namespaces,
-        "horizon_revision": native_json["horizon"],
-        "mixins_revision": native_json["mixins"],
+        "horizon_revision": native_json.get("horizon"),
+        "mixins_revision": native_json.get("mixins"),
         "hooks_api": native_json.get("hooks"),
         "blocks": blocks,
         "items": items,
@@ -604,7 +607,7 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
             if "use" in st:
                 out += [{"stage": "10_scenario_give", "cmd": "give", "args": {"item": st["use"], "count": 1}},
                         {"stage": "10_scenario_sync", "cmd": "wait", "args": {"ticks": 4}},
-                        {"stage": "10_scenario_select", "cmd": "select", "args": {"slot": st["use"]}}]
+                        {"stage": "10_scenario_select", "cmd": "select", "args": {"slot": st["use"].split("[")[0].split("{")[0]}}]
             out += [{"stage": "10_scenario_aim", "cmd": "look_at_block", "args": pos},
                     {"stage": "10_scenario_click", "cmd": "mouse", "args": {"button": "right", "action": "click"}},
                     {"stage": "10_scenario_after", "cmd": "wait", "args": {"ticks": 5}}]
@@ -673,11 +676,15 @@ def gui_problem(gui: dict, ui: dict) -> str | None:
 def check_cross_mod_compatibility(specs: list[dict]) -> None:
     """Verify that all mods can be loaded together without namespace, tag, or revision conflicts."""
     seen_namespaces: dict[str, str] = {}
+    games: set[str] = set()
     revisions: set[str] = set()
 
     for spec in specs:
         mod_id = spec["id"]
-        revisions.add(spec["horizon_revision"])
+        if spec.get("game"):
+            games.add(spec["game"])
+        if spec.get("horizon_revision"):
+            revisions.add(spec["horizon_revision"])
         for ns in spec["namespaces"]:
             if ns in seen_namespaces:
                 other = seen_namespaces[ns]
@@ -697,6 +704,8 @@ def check_cross_mod_compatibility(specs: list[dict]) -> None:
                             f"{tag_file}: mod {mod_id!r} sets 'replace': true on shared tag, breaking multi-mod compatibility"
                         )
 
+    if len(games) > 1:
+        print(f"[WARN] Mods target multiple Minecraft versions ({sorted(games)}).")
     if len(revisions) > 1:
         print(
             f"[WARN] Mods pin multiple Horizon revisions ({sorted(revisions)}); "
@@ -763,7 +772,9 @@ def build_revision(choice: str, specs: list[dict], sub: dict) -> str:
     """The Horizon commit to build: the newest the mods pin (as the launcher does), the submodule's
     checkout, origin/main, or an explicit commit."""
     if choice == "pinned":
-        pins = sorted({s["horizon_revision"] for s in specs})
+        pins = sorted({s["horizon_revision"] for s in specs if s.get("horizon_revision")})
+        if not pins:
+            return sub["checkout"]
         for rev in pins:
             if not have_commit(rev):
                 raise HarnessError(f"a mod pins Horizon {rev}, which origin does not have")
@@ -881,7 +892,10 @@ def stage_source(source: Path, rev: str, specs: list[dict], mixins_rev: str) -> 
         # Built on `rev`, so the bundle is repinned to it, as the launcher's build does.
         manifest = incoming / mod_id / "horizon-mixin.toml"
         text = manifest.read_text(encoding="utf-8")
-        text = re.sub(r'(horizon_revision\s*=\s*")[0-9a-f]+(")', rf"\g<1>{rev}\g<2>", text)
+        if re.search(r'horizon_revision\s*=', text):
+            text = re.sub(r'(horizon_revision\s*=\s*")[0-9a-f]+(")', rf"\g<1>{rev}\g<2>", text)
+        else:
+            text = text.rstrip() + f'\n\n[compatibility]\nhorizon_revision = "{rev}"\n'
         manifest.write_text(text, encoding="utf-8")
     fresh = stage.with_name(f"{rev[:12]}.new")
     shutil.rmtree(fresh, ignore_errors=True)
@@ -915,7 +929,7 @@ def build_game(stage: Path, rev: str, key: str) -> Path:
         cmd += ["-p", bin_package(stage, name), "--bin", name]
     if "mods" in client_toml.get("features", {}):
         cmd += ["--features", "horizon-client/mods"]
-    env = dict(os.environ, CARGO_TARGET_DIR=str(target))
+    env = dict(os.environ, HORIZON_GAME_BUILD_ID=rev, CARGO_TARGET_DIR=str(target))
     for var in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_INCREMENTAL"):
         env.pop(var, None)
     print(f"[setup] Building horizon-client + horizon-ctl ({profile}); the first build takes a while. "
@@ -953,7 +967,7 @@ def prepare_build(specs: list[dict], args, sub: dict, rev: str | None = None) ->
     if args.bin_dir:
         return args.bin_dir.resolve(), "prebuilt"
     rev = rev or build_revision(args.horizon_rev, specs, sub)
-    mixins_revs = sorted({s["mixins_revision"] for s in specs})
+    mixins_revs = sorted({s["mixins_revision"] for s in specs if s.get("mixins_revision")})
     mixins_rev = mixins_revs[-1] if mixins_revs else ""
     if len(mixins_revs) > 1:
         print(f"[WARN] Mods pin {len(mixins_revs)} horizon-mixins revisions; using {mixins_rev[:12]}")
@@ -1040,7 +1054,7 @@ def ensure_sounds(source: Path, res: Path, rev: str, mc: Path) -> None:
     if (res / "assets" / "minecraft" / "sounds.json").is_file() or not minecraft_installed(mc):
         return
     print(f"[setup] Copying Minecraft's sounds from {mc} into the prepared resources")
-    env = dict(os.environ, CARGO_TARGET_DIR=str((E2E_ROOT / "cargo-target" / rev[:12]).resolve()))
+    env = dict(os.environ, HORIZON_GAME_BUILD_ID=rev, CARGO_TARGET_DIR=str((E2E_ROOT / "cargo-target" / rev[:12]).resolve()))
     run(["cargo", "run", "--release", "--locked", "--manifest-path", source / "Cargo.toml", "-p", "horizon-prepare",
          "--", "sounds", "--root", source, "--minecraft-dir", mc], env=env, log=E2E_ROOT / "prepare.log")
 
@@ -1065,7 +1079,7 @@ def resources_for(rev: str, args, *, prepare_now: bool = False) -> Path:
                "-p", "horizon-prepare", "--", "--prepare", "--root", source, "--minecraft-dir", mc]
         if jar:
             cmd += ["--server-jar", jar]
-        env = dict(os.environ, CARGO_TARGET_DIR=str((E2E_ROOT / "cargo-target" / rev[:12]).resolve()))
+        env = dict(os.environ, HORIZON_GAME_BUILD_ID=rev, CARGO_TARGET_DIR=str((E2E_ROOT / "cargo-target" / rev[:12]).resolve()))
         print(f"[setup] Preparing game resources for Horizon {rev[:12]} from {mc} "
               f"(Java {pinned_minecraft(source)['java_major']}); log: {E2E_ROOT / 'prepare.log'}")
         run(cmd, env=env, log=E2E_ROOT / "prepare.log")
@@ -1229,6 +1243,63 @@ def render_problem(shots: Path, key: str) -> str | None:
     return None
 
 
+def photo_problem(shots: Path, cfg: dict) -> str | None:
+    """Verify a contract scenario's `expect_photo` screenshot: checks for missing magenta textures,
+    optional pixel diff against a `diff_from` baseline photo (catches invisible items/plans/slots),
+    and optional `min_colors` non-blank region checks."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from art import read_png
+    name = cfg["name"]
+    try:
+        w, h, after = read_png(shots / f"photo_{name}.png")
+    except (OSError, ValueError) as exc:
+        return f"photo check ({name}): no screenshot to read ({exc})"
+    reg = cfg.get("region") or [0.0, 0.0, 1.0, 1.0]
+    x0 = max(0, min(w - 1, int(w * float(reg[0]))))
+    y0 = max(0, min(h - 1, int(h * float(reg[1]))))
+    x1 = max(x0 + 1, min(w, int(w * float(reg[2]))))
+    y1 = max(y0 + 1, min(h, int(h * float(reg[3]))))
+    total = (x1 - x0) * (y1 - y0)
+    magenta = 0
+    colors: set[tuple[int, int, int]] = set()
+    for y in range(y0, y1):
+        row = y * w
+        for x in range(x0, x1):
+            r, g, b, _ = after[row + x]
+            if r > 170 and b > 170 and g < 90:
+                magenta += 1
+            if len(colors) < 64:
+                colors.add((r >> 4, g >> 4, b >> 4))
+    if cfg.get("no_magenta", True) and magenta > max(20, total // 4000):
+        return (f"photo check ({name}): magenta missing texture detected ({magenta} of {total} pixels in "
+                f"region {reg}, photo_{name}.png)")
+    diff_from = cfg.get("diff_from")
+    if diff_from:
+        try:
+            w2, h2, before = read_png(shots / f"photo_{diff_from}.png")
+        except (OSError, ValueError) as exc:
+            return f"photo check ({name}): missing baseline photo_{diff_from}.png ({exc})"
+        if (w, h) != (w2, h2):
+            return f"photo check ({name}): size mismatch ({w}x{h} vs {w2}x{h2})"
+        changed = 0
+        for y in range(y0, y1):
+            row = y * w
+            for x in range(x0, x1):
+                r, g, b, _ = after[row + x]
+                br, bg, bb, _ = before[row + x]
+                if abs(r - br) + abs(g - bg) + abs(b - bb) > 30:
+                    changed += 1
+        min_changed = int(cfg.get("min_changed", max(20, total // 8000)))
+        if changed < min_changed:
+            return (f"photo check ({name}): region {reg} only changed in {changed} of {total} pixels vs "
+                    f"photo_{diff_from}.png (need >= {min_changed}; expected drawn item/widget/change is missing)")
+    min_colors = int(cfg.get("min_colors", 0 if diff_from else 2))
+    if min_colors and len(colors) < min_colors:
+        return (f"photo check ({name}): region {reg} looks blank/flat ({len(colors)} quantized color(s), "
+                f"need >= {min_colors}, photo_{name}.png)")
+    return None
+
+
 def step_words(step: dict, shots: Path) -> list:
     a = step["args"]
     cmd = step["cmd"]
@@ -1359,7 +1430,13 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
             raise HarnessError(f"{session_name}: the game did not start: {reply}")
 
         plan = []
+        here = {s["id"] for s in specs}
         for plot_idx, spec in enumerate(specs):
+            # A scenario "with" another mod runs in the sessions that have it.
+            alone = [sc["name"] for sc in spec.get("scenarios", []) if not here.issuperset(sc.get("with", []))]
+            if alone:
+                print(f"[{session_name}] skipped, for want of another mod: {'; '.join(alone)}")
+                spec = specs[plot_idx] = {**spec, "scenarios": [sc for sc in spec["scenarios"] if sc["name"] not in alone]}
             plan += build_action_plan(spec, plot_index=plot_idx)
         variables: dict[str, float] = {}  # what scenario steps saved ("save"), per session
         scenario_vars = None
@@ -1451,6 +1528,8 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                         problem = f"breaking it dropped {got_drops or got_picked or 'nothing'}, expected {exp} (loot table)"
             if problem is None and step.get("render_check"):
                 problem = render_problem(shots, step["render_check"])
+            if problem is None and step.get("photo_check") and not (isinstance(reply, dict) and reply.get("skipped") == "headless"):
+                problem = photo_problem(shots, step["photo_check"])
             if problem:
                 entry["error"] = problem
                 errors.append(entry)
@@ -1660,7 +1739,7 @@ def main() -> int:
         # so a broken mod never stops the check of Horizon itself.
         try:
             dirs = selected_mods(args.mod, all_mod_dirs)
-            pins = [{"horizon_revision": json.loads((d / "native" / "horizon-native.json").read_text(encoding="utf-8"))["horizon"]}
+            pins = [{"horizon_revision": json.loads((d / "native" / "horizon-native.json").read_text(encoding="utf-8")).get("horizon")}
                     for d in dirs if (d / "native" / "horizon-native.json").is_file()]
             sub = ensure_submodule(fetch=not args.no_fetch)
             rev = build_revision(args.horizon_rev, pins, sub)

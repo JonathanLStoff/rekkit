@@ -1,0 +1,412 @@
+{
+  "shape": [
+    6,
+    0,
+    6,
+    10,
+    10,
+    10
+  ],
+  "facing": "none",
+  "faces": {
+    "side": "buildcraft/blocks/blocks.png#57"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "marker"
+      ],
+      "name": "falls with its block (2)",
+      "level": 2,
+      "covers": [
+        "stands on a full block and drops when that goes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "buildcraft:marker",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 6
+        }
+      ]
+    },
+    {
+      "for": [
+        "marker"
+      ],
+      "name": "links and lets go (2)",
+      "level": 2,
+      "covers": [
+        "placed and broken like a block; shows its laser signals when linked"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "origin\\W+-?\\d"
+          ]
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            1,
+            "origin\\W+-?\\d"
+          ]
+        },
+        {
+          "break": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "origin\\W+null"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "marker"
+      ],
+      "name": "three form a box (3)",
+      "level": 3,
+      "covers": [
+        "three markers set their axis vectors and form one shared box, capped at 64"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "origin\\W+-?\\d"
+          ]
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            1,
+            "origin\\W+-?\\d"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            3,
+            "origin\\W+-?\\d"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "marker"
+      ],
+      "name": "not over 63 blocks (3)",
+      "level": 3,
+      "covers": [
+        "three markers set their axis vectors and form one shared box, capped at 64"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            64,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?!.*origin\\W+-?\\d)"
+        },
+        {
+          "setblock": [
+            63,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "origin\\W+-?\\d"
+          ]
+        }
+      ],
+      "area": [
+        66,
+        6
+      ]
+    },
+    {
+      "for": [
+        "marker"
+      ],
+      "name": "a filler takes the box (4)",
+      "level": 4,
+      "covers": [
+        "a filler or builder next to the marker reads the box"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "buildcraft:marker"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:filler{{mj:0.0f,Items:[{{Slot:0b,id:\"minecraft:bricks\",count:1}},{{Slot:1b,id:\"minecraft:bricks\",count:1}},{{Slot:2b,id:\"minecraft:bricks\",count:1}},{{Slot:3b,id:\"minecraft:bricks\",count:1}},{{Slot:4b,id:\"minecraft:bricks\",count:1}},{{Slot:5b,id:\"minecraft:bricks\",count:1}},{{Slot:6b,id:\"minecraft:bricks\",count:1}},{{Slot:7b,id:\"minecraft:bricks\",count:1}},{{Slot:8b,id:\"minecraft:bricks\",count:1}},{{Slot:9b,id:\"minecraft:cobblestone\",count:64}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "area\\W+-?\\d"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        }
+      ]
+    }
+  ]
+}

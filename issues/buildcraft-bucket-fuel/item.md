@@ -1,0 +1,19 @@
+---
+created: 2026-12-24
+updated: 2026-12-24
+type: feature
+status: done
+priority: normal
+epic: buildcraft-1-spec
+closed: 2026-12-24
+---
+
+# buildcraft: bucket_fuel and fuel item classes not read
+
+part05 tickets name BuildCraftEnergy fields only; the item class is needed before content
+
+## Comments
+
+### 2026-12-24T23:33:44Z · @conductor
+
+Done in the working tree 2026-12-24: gate green and contract-check clean. Its live scenario has not run (Minecraft 26.4.1 is not on this PC).

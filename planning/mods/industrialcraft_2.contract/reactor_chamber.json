@@ -1,0 +1,292 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "down": "ic2/sprites/block_0.png#16",
+    "up": "ic2/sprites/block_0.png#17",
+    "north": "ic2/sprites/block_0.png#67",
+    "south": "ic2/sprites/block_0.png#67",
+    "west": "ic2/sprites/block_0.png#67",
+    "east": "ic2/sprites/block_0.png#67"
+  },
+  "gui": null,
+  "energy": {
+    "role": "conductor"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "reactor_chamber"
+      ],
+      "name": "a chamber opens the reactor's grid (2)",
+      "level": 2,
+      "covers": [
+        "next to a nuclear reactor it shows the reactor's grid and slots"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:uranium_cell\",count:1,components:{{\"minecraft:damage\":5}}}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:reactor_chamber"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            ".*uranium_cell",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "reactor_chamber"
+      ],
+      "name": "a chamber adds a fourth column (not shown: up to nine) (2)",
+      "level": 2,
+      "covers": [
+        "the grid is 3 plus adjacent chambers (max 9)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:3b,id:\"industrialcraft_2:uranium_cell\",count:1,components:{{\"minecraft:damage\":5}}}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "^(?!.*uranium_cell)"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:reactor_chamber"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:3b,id:\"industrialcraft_2:uranium_cell\",count:1,components:{{\"minecraft:damage\":5}}}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "uranium_cell"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "reactor_chamber"
+      ],
+      "name": "a chamber passes the reactor's energy on (not shown: 1200 EU) (4)",
+      "level": 4,
+      "covers": [
+        "passes up to 1200 EU per tick (240 x 5) to the net with no multiplier"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:uranium_cell\",count:1,components:{{\"minecraft:damage\":5}}}}]}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "industrialcraft_2:reactor_chamber"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "industrialcraft_2:batbox[facing=east]"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            5,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sent"
+        },
+        {
+          "expect_value": "$sent >= 300"
+        }
+      ]
+    },
+    {
+      "for": [
+        "reactor_chamber"
+      ],
+      "name": "a chamber breaks without a reactor (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:reactor_chamber"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "reactor_chamber"
+      ],
+      "name": "keeps its fourth column of parts (5)",
+      "level": 5,
+      "covers": [
+        "keeps its fourth column of parts when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:3b,id:\"industrialcraft_2:uranium_cell\",count:1,components:{{\"minecraft:damage\":5}}}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:reactor_chamber"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "uranium_cell"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "uranium_cell"
+          ]
+        }
+      ]
+    }
+  ]
+}

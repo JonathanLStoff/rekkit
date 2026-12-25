@@ -1,0 +1,212 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "energy": {
+    "role": "consumer"
+  },
+  "gui": null,
+  "faces": {
+    "top": "buildcraft/blocks/blocks.png#46",
+    "bottom": "buildcraft/blocks/blocks.png#47",
+    "side": "buildcraft/blocks/blocks.png#45"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "laser"
+      ],
+      "name": "keeps its power (5)",
+      "level": 5,
+      "covers": [
+        "keeps its power when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:laser{{mj:500.0f}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mj\\W+(500|49\\d)"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mj\\W+(500|49\\d)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "laser"
+      ],
+      "name": "stands on what it was put against (2)",
+      "level": 2,
+      "covers": [
+        "front 46 back 47 sides 45, hardness 0.5, a cube"
+      ],
+      "steps": [
+        {
+          "use": "buildcraft:laser",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:laser.*facing[^a-z]+up"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "laser"
+      ],
+      "name": "holds its power without work (3)",
+      "level": 3,
+      "covers": [
+        "holds 1000 MJ and needs 25 MJ to run"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:laser[facing=down]{{mj:1000.0f}}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:assembly_table"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            0,
+            2,
+            0,
+            "mj"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left >= 998"
+        }
+      ]
+    },
+    {
+      "for": [
+        "laser"
+      ],
+      "name": "feeds a table (4)",
+      "level": 4,
+      "covers": [
+        "draws up to 4 MJ per tick into one ILaserTarget in range (5 blocks each way, half on the facing axis), chosen at random"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:assembly_table{{state:'{{\"planned\":[{{\"Recipe\":4}}],\"current\":{{\"Recipe\":4}},\"ledger\":{{\"stored\":0.0,\"recent\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tick\":0}}}}',Items:[{{Slot:0b,id:\"minecraft:redstone\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:laser[facing=down]{{mj:1000.0f}}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": [
+            0,
+            2,
+            0,
+            "mj"
+          ],
+          "save": "one"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            2,
+            0,
+            "mj"
+          ],
+          "save": "two"
+        },
+        {
+          "expect_value": "$one < 1000"
+        },
+        {
+          "expect_value": "$two < $one"
+        },
+        {
+          "expect_value": "$one - $two <= 160"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored\\W+[1-9]"
+          ]
+        }
+      ]
+    }
+  ]
+}

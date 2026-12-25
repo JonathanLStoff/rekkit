@@ -1,0 +1,220 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "up": "ic2/sprites/block_0.png#28",
+    "down": "ic2/sprites/block_0.png#28",
+    "side": "ic2/sprites/block_0.png#44"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "barrel"
+      ],
+      "name": "barrel takes wheat from a right-click (not shown: water, sugar, the 64 cap) (2)",
+      "level": 2,
+      "covers": [
+        "right-click with a water bucket or cell (max 32), wheat or hops (max 64) or sugar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:barrel"
+          ]
+        },
+        {
+          "give": "minecraft:wheat",
+          "count": 3
+        },
+        {
+          "hold": "minecraft:wheat"
+        },
+        {
+          "use": "minecraft:wheat",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:wheat",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "barrel"
+      ],
+      "name": "rum in a barrel ages after waiting (not shown: the 1200 x amount x 0.95 duration) (3)",
+      "level": 3,
+      "covers": [
+        "rum ages for 1200 x amount x 0.95^(amount-1) ticks"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:barrel{{state:'{{\"kind\":2,\"booze\":1,\"age\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "age\\W+(1[5-9]\\d|2[0-4]\\d)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "barrel"
+      ],
+      "name": "a treetap taps a barrel and an empty mug fills from it (not shown: the booze value) (2)",
+      "level": 2,
+      "covers": [
+        "a treetap taps it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:barrel{{state:'{{\"kind\":2,\"booze\":1,\"age\":600}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "industrialcraft_2:treetap",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:treetap"
+        },
+        {
+          "use": "industrialcraft_2:treetap",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:barrel\\[.*tapped=north"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:stone_mug",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:stone_mug"
+        },
+        {
+          "use": "industrialcraft_2:stone_mug",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "industrialcraft_2:booze_mug",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "barrel"
+      ],
+      "name": "breaking a barrel drops it on the ground (not shown: the booze in the item's meta) (3)",
+      "level": 3,
+      "covers": [
+        "breaking it drops the barrel with its contents as meta"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:barrel{{state:'{{\"kind\":2,\"booze\":1,\"age\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1]",
+            "path": "Item"
+          },
+          "save": "drop"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#165",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 10000,
+  "tier": 1,
+  "transfer": 100,
+  "scenarios": [
+    {
+      "for": [
+        "electric_treetap"
+      ],
+      "name": "electric_treetap charges at 100 per tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 1",
+        "charges at 100 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_treetap\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 800"
+        },
+        {
+          "expect_value": "$c0 <= 1200"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_treetap"
+      ],
+      "name": "electric_treetap holds 10000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 1",
+        "charges at 100 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_treetap\",count:1,components:{{\"minecraft:custom_data\":{{charge:9999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 10000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_treetap"
+      ],
+      "name": "electric_treetap costs 50 EU (2)",
+      "level": 2,
+      "covers": [
+        "50 EU per click on rubber wood, spent even when no hole matches"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:rubber_wood"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:electric_treetap[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:electric_treetap[custom_data={charge:10000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use": "industrialcraft_2:electric_treetap[custom_data={charge:10000}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after == $before - 50"
+        }
+      ]
+    }
+  ]
+}

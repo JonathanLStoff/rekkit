@@ -1,0 +1,207 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#112"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_liquids_wood"
+      ],
+      "name": "joins only its own kind",
+      "level": 3,
+      "covers": [
+        "joins a pipe of its own kind and no other"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_wood"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_gold"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_wood.*east[^a-z]+true.*"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_wood.*west[^a-z]+false.*"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_liquids_wood"
+      ],
+      "name": "joins (2)",
+      "level": 2,
+      "covers": [
+        "wood liquid pipe; 250 mB per section; refuses wood pipes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_wood"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_wood"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_wood.*east[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_liquids_wood.*west[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_liquids_wood"
+      ],
+      "name": "moves a bucket for each MJ (3)",
+      "level": 3,
+      "covers": [
+        "pulls up to 1000 mB from the tank in front, 1 MJ per 1000 mB; flowRate 10"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_liquids_wood{{mj:1.0f}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 260
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "came"
+        },
+        {
+          "data": [
+            -1,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$came > 900"
+        },
+        {
+          "expect_value": "$came <= 1000"
+        },
+        {
+          "expect_value": "$left == 3000"
+        }
+      ]
+    }
+  ]
+}

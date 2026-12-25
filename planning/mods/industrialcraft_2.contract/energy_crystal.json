@@ -1,0 +1,102 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#21",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 100000,
+  "tier": 2,
+  "transfer": 250,
+  "scenarios": [
+    {
+      "for": [
+        "energy_crystal"
+      ],
+      "name": "energy_crystal charges at 250 per tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 100000 EU at tier 2, moves 250 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:energy_crystal\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 2000"
+        },
+        {
+          "expect_value": "$c0 <= 3000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_crystal"
+      ],
+      "name": "energy_crystal holds 100000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 100000 EU at tier 2, moves 250 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:energy_crystal\",count:1,components:{{\"minecraft:custom_data\":{{charge:99999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 100000"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-pub mod bridge;
 pub mod computer;
+pub mod covers;
 pub mod drawing;
 pub mod flora;
 pub mod frames;
@@ -15,3 +15,5 @@ pub mod tools;
 pub mod tubes;
 pub mod wires;
 pub mod world;
+
+pub use rekkit_hooks::bridge;

@@ -1,0 +1,271 @@
+{
+  "shape": [
+    2,
+    0,
+    2,
+    14,
+    16,
+    14
+  ],
+  "facing": "none",
+  "gui": null,
+  "faces": {
+    "top": "buildcraft/blocks/blocks.png#98",
+    "bottom": "buildcraft/blocks/blocks.png#98",
+    "side": "buildcraft/blocks/blocks.png#96"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "tank"
+      ],
+      "name": "knows a tank below it (2)",
+      "level": 2,
+      "covers": [
+        "bounds 0.125..0.875 in x and z, sheet 98 top/bottom, 96 sides, 97 when a tank is below"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "buildcraft:tank.*joined[^a-z]+false"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "buildcraft:tank.*joined[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank"
+      ],
+      "name": "holds 16000 mB (3)",
+      "level": 3,
+      "covers": [
+        "holds 16000 mB"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:15000}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "full"
+        },
+        {
+          "expect_value": "$full == 16000"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:water_bucket",
+            "==1"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "still"
+        },
+        {
+          "expect_value": "$still == 16000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank"
+      ],
+      "name": "a bucket fills and empties it (4)",
+      "level": 4,
+      "covers": [
+        "a bucket fills it on right-click and an empty bucket draws from it; moves liquid down"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:tank"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "in"
+        },
+        {
+          "expect_value": "$in == 1000"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:water_bucket",
+            ">=1"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "out"
+        },
+        {
+          "expect_value": "$out == 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank"
+      ],
+      "name": "pours into the tank below (4)",
+      "level": 4,
+      "covers": [
+        "a bucket fills it on right-click and an empty bucket draws from it; moves liquid down"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:15500}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:2000}}]}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "below"
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "above"
+        },
+        {
+          "expect_value": "$below == 16000"
+        },
+        {
+          "expect_value": "$above == 1500"
+        }
+      ]
+    }
+  ]
+}

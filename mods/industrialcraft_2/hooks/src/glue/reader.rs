@@ -1,0 +1,93 @@
+//! The EU reader (`ItemToolMeter`): a second click on the same energy tile measures its power over
+//! the ticks between the two clicks.
+
+use super::{cables, items, net};
+use ic2::Direction;
+use mod_api::*;
+use rekkit_hooks::{Game, bridge, eu};
+use std::collections::HashMap;
+
+const READER: &str = "industrialcraft_2:eu_reader";
+
+pub fn register(r: &mut dyn Registrar) {
+    let item = r.item_key(READER);
+    r.item_part(item, Reader);
+}
+
+struct Reader;
+
+/// The last click, kept in the reader's custom data.
+struct Last {
+    pos: [i32; 3],
+    time: i64,
+    totals: net::Totals,
+}
+
+fn read(stack: &ItemStack) -> Option<Last> {
+    let data = bridge::custom_data(stack);
+    let num = |key: &str| data.get(key)?.parse::<i64>().ok();
+    Some(Last {
+        pos: [num("x")? as i32, num("y")? as i32, num("z")? as i32],
+        time: num("time")?,
+        totals: net::Totals {
+            emitted: num("emitted")?,
+            sunken: num("sunken")?,
+        },
+    })
+}
+
+fn store(stack: &mut ItemStack, pos: [i32; 3], time: i64, totals: net::Totals) {
+    let entries = HashMap::from([
+        ("x".to_string(), pos[0].to_string()),
+        ("y".to_string(), pos[1].to_string()),
+        ("z".to_string(), pos[2].to_string()),
+        ("time".to_string(), time.to_string()),
+        ("emitted".to_string(), totals.emitted.to_string()),
+        ("sunken".to_string(), totals.sunken.to_string()),
+    ]);
+    bridge::set_custom_data(stack, &entries, None);
+}
+
+/// `DecimalFormat("0.##")`: at most two decimals, no trailing zeros.
+fn shown(value: f64) -> String {
+    let text = format!("{value:.2}");
+    text.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+#[mod_api::horizon_part]
+impl ItemPart for Reader {
+    fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
+        let pos = event.pos;
+        let energy = cables::cable_at(&game, pos).is_some()
+            || Direction::ALL
+                .into_iter()
+                .any(|side| eu::tile(&mut game, pos, side).is_some());
+        if !energy {
+            return None;
+        }
+        let now = game.game_time();
+        let totals = net::watch(&game, pos);
+        let message = match read(event.stack) {
+            Some(last) if last.pos == pos && now - last.time <= net::WATCH => {
+                let ticks = (now - last.time).max(1);
+                let period = ticks as f64;
+                let sunken = (totals.sunken - last.totals.sunken) as f64 / period;
+                let emitted = (totals.emitted - last.totals.emitted) as f64 / period;
+                format!(
+                    "Measured power [EU/t]: {} in {} out {} gain (avg. over {ticks} ticks)",
+                    shown(sunken),
+                    shown(emitted),
+                    shown(sunken - emitted)
+                )
+            }
+            _ => "Starting new measurement".to_string(),
+        };
+        game.native_chat(&message);
+        items::change_held(&mut game, |item| store(item, pos, now, totals));
+        Some(InteractionResult::Success)
+    }
+}

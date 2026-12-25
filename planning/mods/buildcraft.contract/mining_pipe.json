@@ -1,0 +1,166 @@
+{
+  "shape": [
+    4,
+    0,
+    4,
+    12,
+    16,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#32"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "mining_pipe"
+      ],
+      "name": "stands on its own (2)",
+      "level": 2,
+      "covers": [
+        "a pipe segment 0.5 tall with a 0.25..0.75 cross-section, sheet tile 32"
+      ],
+      "steps": [
+        {
+          "use": "buildcraft:mining_pipe",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "buildcraft:mining_pipe",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "on_it"
+        },
+        {
+          "expect_value": "abs($on_it - $floor - 0.5) < 0.05"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mining_pipe"
+      ],
+      "name": "a well leaves a column of it (3)",
+      "level": 3,
+      "covers": [
+        "placed by the mining well as a column of pipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:bedrock"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:mining_well{{mj:1000.0f}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            0,
+            2,
+            0,
+            "buildcraft:mining_pipe",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "buildcraft:mining_pipe",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:bedrock",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

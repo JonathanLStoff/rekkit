@@ -1,0 +1,192 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#60",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 10000,
+  "tier": 2,
+  "transfer": 50,
+  "scenarios": [
+    {
+      "for": [
+        "ov_scanner"
+      ],
+      "name": "ov_scanner stores 10000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 2"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:ov_scanner\",count:1,components:{{\"minecraft:custom_data\":{{charge:9999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 10000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "ov_scanner"
+      ],
+      "name": "ov_scanner charges 50 EU a tick (2)",
+      "level": 2,
+      "covers": [
+        "50 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:ov_scanner\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 400"
+        },
+        {
+          "expect_value": "$c0 <= 600"
+        }
+      ]
+    },
+    {
+      "for": [
+        "ov_scanner"
+      ],
+      "name": "ov scanner reports ore value (not shown: the 9 x 9 columns down to y 1) (2)",
+      "level": 2,
+      "covers": [
+        "scans 9 x 9 columns down to y 1 and reports ore value"
+      ],
+      "steps": [
+        {
+          "give": "industrialcraft_2:ov_scanner[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:ov_scanner[custom_data={charge:10000}]"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Ore value\\D+\\d+"
+        }
+      ]
+    },
+    {
+      "for": [
+        "ov_scanner"
+      ],
+      "name": "ov_scanner costs 250 EU (2)",
+      "level": 2,
+      "covers": [
+        "250 EU"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:ov_scanner[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:ov_scanner[custom_data={charge:10000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use": "industrialcraft_2:ov_scanner[custom_data={charge:10000}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "[Vv]alue"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after == $before - 250"
+        }
+      ]
+    }
+  ]
+}

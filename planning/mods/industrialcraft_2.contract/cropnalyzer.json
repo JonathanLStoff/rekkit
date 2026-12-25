@@ -1,0 +1,203 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#153",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "cropnalyzer"
+      ],
+      "name": "a cropnalyzer shows the name of a crop (2)",
+      "level": 2,
+      "covers": [
+        "right-click a crop with it to show its name"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":\"venomilia\",\"size\":1,\"growth\":1,\"gain\":1,\"resistance\":1}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "industrialcraft_2:cropnalyzer[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:cropnalyzer[custom_data={charge:10000}]"
+        },
+        {
+          "use": "industrialcraft_2:cropnalyzer[custom_data={charge:10000}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "[Vv]enomilia"
+        }
+      ]
+    },
+    {
+      "for": [
+        "cropnalyzer"
+      ],
+      "name": "the cropnalyzer scans a seed of level 1 for 90 EU (not shown: 900 at level 2) (2)",
+      "level": 2,
+      "covers": [
+        "scanning a seed costs 90 EU (level 1), 900 (level 2) or 9000 (level 3)"
+      ],
+      "steps": [
+        {
+          "give": "industrialcraft_2:cropnalyzer",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:cropnalyzer"
+        },
+        {
+          "give": "industrialcraft_2:energy_crystal[custom_data={charge:100000}]",
+          "count": 1
+        },
+        {
+          "give": "industrialcraft_2:unknown_seeds[custom_data={growth:7,gain:6,resistance:5,scan:1}]",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 31,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 32,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            1,
+            ".*unknown_seeds",
+            "==1"
+          ]
+        },
+        {
+          "key": "escape",
+          "seconds": 0.1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "charge\\D+99910\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "scan\\D+2\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "cropnalyzer"
+      ],
+      "name": "the cropnalyzer moves a level 4 seed out for nothing (2)",
+      "level": 2,
+      "covers": [
+        "a level 4 seed is moved out with no charge"
+      ],
+      "steps": [
+        {
+          "give": "industrialcraft_2:cropnalyzer",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:cropnalyzer"
+        },
+        {
+          "give": "industrialcraft_2:energy_crystal[custom_data={charge:100000}]",
+          "count": 1
+        },
+        {
+          "give": "industrialcraft_2:unknown_seeds[custom_data={growth:7,gain:6,resistance:5,scan:4}]",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 31,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 32,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            1,
+            ".*unknown_seeds",
+            "==1"
+          ]
+        },
+        {
+          "key": "escape",
+          "seconds": 0.1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "charge\\D+100000\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "scan\\D+4\\b"
+        }
+      ]
+    }
+  ]
+}

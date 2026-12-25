@@ -236,3 +236,8 @@ $$\text{Loss per block} = \text{Cable Loss Rate}$$
 1. **Packet-Based Power Graph:** Maintain an energy grid solver. Do not simulate individual electron particles; compute per-tick breadth-first-search spanning trees of connected cables with cumulative voltage drops. Emit exploding event when a node receives packet voltage > max rated tier.
 2. **Machine Lossless Dismantle:** When broken with pickaxes, machines drop basic `machine_block` (losing circuits/upgrades). When broken with an Electric Wrench in lossless mode, drop the exact machine block with internal state.
 3. **Reactor Grid Simulation:** Reactor logic can run as a separate 1-tick subsystem: update uranium fuel pulses, transfer heat to neighbor cooling elements, evaluate meltdown thresholds, and radiate damage if unshielded.
+
+### 8.1 What decides (2026-12-24)
+Sections 1 to 8 are the first outline. Where they differ from these, these are right, as they were read from the Java:
+`industrialcraft_2.features.json` (every block and item with its facts), `industrialcraft_2.contract/` (shapes, faces, slots,
+scenarios) and `industrialcraft_2.parts/` (numbers, recipes, machine rules).

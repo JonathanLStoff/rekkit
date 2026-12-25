@@ -1,0 +1,173 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#110",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 1000000,
+  "tier": 3,
+  "transfer": 1000,
+  "scenarios": [
+    {
+      "for": [
+        "quantumsuit_leggings"
+      ],
+      "name": "quantumsuit_leggings stores 1000000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 1000000 EU at tier 3, 1000 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:300000,Items:[{{Slot:0b,id:\"industrialcraft_2:quantumsuit_leggings\",count:1,components:{{\"minecraft:custom_data\":{{charge:999999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 1000000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "quantumsuit_leggings"
+      ],
+      "name": "quantumsuit_leggings charges 1000 EU a tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 1000000 EU at tier 3, 1000 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:300000,Items:[{{Slot:0b,id:\"industrialcraft_2:quantumsuit_leggings\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 8000"
+        },
+        {
+          "expect_value": "$c0 <= 12000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "quantumsuit_leggings"
+      ],
+      "name": "quantum leggings draw 100 EU a tick sprinting on the ground (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "100 EU per tick while sprinting on the ground (1000 EU per 10 ticks)"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:quantumsuit_leggings[custom_data={charge:1000000}]",
+          "slot": "legs"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "walk_speed": 5,
+          "sprint": true,
+          "save": "sp"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "abs(($before - $after) - 10000) <= 1000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "quantumsuit_leggings"
+      ],
+      "name": "quantum leggings push forward faster when sprinting (not shown: the exact 0.22 per tick) (2)",
+      "level": 2,
+      "covers": [
+        "pushes forward 0.22 per tick"
+      ],
+      "steps": [
+        {
+          "walk_speed": 5,
+          "sprint": true,
+          "save": "bare"
+        },
+        {
+          "equip": "industrialcraft_2:quantumsuit_leggings[custom_data={charge:1000000}]",
+          "slot": "legs"
+        },
+        {
+          "walk_speed": 5,
+          "sprint": true,
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn > $bare * 1.3"
+        }
+      ]
+    }
+  ]
+}

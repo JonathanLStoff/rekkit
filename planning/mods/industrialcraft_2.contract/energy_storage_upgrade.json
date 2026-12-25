@@ -1,0 +1,69 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#178",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "energy_storage_upgrade"
+      ],
+      "name": "an energy storage upgrade adds 10000 EU to the buffer (2)",
+      "level": 2,
+      "covers": [
+        "in a machine's upgrade slot: buffer +10000 EU per upgrade"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:10500,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}},{{Slot:3b,id:\"industrialcraft_2:energy_storage_upgrade\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:10500,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}}]}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "kept"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare"
+        },
+        {
+          "expect_value": "$kept >= 10400"
+        },
+        {
+          "expect_value": "$bare < 10000"
+        }
+      ]
+    }
+  ]
+}

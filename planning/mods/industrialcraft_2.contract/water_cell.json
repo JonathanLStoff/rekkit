@@ -1,0 +1,95 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#37",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "water_cell"
+      ],
+      "name": "electrolyzer turns a water cell into an electrolyzed cell at 20000 EU (4)",
+      "level": 4,
+      "covers": [
+        "an electrolyzer turns one into an electrolyzed cell for 20000 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electrolyzer{{energy:20000,Items:[{{Slot:0b,id:\"industrialcraft_2:water_cell\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:electrolyzed_water_cell",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "water_cell"
+      ],
+      "name": "water cell feeds the water mill for 200 EU (4)",
+      "level": 4,
+      "covers": [
+        "water mill fuel: 500 ticks at 2 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:water_mill{{Items:[{{Slot:0b,id:\"industrialcraft_2:water_cell\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            -1,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e >= 190"
+        },
+        {
+          "expect_value": "$e <= 200"
+        }
+      ]
+    }
+  ]
+}

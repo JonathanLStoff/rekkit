@@ -1,6 +1,7 @@
 //! RedPower 2 core foundation: spatial math, tag models, and multipart tiles.
 
 pub mod conductor;
+pub mod covers;
 pub mod foundation;
 pub mod machine_lib;
 pub mod math;

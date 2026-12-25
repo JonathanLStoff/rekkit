@@ -1,0 +1,260 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/base_wood.png",
+    "up": "buildcraft/blocks/trunk_blue.png"
+  },
+  "gui": null,
+  "energy": {
+    "role": "producer"
+  },
+  "attributes": [
+    "L2: a wrench turns it to the next side with something that takes MJ, and leaves it alone when there is none",
+    "L3: gains 1 MJ every 20 ticks while it has a redstone signal, and loses 1 MJ a tick without one",
+    "L4: gives a machine in front of it 1 MJ a stroke",
+    "L5: keeps its energy when its chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "engine_wood"
+      ],
+      "name": "a wrench turns it to the next side with something that takes MJ, and leaves it alone when there is none",
+      "level": 2,
+      "covers": [
+        "a wrench turns it to the next side with something that takes MJ, and leaves it alone when there is none"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:engine_wood"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:engine_stone"
+          ]
+        },
+        {
+          "use": "buildcraft:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:engine_wood.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "buildcraft:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:engine_wood.*facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_wood"
+      ],
+      "name": "gains 1 MJ every 20 ticks while it has a redstone signal, and loses 1 MJ a tick without one",
+      "level": 3,
+      "covers": [
+        "gains 1 MJ every 20 ticks while it has a redstone signal, and loses 1 MJ a tick without one"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "buildcraft:engine_wood"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "energy\\W+[4-6]\\."
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "energy\\W+0\\."
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_wood"
+      ],
+      "name": "gives a machine in front of it 1 MJ a stroke",
+      "level": 4,
+      "covers": [
+        "gives a machine in front of it 1 MJ a stroke"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "buildcraft:engine_wood[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "buildcraft:engine_wood[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_data": [
+            0,
+            2,
+            0,
+            "energy\\W+(2[1-9]|3\\d)\\."
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_wood"
+      ],
+      "name": "keeps its energy when its chunk reloads",
+      "level": 5,
+      "covers": [
+        "keeps its energy when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "buildcraft:engine_wood"
+          ]
+        },
+        {
+          "wait": 210
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "energy\\W+([89]|1\\d)\\."
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "energy\\W+([89]|1\\d)\\."
+          ]
+        }
+      ]
+    }
+  ]
+}

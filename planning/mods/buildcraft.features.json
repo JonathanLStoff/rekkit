@@ -1,0 +1,898 @@
+{
+  "mod": "buildcraft",
+  "version": "3.x (Direwolf20); 2.2.14 (Tekkit) merged where they share a feature",
+  "blocks": [
+    {
+      "id": "engine_wood",
+      "name": "Redstone Engine",
+      "java": "BlockEngine meta 0 (EngineWood); BuildCraftEnergy.initialize engineBlock; both versions",
+      "attributes": [
+        "L2: places facing away from the player, wrench turns it to a powered tile face, shows the redstone-engine model and base_wood texture",
+        "L3: stores up to 1000 MJ and rises 1 MJ every 20 ticks while redstone-powered",
+        "L4: pushes up to 50 MJ per tick into the machine in front, and explodes with range 1 at full"
+      ]
+    },
+    {
+      "id": "engine_stone",
+      "name": "Stirling Engine",
+      "java": "BlockEngine meta 1 (EngineStone); BuildCraftEnergy.initialize engineBlock; both versions",
+      "attributes": [
+        "L2: right-click opens GUI 21 with the steam-engine layout (fuel slot at (80,41), flame bar 12 px at x80 y24)",
+        "L3: stores up to 10000 MJ and holds one fuel item in its slot that burns while powered",
+        "L4: burns fuel at 1 MJ per tick and pushes up to 100 MJ per tick into the machine in front"
+      ]
+    },
+    {
+      "id": "engine_iron",
+      "name": "Combustion Engine",
+      "java": "BlockEngine meta 2 (EngineIron); BuildCraftEnergy.initialize engineBlock; both versions",
+      "attributes": [
+        "L2: right-click opens GUI 20 with fuel gauge x104 y19 (58 px) and coolant gauge x122 y19",
+        "L3: stores up to 100000 MJ, a 10000 mB fuel tank and a 10000 mB coolant tank",
+        "L4: heat rises with burning and falls when unpowered; water above heat 49000 drains and the engine explodes above heat 100000",
+        "L5: stage colours change at 25, 50, 75 and 100 percent of heat, and penalty cooling lasts 600 ticks after power is lost"
+      ]
+    },
+    {
+      "id": "oil",
+      "name": "Oil",
+      "java": "BlockOilStill and BlockOilFlowing; BuildCraftEnergy.initialize; both versions (one block here: a source or flowing by its level)",
+      "attributes": [
+        "L2: hardness 100, dims light by 3, replaceable",
+        "L2: flows across the world with decay 0..7 per block, using the oil texture",
+        "L3: a bucket taken from meta 0 removes the block and returns bucket_oil",
+        "L3: flow spreads to the lowest decay direction and stops at 8 steps"
+      ]
+    },
+    {
+      "id": "quarry",
+      "name": "Quarry",
+      "java": "BlockQuarry; BuildCraftFactory.initialize quarryBlock; both versions",
+      "attributes": [
+        "L2: placed facing away from the player, front 39 top 40 side 41, no GUI, hardness 1.5",
+        "L2: tells who placed it how many chunks it keeps loaded",
+        "L3: holds up to 15000 MJ and draws 25 MJ per tick at minimum energy",
+        "L4: mines an 11 by 11 by 5 default area behind it, drops items into an adjacent inventory or pipe, then the ground",
+        "L5: forces its chunk while it runs; without a chunk loader it reports and stops"
+      ]
+    },
+    {
+      "id": "mining_well",
+      "name": "Mining Well",
+      "java": "BlockMiningWell; BuildCraftFactory.initialize miningWellBlock; both versions",
+      "attributes": [
+        "L2: placed with front 35 top 36 sides 37 back 38",
+        "L3: holds 1000 MJ and spends 25 MJ per operation",
+        "L4: converts the first non-pipe block below into a mining_pipe, then stops when it cannot change one"
+      ]
+    },
+    {
+      "id": "mining_pipe",
+      "name": "Mining Pipe",
+      "java": "BlockPlainPipe; BuildCraftFactory.initialize plainPipeBlock; both versions",
+      "attributes": [
+        "L2: a pipe segment 0.5 tall with a 0.25..0.75 cross-section, sheet tile 32",
+        "L3: placed by the mining well as a column of pipe"
+      ]
+    },
+    {
+      "id": "auto_workbench",
+      "name": "Autocrafting Table",
+      "java": "BlockAutoWorkbench; BuildCraftFactory.initialize autoWorkbenchBlock; both versions",
+      "attributes": [
+        "L2: right-click opens GUI 30 with a 3x3 grid at (30+k*18, 17+l*18) and result (124,35); crafting texture is vanilla",
+        "L3: keeps no materials; the 9-slot grid holds the recipe and takes materials from neighbouring inventories",
+        "L4: crafts the recipe when neighbours supply every input"
+      ]
+    },
+    {
+      "id": "frame",
+      "name": "Frame",
+      "java": "BlockFrame; BuildCraftFactory.initialize frameBlock; both versions",
+      "not_shared": "the quarry's frame, not RedPower's moving frame",
+      "attributes": [
+        "L2: not a cube; collision 0.25..0.75 widens to the face of a frame or pipe neighbour",
+        "L3: meta 1 decays on a random tick with 40 percent chance",
+        "L4: pipes connect to frames only"
+      ]
+    },
+    {
+      "id": "pump",
+      "name": "Pump",
+      "java": "BlockPump; BuildCraftFactory.initialize pumpBlock; both versions",
+      "not_shared": "BuildCraft's pump: runs on MJ and lowers a tube to the liquid",
+      "attributes": [
+        "L2: right-click has no GUI; bottom 100, top 101, sides 99, hardness 5",
+        "L3: holds 1000 mB",
+        "L4: draws 10 MJ per pumped block and pumps the same liquid from a flood fill of radius 64, outputs to an adjacent tank"
+      ]
+    },
+    {
+      "id": "tank",
+      "name": "Tank",
+      "java": "BlockTank; BuildCraftFactory.initialize tankBlock; both versions",
+      "attributes": [
+        "L2: bounds 0.125..0.875 in x and z, sheet 98 top/bottom, 96 sides, 97 when a tank is below",
+        "L3: holds 16000 mB",
+        "L4: a bucket fills it on right-click and an empty bucket draws from it; moves liquid down"
+      ]
+    },
+    {
+      "id": "refinery",
+      "name": "Refinery",
+      "java": "BlockRefinery; BuildCraftFactory.initialize refineryBlock; both versions",
+      "attributes": [
+        "L2: right-click opens GUI 31 with arrows at (63,59) and (106,59), filter slots (38,54) and (126,54), result (82,54)",
+        "L3: two 4000 mB ingredient tanks and one 4000 mB result tank",
+        "L4: turns 1 mB of oil into 1 mB of fuel a tick, for 12 MJ",
+        "L5: wrench turns it WEST to SOUTH to EAST to NORTH"
+      ]
+    },
+    {
+      "id": "marker",
+      "name": "Land Mark",
+      "java": "BlockMarker; BuildCraftBuilders.initialize markerBlock; both versions",
+      "attributes": [
+        "L2: placed and broken like a block; shows its laser signals when linked",
+        "L2: stands on a full block and drops when that goes",
+        "L3: three markers set their axis vectors and form one shared box, capped at 64",
+        "L4: a filler or builder next to the marker reads the box"
+      ]
+    },
+    {
+      "id": "filler",
+      "name": "Filler",
+      "java": "BlockFiller; BuildCraftBuilders.initialize fillerBlock; both versions",
+      "attributes": [
+        "L2: 36 slots: a 3x3 pattern grid and 27 storage slots; GUI 175 x 240",
+        "L3: fills the marker box with the stack, costing 25 MJ per block placed",
+        "L4: the 3x3 recipe picks the pattern and the fill runs to completion"
+      ]
+    },
+    {
+      "id": "builder",
+      "name": "Builder",
+      "java": "BlockBuilder; BuildCraftBuilders.initialize builderBlock; both versions",
+      "attributes": [
+        "L2: 28 slots, one blueprint input and 27 storage; GUI 176 x 225",
+        "L3: each path step costs 25 MJ and advances the build",
+        "L4: builds the blueprint along the path marker chain"
+      ]
+    },
+    {
+      "id": "architect_table",
+      "name": "Architect Table",
+      "java": "BlockArchitect (D20); 2.2.14 BlockTemplate named Template Drawing Table, same role; BuildCraftBuilders.initialize",
+      "attributes": [
+        "L2: two slots, input at (55,35) and output at (114,35)",
+        "L3: starts computing only with a blueprint item in slot 0 and an empty slot 1",
+        "L4: writes a template or blueprint item from a marker box"
+      ]
+    },
+    {
+      "id": "hopper",
+      "name": "Hopper",
+      "java": "BlockHopper; BuildCraftFactory.initialize hopperBlock (skipped when hopper.disabled); Direwolf20 only",
+      "not_vanilla": "BuildCraft's own hopper: four slots, and it only empties downwards",
+      "attributes": [
+        "L2: GUI 32 with four slots at (62,18),(80,18),(98,18),(80,36); hardness 5; not a cube; entity model renders the funnel",
+        "L3: four slots of stack 64",
+        "L4: moves one item every 5 ticks into the block below"
+      ]
+    },
+    {
+      "id": "path_marker",
+      "name": "Path Marker",
+      "java": "BlockPathMarker; BuildCraftBuilders.initialize pathMarkerBlock; Direwolf20 only",
+      "attributes": [
+        "L2: places as a marker with two path links",
+        "L3: links to the nearest free path marker within 64 blocks and forms a chain",
+        "L4: a builder beside the chain takes the chain as its path"
+      ]
+    },
+    {
+      "id": "blueprint_library",
+      "name": "Blueprint Library",
+      "java": "BlockBlueprintLibrary; BuildCraftBuilders.initialize libraryBlock; Direwolf20 only",
+      "attributes": [
+        "L2: four item slots; names listed 12 per page",
+        "L3: next, previous, lock and delete commands work on the page",
+        "L4: stored blueprints can be taken out and fed to the builder"
+      ]
+    },
+    {
+      "id": "laser",
+      "name": "Laser",
+      "java": "BlockLaser; BuildCraftSilicon.initialize laserBlock; Direwolf20 only",
+      "attributes": [
+        "L2: front 46 back 47 sides 45, hardness 0.5, a cube",
+        "L3: holds 1000 MJ and needs 25 MJ to run",
+        "L4: draws up to 4 MJ per tick into one ILaserTarget in range (5 blocks each way, half on the facing axis), chosen at random"
+      ]
+    },
+    {
+      "id": "assembly_table",
+      "name": "Assembly Table",
+      "java": "BlockAssemblyTable meta 0; BuildCraftSilicon.initialize; Direwolf20 only",
+      "attributes": [
+        "L2: GUI 0 (table) with 8 recipe slots at x134/152 y36..90, progress bar at x95 y36 (70 px), 12 slots, title tile.assemblyTableBlock y15",
+        "L3: holds the planned recipe and the energy ledger in MJ",
+        "L4: runs a recipe when stored energy reaches the recipe cost, output to adjacent inventory, pipe, then the ground"
+      ]
+    },
+    {
+      "id": "advanced_crafting_table",
+      "name": "Assembly Workbench",
+      "java": "BlockAssemblyTable meta 1 (TileAssemblyAdvancedWorkbench); BuildCraftSilicon.initialize; Direwolf20 only",
+      "attributes": [
+        "L2: GUI 1 (advanced) 175x240 with 27 storage slots at (8+j*18, 85+k*18), a 3x3 grid at (31+j*18, 16+k*18), result (124,35)",
+        "L3: holds 27 storage slots and 500 MJ per craft",
+        "L4: crafts the recipe when it has 500 MJ and the grid matches"
+      ]
+    },
+    {
+      "id": "eternal_spring",
+      "name": "Eternal Spring",
+      "java": "BlockSpring; BuildCraftCore.initialize springBlock (.b(\"eternalSpring\")); Direwolf20 only, from the id",
+      "attributes": [
+        "L2: blast resistance 6000000; cannot be broken by explosions",
+        "L3: places a fluid block above it when that cell is air",
+        "L4: world generation places springs by SpringPopulate"
+      ]
+    },
+    {
+      "id": "pipe_items_wood",
+      "name": "Wooden Transport Pipe",
+      "java": "PipeItemsWood via createPipe; both versions",
+      "attributes": [
+        "L2: wood item pipe; joins inventories, not wood pipes",
+        "L3: extracts from the inventory it points at, 1 MJ per item; MJ left over is lost"
+      ]
+    },
+    {
+      "id": "pipe_items_cobblestone",
+      "name": "Cobblestone Transport Pipe",
+      "java": "PipeItemsCobblestone via createPipe; both versions",
+      "attributes": [
+        "L2: cobblestone item pipe; refuses stone pipes",
+        "L3: slows items to the normal speed, 0.01 a tick; refuses stone pipes"
+      ]
+    },
+    {
+      "id": "pipe_items_stone",
+      "name": "Stone Transport Pipe",
+      "java": "PipeItemsStone via createPipe; both versions",
+      "attributes": [
+        "L2: stone item pipe; refuses cobblestone pipes",
+        "L3: slows items by 0.005 a pipe, to 0.01 at least; no routing filter"
+      ]
+    },
+    {
+      "id": "pipe_items_iron",
+      "name": "Iron Transport Pipe",
+      "java": "PipeItemsIron via createPipe; both versions",
+      "attributes": [
+        "L2: iron item pipe; wrench cycles its single output side",
+        "L3: sends items only out of the stored side; redstone toggles it; default speed"
+      ]
+    },
+    {
+      "id": "pipe_items_gold",
+      "name": "Golden Transport Pipe",
+      "java": "PipeItemsGold via createPipe; both versions",
+      "attributes": [
+        "L2: gold item pipe; joins item pipes and inventories",
+        "L3: doubles the speed of an item that comes in"
+      ]
+    },
+    {
+      "id": "pipe_items_diamond",
+      "name": "Diamond Transport Pipe",
+      "java": "PipeItemsDiamond via createPipe; both versions",
+      "attributes": [
+        "L2: diamond item pipe; 9 filter slots per side (54 total)",
+        "L3: a side with a filter passes only matching item id (and subtype if damageable); sides with no filter route by default"
+      ]
+    },
+    {
+      "id": "pipe_items_obsidian",
+      "name": "Obsidian Transport Pipe",
+      "java": "PipeItemsObsidian via createPipe; both versions",
+      "attributes": [
+        "L2: obsidian item pipe; sucks items and minecarts",
+        "L3: tries distances 1..4, costs distance MJ per item, 1 MJ idle; configure(25,1,64,1,256)"
+      ]
+    },
+    {
+      "id": "pipe_liquids_wood",
+      "name": "Wooden Waterproof Pipe",
+      "java": "PipeLiquidsWood via createPipe; both versions",
+      "attributes": [
+        "L2: wood liquid pipe; 250 mB per section; refuses wood pipes",
+        "L3: pulls up to 1000 mB from the tank in front, 1 MJ per 1000 mB; flowRate 10"
+      ]
+    },
+    {
+      "id": "pipe_liquids_cobblestone",
+      "name": "Cobblestone Waterproof Pipe",
+      "java": "PipeLiquidsCobblestone via createPipe; both versions",
+      "attributes": [
+        "L2: cobblestone liquid pipe, 250 mB per section",
+        "L3: flowRate 10 per tick, travelDelay 12; refuses stone pipes"
+      ]
+    },
+    {
+      "id": "pipe_liquids_stone",
+      "name": "Stone Waterproof Pipe",
+      "java": "PipeLiquidsStone via createPipe; both versions",
+      "attributes": [
+        "L2: stone liquid pipe, 250 mB per section",
+        "L3: flowRate 10 per tick, travelDelay 12; refuses cobblestone pipes"
+      ]
+    },
+    {
+      "id": "pipe_liquids_iron",
+      "name": "Iron Waterproof Pipe",
+      "java": "PipeLiquidsIron via createPipe; both versions",
+      "attributes": [
+        "L2: iron liquid pipe; one output side",
+        "L3: the wrench sets the output side like the item pipe"
+      ]
+    },
+    {
+      "id": "pipe_liquids_gold",
+      "name": "Golden Waterproof Pipe",
+      "java": "PipeLiquidsGold via createPipe; both versions",
+      "attributes": [
+        "L2: gold liquid pipe, 250 mB per section",
+        "L3: flowRate 40 per tick, travelDelay 4"
+      ]
+    },
+    {
+      "id": "pipe_power_wood",
+      "name": "Wooden Conductive Pipe",
+      "java": "PipePowerWood via createPipe; both versions",
+      "attributes": [
+        "L2: wood power pipe; overheats",
+        "L3: stores up to 1000 MJ, loses 1 MJ every 100 ticks and gives a power pipe a 40th and 4 MJ a tick above 40 MJ"
+      ]
+    },
+    {
+      "id": "pipe_power_stone",
+      "name": "Stone Conductive Pipe",
+      "java": "PipePowerStone via createPipe; both versions",
+      "attributes": [
+        "L2: stone power pipe; joins power pipes and machines",
+        "L3: 10000 MJ per side explodes; resistance 0.05 with usePipeLoss"
+      ]
+    },
+    {
+      "id": "pipe_power_gold",
+      "name": "Golden Conductive Pipe",
+      "java": "PipePowerGold via createPipe; both versions",
+      "attributes": [
+        "L2: gold power pipe; joins power pipes and machines",
+        "L3: resistance 0.005 (vs 0.05 default); explodes at 10000 MJ per side"
+      ]
+    },
+    {
+      "id": "pipe_items_emerald",
+      "name": "Emerald Transport Pipe",
+      "java": "PipeItemsEmerald via createPipe; Direwolf20 only",
+      "attributes": [
+        "L2: emerald item pipe; 9 round-robin filter slots",
+        "L3: extracts from selective inventories, costs stack count MJ"
+      ]
+    },
+    {
+      "id": "pipe_liquids_emerald",
+      "name": "Emerald Waterproof Pipe",
+      "java": "PipeLiquidsEmerald via createPipe; Direwolf20 only",
+      "attributes": [
+        "L2: emerald liquid pipe, 250 mB per section",
+        "L3: pulls from the tank it points at as wood does, 40 mB a tick"
+      ]
+    },
+    {
+      "id": "pipe_items_void",
+      "name": "Void Transport Pipe",
+      "java": "PipeItemsVoid via createPipe; Direwolf20 only",
+      "attributes": [
+        "L2: void item pipe; items vanish at the centre",
+        "L3: drop sets stack size 0 (destroyed)"
+      ]
+    },
+    {
+      "id": "pipe_liquids_void",
+      "name": "Void Waterproof Pipe",
+      "java": "PipeLiquidsVoid via createPipe; Direwolf20 only",
+      "attributes": [
+        "L2: void liquid pipe; fluid vanishes",
+        "L3: fill returns the amount, so the liquid is destroyed"
+      ]
+    },
+    {
+      "id": "pipe_items_sandstone",
+      "name": "Sandstone Transport Pipe",
+      "java": "PipeItemsSandstone via createPipe; Direwolf20 only",
+      "attributes": [
+        "L2: sandstone item pipe; only joins other pipes",
+        "L3: does not connect to inventories or machines"
+      ]
+    },
+    {
+      "id": "pipe_liquids_sandstone",
+      "name": "Sandstone Waterproof Pipe",
+      "java": "PipeLiquidsSandstone via createPipe; Direwolf20 only",
+      "attributes": [
+        "L2: sandstone liquid pipe; only joins pipes",
+        "L3: accepts fill only from pipes"
+      ]
+    },
+    {
+      "id": "pipe_structure_cobblestone",
+      "name": "Cobblestone Structure Pipe",
+      "java": "PipeStructureCobblestone via createPipe; Direwolf20 only",
+      "attributes": [
+        "L2: structure pipe; joins only structure pipes",
+        "L3: an iron pipe's exit skips it"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "wrench",
+      "name": "Wrench",
+      "java": "ItemWrench (D20) / ItemBuildCraft IToolWrench (2.2.14); BuildCraftCore wrenchItem; both versions",
+      "not_shared": "BuildCraft's own wrench: turns engines and iron pipes",
+      "attributes": [
+        "L2: a wrench in the hand rotates machines (canWrench)",
+        "L3: wrenchUsed runs on each use, sneak click passes through to the block"
+      ]
+    },
+    {
+      "id": "wooden_gear",
+      "name": "Wood Gear",
+      "java": "ItemBuildCraft; BuildCraftCore woodenGearItem; both versions",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "stone_gear",
+      "name": "Stone Gear",
+      "java": "ItemBuildCraft; BuildCraftCore stoneGearItem; both versions",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "iron_gear",
+      "name": "Iron Gear",
+      "java": "ItemBuildCraft; BuildCraftCore ironGearItem; both versions",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "gold_gear",
+      "name": "Gold Gear",
+      "java": "ItemBuildCraft; BuildCraftCore goldGearItem; both versions",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "diamond_gear",
+      "name": "Diamond Gear",
+      "java": "ItemBuildCraft; BuildCraftCore diamondGearItem; both versions",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "pipe_waterproof",
+      "name": "Pipe Waterproof",
+      "java": "ItemBuildCraft pipeWaterproof; BuildCraftTransport.initialize/preInitialize; both versions",
+      "attributes": [
+        "L2: crafted with an item pipe, it makes the liquid pipe of that material"
+      ]
+    },
+    {
+      "id": "fuel",
+      "name": "Fuel",
+      "java": "ItemFuel (2.2.14, no lang name in code) / ItemBuildCraft fuel (D20, named Fuel); BuildCraftEnergy.initialize",
+      "attributes": [
+        "L2: a fuel item shown as Fuel in the language file",
+        "L3: a combustion engine burns 1000 mB at power 6.0 for 100000 ticks"
+      ]
+    },
+    {
+      "id": "bucket_oil",
+      "name": "Oil Bucket",
+      "java": "ItemBucketOil; BuildCraftEnergy.initialize bucketOil; both versions",
+      "attributes": [
+        "L2: stack size 1, tabBuildCraft, texture from the item sheet",
+        "L3: right-click on an oil source (meta 0) fills the bucket and removes the source"
+      ]
+    },
+    {
+      "id": "bucket_fuel",
+      "name": "Fuel Bucket",
+      "java": "ItemBuildCraft bucketFuel; BuildCraftEnergy.initialize; both versions",
+      "attributes": [
+        "L2: stack size 1, fuel-bucket texture",
+        "L3: holds 1000 mB of fuel"
+      ]
+    },
+    {
+      "id": "template",
+      "name": "Template",
+      "java": "ItemBptTemplate (D20) / ItemTemplate (2.2.14, named Blank Template); BuildCraftBuilders.initialize templateItem",
+      "attributes": [
+        "L2: the architect writes a template item into its output slot",
+        "L3: holds the template data the builder reads"
+      ]
+    },
+    {
+      "id": "blueprint",
+      "name": "Blueprint",
+      "java": "ItemBptBluePrint; BuildCraftBuilders.initialize blueprintItem; Direwolf20 only",
+      "attributes": [
+        "L2: the architect writes a blueprint item into its output slot",
+        "L3: the builder builds the blocks it holds",
+        "L4: keeps the wires and gate of a pipe, and the builder pays for them"
+      ]
+    },
+    {
+      "id": "pipe_wire_red",
+      "name": "Red Pipe Wire",
+      "java": "ItemBuildCraft redPipeWire; BuildCraftTransport.preInitialize; Direwolf20 only",
+      "attributes": [
+        "L2: red wire; one per colour per pipe",
+        "L3: carries a gate's signal on through the red wire of the pipes it joins, and to no other colour"
+      ]
+    },
+    {
+      "id": "pipe_wire_blue",
+      "name": "Blue Pipe Wire",
+      "java": "ItemBuildCraft bluePipeWire; BuildCraftTransport.preInitialize; Direwolf20 only",
+      "attributes": [
+        "L2: blue wire; one per colour per pipe",
+        "L3: carries a gate's signal on through the blue wire of the pipes it joins, and to no other colour"
+      ]
+    },
+    {
+      "id": "pipe_wire_green",
+      "name": "Green Pipe Wire",
+      "java": "ItemBuildCraft greenPipeWire; BuildCraftTransport.preInitialize; Direwolf20 only",
+      "attributes": [
+        "L2: green wire; one per colour per pipe",
+        "L3: carries a gate's signal on through the green wire of the pipes it joins, and to no other colour"
+      ]
+    },
+    {
+      "id": "pipe_wire_yellow",
+      "name": "Yellow Pipe Wire",
+      "java": "ItemBuildCraft yellowPipeWire; BuildCraftTransport.preInitialize; Direwolf20 only",
+      "attributes": [
+        "L2: yellow wire; one per colour per pipe",
+        "L3: carries a gate's signal on through the yellow wire of the pipes it joins, and to no other colour"
+      ]
+    },
+    {
+      "id": "redstone_chipset",
+      "name": "Redstone Chipset",
+      "java": "ItemRedstoneChipset meta 0; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "iron_chipset",
+      "name": "Redstone Iron Chipset",
+      "java": "ItemRedstoneChipset meta 1; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "golden_chipset",
+      "name": "Redstone Golden Chipset",
+      "java": "ItemRedstoneChipset meta 2; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "diamond_chipset",
+      "name": "Redstone Diamond Chipset",
+      "java": "ItemRedstoneChipset meta 3; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "pulsating_chipset",
+      "name": "Pulsating Chipset",
+      "java": "ItemRedstoneChipset meta 4; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: crafting item with its own name and texture"
+      ]
+    },
+    {
+      "id": "pipe_gate",
+      "name": "Gate",
+      "java": "ItemGate meta 0 (pipeGate); BuildCraftTransport.preInitialize; Direwolf20 only",
+      "attributes": [
+        "L2: single gate (Single kind): one trigger and one action",
+        "L3: one trigger and one action; triggers include redstone and pipe contents"
+      ]
+    },
+    {
+      "id": "pipe_gate_iron_and",
+      "name": "Iron AND Gate",
+      "java": "ItemGate meta 1; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: Iron AND Gate (AND_2), 2 triggers and 2 actions",
+        "L3: fires its action only when both triggers are active"
+      ]
+    },
+    {
+      "id": "pipe_gate_iron_or",
+      "name": "Iron OR Gate",
+      "java": "ItemGate meta 2; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: Iron OR Gate (OR_2), 2 triggers and 2 actions",
+        "L3: fires its action when either trigger is active"
+      ]
+    },
+    {
+      "id": "pipe_gate_gold_and",
+      "name": "Gold AND Gate",
+      "java": "ItemGate meta 3; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: Gold AND Gate (AND_3), 3 triggers and 3 actions, parameter slots",
+        "L3: fires its action only when all three triggers are active"
+      ]
+    },
+    {
+      "id": "pipe_gate_gold_or",
+      "name": "Gold OR Gate",
+      "java": "ItemGate meta 4; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: Gold OR Gate (OR_3), 3 triggers and 3 actions, parameter slots",
+        "L3: fires its action when any trigger is active"
+      ]
+    },
+    {
+      "id": "pipe_gate_diamond_and",
+      "name": "Diamond AND Gate",
+      "java": "ItemGate meta 5; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: Diamond AND Gate (AND_4), 4 triggers and 4 actions, parameter slots",
+        "L3: fires its action only when all four triggers are active"
+      ]
+    },
+    {
+      "id": "pipe_gate_diamond_or",
+      "name": "Diamond OR Gate",
+      "java": "ItemGate meta 6; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: Diamond OR Gate (OR_4), 4 triggers and 4 actions, parameter slots",
+        "L3: fires its action when any trigger is active"
+      ]
+    },
+    {
+      "id": "pipe_gate_autarchic",
+      "name": "Autarchic Gate",
+      "java": "ItemGate autarchic meta 0 (pipeGateAutarchic); BuildCraftTransport.preInitialize; Direwolf20 only",
+      "attributes": [
+        "L2: autarchic single gate with an energy pulser",
+        "L3: the pulser sends 1 MJ to the pipe's power store from the WEST side per pulse"
+      ]
+    },
+    {
+      "id": "pipe_gate_autarchic_iron_and",
+      "name": "Autarchic Iron AND Gate",
+      "java": "ItemGate autarchic meta 1; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: autarchic Iron AND Gate with an energy pulser",
+        "L3: AND logic as Iron AND Gate; pulses 1 MJ when active"
+      ]
+    },
+    {
+      "id": "pipe_gate_autarchic_iron_or",
+      "name": "Autarchic Iron OR Gate",
+      "java": "ItemGate autarchic meta 2; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: autarchic Iron OR Gate with an energy pulser",
+        "L3: OR logic as Iron OR Gate; pulses 1 MJ when active"
+      ]
+    },
+    {
+      "id": "pipe_gate_autarchic_gold_and",
+      "name": "Autarchic Gold AND Gate",
+      "java": "ItemGate autarchic meta 3; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: autarchic Gold AND Gate with an energy pulser",
+        "L3: AND logic as Gold AND Gate; pulses 1 MJ when active"
+      ]
+    },
+    {
+      "id": "pipe_gate_autarchic_gold_or",
+      "name": "Autarchic Gold OR Gate",
+      "java": "ItemGate autarchic meta 4; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: autarchic Gold OR Gate with an energy pulser",
+        "L3: OR logic as Gold OR Gate; pulses 1 MJ when active"
+      ]
+    },
+    {
+      "id": "pipe_gate_autarchic_diamond_and",
+      "name": "Autarchic Diamond AND Gate",
+      "java": "ItemGate autarchic meta 5; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: autarchic Diamond AND Gate with an energy pulser",
+        "L3: AND logic as Diamond AND Gate; pulses 1 MJ when active"
+      ]
+    },
+    {
+      "id": "pipe_gate_autarchic_diamond_or",
+      "name": "Autarchic Diamond OR Gate",
+      "java": "ItemGate autarchic meta 6; BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L2: autarchic Diamond OR Gate with an energy pulser",
+        "L3: OR logic as Diamond OR Gate; pulses 1 MJ when active"
+      ]
+    },
+    {
+      "id": "pipe_facade",
+      "name": "Facade",
+      "java": "ItemFacade facadeItem (pipeFacade.id); BuildCraftTransport.preInitialize; Direwolf20 only",
+      "attributes": [
+        "L2: facade; shows an opaque full cube's texture on one face",
+        "L3: sneak-use removes it and returns the item; one item consumed unless creative",
+        "L4: solid: one on top holds a player at the block's full height"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "mj_power",
+      "name": "Minecraft Joules (MJ) power",
+      "java": "PowerFramework, PowerProvider (api); PneumaticPowerFramework (D20 default, forcePneumaticPower)",
+      "attributes": [
+        "L3: each engine and machine holds MJ up to its stored capacity and reports it in the ledger",
+        "L4: engines feed machines by MjReceiver through an adjacent tile on the front face"
+      ]
+    },
+    {
+      "id": "engine_heat",
+      "name": "Engine heat stages",
+      "java": "Engine.EnergyStage Blue/Green/Yellow/Red; Engine explosionRange 1/4/8",
+      "attributes": [
+        "L4: iron engine heat falls 10 per tick when unpowered and rises with each burning tick",
+        "L5: explosion at heat above 100000, coolant water above 49000 drains at 1.0 per unit"
+      ]
+    },
+    {
+      "id": "iron_engine_fuel",
+      "name": "Iron engine fuels and coolant",
+      "java": "api IronEngineFuel, IronEngineCoolant; BuildCraftEnergy.initialize",
+      "attributes": [
+        "L3: lava 1.0 power burn 20000; oil 1000 mB power 3.0 burn 20000; Fuel 1000 mB power 6.0 burn 100000",
+        "L4: a combustion engine accepts only these fuels and water as coolant"
+      ]
+    },
+    {
+      "id": "refinery_recipe",
+      "name": "Refinery oil to fuel",
+      "java": "RefineryRecipe (2.2.14 factory); BuildCraftEnergy.initialize registers the oil to fuel recipe",
+      "attributes": [
+        "L4: 1 mB oil gives 1 mB fuel in 12 MJ, one tick per operation",
+        "L5: the refinery only runs with both the filter and the result tank available"
+      ]
+    },
+    {
+      "id": "pipe_items",
+      "name": "Item pipe transport",
+      "java": "PipeTransportItems, EntityPassiveItem; Pipe logic per material (PipeLogic*)",
+      "attributes": [
+        "L2: items travel along pipes at the speed of their kind",
+        "L3: a pipe holds at most 100 items; over that after grouping at 32 it explodes"
+      ]
+    },
+    {
+      "id": "pipe_liquids",
+      "name": "Liquid pipe transport",
+      "java": "PipeTransportLiquids; waterproof pipes",
+      "attributes": [
+        "L2: liquid moves through pipes, 250 mB per section",
+        "L3: flowRate 10 per tick default, travelDelay 12; gold 40 and 4"
+      ]
+    },
+    {
+      "id": "pipe_power",
+      "name": "Power pipe transport",
+      "java": "PipeTransportPower; power pipes",
+      "attributes": [
+        "L2: MJ moves through power pipes",
+        "L3: per-side store, loss by resistance, explodes at 10000 MJ"
+      ]
+    },
+    {
+      "id": "pipe_extraction",
+      "name": "Wooden pipe extraction handler",
+      "java": "BuildCraftTransport.ExtractionHandler; PipeManager.registerExtractionHandler; excluded blocks config",
+      "attributes": [
+        "L2: wood, emerald and obsidian item pipes pull items; wood liquid pipe pulls fluid",
+        "L3: each pull costs MJ (1 per item, distance per item for obsidian)"
+      ]
+    },
+    {
+      "id": "pipe_gate_logic",
+      "name": "Pipe gates and triggers/actions",
+      "java": "BuildCraftCore triggers and actions; Direwolf20 only",
+      "attributes": [
+        "L2: gates decide from triggers; wires carry redstone-like signals between pipes",
+        "L3: AND, OR per tier; autarchic gates add an energy pulse"
+      ]
+    },
+    {
+      "id": "filler_patterns",
+      "name": "Filler patterns",
+      "java": "FillerRegistry, FillerFillAll/Flattener/Remover/FillWalls/FillPyramid/FillStairs; BuildCraftBuilders.loadRecipes",
+      "attributes": [
+        "L3: six pattern classes (fill all, pyramid, stairs, walls, flattener, remover) each place one block per step",
+        "L4: a 3x3 shaped recipe chooses the pattern shown in the GUI"
+      ]
+    },
+    {
+      "id": "blueprints",
+      "name": "Blueprints and templates",
+      "java": "BluePrint (2.2.14 core); BptBuilderBlueprint, BptBuilderTemplate (D20)",
+      "attributes": [
+        "L3: template and blueprint items are written by the architect and stored in the library",
+        "L4: the builder runs a blueprint from the library end to end"
+      ]
+    },
+    {
+      "id": "assembly_recipes",
+      "name": "Assembly table recipes",
+      "java": "AssemblyRecipe (api), BuildCraftSilicon.loadRecipes; Direwolf20 only",
+      "attributes": [
+        "L4: chipset recipes cost 10000 to 80000 MJ and the assembly table runs them from the laser",
+        "L5: the pulsating chipset output count is 2 in the Java, the name says 1"
+      ]
+    },
+    {
+      "id": "oil_world_gen",
+      "name": "Oil generation",
+      "java": "OilPopulate (2.2.14); SpringPopulate (D20 eternal spring)",
+      "attributes": [
+        "L3: desert surface deposits at 3 percent per chunk, medium at 0.15 percent and large at 0.005 percent",
+        "L4: deposits place oil in the sphere and column described in the outline"
+      ]
+    },
+    {
+      "id": "quarry_chunkload",
+      "name": "Quarry chunk loading",
+      "java": "QuarryChunkloadCallback; BuildCraftFactory; Direwolf20 only",
+      "attributes": [
+        "L4: a running quarry forces its chunk so it keeps working with no player near",
+        "L5: with no chunk-loader slot free, the quarry reports a chat message and stops"
+      ]
+    },
+    {
+      "id": "fake_player",
+      "name": "Fake player for block placement and breaking",
+      "java": "FakePlayer (2.2.14 core); BuildCraftCore.initialize placed-by config",
+      "attributes": [
+        "L3: the builder robot places blocks through its ready-to-build check",
+        "L4: placed and broken blocks respect the builder's power and path"
+      ]
+    }
+  ],
+  "scenarios": []
+}

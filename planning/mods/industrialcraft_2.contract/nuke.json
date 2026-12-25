@@ -1,0 +1,294 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "up": "ic2/sprites/block_0.png#62",
+    "down": "ic2/sprites/block_0.png#61",
+    "side": "ic2/sprites/block_0.png#63"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "nuke"
+      ],
+      "name": "crafting nukes is on, as in the original's own settings: a nuke has a recipe (not shown: the creative list) (2)",
+      "level": 2,
+      "covers": [
+        "creative list only unless crafting nukes is enabled"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "recipe give @s industrialcraft_2:nuke"
+          ],
+          "expect": "(?i)unlocked|no new recipes"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nuke"
+      ],
+      "name": "a lit nuke goes off after its 300 tick fuse, with power 35 (2)",
+      "level": 2,
+      "covers": [
+        "fuse 300 ticks, power 35"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:nuke"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:flint_and_steel"
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "wait": 248
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_blocks": [
+            6,
+            0,
+            0,
+            6,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10
+      ]
+    },
+    {
+      "for": [
+        "nuke"
+      ],
+      "name": "a wrench in hand defuses a lit nuke with no explosion (not shown: the wrench's 1 damage) (4)",
+      "level": 4,
+      "covers": [
+        "a wrench in hand defuses it (1 damage) with no explosion"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:nuke"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:flint_and_steel"
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "industrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:wrench"
+        },
+        {
+          "interact_entity": "minecraft:tnt"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "wait": 340
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10
+      ]
+    },
+    {
+      "for": [
+        "nuke"
+      ],
+      "name": "players within 100 blocks without full hazmat get hunger (not shown: the 100 minus distance scale) (3)",
+      "level": 3,
+      "covers": [
+        "players within 100 blocks without full hazmat get hunger (120 x (100-d) ticks)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            10,
+            "industrialcraft_2:nuke"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:flint_and_steel"
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            0,
+            0,
+            10
+          ]
+        },
+        {
+          "wait": 305
+        },
+        {
+          "expect_effect": "hunger"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "for": [
+        "nuke"
+      ],
+      "name": "within 30 blocks they get radiation (not shown: the 80 per block scale) (3)",
+      "level": 3,
+      "covers": [
+        "within 30 they get radiation (80 x (30-d) ticks)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            10,
+            "industrialcraft_2:nuke"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:flint_and_steel"
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            0,
+            0,
+            10
+          ]
+        },
+        {
+          "wait": 305
+        },
+        {
+          "expect_effect": "radiation"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

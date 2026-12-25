@@ -1,0 +1,181 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#29"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_items_stone"
+      ],
+      "name": "joins only its own kind",
+      "level": 3,
+      "covers": [
+        "joins a pipe of its own kind and no other"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_items_gold"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_stone.*east[^a-z]+true.*"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_stone.*west[^a-z]+false.*"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_stone"
+      ],
+      "name": "joins (2)",
+      "level": 2,
+      "covers": [
+        "stone item pipe; refuses cobblestone pipes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_items_stone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_stone.*east[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_stone.*west[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_stone"
+      ],
+      "name": "changes an item's speed as it comes in (3)",
+      "level": 3,
+      "covers": [
+        "slows items by 0.005 a pipe, to 0.01 at least; no routing filter"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_stone{{state:'{{\"next_id\":1,\"items\":[{{\"id\":0,\"stack\":{{\"item_id\":\"minecraft:coal\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.02,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}}]}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "speed\\W+0\\.01(5|49)"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:coal",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

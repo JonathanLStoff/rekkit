@@ -1,0 +1,463 @@
+{
+  "shape": "cross",
+  "facing": "none",
+  "faces": {},
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "crop"
+      ],
+      "name": "right-click plants a seed on farmland (not shown: left-click picks, cropnalyzer scan) (2)",
+      "level": 2,
+      "covers": [
+        "right-click plants a seed or fertilizer, left-click picks, right-click with a cropnalyzer shows its scan"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:unknown_seeds[custom_data={growth:7,gain:6,resistance:5,scan:4}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:unknown_seeds[custom_data={growth:7,gain:6,resistance:5,scan:4}]"
+        },
+        {
+          "use": "industrialcraft_2:unknown_seeds",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "industrialcraft_2:crop",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "crop"
+      ],
+      "name": "a crop with growth 31 gains growth points each tick (not shown: the exact 3 to 9 roll and the scaling) (3)",
+      "level": 3,
+      "covers": [
+        "grows by 3 to 9 plus its growth stat per tick, scaled by humidity, nutrients, air and tier"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":\"wheat\",\"size\":1,\"growth\":31,\"gain\":1,\"resistance\":1,\"water\":200,\"nutrients\":200}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "g0",
+            "regex": "[^_a-z]growth_points\\W+(-?\\d+)"
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "g1",
+            "regex": "[^_a-z]growth_points\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$g1 != $g0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "crop"
+      ],
+      "name": "water and nutrients each drop 1 per crop tick (3)",
+      "level": 3,
+      "covers": [
+        "water and nutrients each drop 1 per crop tick (256 game ticks)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":\"wheat\",\"size\":1,\"growth\":1,\"gain\":1,\"resistance\":1,\"water\":200,\"nutrients\":200}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "w0",
+            "regex": "[^_a-z]water\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "n0",
+            "regex": "[^_a-z]nutrients\\W+(-?\\d+)"
+          }
+        },
+        {
+          "wait": 2560
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "w1",
+            "regex": "[^_a-z]water\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "n1",
+            "regex": "[^_a-z]nutrients\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "abs($w0 - $w1 - 10) <= 1"
+        },
+        {
+          "expect_value": "abs($n0 - $n1 - 10) <= 1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "crop"
+      ],
+      "name": "a weed spreads to a neighbour farmland (not shown: the exact 1 in 50 roll) (3)",
+      "level": 3,
+      "covers": [
+        "a weed spreads when nextInt(50) minus growth is 2 or less"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":\"weed\",\"size\":1,\"growth\":0,\"gain\":1,\"resistance\":1}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 12000
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:crop",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "crop"
+      ],
+      "name": "a bare upgraded spot between two size-4 wheat crops crosses into a crop (not shown: the ratio) (4)",
+      "level": 4,
+      "covers": [
+        "crosses with a neighbour crop by ratio (same card 500, +5 per shared attribute)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":\"wheat\",\"size\":4,\"growth\":1,\"gain\":1,\"resistance\":1}}'}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":\"wheat\",\"size\":4,\"growth\":1,\"gain\":1,\"resistance\":1}}'}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":null,\"size\":1,\"upgraded\":true}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "card\\W+[a-mo-z]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "crop"
+      ],
+      "name": "a crop samples its surroundings within 1024 ticks (3)",
+      "level": 3,
+      "covers": [
+        "humidity, nutrients and air refresh every 1024 ticks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:crop{{state:'{{\"card\":\"wheat\",\"size\":1,\"humidity\":99,\"env_nutrients\":99,\"air\":99}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 1300
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "humidity",
+            "regex": "humidity\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$humidity != 99"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "env_nutrients",
+            "regex": "env_nutrients\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$env_nutrients != 99"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "air",
+            "regex": "air\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$air != 99"
+        }
+      ]
+    }
+  ]
+}

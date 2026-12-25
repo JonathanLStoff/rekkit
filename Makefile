@@ -404,25 +404,49 @@ make horizon-pull [BRANCH=main]
                       Force the horizon submodule to the remote's newest commit (yours to run)
 make pull [BRANCH=main]
                       git pull this repository (fast-forward only), then make horizon-pull (yours to run)
+make swarm-inf [MOD=<id>] [SWARM_ORCH_MODEL=claude-opus-5-6] [SWARM_AGENT_MODEL=haiku] [REMOTE=auto] [DRY_RUN=1]
+                      Continuous Opus 5.6 orchestrator + Haiku subagent swarm (alias: make swam-inf); auto-advances to
+                      the next incomplete mod until interrupted or usage limit is hit (tmp/qa/swarm-journal.md)
+make qa-affected MOD=<id> BINS=<dir> [BASE=HEAD]
+                      Run only contract scenarios affected by current git changes (drawn mode: real mouse + photo checks)
+make qa-suite MOD=<id> BINS=<dir> [PREFIX=suite] [JOBS=3]
+                      Run the full 12-part headless scenario suite once per batch (logs in tmp/qa/)
+make rename-mod MOD=<id>
+                      Suggest a Rust-themed name (e.g. RustPower 2) and perform full mod/folder/namespace rename
+make assets-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
+                      Continuous Claude loop replacing copied original textures/sounds with procedural mods/<id>/art/ assets
+make assets-agy-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
+                      Same continuous asset-replacement loop powered by agy (scripts/fleet/agy.py)
+make workit [MOD=<id>] [ASSET_TOOL=claude|agy] [DRY_RUN=1]
+                      Full contributor pipeline: env check -> make swam-inf -> make rename-mod -> make assets-inf
 CURSEFORGE_API_KEY is optional for Agrarian Skies 2: without a working key it falls back
                       to the public CurseForge download of pack 2.0.6 (file 3016703).
 endef
 
-STOP_HOUR        ?= 3
-STOP_MINUTE      ?= 55
-OVERNIGHT_PASSES ?= 0
-IDLE_SEC         ?= 180
-OVERNIGHT_MODEL  ?= claude-opus-5-6
-REMOTE           ?= 1
+STOP_HOUR         ?= 3
+STOP_MINUTE       ?= 55
+OVERNIGHT_PASSES  ?= 0
+IDLE_SEC          ?= 180
+OVERNIGHT_MODEL   ?= claude-opus-5-6
+REMOTE            ?= auto
+SWARM_ORCH_MODEL      ?= claude-opus-5-6
+SWARM_AGENT_MODEL     ?= haiku
+SWARM_TEAMS           ?= 1
+SWARM_EFFORT          ?= medium
+SWARM_MAX_SUBAGENTS   ?= 4
+SWARM_MAX_COMPACTIONS ?= 2
+SWARM_MAX_TURNS       ?= 120
+SWARM_PASSES          ?= $(OVERNIGHT_PASSES)
+DRY_RUN               ?= 0
 
-.PHONY: overnight overnight-inf
+.PHONY: overnight overnight-inf swarm-inf swam-inf qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit
 overnight:
 	@scripts/qa/run-overnight.sh \
 		--stop-hour $(STOP_HOUR) --stop-minute $(STOP_MINUTE) \
 		--max-passes $(OVERNIGHT_PASSES) --idle-seconds $(IDLE_SEC) \
 		--model "$(OVERNIGHT_MODEL)" \
 		$(if $(MOD),--mod "$(MOD)",) \
-		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,)
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,))
 
 overnight-inf:
 	@scripts/qa/run-overnight.sh \
@@ -430,7 +454,63 @@ overnight-inf:
 		--max-passes $(OVERNIGHT_PASSES) --idle-seconds $(IDLE_SEC) \
 		--model "$(OVERNIGHT_MODEL)" \
 		$(if $(MOD),--mod "$(MOD)",) \
-		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,)
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,))
+
+swarm-inf:
+	@bash scripts/qa/run-swarm.sh \
+		--until-limit \
+		--max-passes $(SWARM_PASSES) --idle-seconds $(IDLE_SEC) \
+		--orch-model "$(SWARM_ORCH_MODEL)" \
+		--agent-model "$(SWARM_AGENT_MODEL)" \
+		--effort "$(SWARM_EFFORT)" \
+		--max-subagents "$(SWARM_MAX_SUBAGENTS)" \
+		--max-compactions "$(SWARM_MAX_COMPACTIONS)" \
+		--max-turns "$(SWARM_MAX_TURNS)" \
+		$(if $(filter 1 true yes,$(SWARM_TEAMS)),--agent-teams,--no-agent-teams) \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,)) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
+
+swam-inf: swarm-inf
+
+BINS   ?=
+BASE   ?= HEAD
+PREFIX ?= suite
+JOBS   ?= 3
+
+qa-affected:
+	@bash scripts/qa/affected.sh "$(or $(MOD),redpower_2)" "$(BINS)" "$(BASE)" $(ARGS)
+
+qa-suite:
+	@bash scripts/qa/suite.sh "$(BINS)" "$(PREFIX)" "$(or $(MOD),redpower_2)" "$(JOBS)"
+
+ASSETS_PASSES ?= 0
+ASSET_TOOL    ?= claude
+
+rename-mod:
+	@$(PYTHON) scripts/rename_mod.py "$(MOD)" $(ARGS)
+
+assets-inf:
+	@bash scripts/qa/run-assets.sh \
+		--tool claude \
+		--until-limit \
+		--max-passes $(ASSETS_PASSES) \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
+
+assets-agy-inf:
+	@bash scripts/qa/run-assets.sh \
+		--tool agy \
+		--until-limit \
+		--max-passes $(ASSETS_PASSES) \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
+
+workit:
+	@bash scripts/qa/run-workit.sh \
+		--asset-tool "$(ASSET_TOOL)" \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
 
 help:
 	$(info $(HELP))

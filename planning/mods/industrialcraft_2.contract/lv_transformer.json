@@ -1,0 +1,794 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "down": "ic2/sprites/block_electric.png#3",
+    "up": "ic2/sprites/block_electric.png#19",
+    "north": "ic2/sprites/block_electric.png#51",
+    "south": "ic2/sprites/block_electric.png#35",
+    "west": "ic2/sprites/block_electric.png#67",
+    "east": "ic2/sprites/block_electric.png#83"
+  },
+  "gui": null,
+  "active_faces": {
+    "down": "ic2/sprites/block_electric.png#99",
+    "up": "ic2/sprites/block_electric.png#115",
+    "north": "ic2/sprites/block_electric.png#147",
+    "south": "ic2/sprites/block_electric.png#131",
+    "west": "ic2/sprites/block_electric.png#163",
+    "east": "ic2/sprites/block_electric.png#179"
+  },
+  "energy": {
+    "role": "conductor"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer takes 128 EU a tick unpowered and passes it on (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs(($before - $after) - 20 * 128) <= 128"
+        },
+        {
+          "expect_value": "abs($sink - ($before - $after)) <= 128"
+        }
+      ],
+      "area": [
+        8,
+        4
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer takes 32 EU a tick powered and sends it four times over (3)",
+      "level": 3,
+      "covers": [
+        "powered it sends 128 per tick and takes 32"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs(($before - $after) - 20 * 32) <= 32"
+        },
+        {
+          "expect_value": "abs($sink - 4 * ($before - $after)) <= 128"
+        }
+      ],
+      "area": [
+        8,
+        4
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer explodes on mfsu unpowered (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer explodes on mfe powered (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer turns with the wrench (2)",
+      "level": 2,
+      "covers": [
+        "wrench sets its facing side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer\\[.*facing=east"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "use": "industrialcraft_2:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer\\[.*facing=north"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer sends small packets unpowered (2)",
+      "level": 2,
+      "covers": [
+        "redstone flips it between stepping down and stepping up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:lv_transformer[facing=east]{{energy:256}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:batbox",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer sends one big packet powered (2)",
+      "level": 2,
+      "covers": [
+        "redstone flips it between stepping down and stepping up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:lv_transformer[facing=east]{{energy:256}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer explodes at 129 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over its safe input (128 unpowered, 32 powered)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:129}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer holds at 128 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over its safe input (128 unpowered, 32 powered)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:128}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer explodes at 33 EU powered (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over its safe input (128 unpowered, 32 powered)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:33}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer holds at 32 EU powered (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over its safe input (128 unpowered, 32 powered)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer takes 128 EU and sends it on (not shown: the rate per tick, only the total after 5 ticks) (3)",
+      "level": 3,
+      "covers": [
+        "unpowered it sends up to 4 packets of 32 EU per tick and takes 128"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:128}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer[facing=east]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs($sink - 128) < 0.5"
+        }
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "lv_transformer buffers 256 EU (3)",
+      "level": 3,
+      "covers": [
+        "buffer 256 EU"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:lv_transformer"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "eu_capacity"
+          ],
+          "save": "cap"
+        },
+        {
+          "expect_value": "$cap == 256"
+        }
+      ]
+    },
+    {
+      "for": [
+        "lv_transformer"
+      ],
+      "name": "keeps lv_transformer energy (5)",
+      "level": 5,
+      "covers": [
+        "keeps lv_transformer energy when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:lv_transformer{{energy:128}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+128"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+128"
+          ]
+        }
+      ]
+    }
+  ]
+}

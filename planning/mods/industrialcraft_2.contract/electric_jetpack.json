@@ -1,0 +1,217 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#69",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 30000,
+  "tier": 1,
+  "transfer": 60,
+  "scenarios": [
+    {
+      "for": [
+        "electric_jetpack"
+      ],
+      "name": "electric_jetpack stores 30000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 30000 EU at tier 1, 60 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_jetpack\",count:1,components:{{\"minecraft:custom_data\":{{charge:29999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 30000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_jetpack"
+      ],
+      "name": "electric_jetpack charges 60 EU a tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 30000 EU at tier 1, 60 per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_jetpack\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 480"
+        },
+        {
+          "expect_value": "$c0 <= 720"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_jetpack"
+      ],
+      "name": "electric jetpack costs 7 EU a tick flying (not shown: hovering 4 EU) (2)",
+      "level": 2,
+      "covers": [
+        "7 EU per tick flying, 4 hovering"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:electric_jetpack[custom_data={charge:30000}]",
+          "slot": "chest"
+        },
+        {
+          "tp": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "key": "space",
+          "seconds": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after >= 100"
+        },
+        {
+          "expect_value": "$before - $after <= 220"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_jetpack"
+      ],
+      "name": "electric jetpack stops at the 200 block ceiling (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "flight ceiling 200 blocks"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:electric_jetpack[custom_data={charge:30000}]",
+          "slot": "chest"
+        },
+        {
+          "key": "space",
+          "seconds": 25
+        },
+        {
+          "state": "position.1",
+          "save": "y"
+        },
+        {
+          "expect_value": "$y <= 201"
+        },
+        {
+          "expect_value": "$y >= 195"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_jetpack"
+      ],
+      "name": "electric_jetpack lifts the player (2)",
+      "level": 2,
+      "covers": [
+        "thrust 0.7"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:electric_jetpack[custom_data={charge:30000}]",
+          "slot": "chest"
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "key": "space",
+          "seconds": 2
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 5"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,754 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "down": "ic2/sprites/block_electric.png#4",
+    "up": "ic2/sprites/block_electric.png#20",
+    "north": "ic2/sprites/block_electric.png#52",
+    "south": "ic2/sprites/block_electric.png#36",
+    "west": "ic2/sprites/block_electric.png#68",
+    "east": "ic2/sprites/block_electric.png#84"
+  },
+  "gui": null,
+  "active_faces": {
+    "down": "ic2/sprites/block_electric.png#100",
+    "up": "ic2/sprites/block_electric.png#116",
+    "north": "ic2/sprites/block_electric.png#148",
+    "south": "ic2/sprites/block_electric.png#132",
+    "west": "ic2/sprites/block_electric.png#164",
+    "east": "ic2/sprites/block_electric.png#180"
+  },
+  "energy": {
+    "role": "conductor"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer takes 512 EU a tick unpowered and passes it on (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer[facing=east]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs(($before - $after) - 20 * 512) <= 512"
+        },
+        {
+          "expect_value": "abs($sink - ($before - $after)) <= 512"
+        }
+      ],
+      "area": [
+        8,
+        4
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer takes 128 EU a tick powered and sends it four times over (3)",
+      "level": 3,
+      "covers": [
+        "powered it sends 512 per tick and takes 128"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs(($before - $after) - 20 * 128) <= 128"
+        },
+        {
+          "expect_value": "abs($sink - 4 * ($before - $after)) <= 512"
+        }
+      ],
+      "area": [
+        8,
+        4
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer explodes on mfsu powered (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer turns with the wrench (2)",
+      "level": 2,
+      "covers": [
+        "wrench sets its facing side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer[facing=east]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer\\[.*facing=east"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "use": "industrialcraft_2:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer\\[.*facing=north"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer sends small packets unpowered (2)",
+      "level": 2,
+      "covers": [
+        "redstone flips it between stepping down and stepping up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mv_transformer[facing=east]{{energy:1024}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:mfe",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer sends one big packet powered (2)",
+      "level": 2,
+      "covers": [
+        "redstone flips it between stepping down and stepping up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mv_transformer[facing=east]{{energy:1024}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:0}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer explodes at 513 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over its safe input (512 unpowered, 128 powered)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:513}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer[facing=east]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer holds at 512 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over its safe input (512 unpowered, 128 powered)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:512}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer[facing=east]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer explodes at 129 EU powered (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over its safe input (512 unpowered, 128 powered)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:129}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer holds at 128 EU powered (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over its safe input (512 unpowered, 128 powered)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:128}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer takes 512 EU and sends it on (not shown: the rate per tick, only the total after 5 ticks) (3)",
+      "level": 3,
+      "covers": [
+        "unpowered it sends up to 4 packets of 128 EU per tick and takes 512"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:512}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer[facing=east]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs($sink - 512) < 0.5"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "mv_transformer buffers 1024 EU (3)",
+      "level": 3,
+      "covers": [
+        "buffer 1024 EU"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:mv_transformer"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "eu_capacity"
+          ],
+          "save": "cap"
+        },
+        {
+          "expect_value": "$cap == 1024"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mv_transformer"
+      ],
+      "name": "keeps mv_transformer energy (5)",
+      "level": 5,
+      "covers": [
+        "keeps mv_transformer energy when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mv_transformer{{energy:512}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+512"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+512"
+          ]
+        }
+      ]
+    }
+  ]
+}

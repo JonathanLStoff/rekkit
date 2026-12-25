@@ -1,0 +1,102 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#26",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 1000000,
+  "tier": 3,
+  "transfer": 600,
+  "scenarios": [
+    {
+      "for": [
+        "lapotron_crystal"
+      ],
+      "name": "lapotron_crystal charges at 600 per tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 1000000 EU at tier 3, moves 600 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:300000,Items:[{{Slot:0b,id:\"industrialcraft_2:lapotron_crystal\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 4800"
+        },
+        {
+          "expect_value": "$c0 <= 7200"
+        }
+      ]
+    },
+    {
+      "for": [
+        "lapotron_crystal"
+      ],
+      "name": "lapotron_crystal holds 1000000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 1000000 EU at tier 3, moves 600 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:300000,Items:[{{Slot:0b,id:\"industrialcraft_2:lapotron_crystal\",count:1,components:{{\"minecraft:custom_data\":{{charge:999999}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 1000000"
+        }
+      ]
+    }
+  ]
+}

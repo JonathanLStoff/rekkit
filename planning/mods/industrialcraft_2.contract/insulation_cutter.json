@@ -1,0 +1,205 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#92",
+  "max_stack": 1,
+  "durability": 512,
+  "scenarios": [
+    {
+      "for": [
+        "insulation_cutter"
+      ],
+      "name": "insulation_cutter has max damage 512 (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "512 damage"
+      ],
+      "steps": [
+        {
+          "give": "industrialcraft_2:insulation_cutter",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:insulation_cutter"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "max_damage\\W+512\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulation_cutter"
+      ],
+      "name": "insulation cutter stack loses one cutter at 512 damage (not shown: the 513th) (2)",
+      "level": 2,
+      "covers": [
+        "a stack loses one cutter per 513th damage"
+      ],
+      "steps": [
+        {
+          "give": "industrialcraft_2:insulation_cutter[damage=511]",
+          "count": 2
+        },
+        {
+          "hold": "industrialcraft_2:insulation_cutter"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:uninsulated_copper_cable"
+          ]
+        },
+        {
+          "use": "industrialcraft_2:insulation_cutter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "industrialcraft_2:insulation_cutter",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulation_cutter"
+      ],
+      "name": "a cutter insulates a cable with 1 rubber and 1 damage (2)",
+      "level": 2,
+      "covers": [
+        "right-click a cable with rubber to add insulation (1 rubber, 1 damage)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:uninsulated_copper_cable"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:rubber",
+          "count": 1
+        },
+        {
+          "give": "industrialcraft_2:insulation_cutter",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:insulation_cutter"
+        },
+        {
+          "use": "industrialcraft_2:insulation_cutter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:insulated_copper_cable"
+          ]
+        },
+        {
+          "expect_item": [
+            "industrialcraft_2:rubber",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 1\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulation_cutter"
+      ],
+      "name": "a cutter removes insulation for 3 damage and drops 1 rubber (2)",
+      "level": 2,
+      "covers": [
+        "removal costs 3 damage and drops 1 rubber"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:insulated_copper_cable"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:insulation_cutter",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:insulation_cutter"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "industrialcraft_2:insulation_cutter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:uninsulated_copper_cable"
+          ]
+        },
+        {
+          "expect_item": [
+            "industrialcraft_2:rubber",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 3\\b"
+        }
+      ]
+    }
+  ]
+}

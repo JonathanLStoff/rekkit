@@ -1,0 +1,853 @@
+{
+  "shape": [
+    5.0,
+    5.0,
+    5.0,
+    11.0,
+    11.0,
+    11.0
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "ic2/sprites/block_cable.png#80"
+  },
+  "gui": null,
+  "energy": {
+    "role": "conductor"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable loss per packet over 10 cables (2)",
+      "level": 2,
+      "covers": [
+        "loss 1.0 EU per block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            10,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            11,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            11,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs($sink - 22.0) < 0.05"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable holds at 2048 EU (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:2048}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable hurts a pig at 1 EU (3)",
+      "level": 3,
+      "covers": [
+        "shocks entities touching it on any packet over 0 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:1}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after < $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable spares a pig at 0 EU (3)",
+      "level": 3,
+      "covers": [
+        "shocks entities touching it on any packet over 0 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after == $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable joins two cables in a row (4)",
+      "level": 4,
+      "covers": [
+        "joins neighbouring cables unless both are painted in different colours"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            3,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$sink > 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable still carries after its chunk reloads (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$after > $before"
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable loses 3.0 EU per packet over 3 cables (2)",
+      "level": 2,
+      "covers": [
+        "loss 1.0 EU per block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            4,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$before - $after >= 32"
+        },
+        {
+          "expect_value": "abs(32 * ($before - $after - $sink) / ($before - $after) - 3.0) < 0.01"
+        }
+      ],
+      "area": [
+        7,
+        4
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable stays under mfsu (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:10000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable shocks a pig beside it (3)",
+      "level": 3,
+      "covers": [
+        "shocks entities touching it on any packet over 0 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after < $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable joins its neighbour (4)",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            3,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$sink > 0"
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable cannot be painted (2)",
+      "level": 2,
+      "covers": [
+        "cannot be painted"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_copper_cable"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:red_painter",
+          "count": 1
+        },
+        {
+          "use": "industrialcraft_2:red_painter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "industrialcraft_2:red_painter",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_copper_cable.*color[^a-z]+red"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:hv_cable(?!.*color)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "hv_cable"
+      ],
+      "name": "hv_cable holds at 2048 EU (not shown: 2049, no source reaches it) (2)",
+      "level": 2,
+      "covers": [
+        "melts at 2049 EU or more per path"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:2048}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:hv_cable",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

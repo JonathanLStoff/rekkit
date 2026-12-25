@@ -156,17 +156,38 @@ def outline(root: Path, grep: str | None, consts_only: bool, classes_only: bool)
     print(f"-- {shown} of {total} classes. Next: show <dir> Class#member (or Class:start-end).", file=sys.stderr)
 
 
-def show(root: Path, spec: str, context: int) -> int:
-    m = re.fullmatch(r"([\w$]+)(?:([#:])(.+))?", spec)
-    if not m:
-        print("Give Class, Class#member or Class:start-end.", file=sys.stderr)
+def show(root: Path, specs: list[str] | str, context: int, max_lines: int = 200) -> int:
+    raw_list = [specs] if isinstance(specs, str) else list(specs)
+    flat_specs = [tok for item in raw_list for tok in re.split(r"[\s,]+", item.strip()) if tok]
+    if not flat_specs:
+        print("Give one or more Class, Class#member or Class:start-end specs.", file=sys.stderr)
         return 1
-    name, sep, rest = m.group(1), m.group(2) or "", m.group(3) or ""
-    hits = 0
-    for path in java_files(root):
+    parsed_specs = []
+    for spec in flat_specs:
+        m = re.fullmatch(r"([\w$]+)(?:([#:])(.+))?", spec)
+        if not m:
+            print(f"Bad spec {spec!r}: give Class, Class#member or Class:start-end.", file=sys.stderr)
+            return 1
+        parsed_specs.append((spec, m.group(1), m.group(2) or "", m.group(3) or ""))
+
+    files = list(java_files(root))
+    by_class: dict[str, list[tuple[Path, object]]] = {}
+    needed_names = {name for _, name, _, _ in parsed_specs}
+    for path in files:
         for cls in parse(path):
-            if cls.name != name:
-                continue
+            if cls.name in needed_names:
+                by_class.setdefault(cls.name, []).append((path, cls))
+
+    total_printed = 0
+    any_hit = False
+    missing: list[str] = []
+    truncated = False
+    for spec, name, sep, rest in parsed_specs:
+        if truncated:
+            print(f"-- omitted {spec} (reached {max_lines}-line cap)", file=sys.stderr)
+            continue
+        hits = 0
+        for path, cls in by_class.get(name, []):
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
             if sep == ":":
                 a, _, b = rest.partition("-")
@@ -178,13 +199,31 @@ def show(root: Path, spec: str, context: int) -> int:
                 ranges = [(cls.start, cls.end)]
             for a, b in ranges:
                 hits += 1
+                any_hit = True
+                lo = max(a - context, 1)
+                hi = min(b + context, len(lines))
+                need = hi - lo + 1
+                if max_lines > 0 and total_printed > 0 and total_printed + need > max_lines:
+                    print(f"-- stopped before {spec} ({path.name}:{a}-{b}, {need} lines would exceed {max_lines}-line cap); request remaining members separately.", file=sys.stderr)
+                    truncated = True
+                    break
                 print(f"// {path.relative_to(root) if root.is_dir() else path.name}:{a}-{b}")
-                for no in range(max(a - context, 1), min(b + context, len(lines)) + 1):
+                for no in range(lo, hi + 1):
                     print(f"{no:>5} {lines[no - 1]}")
-    if not hits:
+                    total_printed += 1
+                    if max_lines > 0 and total_printed >= max_lines and len(parsed_specs) > 1:
+                        print(f"-- truncated at {max_lines} lines; request remaining members separately.", file=sys.stderr)
+                        truncated = True
+                        break
+                if truncated:
+                    break
+            if truncated:
+                break
+        if not hits:
+            missing.append(spec)
+    for spec in missing:
         print(f"No {spec} under {root} (outline lists the classes and members).", file=sys.stderr)
-        return 1
-    return 0
+    return 0 if any_hit and not missing else 1
 
 
 def find(root: Path, text: str, limit: int) -> int:
@@ -209,10 +248,11 @@ def main() -> int:
     o.add_argument("--grep", help="Only classes whose name or a member matches (regex)")
     o.add_argument("--consts", action="store_true", help="Only constants (static final fields and their values)")
     o.add_argument("--classes", action="store_true", help="Only the classes, one line each (start here)")
-    s = sub.add_parser("show", help="One member (Class#member), a range (Class:120-180) or a class (Class)")
+    s = sub.add_parser("show", help="One or more members (Class#member ...), ranges (Class:120-180) or classes (Class)")
     s.add_argument("dir", type=Path)
-    s.add_argument("member")
+    s.add_argument("members", nargs="+", help="One or more Class#member / Class:start-end specs (space or comma separated)")
     s.add_argument("--context", type=int, default=0, help="Extra lines around it")
+    s.add_argument("--max-lines", type=int, default=200, help="Total line cap across batched members (default: 200; 0 = unlimited)")
     f = sub.add_parser("find", help="Where a name or text occurs")
     f.add_argument("dir", type=Path)
     f.add_argument("text")
@@ -226,7 +266,7 @@ def main() -> int:
         outline(root, args.grep, args.consts, args.classes)
         return 0
     if args.cmd == "show":
-        return show(root, args.member, args.context)
+        return show(root, args.members, args.context, args.max_lines)
     return find(root, args.text, args.limit)
 
 

@@ -1,0 +1,322 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ic2/sprites/block_machine2.png#1",
+    "up": "ic2/sprites/block_machine2.png#17",
+    "north": "ic2/sprites/block_machine2.png#49",
+    "south": "ic2/sprites/block_machine2.png#33",
+    "west": "ic2/sprites/block_machine2.png#65",
+    "east": "ic2/sprites/block_machine2.png#81"
+  },
+  "gui": null,
+  "energy": {
+    "role": "consumer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "tesla_coil"
+      ],
+      "name": "tesla coil holds 10000 EU (2)",
+      "level": 2,
+      "covers": [
+        "buffer 10000 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:300000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:tesla_coil"
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "abs($e - 10000) < 0.5"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tesla_coil"
+      ],
+      "name": "tesla coil takes 128 EU per injection (2)",
+      "level": 2,
+      "covers": [
+        "takes up to 128 EU per injection"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:512}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:tesla_coil"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "abs($e - 128) < 0.5"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tesla_coil"
+      ],
+      "name": "tesla coil drains 1 EU per tick while powered (3)",
+      "level": 3,
+      "covers": [
+        "while redstone-powered it drains 1 EU per tick and shocks every 32 ticks for energy / 400 damage (needs 400 EU)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:tesla_coil{{energy:10000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 64
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e >= 9930"
+        },
+        {
+          "expect_value": "$e <= 9940"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tesla_coil"
+      ],
+      "name": "tesla coil hurts a pig beside it (3)",
+      "level": 3,
+      "covers": [
+        "while redstone-powered it drains 1 EU per tick and shocks every 32 ticks for energy / 400 damage (needs 400 EU)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:tesla_coil{{energy:2000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after < $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tesla_coil"
+      ],
+      "name": "tesla coil empties on a shock (3)",
+      "level": 3,
+      "covers": [
+        "a shock that hits empties it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:tesla_coil{{energy:2000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e == 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tesla_coil"
+      ],
+      "name": "keeps tesla coil buffer (5)",
+      "level": 5,
+      "covers": [
+        "keeps tesla coil buffer when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:tesla_coil{{energy:5000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+5000"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+5000"
+          ]
+        }
+      ]
+    }
+  ]
+}

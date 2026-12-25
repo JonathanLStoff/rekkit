@@ -1,0 +1,125 @@
+{
+  "sprite": "drawn by the original's code",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "fuel"
+      ],
+      "name": "comes back out of a tank (2)",
+      "level": 2,
+      "covers": [
+        "a fuel item shown as Fuel in the language file"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:tank{{fluids:[{{Fluid:\"buildcraft:fuel\",Amount:2000}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "buildcraft:bucket_fuel",
+            "==1"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left == 1000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "fuel"
+      ],
+      "name": "burns in a combustion engine (3)",
+      "level": 3,
+      "covers": [
+        "a combustion engine burns 1000 mB at power 6.0 for 100000 ticks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:engine_iron{{fluids:[{{Fluid:\"buildcraft:fuel\",Amount:5000}},{{Fluid:\"minecraft:water\",Amount:10000}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "output\\W+6"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$before - $after >= 3"
+        },
+        {
+          "expect_value": "$before - $after <= 6"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,357 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ic2/sprites/block_machine.png#1",
+    "up": "ic2/sprites/block_machine.png#17",
+    "north": "ic2/sprites/block_machine.png#49",
+    "south": "ic2/sprites/block_machine.png#33",
+    "west": "ic2/sprites/block_machine.png#65",
+    "east": "ic2/sprites/block_machine.png#81"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Iron Furnace",
+    "slots": [
+      [
+        56,
+        17
+      ],
+      [
+        56,
+        53
+      ],
+      [
+        116,
+        35
+      ]
+    ]
+  },
+  "active_faces": {
+    "down": "ic2/sprites/block_machine.png#97",
+    "up": "ic2/sprites/block_machine.png#113",
+    "north": "ic2/sprites/block_machine.png#145",
+    "south": "ic2/sprites/block_machine.png#129",
+    "west": "ic2/sprites/block_machine.png#161",
+    "east": "ic2/sprites/block_machine.png#177"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "iron_furnace"
+      ],
+      "name": "keeps its items (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:iron_furnace{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:1b,id:\"minecraft:coal\",count:1}},{{Slot:2b,id:\"minecraft:glass\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sand"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sand"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "iron_furnace"
+      ],
+      "name": "iron furnace smelts with vanilla coal and no EU (2)",
+      "level": 2,
+      "covers": [
+        "takes vanilla fuel and uses no EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:iron_furnace{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:1b,id:\"minecraft:coal\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 170
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "iron_furnace"
+      ],
+      "name": "iron furnace smelts in 160 ticks (3)",
+      "level": 3,
+      "covers": [
+        "160 ticks per smelt, only while there is smeltable work and room for the output"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:iron_furnace{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:1b,id:\"minecraft:coal\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass",
+            "==0"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "iron_furnace"
+      ],
+      "name": "iron furnace waits for room in its output (3)",
+      "level": 3,
+      "covers": [
+        "160 ticks per smelt, only while there is smeltable work and room for the output"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:iron_furnace{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:1b,id:\"minecraft:coal\",count:1}},{{Slot:3b,id:\"minecraft:glass\",count:64}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 170
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:sand",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "iron_furnace"
+      ],
+      "name": "iron furnace keeps its smelt across a chunk reload (3)",
+      "level": 3,
+      "covers": [
+        "fuel and progress saved"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:iron_furnace{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:1b,id:\"minecraft:coal\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "iron_furnace"
+      ],
+      "name": "iron furnace takes sand from a hopper above it (not shown: fuel from below, output to the sides) (4)",
+      "level": 4,
+      "covers": [
+        "from above it takes input, from below fuel, from the sides output"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:sand\",count:5}}]}}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:iron_furnace"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:sand",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "iron_furnace"
+      ],
+      "name": "its screen shows its slots (2)",
+      "level": 2,
+      "covers": [
+        "GUI with input [56,17], fuel [56,53] and output [116,35]"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:iron_furnace"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"minecraft:sand\",count:1}},{{Slot:1b,id:\"minecraft:coal\",count:1}},{{Slot:2b,id:\"minecraft:glass\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:sand",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "minecraft:coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            2,
+            "minecraft:glass",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

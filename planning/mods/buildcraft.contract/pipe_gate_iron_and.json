@@ -1,0 +1,148 @@
+{
+  "type": "item",
+  "sprite": "buildcraft/items/items.png#39",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_gate_iron_and"
+      ],
+      "name": "goes on a pipe (2)",
+      "level": 2,
+      "covers": [
+        "Iron AND Gate (AND_2), 2 triggers and 2 actions"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "use": "buildcraft:pipe_gate_iron_and",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "kind\\W+And2\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "pulser\\W+null"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "expect_item": [
+            "buildcraft:pipe_gate_iron_and",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_gate_iron_and"
+      ],
+      "name": "its logic (3)",
+      "level": 3,
+      "covers": [
+        "fires its action only when both triggers are active"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:coal\",count:1}}]}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_cobblestone{{kit_live:1b,kit:'{{\"gate\":{{\"kind\":\"And2\",\"pulser\":null,\"triggers\":[{{\"Redstone\":{{\"active\":false}}}},{{\"Inventory\":\"Contains\"}},null,null,null,null,null,null],\"filters\":[null,null,null,null,null,null,null,null],\"actions\":[\"Redstone\",\"Redstone\",null,null,null,null,null,null]}},\"wires\":[false,false,false,false]}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_lamp.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_lamp.*lit[^a-z]+false"
+          ]
+        }
+      ]
+    }
+  ]
+}

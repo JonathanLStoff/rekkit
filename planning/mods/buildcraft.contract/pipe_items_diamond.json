@@ -1,0 +1,226 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildcraft/blocks/blocks.png#21"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_items_diamond"
+      ],
+      "name": "joins only its own kind",
+      "level": 3,
+      "covers": [
+        "joins a pipe of its own kind and no other"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_diamond"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildcraft:pipe_items_gold"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildcraft:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_diamond.*east[^a-z]+true.*"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_diamond.*west[^a-z]+false.*"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_diamond"
+      ],
+      "name": "sorts by its filters (2)",
+      "level": 2,
+      "covers": [
+        "diamond item pipe; 9 filter slots per side (54 total)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_diamond{{filters:'[null,null,null,null,null,null,null,null,null,{{\"item_id\":\"minecraft:iron_ingot\",\"count\":1}},null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,{{\"item_id\":\"minecraft:coal\",\"count\":1}},null,null,null,null,null,null,null,null]',state:'{{\"next_id\":3,\"items\":[{{\"id\":0,\"stack\":{{\"item_id\":\"minecraft:coal\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.01,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}},{{\"id\":1,\"stack\":{{\"item_id\":\"minecraft:iron_ingot\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.01,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}},{{\"id\":2,\"stack\":{{\"item_id\":\"minecraft:gold_ingot\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.01,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}}]}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:gold_ingot",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_items_diamond"
+      ],
+      "name": "sorts by its filters (3)",
+      "level": 3,
+      "covers": [
+        "a side with a filter passes only matching item id (and subtype if damageable); sides with no filter route by default"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_diamond{{filters:'[null,null,null,null,null,null,null,null,null,{{\"item_id\":\"minecraft:iron_ingot\",\"count\":1}},null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,{{\"item_id\":\"minecraft:coal\",\"count\":1}},null,null,null,null,null,null,null,null]',state:'{{\"next_id\":3,\"items\":[{{\"id\":0,\"stack\":{{\"item_id\":\"minecraft:coal\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.01,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}},{{\"id\":1,\"stack\":{{\"item_id\":\"minecraft:iron_ingot\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.01,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}},{{\"id\":2,\"stack\":{{\"item_id\":\"minecraft:gold_ingot\",\"count\":1}},\"from\":\"West\",\"to\":null,\"progress\":0.0,\"speed\":0.01,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}}]}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:gold_ingot",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

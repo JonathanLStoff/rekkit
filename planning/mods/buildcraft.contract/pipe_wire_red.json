@@ -1,0 +1,196 @@
+{
+  "type": "item",
+  "sprite": "buildcraft/items/items.png#64",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "for": [
+        "pipe_wire_red"
+      ],
+      "name": "goes on a pipe once (2)",
+      "level": 2,
+      "covers": [
+        "red wire; one per colour per pipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildcraft:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "buildcraft:pipe_wire_red",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "buildcraft:pipe_wire_red",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\\bwires\\W+true\\W+false\\W+false\\W+false"
+          ]
+        },
+        {
+          "use": "buildcraft:pipe_wire_red",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "expect_item": [
+            "buildcraft:pipe_wire_red",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_wire_red"
+      ],
+      "name": "carries a signal (3)",
+      "level": 3,
+      "covers": [
+        "carries a gate's signal on through the red wire of the pipes it joins, and to no other colour"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_cobblestone{{kit_live:1b,kit:'{{\"wires\":[true,true,false,false]}}'}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_cobblestone{{kit_live:1b,kit:'{{\"wires\":[true,false,false,false]}}'}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_cobblestone{{kit_live:1b,kit:'{{\"wires\":[false,true,false,false]}}'}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_cobblestone{{kit_live:1b,kit:'{{\"gate\":{{\"kind\":\"And4\",\"pulser\":null,\"triggers\":[{{\"Redstone\":{{\"active\":true}}}},null,null,null,null,null,null,null],\"filters\":[null,null,null,null,null,null,null,null],\"actions\":[{{\"Signal\":\"Red\"}},null,null,null,null,null,null,null]}},\"wires\":[true,false,false,false]}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "lit\\W+false\\W+false\\W+false\\W+false"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "lit\\W+true\\W+false\\W+false\\W+false"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "lit\\W+true\\W+false\\W+false\\W+false"
+          ]
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "lit\\W+false\\W+false\\W+false\\W+false"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "lit\\W+false\\W+false\\W+false\\W+false"
+          ]
+        }
+      ]
+    }
+  ]
+}

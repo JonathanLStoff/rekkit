@@ -1,0 +1,1080 @@
+{
+  "shape": [
+    5.5,
+    5.5,
+    5.5,
+    10.5,
+    10.5,
+    10.5
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "ic2/sprites/block_cable.png#48"
+  },
+  "gui": null,
+  "energy": {
+    "role": "conductor"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable loss per packet over 10 cables (2)",
+      "level": 2,
+      "covers": [
+        "loss 0.45 EU per block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            10,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            11,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            11,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "abs($sink - 27.5) < 0.05"
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable melts at 129 EU (2)",
+      "level": 2,
+      "covers": [
+        "melts at 129 EU or more per path"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:129}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable holds at 128 EU (2)",
+      "level": 2,
+      "covers": [
+        "melts at 129 EU or more per path"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:128}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable hurts a pig at 33 EU (3)",
+      "level": 3,
+      "covers": [
+        "shocks entities touching it when more than 32 EU passes"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:33}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after < $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable spares a pig at 32 EU (3)",
+      "level": 3,
+      "covers": [
+        "shocks entities touching it when more than 32 EU passes"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after == $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable joins two cables in a row (4)",
+      "level": 4,
+      "covers": [
+        "joins neighbouring cables unless both are painted in different colours"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            3,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$sink > 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable joins red and red cables (4)",
+      "level": 4,
+      "covers": [
+        "joins neighbouring cables unless both are painted in different colours"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable[color=red]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable[color=red]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            3,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$sink > 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable does not join red and blue cables (4)",
+      "level": 4,
+      "covers": [
+        "joins neighbouring cables unless both are painted in different colours"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable[color=red]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable[color=blue]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            3,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$sink == 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable still carries after its chunk reloads (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$after > $before"
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable loses 9.0 EU per packet over 20 cables (2)",
+      "level": 2,
+      "covers": [
+        "loss 0.45 EU per block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            10,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            11,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            14,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            15,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            16,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            17,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            18,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            19,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            20,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            21,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            21,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$before - $after >= 32"
+        },
+        {
+          "expect_value": "abs(32 * ($before - $after - $sink) / ($before - $after) - 9.0) < 0.01"
+        }
+      ],
+      "area": [
+        24,
+        4
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable melts under mfsu (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:10000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable stays under mfe (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable shocks a pig beside it (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after < $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "insulated_gold_cable"
+      ],
+      "name": "insulated_gold_cable joins its neighbour (4)",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "industrialcraft_2:insulated_gold_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            3,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink"
+        },
+        {
+          "expect_value": "$sink > 0"
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    }
+  ]
+}
