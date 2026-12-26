@@ -4,7 +4,7 @@ engine's mod_content.rs, and each blockstate file against the states the block r
 import itertools, json, sys
 from pathlib import Path
 mod = sys.argv[1]
-facts = next(Path('target/e2e/source').glob('*/.local/horizon-client/26.3')).rglob('facts.json')
+facts = next(Path('target/e2e/source').glob('*/.local/horizon-client/26.*')).rglob('facts.json')
 facts = json.loads(next(facts).read_text())
 van = {}
 for row in facts['states']:

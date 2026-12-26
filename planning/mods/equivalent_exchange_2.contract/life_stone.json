@@ -1,0 +1,124 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#92",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "life_stone"
+      ],
+      "name": "life stone right click refills food and health (2)",
+      "level": 2,
+      "covers": [
+        "right click or release gives 1 food point and 2 health points, 4 fuel each"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 255"
+        },
+        {
+          "wait": 105
+        },
+        {
+          "command": "damage @s 6 minecraft:generic"
+        },
+        {
+          "give": "equivalent_exchange_2:alchemical_coal",
+          "count": 2
+        },
+        {
+          "hold": "equivalent_exchange_2:life_stone"
+        },
+        {
+          "state": "food",
+          "save": "bf"
+        },
+        {
+          "state": "health",
+          "save": "bh"
+        },
+        {
+          "expect_value": "$bf < 19"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "food",
+          "save": "af"
+        },
+        {
+          "state": "health",
+          "save": "ah"
+        },
+        {
+          "expect_value": "$af - $bf >= 1"
+        },
+        {
+          "expect_value": "$ah - $bh >= 2"
+        }
+      ]
+    },
+    {
+      "for": [
+        "life_stone"
+      ],
+      "name": "life stone active refills food over 60 ticks (2)",
+      "level": 2,
+      "covers": [
+        "while active, every 10 ticks it gives food and health when they are below their caps, 4 fuel each"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 255"
+        },
+        {
+          "wait": 105
+        },
+        {
+          "give": "equivalent_exchange_2:alchemical_coal",
+          "count": 4
+        },
+        {
+          "hold": "equivalent_exchange_2:life_stone"
+        },
+        {
+          "key": "g"
+        },
+        {
+          "state": "food",
+          "save": "bf"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "state": "food",
+          "save": "af"
+        },
+        {
+          "expect_value": "$bf < 19"
+        },
+        {
+          "expect_value": "$af - $bf >= 3"
+        }
+      ]
+    }
+  ]
+}

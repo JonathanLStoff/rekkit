@@ -43,7 +43,7 @@ shows no `texture -> asset-smith` line (it compares each texture with the
 original sprite pixel for pixel and names the sprite a swapped one really is).
 
 Step 6 New assets: for each gap from `make fleet-gaps MOD=<id>` (something
-Minecraft 26.3 needs that the original never had), draw it as SVG or a .pixels
+Minecraft 26.4.1 needs that the original never had), draw it as SVG or a .pixels
 grid in mods/<id>/art/<same path as under content/assets/<id>/> and run
 `make art MOD=<id>`: same size as the originals (16 px; effect icons 18), the
 mod's own palette, no anti-aliasing. Never redraw an asset the original has.

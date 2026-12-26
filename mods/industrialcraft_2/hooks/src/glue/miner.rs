@@ -7,6 +7,7 @@ use ic2::Stack as Item;
 use ic2::energy::Buffer;
 use ic2::field::miner::{self as field, Charged, Miner, Pump};
 use mod_api::*;
+use rekkit_hooks::page::Page;
 use rekkit_hooks::{Entity, Game, machine};
 
 /// The miner's slots (`ContainerMiner`): discharge, scanner, pipes, drill.
@@ -17,6 +18,8 @@ const DRILL: usize = 3;
 /// The pump's slots (`ContainerPump`): cell, discharge.
 const CELL: usize = 0;
 const PUMP_DISCHARGE: usize = 1;
+/// The Java's `pumpCharge * 41 / 200`: the charge the pump's level is drawn at.
+const PUMP_CHARGE_SCALE: i32 = 200;
 
 pub fn register(r: &mut dyn Registrar) {
     for (name, kind) in [("miner", Kind::Miner), ("pump", Kind::Pump)] {
@@ -139,6 +142,40 @@ impl BlockEntityPart for MachineBlock {
             Kind::Pump => kit::screen(&[[62.0, 17.0], [62.0, 53.0]]),
         })
     }
+
+    /// `GuiMiner#a` / `GuiPump#a`: the energy bolt, and for the pump the level and the tank.
+    fn screen_draw_v2(&self, _: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
+        let at = |i: usize| event.data.get(i).copied().unwrap_or(0);
+        match self.0 {
+            Kind::Miner => {
+                let mut page = Page::new(
+                    event.draw,
+                    event.origin,
+                    "industrialcraft_2:gui/gui_miner",
+                    kit::SIZE,
+                );
+                kit::bolt(&mut page, [81.0, 41.0], at(0));
+                kit::labels(&mut page, "Miner");
+            }
+            Kind::Pump => {
+                let mut page = Page::new(
+                    event.draw,
+                    event.origin,
+                    "industrialcraft_2:gui/gui_pump",
+                    kit::SIZE,
+                );
+                kit::bolt(&mut page, [62.0, 36.0], at(0));
+                let level = at(1) as f32;
+                // The Java's order: the level line, then the water rising to it, then the tank's frame.
+                page.part([99.0, 61.0 - level], [176.0, 55.0], [12.0, 5.0]);
+                if level > 0.0 {
+                    page.part([99.0, 66.0 - level], [176.0, 14.0], [12.0, level]);
+                }
+                page.part([98.0, 19.0], [188.0, 14.0], [13.0, 47.0]);
+                kit::labels(&mut page, "Pump");
+            }
+        }
+    }
 }
 
 /// The charged item of a slot, with the charge it holds.
@@ -217,5 +254,8 @@ fn tick_pump(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     kit::set_active(game, pos, active);
     machine::store(&mut entity.nbt, &state);
     eu::store(&mut entity.nbt, &buffer);
-    entity.data = vec![kit::scaled(buffer.energy, buffer.capacity, 14)];
+    entity.data = vec![
+        kit::scaled(buffer.energy, buffer.capacity, 14),
+        kit::scaled(state.charge, PUMP_CHARGE_SCALE, 41),
+    ];
 }

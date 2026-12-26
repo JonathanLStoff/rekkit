@@ -1,0 +1,45 @@
+local sides = redstone.getSides()
+
+write("Redstone inputs: ")
+local active = {}
+for _, s in ipairs(sides) do
+    if redstone.getInput(s) then
+        table.insert(active, s)
+    end
+end
+if #active == 0 then
+    print("None.")
+else
+    print(table.concat(active, ", ") .. ".")
+end
+
+local bundled = {}
+for _, s in ipairs(sides) do
+    local value = redstone.getBundledInput(s)
+    if value > 0 then
+        table.insert(bundled, { side = s, value = value })
+    end
+end
+
+if #bundled > 0 then
+    print()
+    print("Bundled inputs:")
+    for _, entry in ipairs(bundled) do
+        write(entry.side .. " = " .. entry.value .. " (")
+        local first = true
+        for name, colour in pairs(colors) do
+            if type(colour) == "number" and colors.test(entry.value, colour) then
+                if not first then
+                    write(" + ")
+                end
+                first = false
+                if term.isColour() then
+                    term.setTextColour(colour)
+                end
+                write(name)
+                term.setTextColour(colors.white)
+            end
+        end
+        print(")")
+    end
+end

@@ -110,6 +110,9 @@ fn setup(at: &At) -> Setup {
     }
 }
 
+/// The game time of the pipe's last `doWork` (`SafeTimeTracker`), as a long.
+const PULLED: &str = "pulled";
+
 pub fn tick(game: &mut Game, at: &At, entity: &mut Entity) {
     let now = game.game_time();
     let setup = setup(at);
@@ -119,9 +122,16 @@ pub fn tick(game: &mut Game, at: &At, entity: &mut Entity) {
         power::config(at.pipe.id()).filter(|_| liquid_kinds::pulls(setup.material))
     {
         let mut power = mj::load(&entity.nbt);
-        if power.works(&config) {
+        // `doWork` runs once per latency, and only when the MJ is there (`PowerProvider.update`).
+        let mut last = match entity.nbt.get(&PULLED.into()) {
+            Some(Tag::Long(last)) => *last,
+            _ => 0,
+        };
+        let latency = power::latency(at.pipe.id());
+        if power.works(&config) && power::due(&mut last, now, latency) {
             state.charge(setup, &mut power, at.facing.is_some());
         }
+        entity.nbt.insert(PULLED.into(), Tag::Long(last));
         power.fade(&config, now);
         mj::store(&mut entity.nbt, &power);
     }
@@ -170,7 +180,7 @@ fn show(game: &mut Game, pos: [i32; 3], entity: &mut Entity, state: &LiquidPipe)
     if after == before {
         return;
     }
-    match after.and_then(|after| serde_json::to_string(&after).ok()) {
+    match after.and_then(|after| ::serde_json::to_string(&after).ok()) {
         Some(text) => {
             entity
                 .nbt
@@ -185,7 +195,7 @@ fn show(game: &mut Game, pos: [i32; 3], entity: &mut Entity, state: &LiquidPipe)
 
 fn read(nbt: &Compound) -> Option<Shown> {
     match nbt.get(&SHOWN.into()) {
-        Some(Tag::String(text)) => serde_json::from_str(&text.to_string_lossy()).ok(),
+        Some(Tag::String(text)) => ::serde_json::from_str(&text.to_string_lossy()).ok(),
         _ => None,
     }
 }

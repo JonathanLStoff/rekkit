@@ -24,7 +24,8 @@ def kept(block):
     size = SCREENS[block][1]
     first = slots[min(slots)].split(":")[-1]
     seen = [sees(0, 0, 0, first)]
-    return test("keeps its items", 5, covers(block), put(0, 0, 0, block, Items=stacks(*[slots.get(i) for i in range(size)])),
+    return test("keeps its items", 5, covers(block),
+                put(0, 0, 0, block, Items=stacks(*[(slots[i], 64) if i == min(slots) else slots.get(i) for i in range(size)])),
                 wait(5), seen, {"reload_chunk": True}, wait(5), seen)
 
 

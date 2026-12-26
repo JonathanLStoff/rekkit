@@ -212,6 +212,19 @@ impl Plant {
         (self.ticker + 1) % TICK_RATE == 0
     }
 
+    /// `getHumidity`, `getNutrients`, `getAirQuality`: a value still -1 is sampled now, as the getters do.
+    fn resolve_env(&mut self, env: &Around) {
+        if self.humidity == -1 {
+            self.humidity = sample_humidity(self, env);
+        }
+        if self.env_nutrients == -1 {
+            self.env_nutrients = sample_nutrients(self, env);
+        }
+        if self.air == -1 {
+            self.air = sample_air(env);
+        }
+    }
+
     /// `tick()` (server side): samples the environment on its cycle, then runs the unplanted
     /// roll, the card's tick, growth, storage decay and weed spread. Returns a neighbour change.
     /// Called each game tick; the plant itself moves once in `TICK_RATE` of them.
@@ -242,6 +255,7 @@ impl Plant {
             self.card = Some(WEED.to_string());
             self.size = 1;
         }
+        self.resolve_env(env);
         let card = self.card()?;
 
         // The wart cards: half growth on their own block, and the other wart by a 1 in 300 roll.
@@ -452,7 +466,7 @@ impl Plant {
     }
 
     /// Venomilia at size 5 stings: poison for `(random(10) + 5) * 20` ticks, and the crop drops
-    /// to size 4. A sneaking player escapes with a 1 in 50 roll.
+    /// to size 4. A sneaking player is stung only on a 1 in 50 roll (`nextInt(50) != 0` escapes).
     fn sting(&mut self, entity: Entity, rng: Rng<'_>) -> Option<i32> {
         let venomilia = self.card().is_some_and(|c| c.rule == Rule::Venomilia);
         if !venomilia || self.size != 5 {
@@ -461,7 +475,7 @@ impl Plant {
         if entity == Entity::Other {
             return None;
         }
-        if entity == (Entity::Player { sneaking: true }) && roll(rng, 50) == 0 {
+        if entity == (Entity::Player { sneaking: true }) && roll(rng, 50) != 0 {
             return None;
         }
         self.size = 4;
@@ -560,12 +574,11 @@ impl Plant {
         let Some(card) = cards::card(&seed.card) else {
             return false;
         };
-        if self.card.is_some()
-            || self.upgraded
-            || card.id <= 0
-            || size <= 0
-            || !self.grows(card, env)
-        {
+        if self.card.is_some() || self.upgraded || card.id <= 0 || size <= 0 {
+            return false;
+        }
+        self.resolve_env(env);
+        if !self.grows(card, env) {
             return false;
         }
         self.reset();

@@ -411,6 +411,14 @@ pub struct AlloyRecipe {
     pub output: ItemStack,
 }
 
+/// What an alloy takes from any mod: the original's ore name, today's common item tag and our own item.
+pub const SHARED_METALS: [(&str, &str, &str); 4] = [
+    ("ingotCopper", "c:ingots/copper", "minecraft:copper_ingot"),
+    ("ingotTin", "c:ingots/tin", "redpower_2:tin_ingot"),
+    ("ingotSilver", "c:ingots/silver", "redpower_2:silver_ingot"),
+    ("dustNikolite", "c:dusts/nikolite", "redpower_2:nikolite"),
+];
+
 /// Recipe registry shared by the machines (`CraftLib`).
 #[derive(Debug, Default, Clone)]
 pub struct CraftLib {
@@ -447,9 +455,13 @@ impl CraftLib {
             extra: None,
         };
         let rp = |n: &str| format!("redpower_2:{n}");
+        for (ore, _, id) in SHARED_METALS {
+            self.ores.register(ore, id, WILDCARD_DAMAGE);
+        }
+        let ore = OreStack::ore;
         self.add_alloy_result(
             out(&rp("red_alloy_ingot"), 1),
-            vec![it("minecraft:redstone", 4), it("minecraft:copper_ingot", 1)],
+            vec![it("minecraft:redstone", 4), ore("ingotCopper", 1)],
         );
         self.add_alloy_result(
             out(&rp("red_alloy_ingot"), 1),
@@ -457,15 +469,15 @@ impl CraftLib {
         );
         self.add_alloy_result(
             out(&rp("blue_alloy_ingot"), 1),
-            vec![it(&rp("nikolite"), 4), it(&rp("silver_ingot"), 1)],
+            vec![ore("dustNikolite", 4), ore("ingotSilver", 1)],
         );
         self.add_alloy_result(
             out(&rp("brass_ingot"), 4),
-            vec![it("minecraft:copper_ingot", 3), it(&rp("tin_ingot"), 1)],
+            vec![ore("ingotCopper", 3), ore("ingotTin", 1)],
         );
         self.add_alloy_result(
             out(&rp("tinplate"), 4),
-            vec![it("minecraft:iron_ingot", 2), it(&rp("tin_ingot"), 1)],
+            vec![it("minecraft:iron_ingot", 2), ore("ingotTin", 1)],
         );
         for fuel in ["minecraft:coal", "minecraft:charcoal"] {
             self.add_alloy_result(
@@ -475,7 +487,7 @@ impl CraftLib {
         }
         self.add_alloy_result(
             out(&rp("blue_doped_wafer"), 1),
-            vec![it(&rp("silicon_wafer"), 1), it(&rp("nikolite"), 4)],
+            vec![it(&rp("silicon_wafer"), 1), ore("dustNikolite", 4)],
         );
         self.add_alloy_result(
             out(&rp("red_doped_wafer"), 1),

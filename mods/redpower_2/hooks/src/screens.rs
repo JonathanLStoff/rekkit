@@ -425,7 +425,7 @@ pub fn item_lines(id: &str, lines: &mut Vec<(Text, u32)>) {
         }
         "redpower_2:wood_sickle"
         | "redpower_2:stone_sickle"
-        | "redpower_2:iron_sickle"
+        | "redpower_2:sickle"
         | "redpower_2:diamond_sickle"
         | "redpower_2:gold_sickle"
         | "redpower_2:ruby_sickle"

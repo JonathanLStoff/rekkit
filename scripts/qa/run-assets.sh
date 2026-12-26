@@ -9,6 +9,7 @@ MAX_SUBAGENTS="${SWARM_MAX_SUBAGENTS:-4}"
 MAX_COMPACTIONS="${SWARM_MAX_COMPACTIONS:-2}"
 MAX_TURNS="${SWARM_MAX_TURNS:-120}"
 IDLE_SECONDS="${IDLE_SEC:-180}"
+LIMIT_WAIT_SECONDS="${ASSETS_LIMIT_WAIT_SECONDS:-${LIMIT_WAIT_SECONDS:-18000}}"
 REMOTE_CONTROL="auto"
 UNTIL_LIMIT=1
 MAX_PASSES="${ASSETS_PASSES:-0}"
@@ -28,6 +29,8 @@ while [ $# -gt 0 ]; do
     --max-compactions) MAX_COMPACTIONS="$2"; shift 2 ;;
     --max-turns) MAX_TURNS="$2"; shift 2 ;;
     --idle-seconds) IDLE_SECONDS="$2"; shift 2 ;;
+    --limit-wait-seconds) LIMIT_WAIT_SECONDS="$2"; shift 2 ;;
+    --no-limit-wait) LIMIT_WAIT_SECONDS=0; shift ;;
     --remote-control) REMOTE_CONTROL=1; shift ;;
     --no-remote-control) REMOTE_CONTROL=0; shift ;;
     --until-limit) UNTIL_LIMIT=1; shift ;;
@@ -92,6 +95,29 @@ log() {
   printf '%s\n' "$line" | tee -a "$LOG_FILE"
 }
 
+wait_for_usage_reset() {
+  local total="$1"
+  local resume_at
+  resume_at="$("$PYTHON" -c "import datetime,sys; print((datetime.datetime.now()+datetime.timedelta(seconds=int(sys.argv[1]))).strftime('%Y-%m-%d %H:%M'))" "$total")"
+  local hrs=$((total / 3600))
+  local mins=$(((total % 3600) / 60))
+  log "Hit $TOOL usage/rate limit. Auto-waiting ${hrs}h ${mins}m (${total}s) until ~${resume_at} before resuming (Ctrl+C to stop)..."
+  local waited=0
+  while [ "$INTERRUPTED" = 0 ] && [ "$waited" -lt "$total" ]; do
+    local chunk=60
+    local rem=$((total - waited))
+    [ "$rem" -lt "$chunk" ] && chunk="$rem"
+    sleep "$chunk"
+    waited=$((waited + chunk))
+    if [ "$INTERRUPTED" = 0 ] && [ "$waited" -lt "$total" ] && [ $((waited % 1800)) -eq 0 ]; then
+      local r=$((total - waited))
+      log "Still waiting for $TOOL usage reset (~$((r / 3600))h $(((r % 3600) / 60))m remaining, resumes ~${resume_at})..."
+    fi
+  done
+  [ "$INTERRUPTED" = 1 ] && exit 130
+  log "Wait finished (${hrs}h ${mins}m). Resuming asset replacement loop now."
+}
+
 resolve_asset_queue() {
   "$PYTHON" - "$ROOT" "$PINNED_MOD" <<'PY'
 import pathlib, sys
@@ -126,7 +152,7 @@ if [ "$DRY_RUN" = 1 ]; then
   fi
   echo "  cargo_target_dir=${CARGO_TARGET_DIR:-<default>}"
   echo "  stop_on_mod_complete=$STOP_ON_MOD_COMPLETE"
-  echo "  stops=until interrupted or usage limit"
+  echo "  stops=until interrupted (auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit)"
   echo "  mods_with_originals=${INITIAL_QUEUE:-<none>}"
   exit 0
 fi
@@ -173,7 +199,9 @@ while [ "$INTERRUPTED" = 0 ]; do
   exit_code=0
 
   if [ "$TOOL" = "agy" ]; then
-    "$PYTHON" "$ROOT/scripts/fleet/agy.py" -p "$(cat "$CURRENT_PROMPT_FILE")" 2>&1 | tee "$pass_out_file" | tee -a "$LOG_FILE"
+    agy_args=(-p "$(cat "$CURRENT_PROMPT_FILE")")
+    [ -n "${AGY_MODEL:-}" ] && agy_args=(--model "$AGY_MODEL" "${agy_args[@]}")
+    "$PYTHON" "$ROOT/scripts/fleet/agy.py" "${agy_args[@]}" 2>&1 | tee "$pass_out_file" | tee -a "$LOG_FILE"
     exit_code="${PIPESTATUS[0]}"
     if grep -Eiq "$LIMIT_RE" "$pass_out_file"; then
       hit_limit=1
@@ -190,7 +218,7 @@ while [ "$INTERRUPTED" = 0 ]; do
       "$PYTHON" "$ROOT/scripts/qa/claude_supervised.py" "${sup_args[@]}" -- "${claude_args[@]}"
       sup_rc=$?
       case "$sup_rc" in
-        42) log "Detected Claude usage/rate limit. Stopping loop."; hit_limit=1; exit_code=0 ;;
+        42) log "Detected Claude usage/rate limit."; hit_limit=1; exit_code=0 ;;
         43|46|47) log "Rotating asset pass #$run (code=$sup_rc)."; exit_code=0 ;;
         45) log "No interactive console TTY; falling back to headless -p mode."; run_headless=1 ;;
         130) exit 130 ;;
@@ -214,10 +242,26 @@ while [ "$INTERRUPTED" = 0 ]; do
 
   elapsed=$(( $(date +%s) - pass_start ))
   completed=$((completed + 1))
+  "$PYTHON" "$ROOT/scripts/update_asset_ledger.py" || true
   log "=== Finished $TOOL asset pass #$run (mod=$ACTIVE_MOD) in ${elapsed}s (exit=$exit_code) ==="
 
   if [ "$hit_limit" = 1 ]; then
-    log "Hit usage/rate limit. Stopping loop."
+    if [ "$LIMIT_WAIT_SECONDS" -gt 0 ]; then
+      actual_wait="$LIMIT_WAIT_SECONDS"
+      if [ -s "$QA_DIR/.limit-wait-seconds" ]; then
+        parsed_wait="$(tr -dc '0-9' <"$QA_DIR/.limit-wait-seconds")"
+        rm -f "$QA_DIR/.limit-wait-seconds"
+        if [ -n "$parsed_wait" ] && [ "$parsed_wait" -ge 60 ] && [ "$parsed_wait" -le "$LIMIT_WAIT_SECONDS" ]; then
+          actual_wait="$parsed_wait"
+        fi
+      fi
+      wait_for_usage_reset "$actual_wait"
+      hit_limit=0
+      consecutive_errors=0
+      run=$((run + 1))
+      continue
+    fi
+    log "Hit usage/rate limit (limit_wait=0). Stopping loop."
     exit 42
   fi
 

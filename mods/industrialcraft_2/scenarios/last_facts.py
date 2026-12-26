@@ -18,8 +18,8 @@ def analyzer(name, level, covers, scan, cost, after):
     battery = item("energy_crystal", 100000)
     return test(name, level, covers, {"give": item("cropnalyzer"), "count": 1}, {"hold": item("cropnalyzer")},
                 {"give": battery, "count": 1}, {"give": seed, "count": 1}, {"use_item": 0.2}, wait(5),
-                {"click_slot": 31, "shift": True}, wait(2), {"click_slot": 32, "shift": True}, wait(5),
-                {"expect_slot": [1, ".*unknown_seeds", "==1"]}, {"key": "escape", "seconds": 0.1}, wait(5),
+                {"click_slot": 1, "shift": True}, wait(2), {"click_slot": 2, "shift": True}, wait(5),
+                {"expect_slot": [301, ".*unknown_seeds", "==1"]}, {"key": "escape", "seconds": 0.1}, wait(5),
                 {"ctl": ["inventory"], "expect": rf"charge\D+{100000 - cost}\b"}, {"ctl": ["inventory"], "expect": rf"scan\D+{after}\b"})
 
 
@@ -41,7 +41,8 @@ SCENARIOS = {
              macerator(0, item("overclocker_upgrade")), macerator(2),
              read(0, 0, 0, "energy", "a0"), read(2, 0, 0, "energy", "b0"), wait(300), read(0, 0, 0, "energy", "a1"),
              read(2, 0, 0, "energy", "b1"), check("$a0 - $a1 >= ($b0 - $b1) * 1.05"),
-             sees(0, 0, 0, "gravel"), sees(2, 0, 0, "^(?!.*gravel)"))],
+             # The macerator's cobblestone entry gives sand (the port's table; TileEntityMacerator.java:26), not gravel.
+             sees(0, 0, 0, "sand"), sees(2, 0, 0, "^(?!.*sand)"))],
     "transformer_upgrade": [
         test("a macerator with a transformer upgrade takes 128 EU packets, a bare one explodes (not shown: max 10)", 2,
              attr("transformer_upgrade", "in a machine's upgrade slot"),
@@ -65,7 +66,7 @@ SCENARIOS = {
         analyzer("the cropnalyzer scans seeds of level 3 to level 4 for 9000 EU", 4, attr("unknown_seeds", "the cropnalyzer scans it"), 3, 9000, 4)],
     "toolbox": [
         test("a toolbox packs a wrench but not another toolbox", 2, attr("toolbox", "it cannot go"),
-             {"give": item("toolbox"), "count": 2}, {"give": item("wrench"), "count": 1}, {"hold": item("toolbox")}, {"use_item": 0.1}, wait(5),
+             {"give": item("toolbox"), "count": 1}, {"give": item("wrench"), "count": 1}, {"hold": item("toolbox")}, {"use_item": 0.1}, wait(5),
              {"expect_item": [item("wrench"), "==0"]}, {"expect_item": [item("toolbox"), "==2"]})],
     "mining_laser": [shot("mining", 0, 5), shot("long-range", 2, 20)],
     "near_depleted_uranium_cell": [

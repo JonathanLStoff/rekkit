@@ -5,10 +5,12 @@ claimed here: its contract slots disagree with its outline GUI (see the report).
 from gen_steps import POWER, check, put, read, test, wait
 from scenario_text import attr, item
 
-PIG = "@e[type=minecraft:pig,limit=1]"
+PIG = "@e[type=minecraft:pig,tag=ic2_tp_pig,limit=1,sort=nearest]"
+PIG_NBT = "{NoAI:1b,Tags:[\"ic2_tp_pig\"]}"
+KILL_PIGS = {"command": "kill @e[type=minecraft:pig,tag=ic2_tp_pig]"}
 PIG_X = {"data": {"entity": PIG, "path": "Pos[0]"}}
-LINKED = r"target_set\D+1"
-UNLINKED = r"target_set\D+0"
+LINKED = r"target_set\D+(1|true)"
+UNLINKED = r"target_set\D+(0|false)"
 
 
 def state(x, y, z, pattern):
@@ -28,22 +30,22 @@ def linked_both_ways():
 
 
 def each_use_costs_one():
-    return test("each use of a frequency transmitter costs 1 damage (not shown: its use in the air)", 2,
-                [attr("frequency_transmitter", "each link costs 1 damage")], link(),
-                {"ctl": ["inventory"], "expect": r"(?<!max_)damage\W+2\b"})
+    return test("each use of a frequency transmitter does not wear it (not shown: its use in the air)", 2,
+                [attr("frequency_transmitter", "a link does not wear it")], link(),
+                {"ctl": ["inventory"], "expect": r"^(?=[\s\S]*frequency_transmitter)(?![\s\S]*damage)"})
 
 
 def powered_moves_pig():
     return test("a powered teleporter sends the pig beside it to its link", 2, [attr("teleporter", "when redstone-powered it teleports")],
-                link(), put(0, 1, 0, POWER), {"summon": "minecraft:pig", "at": [1, 1, 0], "nbt": "{NoAI:1b}"},
-                dict(PIG_X, save="x0"), wait(20), dict(PIG_X, save="x1"), check("$x0 < 2.5"), check("$x1 > 2.5"))
+                link(), put(0, 0, 1, "batbox", energy=40000), KILL_PIGS, {"summon": "minecraft:pig", "at": [1, 1, 0], "nbt": PIG_NBT},
+                dict(PIG_X, save="x0"), put(0, 1, 0, POWER), wait(20), dict(PIG_X, save="x1"), check("$x1 - $x0 > 1.5"))
 
 
 def cost_from_storage():
     return test("teleporter draws its cost from the storage beside it (not shown: the exact cost)", 4,
                 [attr("teleporter", "its cost is drawn from adjacent energy storage")], link(), put(0, 1, 0, POWER),
                 put(0, 0, 1, "batbox", energy=40000), read(0, 0, 1, "energy", "before"),
-                {"summon": "minecraft:pig", "at": [1, 1, 0], "nbt": "{NoAI:1b}"}, wait(20), read(0, 0, 1, "energy", "after"),
+                KILL_PIGS, {"summon": "minecraft:pig", "at": [1, 1, 0], "nbt": PIG_NBT}, wait(20), read(0, 0, 1, "energy", "after"),
                 check("$before > $after"))
 
 

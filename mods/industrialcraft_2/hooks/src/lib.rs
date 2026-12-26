@@ -30,15 +30,6 @@ impl mod_api::Hooks for IndustrialCraft {
         Flow::Continue
     }
 
-    fn explosion_start(
-        &self,
-        host: &mut dyn ServerHost,
-        event: &mut ExplosionStartEvent<'_>,
-    ) -> Flow {
-        glue::explosives::explode(host, event);
-        Flow::Continue
-    }
-
     /// Without this the engine tells no entity's tick.
     fn entity_tick_listened(&self, _: &mut dyn ServerHost, event: &mut EntityTickListenedEvent) {
         event.listened = true;
@@ -70,7 +61,7 @@ impl mod_api::Hooks for IndustrialCraft {
         if let HostSide::Server(host) = host {
             glue::explosives::tick(host);
             glue::scaffold::tick(host);
-            glue::fence::tick(host);
+            glue::tree::tick(host);
             glue::sheets::tick(host);
             glue::foam::tick(host);
         }
@@ -131,9 +122,14 @@ impl mod_api::Hooks for IndustrialCraft {
                 glue::gear::hold(host, event.player);
                 glue::shield::tick(host, &event.player);
                 glue::armour::tick(host, &event.player);
+                glue::fence::tick(host, event.player);
             }
             HostSide::Client(host) => glue::motion::client(host, event.player),
         }
+    }
+
+    fn player_input(&self, _: &mut dyn ServerHost, event: &mut PlayerInputEvent<'_>) {
+        glue::motion::pressed(event.player, event.flags);
     }
 
     fn player_break_speed(&self, host: HostSide, event: &mut PlayerBreakSpeedEvent) -> Flow {

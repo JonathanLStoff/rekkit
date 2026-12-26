@@ -1,8 +1,8 @@
 ---
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-26
 type: epic
-status: open
+status: done
 priority: high
 labels:
 - mod
@@ -12,6 +12,7 @@ labels:
 - tier:Std
 - wave:1
 beads_id: rk-q2az
+closed: 2026-12-26
 ---
 
 # enderstorage

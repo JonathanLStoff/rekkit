@@ -13,10 +13,10 @@ def flies(name, covers, charge=None):
 
 SCENARIOS = {
     "single_use_battery": [
-        test("a single-use battery in a charge slot adds 1000 EU and is used up", 2,
-             attr("single_use_battery", "in a machine's or electric block's charge slot"), {"setblock": [0, 0, 0, "industrialcraft_2:batbox"]},
-             {"insert": [0, 0, 0, item("single_use_battery"), 1]}, wait(40),
-             holds(0, 0, 0, item("single_use_battery"), "==0"), read(0, 0, 0, "Energy", "e"), check("$e >= 1000")),
+        test("a single-use battery right-clicked charges the electric item in the hotbar and is used up", 2,
+             attr("single_use_battery", "right-click charges the electric items in the hotbar (1000 EU in all) and it is used up"), {"command": "gamemode survival"},
+             {"give": item("electric_wrench"), "count": 1}, {"hold": item("single_use_battery")}, {"use_item": 0.2}, wait(5),
+             {"expect_item": [item("single_use_battery"), "==0"]}, {"ctl": ["inventory"], "expect": r"charge\W+1000\b"}),
     ],
     "electric_jetpack": [
         flies("electric_jetpack", attr("electric_jetpack", "thrust 0.7"), charge=30000),

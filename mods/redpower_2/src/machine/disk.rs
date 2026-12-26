@@ -18,7 +18,6 @@
 //!   - 5 = Write Sector
 //! - Floppy Disk Items:
 //!   - `redpower_2:blank_disk` (ItemDisk meta 0): Writable 256 KB magnetic disk
-//!   - `redpower_2:floppy_disk` (ItemDisk meta 0): Alias for `blank_disk`
 //!   - `redpower_2:forth_boot_disk` (ItemDisk meta 1): RedPower Forth Boot Disk (`redforth.img`, read-only)
 //!   - `redpower_2:forth_extra_disk` (ItemDisk meta 2): RedPower Forth Extra Disk (`redforthxp.img`, read-only)
 
@@ -85,7 +84,7 @@ pub fn generate_serial_number() -> String {
 /// Type of floppy disk.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FloppyDiskType {
-    /// Meta 0: Blank Floppy Disk (`redpower_2:blank_disk` / `redpower_2:floppy_disk`).
+    /// Meta 0: Blank Floppy Disk (`redpower_2:blank_disk`).
     Blank,
     /// Meta 1: RedPower Forth Boot Disk (`redpower_2:forth_boot_disk`).
     ForthBoot,
@@ -168,7 +167,7 @@ impl FloppyDisk {
     /// Construct a disk from its mod item identifier.
     pub fn from_item_id(item_id: &str) -> Option<Self> {
         match item_id {
-            "redpower_2:blank_disk" | "redpower_2:floppy_disk" => Some(Self::new_blank()),
+            "redpower_2:blank_disk" => Some(Self::new_blank()),
             "redpower_2:forth_boot_disk" => Some(Self::new_forth_boot()),
             "redpower_2:forth_extra_disk" => Some(Self::new_forth_extra()),
             _ => None,

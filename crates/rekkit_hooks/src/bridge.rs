@@ -161,6 +161,26 @@ pub fn custom_data(s: &ItemStack) -> HashMap<String, String> {
     }
 }
 
+/// Takes one entry out of a stack's `minecraft:custom_data`: `set_custom_data` only adds and replaces.
+pub fn remove_custom_data(s: &mut ItemStack, entry: &str) {
+    let key = "minecraft:custom_data".into();
+    let Some(mut patch) = s.components().map(|c| c.as_nbt().clone()) else {
+        return;
+    };
+    let Some(Tag::Compound(mut data)) = patch.get(&key).cloned() else {
+        return;
+    };
+    data.remove(&entry.into());
+    if data.is_empty() {
+        patch.remove(&key);
+    } else {
+        patch.insert(key, Tag::Compound(data));
+    }
+    if let Err(error) = s.set_components(patch) {
+        log::error!("{entry} could not be taken off an item: {error:?}");
+    }
+}
+
 /// Sets entries of a stack's `minecraft:custom_data`, keeping what else is there, and names the
 /// stack when `name` is given.
 pub fn set_custom_data(s: &mut ItemStack, entries: &HashMap<String, String>, name: Option<&str>) {

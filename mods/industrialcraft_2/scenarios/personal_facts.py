@@ -26,7 +26,7 @@ SCENARIOS = {
         test("a Trade-O-Mat trades the input for the offer out of the chest beside it", 3,
              [attr("trade_o_mat", "a trade takes"), attr("trade_o_mat", "trades with adjacent")],
              trade(holds(0, 0, 0, DIRT, "==22"), holds(1, 0, 0, GOLD, "==10"), holds(1, 0, 0, DIRT, "==10"))),
-        keeps("its trade count", trade(), seen=[r"trades\W+10"])],
+        keeps("its trade count", *trade(holds(0, 0, 0, DIRT, "==22")), seen=[r"trades\W+10"])],
     "energy_o_mat": [
         test("an Energy-O-Mat takes no energy unpaid, and as much as is paid for", 3, [],
              put(1, 0, 0, "energy_o_mat[facing=west]"), put(0, 0, 0, "batbox[facing=east]", energy=40000), wait(40),

@@ -5,6 +5,8 @@ from gen_steps import (CHEST, COAL, LAMP, POWER, check, crafted, holds, items, l
                        wait)
 
 PIPE = "pipe_items_cobblestone"
+SINGLE_TRIGGER = [73, 62]  # the middle of its left cell
+STONE = "minecraft:stone"
 KINDS = {"iron": 2, "gold": 3, "diamond": 4}
 #: Rows that are on beside a chest with something in it, on an empty pipe with no redstone.
 ON = [{"Redstone": {"active": False}}, {"Inventory": "Contains"}, {"Contents": "Empty"}, {"Inventory": "Space"}]
@@ -36,10 +38,10 @@ def pulses(kind, triggers, pulsing):
 
 def fixed(name, kind, pulser, covers):
     """A click on a pipe with the gate puts it there; the pipe drops it when it goes."""
-    return test("goes on a pipe", 2, covers, put(0, 0, 0, PIPE), use(f"{MOD}:{name}", 0, 0, 0), wait(5),
+    return test("goes on a pipe", 2, covers, put(0, 0, 0, PIPE), {"command": "gamemode survival"}, use(f"{MOD}:{name}", 0, 0, 0), wait(5),
                 sees(0, 0, 0, rf"kind\W+{kind}\b"), sees(0, 0, 0, r"pulser\W+" + ("progress" if pulser else "null")),
-                {"command": "gamemode survival"}, {"break": [0, 0, 0]}, wait(20), {"command": "gamemode creative"},
-                {"expect_item": [f"{MOD}:{name}", "==1"]})
+                {"break": [0, 0, 0]}, {"tp": [0, 0, 0]}, wait(20),  # onto the drop
+                {"command": "gamemode creative"}, {"expect_item": [f"{MOD}:{name}", "==1"]})
 
 
 def gates():
@@ -48,10 +50,17 @@ def gates():
             fixed("pipe_gate", "Single", False, "single gate (Single kind): one trigger and one action"),
             test("its action follows its trigger", 3, "one trigger and one action; triggers include redstone and pipe contents",
                  signals("Single", OFF[:1], False)),
+            # A click on the left cell turns the trigger.
+            test("its screen sets its trigger", 3, "one trigger and one action; triggers include redstone and pipe contents",
+                 put(0, 0, 0, PIPE, **gate("Single", [None], "Redstone")), {"interact": [0, 0, 0]}, wait(20),
+                 {"ctl": ["ui"], "expect": '"container"'}, {"click_at": SINGLE_TRIGGER, "size": [175, 207]}, wait(10), {"key": "escape"},
+                 sees(0, 0, 0, r'triggers\W+(?!null)\w')),
             test("sees what is in the pipe", 3, "one trigger and one action; triggers include redstone and pipe contents",
-                 put(0, 1, 0, LAMP), put(1, 0, 0, CHEST), put(0, 0, 0, PIPE, **gate("Single", OFF[2:3], "Redstone")), wait(30),
-                 lit(0, 1, 0, False), put(-1, 0, 0, "pipe_items_wood", mj="1.0f"), put(-2, 0, 0, CHEST, Items=items((COAL, 3))),
-                 merge(-1, 0, 0, mj="1.0f"), wait(130), lit(0, 1, 0, True)),
+                 # The coal is only in the pipe for a moment: a dropper that was powered then has lost its stone.
+                 put(0, 1, 0, "minecraft:dropper[facing=up]", Items=items(STONE)), put(1, 0, 0, CHEST),
+                 put(0, 0, 0, PIPE, **gate("Single", OFF[2:3], "Redstone")), wait(30), holds(0, 1, 0, STONE, "==1"),
+                 put(-2, 0, 0, CHEST, Items=items((COAL, 3))), put(-1, 0, 0, "pipe_items_wood", mj="1.0f"),
+                 wait(130), holds(0, 1, 0, STONE, "==0")),
         ],
         "pipe_gate_autarchic": [
             fixed("pipe_gate_autarchic", "Single", True, "autarchic single gate with an energy pulser"),
@@ -116,11 +125,13 @@ SCENARIOS = {
         test("goes on once and comes off", 3, "sneak-use removes it and returns the item; one item consumed unless creative",
              put(0, 0, 0, PIPE), {"command": "gamemode survival"}, use(FACADE, 0, 0, 0), wait(5),
              {"expect_item": [f"{MOD}:pipe_facade", "==0"]}, sees(0, 0, 0, r"facades.*minecraft:stone"),
-             {"key": "shift", "action": "down"}, use(FACADE, 0, 0, 0), wait(5), {"key": "shift", "action": "up"},
+             {"key": "shift", "action": "down"}, {**use(FACADE, 0, 0, 0), "face": "north"}, wait(5), {"key": "shift", "action": "up"},
              {"command": "gamemode creative"}, {"ctl": ["command", "data get block {x} {y} {z}"], "at": [0, 0, 0],
                                                 "expect": "^(?!.*minecraft:stone)"}),
-        test("is solid", 4, "solid: one on top holds a player at the block's full height", put(0, 0, 0, PIPE), {"tp": [0, 2, 0]},
-             wait(20), {"state": "position.1", "save": "pipe"}, {"tp": [2, 0, 0]}, use(FACADE, 0, 0, 0), {"tp": [0, 2, 0]}, wait(20),
+        test("is solid", 4, "solid: one on top holds a player at the block's full height",
+             # A 1/16 plate at the block's top (BlockGenericPipe.java:99-102), 0.25 above the bare pipe's centre cube.
+             put(0, 0, 0, PIPE), {"tp": [0, 2, 0]}, wait(20), {"state": "position.1", "save": "pipe"},
+             {**use(FACADE, 0, 0, 0), "face": "up"}, wait(5), {"tp": [0, 2, 0]}, wait(20),
              {"state": "position.1", "save": "facade"}, check("abs($facade - $pipe - 0.25) < 0.05")),
     ],
 }

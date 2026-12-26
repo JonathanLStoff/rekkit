@@ -3,6 +3,8 @@
 
 use ic2::tree::{Ground, grow};
 use mod_api::*;
+use rekkit_hooks::Game;
+use std::sync::Mutex;
 
 const WOOD: &str = "industrialcraft_2:rubber_wood";
 const LEAVES: &str = "industrialcraft_2:rubber_leaves";
@@ -107,6 +109,31 @@ impl Ground for Grown<'_> {
     }
 }
 
+/// The saplings a random tick found without soil: that tick can drop nothing itself.
+static LOOSE: Mutex<Vec<(LevelDimension, [i32; 3])>> = Mutex::new(Vec::new());
+
+/// Breaks the saplings that have no soil, each with its drop (`BlockRubSapling#b`).
+pub fn tick(host: &mut dyn ServerHost) {
+    let loose = LOOSE.lock().map(|mut all| std::mem::take(&mut *all));
+    for (dimension, pos) in loose.unwrap_or_default() {
+        let Some(level) = host.level(dimension.key().id()) else {
+            continue;
+        };
+        if Game::at(host, level).native_block(pos) == SAPLING
+            && let Err(error) = level.destroy_block(host, pos, true, None, false)
+        {
+            log::error!("a rubber sapling was not broken: {error:?}");
+        }
+    }
+}
+
+/// Whether there is soil under `pos`.
+fn rooted(level: &dyn LevelHost, pos: BlockPos) -> bool {
+    let states = level.block_states();
+    let below = level.block_state([pos.x, pos.y - 1, pos.z]);
+    below.is_some_and(|below| BlockMetadata::name(&states, below.block()).is_ok_and(soil))
+}
+
 struct Sapling(Blocks);
 
 impl Sapling {
@@ -132,13 +159,24 @@ impl Sapling {
 
 #[mod_api::horizon_part]
 impl BlockPart for Sapling {
-    /// In the place of the oak the template would grow.
+    /// In the place of the oak the template would grow. With no soil under it, it falls instead.
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
+        let BlockPos { x, y, z } = event.pos;
+        if !rooted(level, event.pos) {
+            if let Ok(mut loose) = LOOSE.lock() {
+                loose.push((event.dimension, [x, y, z]));
+            }
+            return Flow::Cancel;
+        }
         let above = [event.pos.x, event.pos.y + 1, event.pos.z];
         if level.raw_brightness(above, 0) >= 9 {
             self.grow(level, event.pos, 30);
         }
         Flow::Cancel
+    }
+
+    fn can_survive(&self, level: &dyn LevelHost, event: &mut CanSurviveEvent) -> Option<bool> {
+        Some(rooted(level, event.pos))
     }
 
     fn is_valid_bonemeal_target(

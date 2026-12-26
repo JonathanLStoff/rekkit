@@ -16,7 +16,8 @@ const BENCH: &str = "buildcraft:auto_workbench";
 const SIZE: [f32; 2] = [176.0, 166.0];
 /// The product is the tenth slot: the crafted-ahead output that pipes pull from.
 const OUTPUT: usize = GRID;
-const SLOTS: usize = GRID + 1;
+/// What the game's own menu for it holds; those after the output are never shown or reached.
+const SLOTS: usize = 18;
 /// What the clients show: the product the grid makes, while its output is empty.
 const SHOWN: &str = "shown";
 /// The probe order of `getNearbyItem`.
@@ -34,7 +35,6 @@ type Made = (String, u32, Option<String>);
 
 pub fn register(r: &mut dyn Registrar) {
     let block = r.block_key(BENCH);
-    r.block_part(block, Bench);
     let entity = r
         .block_entity_type("auto_workbench")
         .blocks(&["auto_workbench"]);
@@ -47,8 +47,8 @@ pub fn register(r: &mut dyn Registrar) {
     r.block_container(
         &block,
         ModContainer {
-            slots: SLOTS as _,
-            menu: None,
+            slots: SLOTS,
+            menu: Some("buildcraft:generic_9x2".into()),
             inputs: grid,
             outputs: output.clone(),
             faces: std::array::from_fn(|_| output.clone()),
@@ -186,7 +186,7 @@ fn work(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
 
 /// Tells the clients what the screen shows; they are sent again only when it changes.
 fn show<T: serde::Serialize>(game: &mut Game, pos: [i32; 3], nbt: &mut Compound, what: &T) {
-    let Ok(text) = serde_json::to_string(what) else {
+    let Ok(text) = ::serde_json::to_string(what) else {
         return;
     };
     let text = Tag::String(text.as_str().into());
@@ -198,7 +198,7 @@ fn show<T: serde::Serialize>(game: &mut Game, pos: [i32; 3], nbt: &mut Compound,
 
 fn shown<T: serde::de::DeserializeOwned>(nbt: &Compound) -> Option<T> {
     match nbt.get(&SHOWN.into()) {
-        Some(Tag::String(text)) => serde_json::from_str(&text.to_string_lossy()).ok(),
+        Some(Tag::String(text)) => ::serde_json::from_str(&text.to_string_lossy()).ok(),
         _ => None,
     }
 }
@@ -251,6 +251,7 @@ impl BlockEntityPart for Bench {
             })
             .collect();
         slots.push(Some([124.0, 35.0]));
+        slots.resize(SLOTS, None);
         Some(Screen {
             width: SIZE[0],
             height: SIZE[1],

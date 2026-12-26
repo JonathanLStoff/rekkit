@@ -82,7 +82,7 @@ def cable(name, title, kind, thickness, painted):
     write(ASSETS / f"models/item/{name}.json", {
         "parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/item_{112 + kind:03d}"}})
     held(name, f"item/{name}")
-    block(name, title, 0.2, template="minecraft:glass", sounds="minecraft:wool", states=states, default=default)
+    block(name, title, 0.2, template="minecraft:glass", sounds="minecraft:white_wool", states=states, default=default)
     size = boxes(thickness)
     part = lambda key: [v / 16 for v in size[key]]
     shapes = {"properties": list(SIDES), "values": {

@@ -1,0 +1,114 @@
+{
+  "id": "detector_explosive",
+  "name": "Detector - Explosive",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "railcraft/client/textures/railcraft.png#110",
+    "side": "railcraft/client/textures/railcraft.png#109"
+  },
+  "java": "BlockDetector: texture[6] = [109, 110, 111]; no setBlockBounds",
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "detector_explosive"
+      ],
+      "name": "detector_explosive: sees a TNT cart (3)",
+      "level": 3,
+      "covers": [
+        "sees a TNT cart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_explosive"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt_minecart {x}.5 {y}.1 {z}.5 "
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_explosive"
+      ],
+      "name": "detector_explosive: does not see an empty cart (3)",
+      "level": 3,
+      "covers": [
+        "does not see an empty cart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_explosive"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 "
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#96",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "void_ring"
+      ],
+      "name": "void ring that is off pushes red matter and dark matter from its stored EMC (4)",
+      "level": 4,
+      "covers": [
+        "while off, it pushes EMC out as red matter and dark matter like the gem"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "equivalent_exchange_2:void_ring[custom_data={charged:'{\"fuel_remaining\":606208,\"active\":false}'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "equivalent_exchange_2:red_matter",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "equivalent_exchange_2:dark_matter",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "void_ring"
+      ],
+      "name": "void_ring release teleports the player #1 (2)",
+      "level": 2,
+      "covers": [
+        "release teleports the player to the block hit up to 150 blocks away, when the target and the block above it are air"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            6,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "state": "position.2",
+          "save": "before"
+        },
+        {
+          "hold": "equivalent_exchange_2:void_ring"
+        },
+        {
+          "key": "r"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.2",
+          "save": "after"
+        },
+        {
+          "expect_value": "$after - $before >= 4"
+        }
+      ]
+    },
+    {
+      "for": [
+        "void_ring"
+      ],
+      "name": "void_ring right click in air removes the water #1 (2)",
+      "level": 2,
+      "covers": [
+        "right click in air removes the water or lava block it hits, or the block above it"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_exchange_2:void_ring"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:water"
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "void_ring"
+      ],
+      "name": "void ring on pulls a dirt item 5 blocks away closer (4)",
+      "level": 4,
+      "covers": [
+        "while on, it pulls item entities and loot balls within 10 blocks and condenses like the gem"
+      ],
+      "steps": [
+        {
+          "give": "equivalent_exchange_2:void_ring",
+          "count": 1
+        },
+        {
+          "give": "equivalent_exchange_2:alchemical_coal",
+          "count": 2
+        },
+        {
+          "hold": "equivalent_exchange_2:void_ring"
+        },
+        {
+          "key": "g"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            5,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:dirt\",count:1},PickupDelay:32767s,Tags:[\"T\"]}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        }
+      ],
+      "area": [
+        12,
+        6
+      ]
+    }
+  ]
+}

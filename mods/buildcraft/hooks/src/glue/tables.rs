@@ -1,7 +1,7 @@
 //! The assembly table and the assembly workbench (`TileAssemblyTable`,
 //! `TileAssemblyAdvancedWorkbench`), which lasers feed.
 
-use super::ground::{hand_over, to_inventory, to_pipe};
+use super::ground::{to_inventory, to_neighbours, to_pipe};
 use super::kept::Kept;
 use super::{is_pipe, pipe_filters, pipe_kit};
 use bc::silicon::assembly::{self, Assembly, Output, Product, Workbench};
@@ -34,14 +34,13 @@ static MADE: Kept<(Vec<Option<bc::Stack>>, Option<Stack>)> = Kept::new();
 
 pub fn register(r: &mut dyn Registrar) {
     for (name, slots, menu) in [
-        ("assembly_table", assembly::SLOTS, "minecraft:generic_9x2"),
-        ("advanced_crafting_table", STORAGE, "minecraft:generic_9x3"),
+        ("assembly_table", assembly::SLOTS, "buildcraft:generic_9x2"),
+        ("advanced_crafting_table", STORAGE, "buildcraft:generic_9x3"),
     ] {
         let part = Table {
             workbench: slots == STORAGE,
         };
         let block = r.block_key(&format!("buildcraft:{name}"));
-        r.block_part(block, part);
         let entity = r.block_entity_type(name).blocks(&[name]).build();
         if let Err(error) = r.block_entity_part(&entity, part) {
             log::error!("buildcraft:{name}: {error:?}");
@@ -196,7 +195,15 @@ fn assemble(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
             take(&mut own, slot, count);
         }
         write(game, entity, &own);
-        hand_over(game, pos, stack(&craft.product));
+        let left = to_neighbours(game, pos, stack(&craft.product));
+        if let Some(left) = left.and_then(|left| game.engine(&left)) {
+            // It is set down on the table, not thrown up as a quarry's (`TileAssemblyTable.g`).
+            let [x, y, z] = pos.map(f64::from);
+            let level = game.level;
+            if let Err(error) = level.spawn_item(game.host, x + 0.5, y + 0.7, z + 0.5, left, 10) {
+                log::error!("buildcraft: the product at {pos:?} is lost: {error:?}");
+            }
+        }
     }
     set_work(&mut entity.nbt, state.needs_laser());
     machine::store(&mut entity.nbt, &state);
@@ -221,7 +228,7 @@ fn offer(game: &mut Game, pos: [i32; 3], nbt: &mut Compound, state: &Assembly, o
 }
 
 fn show<T: serde::Serialize>(game: &mut Game, pos: [i32; 3], nbt: &mut Compound, what: &T) {
-    let Ok(text) = serde_json::to_string(what) else {
+    let Ok(text) = ::serde_json::to_string(what) else {
         return;
     };
     let text = Tag::String(text.as_str().into());
@@ -233,7 +240,7 @@ fn show<T: serde::Serialize>(game: &mut Game, pos: [i32; 3], nbt: &mut Compound,
 
 fn shown<T: serde::de::DeserializeOwned>(nbt: &Compound) -> Option<T> {
     match nbt.get(&SHOWN.into()) {
-        Some(Tag::String(text)) => serde_json::from_str(&text.to_string_lossy()).ok(),
+        Some(Tag::String(text)) => ::serde_json::from_str(&text.to_string_lossy()).ok(),
         _ => None,
     }
 }
@@ -458,9 +465,9 @@ impl BlockEntityPart for Table {
             }
             return;
         }
-        let own: Vec<_> = game.item_slots(pos);
+        // The world does not hold the table while its button is handled.
         let mut slots = Inventory::new(assembly::SLOTS);
-        for (slot, item) in slots.slots.iter_mut().zip(&own) {
+        for (slot, item) in slots.slots.iter_mut().zip(&event.entity.items) {
             *slot = item.as_ref().map(|item| bridge::stack(&game.stack(item)));
         }
         let all = outputs(&game, &slots);

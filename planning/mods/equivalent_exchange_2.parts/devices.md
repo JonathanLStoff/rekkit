@@ -159,3 +159,13 @@ Storage maximum: `scaledEnergy` capped at 800000000 for absorption (= 10,000,000
 
 ### Notes
 - Sounds: lid open/close only (above). Break drop, redstone, facing, block textures, light: NOT READ (BlockEEDevice / TileCondenser overrides).
+
+## Collector screens mk1-mk3 (`GuiCollector`, `GuiCollector2`, `GuiCollector3`, `ContainerCollector2/3`)
+
+Read for the port's contracts (sizes from the constructors, slots from the containers, gauges from `a(float, int, int)`).
+- mk1: `GuiCollector` sets no `b`/`c` (size NOT READ: the base GUI class is not in the decompile folder). Texture `/ee/art/gui/collector.png`. Slots as in the mk1 table above.
+- mk2: `GuiCollector2` size 200 x 165 (`b = 200`, `c = 165`). Texture `/ee/art/gui/collector2.png`. Slots: 0 at (140,58); inputs index `m*4+n+1` at `(18+m*18, 8+n*18)`, m 0..2, n 0..3; 13 at (140,13); 14 at (169,36). Player main `(20+k*18, 84+i*18)`, hotbar `(20+j*18, 142)`.
+  Gauges: sun `(j+142, k+49-l, 202, 13-l, 12, l)`; fuel `(j+154, k+55-i1, 201, 38-i1, 10, i1+1)`; time `(j+80, k+18, 0, 166, sunTimeScaled, 10)`; klein `(j+80, k+58, 0, 166, kleinProgressScaled, 10)`. Text (colour 4210752): `collectorSunTime/80` at (75,32); klein points at (75,44) when slot 0 is a klein star and `isUsingPower`.
+- mk3: `GuiCollector3` size 218 x 165 (`b = 218`, `c = 165`). Texture `/ee/art/gui/collector3.png`. Slots (`ContainerCollector3`): 0 at (158,58); inputs index `m*4+n+1` at `(18+m*18, 8+n*18)`, m 0..3, n 0..3; 17 at (158,13); 18 at (187,36). Player main `(30+k*18, 84+i*18)`, hotbar `(30+j*18, 142)`.
+  Gauges: sun `(j+160, k+49-l, 220, 13-l, 12, l)`; fuel `(j+172, k+55-i1, 219, 38-i1, 10, i1+1)`; time `(j+98, k+18, 0, 166, sunTimeScaled, 10)`; klein `(j+98, k+58, 0, 166, kleinProgressScaled, 10)`. Text at (91,32) and klein points at (91,44).
+- Shared: `ContainerCollector2`/`3` sync the same ten values (sun time, sun status, fuel progress, using power, klein progress, klein points low and high, sun time low and high) in `a()`.

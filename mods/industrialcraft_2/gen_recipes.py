@@ -70,6 +70,10 @@ def main():
     features = load("map_items.features.json")["items"]
     durability = {f"{MOD}:{i['id']}": i["durability"] for i in features}
     crafting, machine = load("recipes_crafting.json"), load("recipes_machine.json")
+    # Nothing makes an industrial diamond, so the port has none; each of its recipes has a twin with a diamond.
+    crafting = {k: [e for e in v if "industrial_diamond" not in json.dumps(e)] if isinstance(v, list) else v for k, v in crafting.items()}
+    # RedPower has the silver ingot, so it has the recipe too (its smelt_silver_dust).
+    machine = {k: [e for e in v if e.get("out") != "#c:ingots/silver"] if isinstance(v, list) else v for k, v in machine.items()}
     seen, keeps = set(), []
 
     def save(entry, body, reasons):

@@ -4,6 +4,7 @@ has plenty of EU. The item sits in the storage's charge slot (slot 0); its charg
 from gen_lib import MOD
 from gen_steps import check, put, test, wait
 from scenario_text import attr, item
+from scenarios.tools import clock
 
 STORAGE = {1: ("batbox", 40000), 2: ("mfe", 60000), 3: ("mfsu", 300000)}
 
@@ -24,8 +25,9 @@ def charges(name, capacity, rate, tier, covers):
     block, energy = STORAGE[tier]
     if rate:
         rate_test = test(f"{name} charges at {rate} per tick", 2, covers,
-                         put(0, 0, 0, block, energy=energy, Items=stack(name, 0)), wait(10), read("c0"),
-                         check(f"$c0 >= {8 * rate}"), check(f"$c0 <= {12 * rate}"))
+                         clock("ta"), put(0, 0, 0, block, energy=energy, Items=stack(name, 0)), clock("t0"), wait(10), clock("t1"),
+                         read("c0"), clock("t2"),
+                         check(f"$c0 >= {rate} * ($t1 - $t0 - 2)"), check(f"$c0 <= {rate} * ($t2 - $ta + 2)"))
     cap_test = test(f"{name} holds {capacity} EU", 2, covers,
                     put(0, 0, 0, block, energy=energy, Items=stack(name, capacity - 1)), wait(10), read("c1"),
                     check(f"$c1 == {capacity}"))

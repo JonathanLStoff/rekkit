@@ -20,7 +20,11 @@ fn replaceable(block: &str) -> bool {
 
 /// The random numbers of the plant at `pos` this tick, when it is one the game picks.
 fn picked(game: &Game, pos: [i32; 3]) -> Option<XorShift64> {
-    rp2::flora::random_tick(game.game_time(), pos, rp2::flora::RANDOM_TICK_SPEED)
+    let speed = match game.host.game_rule("minecraft:random_tick_speed") {
+        Ok(mod_api::GameRuleValue::Int(speed)) => speed,
+        _ => rp2::flora::RANDOM_TICK_SPEED,
+    };
+    rp2::flora::random_tick(game.game_time(), pos, speed)
 }
 
 /// The light at `pos`, the sky's by day only.

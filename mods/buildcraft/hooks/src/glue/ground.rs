@@ -6,7 +6,7 @@ use bc::Direction;
 use bc::transport::connect::Family;
 use bc::transport::items::NORMAL_SPEED;
 use mod_api::*;
-use rekkit_hooks::{Game, Stack, bridge, game};
+use rekkit_hooks::{Game, Stack, bridge, conduit, game};
 
 pub fn is_air(block: &str) -> bool {
     matches!(
@@ -75,11 +75,15 @@ pub fn roll(game: &mut Game, below: usize) -> usize {
 
 /// `addToRandomInventory`, then `addToRandomPipeEntry`, then onto the block at `pos`.
 pub fn hand_over(game: &mut Game, pos: [i32; 3], stack: Stack) {
-    let left = to_inventory(game, pos, stack);
-    let left = left.and_then(|left| to_pipe(game, pos, left, &Direction::ALL));
-    if let Some(left) = left {
+    if let Some(left) = to_neighbours(game, pos, stack) {
         spill(game, pos, &left);
     }
+}
+
+/// Into an inventory beside `pos`, else a pipe; what neither takes is returned.
+pub fn to_neighbours(game: &mut Game, pos: [i32; 3], stack: Stack) -> Option<Stack> {
+    let left = to_inventory(game, pos, stack);
+    left.and_then(|left| to_pipe(game, pos, left, &Direction::ALL))
 }
 
 /// `Utils.addToRandomInventory`: what did not fit comes back.
@@ -100,18 +104,23 @@ pub fn to_inventory(game: &mut Game, pos: [i32; 3], stack: Stack) -> Option<Stac
     game.native_insert_item(next(pos, side), game::face(side.opposite()), stack)
 }
 
-/// `Utils.addToRandomPipeEntry`, among the pipes on `sides`.
+/// `Utils.addToRandomPipeEntry`, among the pipes on `sides`, those of other mods too.
 pub fn to_pipe(game: &mut Game, pos: [i32; 3], stack: Stack, sides: &[Direction]) -> Option<Stack> {
     let entry = |&side: &Direction| {
         let at = At::read(game, next(pos, side));
         at.is_some_and(|at| at.pipe.family == Family::Items && at.joins(side.opposite()))
+            || conduit::item_joins(game, pos, side)
     };
     let pipes: Vec<_> = sides.iter().copied().filter(entry).collect();
     if pipes.is_empty() {
         return Some(stack);
     }
     let side = pipes[roll(game, pipes.len())];
-    let (to, item) = (next(pos, side), bridge::stack(&stack));
+    let to = next(pos, side);
+    if !is_pipe(&game.native_block(to)) {
+        return (!conduit::item_pass(game, pos, side, &stack)).then_some(stack);
+    }
+    let item = bridge::stack(&stack);
     let entered = pipe_items::enter(game, to, side.opposite(), item, NORMAL_SPEED, None);
     (!entered).then_some(stack)
 }

@@ -24,22 +24,29 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_container(&item, |_: &dyn Host| Some(SLOTS as u32));
     r.item_part(item, Analyzer);
     r.menu_part(ANALYZER, Analyzer);
+    let crop = r.block_key(crops::CROP);
+    r.block_part(crop, AnalyzerFirst);
 }
 
 struct Analyzer;
 
+/// The crop's own click comes before the item's: this comes before both.
+struct AnalyzerFirst;
+
 #[mod_api::horizon_part]
-impl ItemPart for Analyzer {
-    fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
-        let HostSide::Server(host) = host else {
-            return None;
-        };
-        let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
-        let pos = event.pos;
-        if game.native_block(pos) != crops::CROP {
+impl BlockPart for AnalyzerFirst {
+    fn use_item_on(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseItemOnEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let held = event.click.stack?;
+        let game = Game::new(host)?;
+        if game.item_id(held.item()) != ANALYZER {
             return None;
         }
-        let plant = crops::load(&mut game, pos)?;
+        let mut game = game.with_player(event.click.player, Some(held));
+        let plant = crops::load(&mut game, event.click.pos)?;
         let text = seeds::scanned_text(
             plant.card(),
             plant.growth,
@@ -51,11 +58,18 @@ impl ItemPart for Analyzer {
         game.native_chat(&text);
         Some(InteractionResult::Success)
     }
+}
 
+#[mod_api::horizon_part]
+impl ItemPart for Analyzer {
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
         };
+        let game = Game::new(&mut *host)?.with_player(event.player, None);
+        if game.answered() {
+            return Some(InteractionResult::Success);
+        }
         let player = host.player(event.player)?;
         let mut menus = host.menu_keys().into_iter();
         let menu = menus.find(|&key| key.id(host) == ANALYZER)?;
@@ -136,8 +150,8 @@ impl MenuPart for Analyzer {
     }
 
     fn menu_screen_draw(&self, host: &dyn ClientHost, event: &mut MenuScreenDrawEvent<'_>) {
-        // The last rows of the picture are the foot of a panel that goes on here.
-        let size = [kit::SIZE[0], kit::SIZE[1] - 7.0];
+        // The whole menu: the seed slots, the text and the inventory below them (`menu_screen`'s height).
+        let size = [kit::SIZE[0], kit::SIZE[1] + 58.0];
         let mut page = Page::new(
             event.draw,
             event.origin,
@@ -149,6 +163,8 @@ impl MenuPart for Analyzer {
         let Some(seed) = menu.and_then(|menu| menu.slot(host, DONE)).flatten() else {
             return;
         };
+        // A dark display under the light text; the title above stays on the panel.
+        page.fill([4.0, 30.0, 168.0, 110.0], 0xFF_1E232A);
         const WHITE: u32 = 0xFF_FFFF;
         let known = crops::seed_of(&seed);
         let card = known.as_ref().and_then(|seed| cards::card(&seed.card));

@@ -1,0 +1,88 @@
+-- Pictures are rows of colour values; a 0 cell is transparent.
+
+local function colourOf(char)
+    local n = tonumber(char, 16)
+    if n then
+        return 2 ^ n
+    end
+    return 0
+end
+
+function loadImage(path)
+    local file = fs.open(path, "r")
+    if not file then
+        return nil
+    end
+    local image = {}
+    local line = file.readLine()
+    while line do
+        local row = {}
+        for x = 1, #line do
+            row[x] = colourOf(line:sub(x, x))
+        end
+        table.insert(image, row)
+        line = file.readLine()
+    end
+    file.close()
+    return image
+end
+
+function drawPixel(x, y, colour)
+    if colour then
+        term.setBackgroundColour(colour)
+    end
+    term.setCursorPos(x, y)
+    term.write(" ")
+end
+
+function drawLine(x1, y1, x2, y2, colour)
+    x1, y1, x2, y2 = math.floor(x1), math.floor(y1), math.floor(x2), math.floor(y2)
+    if colour then
+        term.setBackgroundColour(colour)
+    end
+    if x1 == x2 and y1 == y2 then
+        drawPixel(x1, y1)
+        return
+    end
+
+    -- Start from the end with the smaller x.
+    local minX, minY, maxX, maxY
+    if x1 < x2 then
+        minX, minY, maxX, maxY = x1, y1, x2, y2
+    else
+        minX, minY, maxX, maxY = x2, y2, x1, y1
+    end
+    local xSpan = maxX - minX
+    local ySpan = maxY - minY
+
+    if xSpan > math.abs(ySpan) then
+        local slope = ySpan / xSpan
+        local y = minY
+        for x = minX, maxX do
+            drawPixel(x, math.floor(y + 0.5))
+            y = y + slope
+        end
+    else
+        local dy = 1
+        if ySpan < 0 then
+            dy = -1
+        end
+        local step = xSpan / math.abs(ySpan)
+        local x = minX
+        for y = minY, maxY, dy do
+            drawPixel(math.floor(x + 0.5), y)
+            x = x + step
+        end
+    end
+end
+
+function drawImage(image, x, y)
+    for row = 1, #image do
+        for col = 1, #image[row] do
+            local colour = image[row][col]
+            if colour > 0 then
+                drawPixel(x + col - 1, y + row - 1, colour)
+            end
+        end
+    end
+end

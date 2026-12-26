@@ -11,131 +11,15 @@
       "for": [
         "od_scanner"
       ],
-      "name": "od_scanner stores 10000 EU (2)",
-      "level": 2,
-      "covers": [
-        "holds 10000 EU at tier 1"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:od_scanner\",count:1,components:{{\"minecraft:custom_data\":{{charge:9999}}}}}}]}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "wait": 10
-        },
-        {
-          "ctl": [
-            "command",
-            "data get block {x} {y} {z} Items"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ],
-          "save": {
-            "name": "c1",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "expect_value": "$c1 == 10000"
-        }
-      ]
-    },
-    {
-      "for": [
-        "od_scanner"
-      ],
-      "name": "od_scanner charges 50 EU a tick (2)",
-      "level": 2,
-      "covers": [
-        "50 per tick"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:od_scanner\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "wait": 10
-        },
-        {
-          "ctl": [
-            "command",
-            "data get block {x} {y} {z} Items"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ],
-          "save": {
-            "name": "c0",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "expect_value": "$c0 >= 400"
-        },
-        {
-          "expect_value": "$c0 <= 600"
-        }
-      ]
-    },
-    {
-      "for": [
-        "od_scanner"
-      ],
-      "name": "od scanner reports ore density (not shown: the 5 x 5 columns down to y 1) (2)",
-      "level": 2,
-      "covers": [
-        "scans 5 x 5 columns down to y 1 and reports ore density (0 to 1000)"
-      ],
-      "steps": [
-        {
-          "give": "industrialcraft_2:od_scanner[custom_data={charge:10000}]",
-          "count": 1
-        },
-        {
-          "hold": "industrialcraft_2:od_scanner[custom_data={charge:10000}]"
-        },
-        {
-          "use_item": 0.2
-        },
-        {
-          "wait": 5
-        },
-        {
-          "expect_message": "Ore density\\D+\\d+"
-        }
-      ]
-    },
-    {
-      "for": [
-        "od_scanner"
-      ],
       "name": "od_scanner costs 50 EU (2)",
       "level": 2,
       "covers": [
         "50 EU"
       ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "setblock": [
             0,
@@ -185,6 +69,174 @@
         },
         {
           "expect_value": "$after == $before - 50"
+        }
+      ]
+    },
+    {
+      "for": [
+        "od_scanner"
+      ],
+      "name": "od_scanner stores 10000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 1"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:od_scanner\",count:1,components:{\"minecraft:custom_data\":{charge:9999}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 10000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "od_scanner"
+      ],
+      "name": "od_scanner charges 50 EU a tick (2)",
+      "level": 2,
+      "covers": [
+        "50 per tick"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:od_scanner\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 50 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 50 * ($t2 - $ta + 2)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "od_scanner"
+      ],
+      "name": "od scanner reports ore density (not shown: the 5 x 5 columns down to y 1) (2)",
+      "level": 2,
+      "covers": [
+        "scans 5 x 5 columns down to y 1 and reports ore density (0 to 1000)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "industrialcraft_2:od_scanner[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:od_scanner[custom_data={charge:10000}]"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Ore density\\D+\\d+"
         }
       ]
     }

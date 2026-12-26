@@ -1,0 +1,518 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#6",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "harvest_goddess_band"
+      ],
+      "name": "harvest band left click grows crops in its 7 cube for 4 bone meal (2)",
+      "level": 2,
+      "covers": [
+        "left click with bone meal grows crops in a 7 by 7 by 7 cube, 4 bone meal per click"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSS",
+                "SSSSSSSS",
+                "SSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:farmland[moisture=7]"
+            },
+            "at": [
+              -2,
+              -1,
+              -1
+            ]
+          }
+        },
+        {
+          "hold": "equivalent_exchange_2:harvest_goddess_band[custom_data={charged:'{\"charge\":10000}'}]"
+        },
+        {
+          "give": "minecraft:bone_meal",
+          "count": 8
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:wheat[age=0]"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "minecraft:wheat[age=0]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "minecraft:wheat[age=0]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            1,
+            "age=[1-7]"
+          ]
+        },
+        {
+          "expect_block": [
+            -2,
+            0,
+            1,
+            "age=[1-7]"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            1,
+            "age=0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bone_meal",
+            "==4"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        4
+      ]
+    },
+    {
+      "for": [
+        "harvest_goddess_band"
+      ],
+      "name": "harvest band's passive grows wheat and turns dirt to grass in its 11 by 11 by 11 cube (2)",
+      "level": 2,
+      "covers": [
+        "passive grows wheat 1 in 600 per tick and turns dirt to grass 1 in 800 per tick, in an 11 by 11 by 11 cube"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:farmland[moisture=7]"
+            },
+            "at": [
+              -5,
+              0,
+              -7
+            ]
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:wheat[age=0]"
+            },
+            "at": [
+              -5,
+              1,
+              -7
+            ]
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS",
+                "SSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:dirt"
+            },
+            "at": [
+              -5,
+              0,
+              -1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "equivalent_exchange_2:harvest_goddess_band"
+        },
+        {
+          "blocks": [
+            -5,
+            0,
+            -1,
+            5,
+            0,
+            3,
+            "minecraft:grass_block"
+          ],
+          "save": "g0"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "blocks": [
+            -5,
+            1,
+            -7,
+            5,
+            1,
+            -4,
+            "minecraft:wheat"
+          ],
+          "save": {
+            "name": "grown",
+            "regex": "wheat\\[age=([1-7])\\]"
+          }
+        },
+        {
+          "blocks": [
+            -5,
+            0,
+            -1,
+            5,
+            0,
+            3,
+            "minecraft:grass_block"
+          ],
+          "save": "g1"
+        },
+        {
+          "expect_value": "$grown >= 1"
+        },
+        {
+          "expect_value": "$g1 > $g0"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ],
+      "area": [
+        16,
+        16,
+        8
+      ]
+    },
+    {
+      "for": [
+        "harvest_goddess_band"
+      ],
+      "name": "harvest_goddess_band right click on farmland plants wheat #1 (2)",
+      "level": 2,
+      "covers": [
+        "right click on farmland plants wheat in an 11 by 11 area, one seed per cell"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF",
+                "FFFFFFFFFFF"
+              ]
+            ],
+            "key": {
+              "F": "minecraft:farmland[moisture=7]"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "give": "minecraft:wheat_seeds",
+          "count": 200
+        },
+        {
+          "tp": [
+            5,
+            1,
+            4
+          ]
+        },
+        {
+          "use": "equivalent_exchange_2:harvest_goddess_band",
+          "on": [
+            5,
+            0,
+            5
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            10,
+            1,
+            10,
+            "minecraft:wheat"
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 121"
+        },
+        {
+          "expect_item": [
+            "minecraft:wheat_seeds",
+            "==79"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "harvest_goddess_band"
+      ],
+      "name": "harvest band plants a cactus on sand in a 5 spaced grid (2)",
+      "level": 2,
+      "covers": [
+        "right click on sand plants cactus in an 11 by 11 area"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              -6,
+              -2,
+              -12
+            ]
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS",
+                "SSSSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:sand"
+            },
+            "at": [
+              -6,
+              -1,
+              -12
+            ]
+          }
+        },
+        {
+          "give": "minecraft:cactus",
+          "count": 20
+        },
+        {
+          "give": "equivalent_exchange_2:harvest_goddess_band",
+          "count": 1
+        },
+        {
+          "use": "equivalent_exchange_2:harvest_goddess_band",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "blocks": [
+            -6,
+            0,
+            -12,
+            6,
+            0,
+            12,
+            "minecraft:cactus"
+          ],
+          "save": "cacti"
+        },
+        {
+          "expect_value": "$cacti == 9"
+        },
+        {
+          "expect_item": [
+            "minecraft:cactus",
+            "==11"
+          ]
+        }
+      ],
+      "area": [
+        30,
+        30
+      ]
+    }
+  ]
+}

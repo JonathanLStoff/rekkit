@@ -20,7 +20,17 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_wrench\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:electric_wrench\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
           ],
           "at": [
             0,
@@ -29,7 +39,27 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -47,10 +77,20 @@
           }
         },
         {
-          "expect_value": "$c0 >= 2000"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$c0 <= 3000"
+          "expect_value": "$c0 >= 250 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 250 * ($t2 - $ta + 2)"
         }
       ]
     },
@@ -67,7 +107,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_wrench\",count:1,components:{{\"minecraft:custom_data\":{{charge:11999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:electric_wrench\",count:1,components:{\"minecraft:custom_data\":{charge:11999}}}]}"
           ],
           "at": [
             0,
@@ -102,37 +142,6 @@
       "for": [
         "electric_wrench"
       ],
-      "name": "electric wrench right-click in air sets lossless mode in its NBT (not shown: nothing) (2)",
-      "level": 2,
-      "covers": [
-        "right-click air toggles lossless mode, stored in NBT"
-      ],
-      "steps": [
-        {
-          "give": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]",
-          "count": 1
-        },
-        {
-          "hold": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]"
-        },
-        {
-          "use_item": 0.2
-        },
-        {
-          "wait": 2
-        },
-        {
-          "ctl": [
-            "inventory"
-          ],
-          "expect": "losslessMode\\W+1"
-        }
-      ]
-    },
-    {
-      "for": [
-        "electric_wrench"
-      ],
       "name": "electric_wrench costs 50 EU (2)",
       "level": 2,
       "covers": [
@@ -140,11 +149,14 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "setblock": [
             0,
             0,
             0,
-            "industrialcraft_2:macerator[facing=north]"
+            "industrialcraft_2:batbox[facing=north]"
           ]
         },
         {
@@ -164,12 +176,16 @@
           }
         },
         {
+          "command": "tp @s ~1.5 ~ ~1.5"
+        },
+        {
           "use": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]",
           "on": [
             0,
             0,
             0
-          ]
+          ],
+          "face": "east"
         },
         {
           "wait": 5
@@ -179,7 +195,7 @@
             0,
             0,
             0,
-            "industrialcraft_2:macerator.*facing[^a-z]+(east|south|west)"
+            "industrialcraft_2:batbox.*facing[^a-z]+(east|south|west)"
           ]
         },
         {
@@ -196,6 +212,54 @@
         },
         {
           "expect_value": "$after == $before - 50"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_wrench"
+      ],
+      "name": "electric wrench right-click in air sets lossless mode in its NBT (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "right-click air toggles lossless mode, stored in NBT"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:electric_wrench[custom_data={charge:12000}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "losslessMode\\W+1"
         }
       ]
     }

@@ -24,7 +24,6 @@ pub fn register(r: &mut dyn Registrar) {
         if let Err(error) = r.block_entity_part(&entity, EngineBlock(kind)) {
             log::error!("buildcraft:{name}: {error:?}");
         }
-        r.block_part(block, EngineBlock(kind));
         mj::receives(r, &entity);
         if kind != Kind::Wood {
             // A vanilla menu with the one slot; its other places are not shown.
@@ -32,7 +31,7 @@ pub fn register(r: &mut dyn Registrar) {
                 &block,
                 ModContainer {
                     slots: 9,
-                    menu: Some("minecraft:generic_9x1".into()),
+                    menu: Some("buildcraft:generic_9x1".into()),
                     inputs: vec![0],
                     outputs: vec![0],
                     faces: std::array::from_fn(|_| vec![0]),

@@ -20,7 +20,17 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
           ],
           "at": [
             0,
@@ -29,7 +39,27 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -47,10 +77,20 @@
           }
         },
         {
-          "expect_value": "$c0 >= 800"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$c0 <= 1200"
+          "expect_value": "$c0 >= 100 * ($b0 - $a1) - 100"
+        },
+        {
+          "expect_value": "$c0 <= 100 * ($b1 - $a0) + 100"
         }
       ]
     },
@@ -67,7 +107,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1,components:{{\"minecraft:custom_data\":{{charge:9999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:9999}}}]}"
           ],
           "at": [
             0,

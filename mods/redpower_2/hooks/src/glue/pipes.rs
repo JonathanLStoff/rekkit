@@ -51,21 +51,31 @@ pub fn join(game: &mut Game, pos: [i32; 3]) {
         let next = offset(pos, d);
         let block = game.native_block(next);
         let front = game.native_block_property(next, "facing");
-        if let Some(joined) = pipes::joins(&block, opposite(d), front.as_deref()) {
-            let joined = if joined { "true" } else { "false" };
+        let joined = match pipes::joins(&block, opposite(d), front.as_deref()) {
+            Some(joined) => joined,
+            None => super::liquids::fluids_at(game, next, opposite(d)),
+        };
+        let joined = if joined { "true" } else { "false" };
+        if game.native_block_property(pos, named(d)).as_deref() != Some(joined) {
             game.native_set_block_property(pos, named(d), joined);
         }
     }
 }
 
-/// The side of a pipe towards `to` and whether it is joined there, for a neighbour of ours.
+/// The side of a pipe towards `to` and whether it is joined there. A block of another mod keeps
+/// what `join` found (`own`), as the tubes do.
 pub fn shape(
     to: Face,
     other: &str,
+    own: impl Fn(&str) -> Option<String>,
     theirs: impl Fn(&str) -> Option<String>,
 ) -> Option<(&'static str, &'static str)> {
     let to = super::tubes::toward(to)?;
-    let joined = pipes::joins(other, opposite(to), theirs("facing").as_deref())?;
+    let joined = match pipes::joins(other, opposite(to), theirs("facing").as_deref()) {
+        Some(joined) => joined,
+        None if other != "minecraft:air" && own(named(to)).as_deref() == Some("true") => true,
+        None => return None,
+    };
     Some((named(to), if joined { "true" } else { "false" }))
 }
 

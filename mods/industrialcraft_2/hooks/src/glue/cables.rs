@@ -7,7 +7,7 @@ use ic2::energy::cable::{Kind, join};
 use ic2::energy::net::{Cable, Pos, next};
 use mod_api::*;
 use rekkit_core::frequency::DyeColor;
-use rekkit_hooks::{Game, eu as tiles};
+use rekkit_hooks::{Game, eu as tiles, game};
 use std::collections::HashSet;
 use std::sync::Mutex;
 
@@ -41,9 +41,60 @@ pub fn register(r: &mut dyn Registrar) {
     if let Err(error) = r.block_entity_part(&entity, CableBlock) {
         log::error!("industrialcraft_2:cable: {error:?}");
     }
-    for name in names {
-        let block = r.block_key(&format!("industrialcraft_2:{name}"));
-        r.block_part(block, CableBlock);
+    r.block_entity_capability(&tiles::EU, &entity, |_, at| Some(Box::new(Wire { at })));
+}
+
+/// The cables that are passing a packet on now. A packet that comes back to one is refused, so a loop
+/// through a foreign machine cannot run on.
+static PASSING: Mutex<Option<HashSet<Pos>>> = Mutex::new(None);
+
+fn enter(pos: Pos) -> bool {
+    let Ok(mut passing) = PASSING.lock() else {
+        return false;
+    };
+    passing.get_or_insert_default().insert(pos)
+}
+
+fn leave(pos: Pos) {
+    if let Ok(mut passing) = PASSING.lock()
+        && let Some(passing) = passing.as_mut()
+    {
+        passing.remove(&pos);
+    }
+}
+
+/// A cable as an EU tile, so a foreign machine (a Railcraft turbine or loader) can give it energy. It
+/// passes the packet on with `net::emit`, as IC2's own generator does, and returns what the net left.
+struct Wire {
+    at: BlockSide,
+}
+
+impl tiles::EuTile for Wire {
+    fn takes(&self, host: &mut dyn ServerHost) -> bool {
+        let game = Game::at(host, self.at.level);
+        matches!(cable_at(&game, self.at.pos), Some(Some(_)))
+    }
+
+    fn demand(&self, _: &mut dyn ServerHost) -> i32 {
+        // The net takes what its sinks ask for and returns the rest from `inject`, as the Java net does.
+        i32::MAX
+    }
+
+    fn inject(&self, host: &mut dyn ServerHost, packet: i32) -> i32 {
+        let pos = self.at.pos;
+        let from = Direction::ALL
+            .into_iter()
+            .find(|&d| Some(game::face(d)) == self.at.side);
+        let Some(from) = from.filter(|_| enter(pos)) else {
+            return packet;
+        };
+        // From the machine, as IC2's generators do: so this cable too loses, burns and shocks, and
+        // nothing comes back round to the machine.
+        let mut game = Game::at(host, self.at.level);
+        let source = next(pos, from);
+        let left = net::emit(&mut game, source, &[from.opposite()], packet);
+        leave(pos);
+        left
     }
 }
 
@@ -75,7 +126,7 @@ pub fn cable_at(game: &Game, pos: Pos) -> Option<Option<Cable>> {
 fn paint(name: &str) -> Option<DyeColor> {
     let dyes = (0..16).map(DyeColor::from_u8);
     let mut dyes = dyes.filter(|&dye| dye != DyeColor::Black);
-    dyes.find(|dye| dye.name() == name)
+    dyes.find(|dye| dye.id() == name)
 }
 
 /// Works out the sides the cable at `pos` is joined on.

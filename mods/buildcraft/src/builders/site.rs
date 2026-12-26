@@ -1,9 +1,9 @@
 //! The builder block (`TileBuilder`) and its robot (`EntityRobot`): which blueprint goes where, and how fast.
 
 use super::architect::{Blueprint, Cell, Dir};
-use super::builder::{turns, Act, Around, Builder, Stack};
+use super::builder::{turns, Act, Around, Builder, Stack, STEP_MJ};
 use super::path_iterator::{bounds, Area, PathIterator};
-use crate::power::Power;
+use crate::power::{self, Power};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, VecDeque};
 
@@ -23,6 +23,9 @@ pub struct Site {
     wait: usize,
     /// The box being built, for its outline.
     pub area: Option<Area>,
+    /// The game time of the last step paid for (`SafeTimeTracker`): a step once per latency.
+    #[serde(default)]
+    pub work_at: i64,
     #[serde(skip)]
     build: Option<Builder>,
     #[serde(skip)]
@@ -38,6 +41,7 @@ impl Site {
             queue: VecDeque::new(),
             wait: 0,
             area: None,
+            work_at: 0,
             build: None,
             walk: None,
         }
@@ -80,6 +84,7 @@ impl Site {
         item: (Option<u32>, Option<&Blueprint>),
         (at, front): ([i32; 3], Dir),
         power: &mut Power,
+        now: i64,
         around: &dyn Around,
         stock: &mut [Option<Stack>],
     ) -> Option<Act> {
@@ -97,7 +102,10 @@ impl Site {
             if over && (self.build.is_some() || self.queue.is_empty()) {
                 self.iterate(bp, at, front, around);
             }
-            if let Some(build) = self.build.as_mut().filter(|build| !build.done) {
+            // `doWork` runs once per latency, and only with the MJ for a step (`PowerProvider.update`).
+            let ready =
+                power.stored >= STEP_MJ && power::due(&mut self.work_at, now, power::latency(ID));
+            if let Some(build) = self.build.as_mut().filter(|build| !build.done && ready) {
                 std::mem::swap(&mut build.power, power);
                 let act = build.tick(around, stock);
                 std::mem::swap(&mut build.power, power);

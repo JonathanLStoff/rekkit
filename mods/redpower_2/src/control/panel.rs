@@ -41,6 +41,18 @@ pub fn device_data(device: &Device, bus_view: bool) -> Vec<i32> {
     data
 }
 
+/// The characters of a terminal's saved screen (hex), two a number, as `characters` reads them.
+pub fn cells(hex: &str) -> Vec<i32> {
+    let digits = hex.as_bytes().as_chunks::<4>().0;
+    let byte = |pair: &[u8]| {
+        let text = std::str::from_utf8(pair).ok();
+        text.and_then(|text| u8::from_str_radix(text, 16).ok())
+            .unwrap_or(b' ')
+    };
+    let pair = |four: &[u8; 4]| i16::from_le_bytes([byte(&four[..2]), byte(&four[2..])]);
+    digits.iter().map(|four| i32::from(pair(four))).collect()
+}
+
 /// The terminal's characters from its data slots, the cursor drawn in: a set high bit shows a
 /// character inverted.
 pub fn characters(data: &[i32], blink: bool) -> Vec<u8> {

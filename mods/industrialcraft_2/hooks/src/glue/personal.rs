@@ -136,8 +136,6 @@ pub fn may_take(game: &mut Game, pos: [i32; 3], player: u128) -> bool {
 pub fn register(r: &mut dyn Registrar) {
     for kind in KINDS {
         let name = kind.name();
-        let block = r.block_key(&format!("industrialcraft_2:{name}"));
-        r.block_part(block, PersonalBlock(kind));
         let entity = r.block_entity_type(name).blocks(&[name]).build();
         if let Err(error) = r.block_entity_part(&entity, PersonalBlock(kind)) {
             log::error!("industrialcraft_2:{name}: {error:?}");
@@ -150,7 +148,7 @@ pub fn register(r: &mut dyn Registrar) {
                     &container,
                     ModContainer {
                         slots: own.len(),
-                        menu: Some("minecraft:generic_9x6".into()),
+                        menu: Some("industrialcraft_2:generic_9x6".into()),
                         inputs: own.clone(),
                         outputs: own.clone(),
                         faces: std::array::from_fn(|_| own.clone()),
@@ -350,8 +348,9 @@ fn trade(game: &mut Game, pos: [i32; 3], entity: &mut Entity, state: &mut Person
     for side in Direction::ALL {
         let target = beside(pos, side);
         let stacks: Vec<Option<ic2::Stack>> = {
+            let stored = game.stored(target);
             let view = &*game;
-            view.item_slots(target)
+            stored
                 .iter()
                 .map(|slot| slot.as_ref().map(|item| kit::seen(view, item)))
                 .collect()
@@ -500,7 +499,7 @@ fn may_take_from(game: &mut Game, target: [i32; 3], owner: Option<u128>) -> bool
 
 /// Takes up to `amount` of the item `id` out of the slots of `pos`.
 fn take(game: &mut Game, pos: [i32; 3], id: &str, mut amount: u32) {
-    for (slot, held) in game.item_slots(pos).into_iter().enumerate() {
+    for (slot, held) in game.stored(pos).into_iter().enumerate() {
         let Some(item) = held else { continue };
         if amount == 0 {
             break;
@@ -519,7 +518,7 @@ fn take(game: &mut Game, pos: [i32; 3], id: &str, mut amount: u32) {
 fn put(game: &mut Game, pos: [i32; 3], like: &ItemStack, mut amount: u32) -> u32 {
     let id = game.item_id(like.item());
     let max = kit::seen(game, like).max_stack_size;
-    for (slot, held) in game.item_slots(pos).into_iter().enumerate() {
+    for (slot, held) in game.stored(pos).into_iter().enumerate() {
         if amount == 0 {
             break;
         }

@@ -26,8 +26,6 @@ const HALF: i32 = 10_000;
 
 pub fn register(r: &mut dyn Registrar) {
     for (name, kind) in STORAGES {
-        let block = r.block_key(&format!("industrialcraft_2:{name}"));
-        r.block_part(block, StorageBlock(kind));
         let entity = r.block_entity_type(name).blocks(&[name]).build();
         if let Err(error) = r.block_entity_part(&entity, StorageBlock(kind)) {
             log::error!("industrialcraft_2:{name}: {error:?}");
@@ -36,8 +34,6 @@ pub fn register(r: &mut dyn Registrar) {
         kit::container(r, name, 2, [&[DISCHARGE], &[CHARGE], &[DISCHARGE]]);
     }
     for (name, kind) in TRANSFORMERS {
-        let block = r.block_key(&format!("industrialcraft_2:{name}"));
-        r.block_part(block, TransformerBlock(kind));
         let entity = r.block_entity_type(name).blocks(&[name]).build();
         if let Err(error) = r.block_entity_part(&entity, TransformerBlock(kind)) {
             log::error!("industrialcraft_2:{name}: {error:?}");
@@ -89,6 +85,8 @@ impl BlockEntityPart for StorageBlock {
     }
 
     fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+        // EnergyNet.addTileEntity rediscovers the paths of sources when a sink appears; a cached path would miss it.
+        net::changed();
         Some(Compound::default())
     }
 
@@ -204,6 +202,8 @@ impl BlockEntityPart for TransformerBlock {
     }
 
     fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+        // EnergyNet.addTileEntity rediscovers the paths of sources when a sink appears; a cached path would miss it.
+        net::changed();
         Some(Compound::default())
     }
 

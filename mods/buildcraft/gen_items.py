@@ -92,6 +92,9 @@ def main():
     facade()
     # The gate's screen; a menu needs a slot, and the mod keeps this one shut.
     write(ASSETS.parents[1] / f"data/{MOD}/horizon/menu/gate.json", {"slots": 1})
+    # The engine passes a screen's buttons only for menus of the mod's own.
+    for rows in (1, 2, 3, 4):
+        write(ASSETS.parents[1] / f"data/{MOD}/horizon/menu/generic_9x{rows}.json", {"slots": 9 * rows, "data_slots": 64})
 
 
 if __name__ == "__main__":

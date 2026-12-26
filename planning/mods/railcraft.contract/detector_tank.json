@@ -1,0 +1,189 @@
+{
+  "id": "detector_tank",
+  "name": "Detector - Tank",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "railcraft/client/textures/railcraft.png#142",
+    "side": "railcraft/client/textures/railcraft.png#141"
+  },
+  "java": "BlockDetector: texture[8] = [141, 142, 143]; no setBlockBounds",
+  "gui": {
+    "size": [
+      176,
+      140
+    ],
+    "title": "Detector - Tank",
+    "slots": [
+      [
+        26,
+        24
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "detector_tank"
+      ],
+      "name": "detector_tank: sees a tank cart (3)",
+      "level": 3,
+      "covers": [
+        "sees a tank cart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_tank"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "give": "railcraft:tank_cart",
+          "count": 1
+        },
+        {
+          "use": "railcraft:tank_cart",
+          "on": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_tank"
+      ],
+      "name": "detector_tank: does not see without a cart (3)",
+      "level": 3,
+      "covers": [
+        "does not see without a cart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_tank"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_tank"
+      ],
+      "name": "detector_tank: still sees the tank cart after a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "still sees the tank cart after a chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_tank"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "give": "railcraft:tank_cart",
+          "count": 1
+        },
+        {
+          "use": "railcraft:tank_cart",
+          "on": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "type": "item",
   "sprite": "ic2/sprites/item_0.png#214",
   "max_stack": 1,
-  "durability": 10000,
+  "durability": 2500,
   "scenarios": [
     {
       "for": [
@@ -17,7 +17,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:heat_exchanger\",count:1,components:{{\"minecraft:damage\":2500}}}},{{Slot:1b,id:\"industrialcraft_2:10k_coolant_cell\",count:1,components:{{\"minecraft:damage\":0}}}}],state:'{{\"heat\":1000,\"output\":0}}'}}"
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{Items:[{Slot:0b,id:\"industrialcraft_2:heat_exchanger\",count:1,components:{\"minecraft:damage\":2500}},{Slot:1b,id:\"industrialcraft_2:10k_coolant_cell\",count:1,components:{\"minecraft:damage\":0}}],state:'{\"heat\":1000,\"output\":0}'}"
           ],
           "at": [
             0,
@@ -31,6 +31,16 @@
         {
           "ctl": [
             "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
             "data get block {x} {y} {z} Items"
           ],
           "at": [
@@ -40,7 +50,7 @@
           ],
           "save": {
             "name": "x0",
-            "regex": "industrialcraft_2:heat_exchanger\"[^}]*?minecraft:damage\\D+(\\d+)"
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"industrialcraft_2:heat_exchanger\""
           }
         },
         {
@@ -55,7 +65,7 @@
           ],
           "save": {
             "name": "c0",
-            "regex": "industrialcraft_2:10k_coolant_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"industrialcraft_2:10k_coolant_cell\""
           }
         },
         {
@@ -88,7 +98,7 @@
           ],
           "save": {
             "name": "x1",
-            "regex": "industrialcraft_2:heat_exchanger\"[^}]*?minecraft:damage\\D+(\\d+)"
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"industrialcraft_2:heat_exchanger\""
           }
         },
         {
@@ -103,7 +113,7 @@
           ],
           "save": {
             "name": "c1",
-            "regex": "industrialcraft_2:10k_coolant_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"industrialcraft_2:10k_coolant_cell\""
           }
         },
         {
@@ -122,22 +132,32 @@
           }
         },
         {
-          "expect_value": "$x0 - $x1 >= 64"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$x0 - $x1 <= 96"
+          "expect_value": "$x0 - $x1 >= 16 * ((($t1 - $t0) / 20) - 2)"
         },
         {
-          "expect_value": "$c1 - $c0 >= 48"
+          "expect_value": "$x0 - $x1 <= 16 * ((($t1 - $t0) / 20) + 1)"
         },
         {
-          "expect_value": "$c1 - $c0 <= 72"
+          "expect_value": "$c1 - $c0 >= 12 * ((($t1 - $t0) / 20) - 2)"
         },
         {
-          "expect_value": "$h1 - $h0 >= 16"
+          "expect_value": "$c1 - $c0 <= 12 * ((($t1 - $t0) / 20) + 1)"
         },
         {
-          "expect_value": "$h1 - $h0 <= 24"
+          "expect_value": "$h1 - $h0 >= 4 * ((($t1 - $t0) / 20) - 2)"
+        },
+        {
+          "expect_value": "$h1 - $h0 <= 4 * ((($t1 - $t0) / 20) + 1)"
         }
       ]
     },
@@ -154,7 +174,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:quad_uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:heat_exchanger\",count:1,components:{{\"minecraft:damage\":2499}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{Items:[{Slot:0b,id:\"industrialcraft_2:quad_uranium_cell\",count:1},{Slot:1b,id:\"industrialcraft_2:heat_exchanger\",count:1,components:{\"minecraft:damage\":2499}}]}"
           ],
           "at": [
             0,
@@ -173,7 +193,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:quad_uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:heat_exchanger\",count:1,components:{{\"minecraft:damage\":0}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{Items:[{Slot:0b,id:\"industrialcraft_2:quad_uranium_cell\",count:1},{Slot:1b,id:\"industrialcraft_2:heat_exchanger\",count:1,components:{\"minecraft:damage\":0}}]}"
           ],
           "at": [
             4,

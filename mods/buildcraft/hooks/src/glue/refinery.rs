@@ -23,7 +23,6 @@ const CELLS: [[f32; 2]; 3] = [[38.0, 54.0], [126.0, 54.0], [82.0, 54.0]];
 
 pub fn register(r: &mut dyn Registrar) {
     let block = r.block_key(REFINERY);
-    r.block_part(block, RefineryBlock);
     let entity = r.block_entity_type("refinery").blocks(&["refinery"]);
     let entity = entity.build();
     if let Err(error) = r.block_entity_part(&entity, RefineryBlock) {
@@ -45,7 +44,7 @@ pub fn register(r: &mut dyn Registrar) {
         &block,
         ModContainer {
             slots: 9,
-            menu: Some("minecraft:generic_9x1".into()),
+            menu: Some("buildcraft:generic_9x1".into()),
             inputs: Vec::new(),
             outputs: Vec::new(),
             faces: std::array::from_fn(|_| Vec::new()),
@@ -185,7 +184,7 @@ fn show(game: &mut Game, pos: [i32; 3], nbt: &mut Compound) {
 
 fn shown(nbt: &Compound) -> Option<Refinery> {
     match nbt.get(&SHOWN.into()) {
-        Some(Tag::String(text)) => serde_json::from_str(&text.to_string_lossy()).ok(),
+        Some(Tag::String(text)) => ::serde_json::from_str(&text.to_string_lossy()).ok(),
         _ => None,
     }
 }

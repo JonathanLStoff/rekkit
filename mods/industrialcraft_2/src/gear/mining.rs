@@ -188,56 +188,6 @@ pub struct Tap {
     pub hit: bool,
 }
 
-/// `ItemTreetap#attemptExtract`: a tap on face `side` of a rubber wood log of metadata `meta` (the face
-/// is `meta % 6`, wet when `meta >= 6`; 0 and 1 are not tappable). `to_list` says the resin goes into a
-/// caller's list. A dry hole goes wet and gives 1 to 3 resin. A wet hole closes on a 1-in-5 roll
-/// (metadata 1) and, on a second 1-in-5 roll, gives resin: 2 in all (one ejected and one listed when
-/// there is a list, two ejected otherwise; UNCLEAR in the Java, kept as read).
-pub fn attempt_extract(meta: u8, side: u8, to_list: bool, rng: &mut dyn FnMut(u32) -> u32) -> Tap {
-    let miss = Tap {
-        meta: None,
-        ejected: 0,
-        listed: 0,
-        hit: false,
-    };
-    if side != meta % 6 || meta < 2 {
-        return miss;
-    }
-    if meta < 6 {
-        let resin = rng(3) + 1;
-        let (ejected, listed) = if to_list { (0, resin) } else { (resin, 0) };
-        return Tap {
-            meta: Some(meta + 6),
-            ejected,
-            listed,
-            hit: true,
-        };
-    }
-    let closes = rng(5) == 0;
-    let drops = rng(5) == 0;
-    let (ejected, listed) = match (drops, to_list) {
-        (false, _) => (0, 0),
-        (true, true) => (1, 1),
-        (true, false) => (2, 0),
-    };
-    Tap {
-        meta: closes.then_some(1),
-        ejected,
-        listed,
-        hit: drops,
-    }
-}
-
-/// `BlockRubWood#b`: the random tick of a wet hole. 1 in 200 it dries back to `meta - 6`. None: it
-/// stays wet and the caller reschedules the tick. A dry hole does not roll.
-pub fn dry_tick(meta: u8, rng: &mut dyn FnMut(u32) -> u32) -> Option<u8> {
-    if meta < 6 || rng(200) != 0 {
-        None
-    } else {
-        Some(meta - 6)
-    }
-}
-
 /// `ItemToolCutter#damageCutter`: adds `amount` damage. Past `CUTTER_MAX_DAMAGE` the stack loses one
 /// (clamped at 0) and the damage resets to 0. Returns (damage, stack).
 pub fn damage_cutter(damage: i32, stack: i32, amount: i32) -> (i32, i32) {

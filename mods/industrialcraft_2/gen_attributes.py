@@ -16,8 +16,8 @@ ATTRS = {
     "tin_ore": ["L2: generates in veins of 6 at y 0 to 39 (sea level 63)"],
     "uranium_ore": ["L2: generates in veins of 3 at y 0 to 63 (sea level 63)"],
     "rubber_wood": [
-        "L2: a treetap on a dry hole drops 1 to 3 sticky resin and wets the hole",
-        "L3: a wet hole closes with chance 1/5 per tap and dries back at 1/200 per 100-tick check",
+        "L2: a treetap on a wet hole drops 1 to 3 sticky resin and dries the hole",
+        "L3: a dry hole closes with chance 1/5 per tap and fills again at 1/200 per 100-tick check",
         "L4: breaking it marks rubber leaves within 4 blocks to decay",
     ],
     "rubber_leaves": [
@@ -45,8 +45,8 @@ ATTRS = {
         "L3: each random tick sets to a foam wall with chance light x 6 / 1000 (9% at light 15), else retries after 500 ticks",
     ],
     "construction_foam_wall": [
-        "L2: a non-cube wall; a paint colour item sets its colour 0 to 15",
-        "L3: drops the coloured wall item for its colour",
+        "L2: a cube wall (BlockWall keeps Block's cube rules); a paint colour item sets its colour 0 to 15",
+        "L3: breaks without a drop (BlockWall.java:30-32 quantityDropped is 0, createStackedBlock null)",
     ],
     "scaffold": [
         "L2: wood scaffold, strength 2 standard and 5 reinforced (2 sticks); strength is one less than the best neighbour and it is removed at -1; walkable with fall capped at -0.15 per tick",
@@ -128,7 +128,6 @@ ATTRS = {
     "geothermal_generator": [
         "L2: GUI with a lava slot at [65,53] and the charge slot at [65,17]; wrench drop rate 0.9",
         "L3: makes 20 EU per tick; a lava bucket or cell adds 1000 fuel (1000 ticks = 20000 EU); holds up to 24000 lava fuel",
-        "L4: spills its lava when broken",
     ],
     "water_mill": [
         "L2: GUI with the fuel slot at [80,53] and the charge slot at [80,17]; no storage bar",
@@ -248,7 +247,7 @@ ATTRS = {
         "L4: redstone power stops it taking energy",
     ],
     "terraformer": [
-        "L2: GUI with one blueprint slot; right-click inserts a blueprint, the wrench ejects it",
+        "L2: no GUI; right-click inserts a blueprint, the wrench ejects it",
         "L3: each attempt spends the blueprint's EU (2000 to 8000); a failure costs a tenth; range 25 to 60 blocks; idle for 30 ticks it goes inactive",
     ],
     "teleporter": [
@@ -300,7 +299,7 @@ ATTRS = {
         "L4: a wrench in hand defuses it (1 damage) with no explosion",
     ],
     "placed_dynamite": [
-        "L2: placed on a block face by plain dynamite; lit by redstone or flint",
+        "L2: placed on a block face by plain dynamite; lit by redstone",
         "L3: when its support goes it turns into a dynamite entity with fuse 5",
     ],
     "remote_dynamite": [
@@ -339,7 +338,7 @@ ATTRS = {
     "clay_dust": [],
     "silver_dust": [],
     "hydrated_coal_dust": [],
-    "sticky_resin": ["L2: a treetap on a dry rubber wood hole drops 1 to 3"],
+    "sticky_resin": ["L2: a treetap on a wet rubber wood hole drops 1 to 3"],
     "rubber": [],
     "empty_cell": [],
     "lava_cell": ["L4: geothermal generator: 1000 fuel (1000 ticks, 20000 EU)"],
@@ -356,11 +355,10 @@ ATTRS = {
     "re_enriched_uranium_cell": ["L4: a depleted isotope cell that takes a pulse turns into one; the reactor keeps it"],
     "near_depleted_uranium_cell": ["L3: a uranium cell at damage 9999 becomes one with chance 1/3; stack size is the cell count"],
     "hydration_cell": ["L2: right-click a crop to add water up to 200 (the cropmatron fills to 180); 10000 damage"],
-    "coolant": [],
     "empty_fuel_can": ["L4: canning machine mode 2 fills it, storing the fuel value as its NBT value"],
     "filled_fuel_can": ["L3: its NBT value is the fuel total; an iron furnace burns value x 2 ticks"],
     "re_battery": ["L2: holds 10000 EU at tier 1, moves 100 EU per tick"],
-    "single_use_battery": ["L2: in a machine's or electric block's charge slot it adds 1000 EU and is used up"],
+    "single_use_battery": ["L2: right-click charges the electric items in the hotbar (1000 EU in all) and it is used up"],
     "energy_crystal": ["L2: holds 100000 EU at tier 2, moves 250 EU per tick"],
     "lapotron_crystal": ["L2: holds 1000000 EU at tier 3, moves 600 EU per tick"],
     "uranium_cell": [
@@ -403,8 +401,8 @@ ATTRS = {
         "L2: reflects a pulse (output +1) and wears by 1 each time; breaks at 40000",
         "L3: lowers explosion power by 1",
     ],
-    "rsh_condensator": ["L2: absorbs reactor heat until its 20000 limit is full"],
-    "lzh_condensator": ["L2: absorbs reactor heat until its 100000 limit is full"],
+    "rsh_condensator": ["L2: takes heat from a part beside it until its 20000 limit is full"],
+    "lzh_condensator": ["L2: takes heat from a part beside it until its 100000 limit is full"],
     "tfbp_empty": [],
     "tfbp_cultivation": ["L2: insert into a terraformer: grows plants; 4000 EU per attempt, range 40"],
     "tfbp_irrigation": ["L2: insert into a terraformer: spreads grass and leaves; 3000 EU per attempt, range 60"],
@@ -457,7 +455,7 @@ ATTRS = {
         "L4: a hit drains 4800 EU from each NanoSuit piece the target wears (QuantumSuit 30000)",
     ],
     "eu_reader": [
-        "L2: right-click two blocks; reports EU in, out and gain per tick over the interval",
+        "L2: right-click one block twice; reports EU in, out and gain per tick over the interval",
         "L2: no charge and no durability",
     ],
     "wrench": [
@@ -540,7 +538,7 @@ ATTRS = {
     "toolbox": ["L2: right-click packs the inventory in; right-click again unpacks it; it cannot go in another toolbox"],
     "treetap": [
         "L2: 16 uses; each click on rubber wood spends one, even with no hole to tap",
-        "L2: a dry hole gives 1 to 3 resin and wets; a wet hole closes with chance 1/5 per tap",
+        "L2: a wet hole gives 1 to 3 resin and dries; a dry hole closes with chance 1/5 per tap",
     ],
     "cropnalyzer": [
         "L2: right-click a crop with it to show its name; scanning a seed costs 90 EU (level 1), 900 (level 2) or 9000 (level 3)",
@@ -548,14 +546,14 @@ ATTRS = {
     ],
     "fertilizer": ["L2: right-click a crop: nutrients +100 (refused at 100 or more); the cropmatron adds 90"],
     "weed_ex": [
-        "L2: right-click a crop: +50 Weed-EX storage (cap 150); a 1 in 3 roll (1 in 5 by hand) weakens a weed with 75 or more",
+        "L2: right-click a crop: +50 Weed-EX storage (refused at 150; by hand also at 100); a 1 in 3 roll (1 in 5 by hand) weakens a weed with 75 or more",
         "L2: 64 uses; one damage per use",
     ],
     "dynamite_o_mote": [
         "L2: right-click a dynamite stick to link it (damage counts the links); right-click it again to unlink",
         "L2: right-click air detonates every linked stick and clears the list",
     ],
-    "frequency_transmitter": ["L2: right-click two teleporters to link them; each link costs 1 damage"],
+    "frequency_transmitter": ["L2: right-click two teleporters to link them; a link does not wear it"],
     "dynamite": ["L2: stacks 16; right-click a block face to place a stick, or throw it for a 1.0-power blast with fuse 100 ticks"],
     "sticky_dynamite": [
         "L2: stacks 16; sticks to any face it hits; thrown, it runs its fuse down 3 faster while stuck",
@@ -638,7 +636,6 @@ ATTRS = {
     "coal_ball": [],
     "compressed_coal_ball": [],
     "coal_chunk": [],
-    "industrial_diamond": [],
     "industrial_credit": [],
     "h_coal": [],
     "plantball": [],

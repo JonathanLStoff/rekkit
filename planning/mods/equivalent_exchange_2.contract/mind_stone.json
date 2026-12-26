@@ -1,0 +1,182 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#94",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "mind_stone"
+      ],
+      "name": "mind stone keeps its stored XP through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "its stored XP is kept in its NBT"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "xp add @s 30 points"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "equivalent_exchange_2:mind_stone"
+        },
+        {
+          "key": "g"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "g"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "fuel_remaining\\W+[12]\\d\\b"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "fuel_remaining\\W+[12]\\d\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mind_stone"
+      ],
+      "name": "mind stone active drains player experience (2)",
+      "level": 2,
+      "covers": [
+        "while active, it takes about one XP point per tick from the player into its store"
+      ],
+      "steps": [
+        {
+          "command": "xp add @s 30 points"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "xp query @s points"
+          ],
+          "save": {
+            "name": "xb",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "hold": "equivalent_exchange_2:mind_stone"
+        },
+        {
+          "key": "g"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "g"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "xp query @s points"
+          ],
+          "save": {
+            "name": "xa",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$xb - $xa >= 10"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mind_stone"
+      ],
+      "name": "mind stone right click gives stored experience back (2)",
+      "level": 2,
+      "covers": [
+        "right click takes one level of the player's XP into its progress, the store is emptied as far as one level"
+      ],
+      "steps": [
+        {
+          "command": "xp add @s 30 points"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "equivalent_exchange_2:mind_stone"
+        },
+        {
+          "key": "g"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "g"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "xp query @s points"
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "xp query @s points"
+          ],
+          "save": {
+            "name": "p2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p2 - $p1 >= 5"
+        }
+      ]
+    }
+  ]
+}

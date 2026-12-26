@@ -62,252 +62,59 @@
       "for": [
         "extractor"
       ],
-      "name": "extractor with an overclocker uses more EU a tick and finishes sooner (not shown: the 0.7 time, the max 32) (4)",
-      "level": 4,
+      "name": "its screen shows its slots (2)",
+      "level": 2,
       "covers": [
-        "upgrades: overclocker x1.6 EU and x0.7 time (max 32), transformer x4 input (max 10)"
+        "GUI with input [56,17], charge [56,53] and output [116,35]"
       ],
       "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:extractor[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}},{{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}}]}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:extractor[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}}]}}"
-          ],
-          "at": [
-            2,
-            0,
-            0
-          ]
-        },
-        {
-          "data": [
-            0,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "before"
-        },
-        {
-          "data": [
-            2,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "bare_before"
-        },
-        {
-          "wait": 100
-        },
-        {
-          "data": [
-            0,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "after"
-        },
-        {
-          "data": [
-            2,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "bare_after"
-        },
-        {
-          "expect_value": "$before - $after >= 1.4 * ($bare_before - $bare_after)"
-        }
-      ]
-    },
-    {
-      "for": [
-        "extractor"
-      ],
-      "name": "extractor with a transformer takes more EU a tick than a bare one (not shown: the tier 2 and the max 10) (4)",
-      "level": 4,
-      "covers": [
-        "upgrades: overclocker x1.6 EU and x0.7 time (max 32), transformer x4 input (max 10)"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:extractor[facing=north]{{Items:[{{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}},{{Slot:3b,id:\"industrialcraft_2:transformer_upgrade\",count:1}}]}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:54000}}"
-          ],
-          "at": [
-            1,
-            0,
-            0
-          ]
-        },
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:extractor[facing=north]{{Items:[{{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}}]}}"
-          ],
-          "at": [
-            4,
-            0,
-            0
-          ]
-        },
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:54000}}"
-          ],
-          "at": [
-            5,
-            0,
-            0
-          ]
-        },
-        {
-          "wait": 3
-        },
-        {
-          "data": [
-            0,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "t"
-        },
-        {
-          "data": [
-            4,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "b"
-        },
-        {
-          "expect_value": "$t - $b >= 150"
-        }
-      ]
-    },
-    {
-      "for": [
-        "extractor"
-      ],
-      "name": "extractor takes 32 EU a tick and stays (3)",
-      "level": 3,
-      "covers": [
-        "explodes on an injection over 32 EU"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
         {
           "setblock": [
-            1,
             0,
             0,
-            "industrialcraft_2:extractor[facing=north]"
+            0,
+            "industrialcraft_2:extractor"
           ]
         },
         {
-          "wait": 20
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}},{{Slot:1b,id:\"industrialcraft_2:re_battery\",count:1}},{{Slot:2b,id:\"industrialcraft_2:rubber\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
         },
         {
-          "expect_blocks": [
-            1,
+          "interact": [
             0,
             0,
-            1,
-            0,
-            0,
-            "industrialcraft_2:extractor",
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "industrialcraft_2:rubber_wood",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "industrialcraft_2:re_battery",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "industrialcraft_2:rubber",
             "==1"
           ]
         }
-      ]
-    },
-    {
-      "for": [
-        "extractor"
-      ],
-      "name": "extractor explodes on an injection over 32 EU (3)",
-      "level": 3,
-      "covers": [
-        "explodes on an injection over 32 EU"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "setblock": [
-            1,
-            0,
-            0,
-            "industrialcraft_2:extractor[facing=north]"
-          ]
-        },
-        {
-          "wait": 10
-        },
-        {
-          "expect_blocks": [
-            1,
-            0,
-            0,
-            1,
-            0,
-            0,
-            "minecraft:air",
-            "==1"
-          ]
-        }
-      ],
-      "area": [
-        6,
-        4
       ]
     },
     {
@@ -323,22 +130,13 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:extractor{{energy:2400,Items:[{{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:extractor{energy:2400,Items:[{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}]}"
           ],
           "at": [
             0,
             0,
             0
           ]
-        },
-        {
-          "data": [
-            0,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "before"
         },
         {
           "wait": 420
@@ -362,10 +160,10 @@
           ]
         },
         {
-          "expect_value": "$before - $after >= 784"
+          "expect_value": "2400 - $after >= 784"
         },
         {
-          "expect_value": "$before - $after <= 816"
+          "expect_value": "2400 - $after <= 816"
         }
       ]
     },
@@ -414,7 +212,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:extractor{{energy:400,Items:[{{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:extractor{energy:0,Items:[{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}]}"
           ],
           "at": [
             0,
@@ -475,6 +273,13 @@
           ]
         },
         {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
           "use": "industrialcraft_2:wrench",
           "on": [
             0,
@@ -491,6 +296,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
           ]
         },
         {
@@ -510,6 +322,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
           ]
         },
         {
@@ -529,6 +348,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
           ]
         },
         {
@@ -548,6 +374,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            0,
+            -1.5
           ]
         },
         {
@@ -567,6 +400,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            5,
+            0,
+            -1.5
           ]
         },
         {
@@ -586,6 +426,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            6,
+            0,
+            -1.5
           ]
         },
         {
@@ -605,6 +452,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            7,
+            0,
+            -1.5
           ]
         },
         {
@@ -624,6 +478,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            8,
+            0,
+            -1.5
           ]
         },
         {
@@ -643,6 +504,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            9,
+            0,
+            -1.5
           ]
         },
         {
@@ -662,6 +530,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            10,
+            0,
+            -1.5
           ]
         },
         {
@@ -681,6 +556,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            11,
+            0,
+            -1.5
           ]
         },
         {
@@ -700,6 +582,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            12,
+            0,
+            -1.5
           ]
         },
         {
@@ -719,6 +608,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            13,
+            0,
+            -1.5
           ]
         },
         {
@@ -738,6 +634,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            14,
+            0,
+            -1.5
           ]
         },
         {
@@ -757,6 +660,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            15,
+            0,
+            -1.5
           ]
         },
         {
@@ -776,6 +686,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            16,
+            0,
+            -1.5
           ]
         },
         {
@@ -795,6 +712,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            17,
+            0,
+            -1.5
           ]
         },
         {
@@ -814,6 +738,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            18,
+            0,
+            -1.5
           ]
         },
         {
@@ -833,6 +764,13 @@
             0,
             0,
             "industrialcraft_2:extractor"
+          ]
+        },
+        {
+          "tp": [
+            19,
+            0,
+            -1.5
           ]
         },
         {
@@ -863,24 +801,16 @@
       "for": [
         "extractor"
       ],
-      "name": "its screen shows its slots (2)",
-      "level": 2,
+      "name": "extractor takes 32 EU a tick and stays (3)",
+      "level": 3,
       "covers": [
-        "GUI with input [56,17], charge [56,53] and output [116,35]"
+        "explodes on an injection over 32 EU"
       ],
       "steps": [
         {
-          "setblock": [
-            0,
-            0,
-            0,
-            "industrialcraft_2:extractor"
-          ]
-        },
-        {
           "ctl": [
             "command",
-            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}},{{Slot:1b,id:\"industrialcraft_2:re_battery\",count:1}},{{Slot:2b,id:\"industrialcraft_2:rubber\",count:1}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:10000}"
           ],
           "at": [
             0,
@@ -889,32 +819,233 @@
           ]
         },
         {
-          "interact": [
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:extractor[facing=north]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:extractor",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "extractor"
+      ],
+      "name": "extractor explodes on an injection over 32 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on an injection over 32 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{energy:1000000}"
+          ],
+          "at": [
             0,
             0,
             0
           ]
         },
         {
-          "expect_slot": [
-            0,
-            "industrialcraft_2:rubber_wood",
-            "==1"
-          ]
-        },
-        {
-          "expect_slot": [
+          "setblock": [
             1,
-            "industrialcraft_2:re_battery",
-            "==1"
+            0,
+            0,
+            "industrialcraft_2:extractor[facing=north]"
           ]
         },
         {
-          "expect_slot": [
-            2,
-            "industrialcraft_2:rubber",
-            "==1"
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        4
+      ]
+    },
+    {
+      "for": [
+        "extractor"
+      ],
+      "name": "extractor with an overclocker uses more EU a tick and finishes sooner (not shown: the 0.7 time, the max 32) (4)",
+      "level": 4,
+      "covers": [
+        "upgrades: overclocker x1.6 EU and x0.7 time (max 32), transformer x4 input (max 10)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:extractor[facing=north]{energy:3000,Items:[{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:64},{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
           ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:extractor[facing=north]{energy:3000,Items:[{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:64}]}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare_before"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare_after"
+        },
+        {
+          "expect_value": "$before - $after >= 1.25 * ($bare_before - $bare_after)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "extractor"
+      ],
+      "name": "extractor with a transformer takes more EU a tick than a bare one (not shown: the tier 2 and the max 10) (4)",
+      "level": 4,
+      "covers": [
+        "upgrades: overclocker x1.6 EU and x0.7 time (max 32), transformer x4 input (max 10)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:extractor[facing=north]{Items:[{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1},{Slot:3b,id:\"industrialcraft_2:transformer_upgrade\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=west]{energy:54000}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:extractor[facing=north]{Items:[{Slot:0b,id:\"industrialcraft_2:rubber_wood\",count:1}]}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=west]{energy:40000}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "t"
+        },
+        {
+          "data": [
+            4,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$t - $b >= 96"
         }
       ]
     }

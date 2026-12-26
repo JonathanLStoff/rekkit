@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 const ID: &str = "buildcraft:mining_well";
 /// MJ per operation (`TileMiningWell.doWork`, `useEnergy(25, 25, true)`), taken before the block below is checked.
 const MJ_PER_OPERATION: f32 = 25.0;
+/// The latency `configure(50, ...)` gives the well: one operation per 50 ticks, not per tick.
+const LATENCY: i64 = 50;
 
 /// What a block below the well is, as far as the well cares.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,7 +43,7 @@ pub enum Action {
         at: BlockPos,
         drops: bool,
     },
-    /// It cannot change the block below: it stops for good (`isDigging = false`) and the glue stops calling `tick`.
+    /// It cannot change the block below: it stops digging for good (`isDigging = false`). It still spends its power per operation.
     Stop,
 }
 
@@ -55,6 +57,9 @@ pub struct MiningWell {
     /// What came in from the power network; the glue keeps it apart, as Pump does.
     #[serde(skip)]
     pub power: Power,
+    /// The game time of the last operation (`SafeTimeTracker`): not saved.
+    #[serde(skip)]
+    pub last_work: i64,
 }
 
 fn digging() -> bool {
@@ -68,23 +73,30 @@ impl MiningWell {
             pos,
             digging: true,
             power: Power::default(),
+            last_work: 0,
         }
     }
 
-    /// One tick (`TileMiningWell.doWork`, which runs only while `isActive`): spend the power, walk down the pipes, act on the first other block.
+    /// One tick (`PowerProvider.update`): when it holds enough and its latency has passed, an operation; then the loss.
     pub fn tick<W: Around>(&mut self, world: &W) -> Action {
         let now = world.now();
         let config = power::config(ID).expect("the mining well has a power config");
-        let action = self.step(world);
+        let action =
+            if self.power.works(&config) && crate::power::due(&mut self.last_work, now, LATENCY) {
+                self.step(world)
+            } else {
+                Action::Nothing
+            };
         self.power.fade(&config, now);
         action
     }
 
     fn step<W: Around>(&mut self, world: &W) -> Action {
-        if !self.digging {
+        // `doWork` spends before it looks, and keeps spending after the well stopped digging.
+        if self.power.spend(MJ_PER_OPERATION, MJ_PER_OPERATION) != MJ_PER_OPERATION {
             return Action::Nothing;
         }
-        if self.power.spend(MJ_PER_OPERATION, MJ_PER_OPERATION) != MJ_PER_OPERATION {
+        if !self.digging {
             return Action::Nothing;
         }
         let BlockPos(x, y, z) = self.pos;

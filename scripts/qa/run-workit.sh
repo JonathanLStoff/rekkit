@@ -9,12 +9,15 @@ set -uo pipefail
 
 MOD_ARG="${MOD:-}"
 ASSET_TOOL="${ASSET_TOOL:-claude}"
+LIMIT_WAIT_SECONDS="${LIMIT_WAIT_SECONDS:-18000}"
 DRY_RUN="${DRY_RUN:-0}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --mod) MOD_ARG="$2"; shift 2 ;;
     --asset-tool) ASSET_TOOL="$2"; shift 2 ;;
+    --limit-wait-seconds) LIMIT_WAIT_SECONDS="$2"; shift 2 ;;
+    --no-limit-wait) LIMIT_WAIT_SECONDS=0; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
   esac
@@ -38,17 +41,23 @@ if [ "$ASSET_TOOL" = "agy" ]; then
   command -v agy >/dev/null 2>&1 || { echo "ERROR: agy CLI not found on PATH (needed for ASSET_TOOL=agy)." >&2; exit 1; }
 fi
 
-"$PYTHON" "$ROOT/scripts/setup.py" --check
+# Keep legacy redpower_2 runtime.rs synced so setup.py's runtime_fresh check never blocks resuming after a swarm pass.
+if [ -f "$ROOT/mods/redpower_2/native/gen_runtime.py" ]; then
+  "$PYTHON" "$ROOT/mods/redpower_2/native/gen_runtime.py" --check >/dev/null 2>&1 || \
+    "$PYTHON" "$ROOT/mods/redpower_2/native/gen_runtime.py" >/dev/null
+fi
+
+"$PYTHON" "$ROOT/scripts/setup.py" --check --skip-smoke
 doc_rc=$?
 case "$doc_rc" in
   0) echo "[workit] Environment check passed." ;;
   2) echo "[workit] Environment ready for coding/building (note the '!' manual step above for live game tests)." ;;
   3)
     if [ "$DRY_RUN" = 1 ]; then
-      echo "[workit] DRY RUN: setup.py --check returned 3 (would run setup.py automatically)."
+      echo "[workit] DRY RUN: setup.py --check --skip-smoke returned 3 (would run setup.py --skip-smoke automatically)."
     else
-      echo "[workit] Running setup.py to finish machine setup..."
-      "$PYTHON" "$ROOT/scripts/setup.py" || { echo "ERROR: setup.py failed." >&2; exit 1; }
+      echo "[workit] Running setup.py --skip-smoke to finish machine setup..."
+      "$PYTHON" "$ROOT/scripts/setup.py" --skip-smoke || { echo "ERROR: setup.py failed." >&2; exit 1; }
     fi
     ;;
   *)
@@ -59,13 +68,13 @@ esac
 
 if [ "$DRY_RUN" = 1 ]; then
   echo ""
-  echo "=== [workit] DRY RUN Pipeline ==="
-  echo "  1. Swarm port:      bash scripts/qa/run-swarm.sh --until-limit --stop-on-mod-complete ${MOD_ARG:+--mod $MOD_ARG}"
+  echo "=== [workit] DRY RUN Pipeline (limit_wait=${LIMIT_WAIT_SECONDS}s) ==="
+  echo "  1. Swarm port:      bash scripts/qa/run-swarm.sh --until-limit --limit-wait-seconds $LIMIT_WAIT_SECONDS --stop-on-mod-complete ${MOD_ARG:+--mod $MOD_ARG}"
   echo "  2. Name switch:     $PYTHON scripts/rename_mod.py <completed_mod>"
-  echo "  3. Asset converter: bash scripts/qa/run-assets.sh --tool $ASSET_TOOL --mod <renamed_mod> --stop-on-mod-complete"
+  echo "  3. Asset converter: bash scripts/qa/run-assets.sh --tool $ASSET_TOOL --limit-wait-seconds $LIMIT_WAIT_SECONDS --mod <renamed_mod> --stop-on-mod-complete"
   echo ""
-  bash "$ROOT/scripts/qa/run-swarm.sh" --dry-run ${MOD_ARG:+--mod "$MOD_ARG"}
-  bash "$ROOT/scripts/qa/run-assets.sh" --tool "$ASSET_TOOL" --dry-run ${MOD_ARG:+--mod "$MOD_ARG"}
+  bash "$ROOT/scripts/qa/run-swarm.sh" --dry-run --limit-wait-seconds "$LIMIT_WAIT_SECONDS" ${MOD_ARG:+--mod "$MOD_ARG"}
+  bash "$ROOT/scripts/qa/run-assets.sh" --tool "$ASSET_TOOL" --dry-run --limit-wait-seconds "$LIMIT_WAIT_SECONDS" ${MOD_ARG:+--mod "$MOD_ARG"}
   exit 0
 fi
 
@@ -75,8 +84,8 @@ FINISHED_FLAG="$QA_DIR/.workit-finished-mod"
 
 while true; do
   rm -f "$FINISHED_FLAG"
-  echo "=== [workit] Stage 1: Porting mod via make swam-inf ==="
-  bash "$ROOT/scripts/qa/run-swarm.sh" --until-limit --stop-on-mod-complete ${MOD_ARG:+--mod "$MOD_ARG"}
+  echo "=== [workit] Stage 1: Porting mod via make swam-inf (auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
+  bash "$ROOT/scripts/qa/run-swarm.sh" --until-limit --limit-wait-seconds "$LIMIT_WAIT_SECONDS" --stop-on-mod-complete ${MOD_ARG:+--mod "$MOD_ARG"}
   rc=$?
   MOD_ARG=""
   if [ "$rc" -eq 130 ]; then
@@ -109,8 +118,8 @@ print(old)
 PY
 )"
 
-  echo "=== [workit] Stage 3: Replacing copied assets for $NEW_MOD (tool=$ASSET_TOOL) ==="
-  bash "$ROOT/scripts/qa/run-assets.sh" --tool "$ASSET_TOOL" --mod "$NEW_MOD" --stop-on-mod-complete
+  echo "=== [workit] Stage 3: Replacing copied assets for $NEW_MOD (tool=$ASSET_TOOL, auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
+  bash "$ROOT/scripts/qa/run-assets.sh" --tool "$ASSET_TOOL" --limit-wait-seconds "$LIMIT_WAIT_SECONDS" --mod "$NEW_MOD" --stop-on-mod-complete
   arc=$?
   if [ "$arc" -eq 130 ]; then
     echo "[workit] Interrupted by user."

@@ -2,7 +2,7 @@
   "type": "item",
   "sprite": "ic2/sprites/item_0.png#220",
   "max_stack": 1,
-  "durability": 10000,
+  "durability": 1000,
   "scenarios": [
     {
       "for": [
@@ -17,7 +17,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:overclocked_heat_vent\",count:1,components:{{\"minecraft:damage\":500}}}}],state:'{{\"heat\":1000,\"output\":0}}'}}"
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{Items:[{Slot:0b,id:\"industrialcraft_2:overclocked_heat_vent\",count:1,components:{\"minecraft:damage\":500}}],state:'{\"heat\":1000,\"output\":0}'}"
           ],
           "at": [
             0,
@@ -31,6 +31,16 @@
         {
           "ctl": [
             "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
             "data get block {x} {y} {z} Items"
           ],
           "at": [
@@ -40,7 +50,7 @@
           ],
           "save": {
             "name": "v0",
-            "regex": "industrialcraft_2:overclocked_heat_vent\"[^}]*?minecraft:damage\\D+(\\d+)"
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"industrialcraft_2:overclocked_heat_vent\""
           }
         },
         {
@@ -73,7 +83,7 @@
           ],
           "save": {
             "name": "v1",
-            "regex": "industrialcraft_2:overclocked_heat_vent\"[^}]*?minecraft:damage\\D+(\\d+)"
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"industrialcraft_2:overclocked_heat_vent\""
           }
         },
         {
@@ -92,16 +102,26 @@
           }
         },
         {
-          "expect_value": "$v0 - $v1 >= 80"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$v0 - $v1 <= 120"
+          "expect_value": "$v1 - $v0 >= 16 * ((($t1 - $t0) / 20) - 2)"
         },
         {
-          "expect_value": "$h0 - $h1 >= 144"
+          "expect_value": "$v1 - $v0 <= 16 * ((($t1 - $t0) / 20) + 1)"
         },
         {
-          "expect_value": "$h0 - $h1 <= 216"
+          "expect_value": "$h0 - $h1 >= 36 * ((($t1 - $t0) / 20) - 2)"
+        },
+        {
+          "expect_value": "$h0 - $h1 <= 36 * ((($t1 - $t0) / 20) + 1)"
         }
       ]
     }

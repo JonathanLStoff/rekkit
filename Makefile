@@ -66,7 +66,7 @@ test-mod/%:
 	$(info ==> Testing $*)
 	cargo test --manifest-path "$*"
 
-# COMPLETE=1 also fails on any asset 26.3 needs that the mod lacks (the New assets and Recheck steps).
+# COMPLETE=1 also fails on any asset 26.4.1 needs that the mod lacks (the New assets and Recheck steps).
 check-mods:
 	$(PYTHON) scripts/pack_mod.py --check-only $(if $(filter 1,$(COMPLETE)),--complete,) $(if $(MOD),--mod "$(MOD)",)
 
@@ -285,6 +285,7 @@ java-find:
 
 art:
 	$(PYTHON) scripts/art.py --mod $(MOD) $(ARGS)
+	$(if $(wildcard mods/$(MOD)/art/gui.json),$(PYTHON) scripts/gui_art.py --mod $(MOD) $(ARGS),)
 
 play:
 	$(PYTHON) scripts/play.py $(if $(MOD),--mod "$(MOD)",) $(ARGS)
@@ -395,8 +396,9 @@ make contract-check MOD=<id> [OWNER=<role>] [VERBOSE=1] / contract-check SCHEMA=
 make token-audit [SAMPLES=s0-start,s3a-full] [N=2] [MODEL=<agy model>]
                       Token-audit samples on agy, compared with the baseline (planning/token_audit/)
 make art MOD=<id>     mods/<id>/art/*.svg|*.pixels -> PNGs at the original size and palette
+                      mods/<id>/art/gui.json -> its screens, each drawn from its slots and bars
 make check-mods MOD=<id> COMPLETE=1
-                      Also fail on any asset Minecraft 26.3 needs that the mod lacks
+                      Also fail on any asset Minecraft 26.4.1 needs that the mod lacks
 make play [MOD=<id>]  Open Horizon in a window with the mod (default: all mods) and a showcase world
 make horizon-baseline / horizon-status
                       Build and run Horizon with no mods at the pinned revision / show the result

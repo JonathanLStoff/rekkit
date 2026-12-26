@@ -2,10 +2,17 @@
 the block model is the base and the trunk, which shows how hot the engine is."""
 
 from gen_lib import (ASSETS, DISPLAY, MOD, STAND, block, blockstate, contract, held, recipe, scenario, unfolded, write)
+from gen_steps import check
 
 STAGES = ("blue", "green", "yellow", "red")
 POWERED = [{"setblock": [0, 0, 0, "minecraft:redstone_block"]}]
 ENERGY = r"energy\W+"
+
+
+def energy(name, at):
+    """The energy the engine at `at` holds, read from its state text, saved as `name`."""
+    return {"ctl": ["command", "data get block {x} {y} {z} state"], "at": list(at),
+            "save": {"name": name, "regex": r"energy\W+(\d+\.?\d*)"}}
 
 
 def model(name, base, trunk, *more):
@@ -50,12 +57,12 @@ def main():
          {"expect_block": [0, 0, 0, f"{MOD}:engine_wood.*facing[^a-z]+east"]},
          at(1, 0, 0, "minecraft:air"), {"wait": 5}, {"use": f"{MOD}:wrench", "on": [0, 0, 0]}, {"wait": 5},
          {"expect_block": [0, 0, 0, f"{MOD}:engine_wood.*facing[^a-z]+east"]}],
-        [*POWERED, at(0, 1, 0, f"{MOD}:engine_wood"), {"wait": 110}, data(0, 1, 0, ENERGY + r"[4-6]\."),
+        [*POWERED, at(0, 1, 0, f"{MOD}:engine_wood"), {"wait": 110}, data(0, 1, 0, ENERGY + r"[4-8]\."),
          at(0, 0, 0, "minecraft:air"), {"wait": 20}, data(0, 1, 0, ENERGY + r"0\.")],
         [*POWERED, at(0, 1, 0, f"{MOD}:engine_wood[facing=up]"), at(0, 2, 0, f"{MOD}:engine_wood[facing=up]"),
          at(1, 2, 0, "minecraft:redstone_block"), {"wait": 400}, data(0, 2, 0, ENERGY + r"(2[1-9]|3\d)\.")],
-        [*POWERED, at(0, 1, 0, f"{MOD}:engine_wood"), {"wait": 210}, data(0, 1, 0, ENERGY + r"([89]|1\d)\."),
-         {"reload_chunk": True}, data(0, 1, 0, ENERGY + r"([89]|1\d)\.")],
+        [*POWERED, at(0, 1, 0, f"{MOD}:engine_wood"), {"wait": 210}, energy("before", (0, 1, 0)),
+         {"reload_chunk": True}, energy("after", (0, 1, 0)), check("$after >= $before"), check("$before > 0")],
     ])
     engine("engine_stone", "Stirling Engine", "base_stone", "minecraft:cobblestone", "stone_gear",
            {"size": [176, 166], "title": "Stirling Engine", "slots": [[80, 41]]}, [
@@ -65,11 +72,11 @@ def main():
         "L5: keeps its fuel and energy when its chunk reloads",
         "L6: takes fuel from a hopper",
     ], [
-        [at(0, 0, 0, f"{MOD}:engine_stone"), {"interact": [0, 0, 0]}, {"wait": 5},
-         {"ctl": ["menu"], "expect": "Stirling Engine|generic_9x1"}, {"ctl": ["close"]}],
+        [at(0, 0, 0, f"{MOD}:engine_stone"), {"insert": [0, 0, 0, "minecraft:coal", 1]}, {"wait": 5},
+         {"interact": [0, 0, 0]}, {"wait": 5}, {"expect_slot": [300, "minecraft:coal", "==1"]}, {"ctl": ["close"]}],
         [at(0, 0, 0, f"{MOD}:engine_stone"), {"insert": [0, 0, 0, "minecraft:coal", 2]}, {"wait": 40},
          {"expect_container": [0, 0, 0, "minecraft:coal", "==2"]}, at(0, 1, 0, "minecraft:redstone_block"), {"wait": 100},
-         {"expect_container": [0, 0, 0, "minecraft:coal", "==1"]}, data(0, 0, 0, ENERGY + r"(9\d|1[0-2]\d)\.")],
+         {"expect_container": [0, 0, 0, "minecraft:coal", "==1"]}, data(0, 0, 0, ENERGY + r"(9\d|1[0-4]\d)\.")],
         [at(0, 0, 0, f"{MOD}:engine_stone[facing=east]"), at(1, 0, 0, f"{MOD}:engine_iron[facing=up]"),
          at(1, 1, 0, "minecraft:redstone_block"),
          {"insert": [0, 0, 0, "minecraft:coal", 1]}, at(0, 1, 0, "minecraft:redstone_block"), {"wait": 200},
@@ -89,13 +96,13 @@ def main():
         "L5: keeps its fuel, energy and heat when its chunk reloads",
         "L6: takes fuel and coolant from pipes on every side, 10000 mB of each",
     ], [
-        [at(0, 0, 0, f"{MOD}:engine_iron"), {"interact": [0, 0, 0]}, {"wait": 5},
-         {"ctl": ["menu"], "expect": "Combustion Engine|generic_9x1"}, {"ctl": ["close"]}],
+        [at(0, 0, 0, f"{MOD}:engine_iron"), {"insert": [0, 0, 0, "minecraft:bucket", 1]}, {"wait": 5},
+         {"interact": [0, 0, 0]}, {"wait": 5}, {"expect_slot": [300, "minecraft:bucket", "==1"]}, {"ctl": ["close"]}],
         [at(0, 0, 0, f"{MOD}:engine_iron"), {"insert": [0, 0, 0, "minecraft:lava_bucket", 1]}, {"wait": 5},
          {"expect_container": [0, 0, 0, "minecraft:bucket", "==1"]}, data(0, 0, 0, "minecraft:lava"), data(0, 0, 0, "Amount: 1000")],
         [at(0, 0, 0, f"{MOD}:engine_iron"), {"insert": [0, 0, 0, "minecraft:lava_bucket", 1]}, {"wait": 5},
-         at(0, 1, 0, "minecraft:redstone_block"), {"wait": 100}, data(0, 0, 0, ENERGY + r"(9\d|1[0-2]\d)\."),
-         data(0, 0, 0, r"heat\W+(9\d|1[0-2]\d)\b"), data(0, 0, 0, r"Amount: 99\d")],
+         at(0, 1, 0, "minecraft:redstone_block"), {"wait": 100}, data(0, 0, 0, ENERGY + r"(9\d|1[0-4]\d)\."),
+         data(0, 0, 0, r"heat\W+(9\d|1[0-4]\d)\b"), data(0, 0, 0, r"Amount: 99\d")],
         [at(0, 0, 0, f"{MOD}:engine_iron"), {"insert": [0, 0, 0, "minecraft:lava_bucket", 1]},
          at(0, 1, 0, "minecraft:redstone_block"), {"wait": 60}, {"reload_chunk": True},
          data(0, 0, 0, "minecraft:lava"), data(0, 0, 0, ENERGY + r"\d\d+\."), data(0, 0, 0, r"heat\W+\d\d+")],

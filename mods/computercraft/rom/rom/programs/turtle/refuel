@@ -1,0 +1,36 @@
+local args = { ... }
+
+if #args > 1 then
+    print("Usage: refuel [number]")
+    return
+end
+
+local amount = 1
+if args[1] == "all" then
+    amount = 1024 -- 64 items in each of 16 slots
+elseif args[1] then
+    amount = tonumber(args[1])
+    if not amount then
+        print("Usage: refuel [number]")
+        return
+    end
+end
+
+if turtle.getFuelLevel() ~= "unlimited" then
+    local remaining = amount
+    for slot = 1, 16 do
+        local count = turtle.getItemCount(slot)
+        if remaining <= 0 then
+            break
+        end
+        if count > 0 then
+            local used = math.min(count, remaining)
+            turtle.select(slot)
+            if turtle.refuel(used) then
+                remaining = remaining - used
+            end
+        end
+    end
+end
+
+print("Fuel level is " .. turtle.getFuelLevel())

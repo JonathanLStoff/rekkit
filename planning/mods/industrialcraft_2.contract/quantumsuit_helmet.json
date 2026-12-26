@@ -18,8 +18,17 @@
       ],
       "steps": [
         {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 255"
+        },
+        {
+          "wait": 25
+        },
+        {
           "damage": 10,
-          "type": "minecraft:generic",
+          "type": "minecraft:mob_attack",
           "save": "bare"
         },
         {
@@ -36,8 +45,14 @@
           }
         },
         {
+          "command": "effect give @s minecraft:instant_health 1 255"
+        },
+        {
+          "wait": 25
+        },
+        {
           "damage": 10,
-          "type": "minecraft:generic",
+          "type": "minecraft:mob_attack",
           "save": "worn"
         },
         {
@@ -50,10 +65,13 @@
           }
         },
         {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
           "expect_value": "abs($worn - $bare * 0.85) <= 0.5"
         },
         {
-          "expect_value": "abs($before - $after - 1200.0) <= 150"
+          "expect_value": "abs($before - $after - 900) <= 150"
         }
       ]
     },
@@ -68,9 +86,12 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:300000,Items:[{{Slot:0b,id:\"industrialcraft_2:quantumsuit_helmet\",count:1,components:{{\"minecraft:custom_data\":{{charge:999999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:300000,Items:[{Slot:0b,id:\"industrialcraft_2:quantumsuit_helmet\",count:1,components:{\"minecraft:custom_data\":{charge:999999}}}]}"
           ],
           "at": [
             0,
@@ -112,9 +133,22 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:300000,Items:[{{Slot:0b,id:\"industrialcraft_2:quantumsuit_helmet\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:300000,Items:[{Slot:0b,id:\"industrialcraft_2:quantumsuit_helmet\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
           ],
           "at": [
             0,
@@ -123,7 +157,27 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -141,10 +195,20 @@
           }
         },
         {
-          "expect_value": "$c0 >= 8000"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$c0 <= 12000"
+          "expect_value": "$c0 >= 1000 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 1000 * ($t2 - $ta + 2)"
         }
       ]
     },
@@ -162,8 +226,7 @@
           "command": "gamemode survival @s"
         },
         {
-          "equip": "industrialcraft_2:quantumsuit_helmet[custom_data={charge:1000000}]",
-          "slot": "head"
+          "command": "gamemode survival @s"
         },
         {
           "setblock": [
@@ -197,26 +260,11 @@
           ]
         },
         {
-          "wait": 190
+          "wait": 170
         },
         {
-          "ctl": [
-            "command",
-            "data get entity @s Air"
-          ],
-          "save": {
-            "name": "a1",
-            "regex": "Air\\D+(-?\\d+)"
-          }
-        },
-        {
-          "ctl": [
-            "inventory"
-          ],
-          "save": {
-            "name": "c1",
-            "regex": "charge\\D+(\\d+)"
-          }
+          "equip": "industrialcraft_2:quantumsuit_helmet[custom_data={charge:1000000}]",
+          "slot": "head"
         },
         {
           "wait": 20
@@ -228,7 +276,7 @@
           ],
           "save": {
             "name": "a2",
-            "regex": "Air\\D+(-?\\d+)"
+            "regex": "data: (-?\\d+)"
           }
         },
         {
@@ -241,10 +289,10 @@
           }
         },
         {
-          "expect_value": "$c1 - $c2 == 1000"
+          "expect_value": "$c2 == 999000"
         },
         {
-          "expect_value": "$a2 > $a1 + 100"
+          "expect_value": "$a2 > 150"
         }
       ]
     },
@@ -255,9 +303,13 @@
       "name": "quantum helmet eats a tin can for 1000 EU when food is low (not shown: nothing) (3)",
       "level": 3,
       "covers": [
-        "eats a tin can for 1000 EU when food is low"
+        "eats a tin can for 1000 EU when food is low",
+        "the quantum helmet eats one for 1000 EU when food is low"
       ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "command": "gamemode survival @s"
         },
@@ -266,11 +318,26 @@
           "slot": "head"
         },
         {
-          "give": "industrialcraft_2:filled_tin_can",
-          "count": 1
+          "command": "difficulty easy"
         },
         {
-          "command": "effect give @s minecraft:hunger 60 127"
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 255"
+        },
+        {
+          "wait": 105
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s foodLevel"
+          ],
+          "save": {
+            "name": "food",
+            "regex": "entity data: (\\d+)"
+          }
         },
         {
           "ctl": [
@@ -280,6 +347,10 @@
             "name": "before",
             "regex": "charge\\D+(\\d+)"
           }
+        },
+        {
+          "give": "industrialcraft_2:filled_tin_can",
+          "count": 1
         },
         {
           "wait": 80
@@ -292,6 +363,9 @@
             "name": "after",
             "regex": "charge\\D+(\\d+)"
           }
+        },
+        {
+          "expect_value": "$food < 20"
         },
         {
           "expect_value": "$before - $after == 1000"

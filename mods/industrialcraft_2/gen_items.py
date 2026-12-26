@@ -1,9 +1,11 @@
 """IndustrialCraft 2's plain items, from planning/mods/industrialcraft_2.parts/map_items.features.json: stacks,
 durability, sprites (item_0.png sliced to textures/item/item_NNN.png), models, lang, the creative tab, the
 item tags the recipes use, and each item's contract. Behaviour is the template's, not written here.
-Run from mods/industrialcraft_2: `python gen_items.py`."""
+Run from mods/industrialcraft_2: `python gen_items.py` writes the tags only. The item files and contracts have been
+corrected by hand since: `--items` overwrites those corrections."""
 
 import json
+import sys
 
 from gen_lib import ASSETS, CONTENT, MOD, ROOT, contract, item, merge, write
 
@@ -24,6 +26,7 @@ TAGS = {
     "dusts/coal": ["industrialcraft_2:coal_dust"],
     "dusts/copper": ["industrialcraft_2:copper_dust"],
     "dusts/gold": ["industrialcraft_2:gold_dust"],
+    "dusts/silver": ["industrialcraft_2:silver_dust"],
     "dusts/tin": ["industrialcraft_2:tin_dust"],
     "ingots/bronze": ["industrialcraft_2:bronze_ingot"],
     "ingots/copper": ["minecraft:copper_ingot"],
@@ -32,11 +35,11 @@ TAGS = {
     "ingots/tin": ["industrialcraft_2:tin_ingot"],
     "ingots/uranium": ["industrialcraft_2:refined_uranium"],
     "rods/wooden": ["minecraft:stick"],
-    "storage_blocks/uranium": [],
+    "storage_blocks/uranium": ["industrialcraft_2:uranium_block"],
     "ores/copper": ["minecraft:copper_ore"],
     "ores/silver": [],
     "ores/tin": ["industrialcraft_2:tin_ore"],
-    "ores/uranium": [],
+    "ores/uranium": ["industrialcraft_2:uranium_ore"],
     **{f"dyes/{color}": [f"minecraft:{color}_dye"] for color in COLORS},
 }
 
@@ -83,7 +86,7 @@ EATEN = {
     "coffee": DRINK,
     "dark_coffee": DRINK,
     "coffee_with_milk": DRINK,
-    "toolbox": {"minecraft:max_damage": 2},
+    "toolbox": {"minecraft:max_damage": 2, "minecraft:damage": 0},
 }
 
 
@@ -103,7 +106,7 @@ def toolbox_models():
 def main():
     features = json.loads(FEATURES.read_text(encoding="utf-8"))["items"]
     missing = []
-    for entry in features:
+    for entry in features if "--items" in sys.argv else []:
         name, sprite = entry["id"], entry["sprite"].split("#")[1]
         texture = f"item_{int(sprite):03d}"
         if not (ASSETS / "textures" / "item" / f"{texture}.png").exists():
@@ -111,7 +114,7 @@ def main():
             missing.append(f"{name}={texture}")
         # 27 is the number of steps in an electric item's charge bar: it does not wear.
         wear = None if "max_charge" in entry else entry["durability"]
-        more = {"components": {"minecraft:max_damage": wear}} if wear else {}
+        more = {"components": {"minecraft:max_damage": wear, "minecraft:damage": 0}} if wear else {}
         template, parts = TOOLS.get(name, (None, {}))
         if parts:
             more = {"template": template, "components": {**more.get("components", {}), **parts}}
@@ -129,7 +132,7 @@ def main():
     for path, members in TAGS.items():
         merge(CONTENT / "data" / "c" / "tags" / "item" / f"{path}.json",
               lambda tag, add=members: tag.update(values=sorted({*tag.get("values", []), *add})))
-    print(f"{len(features)} items; missing sprites: {missing}")
+    print(f"{len(TAGS)} tags; missing sprites: {missing}")
 
 
 if __name__ == "__main__":

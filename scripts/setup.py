@@ -2,7 +2,7 @@
 """Set up a Rekkit checkout from a fresh clone, or report what is missing (--check).
 
 Every step a machine can do runs here; the one step only a person can do (owning and playing
-Minecraft: Java Edition 26.3 once) is named with exact instructions. Safe to run again: finished
+Minecraft: Java Edition 26.4.1 once) is named with exact instructions. Safe to run again: finished
 steps are skipped.
 
 Exit status: 0 everything is ready, 1 a step failed, 2 ready except steps that need a person,
@@ -259,7 +259,10 @@ def step_agy_hooks(r: Report, check: bool) -> None:
     if not WINDOWS:
         return
     hooks = ROOT / ".agents"
-    ready = (hooks / "hooks.json").read_text(encoding="utf-8") == (hooks / "hooks.windows.json").read_text(encoding="utf-8")
+    installed = (hooks / "hooks.json").read_text(encoding="utf-8")
+    template = (hooks / "hooks.windows.json").read_text(encoding="utf-8")
+    expanded = template.replace("../scripts/", f"{ROOT.as_posix()}/scripts/")
+    ready = installed in (template, expanded)
     if ready:
         r.add("agy hooks", OK, "hooks.json runs python (Windows)")
     elif check:
@@ -466,12 +469,13 @@ def step_build(r: Report, check: bool, skip: bool) -> bool:
 
 def step_resources(r: Report, check: bool, args) -> bool:
     mc = harness.minecraft_dir(args.minecraft_dir)
+    mc_label = f"Minecraft {harness.GAME_VERSION}"
     have = sorted(harness.E2E_ROOT.glob(f"source/*/.local/horizon-client/{harness.GAME_VERSION}/horizon-resources.json"))
     if have:
-        r.add("Minecraft 26.3", OK, f"resources prepared ({have[-1].parent.relative_to(ROOT)})")
+        r.add(mc_label, OK, f"resources prepared ({have[-1].parent.relative_to(ROOT)})")
         return True
     if not harness.minecraft_installed(mc):
-        r.add("Minecraft 26.3", NEEDS_PERSON,
+        r.add(mc_label, NEEDS_PERSON,
               f"not found in {mc / 'versions' / harness.GAME_VERSION}. A person who owns Minecraft: Java Edition "
               f"must install the official launcher (minecraft.net/download), sign in, choose version "
               f"{harness.GAME_VERSION}, press Play once, quit, then run {RERUN} again. "
@@ -479,10 +483,10 @@ def step_resources(r: Report, check: bool, args) -> bool:
         return False
     java = version_of(["java", "-version"]) or ""
     if not re.search(r'version "(2[5-9]|[3-9]\d)', java):
-        r.add("Minecraft 26.3", NEEDS_PERSON, f"found in {mc}, but JDK 25 is needed to prepare: {install_hint('java')}")
+        r.add(mc_label, NEEDS_PERSON, f"found in {mc}, but JDK 25 is needed to prepare: {install_hint('java')}")
         return False
     if check:
-        r.add("Minecraft 26.3", TODO, f"found in {mc}; game resources not prepared yet")
+        r.add(mc_label, TODO, f"found in {mc}; game resources not prepared yet")
         return False
     print(f"  … preparing game resources from {mc} (first time: a few minutes); "
           f"log: {harness.E2E_ROOT / 'prepare.log'}", flush=True)
@@ -491,9 +495,9 @@ def step_resources(r: Report, check: bool, args) -> bool:
         cmd += ["--server-jar", args.server_jar]
     res = sh(cmd, capture_output=True)
     if res.returncode:
-        r.add("Minecraft 26.3", FAILED, f"preparing resources failed:\n{tail_of(res, 12)}")
+        r.add(mc_label, FAILED, f"preparing resources failed:\n{tail_of(res, 12)}")
         return False
-    r.add("Minecraft 26.3", OK, "resources prepared")
+    r.add(mc_label, OK, "resources prepared")
     return True
 
 
@@ -508,11 +512,11 @@ def step_smoke(r: Report, check: bool, skip: bool, ready: bool) -> None:
                 last = f"last live run: {', '.join(e['session'] + ' ' + e['status'] for e in live)}"
         if not ready and not check:
             state, last = SKIPPED, ""
-        elif skip and not check:
+        elif skip:
             state = SKIPPED
         else:
             state = OK if ready and "ok" in last and "failed" not in last else TODO
-        r.add("live smoke test", state, last or ("needs Minecraft 26.3 resources first" if not ready
+        r.add("live smoke test", state, last or (f"needs Minecraft {harness.GAME_VERSION} resources first" if not ready
                                                  else "not run: make e2e-mod MOD=example_mod"))
         return
     print("  … booting Horizon with example_mod and running its 7-stage action plan", flush=True)
@@ -531,7 +535,7 @@ def main() -> int:
     parser.add_argument("--skip-build", action="store_true", help="Do not build Horizon (and skip the live test)")
     parser.add_argument("--skip-smoke", action="store_true", help="Do not boot the game at the end")
     parser.add_argument("--minecraft-dir", help="Official launcher game directory, if not the default")
-    parser.add_argument("--server-jar", help="A 26.3 server jar you already have (else it is fetched)")
+    parser.add_argument("--server-jar", help="A 26.4.1 server jar you already have (else it is fetched)")
     parser.add_argument("--mcp-only", action="store_true", help="Only install the MCP tools and write .mcp.json "
                         "(the post-pull git hook runs this)")
     args = parser.parse_args()

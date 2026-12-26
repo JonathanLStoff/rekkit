@@ -10,7 +10,7 @@ Every mod in `mods/<id>/` is three parts:
 2. **Native mod (`.hnmod`, `NATIVE_HOOKS_API = 40`)**: a source-level [horizon-mixins](https://github.com/horizon-rust/horizon-mixins) bundle (`native/horizon-native.json` + `native/mixins/<id>/horizon-mixin.toml` + `.rs` helpers) hooking into `horizon/crates/horizon-client/src/game/native_hooks.rs` (hooks 8–40: block entities, containers, machine ticks, custom machine recipe types, redstone signals, cable/pipe shape updates, player/inventory ticks, `horizon:mod_net` packets, custom GUI screens, server commands).
 3. **Pure Rust domain crate (`Cargo.toml` + `src/lib.rs`)**: standalone, fully unit-testable domain logic, energy/EMC math, state machines and `HorizonNativeMod` implementations.
 
-The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horizon-registry.toml` (registry page: `name`, `summary`, `description`, `authors`, `license`), `src/lib.rs`, `tests/mod_tests.rs`, `content/horizon-mod.toml`, `native/horizon-native.json` (`schema = 1`, `game = "26.3"`, pinned 40-hex `horizon` and `mixins` revisions, `hooks = 40`), `native/mixins/example_mod/horizon-mixin.toml`.
+The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horizon-registry.toml` (registry page: `name`, `summary`, `description`, `authors`, `license`), `src/lib.rs`, `tests/mod_tests.rs`, `content/horizon-mod.toml`, `native/horizon-native.json` (`schema = 1`, `game = "26.4.1"`, pinned 40-hex `horizon` and `mixins` revisions, `hooks = 40`), `native/mixins/example_mod/horizon-mixin.toml`.
 
 ### The 11-step port process ([`planning/workflow.md`](../planning/workflow.md) §2)
 
@@ -21,7 +21,7 @@ The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horiz
 | 3 | **Code**: `make fleet-dispatch`, a fresh agent per ready ticket, 2 at a time, each working from its brief (`make fleet-task`); each block's contract file first | every ticket closed |
 | 4 | **Check** syntax and logic: `make agent-gate`, parity-critic against spec and Java | clean |
 | 5 | **Extract assets**: the original's art and sound from a client build, `origin: original`, credited | every block and item mapped |
-| 6 | **New assets**: only what 26.3 needs and the original never had, at its size and palette (`make fleet-gaps`, `make art`) | `make check-mods COMPLETE=1` passes |
+| 6 | **New assets**: only what 26.4.1 needs and the original never had, at its size and palette (`make fleet-gaps`, `make art`) | `make check-mods COMPLETE=1` passes |
 | 7 | **Recheck** everything on the whole mod | clean |
 | 8 | **Harness (live)**: every block placed (by `/setblock` and a player, every variant), 7 stages, no warnings | every block's harness feature closed (Horizon's own failures don't block) |
 | 9 | **Package**: version, commit with the board, pack | committed and packed: **complete, ready for a human** |
@@ -34,7 +34,7 @@ The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horiz
 |---|---|
 | `./setup.sh` / `setup.cmd` / `make setup` | Set up a fresh clone end to end; `--check` / `make doctor` reports only |
 | `make test-mods` | `cargo test` for every crate under `mods/` |
-| `make check-mods [MOD=<id>] [COMPLETE=1]` | Validate `.hmod` content and `.hnmod` manifests against Horizon's rules; `COMPLETE=1` also fails on any asset 26.3 needs that is missing, and on any contract difference |
+| `make check-mods [MOD=<id>] [COMPLETE=1]` | Validate `.hmod` content and `.hnmod` manifests against Horizon's rules; `COMPLETE=1` also fails on any asset 26.4.1 needs that is missing, and on any contract difference |
 | `make contract-check MOD=<id> [OWNER=<role>] [VERBOSE=1]` / `SCHEMA=1` | The port against its contract (`planning/mods/<id>.features.json`): shapes, facing, each face's and icon's sprite pixel for pixel, stack sizes, durability (40 lines; one role's; all) / the contract file's format |
 | `make content-gen MOD=<id> [NAME=a,b]` / `e2e-gen MOD=<id>` | Blockstates, block and item models, loot tables, lang and creative tab from the contract / a `tests/e2e_actions.json` draft |
 | `make fleet-contract MOD=<id>` | File each contract difference (static and the last harness run's GUI, shape and scenario failures) as a bug under its step, reopening what it touches |

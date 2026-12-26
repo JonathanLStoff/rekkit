@@ -27,13 +27,11 @@ def put(x, y, z, block, **nbt):
     if not nbt:
         return {"setblock": [x, y, z, block]}
     text = "{" + ",".join(f"{key}:{value}" for key, value in nbt.items()) + "}"
-    text = text.replace("{", "{{").replace("}", "}}")
     return {"ctl": ["command", f"setblock {{x}} {{y}} {{z}} {block}{text}"], "at": [x, y, z]}
 
 
 def merge(x, y, z, **nbt):
     text = "{" + ",".join(f"{key}:{value}" for key, value in nbt.items()) + "}"
-    text = text.replace("{", "{{").replace("}", "}}")
     return {"ctl": ["command", f"data merge block {{x}} {{y}} {{z}} {text}"], "at": [x, y, z]}
 
 
@@ -70,6 +68,8 @@ def shows(x, y, z, block, regex=""):
 
 def became(x, y, z, block):
     """Exactly this block is here now, where the scenario put another."""
+    if block == "minecraft:air":  # `blocks` lists no air, so a count can't see it
+        return {"ctl": ["command", "execute if block {x} {y} {z} minecraft:air"], "at": [x, y, z], "expect": "Test passed"}
     return {"expect_blocks": [x, y, z, x, y, z, block, "==1"]}
 
 

@@ -251,7 +251,7 @@ def blockstate_variants(path: Path) -> list[str]:
     return [c for c in combos if c]
 
 
-def tp_step(stage: str, x: float, y: float, z: float) -> dict:
+def tp_step(stage: str, x: float, y: float, z: float | str) -> dict:
     """A teleport by the server's own /tp. horizon-ctl's tp moves the client, and the server then logs
     "moved wrongly" when that path crosses a block (as in survival, from one row of the plot to another)."""
     return {"stage": stage, "cmd": "command", "args": {"command": f"tp @s {x} {y} {z}"}}
@@ -544,6 +544,13 @@ def shape_probe(shape, bx: int, y: int, bz: int) -> list[dict]:
              "what": f"the original's shape is {shape}"}]
 
 
+def open_sky(x0: int, y0: int, z0: int, x1: int, z1: int, top: int = 255) -> list[dict]:
+    """Takes away the hill over a patch: under one, a collector gets no sun and wheat falls off its field."""
+    layers = max(1, 32768 // ((x1 - x0 + 1) * (z1 - z0 + 1)))  # /fill takes 32768 blocks at most
+    return [{"stage": "10_scenario_sky", "cmd": "command",
+             "args": {"command": f"fill {x0} {y} {z0} {x1} {min(y + layers - 1, top)} {z1} minecraft:air"}} for y in range(y0, top + 1, layers)]
+
+
 def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) -> list[dict]:
     """A contract scenario's steps at origin (ox, oy, oz), on a cleared stone patch. Its steps:
     {"setblock": [dx, dy, dz, block]}, {"command": text}, {"wait": ticks},
@@ -564,30 +571,41 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
            tp_step("10_scenario_go", ox + 0.5, oy, oz - 1.5), {"stage": "10_scenario_loads", "cmd": "wait", "args": {"ticks": 40}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "gamemode creative"}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "effect clear @s"}},
-           {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "clear"}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "difficulty peaceful"}},
            {"stage": "10_scenario_floor", "cmd": "fill", "args": {"box": [ox - 2, oy - 1, oz - 2, ox + width - 3, oy - 1, far], "block": "minecraft:stone"}},
            {"stage": "10_scenario_clear", "cmd": "fill", "args": {"box": [ox - 2, oy, oz - 2, ox + width - 3, oy + height, far], "block": "minecraft:air"}},
-           tp_step("10_scenario_stand", ox + 0.5, oy, oz - 1.5), {"stage": "10_scenario_settle", "cmd": "wait", "args": {"ticks": 5}}]
+           *open_sky(ox - 2, oy + height + 1, oz - 2, ox + width - 3, far),
+           # Looking level, south: not wherever the scenario before last aimed.
+           tp_step("10_scenario_stand", ox + 0.5, oy, f"{oz - 1.5} 0 0"), {"stage": "10_scenario_settle", "cmd": "wait", "args": {"ticks": 5}},
+           # Plants of the cleared hill drop as items: gone before they shift the inventory's slots.
+           {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "kill @e[type=item,distance=..40]"}},
+           {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "clear"}}]
     stand = (ox + 0.5, oy, oz - 1.5)
     ctx = {"oy": oy, "bounds": (ox - 2, oz - 2, ox + width - 3, far), "occupied": set(), "stand": stand}
 
     def at(rel):
         return {"x": ox + rel[0], "y": oy + rel[1], "z": oz + rel[2]}
     tag["level"] = scenario.get("level")
+    given = set()  # what the scenario itself put in the inventory
     for st in scenario.get("steps", []):
         first = len(out)
+        gives = re.match(r"give @s ([\w:]+)", str(st.get("command", "")))
+        if item := st.get("give") or st.get("hold") or (gives and gives[1]):
+            given.add(re.split(r"[\[{]", str(item))[0])
+        elif str(st.get("command", "")).startswith("clear"):
+            given.clear()
         if "ctl" in st:
             pos = at(st.get("at", [0, 0, 0]))
-            words = [str(w).format(**pos) if isinstance(w, str) else w for w in st["ctl"]]
+            # A word may escape its other braces ("{{energy:5}}") or leave them bare ("{energy:5}").
+            fill = lambda w: w.format(**pos) if "{{" in w else re.sub(r"\{([xyz])\}", lambda m: str(pos[m.group(1)]), w)
+            words = [fill(w) if isinstance(w, str) else w for w in st["ctl"]]
             step = {"stage": "10_scenario_ctl", "cmd": "raw", "args": {"words": words}}
             if st.get("expect"):
                 step.update({"expect_json": st["expect"], **tag})
             out.append(step)
         elif st.get("reload_chunk"):
             # Out of range and back: the chunk is saved, dropped and read again from the region file.
-            out += [{"stage": "10_scenario_save", "cmd": "command", "args": {"command": "save-all flush"}},
-                    {"stage": "10_scenario_unpin", "cmd": "command", "args": {"command": "forceload remove all"}},
+            out += [{"stage": "10_scenario_unpin", "cmd": "command", "args": {"command": "forceload remove all"}},
                     tp_step("10_scenario_away", ox + 4000.5, oy + 50, oz + 0.5),
                     {"stage": "10_scenario_unload", "cmd": "wait", "args": {"ticks": 200}},
                     tp_step("10_scenario_back", ox + 0.5, oy, oz - 1.5),
@@ -603,11 +621,18 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
             out.append({"stage": "10_scenario_wait", "cmd": "wait", "args": {"ticks": int(st["wait"])}})
         elif "use" in st or "interact" in st:
             pos = at(st.get("on") or st.get("interact"))
-            out += [{"stage": "10_scenario_hand", "cmd": "command", "args": {"command": "clear"}}]
+            if st.get("face"):
+                pos = {**pos, "face": st["face"]}
+            plain = re.split(r"[\[{]", st["use"])[0] if "use" in st else None
+            own = plain in given  # its own item is the one it uses, with all else it holds
+            if not st.get("keep") and not own:  # "keep": the rest of the inventory stays (fuel, ammunition)
+                given.clear()
+                out += [{"stage": "10_scenario_hand", "cmd": "command", "args": {"command": "clear"}}]
             if "use" in st:
-                out += [{"stage": "10_scenario_give", "cmd": "give", "args": {"item": st["use"], "count": 1}},
-                        {"stage": "10_scenario_sync", "cmd": "wait", "args": {"ticks": 4}},
-                        {"stage": "10_scenario_select", "cmd": "select", "args": {"slot": st["use"].split("[")[0].split("{")[0]}}]
+                if not own:
+                    out.append({"stage": "10_scenario_give", "cmd": "give", "args": {"item": st["use"], "count": 1}})
+                out += [{"stage": "10_scenario_sync", "cmd": "wait", "args": {"ticks": 4}},
+                        {"stage": "10_scenario_select", "cmd": "select", "args": {"slot": plain}}]
             out += [{"stage": "10_scenario_aim", "cmd": "look_at_block", "args": pos},
                     {"stage": "10_scenario_click", "cmd": "mouse", "args": {"button": "right", "action": "click"}},
                     {"stage": "10_scenario_after", "cmd": "wait", "args": {"ticks": 5}}]
@@ -642,6 +667,8 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
                 "args": {"command": f"kill @e[type=!player,x={ox - 2},y={oy - 2},z={oz - 2},dx={width + 2},dy={height + 8},dz={far - oz + 4}]"},
                 "allow_kinds": ["usage", "state"]})
     out.append({"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "difficulty peaceful"}})
+    # Rain one scenario made dims the light of the next.
+    out.append({"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "weather clear"}})
     out.append({"stage": "10_scenario_unpin", "cmd": "command", "args": {"command": f"forceload remove {ox - 2} {oz - 2} {ox + width} {far}"},
                 "allow_kinds": ["usage", "state"]})
     for step in out:
@@ -649,7 +676,16 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
         step.setdefault("for", tag["for"])
         step.setdefault("level", tag["level"])
         step.setdefault("what", tag["what"])
-    return out
+    # "nearest" is measured from the world's origin for a command, so a mob of another scenario could be the one read.
+    here = f"x={ox},y={oy},z={oz},distance=..32,sort=nearest"
+
+    def near(v):
+        if isinstance(v, str):
+            return v.replace("sort=nearest", here)
+        if isinstance(v, list):
+            return [near(e) for e in v]
+        return {k: near(e) for k, e in v.items()} if isinstance(v, dict) else v
+    return [{**step, "args": near(step["args"])} if "args" in step else step for step in out]
 
 
 def gui_problem(gui: dict, ui: dict) -> str | None:
@@ -899,11 +935,13 @@ def stage_source(source: Path, rev: str, specs: list[dict], mixins_rev: str) -> 
         manifest.write_text(text, encoding="utf-8")
     fresh = stage.with_name(f"{rev[:12]}.new")
     shutil.rmtree(fresh, ignore_errors=True)
-    if bundles:
+    if bundles and mixins_rev and (source / "crates" / "horizon-client" / "src" / "game" / "native_hooks.rs").is_file():
         print(f"[setup] Applying native mixins: {', '.join(m for m, _ in bundles)}")
         tool = mixins_tool(mixins_rev)
         run([tool, "apply", "--workspace", source, "--mods", incoming, "--out", fresh], log=E2E_ROOT / "build.log")
     else:
+        if bundles and not mixins_rev:
+            print("[setup] Skipping legacy 26.3 native/mixins/ bundles on Horizon 26.4.1 (mod_api::Hooks)")
         shutil.copytree(source, fresh)
     print(f"[setup] Syncing {fresh.name} into {stage}")
     sync_tree(fresh, stage)
@@ -971,7 +1009,8 @@ def prepare_build(specs: list[dict], args, sub: dict, rev: str | None = None) ->
     mixins_rev = mixins_revs[-1] if mixins_revs else ""
     if len(mixins_revs) > 1:
         print(f"[WARN] Mods pin {len(mixins_revs)} horizon-mixins revisions; using {mixins_rev[:12]}")
-    key = f"{rev[:12]}-{bundle_digest(native_bundles(specs))}"
+    active_bundles = native_bundles(specs) if mixins_rev else []
+    key = f"{rev[:12]}-{bundle_digest(active_bundles)}"
     bins = E2E_ROOT / "bin" / key
     if args.rebuild:
         shutil.rmtree(bins, ignore_errors=True)
@@ -1015,8 +1054,8 @@ def sha1_of(path: Path) -> str:
 
 
 def server_jar(source: Path, mc: Path, explicit: str | None) -> Path | None:
-    """The pinned 26.3 server jar: given, else HORIZON_SERVER_JAR, else fetched once from the URL in
-    the player's own versions/26.3/26.3.json and checked against research-lock.json's SHA-1."""
+    """The pinned 26.4.1 server jar: given, else HORIZON_SERVER_JAR, else fetched once from the URL in
+    the player's own versions/26.4.1/26.4.1.json and checked against research-lock.json's SHA-1."""
     given = explicit or os.environ.get("HORIZON_SERVER_JAR")
     if given:
         return Path(given).expanduser()
@@ -1030,8 +1069,8 @@ def server_jar(source: Path, mc: Path, explicit: str | None) -> Path | None:
     server = json.loads(meta_path.read_text(encoding="utf-8")).get("downloads", {}).get("server", {})
     url, sha1 = server.get("url"), server.get("sha1")
     if not url or sha1 != want:
-        raise HarnessError(f"{meta_path} does not list the pinned 26.3 server jar (sha1 {want})")
-    print(f"[setup] Fetching the 26.3 server jar named in your launcher's {meta_path.name}")
+        raise HarnessError(f"{meta_path} does not list the pinned {GAME_VERSION} server jar (sha1 {want})")
+    print(f"[setup] Fetching the {GAME_VERSION} server jar named in your launcher's {meta_path.name}")
     jar.parent.mkdir(parents=True, exist_ok=True)
     print(f"  $ GET {url}", flush=True)
     try:
@@ -1041,7 +1080,7 @@ def server_jar(source: Path, mc: Path, explicit: str | None) -> Path | None:
             shutil.copyfileobj(response, out)
     except OSError as exc:
         jar.unlink(missing_ok=True)
-        raise HarnessError(f"could not download the 26.3 server jar from {url}: {exc}") from exc
+        raise HarnessError(f"could not download the {GAME_VERSION} server jar from {url}: {exc}") from exc
     if sha1_of(jar) != want:
         jar.unlink()
         raise HarnessError("the downloaded server jar does not match research-lock.json's SHA-1")
@@ -1061,7 +1100,7 @@ def ensure_sounds(source: Path, res: Path, rev: str, mc: Path) -> None:
 
 def resources_for(rev: str, args, *, prepare_now: bool = False) -> Path:
     """Prepared resources for Horizon `rev`. With --prepare (or prepare_now), builds them from the
-    player's own Minecraft 26.3 with that revision's horizon-prepare."""
+    player's own Minecraft 26.4.1 with that revision's horizon-prepare."""
     if args.resources:
         res = args.resources.resolve()
         if (res / "horizon-resources.json").is_file():
@@ -1089,8 +1128,8 @@ def resources_for(rev: str, args, *, prepare_now: bool = False) -> Path:
         raise HarnessError(f"horizon-prepare finished but {res} has no horizon-resources.json; see {E2E_ROOT / 'prepare.log'}")
     raise HarnessError(
         f"No prepared game resources for Horizon {rev[:12]}.\n"
-        "Horizon builds them from your own copy of Minecraft: Java Edition 26.3 and never ships them.\n"
-        + (f"  Minecraft 26.3 is installed in {mc}: re-run with --prepare (or `./setup.sh`).\n"
+        f"Horizon builds them from your own copy of Minecraft: Java Edition {GAME_VERSION} and never ships them.\n"
+        + (f"  Minecraft {GAME_VERSION} is installed in {mc}: re-run with --prepare (or `./setup.sh`).\n"
            if minecraft_installed(mc) else
            f"  1. Install the official Minecraft launcher, sign in, and play version {GAME_VERSION} once\n"
            f"     (it must exist in {mc / 'versions' / GAME_VERSION}).\n"
@@ -1289,6 +1328,10 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
                 br, bg, bb, _ = before[row + x]
                 if abs(r - br) + abs(g - bg) + abs(b - bb) > 30:
                     changed += 1
+        if "max_changed" in cfg:  # the picture must stay as it was
+            most = int(cfg["max_changed"])
+            return None if changed <= most else (f"photo check ({name}): region {reg} changed in {changed} of {total} pixels vs "
+                                                 f"photo_{diff_from}.png (at most {most} may)")
         min_changed = int(cfg.get("min_changed", max(20, total // 8000)))
         if changed < min_changed:
             return (f"photo check ({name}): region {reg} only changed in {changed} of {total} pixels vs "
@@ -1304,6 +1347,8 @@ def step_words(step: dict, shots: Path) -> list:
     a = step["args"]
     cmd = step["cmd"]
     if cmd == "give":
+        if "[" in a["item"]:  # horizon-ctl gives plain items only
+            return ["command", f"give @s {a['item']} {a.get('count', 1)}"]
         return ["give", a["item"], a.get("count", 1)]
     if cmd == "command":
         return ["command", a["command"]]
@@ -1389,7 +1434,8 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
     shots = REPORT_DIR / session_name
     shutil.rmtree(shots, ignore_errors=True)
     shots.mkdir(parents=True, exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix=f"rekkit-e2e-{session_name}-")).resolve()
+    big = Path("X:/rekkit-build")  # a game folder is 300 MB and stays for its logs
+    work = Path(tempfile.mkdtemp(prefix=f"rekkit-e2e-{session_name}-", dir=big if big.is_dir() else None)).resolve()
     errors: list[dict] = []
     results: list[dict] = []
     started = time.time()
@@ -1407,6 +1453,8 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         (work / "horizon-extras.txt").write_text("agentControl:true\n", encoding="utf-8")
         (work / "horizon-mods").mkdir()
         for spec in specs:
+            if (bins / "horizon-native-mods" / spec["id"]).is_dir():
+                continue  # the launcher built it into the game; a second copy is refused
             hmod = MODS_ROOT / spec["id"] / "target" / "horizon-mod" / f"{spec['id']}.hmod"
             shutil.copy2(hmod, work / "horizon-mods" / hmod.name)
         (work / "horizon-mods.txt").write_text("".join(f"mod.{s['id']}:true\n" for s in specs), encoding="utf-8")
@@ -1472,6 +1520,8 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 pass
             elif "error" in reply and reply.get("kind") not in step.get("allow_kinds", []):
                 problem = reply
+            elif step.get("scenario") and any("<--[HERE]" in str(line) for line in reply.get("chat") or []):
+                problem = f"the game cannot read this command: {' '.join(reply['chat'])[:300]}"
             elif step.get("check"):
                 problem = probes.check(step, reply, variables)
             elif step.get("expect_block") and step["expect_block"] not in json.dumps(reply):
@@ -1582,8 +1632,9 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
     skipped = sum(1 for r in results if "skipped" in r)
     # ok; horizon: every error is one Horizon also has without mods; failed: the mod's.
     status = "ok" if not errors else "horizon" if all(e.get("horizon") for e in errors) else "failed"
-    blocks = {b["id"]: "ok" for spec in specs for b in spec["blocks"]}
-    creative = {i: "ok" for spec in specs for i in spec["creative_expected"]}
+    untouched = "ok" if executed else "not run"  # a game that never started proves nothing
+    blocks = {b["id"]: untouched for spec in specs for b in spec["blocks"]}
+    creative = {i: untouched for spec in specs for i in spec["creative_expected"]}
     # Everything else the plan tests, by what it tests: items (stack, armor, held), entities, worldgen, recipes.
     subjects: dict[str, dict[str, str]] = {"items": {}, "entities": {}, "worldgen": {}, "recipes": {}}
     for r in results:
@@ -1610,13 +1661,14 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
     # The test levels (planning/harness.md): 1 is every block's placement and outline; 2-6 are the
     # contract's scenarios by their level.
     placed = {b: "failed" if any(e.get("block") == b and str(e.get("stage", "")).startswith("2_") for e in errors)
-              else "ok" for b in blocks}
+              else untouched for b in blocks}
     levels = {"1": {"name": TEST_LEVELS[1], "ok": sum(v == "ok" for v in placed.values()), "total": len(placed)}}
     scenarios = [sc for spec in specs for sc in spec.get("scenarios", [])]
     bad = {e.get("scenario") for e in errors if e.get("scenario")}
+    ran = {r.get("scenario") for r in results}  # a filtered run leaves most of them out
     for n in sorted({int(sc.get("level") or 0) for sc in scenarios}):
         mine = [sc.get("name") for sc in scenarios if int(sc.get("level") or 0) == n]
-        levels[str(n)] = {"name": TEST_LEVELS.get(n, "unlevelled"), "ok": sum(m not in bad for m in mine),
+        levels[str(n)] = {"name": TEST_LEVELS.get(n, "unlevelled"), "ok": sum(m in ran and m not in bad for m in mine),
                           "total": len(mine), "failed": sorted(m for m in mine if m in bad)}
     for n, lv in levels.items():
         print(f"[{session_name}] level {n} {lv['name']}: {lv['ok']}/{lv['total']} ok")
@@ -1706,10 +1758,10 @@ def main() -> int:
     parser.add_argument("--rebuild", action="store_true", help="Ignore the cached build for this mod set")
     parser.add_argument("--bin-dir", type=Path, help="Prebuilt horizon-client and horizon-ctl (skips steps 1-4)")
     parser.add_argument("--resources", type=Path,
-                        help="Prepared resources (default: target/e2e/source/<rev12>/.local/horizon-client/26.3)")
+                        help="Prepared resources (default: target/e2e/source/<rev12>/.local/horizon-client/26.4.1)")
     parser.add_argument("--prepare", action="store_true",
-                        help="Build missing resources from your Minecraft 26.3 install (fetches the pinned server jar)")
-    parser.add_argument("--server-jar", help="Minecraft 26.3 server jar (default: HORIZON_SERVER_JAR, else fetched)")
+                        help="Build missing resources from your Minecraft 26.4.1 install (fetches the pinned server jar)")
+    parser.add_argument("--server-jar", help="Minecraft 26.4.1 server jar (default: HORIZON_SERVER_JAR, else fetched)")
     parser.add_argument("--minecraft-dir", help="Official launcher game directory (default: HORIZON_MINECRAFT_DIR, else the OS default)")
     parser.add_argument("--baseline", action="store_true",
                         help="Build and run Horizon with no mods at the build revision; write target/horizon-status.json")

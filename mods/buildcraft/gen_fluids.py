@@ -8,7 +8,7 @@ import random
 
 from PIL import Image
 
-from gen_lib import ASSETS, DATA, MOD, contract, held, in_tab, item, named, write
+from gen_lib import ASSETS, CONTENT, DATA, MOD, contract, held, in_tab, item, named, write
 
 SIZE, FRAMES, WARM_UP = 16, 32, 200
 
@@ -68,10 +68,14 @@ def main():
     texture("item/fuel", still(), (150, 150, 0), (250, 250, 10))
 
     # BlockOilFlowing is the game's own flowing liquid: water's speed and reach, but no new sources.
+    # Fuel is a world fluid too, so a tank can name it; its bucket refuses the world (fluids.rs).
     write(DATA / "horizon/fluid/oil.json", {
         "sprite": f"{MOD}:block/oil_still", "bucket_item": f"{MOD}:bucket_oil", "world": {}})
     write(DATA / "horizon/fluid/fuel.json", {
-        "sprite": f"{MOD}:block/fuel_still", "bucket_item": f"{MOD}:bucket_fuel"})
+        "sprite": f"{MOD}:block/fuel_still", "bucket_item": f"{MOD}:bucket_fuel", "world": {}})
+    # As water and lava: only through these does a flow look for the nearest way down.
+    write(CONTENT / "data/minecraft/tags/block/washed_away_by_fluids.json",
+          {"replace": False, "values": [f"{MOD}:oil", f"{MOD}:fuel"]})
     for name in ("oil", "fuel"):
         named("fluid", name, name.capitalize())
         named("fluid_type", name, name.capitalize())
@@ -79,10 +83,7 @@ def main():
 
     bucket("bucket_oil", "Oil Bucket", "items_001")
     bucket("bucket_fuel", "Fuel Bucket", "items_003")
-    # The engine makes the oil bucket itself, from the fluid.
-    write(DATA / "horizon/item/bucket_fuel.json", {
-        "template": "minecraft:iron_ingot", "max_stack_size": 1, "rarity": "common",
-        "crafting_remainder": "minecraft:bucket"})
+    # The engine makes both buckets itself, from the fluids.
     item("fuel", "Fuel", "fuel")
     contract("fuel", [], sprite="drawn by the original's code", max_stack=64, durability=None)
     contract("oil", [], shape="full", facing="none", faces={"all": f"{MOD}:block/oil_still"}, gui=None)

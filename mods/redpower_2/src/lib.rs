@@ -204,7 +204,7 @@ pub const BLOCK_IDS: [&str; 115] = [
 ];
 
 /// All 88 canonical item IDs declared in `planning/mods/redpower_2.md` §6.2.
-pub const ITEM_IDS: [&str; 130] = [
+pub const ITEM_IDS: [&str; 128] = [
     "redpower_2:lumar",
     "redpower_2:orange_lumar",
     "redpower_2:magenta_lumar",
@@ -242,8 +242,7 @@ pub const ITEM_IDS: [&str; 130] = [
     "redpower_2:canvas",
     "redpower_2:silver_nugget",
     "redpower_2:tin_nugget",
-    "redpower_2:dye_indigo",
-    "redpower_2:iron_handsaw",
+    "redpower_2:indigo_dye",
     "redpower_2:diamond_handsaw",
     "redpower_2:screwdriver",
     "redpower_2:diamond_drawplate",
@@ -280,7 +279,6 @@ pub const ITEM_IDS: [&str; 130] = [
     "redpower_2:sapphire_handsaw",
     "redpower_2:wood_sickle",
     "redpower_2:stone_sickle",
-    "redpower_2:iron_sickle",
     "redpower_2:diamond_sickle",
     "redpower_2:gold_sickle",
     "redpower_2:ruby_sickle",
@@ -1482,9 +1480,9 @@ impl WindTurbineState {
 
 pub const BT_BATTERY_EMPTY_ID: &str = "redpower_2:battery_empty";
 pub const BT_BATTERY_POWERED_ID: &str = "redpower_2:battery_powered";
-/// Whether `id` is a charged BT Battery; the pack also has a plain `battery`, which is the same.
+/// Whether `id` is a charged BT Battery;.
 pub fn is_bt_battery(id: &str) -> bool {
-    id == BT_BATTERY_POWERED_ID || id == "redpower_2:battery"
+    id == BT_BATTERY_POWERED_ID
 }
 /// What takes charge from a battery or the bench (`IChargeable`); a battery itself does not.
 pub fn is_chargeable(id: &str) -> bool {

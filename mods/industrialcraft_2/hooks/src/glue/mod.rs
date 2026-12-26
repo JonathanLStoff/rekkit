@@ -37,7 +37,7 @@ mod storage;
 mod teleporter;
 pub mod toolbox;
 pub mod tools;
-mod tree;
+pub mod tree;
 mod utility_armour;
 mod wrench;
 
@@ -46,7 +46,10 @@ use mod_api::Registrar;
 use rekkit_hooks::Game;
 
 pub fn register(r: &mut dyn Registrar) {
-    for menu in ["minecraft:generic_9x1", "minecraft:generic_9x6"] {
+    for menu in [
+        "industrialcraft_2:generic_9x1",
+        "industrialcraft_2:generic_9x6",
+    ] {
         r.menu_part(menu, kit::SlotRules);
     }
     blast::register(r);

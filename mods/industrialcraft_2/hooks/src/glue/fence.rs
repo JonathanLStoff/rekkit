@@ -3,7 +3,6 @@
 
 use mod_api::*;
 use rekkit_hooks::Game;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 const FENCE: &str = "industrialcraft_2:iron_fence";
@@ -21,9 +20,6 @@ const BOOTS: [&str; 7] = [
 /// Whether this client's player wears metal boots.
 static SHOD: AtomicBool = AtomicBool::new(false);
 
-/// The poles players touch in this tick, with who does.
-static TOUCHED: Mutex<Vec<(String, [i32; 3], i32)>> = Mutex::new(Vec::new());
-
 pub fn register(r: &mut dyn Registrar) {
     let block = r.block_key(FENCE);
     r.block_part(block, Fence);
@@ -35,22 +31,41 @@ pub fn boots(host: &dyn ClientHost) {
     SHOD.store(shod, Ordering::Relaxed);
 }
 
-/// Takes the lift out of the poles that gave it.
-pub fn tick(host: &mut dyn ServerHost) {
-    let touched = TOUCHED.lock().map(|mut all| std::mem::take(&mut *all));
-    for (dimension, pos, who) in touched.unwrap_or_default() {
-        let Some(level) = host.level(&dimension) else {
-            continue;
-        };
-        let mut game = Game::at(host, level);
-        let boots = game.host.entity(who as u32).and_then(|entity| {
-            let living = game.host.living(entity)?;
-            living.equipment(&*game.host, EquipmentSlot::Feet)
-        });
-        let shod = boots.is_some_and(|worn| BOOTS.contains(&game.item_id(worn.item()).as_str()));
-        let left = state(&game, pos);
-        if shod && left > 0 {
-            game.native_set_block_property(pos, "state", &(left - 1).to_string());
+/// Takes one from the state of each raised pole `player` touches in metal boots.
+pub fn tick(host: &mut dyn ServerHost, player: PlayerRef) {
+    let Some(mut game) = Game::new(host) else {
+        return;
+    };
+    let entity = player.entity();
+    let boots = game.host.living(entity);
+    let boots = boots.and_then(|living| living.equipment(&*game.host, EquipmentSlot::Feet));
+    if !boots.is_some_and(|worn| BOOTS.contains(&game.item_id(worn.item()).as_str())) {
+        return;
+    }
+    let Some(at) = entity.position(&*game.host) else {
+        return;
+    };
+    // The player's box, a hair smaller, as the original's collision walk takes it.
+    let [low, high] = [
+        [at[0] - 0.299, at[1] + 0.001, at[2] - 0.299],
+        [at[0] + 0.299, at[1] + 1.799, at[2] + 0.299],
+    ]
+    .map(|corner| corner.map(|c: f64| c.floor() as i32));
+    for x in low[0]..=high[0] {
+        for y in low[1]..=high[1] {
+            for z in low[2]..=high[2] {
+                let pos = [x, y, z];
+                let arm = |side| game.native_block_property(pos, side).as_deref() == Some("true");
+                if game.native_block(pos) != FENCE
+                    || ["north", "south", "west", "east"].into_iter().any(arm)
+                {
+                    continue;
+                }
+                let left = state(&game, pos);
+                if left > 0 {
+                    game.native_set_block_property(pos, "state", &(left - 1).to_string());
+                }
+            }
         }
     }
 }
@@ -82,16 +97,12 @@ impl BlockPart for Fence {
             return;
         }
         let raised = value("state").is_some_and(|state| state != "0");
+        if !level.is_client_side() {
+            return;
+        }
         let Some(who) = level.swept_entity() else {
             return;
         };
-        let BlockPos { x, y, z } = event.pos;
-        if !level.is_client_side() {
-            if let (true, Ok(mut touched)) = (raised, TOUCHED.lock()) {
-                touched.push((event.dimension.to_string(), [x, y, z], event.entity));
-            }
-            return;
-        }
         // Who sneaks holds on (`ah()`).
         let sneaks = who.shift_key_down;
         let [mx, mut my, mz] = who.velocity;

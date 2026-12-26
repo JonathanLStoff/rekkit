@@ -120,7 +120,7 @@ fn test_microblock_hierarchy_slicing_recombine_and_hardness() {
     );
 
     // Handsaw sharpness ratings: Iron=0, Gem=1, Diamond=2
-    assert_eq!(handsaw_sharpness("redpower_2:iron_handsaw"), Some(0));
+    assert_eq!(handsaw_sharpness("redpower_2:handsaw"), Some(0));
     assert_eq!(handsaw_sharpness("redpower_2:ruby_handsaw"), Some(1));
     assert_eq!(
         handsaw_sharpness("redpower_2:green_sapphire_handsaw"),
@@ -1038,7 +1038,7 @@ fn test_spatial_vector3_and_worldcoord_parity() {
 #[test]
 fn test_native_hooks_api40_lifecycle_and_namespace_isolation() {
     assert_eq!(BLOCK_IDS.len(), 115);
-    assert_eq!(ITEM_IDS.len(), 130);
+    assert_eq!(ITEM_IDS.len(), 128);
 
     let mut rp = RedPower2Mod::default();
 

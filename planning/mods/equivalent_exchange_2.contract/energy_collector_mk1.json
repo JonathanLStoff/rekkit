@@ -1,0 +1,1243 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ee/art/sprites/eqexterra.png#10",
+    "up": "ee/art/sprites/eqexterra.png#11",
+    "north": "ee/art/sprites/eqexterra.png#9",
+    "south": "ee/art/sprites/eqexterra.png#10",
+    "west": "ee/art/sprites/eqexterra.png#10",
+    "east": "ee/art/sprites/eqexterra.png#10"
+  },
+  "gui": {
+    "slots": [
+      [
+        124,
+        58
+      ],
+      [
+        20,
+        8
+      ],
+      [
+        38,
+        8
+      ],
+      [
+        20,
+        26
+      ],
+      [
+        38,
+        26
+      ],
+      [
+        20,
+        44
+      ],
+      [
+        38,
+        44
+      ],
+      [
+        20,
+        62
+      ],
+      [
+        38,
+        62
+      ],
+      [
+        124,
+        13
+      ],
+      [
+        153,
+        36
+      ]
+    ]
+  },
+  "light": 7,
+  "scenarios": [
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "Energy Collector is placed with its shape",
+      "level": 1,
+      "covers": [
+        "keeps its shape"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_exchange_2:energy_collector_mk1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "equivalent_exchange_2:energy_collector_mk1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 sun bar is drawn from its light, roofed and lit (3)",
+      "level": 3,
+      "covers": [
+        "its sun bar shows (light+1)*12/16 and its time number shows collector time/80"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "roofed"
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:glowstone"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "lit",
+            "diff_from": "roofed",
+            "region": [
+              0.58,
+              0.3,
+              0.62,
+              0.37
+            ]
+          }
+        },
+        {
+          "key": "escape"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 time number is drawn from its sun time (the digits' values are not read; only that the number changes) (3)",
+      "level": 3,
+      "covers": [
+        "its sun bar shows (light+1)*12/16 and its time number shows collector time/80"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "roofed"
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":8000}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "timed",
+            "diff_from": "roofed",
+            "region": [
+              0.42,
+              0.28,
+              0.49,
+              0.33
+            ]
+          }
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "sun",
+            "regex": "sun_time\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$sun >= 8000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 gains light+1 each tick at noon (3)",
+      "level": 3,
+      "covers": [
+        "adds light+1 time units per tick (1 at light 0, 16 at light 15 or with no sky), 80 units per klein point or fuel step"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "before",
+            "regex": "sun_time\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "sun_time\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after - $before >= 16 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$after - $before <= 16 * ($t3 - $t0 + 1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 screen shows its slots (3)",
+      "level": 3,
+      "covers": [
+        "right click opens an 11-slot GUI: slot 0 working item, slots 1-8 inputs, slot 9 output, slot 10 lock"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{Items:[{{Slot:0b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}},{{Slot:1b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}},{{Slot:2b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}},{{Slot:3b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}},{{Slot:4b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}},{{Slot:5b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}},{{Slot:6b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}},{{Slot:7b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}},{{Slot:8b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}},{{Slot:9b,id:\"equivalent_exchange_2:mobius_fuel\",count:1}},{{Slot:10b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            304,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            305,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            306,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            307,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            308,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            309,
+            "equivalent_exchange_2:mobius_fuel",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            310,
+            "equivalent_exchange_2:alchemical_coal",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 passes its energy to a condenser (4)",
+      "level": 4,
+      "covers": [
+        "passes its energy to an adjacent power acceptor (condenser, relay), split evenly across the accepting sides"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_condenser{{state:'{{\"scaled_energy\":0}}',Items:[{{Slot:0b,id:\"minecraft:diamond\",count:1}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "before",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after - $before >= 16 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$after - $before <= 16 * ($t3 - $t0 + 1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 keeps its items and sun time (5)",
+      "level": 5,
+      "covers": [
+        "keeps its items, sun time and accumulated time across a chunk reload; breaking it loses the time"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":50000}}',Items:[{{Slot:1b,id:\"minecraft:stone\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sun_time\\W+(5\\d{4}|[6-9]\\d{4}|\\d{6,})"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "id:\\W+minecraft:stone"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sun_time\\W+(5\\d{4}|[6-9]\\d{4}|\\d{6,})"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "id:\\W+minecraft:stone"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 gives 80 units per klein point (3)",
+      "level": 3,
+      "covers": [
+        "adds light+1 time units per tick (1 at light 0, 16 at light 15 or with no sky), 80 units per klein point or fuel step"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":0}}',Items:[{{Slot:0b,id:\"equivalent_exchange_2:klein_star_ein\",count:1,components:{{\"minecraft:custom_data\":{{points:\"0\"}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "points",
+            "regex": "points\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "sun",
+            "regex": "sun_time\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$points * 80 + $sun >= 16 * ($t2 - $t1 - 1) - 80"
+        },
+        {
+          "expect_value": "$points * 80 + $sun <= 16 * ($t3 - $t0 + 1) + 80"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 pays at least 80 units for a fuel step (3)",
+      "level": 3,
+      "covers": [
+        "adds light+1 time units per tick (1 at light 0, 16 at light 15 or with no sky), 80 units per klein point or fuel step"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":125000}}',Items:[{{Slot:0b,id:\"equivalent_exchange_2:alchemical_coal\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "sun_time\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "equivalent_exchange_2:mobius_fuel",
+            "==1"
+          ]
+        },
+        {
+          "expect_value": "$after <= 125000 - 80"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 splits its energy evenly between two condensers (4)",
+      "level": 4,
+      "covers": [
+        "passes its energy to an adjacent power acceptor (condenser, relay), split evenly across the accepting sides"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_condenser{{state:'{{\"scaled_energy\":0}}',Items:[{{Slot:0b,id:\"minecraft:diamond\",count:1}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_condenser{{state:'{{\"scaled_energy\":0}}',Items:[{{Slot:0b,id:\"minecraft:diamond\",count:1}}]}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "east",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "west",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "east2",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "west2",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$east2 - $east >= 8 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$east2 - $east <= 8 * ($t3 - $t0 + 1)"
+        },
+        {
+          "expect_value": "$west2 - $west >= 8 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$west2 - $west <= 8 * ($t3 - $t0 + 1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 passes its energy to a relay, which adds 4 per tick (4)",
+      "level": 4,
+      "covers": [
+        "passes its energy to an adjacent power acceptor (condenser, relay), split evenly across the accepting sides"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":0}}'}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "before",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after - $before >= 20 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$after - $before <= 20 * ($t3 - $t0 + 1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 keeps its accumulated time through a reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps its items, sun time and accumulated time across a chunk reload; breaking it loses the time"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":0,\"accumulate\":7}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "sun_time\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after >= 7"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk1"
+      ],
+      "name": "energy_collector_mk1 loses its time when broken (5)",
+      "level": 5,
+      "covers": [
+        "keeps its items, sun time and accumulated time across a chunk reload; breaking it loses the time"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_exchange_2:energy_collector_mk1{{state:'{{\"sun_time\":50000}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_exchange_2:energy_collector_mk1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "sun_time\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after <= 16 * ($t1 - $t0 + 1)"
+        }
+      ]
+    }
+  ]
+}

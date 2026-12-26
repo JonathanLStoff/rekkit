@@ -35,14 +35,12 @@ pub fn register(r: &mut dyn Registrar) {
         &block,
         ModContainer {
             slots: own.len(),
-            menu: Some("minecraft:generic_9x6".into()),
+            menu: Some("industrialcraft_2:generic_9x6".into()),
             inputs: own.clone(),
             outputs: own.clone(),
             faces: std::array::from_fn(|_| own.clone()),
         },
     );
-    let chamber = r.block_key(CHAMBER);
-    r.block_part(chamber, ChamberBlock);
     let entity = r
         .block_entity_type("reactor_chamber")
         .blocks(&["reactor_chamber"])

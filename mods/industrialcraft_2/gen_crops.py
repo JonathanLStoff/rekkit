@@ -25,7 +25,7 @@ def cross(name, texture):
 SPRITES = ["empty", "doubled"] + [f"crop_{n:03d}" for n in sprite_numbers()]
 for name in SPRITES:
     cross(f"crop/{name}", {"empty": "crop_000", "doubled": "crop_001"}.get(name, name))
-block("crop", "Crop", 0.8, resistance=0.2, template="minecraft:poppy", sounds="minecraft:grass",
+block("crop", "Crop", 0.8, resistance=0.2, template="minecraft:poppy", sounds="minecraft:grass_block",
       states={"sprite": {"type": "enum", "values": SPRITES}, "lit": {"type": "enum", "values": ["false", "true"]}},
       default={"sprite": "empty", "lit": "false"}, dynamic_light=True)
 blockstate("crop", {f"sprite={name},lit={lit}": (f"crop/{name}", {}) for name in SPRITES for lit in ("false", "true")})
@@ -34,3 +34,6 @@ held("crop", "item/crop")
 contract("crop", [], shape="cross", facing="none", faces={}, gui=None)
 
 write(DATA / "horizon/menu/cropnalyzer.json", {"slots": 3})
+# The engine passes a screen's buttons only for menus of the mod's own.
+for rows in (1, 6):
+    write(DATA / f"horizon/menu/generic_9x{rows}.json", {"slots": 9 * rows, "data_slots": 64})

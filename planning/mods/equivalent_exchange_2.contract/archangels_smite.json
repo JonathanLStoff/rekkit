@@ -1,0 +1,135 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#5",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "archangels_smite"
+      ],
+      "name": "archangel's smite arrows home in on an iron golem 4 blocks to the side of the shot line (2)",
+      "level": 2,
+      "covers": [
+        "the arrows home in on the nearest living entity within 16 blocks"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_exchange_2:archangels_smite"
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            -4,
+            0,
+            6
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1]",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp < 100"
+        }
+      ],
+      "area": [
+        16,
+        16,
+        4
+      ]
+    },
+    {
+      "for": [
+        "archangels_smite"
+      ],
+      "name": "archangels_smite right click in air fires one grim arrow #1 (2)",
+      "level": 2,
+      "covers": [
+        "right click in air fires one grim arrow, left click fires up to 10, each taking 14 Klein points, else an arrow, else 14 dirt, sand or cobblestone"
+      ],
+      "steps": [
+        {
+          "give": "minecraft:arrow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:dirt",
+          "count": 14
+        },
+        {
+          "hold": "equivalent_exchange_2:archangels_smite"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:arrow",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==14"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "archangels_smite"
+      ],
+      "name": "archangels_smite release toggles the active bit #1 (2)",
+      "level": 2,
+      "covers": [
+        "release toggles the active bit, and while active it fires one arrow per tick with a 100 tick free timer"
+      ],
+      "steps": [
+        {
+          "give": "minecraft:arrow",
+          "count": 20
+        },
+        {
+          "hold": "equivalent_exchange_2:archangels_smite"
+        },
+        {
+          "key": "r"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:arrow",
+            "<=15"
+          ]
+        }
+      ]
+    }
+  ]
+}

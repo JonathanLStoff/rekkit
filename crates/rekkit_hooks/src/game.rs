@@ -4,9 +4,10 @@
 use crate::component_text;
 use mod_api::{
     BlockUpdateFlags, ClientHost, Compound, Direction, ENTITY_ITEMS, EntityRef, EntityUuid,
-    EquipmentSlot, FLUIDS, FluidResource, FluidStack, HostTransaction, ITEMS, Identifier, ItemKey,
-    ItemPlace, ItemResource, ItemStack, LevelRef, LightLayer, NeighbourUpdate, ParticleKey,
-    ParticleOptions, PlayerRef, RecipeInput, ServerHost, SoundSource, Tag, Text,
+    EquipmentSlot, FLUIDS, FluidResource, FluidStack, HostTransaction, ITEMS, Identifier,
+    InteractionResult, ItemKey, ItemPlace, ItemResource, ItemStack, LevelRef, LightLayer,
+    NeighbourUpdate, ParticleKey, ParticleOptions, PlayerRef, RecipeInput, ServerHost, SoundSource,
+    Tag, Text,
 };
 use rekkit_core::side::Direction as Side;
 use std::collections::BTreeMap;
@@ -51,6 +52,9 @@ pub fn known_key(id: &str) -> Option<ItemKey> {
     KEYS.lock().ok()?.get(id).copied()
 }
 
+/// When each player's click on a block was last answered by the item in hand.
+static ANSWERED: Mutex<BTreeMap<u128, i64>> = Mutex::new(BTreeMap::new());
+
 /// Vanilla's dust, from when the mod registered.
 pub static DUST: OnceLock<ParticleKey> = OnceLock::new();
 
@@ -85,6 +89,22 @@ impl<'a> Game<'a> {
         self
     }
 
+    /// The answer to a click on a block that the item in hand took. The client cannot tell and
+    /// uses the item in the air too: `answered` lets `use_item` leave that one out.
+    pub fn answer(&self) -> Option<InteractionResult> {
+        if let (Some(player), Ok(mut answered)) = (self.player, ANSWERED.lock()) {
+            answered.insert(player, self.game_time());
+        }
+        Some(InteractionResult::Success)
+    }
+
+    /// Whether this use in the air only follows a click on a block that was answered.
+    pub fn answered(&self) -> bool {
+        let last = ANSWERED.lock().ok();
+        let last = last.and_then(|a| a.get(&self.player?).copied());
+        last.is_some_and(|at| (0..=1).contains(&(self.game_time() - at)))
+    }
+
     /// The player this is about (`with_player`).
     pub fn player(&self) -> Option<u128> {
         self.player
@@ -99,13 +119,29 @@ impl<'a> Game<'a> {
             .entity_by_uuid(&*self.host, EntityUuid(self.player?))
     }
 
+    /// Whether the main hand still holds the item this is about: an off-hand use must not write over
+    /// what the main hand holds.
+    fn holds(&self, living: mod_api::LivingRef) -> bool {
+        let Some(held) = &self.held else {
+            return true;
+        };
+        living
+            .equipment(&*self.host, EquipmentSlot::MainHand)
+            .is_some_and(|now| self.item_id(now.item()) == held.item)
+    }
+
     /// One use of the tool in the player's main hand.
     pub fn damage_held(&mut self, amount: i32) {
         let Some(living) = self.player_entity().and_then(|e| self.host.living(e)) else {
             return;
         };
-        let left = living.hurt_and_break(self.host, EquipmentSlot::MainHand, amount);
-        self.held = left.map(|s| self.stack(&s));
+        if !self.holds(living) {
+            return;
+        }
+        // It answers with the broken item only, so what is left is read back.
+        living.hurt_and_break(self.host, EquipmentSlot::MainHand, amount);
+        let left = living.equipment(&*self.host, EquipmentSlot::MainHand);
+        self.held = left.filter(|s| s.count() > 0).map(|s| self.stack(&s));
     }
 
     /// The player's [yaw, pitch].
@@ -520,7 +556,7 @@ impl<'a> Game<'a> {
         entity.item_slot(&*self.host, slot).ok().flatten()
     }
 
-    /// All of the slots of the block entity at `pos`.
+    /// All of the slots of the mod block entity at `pos`; none of a vanilla one (`stored`).
     pub fn item_slots(&self, pos: [i32; 3]) -> Vec<Option<ItemStack>> {
         let Some(entity) = self.host.block_entity(self.level, pos) else {
             return Vec::new();
@@ -530,14 +566,57 @@ impl<'a> Game<'a> {
             .collect()
     }
 
+    /// All of the slots of the container at `pos`, a mod's or vanilla's; `set_item_slot` writes them.
+    pub fn stored(&mut self, pos: [i32; 3]) -> Vec<Option<ItemStack>> {
+        let own = self.item_slots(pos);
+        if !own.is_empty() {
+            return own;
+        }
+        // The engine shows a vanilla container's slots only as a store of items.
+        let Some(items) = self.level.capability(self.host, &ITEMS, pos, None) else {
+            return own;
+        };
+        let slots = 0..items.size(self.host);
+        slots
+            .map(|slot| {
+                let count = items.amount(self.host, slot);
+                let resource = items.resource(self.host, slot).filter(|_| count > 0)?;
+                resource.to_stack(count)
+            })
+            .collect()
+    }
+
     /// False when the slot could not be written.
     pub fn set_item_slot(&mut self, pos: [i32; 3], slot: u32, stack: Option<ItemStack>) -> bool {
         let Some(entity) = self.host.block_entity(self.level, pos) else {
             return false;
         };
-        self.host
-            .transaction(|host, tx| entity.set_item_slot(host, tx, slot, stack))
-            .is_ok()
+        let own = stack.clone();
+        let set = self
+            .host
+            .transaction(|host, tx| entity.set_item_slot(host, tx, slot, own));
+        if set.is_ok() {
+            return true;
+        }
+        let Some(items) = self.level.capability(self.host, &ITEMS, pos, None) else {
+            return false;
+        };
+        let slot = slot as usize;
+        let put = self.host.transaction(|host, tx| {
+            let held = items.amount(host, slot);
+            if let Some(old) = items.resource(host, slot).filter(|_| held > 0)
+                && items.extract(host, tx, slot, &old, held) != held
+            {
+                return Err(());
+            }
+            let Some(stack) = &stack else {
+                return Ok(());
+            };
+            let count = stack.count();
+            let put = items.insert(host, tx, slot, &ItemResource::of(stack), count);
+            (put == count).then_some(()).ok_or(())
+        });
+        put.is_ok()
     }
 
     /// Opens the menu of the block entity at `pos`.
@@ -556,6 +635,9 @@ impl<'a> Game<'a> {
         let Some(living) = self.player_entity().and_then(|e| self.host.living(e)) else {
             return;
         };
+        if !self.holds(living) {
+            return;
+        }
         let new = self.engine(stack);
         if let Err(error) = living.set_equipment(self.host, EquipmentSlot::MainHand, new) {
             log::error!("the held item was not changed: {error:?}");

@@ -1,0 +1,261 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#17",
+  "max_stack": 1,
+  "durability": 41,
+  "max_charge": 4,
+  "scenarios": [
+    {
+      "for": [
+        "volcanite_amulet"
+      ],
+      "name": "volcanite_amulet right click on air at charge 0 #1 (2)",
+      "level": 2,
+      "covers": [
+        "right click on air at charge 0 places one lava block and costs 1 fuel unit (64 Klein points, 1 redstone or 2 charcoal)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "minecraft:redstone",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_exchange_2:volcanite_amulet"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:lava",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:redstone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "volcanite_amulet"
+      ],
+      "name": "volcanite_amulet the extra key removes all water #1 (2)",
+      "level": 2,
+      "covers": [
+        "the extra key removes all water in a cube of radius 1 + charge around the player, free"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:water"
+          ]
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            3,
+            1,
+            2,
+            "minecraft:water"
+          ],
+          "save": "before"
+        },
+        {
+          "hold": "equivalent_exchange_2:volcanite_amulet[custom_data={charged:'{\"charge\":2}'}]"
+        },
+        {
+          "key": "c"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            3,
+            1,
+            2,
+            "minecraft:water"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$before == 2"
+        },
+        {
+          "expect_value": "$after == 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "volcanite_amulet"
+      ],
+      "name": "volcanite_amulet gives fire immunity #1 (2)",
+      "level": 2,
+      "covers": [
+        "gives fire immunity while it is in the hotbar"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:on_fire",
+          "save": "bare"
+        },
+        {
+          "hold": "equivalent_exchange_2:volcanite_amulet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:on_fire",
+          "save": "guarded"
+        },
+        {
+          "expect_value": "$bare > 0"
+        },
+        {
+          "expect_value": "$guarded < 1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "volcanite_amulet"
+      ],
+      "name": "volcanite lava shot 6 blocks away makes lava in the air cell in front of the wall and takes one redstone (2)",
+      "level": 2,
+      "covers": [
+        "right click on air at charge 0 places one lava block and costs 1 fuel unit (64 Klein points, 1 redstone or 2 charcoal)"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:dirt"
+            },
+            "at": [
+              -3,
+              -1,
+              6
+            ]
+          }
+        },
+        {
+          "give": "minecraft:redstone",
+          "count": 3
+        },
+        {
+          "give": "equivalent_exchange_2:volcanite_amulet[custom_data={charged:'{\"charge\":0}'}]",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_exchange_2:volcanite_amulet[custom_data={charged:'{\"charge\":0}'}]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "key": "r",
+          "seconds": 0.2
+        },
+        {
+          "wait": 30
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            5,
+            0,
+            1,
+            5,
+            "minecraft:lava"
+          ],
+          "save": "lava"
+        },
+        {
+          "expect_value": "$lava == 1"
+        },
+        {
+          "expect_item": [
+            "minecraft:redstone",
+            "==2"
+          ]
+        }
+      ],
+      "area": [
+        24,
+        24
+      ]
+    }
+  ]
+}

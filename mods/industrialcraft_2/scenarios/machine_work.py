@@ -3,6 +3,7 @@
 from gen_lib import MOD
 from gen_steps import became, check, holds, items, put, read, test, wait
 from scenario_text import attr, item
+from scenarios.tools import clock
 
 GLASS = "minecraft:glass"
 SAND = "minecraft:sand"
@@ -31,8 +32,8 @@ def fabricator_redstone():
     def run(name, powered, covers):
         redstone = [put(1, 1, 0, POWER)] if powered else []
         check_it = check("$e == 0") if powered else check("$e > 0")
-        return test(name, 4, covers, put(0, 0, 0, "batbox[facing=east]", energy=10000),
-                    put(1, 0, 0, "mass_fabricator", energy=0), *redstone, wait(20), read(1, 0, 0, "energy", "e"), check_it)
+        return test(name, 4, covers, *redstone, put(0, 0, 0, "batbox[facing=east]", energy=10000),
+                    put(1, 0, 0, "mass_fabricator", energy=0), wait(20), read(1, 0, 0, "energy", "e"), check_it)
     covers = [attr("mass_fabricator", "redstone power stops it taking energy")]
     return [run("mass fabricator with redstone takes no energy", True, covers),
             run("mass fabricator without redstone takes energy", False, covers)]
@@ -50,12 +51,15 @@ def electrolyzer_mfe():
     covers = [attr("electrolyzer", "drains it at 70% charge or above, powers it at 30% or below")]
 
     def pair(name, own, mfe, check_it):
-        return test(name, 3, covers, put(0, 0, 0, "electrolyzer", energy=own), put(1, 0, 0, "mfe", energy=mfe), wait(80),
+        # the drain needs a water cell in slot 0 (canDrain); an MFE at 70% or more is found within 16 ticks
+        return test(name, 3, covers, put(0, 0, 0, "electrolyzer", energy=own, Items=items(item("water_cell"))),
+                    put(1, 0, 0, "mfe", energy=mfe), wait(80),
                     read(1, 0, 0, "energy", "m"), check(check_it))
-    return [pair("electrolyzer drains an MFE at 90% charge", 0, 54000, "$m < 54000"),
-            pair("electrolyzer leaves an MFE at 66% charge alone", 0, 40000, "$m == 40000"),
-            pair("electrolyzer powers an MFE at 10% charge", 10000, 6000, "$m > 6000"),
-            pair("electrolyzer leaves an MFE at 40% charge alone", 10000, 24000, "$m == 24000")]
+    # an MFE holds 600000 EU: 90% is 540000 (a 54000 MFE is at 9%, and the electrolyzer powers that one)
+    return [pair("electrolyzer drains an MFE at 90% charge", 0, 540000, "$m < 540000"),
+            pair("electrolyzer leaves an MFE at 66% charge alone", 0, 396000, "$m == 396000"),
+            pair("electrolyzer powers an MFE at 10% charge", 10000, 60000, "$m > 60000"),
+            pair("electrolyzer leaves an MFE at 40% charge alone", 10000, 240000, "$m == 240000")]
 
 
 def recycler_items(stack):
@@ -79,14 +83,14 @@ def recycler_blacklist():
 
 
 def macerator_overclock(count, drop, finish, covers):
-    """With `count` overclockers the macerator draws `drop` EU over 100 ticks and makes gravel at `finish` ticks, not before."""
+    """With `count` overclockers the macerator draws `drop` EU over 100 ticks and makes sand at `finish` ticks, not before."""
     upgrades = [(item("overclocker_upgrade"), count)]
     return test(f"macerator with {count} overclocker{'s' if count > 1 else ''} runs in {finish} ticks", 4, covers,
                 put(0, 0, 0, "macerator[facing=north]", energy=3000, Items=items(COBBLE, None, None, *upgrades)),
-                read(0, 0, 0, "energy", "before"), wait(100), read(0, 0, 0, "energy", "after"),
-                check(f"$before - $after >= {drop - 20}"), check(f"$before - $after <= {drop + 20}"),
-                wait(finish - 110), holds(0, 0, 0, "minecraft:gravel", "==0"), wait(20),
-                holds(0, 0, 0, "minecraft:gravel", ">=1"))
+                clock("c0"), read(0, 0, 0, "energy", "before"), clock("c1"), wait(100), clock("c2"), read(0, 0, 0, "energy", "after"), clock("c3"),
+                check(f"$before - $after >= {(drop - 20) / 100} * ($c2 - $c1)"), check(f"$before - $after <= {(drop + 20) / 100} * ($c3 - $c0)"),
+                wait(finish - 165), holds(0, 0, 0, "minecraft:sand", "==0"), wait(60),
+                holds(0, 0, 0, "minecraft:sand", ">=1"))
 
 
 def macerator_upgrades():
@@ -121,10 +125,10 @@ SCENARIOS["iron_furnace"] = [
     test("iron furnace smelts with vanilla coal and no EU", 2, attr("iron_furnace", "takes vanilla fuel and uses no EU"),
          put(0, 0, 0, "iron_furnace", Items=items(SAND, COAL)), wait(170), holds(0, 0, 0, GLASS)),
     test("iron furnace smelts in 160 ticks", 3, attr("iron_furnace", "160 ticks per smelt"),
-         put(0, 0, 0, "iron_furnace", Items=items(SAND, COAL)), wait(150), holds(0, 0, 0, GLASS, "==0"),
-         wait(30), holds(0, 0, 0, GLASS)),
+         put(0, 0, 0, "iron_furnace", Items=items(SAND, COAL)), wait(60), holds(0, 0, 0, GLASS, "==0"),
+         wait(110), holds(0, 0, 0, GLASS)),
     test("iron furnace waits for room in its output", 3, attr("iron_furnace", "160 ticks per smelt"),
-         put(0, 0, 0, "iron_furnace", Items=items(SAND, COAL, None, (GLASS, 64))), wait(170), holds(0, 0, 0, SAND, "==1")),
+         put(0, 0, 0, "iron_furnace", Items=items(SAND, COAL, (GLASS, 64))), wait(170), holds(0, 0, 0, SAND, "==1")),
     iron_reload()]
 SCENARIOS["uu_matter"] = [
     test("the mass fabricator makes one UU-matter per 1000000 EU", 2, attr("uu_matter", "the mass fabricator makes one per 1000000 EU"),
@@ -132,7 +136,7 @@ SCENARIOS["uu_matter"] = [
          put(0, 0, 0, "mass_fabricator", energy=1000000), wait(20), holds(0, 0, 0, item("uu_matter"), ">=1"))]
 SCENARIOS["electrolyzer"] = electrolyzer_mfe() + [
     test("electrolyzer makes an electrolyzed cell at 20000 EU", 3, attr("electrolyzer", "20000 EU makes an electrolyzed cell"),
-         put(0, 0, 0, "electrolyzer", energy=20000, Items=items(item("water_cell"))), wait(60),
+         put(0, 0, 0, "electrolyzer", energy=20000, Items=items(item("water_cell"))), put(1, 0, 0, "mfe", energy=540000), wait(60),
          holds(0, 0, 0, item("electrolyzed_water_cell")), holds(0, 0, 0, item("water_cell"), "==0")),
     test("electrolyzer under 20000 EU makes no electrolyzed cell", 3, attr("electrolyzer", "20000 EU makes an electrolyzed cell"),
          put(0, 0, 0, "electrolyzer", energy=19999, Items=items(item("water_cell"))), wait(60),
@@ -140,7 +144,7 @@ SCENARIOS["electrolyzer"] = electrolyzer_mfe() + [
 SCENARIOS["water_cell"] = [
     test("electrolyzer turns a water cell into an electrolyzed cell at 20000 EU", 4,
          attr("water_cell", "an electrolyzer turns one into an electrolyzed cell for 20000 EU"),
-         put(0, 0, 0, "electrolyzer", energy=20000, Items=items(item("water_cell"))), wait(60),
+         put(0, 0, 0, "electrolyzer", energy=20000, Items=items(item("water_cell"))), put(1, 0, 0, "mfe", energy=540000), wait(60),
          holds(0, 0, 0, item("electrolyzed_water_cell")))]
 SCENARIOS["recycler"] = recycler_scrap()[:1] + [recycler_blacklist()]
 SCENARIOS["scrap"] = [recycler_scrap()[1]]
@@ -150,8 +154,8 @@ def pump_charge():
     """A pump on water with an empty cell fills it after 200 EU of charge ticks: 200 EU does it, 100 EU does not."""
     covers = [attr("pump", "1 EU makes 1 charge tick")]
     return [test("pump fills a cell with 200 EU", 3, covers,
-                 put(0, 0, 0, "pump", energy=200, Items=items(item("empty_cell"))), put(0, -1, 0, "minecraft:water"), wait(230),
-                 holds(0, 0, 0, item("water_cell"), ">=1")),
+                 put(1, 0, 0, "minecraft:chest"), put(0, 0, 0, "pump", energy=200, Items=items(item("empty_cell"))),
+                 put(0, -1, 0, "minecraft:water"), wait(230), holds(1, 0, 0, item("water_cell"), "==1")),
             test("pump does not fill a cell with 100 EU", 3, covers,
                  put(0, 0, 0, "pump", energy=100, Items=items(item("empty_cell"))), put(0, -1, 0, "minecraft:water"), wait(230),
                  holds(0, 0, 0, item("water_cell"), "==0"))]

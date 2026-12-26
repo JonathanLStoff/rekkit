@@ -169,7 +169,7 @@ def main():
     ids = blocks(lang)
     recipes()
     path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n")
-    for saw in ("handsaw", "iron_handsaw", "ruby_handsaw", "green_sapphire_handsaw", "sapphire_handsaw",
+    for saw in ("handsaw", "ruby_handsaw", "green_sapphire_handsaw", "sapphire_handsaw",
                 "diamond_handsaw"):
         f = DATA / f"horizon/item/{saw}.json"
         write(f, json.loads(f.read_text()) | {"crafting_remainder": f"redpower_2:{saw}"})

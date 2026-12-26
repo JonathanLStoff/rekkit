@@ -20,7 +20,17 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:energy_crystal\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{energy:60000,Items:[{Slot:0b,id:\"industrialcraft_2:energy_crystal\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
           ],
           "at": [
             0,
@@ -29,7 +39,27 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -47,10 +77,20 @@
           }
         },
         {
-          "expect_value": "$c0 >= 2000"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$c0 <= 3000"
+          "expect_value": "$c0 >= 250 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 250 * ($t2 - $ta + 2)"
         }
       ]
     },
@@ -67,7 +107,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:energy_crystal\",count:1,components:{{\"minecraft:custom_data\":{{charge:99999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfe{energy:60000,Items:[{Slot:0b,id:\"industrialcraft_2:energy_crystal\",count:1,components:{\"minecraft:custom_data\":{charge:99999}}}]}"
           ],
           "at": [
             0,

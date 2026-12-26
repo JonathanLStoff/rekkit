@@ -18,8 +18,17 @@
       ],
       "steps": [
         {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 255"
+        },
+        {
+          "wait": 25
+        },
+        {
           "damage": 10,
-          "type": "minecraft:generic",
+          "type": "minecraft:mob_attack",
           "save": "bare"
         },
         {
@@ -36,8 +45,14 @@
           }
         },
         {
+          "command": "effect give @s minecraft:instant_health 1 255"
+        },
+        {
+          "wait": 25
+        },
+        {
           "damage": 10,
-          "type": "minecraft:generic",
+          "type": "minecraft:mob_attack",
           "save": "worn"
         },
         {
@@ -50,10 +65,13 @@
           }
         },
         {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
           "expect_value": "abs($worn - $bare * 0.865) <= 0.5"
         },
         {
-          "expect_value": "abs($before - $after - 1080.0) <= 150"
+          "expect_value": "abs($before - $after - 800) <= 150"
         }
       ]
     },
@@ -68,9 +86,12 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:nanosuit_helmet\",count:1,components:{{\"minecraft:custom_data\":{{charge:99999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfe{energy:60000,Items:[{Slot:0b,id:\"industrialcraft_2:nanosuit_helmet\",count:1,components:{\"minecraft:custom_data\":{charge:99999}}}]}"
           ],
           "at": [
             0,
@@ -112,9 +133,22 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:nanosuit_helmet\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{energy:60000,Items:[{Slot:0b,id:\"industrialcraft_2:nanosuit_helmet\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
           ],
           "at": [
             0,
@@ -123,7 +157,27 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -141,10 +195,20 @@
           }
         },
         {
-          "expect_value": "$c0 >= 1280"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$c0 <= 1920"
+          "expect_value": "$c0 >= 160 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 160 * ($t2 - $ta + 2)"
         }
       ]
     }

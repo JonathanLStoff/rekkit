@@ -25,8 +25,8 @@ pub fn register(r: &mut dyn Registrar) {
         r.item_part(item, HandTool);
     }
     for dye in (0..16).map(DyeColor::from_u8) {
-        let item = r.item_key(&format!("industrialcraft_2:{}_painter", dye.name()));
-        r.item_part(item, Painter(dye.name()));
+        let item = r.item_key(&format!("industrialcraft_2:{}_painter", dye.id()));
+        r.item_part(item, Painter(dye.id()));
     }
     let wood = r.block_key(WOOD);
     r.block_part(wood, Wood);
@@ -51,24 +51,13 @@ impl ItemPart for HandTool {
     }
 }
 
-/// `ItemTreetap#attemptExtract`. The hole's side is in the block: `wet` is full of resin.
+/// `ItemTreetap#attemptExtract`. The hole's side is in the block: `wet` is full of resin
+/// (metadata 2 to 5) and goes `dry` (8 to 11), which gives a last drop or closes, 1 in 5 each.
 fn tap(game: &mut Game, pos: [i32; 3], face: [i32; 3], id: &str) -> bool {
     if game.native_block(pos) != WOOD {
         return false;
     }
-    let Some(hole) = game.native_block_property(pos, "hole") else {
-        return false;
-    };
-    let Some((state, side)) = hole.split_once('_') else {
-        return false;
-    };
-    let hit = Direction::ALL
-        .into_iter()
-        .find(|&d| game::face(d).normal() == face);
-    if hit.map(super::label) != Some(side) {
-        return false;
-    }
-    let wet = state == "wet";
+    // The cost and the damage come on any click on rubber wood, hole or not (ItemTreetapElectric#a).
     if id == ELECTRIC_TREETAP {
         if !items::spend(game, EU_PER_TAP) {
             return false;
@@ -76,7 +65,19 @@ fn tap(game: &mut Game, pos: [i32; 3], face: [i32; 3], id: &str) -> bool {
     } else if id == TREETAP {
         game.damage_held(1);
     }
-    let resin = if wet {
+    let Some(hole) = game.native_block_property(pos, "hole") else {
+        return true;
+    };
+    let Some((state, side)) = hole.split_once('_') else {
+        return true;
+    };
+    let hit = Direction::ALL
+        .into_iter()
+        .find(|&d| game::face(d).normal() == face);
+    if hit.map(super::label) != Some(side) {
+        return true;
+    }
+    let resin = if state == "wet" {
         game.native_set_block_property(pos, "hole", &format!("dry_{side}"));
         1 + kit::roll(game, 3)
     } else {
@@ -185,7 +186,7 @@ impl ItemPart for Painter {
         }
         kit::sound(&mut game, pos, "tools.painter");
         self.wear(&mut game, items::flag(event.stack, REFILL));
-        Some(InteractionResult::Success)
+        game.answer()
     }
 
     /// The original asks for its mode key; here the player sneaks.
@@ -194,6 +195,9 @@ impl ItemPart for Painter {
             return None;
         };
         let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
+        if game.answered() {
+            return Some(InteractionResult::Success);
+        }
         if !game.is_sneaking() {
             return None;
         }
@@ -280,7 +284,7 @@ struct Wood;
 
 #[mod_api::horizon_part]
 impl BlockPart for Wood {
-    /// An empty hole fills again.
+    /// An empty hole fills again (`BlockRubWood#b`).
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
         let hole = level.state_property(event.state, "hole");
         let Some(side) = hole.and_then(|hole| hole.strip_prefix("dry_")) else {

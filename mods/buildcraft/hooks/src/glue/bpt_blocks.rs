@@ -113,7 +113,7 @@ fn keep(game: &mut Game, pos: [i32; 3], block: &mut Block) {
             block.needs.extend(items);
             kept.push(game.host.item_to_snbt(item));
         }
-        block.data = serde_json::to_string(&kept).unwrap_or_default();
+        block.data = ::serde_json::to_string(&kept).unwrap_or_default();
         return;
     }
     let entity = game.host.block_entity(game.level, pos);
@@ -127,7 +127,7 @@ fn keep(game: &mut Game, pos: [i32; 3], block: &mut Block) {
         }
     } else if block.id == REFINERY {
         let filters = machine::load::<Refinery>(&nbt).map(|refinery| refinery.filters);
-        block.data = serde_json::to_string(&filters.unwrap_or_default()).unwrap_or_default();
+        block.data = ::serde_json::to_string(&filters.unwrap_or_default()).unwrap_or_default();
     } else if block.id.ends_with("_sign") {
         block.data = component_text::write(&super::builders::sent(&nbt, &SIGN)).unwrap_or_default();
     }
@@ -161,7 +161,7 @@ pub fn build(game: &mut Game, pos: [i32; 3], block: &Block) {
     if is_pipe(&block.id) {
         pipe_kit::equip(game, pos, &block.data);
     } else if has_grid(&block.id) {
-        let kept: Vec<Option<String>> = serde_json::from_str(&block.data).unwrap_or_default();
+        let kept: Vec<Option<String>> = ::serde_json::from_str(&block.data).unwrap_or_default();
         for (slot, item) in (0..).zip(kept) {
             let item = item.and_then(|item| game.host.item_from_snbt(&item));
             if item.is_some() {
@@ -169,7 +169,7 @@ pub fn build(game: &mut Game, pos: [i32; 3], block: &Block) {
             }
         }
     } else if block.id == REFINERY {
-        let filters = serde_json::from_str(&block.data).unwrap_or_default();
+        let filters = ::serde_json::from_str(&block.data).unwrap_or_default();
         game.native_with_mod_block_entity(pos, |entity| {
             let mut refinery: Refinery = machine::load(&entity.nbt).unwrap_or_default();
             refinery.filters = filters;

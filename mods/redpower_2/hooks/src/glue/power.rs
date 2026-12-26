@@ -326,14 +326,37 @@ fn furnace(game: &mut Game, pos: [i32; 3], entity: &mut Entity, own: &mut BluePo
     bridge::store(game, &before, &e, entity);
 }
 
-fn library() -> &'static rp2::core::foundation::CraftLib {
-    static LIBRARY: std::sync::OnceLock<rp2::core::foundation::CraftLib> =
-        std::sync::OnceLock::new();
-    LIBRARY.get_or_init(|| {
-        let mut lib = rp2::core::foundation::CraftLib::default();
-        lib.register_default_alloy_recipes();
-        lib
-    })
+/// The alloy recipes, which also know those of `items` that are another mod's metals.
+fn library(
+    game: &Game,
+    items: &[Option<ItemStack>],
+) -> std::sync::MutexGuard<'static, rp2::core::foundation::CraftLib> {
+    use rp2::core::foundation::{CraftLib, SHARED_METALS, WILDCARD_DAMAGE};
+    static LIBRARY: std::sync::LazyLock<std::sync::Mutex<CraftLib>> =
+        std::sync::LazyLock::new(|| {
+            let mut lib = CraftLib::default();
+            lib.register_default_alloy_recipes();
+            lib.into()
+        });
+    let mut lib = LIBRARY
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let ours = |id: &str| id.starts_with("minecraft:") || id.starts_with("redpower_2:");
+    for id in items.iter().flatten().map(|stack| &stack.item_id) {
+        let Some(key) = Some(id).filter(|id| !ours(id)).and_then(|id| game.key(id)) else {
+            continue;
+        };
+        let tags = game.host.tags();
+        for (ore, tag, _) in SHARED_METALS {
+            let tag = mod_api::Identifier::parse(tag)
+                .ok()
+                .and_then(|id| tags.key(&id));
+            if tag.and_then(|tag| tags.is_in_tag(key, tag)) == Some(true) {
+                lib.ores.register(ore, id, WILDCARD_DAMAGE);
+            }
+        }
+    }
+    lib
 }
 
 /// The blulectric alloy furnace: nine inputs, one output, 1000 W-t a tick.
@@ -345,7 +368,7 @@ fn alloy(game: &mut Game, pos: [i32; 3], entity: &mut Entity, own: &mut BluePowe
     let mut e = before.clone();
     let mut cook: u32 = e.nbt.get("cook").and_then(|v| v.parse().ok()).unwrap_or(0);
     let mut grid: Vec<Option<ItemStack>> = e.items[..9].to_vec();
-    let result = library()
+    let result = library(game, &grid)
         .get_alloy_result(&mut grid, 0, 9, false)
         .filter(|r| {
             e.items[9]
@@ -359,7 +382,7 @@ fn alloy(game: &mut Game, pos: [i32; 3], entity: &mut Entity, own: &mut BluePowe
         if cook >= 100 {
             cook = 0;
             let mut grid: Vec<Option<ItemStack>> = e.items[..9].to_vec();
-            if let Some(r) = library().get_alloy_result(&mut grid, 0, 9, true) {
+            if let Some(r) = library(game, &grid).get_alloy_result(&mut grid, 0, 9, true) {
                 e.items[..9].clone_from_slice(&grid);
                 match &mut e.items[9] {
                     Some(o) => o.count += r.count,
@@ -384,7 +407,7 @@ pub fn alloy_furnace(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let before = bridge::entity(game, entity);
     let mut e = before.clone();
     let mut t = TileAlloyFurnace::from_parts(&e.items, &e.data, 2);
-    t.tick(library());
+    t.tick(&library(game, &e.items));
     t.write_items(&mut e.items);
     e.data = t.menu_data();
     set_lit(game, pos, t.active);

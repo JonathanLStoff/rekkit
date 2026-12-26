@@ -266,7 +266,7 @@ def paints(sheet):
             template = "minecraft:bucket" if kind == "can" else "minecraft:iron_ingot"
             write(DATA / f"horizon/item/{item}.json",
                   {"template": template, "max_stack_size": 1, "rarity": "common",
-                   "components": {"minecraft:max_damage": 15}})
+                   "components": {"minecraft:max_damage": 15, "minecraft:damage": 0}})
             lang[f"item.redpower_2.{item}"] = name
             if f"redpower_2:{item}" not in tab["items"]:
                 after = tab["items"].index(f"redpower_2:{paint_id('white', kind)}")
@@ -986,7 +986,7 @@ def lamps():
 
     full = {"hardness": 0.5, "explosion_resistance": 1.5, "sounds": "minecraft:glass"}
     for name, light, item in (("lamp", None, "lamp"), ("lamp_lit", 15, "lamp"), ("lamp_inverted", 0, "lamp_inverted_lit"),
-                              ("inverted_lamp", 0, "lamp_inverted_lit"), ("lamp_inverted_lit", 15, "lamp_inverted_lit")):
+                              ("lamp_inverted_lit", 15, "lamp_inverted_lit")):
         template = "minecraft:redstone_lamp" if light is None else "minecraft:glowstone"
         props = full if light is None else {**full, "light": light}
         write(DATA / f"horizon/block/{name}.json", {"template": template, "properties": props, "item": True,
@@ -1310,6 +1310,9 @@ def facings():
 
 
 def main():
+    # The engine passes a screen's buttons only for menus of the mod's own.
+    for name, slots in {"3x3": 9, **{f"9x{rows}": 9 * rows for rows in range(1, 6)}}.items():
+        write(DATA / f"horizon/menu/generic_{name}.json", {"slots": slots, "data_slots": 64})
     gates()
     array_cells()
     transceiver()

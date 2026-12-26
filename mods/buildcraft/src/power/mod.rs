@@ -67,6 +67,34 @@ pub fn config(block: &str) -> Option<Config> {
 
 pub const QUARRY_FRAME: Config = Config::new(25.0, 100.0, 25.0, 15_000.0);
 
+/// The latency `configure` gives a machine whose work is its `doWork` (`PowerProvider.update`): one run per this many
+/// ticks. 0 for the rest: their work is in their own tick, or the latency is 0 (engines).
+pub fn latency(block: &str) -> i64 {
+    match block {
+        "buildcraft:builder" => 10,
+        "buildcraft:filler" => 20,
+        "buildcraft:pipe_items_obsidian" => 25,
+        "buildcraft:pipe_items_wood"
+        | "buildcraft:pipe_items_emerald"
+        | "buildcraft:pipe_liquids_wood"
+        | "buildcraft:pipe_liquids_emerald" => 50,
+        _ => 0,
+    }
+}
+
+/// `SafeTimeTracker.markTimeIfDelay`: true, and marks `now`, when `latency` ticks have passed since `last`.
+pub fn due(last: &mut i64, now: i64, latency: i64) -> bool {
+    if now < *last {
+        *last = now;
+        false
+    } else if *last + latency <= now {
+        *last = now;
+        true
+    } else {
+        false
+    }
+}
+
 /// The energy a machine holds.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub struct Power {

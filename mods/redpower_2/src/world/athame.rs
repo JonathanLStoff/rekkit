@@ -300,7 +300,7 @@ mod tests {
         assert!(!can_enchant_disjunction("minecraft:diamond_sword"));
         assert!(!can_enchant_disjunction("minecraft:iron_sword"));
         assert!(!can_enchant_disjunction("redpower_2:ruby_sword"));
-        assert!(!can_enchant_disjunction("redpower_2:iron_sickle"));
+        assert!(!can_enchant_disjunction("redpower_2:sickle"));
     }
 
     #[test]

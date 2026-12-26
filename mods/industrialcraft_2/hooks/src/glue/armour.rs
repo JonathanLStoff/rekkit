@@ -154,11 +154,20 @@ fn quantum_helmet(game: &mut Game, body: &Body, head: &mut Piece) {
     if worn::quantum_eat(charge, needs_food, can.is_some())
         && let Some((slot, can)) = can
     {
-        // As if eaten: the food, what was canned, and the heart back.
+        // As if eaten (`ItemTinCan#onEaten`): the food, what was canned; the can is used up, and an empty
+        // one goes to the inventory, not into the slot.
         body.player.feed(game.host, TIN_FOOD, TIN_SATURATION);
         consumables::canned(game, body.living, consumables::can_kind(&can));
         charge -= REFILL_EU;
-        swap_slot(game, body, slot, EMPTY_TIN);
+        let rest = kit::less(&*game, &can, 1);
+        if let Err(error) = body.player.set_inventory_slot(game.host, slot, rest) {
+            log::error!("the inventory was not changed: {error:?}");
+        }
+        if let Some(empty) = game.engine(&kit::made(EMPTY_TIN, 1))
+            && let Err(error) = body.player.give_stack(game.host, empty)
+        {
+            log::error!("the empty tin can was not given: {error:?}");
+        }
     }
     let effects = body.living.effects(&*game.host).unwrap_or_default();
     let list: Vec<(Potion, i32)> = effects
@@ -211,8 +220,13 @@ fn moves(
 ) {
     let last = wearer(body.key, |w| w.last.replace(body.position));
     let from = last.unwrap_or(body.position);
-    let motion = std::array::from_fn(|axis| body.position[axis] - from[axis]);
-    let Some(mut input) = motion::input(&*game.host, body.living, motion) else {
+    let mut motion: [f64; 3] = std::array::from_fn(|axis| body.position[axis] - from[axis]);
+    // The client reads its speed after gravity and drag; a hovering jetpack fires by that speed.
+    if motion[1] < 0.0 {
+        motion[1] = (motion[1] - 0.08) * 0.98;
+    }
+    let keys = motion::keys_of(body.player.uuid());
+    let Some(mut input) = motion::input(&*game.host, body.living, motion, keys) else {
         return;
     };
     let costs = wearer(body.key, |w| {

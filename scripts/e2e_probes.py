@@ -45,7 +45,7 @@ STATIONS = {
 }
 FUEL = "minecraft:coal"
 COMPOUND = {"none", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
-            "c_entity_attr", "c_click_at"}
+            "c_entity_attr", "c_click_at", "c_click_slot"}
 NUMBER = r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
 
 
@@ -787,7 +787,7 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
             cfg = {"name": cfg}
         else:
             cfg = dict(cfg)
-        for k in ("diff_from", "region", "min_changed", "no_magenta", "min_colors"):
+        for k in ("diff_from", "region", "min_changed", "max_changed", "no_magenta", "min_colors"):
             if k in st and k not in cfg:
                 cfg[k] = st[k]
         return [{"stage": "10_scenario_expect_photo", "cmd": "screenshot",
@@ -813,7 +813,9 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
     if "expect_entity" in st:
         kind, want = st["expect_entity"][0], st["expect_entity"][1] if len(st["expect_entity"]) > 1 else ">=1"
         op, value = parse_op(want)
-        return [raw("10_scenario_expect", "entities", st.get("radius", 16), kind,
+        # The server counts: the client's own `entities` list can miss what lies there.
+        near = f"execute at @s if entity @e[type={kind},distance=..{st.get('radius', 16)}]"
+        return [raw("10_scenario_expect", "command", near,
                     check={"type": "count", "item": "*", "op": op, "value": value})]
     if "expect_container" in st:
         e = st["expect_container"]
@@ -948,11 +950,19 @@ def count_of(reply: dict, item: str) -> float:
     """How many of `item` a reply shows ("*": entries of any kind). A counts map ({"id": n}) wins over
     the stacks, which it sums; an entity list counts its entities."""
     if item == "*":
+        if "chat" in reply:  # `execute if entity`; what it did not understand is no count, not 0
+            said = " ".join(reply["chat"])
+            count = re.search(r"Count: (\d+)", said)
+            return float(count[1]) if count else 0.0 if said in ("", "Test failed") else float("nan")
         for key in ("entities", "items", "blocks"):
             if isinstance(reply.get(key), list):
                 return len(reply[key])
         return float(reply.get("count") or 0)
     base = item.split("[")[0]
+    if base != item and isinstance(reply.get("blocks"), list):  # a block with a state: the counts map has ids only
+        want = set(item[len(base) + 1:-1].split(","))
+        shown = [b[3] for b in reply["blocks"] if isinstance(b, list) and len(b) > 3]
+        return sum(b.split("[")[0] == base and want <= set(b[len(base) + 1:-1].split(",")) for b in shown)
     maps = [d[base] for d in walk(reply) if isinstance(d, dict) and isinstance(d.get(base), (int, float))]
     if maps:
         return max(maps)
@@ -968,6 +978,9 @@ def total_of(reply: dict) -> float:
 
 def pick(reply, path: str):
     cur = reply
+    first = str(path).split(".")[0]
+    if isinstance(reply, dict) and first not in reply and first in (reply.get("player") or {}):
+        cur = reply["player"]  # `state` keeps health, food and position under `player`
     for part in str(path).split("."):
         if isinstance(cur, list) and part.lstrip("-").isdigit():
             cur = cur[int(part)] if -len(cur) <= int(part) < len(cur) else None
@@ -1066,6 +1079,7 @@ def check(step: dict, reply: dict, variables: dict) -> str | None:
                 got = number_in(reply, c["regex"])
             else:
                 slot = next((d for d in walk(reply) if isinstance(d, dict) and d.get("slot") == c["slot"]), None)
+                slot = (slot or {}).get("stack", slot)  # `menu` nests the item, `inventory` does not
                 if not slot or not slot.get("item"):
                     return f"{what}: slot {c['slot']} is empty ({json.dumps(reply)[:200]})"
                 if not re.fullmatch(c["item"], slot["item"]):
@@ -1254,7 +1268,10 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
         ctl("look-at-entity", ent["id"])
         ctl("wait", 20)  # the attack cooldown
         if cmd == "c_interact_entity":
-            return ctl("interact-entity", ent["id"])
+            # Not ctl's own interact-entity: it clicks, then never answers (vanilla shears on a sheep too).
+            code, reply = ctl("mouse", "right", "click")
+            ctl("wait", 2)
+            return code, reply
         code, reply = ctl("attack", ent["id"])
         before, after = _number_near(reply, "before"), _number_near(reply, "after")
         if before is not None and after is not None:

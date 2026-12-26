@@ -29,8 +29,6 @@ pub fn register(r: &mut dyn Registrar) {
         if let Err(error) = r.block_entity_part(&entity, Mark { path }) {
             log::error!("buildcraft:{name}: {error:?}");
         }
-        let block = r.block_key(&format!("buildcraft:{name}"));
-        r.block_part(block, Mark { path });
     }
 }
 
@@ -77,7 +75,8 @@ pub fn array(BlockPos(x, y, z): BlockPos) -> [i32; 3] {
     [x, y, z]
 }
 
-struct World<'a, 'g>(&'a Game<'g>);
+/// The second is the marker whose tick this is: the engine finds no entity where one is ticking.
+struct World<'a, 'g>(&'a Game<'g>, Option<Marker>);
 
 impl Around for World<'_, '_> {
     fn loaded(&self, pos: BlockPos) -> bool {
@@ -87,6 +86,9 @@ impl Around for World<'_, '_> {
     fn marker_at(&self, pos: BlockPos) -> Option<Marker> {
         if self.0.native_block(array(pos)) != MARKER {
             return None;
+        }
+        if let Some(own) = self.1.as_ref().filter(|own| own.pos == pos) {
+            return Some(own.clone());
         }
         let entity = self.0.host.block_entity(self.0.level, array(pos))?;
         let state = machine::load(&entity.data(&*self.0.host)?);
@@ -130,12 +132,12 @@ pub fn area_beside(game: &Game, pos: [i32; 3]) -> Option<(Area, [i32; 3])> {
         .map(|side| std::array::from_fn(|i| pos[i] + side[i]))
         .into_iter();
     let at = places.find(|&at| game.native_block(at) == MARKER)?;
-    Some((marker::area(&World(game), block_pos(at)), at))
+    Some((marker::area(&World(game, None), block_pos(at)), at))
 }
 
 /// `TileMarker.removeFromWorld`: the whole group drops.
 pub fn take(game: &mut Game, pos: [i32; 3]) {
-    for at in marker::remove_from_world(&World(game), block_pos(pos)) {
+    for at in marker::remove_from_world(&World(game, None), block_pos(pos)) {
         let at = array(at);
         for stack in game.block_drops(at) {
             game.pop_resource(at, stack);
@@ -145,7 +147,7 @@ pub fn take(game: &mut Game, pos: [i32; 3]) {
 }
 
 fn click(game: &mut Game, pos: [i32; 3]) {
-    let changes = marker::try_connection(&World(game), block_pos(pos));
+    let changes = marker::try_connection(&World(game, None), block_pos(pos));
     for (at, mark) in changes {
         game.native_with_mod_block_entity(array(at), |entity| {
             machine::store(&mut entity.nbt, &mark);
@@ -192,10 +194,11 @@ pub fn paths(game: &Game) -> PathMarkers {
 
 fn tick(game: &mut Game, pos: [i32; 3], nbt: &mut Compound) {
     let mut mark = machine::load(nbt).unwrap_or_else(|| Marker::new(block_pos(pos)));
-    let world = World(game);
+    let mut world = World(game, Some(mark.clone()));
     if !world.stands(&mark) {
         mark = Marker::new(block_pos(pos));
         machine::store(nbt, &mark);
+        world.1 = Some(mark.clone());
     }
     let lines = |from: Vec<(BlockPos, BlockPos)>| -> Vec<Line> {
         let line = |(a, b)| (array(a), array(b));
@@ -250,7 +253,7 @@ fn show(game: &mut Game, pos: [i32; 3], nbt: &mut Compound, lines: &Lines) {
     if read(nbt) == *lines {
         return;
     }
-    if let Ok(text) = serde_json::to_string(lines) {
+    if let Ok(text) = ::serde_json::to_string(lines) {
         nbt.insert(LINES.into(), Tag::String(text.as_str().into()));
         game.sync(pos);
     }
@@ -259,7 +262,7 @@ fn show(game: &mut Game, pos: [i32; 3], nbt: &mut Compound, lines: &Lines) {
 fn read(nbt: &Compound) -> Lines {
     match nbt.get(&LINES.into()) {
         Some(Tag::String(text)) => {
-            serde_json::from_str(&text.to_string_lossy()).unwrap_or_default()
+            ::serde_json::from_str(&text.to_string_lossy()).unwrap_or_default()
         }
         _ => Lines::default(),
     }
@@ -293,7 +296,7 @@ impl BlockPart for Mark {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        self.used(host, event.click.pos)
+        self.used(host, event.click.hand, event.click.pos)
     }
 
     fn use_without_item(
@@ -301,12 +304,21 @@ impl BlockPart for Mark {
         host: &mut dyn ServerHost,
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
-        self.used(host, event.click.pos)
+        self.used(host, event.click.hand, event.click.pos)
     }
 }
 
 impl Mark {
-    fn used(&self, host: &mut dyn ServerHost, pos: [i32; 3]) -> Option<InteractionResult> {
+    fn used(
+        &self,
+        host: &mut dyn ServerHost,
+        hand: Hand,
+        pos: [i32; 3],
+    ) -> Option<InteractionResult> {
+        // The client sends the click once for each hand, and a second one would undo the first.
+        if hand != Hand::Main {
+            return Some(InteractionResult::Success);
+        }
         let mut game = Game::new(host)?;
         if self.path {
             click_path(&mut game, pos);

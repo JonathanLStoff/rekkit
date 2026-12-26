@@ -131,6 +131,30 @@ pub fn shape(
     (!mine.joins(other)).then_some((joins::named(to), "false"))
 }
 
+/// Whether the block at `pos`, which lies `d` from a wire, gives it power. A solid block gives on
+/// what others put in it, but not what wires, cells and dust do: a run would hold itself on
+/// (`RedPowerLib.isSearching`).
+fn source(game: &Game, pos: [i32; 3], d: Direction) -> bool {
+    let (level, host) = (game.level, &*game.host);
+    if level.is_redstone_conductor(host, pos) != Some(true) {
+        return game.signal(pos, d);
+    }
+    if level.direct_signal_to(host, pos).unwrap_or(0) == 0 {
+        // Power of its own, if any.
+        return game.signal(pos, d);
+    }
+    Direction::ALL.into_iter().any(|e| {
+        let from = offset(pos, e);
+        let block = game.native_block(from);
+        block != "minecraft:redstone_wire"
+            && wire(game, from, &block).is_none()
+            && !logic::kind(&block).is_some_and(logic::is_cell)
+            && level
+                .direct_signal(host, from, rekkit_hooks::game::face(e))
+                .is_some_and(|power| power > 0)
+    })
+}
+
 fn solve(game: &mut Game, start: Node) {
     let now = game.game_time();
     let fresh = SOLVED.with_borrow_mut(|(tick, seen)| {
@@ -182,7 +206,7 @@ fn solve(game: &mut Game, start: Node) {
                 // A cable takes nothing from the blocks beside it.
                 Err(()) if lane >= LINE => {}
                 Err(()) if block == "minecraft:redstone_wire" => dust.push((at, d)),
-                Err(()) => hard = hard || input(game, at, d),
+                Err(()) => hard = hard || source(game, next, d),
             }
         }
     }

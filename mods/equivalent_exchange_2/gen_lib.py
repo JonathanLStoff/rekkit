@@ -64,10 +64,12 @@ def block(name, title, hardness, *, resistance=None, tool=None, sounds="minecraf
     data = {"template": template,
             "properties": {"hardness": hardness, "explosion_resistance": blast, "sounds": sounds,
                            "requires_tool": tool == "pickaxe", **properties}, "item": item}
+    if states and template.endswith("_glazed_terracotta"):  # it has `facing` already, and the game refuses a second
+        states = {k: v for k, v in states.items() if k != "facing"}
     if states:
         data["state_properties"] = states
         # The launcher takes strings only.
-        data["default_state"] = {k: str(v).lower() if isinstance(v, bool) else str(v) for k, v in default.items()}
+        data["default_state"] = {k: str(v).lower() if isinstance(v, bool) else str(v) for k, v in default.items() if k in states}
     write(DATA / f"horizon/block/{name}.json", data)
     named("block", name, title)
     if tool:

@@ -13,7 +13,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let inputs: Vec<usize> = (0..10).collect();
             Some(ModContainer {
                 slots: 27,
-                menu: Some("minecraft:generic_9x3".into()),
+                menu: Some("redpower_2:generic_9x3".into()),
                 inputs,
                 outputs: result.clone(),
                 // Face order: Down, Up, North, South, West, East
@@ -32,7 +32,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let result = vec![9];
             Some(ModContainer {
                 slots: 27,
-                menu: Some("minecraft:generic_9x3".into()),
+                menu: Some("redpower_2:generic_9x3".into()),
                 inputs: matrix.clone(),
                 outputs: result.clone(),
                 faces: [
@@ -67,7 +67,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let storage: Vec<usize> = (11..29).collect();
             Some(ModContainer {
                 slots: 36,
-                menu: Some("minecraft:generic_9x4".into()),
+                menu: Some("redpower_2:generic_9x4".into()),
                 inputs: storage.clone(),
                 outputs: storage.clone(),
                 faces: std::array::from_fn(|_| storage.clone()),
@@ -77,7 +77,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let slots: Vec<usize> = (0..20).collect();
             Some(ModContainer {
                 slots: 27,
-                menu: Some("minecraft:generic_9x3".into()),
+                menu: Some("redpower_2:generic_9x3".into()),
                 inputs: slots.clone(),
                 outputs: slots.clone(),
                 faces: std::array::from_fn(|_| slots.clone()),
@@ -87,7 +87,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let slots: Vec<usize> = Vec::new();
             Some(ModContainer {
                 slots: 27,
-                menu: Some("minecraft:generic_9x3".into()),
+                menu: Some("redpower_2:generic_9x3".into()),
                 inputs: slots.clone(),
                 outputs: slots.clone(),
                 faces: std::array::from_fn(|_| slots.clone()),
@@ -98,7 +98,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let all: Vec<usize> = (0..27).collect();
             Some(ModContainer {
                 slots: 27,
-                menu: Some("minecraft:generic_9x3".into()),
+                menu: Some("redpower_2:generic_9x3".into()),
                 inputs: buffer.clone(),
                 outputs: buffer.clone(),
                 faces: std::array::from_fn(|_| all.clone()),
@@ -108,7 +108,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let slots: Vec<usize> = (0..16).collect();
             Some(ModContainer {
                 slots: 18,
-                menu: Some("minecraft:generic_9x2".into()),
+                menu: Some("redpower_2:generic_9x2".into()),
                 inputs: slots.clone(),
                 outputs: slots.clone(),
                 faces: std::array::from_fn(|_| slots.clone()),
@@ -118,7 +118,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let inventory: Vec<usize> = (16..34).collect();
             Some(ModContainer {
                 slots: 36,
-                menu: Some("minecraft:generic_9x4".into()),
+                menu: Some("redpower_2:generic_9x4".into()),
                 inputs: inventory.clone(),
                 outputs: inventory.clone(),
                 faces: std::array::from_fn(|_| inventory.clone()),
@@ -128,7 +128,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let slots: Vec<usize> = (0..40).collect();
             Some(ModContainer {
                 slots: 45,
-                menu: Some("minecraft:generic_9x5".into()),
+                menu: Some("redpower_2:generic_9x5".into()),
                 inputs: slots.clone(),
                 outputs: slots.clone(),
                 faces: std::array::from_fn(|_| slots.clone()),
@@ -139,7 +139,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let discharge = vec![1];
             Some(ModContainer {
                 slots: 9,
-                menu: Some("minecraft:generic_3x3".into()),
+                menu: Some("redpower_2:generic_3x3".into()),
                 inputs: charge.clone(),
                 outputs: discharge.clone(),
                 faces: [
@@ -156,7 +156,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let slot = vec![0];
             Some(ModContainer {
                 slots: 9,
-                menu: Some("minecraft:generic_3x3".into()),
+                menu: Some("redpower_2:generic_3x3".into()),
                 inputs: slot.clone(),
                 outputs: slot.clone(),
                 faces: std::array::from_fn(|_| slot.clone()),
@@ -171,7 +171,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
             let slots: Vec<usize> = (0..9).collect();
             Some(ModContainer {
                 slots: 9,
-                menu: Some("minecraft:generic_3x3".into()),
+                menu: Some("redpower_2:generic_3x3".into()),
                 inputs: slots.clone(),
                 outputs: slots.clone(),
                 faces: std::array::from_fn(|_| slots.clone()),
@@ -191,7 +191,7 @@ pub fn container(block: &str) -> Option<ModContainer> {
         | "redpower_2:timer" => {
             Some(ModContainer {
                 slots: 9,
-                menu: Some("minecraft:generic_9x1".into()),
+                menu: Some("redpower_2:generic_9x1".into()),
                 inputs: vec![],
                 outputs: vec![],
                 faces: std::array::from_fn(|_| vec![]),

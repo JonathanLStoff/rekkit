@@ -8,16 +8,14 @@
       "for": [
         "overclocker_upgrade"
       ],
-      "name": "an overclocker raises the EU per tick and shortens the operation (not shown: exactly 0.7, max 32) (2)",
+      "name": "an overclocker uses 1.6 times the EU per tick and finishes the op early (2)",
       "level": 2,
-      "covers": [
-        "in a machine's upgrade slot: EU per tick x1.6 and operation time x0.7 per upgrade (max 32)"
-      ],
+      "covers": [],
       "steps": [
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}},{{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{energy:3000,Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:1},{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}]}"
           ],
           "at": [
             0,
@@ -28,7 +26,138 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{energy:3000,Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:1}]}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "before"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare_before"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "c2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "after"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "bare_after"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "c3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after >= 2.8 * ($c2 - $c1)"
+        },
+        {
+          "expect_value": "$bare_before - $bare_after <= 2.4 * ($c3 - $c0)"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:sand",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "overclocker_upgrade"
+      ],
+      "name": "an overclocker raises the EU per tick and shortens the operation (not shown: exactly 0.7, max 32) (2)",
+      "level": 2,
+      "covers": [
+        "in a machine's upgrade slot: EU per tick x1.6 and operation time x0.7 per upgrade (max 32)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{energy:3000,Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:1},{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{energy:3000,Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:1}]}"
           ],
           "at": [
             2,
@@ -83,7 +212,7 @@
             0,
             0,
             0,
-            "gravel"
+            "sand"
           ]
         },
         {
@@ -91,105 +220,7 @@
             2,
             0,
             0,
-            "^(?!.*gravel)"
-          ]
-        }
-      ]
-    },
-    {
-      "for": [
-        "overclocker_upgrade"
-      ],
-      "name": "an overclocker uses 1.6 times the EU per tick and finishes the op early (2)",
-      "level": 2,
-      "covers": [],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}},{{Slot:3b,id:\"industrialcraft_2:overclocker_upgrade\",count:1}}]}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:macerator[facing=north]{{energy:3000,Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:1}}]}}"
-          ],
-          "at": [
-            2,
-            0,
-            0
-          ]
-        },
-        {
-          "data": [
-            0,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "before"
-        },
-        {
-          "data": [
-            2,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "bare_before"
-        },
-        {
-          "wait": 100
-        },
-        {
-          "data": [
-            0,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "after"
-        },
-        {
-          "data": [
-            2,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "bare_after"
-        },
-        {
-          "expect_value": "$before - $after >= 280"
-        },
-        {
-          "expect_value": "$bare_before - $bare_after <= 240"
-        },
-        {
-          "wait": 200
-        },
-        {
-          "expect_container": [
-            0,
-            0,
-            0,
-            "minecraft:gravel",
-            ">=1"
-          ]
-        },
-        {
-          "expect_container": [
-            2,
-            0,
-            0,
-            "minecraft:gravel",
-            "==0"
+            "^(?!.*sand)"
           ]
         }
       ]

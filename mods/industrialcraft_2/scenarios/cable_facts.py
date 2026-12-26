@@ -1,7 +1,9 @@
 """Cables, from one table: the loss per block, the melt limit, the shock, the join and the paint, and what a reload keeps.
-A source holds exactly the packet it is fed, so each limit is tested at the limit and one less."""
+A source sends only whole packets (batbox 32, mfe 128, mfsu 512, powered hv transformer 2048), so each limit is tested
+with the smallest packet over it and the largest under it."""
 
-from gen_steps import POWER, became, check, merge, put, read, shows, test, wait
+from gen_steps import POWER, became, check, put, read, shows, test, wait
+from scenarios.tools import clock
 from scenario_text import attr, item
 
 # name: (loss per block, melt limit in EU per path, shock: a pig beside it is hit on a packet over this; None: no shock fact)
@@ -19,44 +21,93 @@ JOINS = ["uninsulated_copper_cable", "insulated_copper_cable", "gold_cable", "in
          "double_insulated_gold_cable", "hv_cable", "insulated_hv_cable", "double_insulated_hv_cable", "quadruple_insulated_hv_cable"]
 PAINTABLE = ["insulated_copper_cable", "insulated_gold_cable", "double_insulated_gold_cable", "insulated_hv_cable",
              "double_insulated_hv_cable", "quadruple_insulated_hv_cable"]
-# the source that gives one packet of up to its voltage: a batbox 32, an mfe 128, an mfsu 512, a powered hv transformer 2048
+# the whole packets a source sends, and the source that sends each
 KINDS = [(32, "batbox"), (128, "mfe"), (512, "mfsu"), (2048, "hv_transformer")]
+TIERS = [tier for tier, _ in KINDS]
+
+
+def hurt_tier(shock):
+    """The smallest whole packet over the shock threshold (a packet at the threshold does not shock)."""
+    return next((tier for tier in TIERS if tier > shock), None)
+
+
+def spare_tier(shock):
+    """The largest whole packet at or under the shock threshold, if a source sends one."""
+    return max((tier for tier in TIERS if tier <= shock), default=None)
+
+
+def under(limit):
+    """The largest whole packet under a limit: a cable with this limit takes it and melts at the next size up."""
+    return max((tier for tier in TIERS if tier < limit), default=None)
 
 
 def feed(packet, x=0, y=0, z=0):
-    """A source at x,y,z that pushes exactly `packet` EU east in one packet; the hv transformer needs redstone to send it whole."""
-    kind = next(name for cap, name in KINDS if packet <= cap)
+    """A source at x,y,z that pushes one whole packet of `packet` EU east; the hv transformer needs redstone to send it."""
+    kind = next(name for cap, name in KINDS if packet == cap)
     if kind == "hv_transformer":
         return [put(x, y, z, f"{kind}[facing=east]", energy=packet), put(x, y + 1, z, POWER)]
     return [put(x, y, z, f"{kind}[facing=east]", energy=packet)]
 
 
+# the empty sink that takes each whole packet, one block past the cable
+SINKS = {32: "batbox[facing=east]", 128: "mfe[facing=east]", 512: "mfsu[facing=east]", 2048: "hv_transformer[facing=west]"}
+
+
+def take(packet, x=2):
+    """The sink for this packet at x,0,0; placed last, since a source sends a packet only to a sink it can reach."""
+    return put(x, 0, 0, SINKS[packet], energy=0)
+
+
+def solar():
+    """Noon, and a solar panel under open sky: 1 EU a tick, the only source that sends a packet under 32."""
+    return [{"command": "time set noon"}, put(0, 0, 0, "solar_panel")]
+
+
 def loss(name, per_block, limit):
-    """A packet through ten cables arrives short by ten times the loss per block."""
-    packet = min(32, limit - 1)
+    """A packet through ten cables arrives short by the floor of their summed loss. Java adds the loss a cable at a time
+    (EnergyNet#discover) and floors it: 10 x 0.4 is 3.9999999999999996, so 3. Python's sum() is exact, so add in a loop."""
+    packet = under(limit)
+    total = 0.0
+    for _ in range(10):
+        total += per_block
+    whole = int(total)
     return test(f"{name} loss per packet over 10 cables", 2, [attr(name, f"loss {per_block}")], feed(packet),
-                [put(i, 0, 0, name) for i in range(1, 11)], put(11, 0, 0, "batbox", energy=0), wait(5),
-                read(11, 0, 0, "energy", "sink"), check(f"abs($sink - {packet - round(10 * per_block, 6)}) < 0.05"))
+                [put(i, 0, 0, name) for i in range(1, 11)], take(packet, 11), wait(5),
+                read(11, 0, 0, "energy", "sink"), check(f"abs($sink - {packet - whole}) < 0.05"))
+
+
+def ultra_flow(name):
+    """A 1 EU a tick solar panel over ten cables: the loss floors to 0 on a 1 EU packet, so every EU arrives."""
+    return test(f"{name} passes 1 EU a tick over 10 cables", 2, [attr(name, "loss 0.025")], solar(),
+                [put(i, 0, 0, name) for i in range(1, 11)], put(11, 0, 0, "batbox", energy=0), wait(20), clock("t0"),
+                read(11, 0, 0, "energy", "before"), wait(40), read(11, 0, 0, "energy", "after"), clock("t1"),
+                check("$after - $before >= 40"), check("$after - $before <= $t1 - $t0 + 1"), area=[14, 4])
 
 
 def melt(name, limit):
-    """Fed the limit in one packet the cable melts; fed one less it stays. Above the hv transformer's 2048 there is no packet to feed."""
+    """A whole packet over the limit melts the cable; the largest whole packet under it does not. Above 2048 there is no packet to feed."""
     if limit > 2048:
-        return [test(f"{name} holds at 2048 EU", 2, [], feed(2048), put(1, 0, 0, name), wait(20), became(1, 0, 0, item(name)))]
+        return [test(f"{name} holds at 2048 EU", 2, [], feed(2048), put(1, 0, 0, name), take(2048), wait(20),
+                     became(1, 0, 0, item(name)))]
+    over = next(tier for tier in TIERS if tier >= limit)
     covers = [attr(name, f"melts at {limit} EU")]
-    return [test(f"{name} melts at {limit} EU", 2, covers, feed(limit), put(1, 0, 0, name), wait(20),
-                 became(1, 0, 0, "minecraft:air")),
-            test(f"{name} holds at {limit - 1} EU", 2, covers, feed(limit - 1), put(1, 0, 0, name), wait(20),
-                 became(1, 0, 0, item(name)))]
+    tests = [test(f"{name} melts at {limit} EU (a {over} EU packet)", 2, covers, feed(over), put(1, 0, 0, name), take(over),
+                  wait(20), became(1, 0, 0, "minecraft:air"))]
+    if under(limit):
+        tests.append(test(f"{name} holds at {under(limit)} EU", 2, covers, feed(under(limit)), put(1, 0, 0, name),
+                          take(under(limit)), wait(20), became(1, 0, 0, item(name))))
+    return tests
 
 
-def shock(name, packet, hurt, covers):
-    """A pig with no AI on the cable: it loses health on this packet, or it does not."""
-    pig = "@e[type=minecraft:pig,limit=1]"
-    return test(f"{name} {'hurts' if hurt else 'spares'} a pig at {packet} EU", 3, covers, feed(packet), put(1, 0, 0, name),
-                {"summon": "minecraft:pig", "at": [1, 1, 0], "nbt": "{NoAI:1b}"},
-                {"data": {"entity": pig, "path": "Health"}, "save": "before"}, wait(5),
-                {"data": {"entity": pig, "path": "Health"}, "save": "after"},
+def shock(name, packet, hurt, limit, covers):
+    """A golem (100 health: a pig dies of one shock) with no AI beside the cable: it loses health on this packet, or it does not.
+    The sink goes in after the golem's health is saved, since the packet starts as soon as the sink is reachable."""
+    golem = "@e[type=minecraft:iron_golem,limit=1,sort=nearest]"
+    melts = " (it melts too)" if packet >= limit else ""
+    return test(f"{name} {'hurts' if hurt else 'spares'} a golem beside it at {packet} EU{melts}", 3, covers, feed(packet),
+                put(1, 0, 0, name), {"summon": "minecraft:iron_golem", "at": [1, 0, 1], "nbt": "{NoAI:1b}"},
+                {"data": {"entity": golem, "path": "Health"}, "save": "before"}, take(packet), wait(5),
+                {"data": {"entity": golem, "path": "Health"}, "save": "after"},
                 check("$after < $before" if hurt else "$after == $before"))
 
 
@@ -77,9 +128,9 @@ def paint_pair(name, limit, first, second):
 
 
 def keeps_flow(name):
-    """After its chunk reloads a 5 EU packet still passes: the batbox beyond gets more EU."""
-    return test(f"{name} carries after its chunk reloads", 5, [], feed(5), put(1, 0, 0, name), put(2, 0, 0, "batbox", energy=0),
-                wait(5), read(2, 0, 0, "energy", "before"), {"reload_chunk": True}, wait(5), merge(0, 0, 0, energy=5), wait(5),
+    """After its chunk reloads the solar's 1 EU a tick still passes: the batbox beyond gets more EU."""
+    return test(f"{name} carries after its chunk reloads", 5, [], solar(), put(1, 0, 0, name), put(2, 0, 0, "batbox", energy=0),
+                wait(20), read(2, 0, 0, "energy", "before"), {"reload_chunk": True}, wait(20),
                 read(2, 0, 0, "energy", "after"), check("$after > $before"))
 
 
@@ -104,14 +155,15 @@ def splitter(name):
 
 SCENARIOS = {}
 for _name, (_loss, _limit, _shock) in CABLES.items():
-    _list = [loss(_name, _loss, _limit)] + melt(_name, _limit)
+    _list = [ultra_flow(_name) if under(_limit) is None else loss(_name, _loss, _limit)] + melt(_name, _limit)
     if _shock is not None:
-        # the hit above the shock limit is only fed when it sits under the melt limit: else the cable is gone first
-        _can = _shock + 1 < _limit
-        _list.append(shock(_name, _shock + 1, True, [attr(_name, "shocks entities")] if _can else []))
-        _list.append(shock(_name, _shock, False, [attr(_name, "shocks entities")] if _can else []))
+        _hurt, _spare = hurt_tier(_shock), spare_tier(_shock)
+        if _hurt:
+            _list.append(shock(_name, _hurt, True, _limit, [attr(_name, "shocks entities")] if _hurt < _limit else []))
+        if _spare:
+            _list.append(shock(_name, _spare, False, _limit, [attr(_name, "shocks entities")] if _spare < _limit else []))
     if _name in NEVER:
-        _list.append(shock(_name, _limit - 1, False, [attr(_name, "never shocks")]))
+        _list.append(shock(_name, under(_limit), False, _limit, [attr(_name, "never shocks")]))
     if _name in JOINS:
         _list.append(joins(_name, _limit))
     if _name in PAINTABLE:

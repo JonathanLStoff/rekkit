@@ -27,6 +27,9 @@ pub struct Filler {
     /// The box the markers gave, once it is known.
     pub area: Option<([i32; 3], [i32; 3])>,
     pub done: bool,
+    /// The game time of the last `doWork` (`SafeTimeTracker`): a run once per latency.
+    #[serde(default)]
+    pub work_at: i64,
 }
 
 impl Filler {

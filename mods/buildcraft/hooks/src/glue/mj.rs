@@ -14,6 +14,8 @@ const FRAMING: &str = "mj_framing";
 pub fn load(nbt: &Compound) -> Power {
     let stored = match nbt.get(&STORED.into()) {
         Some(Tag::Float(bits)) => f32::from_bits(*bits),
+        // A whole number, as a placed block's NBT (`mj:200`) comes in.
+        Some(Tag::Int(mj)) => *mj as f32,
         _ => 0.0,
     };
     let lost_at = match nbt.get(&LOST_AT.into()) {

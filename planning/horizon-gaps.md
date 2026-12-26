@@ -39,3 +39,33 @@ Agents file them through their reports (`.agents/skills/horizon-hooks/SKILL.md`)
   `open_mod_menu` cannot show a block's slots): IndustrialCraft 2's Trade-O-Mat and Energy-O-Mat have a second screen for customers (wanted item
   and offer as display slots, "Stock", "Paid For"). Now a customer sees the owner's screen with the owner's slots locked. Wanted: the player or
   the synced `data` in `ScreenEvent`, or a `MenuSlotPlace::BlockEntity { pos, slot }`.
+
+## equivalent_exchange_2 (2026-12-25, `mod_api::Hooks`)
+
+- **A mod cannot see what a crafter crafts from.** `PrepareBlockCraftEvent` has no grid, and `block_entity_item_slot` answers `Unavailable` for any block entity that is not a mod's (`game/modding/native_block_entity_refs.rs:427-441`). So Klein stars merged in a crafter lose their points. Wanted: the grid in the event.
+- **A block's loot table does not know `entity_properties`** (`horizon-items/src/items.rs`, `condition`): the drop is silently left out. Worked around for the nova blocks: a plain table plus `can_drop_from_explosion`.
+- **A hopper cannot be refused a take from a mod container.** `can_place_item` judges what goes in only, and nothing asks before a hopper or pipe takes a stack out of a block entity's slot; so a collector's fuel being upgraded or a relay's klein star can be taken by a hopper, unless `outputs` limits it. Wanted: a `can_take_item` block-entity hook (slot, key, without a `Host`), the counterpart of `can_place_item`.
+
+## industrialcraft_2 foam side solidity (2026-12-25)
+
+- **A block's sides cannot be set not sturdy on a cube.** Construction foam is a full cube (`BlockFoam#isBlockNormalCube` true) whose `a_` (`isBlockSolidOnSide`) returns false, so a torch cannot hang on it. The port's per-state `sturdy_full` comes only from the vanilla template's behaviour table (`horizon-items/src/blocks.rs:715`), and no block JSON key overrides it, so with `template: minecraft:glass` a torch hangs on the foam. Wanted: a block property (e.g. `"sturdy_faces": []`) that clears `sturdy_full` bits for listed directions.
+
+## industrialcraft_2 quantum suit (2026-12-25)
+
+- **`EntityRef::on_ground` is always false for a client's own player** (`game/modding/native_entity_motion.rs`, `entity_on_ground`): it resolves with `native_entity_target`, where `entity_velocity` uses the read target and answers the client's copy. Worked around: `host.local_is_on_ground()` in `motion.rs`.
+
+## horizon-ctl (test tool, 2026-12-25)
+
+- **`horizon-ctl interact-entity ID` never answers.** The right click arrives (a sheep is sheared), then the command times out after 60 s, with vanilla shears and no mod item too. `crates/horizon-ctl/src/main.rs:372` does look-at, inventory, click, `wait 2`, inventory, screen; each works when sent alone. The harness sends `look-at-entity` and `mouse right click` instead.
+
+## applied_energistics (2026-12-26)
+
+- Known difference, no engine gap: a storage bus facing another network's ME interface sees the interface's own slots only, not that network's storage (the original reads the whole other grid).
+
+## railcraft (2026-12-26)
+
+- **No hook sets a cart's top speed on a rail** (NeoForge's `IBaseRailBlockExtension.getRailMaxSpeed`): `cart_max_speed` in `game/entities/minecarts.rs` is 0.4 a tick for all. Reinforced (0.499) and high-speed track move the cart the rest of the way after its tick, which a client sees as a correction. Wanted: `BlockPart::rail_max_speed(level, event)` beside `rail_direction`, asked on both sides.
+- **The minecart family keeps its own drawing** (`register_entity_renderers` covers thrown types, mobs, item frames and general entities): Railcraft's carts show a block over the hull instead of their own model.
+- **A block's own tank has one fixed size, and a mod cannot stand in front of it.** The capacity is the block's, and a capability handler registered for a block with tanks cannot reach the default one behind it (reported by the worker from the code, not tried in game). So the main block of a small boiler takes up to 144000 mB water and 1152000 mB steam from a pipe on that block itself (every other boiler block answers with the structure's real size), and a steam engine without redstone takes steam and vents it where the original refuses it. Wanted: a tank capacity per position, or the default handler handed to the mod's one.
+- **A mod screen always shows the player's inventory** (reported from the code): the switch motor, animal, villager and train detector screens have none in the original. Wanted: a `Screen` without the player's slots.
+- railcraft (2026-12-26): a block's fluid tank can be limited by fluid id only, not by the block's state. `TileEngineSteam#fill` (line 134) refuses steam while the engine has no redstone; ours takes it. Needs an accept hook for tanks.

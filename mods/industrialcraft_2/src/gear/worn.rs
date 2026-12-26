@@ -211,7 +211,8 @@ pub fn quantum_leap(state: &mut Jump, charge: i32, a: &Airborne) -> Leap {
         }
         out.lift = state.charge * 0.3;
         state.charge *= 0.75;
-    } else if !(a.jump && a.boost) && state.charge < 1.0 {
+    } else if a.motion_y >= 0.0 && !a.in_water && !(a.jump && a.boost) && state.charge < 1.0 {
+        // Java (ItemArmorQuantumSuit case 3): the reset sits inside the rising, dry gate.
         state.charge = 0.0;
     }
     out

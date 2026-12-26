@@ -29,12 +29,20 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{energy:2048}"
           ],
           "at": [
             0,
             0,
             0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
           ]
         },
         {
@@ -120,7 +128,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=west]{energy:0}"
           ],
           "at": [
             11,
@@ -141,7 +149,7 @@
           "save": "sink"
         },
         {
-          "expect_value": "abs($sink - 27.0) < 0.05"
+          "expect_value": "abs($sink - 2043) < 0.05"
         }
       ]
     },
@@ -156,7 +164,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:2048}}"
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{energy:2048}"
           ],
           "at": [
             0,
@@ -178,6 +186,17 @@
             0,
             0,
             "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=west]{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
           ]
         },
         {
@@ -211,7 +230,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:10000}"
           ],
           "at": [
             0,
@@ -230,7 +249,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             2,
@@ -286,6 +305,71 @@
       "for": [
         "eu_detector_cable"
       ],
+      "name": "eu_detector_cable holds at 2048 EU (not shown: 2049, no source reaches it) (2)",
+      "level": 2,
+      "covers": [
+        "melts at 2049 EU or more per path"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{energy:2048}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=west]{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:eu_detector_cable",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "eu_detector_cable"
+      ],
       "name": "eu_detector_cable still carries after its chunk reloads (5)",
       "level": 5,
       "covers": [],
@@ -293,7 +377,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:10000}"
           ],
           "at": [
             0,
@@ -312,7 +396,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             2,
@@ -363,7 +447,7 @@
       "for": [
         "eu_detector_cable"
       ],
-      "name": "eu_detector_cable loses 1.0 EU per packet over 2 cables (2)",
+      "name": "eu_detector_cable loses 1 EU per packet over 2 cables (2)",
       "level": 2,
       "covers": [
         "loss 0.5 EU per block"
@@ -372,7 +456,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:768}"
           ],
           "at": [
             0,
@@ -399,7 +483,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             3,
@@ -408,16 +492,7 @@
           ]
         },
         {
-          "data": [
-            0,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "before"
-        },
-        {
-          "wait": 10
+          "wait": 40
         },
         {
           "data": [
@@ -438,10 +513,10 @@
           "save": "sink"
         },
         {
-          "expect_value": "$before - $after >= 32"
+          "expect_value": "$after == 0"
         },
         {
-          "expect_value": "abs(32 * ($before - $after - $sink) / ($before - $after) - 1.0) < 0.01"
+          "expect_value": "abs($sink - 744) < 0.5"
         }
       ],
       "area": [
@@ -460,7 +535,18 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:10000000}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{energy:10000000}"
           ],
           "at": [
             0,
@@ -504,7 +590,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:10000}"
           ],
           "at": [
             0,
@@ -531,7 +617,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             3,
@@ -638,7 +724,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:320}"
           ],
           "at": [
             0,
@@ -657,7 +743,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             2,
@@ -666,16 +752,7 @@
           ]
         },
         {
-          "data": [
-            0,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "before"
-        },
-        {
-          "wait": 10
+          "wait": 40
         },
         {
           "data": [
@@ -696,69 +773,15 @@
           "save": "sink"
         },
         {
-          "expect_value": "$sink > 0"
+          "expect_value": "$after == 0"
         },
         {
-          "expect_value": "$before - $after >= $sink"
+          "expect_value": "abs($sink - 320) < 0.5"
         }
       ],
       "area": [
         6,
         4
-      ]
-    },
-    {
-      "for": [
-        "eu_detector_cable"
-      ],
-      "name": "eu_detector_cable holds at 2048 EU (not shown: 2049, no source reaches it) (2)",
-      "level": 2,
-      "covers": [
-        "melts at 2049 EU or more per path"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:2048}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "setblock": [
-            0,
-            1,
-            0,
-            "minecraft:redstone_block"
-          ]
-        },
-        {
-          "setblock": [
-            1,
-            0,
-            0,
-            "industrialcraft_2:eu_detector_cable"
-          ]
-        },
-        {
-          "wait": 20
-        },
-        {
-          "expect_blocks": [
-            1,
-            0,
-            0,
-            1,
-            0,
-            0,
-            "industrialcraft_2:eu_detector_cable",
-            "==1"
-          ]
-        }
       ]
     }
   ]

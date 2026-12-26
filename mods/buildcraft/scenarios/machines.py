@@ -28,7 +28,7 @@ def opens(block, size, covers, **slots):
     for slot, item in slots.items():
         stacks[int(slot[1:])] = item
     return test("its screen shows its slots", 2, covers, put(0, 0, 0, block), merge(0, 0, 0, Items=items(*stacks)),
-                {"interact": [0, 0, 0]}, [{"expect_slot": [int(slot[1:]), item, "==1"]} for slot, item in slots.items()])
+                {"interact": [0, 0, 0]}, [{"expect_slot": [300 + int(slot[1:]), item, "==1"]} for slot, item in slots.items()])
 
 
 #: Nothing with slots is open.
@@ -56,6 +56,11 @@ def workbench(stored, block="advanced_crafting_table"):
 
 REDSTONE = "minecraft:redstone"
 #: Bedrock, two stones and a mining well on top.
+def clock(name):
+    """The game time in ticks, read around a reading so that a rate is checked against the ticks that passed."""
+    return {"ctl": ["command", "time query gametime"], "save": {"name": name, "regex": r"(\d+)"}}
+
+
 WELL = [put(0, 0, 0, "minecraft:bedrock"), put(0, 1, 0, STONE), put(0, 2, 0, STONE), put(0, 3, 0, "mining_well", mj="1000.0f"),
         wait(100)]
 DUG = [became(0, 2, 0, f"{MOD}:mining_pipe"), became(0, 1, 0, f"{MOD}:mining_pipe"), became(0, 0, 0, "minecraft:bedrock")]
@@ -95,7 +100,7 @@ SCENARIOS = {
              check("$full == 16000"), use("minecraft:water_bucket", 0, 0, 0), {"expect_item": ["minecraft:water_bucket", "==1"]},
              amount(0, 0, 0, "still"), check("$still == 16000")),
         test("a bucket fills and empties it", 4, "a bucket fills it on right-click and an empty bucket draws from it; moves liquid down",
-             put(0, 0, 0, "tank"), use("minecraft:water_bucket", 0, 0, 0), amount(0, 0, 0, "in"), check("$in == 1000"),
+             put(0, 0, 0, "tank"), use("minecraft:water_bucket", 0, 0, 0), amount(0, 0, 0, "held"), check("$held == 1000"),
              use("minecraft:bucket", 0, 0, 0), {"expect_item": ["minecraft:water_bucket", ">=1"]}, amount(0, 0, 0, "out"),
              check("$out == 0")),
         test("pours into the tank below", 4, "a bucket fills it on right-click and an empty bucket draws from it; moves liquid down",
@@ -106,12 +111,12 @@ SCENARIOS = {
         test("empties into the world", 2, "stack size 1, tabBuildCraft, texture from the item sheet",
              use(f"{MOD}:bucket_oil", 0, -1, 0), shows(0, 0, 0, OIL, ".*level[^0-9]+0")),
         test("fills from a source", 3, "right-click on an oil source (meta 0) fills the bucket and removes the source",
-             put(0, 0, 0, SOURCE), use("minecraft:bucket", 0, 0, 0), {"expect_item": [f"{MOD}:bucket_oil", "==1"]},
-             shows(0, 0, 0, "minecraft:air")),
+             put(0, -1, 0, "minecraft:stone"), put(0, 0, 0, SOURCE), {"use": "minecraft:bucket", "on": [0, -1, 0], "face": "up"},
+             wait(20), {"expect_item": [f"{MOD}:bucket_oil", "==1"]}, became(0, 0, 0, "minecraft:air")),
     ],
     "bucket_fuel": [
         test("goes into a tank", level, covers, put(0, 0, 0, "tank"), use(f"{MOD}:bucket_fuel", 0, 0, 0),
-             {"expect_item": ["minecraft:bucket", "==1"]}, sees(0, 0, 0, FUEL), amount(0, 0, 0, "in"), check("$in == 1000"))
+             {"expect_item": ["minecraft:bucket", "==1"]}, sees(0, 0, 0, FUEL), amount(0, 0, 0, "held"), check("$held == 1000"))
         for level, covers in [(2, "stack size 1, fuel-bucket texture"), (3, "holds 1000 mB of fuel")]],
     "fuel": [
         test("comes back out of a tank", 2, "a fuel item shown as Fuel in the language file",
@@ -126,10 +131,10 @@ SCENARIOS = {
         test("a block can take its place", 2, "hardness 100, dims light by 3, replaceable", put(0, 0, 0, SOURCE), use(STONE, 0, -1, 0),
              became(0, 0, 0, STONE)),
         test("flows out", 2, "flows across the world with decay 0..7 per block, using the oil texture", put(3, 0, 3, SOURCE), wait(40),
-             [shows(3 + n, 0, 3, OIL, f".*level[^0-9]+{n}") for n in (1, 2)]),
+             [shows(3 + n, 0, 3, OIL, f".*level[^0-9]+{n}") for n in (1, 2)], area=[10, 10]),
         test("a bucket takes its source", 3, "a bucket taken from meta 0 removes the block and returns bucket_oil",
-             put(0, 0, 0, SOURCE), use("minecraft:bucket", 0, 0, 0), {"expect_item": [f"{MOD}:bucket_oil", "==1"]},
-             shows(0, 0, 0, "minecraft:air")),
+             put(2, 0, 2, SOURCE), {"hold": "minecraft:bucket"}, {"tp": [2, 0, 0]}, {"look": [0, 30]}, {"use_item": 0.1}, wait(5), {"expect_item": [f"{MOD}:bucket_oil", "==1"]},
+             shows(2, 0, 2, "minecraft:air")),
         test("stops after seven blocks", 3, "flow spreads to the lowest decay direction and stops at 8 steps", put(8, 0, 8, SOURCE),
              wait(150), became(8, 0, 15, OIL), became(8, 0, 16, "minecraft:air"), area=[18, 18]),
         test("runs to a hole", 3, "flow spreads to the lowest decay direction and stops at 8 steps",
@@ -143,12 +148,15 @@ SCENARIOS = {
              {"build": {"layers": [["SSS"] * 3, ["SSS", "S S", "SSS"]], "key": {"S": STONE}, "at": [0, 0, 0]}},
              put(1, 0, 1, "eternal_spring"), put(1, 1, 1, STONE), put(1, 1, 1, "minecraft:air"), wait(5),
              became(1, 1, 1, "minecraft:water")),
+        # SpringPopulate (core/SpringPopulate.java:21-47) looks for bedrock only in the world's lowest five layers (y 0..4 there,
+        # min_y -64 here), puts the spring one above it, and bores up from there. So a bedrock layer goes at min_y first, and
+        # the spring is expected at y -63 (relative -163 from the patch's y 100).
         test("stands on the bedrock floor", 4, "world generation places springs by SpringPopulate",
+             {"command": "fill ~0 -64 ~2 ~15 -64 ~17 minecraft:bedrock"},
              {"place": "feature", "id": f"{MOD}:eternal_spring", "at": [0, 0, 0]},
-             {"expect_blocks": [0, -4, 0, 15, -1, 15, f"{MOD}:eternal_spring", "==1"]},
-             # The floor again, over the water it bored.
-             {"command": "fill ~0 ~-3 ~2 ~15 ~-1 ~17 minecraft:stone replace minecraft:water"},
-             {"command": "fill ~0 ~0 ~2 ~15 ~1 ~17 minecraft:air replace minecraft:water"}, area=[18, 18]),
+             {"expect_blocks": [0, -163, 0, 15, -163, 15, f"{MOD}:eternal_spring", "==1"]},
+             # The bedrock again, and the spring's column of water stays below the patch (it bores up from y -62).
+             {"command": "fill ~0 -64 ~2 ~15 -64 ~17 minecraft:air"}, area=[18, 18]),
     ],
     "frame": [
         test("reaches to what it joins", 2, "not a cube; collision 0.25..0.75 widens to the face of a frame or pipe neighbour",
@@ -171,18 +179,25 @@ SCENARIOS = {
              put(0, 1, 0, "hopper", Items=items((COAL, 64))), wait(50), holds(0, 0, 0, COAL, ">=8"), holds(0, 0, 0, COAL, "<=30")),
     ],
     "mining_pipe": [
-        test("stands on its own", 2, "a pipe segment 0.5 tall with a 0.25..0.75 cross-section, sheet tile 32",
+        test("stands on its own", 2, "a pipe segment 1 tall with a 0.25..0.75 cross-section, sheet tile 32",
              use(f"{MOD}:mining_pipe", 0, -1, 0), became(0, 0, 0, f"{MOD}:mining_pipe"), {"tp": [2, 1, 0]}, wait(20),
              {"state": "position.1", "save": "floor"}, {"tp": [0, 1, 0]}, wait(20), {"state": "position.1", "save": "on_it"},
-             check("abs($on_it - $floor - 0.5) < 0.05")),
+             check("abs($on_it - $floor - 1.0) < 0.05")),
         test("a well leaves a column of it", 3, "placed by the mining well as a column of pipe", WELL, DUG),
     ],
     "mining_well": [
-        keeps("its power", put(0, 0, 0, "minecraft:bedrock"), put(0, 1, 0, "mining_well", mj="500.0f"), at=(0, 1, 0), seen=[r"mj\W+(500|49\d)"]),
+        test("keeps its power", 5, "keeps its power when its chunk reloads",
+             # PowerProvider.java:70-101: an operation every 50 ticks while it holds 25, spending 25 even on bedrock; 1 MJ lost at
+             # once and every 100 ticks. The timers restart on a reload, so it spends and loses once more then.
+             clock("t0"), put(0, 0, 0, "minecraft:bedrock"), put(0, 1, 0, "mining_well", mj="500.0f"), wait(5), {"reload_chunk": True},
+             wait(5), clock("t1"), read(0, 1, 0, "mj", "kept"), clock("t2"),
+             check("$kept <= 448"), check("$kept >= 500 - 25 * (2 + ($t2 - $t0) / 50) - (2 + ($t2 - $t0) / 100)")),
         test("faces the player", 2, "placed with front 35 top 36 sides 37 back 38", use(f"{MOD}:mining_well", 0, -1, 0),
              shows(0, 0, 0, f"{MOD}:mining_well", ".*facing[^a-z]+north")),
-        test("25 MJ a block", 3, "holds 1000 MJ and spends 25 MJ per operation", WELL, read(0, 3, 0, "mj", "left"),
-             check("$left <= 950"), check("$left >= 940")),
+        test("25 MJ a block", 3, "holds 1000 MJ and spends 25 MJ per operation",
+             # Two stone blocks, and the bedrock check costs 25 too (doWork spends first); 1 MJ is lost at once and at 100 ticks.
+             clock("t0"), WELL, clock("t1"), read(0, 3, 0, "mj", "left"), clock("t2"),
+             check("$left <= 923"), check("$left >= 1000 - 25 * (1 + ($t2 - $t0) / 50) - (1 + ($t2 - $t0) / 100)")),
         test("digs down to bedrock", 4, "converts the first non-pipe block below into a mining_pipe, then stops when it cannot change one",
              put(1, 3, 0, CHEST), WELL, DUG, holds(1, 3, 0, "minecraft:cobblestone", "==2")),
     ],
@@ -243,7 +258,7 @@ SCENARIOS = {
               "title tile.assemblyTableBlock y15", s0=REDSTONE, s11=STONE),
         test("a click plans what it can make", 2, "GUI 0 (table) with 8 recipe slots at x134/152 y36..90, progress bar at x95 y36 "
              "(70 px), 12 slots, title tile.assemblyTableBlock y15", put(0, 0, 0, "assembly_table"),
-             merge(0, 0, 0, Items=items(REDSTONE)), wait(10), {"interact": [0, 0, 0]}, {"click_at": [142, 44], "size": [175, 207]},
+             merge(0, 0, 0, Items=items(REDSTONE)), wait(10), {"interact": [0, 0, 0]}, {"click_at": [142, 44], "size": [175, 207]}, wait(5),
              sees(0, 0, 0, r"planned\W+Recipe\W+4")),
         test("keeps its plan and its power", 3, "holds the planned recipe and the energy ledger in MJ", assembling(4, 5000, REDSTONE),
              wait(10), {"reload_chunk": True}, sees(0, 0, 0, r"planned\W+Recipe\W+4"), sees(0, 0, 0, r"stored\W+5000")),
@@ -252,7 +267,8 @@ SCENARIOS = {
              holds(1, 0, 0, f"{MOD}:redstone_chipset", "==0"), assembling(4, 10000, REDSTONE), wait(20),
              holds(1, 0, 0, f"{MOD}:redstone_chipset", "==1"), holds(0, 0, 0, REDSTONE, "==0")),
         test("or on the ground", 4, "runs a recipe when stored energy reaches the recipe cost, output to adjacent inventory, pipe, "
-             "then the ground", assembling(4, 10000, REDSTONE), wait(20), {"expect_entity": ["minecraft:item", ">=1"], "radius": 5}),
+             "then the ground", {"tp": [3, 0, 3]},  # beyond picking it up
+             assembling(4, 10000, REDSTONE), wait(20), {"expect_entity": ["minecraft:item", ">=1"], "radius": 5}),
     ],
     "advanced_crafting_table": [
         keeps("its power and its grid", workbench(300), seen=[r"stored\W+300\b", r"filters.*oak_log"]),
@@ -267,12 +283,18 @@ SCENARIOS = {
         keeps("its grid", put(0, 0, 0, "auto_workbench", Items=items(LOG, None, COAL)), seen=[LOG, COAL]),
         test("its screen shows its slots", 2, "right-click opens GUI 30 with a 3x3 grid at (30+k*18, 17+l*18) and result (124,35); "
              "crafting texture is vanilla", put(0, 0, 0, "auto_workbench"), merge(0, 0, 0, Items=items(LOG)), {"interact": [0, 0, 0]},
-             {"expect_slot": [0, LOG, "==1"]}),
+             {"expect_slot": [300, LOG, "==1"]}),
         test("takes its materials next door", 3, "keeps no materials; the 9-slot grid holds the recipe and takes materials from "
              "neighbouring inventories", put(1, 0, 0, CHEST, Items=items((LOG, 3))), put(0, 0, 0, "auto_workbench", Items=items(LOG)),
              wait(40), holds(0, 0, 0, LOG, "==1"), holds(0, 0, 0, PLANKS, "==4"), holds(1, 0, 0, LOG, "==2")),
         test("waits for its materials", 4, "crafts the recipe when neighbours supply every input",
              put(0, 0, 0, "auto_workbench", Items=items(LOG)), wait(40), holds(0, 0, 0, PLANKS, "==0"),
              put(1, 0, 0, CHEST, Items=items((LOG, 3))), wait(40), holds(0, 0, 0, PLANKS, "==4")),
+        test("gives back the empty buckets", 5, "a recipe that uses milk buckets leaves an empty bucket for each, put back in the "
+             "slot it came from", put(0, 0, 0, "auto_workbench", Items=items("minecraft:milk_bucket", "minecraft:milk_bucket",
+             "minecraft:milk_bucket", "minecraft:sugar", "minecraft:egg", "minecraft:sugar", "minecraft:wheat", "minecraft:wheat",
+             "minecraft:wheat")), put(1, 0, 0, CHEST, Items=items("minecraft:milk_bucket", "minecraft:milk_bucket",
+             "minecraft:milk_bucket", ("minecraft:sugar", 2), "minecraft:egg", ("minecraft:wheat", 3))), wait(40),
+             holds(0, 0, 0, "minecraft:cake", "==1"), holds(1, 0, 0, "minecraft:bucket", "==3")),
     ],
 }

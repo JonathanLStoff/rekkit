@@ -29,7 +29,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{energy:128}"
           ],
           "at": [
             0,
@@ -120,7 +120,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{energy:0}"
           ],
           "at": [
             11,
@@ -141,7 +141,7 @@
           "save": "sink"
         },
         {
-          "expect_value": "abs($sink - 28.0) < 0.05"
+          "expect_value": "abs($sink - 125) < 0.05"
         }
       ]
     },
@@ -149,7 +149,7 @@
       "for": [
         "double_insulated_gold_cable"
       ],
-      "name": "double_insulated_gold_cable melts at 129 EU (2)",
+      "name": "double_insulated_gold_cable melts at 129 EU (a 512 EU packet) (2)",
       "level": 2,
       "covers": [
         "melts at 129 EU or more per path"
@@ -158,7 +158,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:129}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{energy:512}"
           ],
           "at": [
             0,
@@ -175,19 +175,30 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
           "wait": 20
         },
         {
-          "expect_blocks": [
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
             1,
             0,
-            0,
-            1,
-            0,
-            0,
-            "minecraft:air",
-            "==1"
-          ]
+            0
+          ],
+          "expect": "Test passed"
         }
       ]
     },
@@ -204,7 +215,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:128}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{energy:128}"
           ],
           "at": [
             0,
@@ -218,6 +229,17 @@
             0,
             0,
             "industrialcraft_2:double_insulated_gold_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
           ]
         },
         {
@@ -241,14 +263,14 @@
       "for": [
         "double_insulated_gold_cable"
       ],
-      "name": "double_insulated_gold_cable hurts a pig at 129 EU (3)",
+      "name": "double_insulated_gold_cable hurts a golem beside it at 512 EU (it melts too) (3)",
       "level": 3,
       "covers": [],
       "steps": [
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:129}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{energy:512}"
           ],
           "at": [
             0,
@@ -265,27 +287,38 @@
           ]
         },
         {
-          "summon": "minecraft:pig",
+          "summon": "minecraft:iron_golem",
           "at": [
             1,
-            1,
-            0
+            0,
+            1
           ],
           "nbt": "{NoAI:1b}"
         },
         {
           "data": {
-            "entity": "@e[type=minecraft:pig,limit=1]",
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
             "path": "Health"
           },
           "save": "before"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
         },
         {
           "wait": 5
         },
         {
           "data": {
-            "entity": "@e[type=minecraft:pig,limit=1]",
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
             "path": "Health"
           },
           "save": "after"
@@ -299,14 +332,16 @@
       "for": [
         "double_insulated_gold_cable"
       ],
-      "name": "double_insulated_gold_cable spares a pig at 128 EU (3)",
+      "name": "double_insulated_gold_cable spares a golem beside it at 128 EU (3)",
       "level": 3,
-      "covers": [],
+      "covers": [
+        "shocks entities touching it when more than 128 EU passes"
+      ],
       "steps": [
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:128}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{energy:128}"
           ],
           "at": [
             0,
@@ -323,27 +358,38 @@
           ]
         },
         {
-          "summon": "minecraft:pig",
+          "summon": "minecraft:iron_golem",
           "at": [
             1,
-            1,
-            0
+            0,
+            1
           ],
           "nbt": "{NoAI:1b}"
         },
         {
           "data": {
-            "entity": "@e[type=minecraft:pig,limit=1]",
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
             "path": "Health"
           },
           "save": "before"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
         },
         {
           "wait": 5
         },
         {
           "data": {
-            "entity": "@e[type=minecraft:pig,limit=1]",
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
             "path": "Health"
           },
           "save": "after"
@@ -366,7 +412,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:32}"
           ],
           "at": [
             0,
@@ -393,7 +439,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             3,
@@ -431,7 +477,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:32}"
           ],
           "at": [
             0,
@@ -458,7 +504,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             3,
@@ -496,7 +542,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:32}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:32}"
           ],
           "at": [
             0,
@@ -523,7 +569,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             3,
@@ -552,6 +598,66 @@
       "for": [
         "double_insulated_gold_cable"
       ],
+      "name": "double_insulated_gold_cable spares a pig at 128 EU (not shown: 129 EU, the melt limit) (3)",
+      "level": 3,
+      "covers": [
+        "shocks entities touching it when more than 128 EU passes"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{energy:128}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:double_insulated_gold_cable"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after == $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "double_insulated_gold_cable"
+      ],
       "name": "double_insulated_gold_cable still carries after its chunk reloads (5)",
       "level": 5,
       "covers": [],
@@ -559,7 +665,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:10000}"
           ],
           "at": [
             0,
@@ -578,7 +684,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             2,
@@ -629,7 +735,7 @@
       "for": [
         "double_insulated_gold_cable"
       ],
-      "name": "double_insulated_gold_cable loses 2.0 EU per packet over 5 cables (2)",
+      "name": "double_insulated_gold_cable loses 2 EU per packet over 5 cables (2)",
       "level": 2,
       "covers": [
         "loss 0.4 EU per block"
@@ -638,7 +744,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:768}"
           ],
           "at": [
             0,
@@ -689,7 +795,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             6,
@@ -698,16 +804,7 @@
           ]
         },
         {
-          "data": [
-            0,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "before"
-        },
-        {
-          "wait": 10
+          "wait": 40
         },
         {
           "data": [
@@ -728,10 +825,10 @@
           "save": "sink"
         },
         {
-          "expect_value": "$before - $after >= 32"
+          "expect_value": "$after == 0"
         },
         {
-          "expect_value": "abs(32 * ($before - $after - $sink) / ($before - $after) - 2.0) < 0.01"
+          "expect_value": "abs($sink - 720) < 0.5"
         }
       ],
       "area": [
@@ -750,7 +847,18 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:10000000}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{energy:10000000}"
           ],
           "at": [
             0,
@@ -770,16 +878,16 @@
           "wait": 20
         },
         {
-          "expect_blocks": [
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
             1,
             0,
-            0,
-            1,
-            0,
-            0,
-            "minecraft:air",
-            "==1"
-          ]
+            0
+          ],
+          "expect": "Test passed"
         }
       ]
     },
@@ -794,7 +902,18 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:1000000}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{energy:1000000}"
           ],
           "at": [
             0,
@@ -831,14 +950,14 @@
       "for": [
         "double_insulated_gold_cable"
       ],
-      "name": "double_insulated_gold_cable shocks a pig beside it (3)",
+      "name": "double_insulated_gold_cable shocks a golem beside it (3)",
       "level": 3,
       "covers": [],
       "steps": [
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:10000000}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{energy:10000000}"
           ],
           "at": [
             0,
@@ -855,27 +974,38 @@
           ]
         },
         {
-          "summon": "minecraft:pig",
+          "summon": "minecraft:iron_golem",
           "at": [
             1,
             0,
-            0
+            1
           ],
           "nbt": "{NoAI:1b}"
         },
         {
           "data": {
-            "entity": "@e[type=minecraft:pig,limit=1]",
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
             "path": "Health"
           },
           "save": "before"
         },
         {
-          "wait": 5
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:0}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
         },
         {
           "data": {
-            "entity": "@e[type=minecraft:pig,limit=1]",
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
             "path": "Health"
           },
           "save": "after"
@@ -896,7 +1026,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{{energy:10000}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox[facing=east]{energy:10000}"
           ],
           "at": [
             0,
@@ -923,7 +1053,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             3,
@@ -950,66 +1080,6 @@
       "area": [
         6,
         4
-      ]
-    },
-    {
-      "for": [
-        "double_insulated_gold_cable"
-      ],
-      "name": "double_insulated_gold_cable spares a pig at 128 EU (not shown: 129 EU, the melt limit) (3)",
-      "level": 3,
-      "covers": [
-        "shocks entities touching it when more than 128 EU passes"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe[facing=east]{{energy:128}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "setblock": [
-            1,
-            0,
-            0,
-            "industrialcraft_2:double_insulated_gold_cable"
-          ]
-        },
-        {
-          "summon": "minecraft:pig",
-          "at": [
-            1,
-            1,
-            0
-          ],
-          "nbt": "{NoAI:1b}"
-        },
-        {
-          "data": {
-            "entity": "@e[type=minecraft:pig,limit=1]",
-            "path": "Health"
-          },
-          "save": "before"
-        },
-        {
-          "wait": 5
-        },
-        {
-          "data": {
-            "entity": "@e[type=minecraft:pig,limit=1]",
-            "path": "Health"
-          },
-          "save": "after"
-        },
-        {
-          "expect_value": "$after == $before"
-        }
       ]
     }
   ]

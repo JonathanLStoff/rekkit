@@ -74,6 +74,245 @@
           "command": "gamemode creative"
         }
       ]
+    },
+    {
+      "name": "disjunction adds 6 damage per level against endermen",
+      "for": [
+        "athame"
+      ],
+      "level": 2,
+      "covers": [
+        "Disjunction: +6 damage per level against Endermen and the Ender Dragon"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:enderman",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,Health:40f,PersistenceRequired:1b}"
+        },
+        {
+          "give": "redpower_2:athame"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "select",
+            "redpower_2:athame"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "enchant @s redpower_2:disjunction 2"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:enderman",
+          "radius": 6
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:enderman,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "expect_value": "hp == 3"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "vorpal beheads a zombie left at -20 health or lower with a level 4 blow, dropping a zombie_head",
+      "for": [
+        "athame"
+      ],
+      "level": 4,
+      "covers": [
+        "vorpal beheads a zombie left at -20 health or lower with a level 4 blow, dropping a zombie_head"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,Health:5f,PersistenceRequired:1b}"
+        },
+        {
+          "command": "give @s minecraft:diamond_sword[attribute_modifiers=[{type:\"minecraft:attack_damage\",amount:50,id:\"rekkit:test_vorpal\",operation:\"add_value\",slot:\"mainhand\"}]]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "select",
+            "minecraft:diamond_sword"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "enchant @s redpower_2:vorpal 4"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:zombie",
+          "radius": 6
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombie",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:zombie_head",
+            ">=1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "vorpal drops no zombie_head from the same blow without the enchantment",
+      "for": [
+        "athame"
+      ],
+      "level": 4,
+      "covers": [
+        "vorpal drops no zombie_head from the same blow without the enchantment"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,Health:5f,PersistenceRequired:1b}"
+        },
+        {
+          "command": "give @s minecraft:diamond_sword[attribute_modifiers=[{type:\"minecraft:attack_damage\",amount:50,id:\"rekkit:test_vorpal\",operation:\"add_value\",slot:\"mainhand\"}]]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "select",
+            "minecraft:diamond_sword"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:zombie",
+          "radius": 6
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombie",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:zombie_head",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
     }
   ]
 }

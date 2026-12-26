@@ -20,7 +20,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:lappack\",count:1,components:{{\"minecraft:custom_data\":{{charge:299999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfe{energy:60000,Items:[{Slot:0b,id:\"industrialcraft_2:lappack\",count:1,components:{\"minecraft:custom_data\":{charge:299999}}}]}"
           ],
           "at": [
             0,
@@ -84,51 +84,66 @@
       "for": [
         "lappack"
       ],
-      "name": "lappack gives 250 EU a tick to the tool in hand (not shown: the other sides) (2)",
+      "name": "lappack charges the electric hoe in hand when it is used (not shown: the other sides) (2)",
       "level": 2,
       "covers": [
         "gives EU out at 250 per tick"
       ],
       "steps": [
         {
-          "equip": "industrialcraft_2:lappack[custom_data={charge:300000}]",
-          "slot": "chest"
+          "command": "gamemode survival @s"
         },
         {
-          "give": "industrialcraft_2:electric_hoe[custom_data={charge:0}]",
-          "count": 1
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "equip": "industrialcraft_2:lappack[custom_data={charge:300000}]",
+          "slot": "chest"
         },
         {
           "hold": "industrialcraft_2:electric_hoe[custom_data={charge:0}]"
         },
         {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
           "ctl": [
             "command",
             "data get entity @s SelectedItem"
           ],
           "save": {
-            "name": "t0",
+            "name": "c1",
             "regex": "charge\\D+(\\d+)"
           }
         },
         {
-          "wait": 10
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:farmland",
+            "==1"
+          ]
         },
         {
-          "ctl": [
-            "command",
-            "data get entity @s SelectedItem"
-          ],
-          "save": {
-            "name": "t1",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "expect_value": "$t1 - $t0 >= 2000"
-        },
-        {
-          "expect_value": "$t1 - $t0 <= 3000"
+          "expect_value": "$c1 == 10000"
         }
       ]
     }

@@ -551,7 +551,6 @@
 | `redpower_2:battery` | Battery (Alias) | Alias for `redpower_2:battery_powered` |
 | `redpower_2:floppy_disk` | Floppy Disk (Alias) | Alias for `redpower_2:blank_disk` |
 | `redpower_2:handsaw` | Handsaw (Alias) | Alias for `redpower_2:iron_handsaw` |
-| `redpower_2:logic_tile` | Logic Tile (Generic) | Scaffold alias for logic tiles |
 | `redpower_2:ribbon_cable` | Ribbon Cable (Item) | Item representation of ribbon cable |
 | `redpower_2:sickle` | Sickle (Alias) | Alias for `redpower_2:iron_sickle` |
 | `redpower_2:tungsten_ingot` | Tungsten Ingot | `ItemParts` meta 51 / ore dictionary |

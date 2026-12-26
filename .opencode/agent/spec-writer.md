@@ -34,7 +34,7 @@ Complete registry and the Recipes, Hazards and Hooks sections; and
 <id>.features.json with every block, item and subsystem (ids, names, `java`),
 no attributes yet. Merge across versions (newest wins where they share a
 feature, older-only features stay, tagged with their version). Leave out what
-Minecraft 26.3 already has (copper ingot, ore and block, nuggets, paper): the
+Minecraft 26.4.1 already has (copper ingot, ore and block, nuggets, paper): the
 port's recipes use `minecraft:<id>` or a `c:` tag; mark what another ported mod
 owns `"shared_with": "<mod>"`; a different thing with a vanilla name gets
 `"not_vanilla": "why"` (`make contract-check MOD=<id> OWNER=spec-writer`

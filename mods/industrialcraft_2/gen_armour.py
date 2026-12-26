@@ -47,9 +47,9 @@ def components(name, slot, armour_set, points):
     out = {"minecraft:equippable": {"slot": slot, "asset_id": f"{MOD}:{armour_set}",
                                     "equip_sound": EQUIP_SOUND}}
     if points is not None:
-        out["minecraft:attribute_modifiers"] = {"modifiers": [{
+        out["minecraft:attribute_modifiers"] = [{
             "type": "minecraft:armor", "id": f"{MOD}:{name}", "amount": points,
-            "operation": "add_value", "slot": slot}]}
+            "operation": "add_value", "slot": slot}]
         # IC2.java:450: IC2_BRONZE and IC2_ALLOY.
         alloy = armour_set == "alloy"
         out["minecraft:enchantable"] = {"value": 12 if alloy else 9}

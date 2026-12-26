@@ -220,7 +220,7 @@ Read as a diff against the dark matter furnace above. Everything not listed here
 | 2..13 | `11 + m*18, 8 + n*18`, index `m*4+n+2`, m 0..2, n 0..3 | feed inputs |
 | 14 | 125,35 | output |
 | 15..26 | `147 + o*18, 8 + p*18`, index `o*4+p+15`, o 0..2, p 0..3 | overflow outputs |
-- Player main `(24 + k*18, 84 + i*18)`. Hotbar: same as DM, `(8 + j*18, 142)` (the diff showed no change there).
+- Player main `(24 + k*18, 84 + i*18)`. Hotbar `(24 + j*18, 142)` (ContainerRMFurnace.java line 35).
 
 ### GUI (GuiRMFurnace)
 - Texture `/ee/art/gui/rmfurnace.png`. Size 209 x 165 (`b` = 209; `c` unchanged = 165).

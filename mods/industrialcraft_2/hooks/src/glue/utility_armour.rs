@@ -12,7 +12,8 @@ fn charge_piece(piece: &mut Piece, eu: i32) {
         return;
     };
     let held = kit::charge_of(&piece.item);
-    let took = electric_item::charge(spec, held, eu, 1, false);
+    // Java `ElectricItem.charge(chest, n, Integer.MAX_VALUE, true, false)`: no tier limit.
+    let took = electric_item::charge(spec, held, eu, i32::MAX, true);
     if took > 0 {
         kit::set_charge(&mut piece.item, held + took);
         piece.dirty = true;

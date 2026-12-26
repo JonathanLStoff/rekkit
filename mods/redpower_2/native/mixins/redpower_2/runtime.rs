@@ -46,6 +46,8 @@ pub mod rekkit_core {
             pub const EU_STORED: &str = "eu_stored";
             pub const EU_CAPACITY: &str = "eu_capacity";
             pub const EU_MAX_TIER: &str = "eu_max_tier";
+            pub const RF_STORED: &str = "rf_stored";
+            pub const RF_CAPACITY: &str = "rf_capacity";
             pub const MJ_STORED: &str = "mj_stored";
             pub const MJ_CAPACITY: &str = "mj_capacity";
             pub const BT_VOLTAGE: &str = "bt_voltage";
@@ -381,6 +383,52 @@ pub mod rekkit_core {
             }
         }
 
+        /// Redstone Flux (RF) buffer: intentionally separate from [`EuStorage`] and [`MjBuffer`],
+        /// while sharing the same canonical conversion bridge via [`EnergyUnit::RF`] and [`convert_energy`].
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+        pub struct RfBuffer {
+            pub stored_rf: u64,
+            pub capacity_rf: u64,
+            pub max_receive_rf: u64,
+            pub max_extract_rf: u64,
+        }
+
+        impl RfBuffer {
+            pub const fn new(capacity_rf: u64, max_receive_rf: u64, max_extract_rf: u64) -> Self {
+                Self {
+                    stored_rf: 0,
+                    capacity_rf,
+                    max_receive_rf,
+                    max_extract_rf,
+                }
+            }
+
+            pub fn receive(&mut self, amount_rf: u64, simulate: bool) -> u64 {
+                let room = self.capacity_rf.saturating_sub(self.stored_rf);
+                let accepted = amount_rf.min(self.max_receive_rf).min(room);
+                if !simulate {
+                    self.stored_rf += accepted;
+                }
+                accepted
+            }
+
+            pub fn extract(&mut self, max_rf: u64, simulate: bool) -> u64 {
+                let taken = max_rf.min(self.max_extract_rf).min(self.stored_rf);
+                if !simulate {
+                    self.stored_rf -= taken;
+                }
+                taken
+            }
+
+            pub fn write_nbt(&self, nbt: &mut HashMap<String, String>) {
+                nbt.insert(nbt_keys::RF_STORED.to_string(), self.stored_rf.to_string());
+                nbt.insert(
+                    nbt_keys::RF_CAPACITY.to_string(),
+                    self.capacity_rf.to_string(),
+                );
+            }
+        }
+
         /// Energy units supported by Rekkit's cross-mod `Power Converters` / `AE1` bridge.
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
         pub enum EnergyUnit {
@@ -417,6 +465,171 @@ pub mod rekkit_core {
                 EnergyUnit::RF => mj * 10.0,
                 EnergyUnit::BlutricityWatt => mj * 6.25,
             }
+        }
+    }
+
+    // ============================================================================
+    // 1b. Shared Ores, Metals, Gems, Organics & Common Cross-Mod Items
+    // ============================================================================
+
+    /// Canonical shared materials and cross-mod item equivalence (pooled in `rekkit_core` so every
+    /// mod's recipes, machines, and hooks interoperate on tin, copper, silver, bronze, brass, steel,
+    /// lead, uranium, rubber, oil/fuel, gems, gears, empty cells, and wrenches via `c:` tags).
+    pub mod materials {
+        use super::*;
+
+        pub mod tags {
+            pub const ORE_TIN: &str = "c:ores/tin";
+            pub const INGOT_TIN: &str = "c:ingots/tin";
+            pub const DUST_TIN: &str = "c:dusts/tin";
+            pub const BLOCK_TIN: &str = "c:storage_blocks/tin";
+
+            pub const ORE_COPPER: &str = "c:ores/copper";
+            pub const INGOT_COPPER: &str = "c:ingots/copper";
+            pub const DUST_COPPER: &str = "c:dusts/copper";
+
+            pub const ORE_SILVER: &str = "c:ores/silver";
+            pub const INGOT_SILVER: &str = "c:ingots/silver";
+            pub const DUST_SILVER: &str = "c:dusts/silver";
+            pub const BLOCK_SILVER: &str = "c:storage_blocks/silver";
+
+            pub const ORE_LEAD: &str = "c:ores/lead";
+            pub const INGOT_LEAD: &str = "c:ingots/lead";
+            pub const DUST_LEAD: &str = "c:dusts/lead";
+
+            pub const INGOT_BRONZE: &str = "c:ingots/bronze";
+            pub const DUST_BRONZE: &str = "c:dusts/bronze";
+            pub const INGOT_BRASS: &str = "c:ingots/brass";
+            pub const INGOT_STEEL: &str = "c:ingots/steel";
+
+            pub const ORE_TUNGSTEN: &str = "c:ores/tungsten";
+            pub const ORE_URANIUM: &str = "c:ores/uranium";
+            pub const ORE_NIKOLITE: &str = "c:ores/nikolite";
+
+            pub const GEM_RUBY: &str = "c:gems/ruby";
+            pub const GEM_SAPPHIRE: &str = "c:gems/sapphire";
+            pub const GEM_GREEN_SAPPHIRE: &str = "c:gems/green_sapphire";
+
+            pub const RUBBER: &str = "c:rubber";
+            pub const RESIN: &str = "c:resin";
+            pub const EMPTY_CELL: &str = "c:empty_cells";
+            pub const WRENCH: &str = "c:tools/wrench";
+            pub const GEAR_WOOD: &str = "c:gears/wood";
+            pub const GEAR_STONE: &str = "c:gears/stone";
+            pub const GEAR_IRON: &str = "c:gears/iron";
+            pub const GEAR_GOLD: &str = "c:gears/gold";
+            pub const GEAR_DIAMOND: &str = "c:gears/diamond";
+            pub const FLUID_OIL: &str = "c:oil";
+            pub const FLUID_FUEL: &str = "c:fuel";
+        }
+
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+        pub enum SharedMaterial {
+            OreTin,
+            IngotTin,
+            DustTin,
+            OreCopper,
+            IngotCopper,
+            DustCopper,
+            OreSilver,
+            IngotSilver,
+            DustSilver,
+            OreLead,
+            IngotLead,
+            IngotBronze,
+            IngotBrass,
+            IngotSteel,
+            OreTungsten,
+            OreUranium,
+            OreNikolite,
+            GemRuby,
+            GemSapphire,
+            GemGreenSapphire,
+            Rubber,
+            EmptyCell,
+            Wrench,
+        }
+
+        impl SharedMaterial {
+            pub const fn tag(self) -> &'static str {
+                match self {
+                    Self::OreTin => tags::ORE_TIN,
+                    Self::IngotTin => tags::INGOT_TIN,
+                    Self::DustTin => tags::DUST_TIN,
+                    Self::OreCopper => tags::ORE_COPPER,
+                    Self::IngotCopper => tags::INGOT_COPPER,
+                    Self::DustCopper => tags::DUST_COPPER,
+                    Self::OreSilver => tags::ORE_SILVER,
+                    Self::IngotSilver => tags::INGOT_SILVER,
+                    Self::DustSilver => tags::DUST_SILVER,
+                    Self::OreLead => tags::ORE_LEAD,
+                    Self::IngotLead => tags::INGOT_LEAD,
+                    Self::IngotBronze => tags::INGOT_BRONZE,
+                    Self::IngotBrass => tags::INGOT_BRASS,
+                    Self::IngotSteel => tags::INGOT_STEEL,
+                    Self::OreTungsten => tags::ORE_TUNGSTEN,
+                    Self::OreUranium => tags::ORE_URANIUM,
+                    Self::OreNikolite => tags::ORE_NIKOLITE,
+                    Self::GemRuby => tags::GEM_RUBY,
+                    Self::GemSapphire => tags::GEM_SAPPHIRE,
+                    Self::GemGreenSapphire => tags::GEM_GREEN_SAPPHIRE,
+                    Self::Rubber => tags::RUBBER,
+                    Self::EmptyCell => tags::EMPTY_CELL,
+                    Self::Wrench => tags::WRENCH,
+                }
+            }
+        }
+
+        /// Classify any namespaced block/item ID (from any Rekkit mod or vanilla) into a shared material.
+        pub fn classify(id: &str) -> Option<SharedMaterial> {
+            let path = id.split_once(':').map(|(_, p)| p).unwrap_or(id);
+            match path {
+                "ore_tin" | "tin_ore" => Some(SharedMaterial::OreTin),
+                "tin_ingot" | "ingot_tin" => Some(SharedMaterial::IngotTin),
+                "tin_dust" | "dust_tin" => Some(SharedMaterial::DustTin),
+                "ore_copper" | "copper_ore" | "deepslate_copper_ore" => {
+                    Some(SharedMaterial::OreCopper)
+                }
+                "copper_ingot" | "ingot_copper" => Some(SharedMaterial::IngotCopper),
+                "copper_dust" | "dust_copper" => Some(SharedMaterial::DustCopper),
+                "ore_silver" | "silver_ore" => Some(SharedMaterial::OreSilver),
+                "silver_ingot" | "ingot_silver" => Some(SharedMaterial::IngotSilver),
+                "silver_dust" | "dust_silver" => Some(SharedMaterial::DustSilver),
+                "ore_lead" | "lead_ore" => Some(SharedMaterial::OreLead),
+                "lead_ingot" | "ingot_lead" => Some(SharedMaterial::IngotLead),
+                "bronze_ingot" | "ingot_bronze" => Some(SharedMaterial::IngotBronze),
+                "brass_ingot" | "ingot_brass" => Some(SharedMaterial::IngotBrass),
+                "steel_ingot" | "ingot_steel" | "refined_iron_ingot" => {
+                    Some(SharedMaterial::IngotSteel)
+                }
+                "ore_tungsten" | "tungsten_ore" => Some(SharedMaterial::OreTungsten),
+                "ore_uranium" | "uranium_ore" => Some(SharedMaterial::OreUranium),
+                "ore_nikolite" | "nikolite_ore" => Some(SharedMaterial::OreNikolite),
+                "ruby" | "gem_ruby" => Some(SharedMaterial::GemRuby),
+                "sapphire" | "gem_sapphire" => Some(SharedMaterial::GemSapphire),
+                "green_sapphire" | "gem_green_sapphire" => Some(SharedMaterial::GemGreenSapphire),
+                "rubber" | "rubber_bar" => Some(SharedMaterial::Rubber),
+                "empty_cell" | "cell" => Some(SharedMaterial::EmptyCell),
+                "wrench" | "electric_wrench" | "screwdriver" | "sonic_screwdriver" => {
+                    Some(SharedMaterial::Wrench)
+                }
+                _ => None,
+            }
+        }
+
+        pub fn canonical_tag(id: &str) -> Option<&'static str> {
+            classify(id).map(SharedMaterial::tag)
+        }
+
+        pub fn same_material(a: &str, b: &str) -> bool {
+            if a == b {
+                return true;
+            }
+            matches!((classify(a), classify(b)), (Some(ma), Some(mb)) if ma == mb)
+        }
+
+        pub fn is_wrench(id: &str) -> bool {
+            classify(id) == Some(SharedMaterial::Wrench)
         }
     }
 
@@ -1264,6 +1477,28 @@ pub mod rekkit_core {
                 }
             }
 
+            /// The name as the game writes it in ids and states (`light_blue`).
+            pub const fn id(self) -> &'static str {
+                match self {
+                    Self::White => "white",
+                    Self::Orange => "orange",
+                    Self::Magenta => "magenta",
+                    Self::LightBlue => "light_blue",
+                    Self::Yellow => "yellow",
+                    Self::Lime => "lime",
+                    Self::Pink => "pink",
+                    Self::Gray => "gray",
+                    Self::LightGray => "light_gray",
+                    Self::Cyan => "cyan",
+                    Self::Purple => "purple",
+                    Self::Blue => "blue",
+                    Self::Brown => "brown",
+                    Self::Green => "green",
+                    Self::Red => "red",
+                    Self::Black => "black",
+                }
+            }
+
             pub const fn bit(self) -> u16 {
                 1u16 << (self as u8)
             }
@@ -2055,7 +2290,7 @@ pub mod rp2 {
                 assert!(!can_enchant_disjunction("minecraft:diamond_sword"));
                 assert!(!can_enchant_disjunction("minecraft:iron_sword"));
                 assert!(!can_enchant_disjunction("redpower_2:ruby_sword"));
-                assert!(!can_enchant_disjunction("redpower_2:iron_sickle"));
+                assert!(!can_enchant_disjunction("redpower_2:sickle"));
             }
 
             #[test]
@@ -7704,6 +7939,19 @@ pub mod rp2 {
                 data
             }
 
+            /// The characters of a terminal's saved screen (hex), two a number, as `characters` reads them.
+            pub fn cells(hex: &str) -> Vec<i32> {
+                let digits = hex.as_bytes().as_chunks::<4>().0;
+                let byte = |pair: &[u8]| {
+                    let text = std::str::from_utf8(pair).ok();
+                    text.and_then(|text| u8::from_str_radix(text, 16).ok())
+                        .unwrap_or(b' ')
+                };
+                let pair =
+                    |four: &[u8; 4]| i16::from_le_bytes([byte(&four[..2]), byte(&four[2..])]);
+                digits.iter().map(|four| i32::from(pair(four))).collect()
+            }
+
             /// The terminal's characters from its data slots, the cursor drawn in: a set high bit shows a
             /// character inverted.
             pub fn characters(data: &[i32], blink: bool) -> Vec<u8> {
@@ -9646,6 +9894,14 @@ pub mod rp2 {
                 pub output: ItemStack,
             }
 
+            /// What an alloy takes from any mod: the original's ore name, today's common item tag and our own item.
+            pub const SHARED_METALS: [(&str, &str, &str); 4] = [
+                ("ingotCopper", "c:ingots/copper", "minecraft:copper_ingot"),
+                ("ingotTin", "c:ingots/tin", "redpower_2:tin_ingot"),
+                ("ingotSilver", "c:ingots/silver", "redpower_2:silver_ingot"),
+                ("dustNikolite", "c:dusts/nikolite", "redpower_2:nikolite"),
+            ];
+
             /// Recipe registry shared by the machines (`CraftLib`).
             #[derive(Debug, Default, Clone)]
             pub struct CraftLib {
@@ -9682,9 +9938,13 @@ pub mod rp2 {
                         extra: None,
                     };
                     let rp = |n: &str| format!("redpower_2:{n}");
+                    for (ore, _, id) in SHARED_METALS {
+                        self.ores.register(ore, id, WILDCARD_DAMAGE);
+                    }
+                    let ore = OreStack::ore;
                     self.add_alloy_result(
                         out(&rp("red_alloy_ingot"), 1),
-                        vec![it("minecraft:redstone", 4), it("minecraft:copper_ingot", 1)],
+                        vec![it("minecraft:redstone", 4), ore("ingotCopper", 1)],
                     );
                     self.add_alloy_result(
                         out(&rp("red_alloy_ingot"), 1),
@@ -9692,15 +9952,15 @@ pub mod rp2 {
                     );
                     self.add_alloy_result(
                         out(&rp("blue_alloy_ingot"), 1),
-                        vec![it(&rp("nikolite"), 4), it(&rp("silver_ingot"), 1)],
+                        vec![ore("dustNikolite", 4), ore("ingotSilver", 1)],
                     );
                     self.add_alloy_result(
                         out(&rp("brass_ingot"), 4),
-                        vec![it("minecraft:copper_ingot", 3), it(&rp("tin_ingot"), 1)],
+                        vec![ore("ingotCopper", 3), ore("ingotTin", 1)],
                     );
                     self.add_alloy_result(
                         out(&rp("tinplate"), 4),
-                        vec![it("minecraft:iron_ingot", 2), it(&rp("tin_ingot"), 1)],
+                        vec![it("minecraft:iron_ingot", 2), ore("ingotTin", 1)],
                     );
                     for fuel in ["minecraft:coal", "minecraft:charcoal"] {
                         self.add_alloy_result(
@@ -9710,7 +9970,7 @@ pub mod rp2 {
                     }
                     self.add_alloy_result(
                         out(&rp("blue_doped_wafer"), 1),
-                        vec![it(&rp("silicon_wafer"), 1), it(&rp("nikolite"), 4)],
+                        vec![it(&rp("silicon_wafer"), 1), ore("dustNikolite", 4)],
                     );
                     self.add_alloy_result(
                         out(&rp("red_doped_wafer"), 1),
@@ -18508,7 +18768,7 @@ g 0\nf 1/1 2/2 3/3 4/4\ng 1_2\nf 4/4 3/3 2/2 1/1\nusemtl foo\n";
             pub fn swapped(id: &str, powered: bool) -> Option<&'static str> {
                 let (dark, lit, inverted) = match id.strip_prefix("redpower_2:")? {
                     "lamp_lit" => (LAMP_BLOCK_ID, "redpower_2:lamp_lit", false),
-                    "lamp_inverted" | "inverted_lamp" | "lamp_inverted_lit" => {
+                    "lamp_inverted" | "lamp_inverted_lit" => {
                         (LAMP_INVERTED_BLOCK_ID, LAMP_INVERTED_LIT_BLOCK_ID, true)
                     }
                     "lumar_fixture" | "lumar_fixture_lit" => (
@@ -23371,7 +23631,6 @@ g 0\nf 1/1 2/2 3/3 4/4\ng 1_2\nf 4/4 3/3 2/2 1/1\nusemtl foo\n";
             //!   - 5 = Write Sector
             //! - Floppy Disk Items:
             //!   - `redpower_2:blank_disk` (ItemDisk meta 0): Writable 256 KB magnetic disk
-            //!   - `redpower_2:floppy_disk` (ItemDisk meta 0): Alias for `blank_disk`
             //!   - `redpower_2:forth_boot_disk` (ItemDisk meta 1): RedPower Forth Boot Disk (`redforth.img`, read-only)
             //!   - `redpower_2:forth_extra_disk` (ItemDisk meta 2): RedPower Forth Extra Disk (`redforthxp.img`, read-only)
 
@@ -24036,7 +24295,7 @@ g 0\nf 1/1 2/2 3/3 4/4\ng 1_2\nf 4/4 3/3 2/2 1/1\nusemtl foo\n";
             /// Type of floppy disk.
             #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
             pub enum FloppyDiskType {
-                /// Meta 0: Blank Floppy Disk (`redpower_2:blank_disk` / `redpower_2:floppy_disk`).
+                /// Meta 0: Blank Floppy Disk (`redpower_2:blank_disk`).
                 Blank,
                 /// Meta 1: RedPower Forth Boot Disk (`redpower_2:forth_boot_disk`).
                 ForthBoot,
@@ -24119,9 +24378,7 @@ g 0\nf 1/1 2/2 3/3 4/4\ng 1_2\nf 4/4 3/3 2/2 1/1\nusemtl foo\n";
                 /// Construct a disk from its mod item identifier.
                 pub fn from_item_id(item_id: &str) -> Option<Self> {
                     match item_id {
-                        "redpower_2:blank_disk" | "redpower_2:floppy_disk" => {
-                            Some(Self::new_blank())
-                        }
+                        "redpower_2:blank_disk" => Some(Self::new_blank()),
                         "redpower_2:forth_boot_disk" => Some(Self::new_forth_boot()),
                         "redpower_2:forth_extra_disk" => Some(Self::new_forth_extra()),
                         _ => None,
@@ -45379,7 +45636,7 @@ pub const GEAR: [Part; 32] = [
     ];
 
     /// All 88 canonical item IDs declared in `planning/mods/redpower_2.md` §6.2.
-    pub const ITEM_IDS: [&str; 130] = [
+    pub const ITEM_IDS: [&str; 128] = [
         "redpower_2:lumar",
         "redpower_2:orange_lumar",
         "redpower_2:magenta_lumar",
@@ -45417,8 +45674,7 @@ pub const GEAR: [Part; 32] = [
         "redpower_2:canvas",
         "redpower_2:silver_nugget",
         "redpower_2:tin_nugget",
-        "redpower_2:dye_indigo",
-        "redpower_2:iron_handsaw",
+        "redpower_2:indigo_dye",
         "redpower_2:diamond_handsaw",
         "redpower_2:screwdriver",
         "redpower_2:diamond_drawplate",
@@ -45455,7 +45711,6 @@ pub const GEAR: [Part; 32] = [
         "redpower_2:sapphire_handsaw",
         "redpower_2:wood_sickle",
         "redpower_2:stone_sickle",
-        "redpower_2:iron_sickle",
         "redpower_2:diamond_sickle",
         "redpower_2:gold_sickle",
         "redpower_2:ruby_sickle",
@@ -46664,9 +46919,9 @@ pub const GEAR: [Part; 32] = [
 
     pub const BT_BATTERY_EMPTY_ID: &str = "redpower_2:battery_empty";
     pub const BT_BATTERY_POWERED_ID: &str = "redpower_2:battery_powered";
-    /// Whether `id` is a charged BT Battery; the pack also has a plain `battery`, which is the same.
+    /// Whether `id` is a charged BT Battery;.
     pub fn is_bt_battery(id: &str) -> bool {
-        id == BT_BATTERY_POWERED_ID || id == "redpower_2:battery"
+        id == BT_BATTERY_POWERED_ID
     }
     /// What takes charge from a battery or the bench (`IChargeable`); a battery itself does not.
     pub fn is_chargeable(id: &str) -> bool {

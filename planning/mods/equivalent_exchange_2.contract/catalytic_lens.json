@@ -1,0 +1,371 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#73",
+  "max_stack": 1,
+  "durability": 71,
+  "max_charge": 7,
+  "scenarios": [
+    {
+      "for": [
+        "catalytic_lens"
+      ],
+      "name": "catalytic_lens right click on a block breaks #1 (2)",
+      "level": 2,
+      "covers": [
+        "right click on a block breaks a 3 wide area (charge+1)^2 deep, as the destruction catalyst does"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSS",
+                "SSS",
+                "SSS",
+                "SSS"
+              ],
+              [
+                "SSS",
+                "SSS",
+                "SSS",
+                "SSS"
+              ],
+              [
+                "SSS",
+                "SSS",
+                "SSS",
+                "SSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              -1,
+              -1,
+              0
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "equivalent_exchange_2:alchemical_coal",
+          "count": 1
+        },
+        {
+          "use": "equivalent_exchange_2:catalytic_lens[custom_data={charged:'{\"charge\":1}'}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "blocks": [
+            -1,
+            -1,
+            0,
+            1,
+            1,
+            3
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 0"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            4,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "catalytic_lens"
+      ],
+      "name": "catalytic_lens its maximum charge is 7 #1 (2)",
+      "level": 2,
+      "covers": [
+        "its maximum charge is 7"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_exchange_2:catalytic_lens[custom_data={charged:'{\"charge\":0}'}]"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "up",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$up == 7"
+        }
+      ]
+    },
+    {
+      "for": [
+        "catalytic_lens"
+      ],
+      "name": "catalytic lens released at charge 0 blows dirt and takes 3 coal (2)",
+      "level": 2,
+      "covers": [
+        "the release key fires a hyperkinesis projectile of power (charge+1)/2, cost 1 to 4 by charge (ItemHyperCatalyst.java:328-333)"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:dirt"
+            },
+            "at": [
+              -3,
+              -1,
+              6
+            ]
+          }
+        },
+        {
+          "blocks": [
+            -3,
+            -1,
+            6,
+            3,
+            3,
+            6,
+            "minecraft:dirt"
+          ],
+          "save": "before"
+        },
+        {
+          "give": "minecraft:coal",
+          "count": 10
+        },
+        {
+          "give": "equivalent_exchange_2:catalytic_lens[custom_data={charged:'{\"charge\":0}'}]",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_exchange_2:catalytic_lens[custom_data={charged:'{\"charge\":0}'}]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "key": "r",
+          "seconds": 0.2
+        },
+        {
+          "wait": 30
+        },
+        {
+          "blocks": [
+            -3,
+            -1,
+            6,
+            3,
+            3,
+            6,
+            "minecraft:dirt"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$before - $after >= 1"
+        },
+        {
+          "expect_item": [
+            "minecraft:coal",
+            "==7"
+          ]
+        }
+      ],
+      "area": [
+        24,
+        24
+      ]
+    },
+    {
+      "for": [
+        "catalytic_lens"
+      ],
+      "name": "catalytic lens in air at charge 0 sweeps the dirt in front of the player (2)",
+      "level": 2,
+      "covers": [
+        "right click in air sweeps from the player (ItemHyperCatalyst.java:313-321, destruct sound and doBreak2); right click on a block sweeps from the block"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:dirt"
+            },
+            "at": [
+              -3,
+              -1,
+              -1
+            ]
+          }
+        },
+        {
+          "blocks": [
+            -3,
+            -1,
+            -1,
+            3,
+            3,
+            -1,
+            "minecraft:dirt"
+          ],
+          "save": "before"
+        },
+        {
+          "give": "minecraft:coal",
+          "count": 10
+        },
+        {
+          "give": "equivalent_exchange_2:catalytic_lens[custom_data={charged:'{\"charge\":0}'}]",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_exchange_2:catalytic_lens[custom_data={charged:'{\"charge\":0}'}]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 30
+        },
+        {
+          "blocks": [
+            -3,
+            -1,
+            -1,
+            3,
+            3,
+            -1,
+            "minecraft:dirt"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$before - $after >= 1"
+        }
+      ],
+      "area": [
+        24,
+        24
+      ]
+    }
+  ]
+}

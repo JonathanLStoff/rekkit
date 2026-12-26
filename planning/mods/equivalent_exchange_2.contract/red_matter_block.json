@@ -1,0 +1,139 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "down": "ee/art/sprites/eqexterra.png#15",
+    "up": "ee/art/sprites/eqexterra.png#15",
+    "north": "ee/art/sprites/eqexterra.png#15",
+    "south": "ee/art/sprites/eqexterra.png#15",
+    "west": "ee/art/sprites/eqexterra.png#15",
+    "east": "ee/art/sprites/eqexterra.png#15"
+  },
+  "gui": null,
+  "light": 0,
+  "scenarios": [
+    {
+      "for": [
+        "red_matter_block"
+      ],
+      "name": "RM Block is placed with its shape",
+      "level": 1,
+      "covers": [
+        "keeps its shape"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_exchange_2:red_matter_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "equivalent_exchange_2:red_matter_block"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_matter_block"
+      ],
+      "name": "red_matter_block has no logic and no block entity (3)",
+      "level": 3,
+      "covers": [
+        "a block with no logic: it never ticks and draws the red matter side texture on every face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_exchange_2:red_matter_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "not a block entity"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_matter_block"
+      ],
+      "name": "red_matter_block survives a tnt blast that breaks dirt beside it (3)",
+      "level": 3,
+      "covers": [
+        "its hardness is 2000000 and breaking it drops one of itself"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_exchange_2:red_matter_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "equivalent_exchange_2:red_matter_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

@@ -38,6 +38,51 @@
       "for": [
         "wind_mill"
       ],
+      "name": "its screen shows its slots (2)",
+      "level": 2,
+      "covers": [
+        "charge slot at [80,26]"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:wind_mill"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "industrialcraft_2:re_battery",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wind_mill"
+      ],
       "name": "keeps its energy (5)",
       "level": 5,
       "covers": [],
@@ -45,7 +90,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:wind_mill{{energy:1000}}"
+            "setblock {x} {y} {z} industrialcraft_2:wind_mill{energy:1000}"
           ],
           "at": [
             0,
@@ -84,43 +129,147 @@
       "for": [
         "wind_mill"
       ],
-      "name": "its screen shows its slots (2)",
+      "name": "the wind mill's GUI shows a power gauge and an overheat gauge (not shown: which is full, and by how much) (2)",
       "level": 2,
       "covers": [
-        "charge slot at [80,26]"
+        "GUI with a power gauge and an overheat gauge"
       ],
       "steps": [
         {
           "setblock": [
-            0,
-            0,
+            3,
+            60,
             0,
             "industrialcraft_2:wind_mill"
           ]
         },
         {
+          "setblock": [
+            0,
+            180,
+            0,
+            "industrialcraft_2:wind_mill"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "setblock": [
+            3,
+            59,
+            -3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            60,
+            -3
+          ]
+        },
+        {
           "ctl": [
-            "command",
-            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1}}]}}"
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            60,
+            0
+          ]
+        },
+        {
+          "interact": [
+            3,
+            60,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "low"
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            179,
+            -3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            180,
+            -3
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
           ],
           "at": [
             0,
-            0,
+            180,
             0
           ]
         },
         {
           "interact": [
             0,
-            0,
+            180,
             0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "high",
+            "diff_from": "low",
+            "region": [
+              0.46,
+              0.33,
+              0.53,
+              0.42
+            ]
+          }
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "setblock": [
+            3,
+            59,
+            -3,
+            "minecraft:air"
           ]
         },
         {
-          "expect_slot": [
+          "setblock": [
             0,
-            "industrialcraft_2:re_battery",
-            "==1"
+            179,
+            -3,
+            "minecraft:air"
           ]
         }
       ]
@@ -155,22 +304,34 @@
           "wait": 700
         },
         {
-          "data": [
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
             0,
             180,
-            0,
-            "energy"
+            0
           ],
-          "save": "high"
+          "save": {
+            "name": "high",
+            "regex": "subproduction\\D+(\\d+)"
+          }
         },
         {
-          "data": [
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
             0,
             60,
-            0,
-            "energy"
+            0
           ],
-          "save": "low"
+          "save": {
+            "name": "low",
+            "regex": "subproduction\\D+(\\d+)"
+          }
         },
         {
           "expect_value": "$high > $low"
@@ -261,7 +422,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:wind_mill{{state:'{{\"obscured\":-1000000}}'}}"
+            "setblock {x} {y} {z} industrialcraft_2:wind_mill{state:'{\"ticker\":1,\"obscured\":-1000000}'}"
           ],
           "at": [
             0,
@@ -275,7 +436,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:wind_mill{{state:'{{\"obscured\":-1000000}}'}}"
+            "setblock {x} {y} {z} industrialcraft_2:wind_mill{state:'{\"ticker\":1,\"obscured\":-1000000}'}"
           ],
           "at": [
             3,

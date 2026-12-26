@@ -70,6 +70,8 @@ def shows(x, y, z, block, regex=""):
 
 def became(x, y, z, block):
     """Exactly this block is here now, where the scenario put another."""
+    if block == "minecraft:air":  # `blocks` lists no air, so a count can't see it
+        return {"ctl": ["command", "execute if block {x} {y} {z} minecraft:air"], "at": [x, y, z], "expect": "Test passed"}
     return {"expect_blocks": [x, y, z, x, y, z, block, "==1"]}
 
 

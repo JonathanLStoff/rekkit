@@ -14,6 +14,7 @@ MAX_TURNS="${SWARM_MAX_TURNS:-120}"
 MAX_PASSES=0
 MAX_CONSECUTIVE_ERRORS=6
 IDLE_SECONDS=180
+LIMIT_WAIT_SECONDS="${SWARM_LIMIT_WAIT_SECONDS:-${LIMIT_WAIT_SECONDS:-18000}}"
 REMOTE_CONTROL="auto"
 PINNED_MOD="${MOD:-}"
 PROMPT_FILE=""
@@ -34,6 +35,8 @@ while [ $# -gt 0 ]; do
     --no-agent-teams) AGENT_TEAMS=0; shift ;;
     --max-passes) MAX_PASSES="$2"; shift 2 ;;
     --idle-seconds) IDLE_SECONDS="$2"; shift 2 ;;
+    --limit-wait-seconds) LIMIT_WAIT_SECONDS="$2"; shift 2 ;;
+    --no-limit-wait) LIMIT_WAIT_SECONDS=0; shift ;;
     --remote-control) REMOTE_CONTROL=1; shift ;;
     --no-remote-control) REMOTE_CONTROL=0; shift ;;
     --mod) PINNED_MOD="$2"; shift 2 ;;
@@ -141,7 +144,7 @@ completed = set()
 for fp in (completed_path, needs_live_path):
     if fp.is_file():
         for line in fp.read_text(encoding="utf-8", errors="replace").splitlines():
-            name = line.strip().split()[0] if line.strip() else ""
+            name = line.strip().split()[0].rstrip(":,") if line.strip() else ""
             if name and not name.startswith("#"):
                 completed.add(name)
 
@@ -151,12 +154,9 @@ priority_name_map = {
     "buildcraft": "buildcraft",
     "industrialcraft 2": "industrialcraft_2",
     "equivalent exchange 2": "equivalent_exchange_2",
-    "computercraft": "computercraft",
-    "applied energistics": "applied_energistics",
     "railcraft": "railcraft",
     "thermal expansion": "thermal_expansion",
     "forestry": "forestry",
-    "enderstorage": "enderstorage",
 }
 priority_order = []
 prio_file = root / "planning" / "priority.md"
@@ -179,7 +179,15 @@ if tracker is not None:
         epics = {}
         active = None
 
-skip = {"rekkit_core", "agrarian_skies_2_triage"}
+skip = {
+    "rekkit_core",
+    "agrarian_skies_2_triage",
+    # Already ported / replaced by official Horizon registry mods (playhorizon.dev/mods)
+    "enderstorage",
+    "computercraft",
+    "not_enough_items",
+    "applied_energistics",
+}
 queue = []
 
 def add(mod_id: str) -> None:
@@ -236,6 +244,29 @@ log() {
   printf '%s\n' "$line" | tee -a "$LOG_FILE"
 }
 
+wait_for_usage_reset() {
+  local total="$1"
+  local resume_at
+  resume_at="$("$PYTHON" -c "import datetime,sys; print((datetime.datetime.now()+datetime.timedelta(seconds=int(sys.argv[1]))).strftime('%Y-%m-%d %H:%M'))" "$total")"
+  local hrs=$((total / 3600))
+  local mins=$(((total % 3600) / 60))
+  log "Hit Claude usage/rate limit. Auto-waiting ${hrs}h ${mins}m (${total}s) until ~${resume_at} before resuming (Ctrl+C to stop)..."
+  local waited=0
+  while [ "$INTERRUPTED" = 0 ] && [ "$waited" -lt "$total" ]; do
+    local chunk=60
+    local rem=$((total - waited))
+    [ "$rem" -lt "$chunk" ] && chunk="$rem"
+    sleep "$chunk"
+    waited=$((waited + chunk))
+    if [ "$INTERRUPTED" = 0 ] && [ "$waited" -lt "$total" ] && [ $((waited % 1800)) -eq 0 ]; then
+      local r=$((total - waited))
+      log "Still waiting for Claude usage reset (~$((r / 3600))h $(((r % 3600) / 60))m remaining, resumes ~${resume_at})..."
+    fi
+  done
+  [ "$INTERRUPTED" = 1 ] && exit 130
+  log "Wait finished (${hrs}h ${mins}m). Resuming swarm loop now."
+}
+
 LIMIT_RE='usage limit|rate limit|out of usage|credit balance|quota exceeded|hit your limit|resets at|too many requests|rate_limit_error'
 BASE_PROMPT="$(cat "$PROMPT_FILE")"
 
@@ -260,6 +291,7 @@ if [ "$DRY_RUN" = 1 ]; then
   echo "  cargo_target_dir=${CARGO_TARGET_DIR:-<default>}"
   echo "  needs_live=$(tr '\n' ' ' <"$NEEDS_LIVE_FILE" | sed 's/ *$//')"
   echo "  stops=$STOP_LABEL"
+  echo "  limit_wait=${LIMIT_WAIT_SECONDS}s"
   echo "  remote=$REMOTE_CONTROL"
   echo "  idle=${IDLE_SECONDS}s"
   echo "  active_mod=${INITIAL_MOD:-<none>}"
@@ -267,7 +299,7 @@ if [ "$DRY_RUN" = 1 ]; then
   exit 0
 fi
 
-log "Starting Rekkit swarm loop (orch=$ORCH_MODEL, agent=$AGENT_MODEL, teams=$AGENT_TEAMS, effort=$EFFORT, cargo_target_dir=${CARGO_TARGET_DIR:-default}, stops=$STOP_LABEL, remote=$REMOTE_CONTROL, idle=${IDLE_SECONDS}s, log=$LOG_FILE)"
+log "Starting Rekkit swarm loop (orch=$ORCH_MODEL, agent=$AGENT_MODEL, teams=$AGENT_TEAMS, effort=$EFFORT, cargo_target_dir=${CARGO_TARGET_DIR:-default}, stops=$STOP_LABEL, limit_wait=${LIMIT_WAIT_SECONDS}s, remote=$REMOTE_CONTROL, idle=${IDLE_SECONDS}s, log=$LOG_FILE)"
 
 while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt "$STOP_EPOCH" ]; }; do
   if [ "$MAX_PASSES" -gt 0 ] && [ "$run" -gt "$MAX_PASSES" ]; then
@@ -277,7 +309,12 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
 
   MOD_QUEUE="$(resolve_mod_queue)"
   if [ -z "$MOD_QUEUE" ]; then
-    log "All queued mods are marked complete in $COMPLETED_FILE / tracker. Stopping loop."
+    if [ "$STOP_ON_MOD_COMPLETE" = 1 ] && [ -n "${PREV_ACTIVE_MOD:-}" ]; then
+      printf '%s\n' "$PREV_ACTIVE_MOD" >"$QA_DIR/.workit-finished-mod"
+      log "Final mod $PREV_ACTIVE_MOD completed! Returning to make workit for rename + asset replacement."
+    else
+      log "All queued mods are marked complete in $COMPLETED_FILE / tracker. Stopping loop."
+    fi
     break
   fi
 
@@ -321,7 +358,7 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
     sup_rc=$?
     case "$sup_rc" in
       42)
-        log "Detected Claude usage/rate limit in session log. Stopping loop."
+        log "Detected Claude usage/rate limit in session log."
         hit_limit=1
         exit_code=0
         ;;
@@ -379,8 +416,23 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
 
   [ "$hit_stop_time" = 1 ] && break
   if [ "$hit_limit" = 1 ]; then
-    log "Hit Claude usage/rate limit. Stopping loop."
-    break
+    if [ "$LIMIT_WAIT_SECONDS" -gt 0 ]; then
+      actual_wait="$LIMIT_WAIT_SECONDS"
+      if [ -s "$QA_DIR/.limit-wait-seconds" ]; then
+        parsed_wait="$(tr -dc '0-9' <"$QA_DIR/.limit-wait-seconds")"
+        rm -f "$QA_DIR/.limit-wait-seconds"
+        if [ -n "$parsed_wait" ] && [ "$parsed_wait" -ge 60 ] && [ "$parsed_wait" -le "$LIMIT_WAIT_SECONDS" ]; then
+          actual_wait="$parsed_wait"
+        fi
+      fi
+      wait_for_usage_reset "$actual_wait"
+      hit_limit=0
+      consecutive_errors=0
+      run=$((run + 1))
+      continue
+    fi
+    log "Hit Claude usage/rate limit (limit_wait=0). Stopping loop."
+    exit 42
   fi
 
   if [ "$exit_code" -ne 0 ] || { [ "$REMOTE_CONTROL" != 1 ] && [ ! -s "$pass_out_file" ] && [ "$elapsed" -lt 15 ]; }; then

@@ -20,12 +20,12 @@ cd rekkit
 | Issue tracker and port tools | Installs nothing itself: asks you to `brew install jarimustonen/issuectl/issuectl` if missing (the tracker has no database to set up) and fetches the pinned Vineflower decompiler |
 | Modpacks | Downloads Tekkit Classic, Direwolf20 and Agrarian Skies 2 into `assets/` (the original mod JARs you port from). No CurseForge key needed |
 | Horizon | Builds the game with every mod's native hooks (`target/e2e/`) |
-| Minecraft 26.3 | Builds Horizon's game resources from **your own** Minecraft install and fetches the matching server jar |
+| Minecraft 26.4.1 | Builds Horizon's game resources from **your own** Minecraft install and fetches the matching server jar |
 | Smoke test | Boots the game offscreen with `example_mod` and runs its 41 test actions |
 
 It ends with a summary and an exit status: `0` ready, `2` ready except lines marked `!` that need you, `1` something failed (the `✗` line says how to fix it). `./setup.sh --check` (or `make doctor`) reports without changing anything.
 
-**The one thing only you can do:** own Minecraft: Java Edition, install the official launcher, sign in, choose version **26.3**, press Play once and quit. Horizon never downloads Minecraft; it builds its files from your copy. Then run `./setup.sh` again. Until you do, everything except the live game test still works.
+**The one thing only you can do:** own Minecraft: Java Edition, install the official launcher, sign in, choose version **26.4.1**, press Play once and quit. Horizon never downloads Minecraft; it builds its files from your copy. Then run `./setup.sh` again. Until you do, everything except the live game test still works.
 
 Supported: macOS (Apple Silicon or Intel), Linux and Windows 10/11. On Windows run `setup.cmd` (or `make setup` with GNU make, e.g. `winget install ezwinports.make`); it also asks you to turn on long paths once. Linux also needs `sudo apt install pkg-config libasound2-dev libudev-dev` and a desktop session (or Xvfb) for the live game test.
 
@@ -72,7 +72,7 @@ Any agent works: agy, Claude Code, Codex, Cursor, Copilot, Gemini CLI. Tell it: 
 |---|---|
 | `Python 3.11 or newer is required` | Install a newer Python (`brew install python@3.13`); the scripts find it themselves |
 | `✗ tool: Rust` | `rustup update` (or install rustup) |
-| `! Minecraft 26.3 … not found` | Play 26.3 once in the official launcher, then `./setup.sh` |
+| `! Minecraft 26.4.1 … not found` | Play 26.4.1 once in the official launcher, then `./setup.sh` |
 | `E_MANIFEST` from horizon-mixins | `make check-mods MOD=<id>` explains it: `[mod]` takes only `id`, `version`, `priority`, and a bundle needs at least one `[[injection]]` |
 | A block drops nothing in the live test | Copy the loot table form from `mods/example_mod` (`bd list --label horizon`: the loot-pool `conditions` gap) |
 | Anything else in the live test | `target/e2e-report/summary.json` lists every action and reply; the game log and crash reports are next to it |

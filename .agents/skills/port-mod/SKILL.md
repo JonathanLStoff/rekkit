@@ -24,7 +24,7 @@ mods/<id>/
 │   ├── data/<id>/{recipe,loot_table/blocks}/*.json
 │   └── assets/<id>/{blockstates,items,lang,models,textures,sounds}/
 └── native/                            # .hnmod
-    ├── horizon-native.json            # schema 1, game "26.3", pinned horizon + mixins revs, hooks 40
+    ├── horizon-native.json            # schema 1, game "26.4.1", pinned horizon + mixins revs, hooks 40
     └── mixins/<id>/{horizon-mixin.toml,hooks.rs}
 ```
 

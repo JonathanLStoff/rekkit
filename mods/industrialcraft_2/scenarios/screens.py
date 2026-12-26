@@ -44,7 +44,7 @@ def screen(block, prefix, size, slots):
     left_out = " (not shown: a customer's)" if block == "trade_o_mat" else ""
     return test("its screen shows its slots" + left_out, 2, attr(block, prefix), put(0, 0, 0, block),
                 merge(0, 0, 0, Items=stacks(*[slots.get(i) for i in range(size)])), {"interact": [0, 0, 0]},
-                [{"expect_slot": [i, id, "==1"]} for i, id in slots.items()])
+                [{"expect_slot": [300 + i, id, "==1"]} for i, id in slots.items()])
 
 
 SCENARIOS = {block: [screen(block, prefix, size, slots)] for block, (prefix, size, slots) in SCREENS.items()}

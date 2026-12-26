@@ -11,6 +11,7 @@ use mod_api::*;
 use rekkit_hooks::{Game, Stack, bridge};
 use std::collections::HashMap;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 const PREFIX: &str = "industrialcraft_2:";
 const ACTIVE: &str = "active";
@@ -355,6 +356,23 @@ fn scan(game: &mut Game, advanced: bool) -> Option<InteractionResult> {
     Some(InteractionResult::Success)
 }
 
+/// The drills' dig calls, counted as the Java `soundTicker` is (one counter for the drills here).
+static DRILL_CALLS: AtomicU32 = AtomicU32::new(0);
+
+/// `ItemElectricToolDrill.getStrVsBlock`: every 4th call plays a drill sound on this client, one of
+/// the two clips alternating (the Java picks one of four at random).
+fn drill_sound(host: &mut dyn ClientHost) {
+    let calls = DRILL_CALLS.fetch_add(1, Ordering::Relaxed) + 1;
+    if ic2::gear::mining::drill_sound_due(calls) {
+        let name = if (calls / 4).is_multiple_of(2) {
+            "tools.drill.drill_soft"
+        } else {
+            "tools.drill.drill_hard"
+        };
+        host.play_local_sound(&kit::own_sound(name), 0);
+    }
+}
+
 /// `Hooks::player_break_speed`: an electric tool that is out of charge digs like a hand, and the
 /// saber faster while it is on. How fast a charged tool is, and on what, its item data says.
 pub fn break_speed(host: HostSide, event: &mut PlayerBreakSpeedEvent) {
@@ -369,6 +387,12 @@ pub fn break_speed(host: HostSide, event: &mut PlayerBreakSpeedEvent) {
             let Some((id, held)) = held_by(&*host, host.entity(event.player)) else {
                 return;
             };
+            if matches!(
+                gear_of(&id),
+                Some(Gear::Tool(Tool::MiningDrill | Tool::DiamondDrill))
+            ) {
+                drill_sound(host);
+            }
             (id, held)
         }
     };
@@ -429,19 +453,30 @@ pub fn saw(host: &mut dyn ClientHost) {
 
 /// `ItemNanoSaber`: what it costs to hold one that is on.
 pub fn hold(host: &mut dyn ServerHost, player: PlayerRef) {
-    let Some((id, held)) = held_by(&*host, Some(player.entity())) else {
+    let Some(slots) = player.inventory_slots(&*host) else {
         return;
     };
-    if !matches!(gear_of(&id), Some(Gear::Saber)) || !items::flag(&held, ACTIVE) {
-        return;
-    }
-    let Some(game) = Game::new(host) else {
-        return;
-    };
-    let mut game = game.with_player(player.uuid(), Some(&held));
-    let units = combat::hold_units(true, true, game.game_time().rem_euclid(64) as u32);
-    if units > 0 {
-        drain(&mut game, combat::drain_eu(units));
+    // Every saber in the main inventory drains, held or not (`ItemNanoSaber#a`).
+    let ticker = Game::new(host).map_or(0, |game| game.game_time().rem_euclid(64) as u32);
+    for (slot, mut item) in slots {
+        let id = item.item().id(&*host).to_string();
+        if !matches!(gear_of(&id), Some(Gear::Saber)) || !items::flag(&item, ACTIVE) {
+            continue;
+        }
+        let units = combat::hold_units(true, slot < 9, ticker);
+        if units == 0 {
+            continue;
+        }
+        let eu = combat::drain_eu(units);
+        let left = kit::charge_of(&item) - eu;
+        if left >= 0 {
+            kit::set_charge(&mut item, left);
+        } else {
+            items::set_flag(&mut item, ACTIVE, false);
+        }
+        if let Err(error) = player.set_inventory_slot(host, slot, Some(item)) {
+            log::error!("the saber was not changed: {error:?}");
+        }
     }
 }
 
@@ -473,11 +508,12 @@ impl ItemPart for Gear {
             return None;
         };
         let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
-        match self {
+        let done = match self {
             Gear::Laser => horizontal(&mut game, event.stack, event.pos),
             Gear::Tool(Tool::ElectricHoe) => till(&mut game, event.pos),
             _ => None,
-        }
+        };
+        done.and_then(|_| game.answer())
     }
 
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
@@ -485,12 +521,40 @@ impl ItemPart for Gear {
             return None;
         };
         let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
+        if game.answered() {
+            return Some(InteractionResult::Success);
+        }
         match self {
             Gear::Saber => saber_click(&mut game, event.stack),
             Gear::Laser => laser_click(&mut game, event.stack),
             Gear::Scanner { advanced } => scan(&mut game, *advanced),
             Gear::Tool(_) => None,
         }
+    }
+
+    /// `onEntityInteract`: the chainsaw shears a sheep or a mooshroom. As in the original it costs its
+    /// charge even when there is nothing to shear.
+    fn item_interact_mob(
+        &self,
+        host: HostSide<'_>,
+        event: &mut ItemInteractMobEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let shears = matches!(self, Gear::Tool(Tool::Chainsaw))
+            && matches!(event.kind, "minecraft:sheep" | "minecraft:mooshroom");
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        if !shears {
+            return None;
+        }
+        let entity = event.entity_ref(&*host)?;
+        let (uuid, held) = acting(host)?;
+        let mut game = Game::new(host)?.with_player(uuid, Some(&held));
+        if !items::spend(&mut game, Tool::Chainsaw.cost()) {
+            return None;
+        }
+        game.host.mob(entity)?.shear(game.host);
+        Some(InteractionResult::SuccessServer)
     }
 
     /// What a hit costs. The saber also eats the charge of a player's nano or quantum suit.

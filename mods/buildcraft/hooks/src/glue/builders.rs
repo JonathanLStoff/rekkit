@@ -41,7 +41,6 @@ pub fn screen_block<P: BlockPart + BlockEntityPart + Copy>(
     part: P,
 ) -> BlockEntityTypeKey {
     let block = r.block_key(&format!("buildcraft:{name}"));
-    r.block_part(block, part);
     let entity = r.block_entity_type(name).blocks(&[name]).build();
     if let Err(error) = r.block_entity_part(&entity, part) {
         log::error!("buildcraft:{name}: {error:?}");
@@ -49,7 +48,7 @@ pub fn screen_block<P: BlockPart + BlockEntityPart + Copy>(
     let slots: Vec<usize> = (0..own).collect();
     let container = ModContainer {
         slots: menu,
-        menu: Some(format!("minecraft:generic_9x{}", menu / 9)),
+        menu: Some(format!("buildcraft:generic_9x{}", menu / 9)),
         inputs: slots.clone(),
         outputs: slots.clone(),
         faces: std::array::from_fn(|_| slots.clone()),
@@ -220,8 +219,11 @@ fn build(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
         let world = World::new(game, pos);
         let front = world.front();
         let item = (number, blueprint.as_deref());
-        site.tick(item, (pos, front), &mut power, &world, &mut stock)
+        site.tick(item, (pos, front), &mut power, now, &world, &mut stock)
     };
+    if let Some(config) = bc::power::config(bc::builders::site::ID) {
+        power.fade(&config, now);
+    }
     for (slot, (old, new)) in before.iter().zip(&stock).enumerate() {
         if old != new {
             let item = &mut entity.items[slot + 1];
@@ -242,6 +244,7 @@ fn build(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
         }
         _ => {}
     }
+    mj::shut(&mut entity.nbt, !site.wants_power());
     mj::store(&mut entity.nbt, &power);
     machine::store(&mut entity.nbt, &site);
     let mut changed = was != (site.area, site.target());

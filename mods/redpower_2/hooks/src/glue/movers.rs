@@ -2,6 +2,7 @@
 // own slots, or the container in front, into the container (or open space) on the other side.
 
 use super::bridge;
+use super::tubes;
 use super::world::{Exit, emit, facing, offset, opposite, powered};
 use rp2::core::machine_lib::{PlainCatalog, SlotRange};
 use rp2::machine::breaker::{BufferedItem, TubeBuffer};
@@ -14,7 +15,7 @@ use rp2::{Direction, ItemStack};
 
 use crate::Entity;
 use crate::Game;
-use mod_api::Direction as Face;
+use mod_api::{Direction as Face, HostBlockStates};
 
 /// The state every one of these keeps between ticks.
 pub(super) struct Saved {
@@ -247,6 +248,52 @@ pub(super) fn save_transposer(t: TileTranspose, e: &mut rp2::ModBlockEntity) {
     saved.store(e);
 }
 
+/// Takes the dropped items in `bounds` into the buffer, then removes their entities. `passive` is
+/// the contact path, which the domain only allows unpowered with an empty buffer.
+fn suck_items(
+    game: &mut Game,
+    t: &mut TileTranspose,
+    exit: &mut Exit,
+    bounds: [f64; 6],
+    passive: bool,
+) {
+    let low = [bounds[0], bounds[1], bounds[2]];
+    let high = [bounds[3], bounds[4], bounds[5]];
+    let found = game
+        .level
+        .entities_in(&*game.host, low, high)
+        .unwrap_or_default();
+    let mut taken = Vec::new();
+    let mut stacks = Vec::new();
+    for entity in found {
+        let Some(item) = game.host.item_entity(entity) else {
+            continue;
+        };
+        let Some(lying) = item.stack(game.host) else {
+            continue;
+        };
+        let stack = bridge::stack(&game.stack(&lying));
+        if stack.count > 0 {
+            stacks.push(stack);
+            taken.push(entity);
+        }
+    }
+    if stacks.is_empty() {
+        return;
+    }
+    let mut out = |item: &BufferedItem| exit.hand(game, item);
+    let count = if passive {
+        t.on_entity_collide(stacks, &mut out)
+    } else {
+        t.suck_entities(stacks, &mut out)
+    };
+    if count > 0 {
+        for entity in taken {
+            entity.discard(game.host);
+        }
+    }
+}
+
 pub fn transposer(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let before = bridge::entity(game, entity);
     let mut e = before.clone();
@@ -255,13 +302,28 @@ pub fn transposer(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let on = powered(game, pos);
     let mut t = load_transposer(&e, back);
     let mut exit = Exit::new(pos, back);
+    let origin = (f64::from(pos[0]), f64::from(pos[1]), f64::from(pos[2]));
     if t.on_neighbor_change(on) {
         let source = Source::read(game, pos, front);
-        let mut inv = source.before.clone();
-        let range = SlotRange::all(inv.len());
-        let mut out = |item: &BufferedItem| exit.hand(game, item);
-        t.handle_extract(&mut inv, range, &mut out);
-        source.apply(game, &inv);
+        let ahead = offset(pos, front);
+        // shortcut: is_solid_render asks any side of the block, the original asks the face toward us.
+        let state = game.level.block_state(&*game.host, ahead);
+        let solid = state.and_then(|s| game.host.block_states().is_solid_render(s)) == Some(true);
+        let block = game.native_block(ahead);
+        let tube = tubes::weight(&block).is_some() || tubes::is_inline(&block);
+        if TileTranspose::can_suck(solid, source.found || tube) {
+            let bounds = TileTranspose::vacuum_bounding_box(front, origin);
+            suck_items(game, &mut t, &mut exit, bounds, false);
+        } else {
+            let mut inv = source.before.clone();
+            let range = SlotRange::all(inv.len());
+            let mut out = |item: &BufferedItem| exit.hand(game, item);
+            t.handle_extract(&mut inv, range, &mut out);
+            source.apply(game, &inv);
+        }
+    } else {
+        let bounds = TileTranspose::collision_bounding_box(front, origin);
+        suck_items(game, &mut t, &mut exit, bounds, true);
     }
     if due(&mut t.scheduled_tick) {
         let mut out = |item: &BufferedItem| exit.hand(game, item);

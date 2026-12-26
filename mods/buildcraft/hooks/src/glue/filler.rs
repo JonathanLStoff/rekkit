@@ -29,7 +29,6 @@ type Shown = (Vec<Line>, Option<u8>);
 
 pub fn register(r: &mut dyn Registrar) {
     let block = r.block_key(FILLER);
-    r.block_part(block, FillerBlock);
     let entity = r.block_entity_type("filler").blocks(&["filler"]).build();
     if let Err(error) = r.block_entity_part(&entity, FillerBlock) {
         log::error!("{FILLER}: {error:?}");
@@ -42,7 +41,7 @@ pub fn register(r: &mut dyn Registrar) {
         &block,
         ModContainer {
             slots: SLOTS as _,
-            menu: None,
+            menu: Some("buildcraft:generic_9x4".into()),
             inputs: own.clone(),
             outputs: own,
             faces: std::array::from_fn(|i| {
@@ -119,8 +118,16 @@ fn work(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     }
     let off = mode == Some(Tag::Byte(2));
 
+    // `doWork` runs once per latency, and goes on while the MJ lasts (`doWork` calls itself).
+    let now = game.game_time();
+    let config = bc::power::config(FILLER);
+    let ready = !off
+        && config.is_some_and(|config| {
+            filler.power.works(&config)
+                && bc::power::due(&mut filler.work_at, now, bc::power::latency(FILLER))
+        });
     loop {
-        if off {
+        if !ready {
             break;
         }
         let slot = material(game, &own);
@@ -136,6 +143,9 @@ fn work(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     }
     write(game, entity, &own);
 
+    if let Some(config) = config {
+        filler.power.fade(&config, now);
+    }
     mj::store(&mut entity.nbt, &filler.power);
     machine::store(&mut entity.nbt, &filler);
     flag(&mut entity.nbt, filler.done);
@@ -217,7 +227,7 @@ fn flag(nbt: &mut Compound, done: bool) {
 
 /// Tells the clients what the filler shows; they are sent again only when it changes.
 fn show<T: serde::Serialize>(game: &mut Game, pos: [i32; 3], nbt: &mut Compound, what: &T) {
-    let Ok(text) = serde_json::to_string(what) else {
+    let Ok(text) = ::serde_json::to_string(what) else {
         return;
     };
     let text = Tag::String(text.as_str().into());
@@ -229,7 +239,7 @@ fn show<T: serde::Serialize>(game: &mut Game, pos: [i32; 3], nbt: &mut Compound,
 
 fn shown<T: serde::de::DeserializeOwned>(nbt: &Compound) -> Option<T> {
     match nbt.get(&SHOWN.into()) {
-        Some(Tag::String(text)) => serde_json::from_str(&text.to_string_lossy()).ok(),
+        Some(Tag::String(text)) => ::serde_json::from_str(&text.to_string_lossy()).ok(),
         _ => None,
     }
 }

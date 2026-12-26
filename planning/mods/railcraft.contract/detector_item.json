@@ -1,0 +1,214 @@
+{
+  "id": "detector_item",
+  "name": "Detector - Item",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "railcraft/client/textures/railcraft.png#14",
+    "side": "railcraft/client/textures/railcraft.png#13"
+  },
+  "java": "BlockDetector: texture[0] = [13, 14, 15]; no setBlockBounds",
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Detector - Item",
+    "slots": [
+      [
+        8,
+        61
+      ],
+      [
+        26,
+        61
+      ],
+      [
+        44,
+        61
+      ],
+      [
+        62,
+        61
+      ],
+      [
+        80,
+        61
+      ],
+      [
+        98,
+        61
+      ],
+      [
+        116,
+        61
+      ],
+      [
+        134,
+        61
+      ],
+      [
+        152,
+        61
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "detector_item"
+      ],
+      "name": "detector_item: sees a chest cart with an item (3)",
+      "level": 3,
+      "covers": [
+        "sees a chest cart with an item"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_item"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:chest_minecart {x}.5 {y}.1 {z}.5 {Items:[{Slot:0b,id:\"minecraft:stone\",Count:1b}]}"
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_item"
+      ],
+      "name": "detector_item: does not see a cart without a chest (3)",
+      "level": 3,
+      "covers": [
+        "does not see a cart without a chest"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_item"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 "
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_item"
+      ],
+      "name": "detector_item: still sees the chest cart after a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "still sees the chest cart after a chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_item"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:chest_minecart {x}.5 {y}.1 {z}.5 {Items:[{Slot:0b,id:\"minecraft:stone\",Count:1b}]}"
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    }
+  ]
+}

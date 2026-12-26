@@ -25,6 +25,7 @@ pub fn sent(entity: &ModBlockEntity) -> Option<Nbt> {
     gate_sent(entity)
         .or_else(|| tubes::sent(entity))
         .or_else(|| pipes::sent(entity))
+        .or_else(|| super::computer::sent(entity))
 }
 
 /// Whether a gate of `kind` has a pointer.

@@ -2,7 +2,7 @@
 without redstone, and the reinforced door."""
 
 from gen_steps import POWER, became, check, keeps, put, saved, sees, shows, test, wait
-from scenarios.reactor_parts import COOLANT, REACTOR, heat, part, part_damage, parts
+from scenarios.reactor_parts import COOLANT, REACTOR, clock, cycle_checks, heat, part, part_damage, parts
 from scenario_text import attr, item
 
 STONE = [4, 0, 4]  # The reactor's place in its stone, 9 x 5 x 9.
@@ -18,11 +18,11 @@ def holds_heat(name, cap, start):
 
 
 def blast(save, *grid):
-    """A reactor past its ceiling in a block of stone; the stone its blast leaves is saved as `save`."""
+    """A redstone-powered reactor past its ceiling in a block of stone (the reactor melts only when powered); the stone its blast leaves is saved as `save`."""
     x, y, z = STONE
     return [
         {"build": [[a, b, c, "minecraft:stone"] for a in range(9) for b in range(5) for c in range(9) if [a, b, c] != STONE]},
-        put(x, y, z, REACTOR, Items=parts(*grid), state=HOT), wait(45), became(x, y, z, "minecraft:air"),
+        put(x, y, z, REACTOR, Items=parts(*grid), state=HOT), put(x, y + 1, z, POWER), wait(45), became(x, y, z, "minecraft:air"),
         {"blocks": [0, 0, 0, 8, 4, 8, "minecraft:stone"], "save": save}]
 
 
@@ -52,8 +52,8 @@ def fuel_blast(name, text, level=2):
 def takes_from_neighbour(name, text, rate):
     """Five cycles take `rate` heat each from the coolant cell beside the part, and none from one that stands apart."""
     return test(f"{name} draws {rate} heat per cycle from its neighbour", 2, attr(name, text),
-                put(0, 0, 0, REACTOR, Items=parts(part(0, COOLANT, 5000), part(1, name))), wait(5), part_damage(COOLANT, "c0"), wait(100),
-                part_damage(COOLANT, "c1"), check(f"$c0 - $c1 >= {4 * rate}"), check(f"$c0 - $c1 <= {6 * rate}"))
+                put(0, 0, 0, REACTOR, Items=parts(part(0, COOLANT, 5000), part(1, name))), wait(5), clock("t0"), part_damage(COOLANT, "c0"),
+                wait(100), part_damage(COOLANT, "c1"), clock("t1"), *cycle_checks("$c0 - $c1", rate, "t0", "t1"))
 
 
 def weakens(name, text, level=2):
@@ -110,7 +110,7 @@ SCENARIOS = {
     "reactor_chamber": [
         test("a chamber opens the reactor's grid", 2, attr("reactor_chamber", "next to a nuclear reactor"),
              put(1, 0, 0, REACTOR, Items=parts(CELL)), put(0, 0, 0, "reactor_chamber"), {"interact": [0, 0, 0]}, wait(5),
-             {"expect_slot": [0, ".*uranium_cell", "==1"]}),
+             {"expect_slot": [300, ".*uranium_cell", "==1"]}),
         test("a chamber adds a fourth column (not shown: up to nine)", 2, attr("reactor_chamber", "the grid is 3 plus"), COLUMNS),
         test("a chamber passes the reactor's energy on (not shown: 1200 EU)", 4, attr("reactor_chamber", "passes up to 1200"), PASSED),
         test("a chamber breaks without a reactor", 3, [], put(0, 0, 0, "reactor_chamber"), wait(5), became(0, 0, 0, "minecraft:air")),

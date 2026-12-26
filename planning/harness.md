@@ -32,9 +32,9 @@ A live run (`make e2e-mod`, `make e2e-all-mods`, `make integration-test`) does e
 2. **Source.** `git archive` of the build revision into `target/e2e/source/<rev>/` (links dropped, as the launcher does). The revision is `--horizon-rev` / `REV=`: `pinned` (default: the newest `horizon` the selected mods pin in `native/horizon-native.json`), `submodule` (the checked-out commit), `latest` (`origin/main`) or a SHA.
 3. **Native mixins.** `horizon-mixins` is built once at the mods' pinned `mixins` revision (`target/e2e/tools/<rev>/`). Every selected mod's `native/mixins/<id>/` bundle is copied, repinned to the build revision, and applied with `horizon-mixins apply`; the result is synced into `target/e2e/stage/<rev>/` copying only changed files.
 4. **Build.** `cargo build --locked --profile fast [--features horizon-client/mods] -p horizon-client --bin horizon-client --bin horizon-ctl` with `CARGO_TARGET_DIR=target/e2e/cargo-target/<rev>`. Binaries are cached in `target/e2e/bin/<rev>-<bundle hash>/`; `--rebuild` ignores the cache. Log: `target/e2e/build.log`.
-5. **Resources.** Prepared game resources from your own Minecraft: Java Edition 26.3 (`horizon/.local/horizon-client/26.3/horizon-resources.json`). Horizon never downloads Minecraft. `--prepare --server-jar PATH` runs `horizon-prepare` when they are missing.
+5. **Resources.** Prepared game resources from your own Minecraft: Java Edition 26.4.1 (`horizon/.local/horizon-client/26.4.1/horizon-resources.json`). Horizon never downloads Minecraft. `--prepare --server-jar PATH` runs `horizon-prepare` when they are missing.
 6. **Isolated game home.** Each session gets a fresh temporary `HORIZON_HOME` (plus scratch `HORIZON_LAUNCHER_HOME`, `XDG_DATA_HOME`, `XDG_CONFIG_HOME`) containing:
-   * `.local/horizon-client/26.3` → the prepared resources
+   * `.local/horizon-client/26.4.1` → the prepared resources
    * `horizon-mods/<id>.hmod` and `horizon-mods.txt` with `mod.<id>:true` for each selected mod
    * `horizon-extras.txt` with `agentControl:true`, `options.txt` with `onboardAccessibility:false`
 7. **Launch.** `horizon-ctl --socket <home>/c.sock launch --game <built client> --world E2E_<session> --creative --offscreen --wait --resources <res>` with `HORIZON_NO_AUDIO=1`.
@@ -79,10 +79,10 @@ A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row 
 | `{"setblock": [dx,dy,dz,block]}`, `{"command": text}`, `{"wait": ticks}`, `{"reload_chunk": true}` | the world; the chunk saved, dropped and read back (level 5) |
 | `{"place": "feature"\|"structure"\|"template", "id": id, "at": [..]}` | worldgen, as `/place` |
 | `{"give": item, "count": n}`, `{"hold": item}`, `{"equip": item, "slot": "head\|chest\|legs\|feet\|offhand\|mainhand"}` | the inventory (an item may carry components: `"ic2:quantum_boots[custom_data={charge:1000000}]"`) |
-| `{"use": item, "on": [..]}`, `{"interact": [..]}`, `{"use_item": seconds}` | right-click a block holding item, empty-handed, or in the air (eat, throw, fire) |
+| `{"use": item, "on": [..]}`, `{"interact": [..]}`, `{"use_item": seconds}` | right-click a block holding item, empty-handed, or in the air (eat, throw, fire). `use` takes the item the test gave or held before, if any. Else the first two clear the inventory before the click, unless the step has `"keep": true` (an item that burns fuel from the inventory) |
 | `{"key": k, "seconds": s}`, `{"tp": [..]}`, `{"look": [yaw, pitch]}` | hold a key (space to fly a jetpack), move, turn |
 | `{"summon": type, "at": [..], "nbt": "{NoAI:1b}"}`, `{"attack": type}`, `{"interact_entity": type}` | entities (attack replies `value`: the health it took) |
-| `{"insert": [dx,dy,dz,item,n]}`, `{"click_slot": id, "right": true, "shift": true}` | a container's items, the open menu |
+| `{"insert": [dx,dy,dz,item,n]}`, `{"click_slot": id, "right": true, "shift": true}` | a container's items, the open menu (slot ids are the game's: 0-8 hotbar, 9-35 inventory, a container's own slots from 300) |
 | `{"click_at": [x, y], "size": [w, h], "right": true}` | a click at a spot of the open screen, which is `size` big, from its top left (a button, a cell that is no slot) |
 | measurements, each with `"save": "name"`: `{"damage": amount, "type": damage_type}` (health lost, in survival), `{"fall": height}` (fall damage), `{"jump_height": true}` (blocks risen), `{"walk_speed": seconds, "sprint": true}` (blocks a second), `{"attack": type}`, `{"attribute": id, "target": "@s"}`, `{"state": "path.in.reply"}` (`health`, `position.1`, `on_ground`), `{"blocks": [x1,y1,z1,x2,y2,z2, block?]}` (count), and `"save"` on `ctl` / `command` (the number in its reply, or `"save": {"name", "regex"\|"path"}`) | keep a number for `expect_value` |
 | `{"build": {"layers": [...], "key": {...}, "at": [..], "player": "last"\|"all", "rotate": 90}}` (or `{"build": [[dx,dy,dz,block], ...]}`) | a structure of many blocks: layers bottom to top, rows north to south, characters west to east (`" "` air, `"."` untouched); a key value `"mod:x[facing=north]"`, or `{"item": "mod:chalk", "by_player": true}` for a block a player must place (chalk, a ritual's last block, the wither's last skull: `/setblock` never runs placement logic). Cells by `/setblock` first, then by hand with horizon-ctl `place` from a spot in reach |
@@ -186,4 +186,4 @@ The harness reports each session by level (`levels` in summary.json, a line each
 | 6 | Automation & sides: hoppers and tubes through the original's sided access | scenarios, level 6 |
 | 7 | All mods together | phase 2, `make e2e-all-mods` |
 
-`make contract-check` fails while an attribute lacks a scenario of its level; `make fleet-contract` files each failure on the block's or item's bead.
+`make contract-check` fails while an attribute lacks a scenario of its level; `make fleet-contract` files each failure on the block's or item's bead. It also fails (`[screen]`) when several screens under `textures/gui/` are the same picture: replaced art must still fit each screen's slots and bars (`mods/<id>/art/gui.json`).

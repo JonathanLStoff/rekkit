@@ -84,7 +84,7 @@ The 11 steps, what each needs and when it is done: [`planning/workflow.md`](../p
 2. **Scaffold**, then 3. **Code** in parallel (domain, hooks, content, tests), from the spec only.
 4. **Check**: `make agent-gate` + parity-critic (the Rust against the spec and the Java). Findings are bugs back to their owners until clean.
 5. **Extract assets** (beside 2–4): the original's art and sound from a client build, tagged `original`, credited.
-6. **New assets**: only what 26.3 needs and the original never had (`make fleet-gaps`), drawn in `mods/<id>/art/`, built by `make art` at the original size and palette.
+6. **New assets**: only what 26.4.1 needs and the original never had (`make fleet-gaps`), drawn in `mods/<id>/art/`, built by `make art` at the original size and palette.
 7. **Recheck**: everything again on the whole mod.
 8. **Harness (live)**: every block placed by `/setblock` and by a player, every variant, all 7 stages, no warnings. Horizon's own failures (it fails the same with no mods) are filed as `horizon` bugs and do not hold the mod up.
 9. **Package**: version, commit (with the board), pack. Then `DONE, CHECK OUT THE PROGRESS: make play MOD=<id>`.
@@ -102,7 +102,7 @@ The epics' priorities and dependencies in the tracker hold the exact order (`iss
 
 ### Step 0 — Foundation (not a mod)
 
-- `./setup.sh` sets up a fresh clone: tools check, submodule, mod tests, the three modpacks, the Horizon build with every mod's mixins, game resources (from the user's own Minecraft 26.3) and a live `example_mod` smoke test. It names the steps only a person can do.
+- `./setup.sh` sets up a fresh clone: tools check, submodule, mod tests, the three modpacks, the Horizon build with every mod's mixins, game resources (from the user's own Minecraft 26.4.1) and a live `example_mod` smoke test. It names the steps only a person can do.
 - Fleet files: `AGENTS.md`, `.agents/agents/*`, `.agents/skills/*`, `.agents/hooks.json`, `scripts/fleet/*`, the board and the gaps log. **Created.**
 
 ### 1 — `rekkit_core` (shared crate)

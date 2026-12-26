@@ -118,7 +118,7 @@ impl LampKind {
 pub fn swapped(id: &str, powered: bool) -> Option<&'static str> {
     let (dark, lit, inverted) = match id.strip_prefix("redpower_2:")? {
         "lamp_lit" => (LAMP_BLOCK_ID, "redpower_2:lamp_lit", false),
-        "lamp_inverted" | "inverted_lamp" | "lamp_inverted_lit" => {
+        "lamp_inverted" | "lamp_inverted_lit" => {
             (LAMP_INVERTED_BLOCK_ID, LAMP_INVERTED_LIT_BLOCK_ID, true)
         }
         "lumar_fixture" | "lumar_fixture_lit" => (

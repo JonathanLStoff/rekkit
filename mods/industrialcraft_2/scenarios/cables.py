@@ -1,5 +1,7 @@
 """Cables: the loss per block, the melt limit, the shock, the join, the paint and what a reload keeps."""
 
+import math
+
 from gen_steps import became, check, put, read, shows, test, wait
 from scenario_text import attr, item
 
@@ -33,31 +35,41 @@ def source(kind, x, y, z):
 
 
 def loses(name, n, loss, covers):
-    """A batbox pushes 32 EU a tick east into n cables and an empty batbox: each packet loses n x loss, a whole number here."""
-    whole = round(n * loss, 6)
+    """A batbox holding 24 packets of 32 EU pushes them east into n cables and an empty batbox. Java floors the summed loss
+    per packet (EnergyNet#emit), and the float sum can fall just under: 10 x 0.3 is 2.9999999999999996, so 2 EU, not 3.
+    The source runs dry, so no packet is in flight when the sink is read."""
+    total = 0.0
+    for _ in range(n):  # not sum(): Python's makes up for the rounding, Java's loop does not
+        total += loss
+    whole = math.floor(total)
+    packets = 24
     return test(f"{name} loses {whole} EU per packet over {n} cables", 2, covers,
-                source("batbox", 0, 0, 0), [put(i, 0, 0, name) for i in range(1, n + 1)], put(n + 1, 0, 0, "batbox", energy=0),
-                read(0, 0, 0, "energy", "before"), wait(10), read(0, 0, 0, "energy", "after"), read(n + 1, 0, 0, "energy", "sink"),
-                check("$before - $after >= 32"), check(f"abs(32 * ($before - $after - $sink) / ($before - $after) - {whole}) < 0.01"),
-                area=[n + 4, 4])
+                put(0, 0, 0, "batbox[facing=east]", energy=32 * packets), [put(i, 0, 0, name) for i in range(1, n + 1)],
+                put(n + 1, 0, 0, "batbox", energy=0), wait(40), read(0, 0, 0, "energy", "after"), read(n + 1, 0, 0, "energy", "sink"),
+                check("$after == 0"), check(f"abs($sink - {packets * (32 - whole)}) < 0.5"), area=[n + 4, 4])
 
 
 def melts(name, kind):
-    return test(f"{name} melts under {kind}", 2, [], source(kind, 0, 0, 0), put(1, 0, 0, name), wait(20),
+    """The empty mfsu draws the packets: with no sink nothing flows, and nothing can melt."""
+    return test(f"{name} melts under {kind}", 2, [], put(2, 0, 0, "mfsu", energy=0), source(kind, 0, 0, 0), put(1, 0, 0, name), wait(20),
                 became(1, 0, 0, "minecraft:air"))
 
 
 def stays(name, kind):
-    return test(f"{name} stays under {kind}", 2, [], source(kind, 0, 0, 0), put(1, 0, 0, name), wait(20),
+    return test(f"{name} stays under {kind}", 2, [], put(2, 0, 0, "mfsu", energy=0), source(kind, 0, 0, 0), put(1, 0, 0, name), wait(20),
                 became(1, 0, 0, item(name)))
 
 
+SHOCKS = {"hv_cable": "shocks entities touching it on any packet over 0 EU",
+          "ultra_low_current_cable": "shocks entities touching it when more than 3 EU passes"}
+
+
 def shock(name, kind, hurt, covers):
-    """A pig with no AI beside the cable: it loses health when the push is over the threshold, and not when it is not."""
-    pig = "@e[type=minecraft:pig,limit=1]"
-    return test(f"{name} {'shocks' if hurt else 'does not shock'} a pig beside it", 3, covers,
-                source(kind, 0, 0, 0), put(1, 0, 0, name), {"summon": "minecraft:pig", "at": [1, 0, 0], "nbt": "{NoAI:1b}"},
-                {"data": {"entity": pig, "path": "Health"}, "save": "before"}, wait(5),
+    """A golem (100 health: a pig dies of two shocks) with no AI beside the cable: it loses health when the push is over the threshold, and not when it is not."""
+    pig = "@e[type=minecraft:iron_golem,limit=1,sort=nearest]"
+    return test(f"{name} {'shocks' if hurt else 'does not shock'} a golem beside it", 3, covers,
+                source(kind, 0, 0, 0), put(1, 0, 0, name), {"summon": "minecraft:iron_golem", "at": [1, 0, 1], "nbt": "{NoAI:1b}"},
+                {"data": {"entity": pig, "path": "Health"}, "save": "before"}, put(2, 0, 0, "mfsu", energy=0), wait(40),
                 {"data": {"entity": pig, "path": "Health"}, "save": "after"},
                 check("$after < $before" if hurt else "$after == $before"))
 
@@ -101,7 +113,7 @@ for _name, (_loss, _melt) in CABLES.items():
         _list.append(melts(_name, "batbox"))
     if _name in SHOCK:
         _kind, _hurt = SHOCK[_name]
-        _list.append(shock(_name, _kind, _hurt, [attr(_name, "shocks entities touching it on any packet over 0 EU")] if _name == "hv_cable" else []))
+        _list.append(shock(_name, _kind, _hurt, [attr(_name, SHOCKS[_name])] if _name in SHOCKS else []))
     if _melt > 6:
         _list.append(joins(_name))
     if _name in PAINT_NOT:

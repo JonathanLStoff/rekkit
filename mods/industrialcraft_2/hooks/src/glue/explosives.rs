@@ -152,8 +152,12 @@ pub fn tick(host: &mut dyn ServerHost) {
         };
         let mut game = Game::at(host, level);
         let fallen = holder(&game, pos).is_some_and(|at| !solid(&game, at));
-        if fallen || game.native_neighbor_signal(pos) > 0 {
-            light(&mut game, pos, None);
+        let powered = game.native_neighbor_signal(pos) > 0;
+        // `BlockDynamite.a`: a stick that gets power primes with `c()`, fuse 40; one that lost its
+        // hold primes with `k()`, fuse 5 (`light`'s own).
+        let stick = matches!(game.native_block(pos).as_str(), STICK | LINKED);
+        if powered || fallen {
+            light(&mut game, pos, (stick && powered).then_some(40));
         }
     }
 }
@@ -187,7 +191,9 @@ impl BlockPart for Explosive {
     ) -> Option<InteractionResult> {
         let held = event.click.stack?;
         let game = Game::new(host)?;
-        if game.item_id(held.item()) != "minecraft:flint_and_steel" || kind(self.0).is_none() {
+        // `BlockITNT` alone takes a lighter: a dynamite stick wants redstone or the remote.
+        let takes_flint = matches!(self.0, ITNT | NUKE);
+        if game.item_id(held.item()) != "minecraft:flint_and_steel" || !takes_flint {
             return None;
         }
         let mut game = game.with_player(event.click.player, Some(held));
@@ -197,26 +203,30 @@ impl BlockPart for Explosive {
     }
 }
 
-/// Puts the mod's blast in the place of the game's.
-pub fn explode(host: &mut dyn ServerHost, event: &mut ExplosionStartEvent<'_>) {
-    let Some(entity) = event.explosion.source.and_then(|id| host.entity(id)) else {
+/// The blast of a lit one whose fuse ends in this tick. The game's own explosion does not say which
+/// entity it comes from, and the entity is gone when it is told, so the mod's goes off here instead.
+fn burst(host: &mut dyn ServerHost, entity: EntityRef, kind: &Kind) {
+    let Some(center) = entity.position(&*host) else {
         return;
     };
-    let tags = entity.tags(&*host).unwrap_or_default();
-    let Some(kind) = tags.iter().find_map(|tag| kind(tag)) else {
+    entity.discard(host);
+    // `EntityIC2Explosive`'s place is its middle, half its height up.
+    let center = [center[0], center[1] + 0.5, center[2]];
+    let allowed = host.game_rule("minecraft:tnt_explodes");
+    if matches!(allowed, Ok(GameRuleValue::Bool(false))) {
         return;
-    };
-    event.cancelled = true;
-    let center = event.explosion.center;
-    if let Some(mut game) = Game::new(host) {
-        if kind.id == NUKE {
-            game.play_sound("industrialcraft_2:tools.nuke_explosion", center, 4.0, 1.0);
-        }
-        blast::explode(&mut game, center, &kind.charge);
     }
+    let Some(mut game) = Game::new(host) else {
+        return;
+    };
+    if kind.id == NUKE {
+        game.play_sound("industrialcraft_2:tools.nuke_explosion", center, 4.0, 1.0);
+    }
+    blast::explode(&mut game, center, &kind.charge);
 }
 
-/// `EntityStickyDynamite`: stays where it hits, and burns four times as fast there.
+/// A lit one's tick: the mod's own blast when the fuse ends. `EntityStickyDynamite` stays where it
+/// hits, and burns four times as fast there.
 pub fn fly(host: &mut dyn ServerHost, event: &mut EntityTickPreEvent<'_>) {
     if event.kind != TNT {
         return;
@@ -225,18 +235,26 @@ pub fn fly(host: &mut dyn ServerHost, event: &mut EntityTickPreEvent<'_>) {
         return;
     };
     let tags = entity.tags(&*host).unwrap_or_default();
-    if !tags.iter().any(|tag| tag == STICKY) {
+    let own = tags.iter().find_map(|tag| kind(tag));
+    if own.is_none() && !tags.iter().any(|tag| tag == STICKY) {
         return;
     }
-    let (Some(at), Some(motion)) = (entity.position(&*host), entity.velocity(&*host)) else {
-        return;
-    };
     let fuse = entity
         .nbt(host)
         .and_then(|nbt| match nbt.get(&"fuse".into()) {
             Some(Tag::Short(fuse)) => Some(*fuse),
             _ => None,
         });
+    if let Some(own) = own {
+        if fuse.is_some_and(|fuse| fuse <= 1) {
+            burst(host, entity, own);
+            event.cancelled = true;
+        }
+        return;
+    }
+    let (Some(at), Some(motion)) = (entity.position(&*host), entity.velocity(&*host)) else {
+        return;
+    };
     let Some(mut game) = Game::new(host) else {
         return;
     };
@@ -295,7 +313,7 @@ impl ItemPart for Dynamite {
         game.set_block(at, STICK);
         game.native_set_block_property(at, "facing", super::label(side));
         game.consume_held();
-        Some(InteractionResult::Success)
+        game.answer()
     }
 
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
@@ -303,6 +321,9 @@ impl ItemPart for Dynamite {
             return None;
         };
         let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
+        if game.answered() {
+            return Some(InteractionResult::Success);
+        }
         let [yaw, pitch] = game.look()?.map(|angle| f64::from(angle).to_radians());
         let entity = game.host.player(event.player)?.entity();
         let eye = entity.eye_position(&*game.host)?;
@@ -359,7 +380,7 @@ impl ItemPart for Remote {
                 game.native_chat(
                     "This dynamite stick is not linked to this remote, cannot unlink.",
                 );
-                return Some(InteractionResult::Success);
+                return game.answer();
             };
             linked.remove(at);
             STICK
@@ -372,7 +393,7 @@ impl ItemPart for Remote {
             game.native_set_block_property(pos, "facing", &facing);
         }
         remember(&mut game, &linked);
-        Some(InteractionResult::Success)
+        game.answer()
     }
 
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
@@ -380,6 +401,9 @@ impl ItemPart for Remote {
             return None;
         };
         let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
+        if game.answered() {
+            return Some(InteractionResult::Success);
+        }
         for pos in places(event.stack) {
             if game.native_block(pos) == LINKED {
                 light(&mut game, pos, None);

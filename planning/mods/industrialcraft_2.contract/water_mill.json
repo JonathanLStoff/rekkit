@@ -42,112 +42,24 @@
       "for": [
         "water_mill"
       ],
-      "name": "keeps its energy (5)",
-      "level": 5,
-      "covers": [],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:water_mill{{energy:1000}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "wait": 5
-        },
-        {
-          "expect_data": [
-            0,
-            0,
-            0,
-            "energy[^0-9]+1000"
-          ]
-        },
-        {
-          "reload_chunk": true
-        },
-        {
-          "wait": 5
-        },
-        {
-          "expect_data": [
-            0,
-            0,
-            0,
-            "energy[^0-9]+1000"
-          ]
-        }
-      ]
-    },
-    {
-      "for": [
-        "water_mill"
-      ],
-      "name": "a water bucket burns at 1 EU per tick (3)",
-      "level": 3,
-      "covers": [],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:water_mill{{Items:[{{Slot:0b,id:\"minecraft:water_bucket\",count:1}}]}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
-          ],
-          "at": [
-            0,
-            0,
-            -1
-          ]
-        },
-        {
-          "wait": 100
-        },
-        {
-          "data": [
-            0,
-            0,
-            -1,
-            "energy"
-          ],
-          "save": "e"
-        },
-        {
-          "expect_value": "$e >= 90"
-        },
-        {
-          "expect_value": "$e <= 100"
-        }
-      ]
-    },
-    {
-      "for": [
-        "water_mill"
-      ],
-      "name": "water mill burns a water bucket for 100 EU (3)",
-      "level": 3,
+      "name": "its screen shows its slots (2)",
+      "level": 2,
       "covers": [
-        "a water bucket gives 500 ticks at 1 EU per tick, a water cell 500 ticks at 2 EU per tick"
+        "GUI with the fuel slot at [80,53] and the charge slot at [80,17]"
       ],
       "steps": [
         {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:water_mill"
+          ]
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:water_mill{{Items:[{{Slot:0b,id:\"minecraft:water_bucket\",count:1}}]}}"
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1}},{{Slot:1b,id:\"minecraft:coal\",count:1}}]}}"
           ],
           "at": [
             0,
@@ -156,85 +68,25 @@
           ]
         },
         {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
-          ],
-          "at": [
-            0,
-            0,
-            -1
-          ]
-        },
-        {
-          "wait": 100
-        },
-        {
-          "data": [
-            0,
-            0,
-            -1,
-            "energy"
-          ],
-          "save": "e"
-        },
-        {
-          "expect_value": "$e >= 90"
-        },
-        {
-          "expect_value": "$e <= 100"
-        }
-      ]
-    },
-    {
-      "for": [
-        "water_mill"
-      ],
-      "name": "water mill burns a water cell for 200 EU (3)",
-      "level": 3,
-      "covers": [
-        "a water bucket gives 500 ticks at 1 EU per tick, a water cell 500 ticks at 2 EU per tick"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:water_mill{{Items:[{{Slot:0b,id:\"industrialcraft_2:water_cell\",count:1}}]}}"
-          ],
-          "at": [
+          "interact": [
             0,
             0,
             0
           ]
         },
         {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
-          ],
-          "at": [
-            0,
-            0,
-            -1
+          "expect_slot": [
+            300,
+            "industrialcraft_2:re_battery",
+            "==1"
           ]
         },
         {
-          "wait": 100
-        },
-        {
-          "data": [
-            0,
-            0,
-            -1,
-            "energy"
-          ],
-          "save": "e"
-        },
-        {
-          "expect_value": "$e >= 190"
-        },
-        {
-          "expect_value": "$e <= 200"
+          "expect_slot": [
+            301,
+            "minecraft:coal",
+            "==1"
+          ]
         }
       ]
     },
@@ -413,7 +265,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             1,
@@ -445,10 +297,270 @@
       "for": [
         "water_mill"
       ],
-      "name": "its screen shows its slots (2)",
+      "name": "keeps its energy (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:water_mill{energy:1000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+1000"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy[^0-9]+1000"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "water_mill"
+      ],
+      "name": "water mill burns a water bucket for 100 EU (3)",
+      "level": 3,
+      "covers": [
+        "a water bucket gives 500 ticks at 1 EU per tick, a water cell 500 ticks at 2 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:water_mill{Items:[{Slot:1b,id:\"minecraft:water_bucket\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            -1,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$e >= 1 * ($t1 - $t0) - 40"
+        },
+        {
+          "expect_value": "$e <= 1 * ($t1 - $t0) + 40"
+        }
+      ]
+    },
+    {
+      "for": [
+        "water_mill"
+      ],
+      "name": "water mill burns a water cell for 200 EU (3)",
+      "level": 3,
+      "covers": [
+        "a water bucket gives 500 ticks at 1 EU per tick, a water cell 500 ticks at 2 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:water_mill{Items:[{Slot:1b,id:\"industrialcraft_2:water_cell\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            -1,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$e >= 2 * ($t1 - $t0) - 40"
+        },
+        {
+          "expect_value": "$e <= 2 * ($t1 - $t0) + 40"
+        }
+      ]
+    },
+    {
+      "for": [
+        "water_mill"
+      ],
+      "name": "a water bucket burns at 1 EU per tick (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:water_mill{Items:[{Slot:1b,id:\"minecraft:water_bucket\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            -1,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$e >= ($t1 - $t0) - 40"
+        },
+        {
+          "expect_value": "$e <= ($t1 - $t0) + 40"
+        }
+      ]
+    },
+    {
+      "for": [
+        "water_mill"
+      ],
+      "name": "the water mill's GUI is the same with an empty and a full store, and lights its bolt over a bucket (2)",
       "level": 2,
       "covers": [
-        "GUI with the fuel slot at [80,53] and the charge slot at [80,17]"
+        "no storage bar"
       ],
       "steps": [
         {
@@ -460,9 +572,29 @@
           ]
         },
         {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
           "ctl": [
             "command",
-            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"industrialcraft_2:re_battery\",count:1}},{{Slot:1b,id:\"minecraft:coal\",count:1}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:water_mill{energy:4}"
           ],
           "at": [
             0,
@@ -475,21 +607,70 @@
             0,
             0,
             0
-          ]
+          ],
+          "keep": true
         },
         {
-          "expect_slot": [
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "full",
+            "diff_from": "empty",
+            "region": [
+              0.36,
+              0.25,
+              0.64,
+              0.48
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:water_mill{Items:[{Slot:1b,id:\"minecraft:water_bucket\",count:1}]}"
+          ],
+          "at": [
             0,
-            "industrialcraft_2:re_battery",
-            "==1"
+            0,
+            0
           ]
         },
         {
-          "expect_slot": [
-            1,
-            "minecraft:coal",
-            "==1"
-          ]
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "lit",
+            "diff_from": "empty",
+            "region": [
+              0.46,
+              0.29,
+              0.53,
+              0.4
+            ]
+          }
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
         }
       ]
     }

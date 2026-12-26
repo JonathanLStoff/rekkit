@@ -13,16 +13,16 @@ use mod_api::{
     BlockEntityEvent, BlockEntityPart, BlockEntityRenderBoundingBoxEvent, BlockEntitySubmitEvent,
     BlockEntityTickEvent, BlockEntityTicksEvent, BlockEntityUpdateTagEvent, BlockPart,
     BlockSignalEvent, BlockState, CanSurviveEvent, ClientHost, ClientTickPreEvent, Compound,
-    ExpDropEvent, Flow, Hand, Host, HostSide, InteractionResult, IsBonemealSuccessEvent,
-    IsSignalSourceEvent, IsValidBonemealTargetEvent, ItemPart, ItemPickedUpEvent, ItemTooltipEvent,
-    LevelHost, LevelRandomHost, LevelSide, LevelWriteHost, MenuButtonEvent, MenuClosedEvent,
-    MenuContainer, MenuPart, MenuReplace, MenuScreenDrawEvent, MenuScreenEvent, MenuSlotPlace,
-    MenuSlotRulesEvent, ModContainerViewersEvent, OnDestroyedByPlayerEvent, PerformBonemealEvent,
-    PreRemoveSideEffectsEvent, RandomTickEvent, Registrar, RegistrationContext, Screen,
-    ScreenCharTypedPreEvent, ScreenClickEvent, ScreenDrawV2Event, ScreenEvent,
-    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenTooltipEvent, ServerHost,
-    SetPlacedByEvent, Tag, Text, TickBlockEvent, TriState, UpdateShapeEvent, UseItemEvent,
-    UseItemOnEvent, UseOnEvent, UseWithoutItemEvent,
+    ExpDropEvent, Flow, Hand, LivingDeathEvent, Host, HostSide, InteractionResult, IsBonemealSuccessEvent,
+    IsSignalSourceEvent, IsValidBonemealTargetEvent, ItemInteractMobEvent, ItemPart,
+    ItemPickedUpEvent, ItemTooltipEvent, LevelHost, LevelRandomHost, LevelSide, LevelWriteHost,
+    MenuButtonEvent, MenuClosedEvent, MenuContainer, MenuPart, MenuReplace, MenuScreenDrawEvent,
+    MenuScreenEvent, MenuSlotPlace, MenuSlotRulesEvent, ModContainerViewersEvent,
+    OnDestroyedByPlayerEvent, PerformBonemealEvent, PreRemoveSideEffectsEvent, RandomTickEvent,
+    Registrar, RegistrationContext, Screen, ScreenCharTypedPreEvent, ScreenClickEvent,
+    ScreenDrawV2Event, ScreenEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
+    ScreenTooltipEvent, ServerHost, SetPlacedByEvent, Tag, Text, TickBlockEvent, TriState,
+    UpdateShapeEvent, UseItemEvent, UseItemOnEvent, UseOnEvent, UseWithoutItemEvent,
 };
 use rp2::flora::Near;
 use rp2::machine::project_table::Plan;
@@ -31,7 +31,6 @@ use rp2::machine::project_table::Plan;
 const TICKING: &[&str] = &[
     "lamp_lit",
     "lamp_inverted",
-    "inverted_lamp",
     "lamp_inverted_lit",
     "lumar_fixture",
     "lumar_fixture_lit",
@@ -174,7 +173,6 @@ const FACING: &[&str] = &[
     "basalt_chiseled",
     "basalt_cobblestone",
     "basalt_paver",
-    "block_basalt",
     "block_breaker",
     "block_green_sapphire",
     "block_marble",
@@ -251,7 +249,7 @@ impl BlockPart for Tube {
         let (side, joined) = if glue::tubes::weight(block).is_some() {
             glue::tubes::shape(block, own, event.direction, other, theirs)?
         } else if block == "redpower_2:pipe" {
-            glue::pipes::shape(event.direction, other, theirs)?
+            glue::pipes::shape(event.direction, other, own, theirs)?
         } else {
             let to = glue::tubes::toward(event.direction)?;
             glue::wires::shape(block, own, to, other, theirs)?
@@ -441,6 +439,7 @@ const HELD_BACK: &[&str] = &[
     "deployer",
     "ejector",
     "filter",
+    "frame_motor",
     "igniter",
     "item_detector",
     "relay",
@@ -572,6 +571,42 @@ impl ItemPart for Can {
         let stack = game.stack(event.stack);
         let done = glue::tools::dip(&mut game, &stack) || glue::tools::recharge(&mut game, &stack);
         done.then_some(InteractionResult::Success)
+    }
+}
+
+/// Indigo dye on a sheep (`ItemDyeIndigo.useItemOnEntity`): an unsheared sheep that is not
+/// blue yet turns blue (colour 11), and one dye is used up. Vanilla only takes its own dyes.
+struct Indigo;
+
+#[mod_api::horizon_part]
+impl ItemPart for Indigo {
+    fn item_interact_mob(
+        &self,
+        host: HostSide,
+        event: &mut ItemInteractMobEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        if event.kind != "minecraft:sheep" || event.hand != Hand::Main {
+            return None;
+        }
+        let player = host.acting_player()?.uuid();
+        let sheep = host.entity(event.entity as u32)?;
+        let nbt = sheep.nbt(host)?;
+        if nbt.get(&"Sheared".into()) == Some(&Tag::Byte(1))
+            || nbt.get(&"Color".into()) == Some(&Tag::Byte(11))
+        {
+            return None;
+        }
+        let mut blue = Compound::default();
+        blue.insert("Color".into(), Tag::Byte(11));
+        if !sheep.merge_nbt(host, blue) {
+            return None;
+        }
+        let mut game = Game::new(host)?.with_player(player, Some(event.stack));
+        game.consume_held();
+        Some(InteractionResult::Success)
     }
 }
 
@@ -773,7 +808,6 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
         | "redpower_2:frame_tube" => glue::tubes::tick(game, pos, entity, None),
         "redpower_2:lamp_lit"
         | "redpower_2:lamp_inverted"
-        | "redpower_2:inverted_lamp"
         | "redpower_2:lamp_inverted_lit"
         | "redpower_2:lumar_fixture"
         | "redpower_2:lumar_fixture_lit"
@@ -888,7 +922,14 @@ impl BlockEntityPart for Machine {
     fn screen_draw_v2(&self, host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
         self.0.drawn(event.pos, event.block, event.data);
         let time = host.clock().map_or(0, |c| c.game_time);
-        screens::draw(event.draw, event.block, event.data, event.origin, time);
+        let mut data = event.data.to_vec();
+        let text = glue::computer::text(host, event.pos);
+        if !text.is_empty() {
+            // The menu's numbers come padded; the characters follow the terminal's own.
+            data.resize(rp2::control::panel::DISPLAY_HEAD, 0);
+            data.extend(text);
+        }
+        screens::draw(event.draw, event.block, &data, event.origin, time);
         if event.block == rp2::machine::project_table::BLOCK_ID {
             screens::ghosts(host, event.draw, event.origin);
         }
@@ -965,14 +1006,33 @@ impl mod_api::Hooks for RedPower {
         _: &mut dyn LevelRandomHost,
         event: &mut mod_api::LivingIncomingDamageEvent<'_>,
     ) -> Flow {
+        glue::vorpal::blow(event);
         let athame = game::known_key("redpower_2:athame");
         if athame.is_some()
             && event.weapon.map(|w| w.item()) == athame
             && event.source.damage_type == "minecraft:player_attack"
         {
-            let amount = rp2::items::athame::against(event.kind, event.container.new_damage());
+            let disjunction = event.weapon.map_or(0, |w| w.enchantments().iter()
+                .find(|(id, _)| id == rp2::items::enchantments::DISJUNCTION_ID)
+                .map_or(0, |(_, level)| *level));
+            let amount = rp2::items::athame::against(event.kind, event.container.new_damage())
+                + rp2::items::enchantments::disjunction_bonus_damage(disjunction, event.kind) as f32;
             event.container.set_new_damage(amount);
         }
+        Flow::Continue
+    }
+
+    fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut mod_api::AttackEntityEvent<'_>) -> Flow {
+        glue::vorpal::attacked(host, event);
+        Flow::Continue
+    }
+
+    fn living_damage_post(&self, _: &mut dyn LevelRandomHost, event: &mut mod_api::LivingDamagePostEvent<'_>) {
+        glue::vorpal::hit(event);
+    }
+
+    fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+        glue::vorpal::died(host, event);
         Flow::Continue
     }
 
@@ -1054,12 +1114,21 @@ impl mod_api::Hooks for RedPower {
     }
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        // The alloy furnace reads its own recipe table (core/foundation.rs); this only lets the JSON load.
+        r.register_recipe_type("redpower_2:alloy_furnace");
+        r.register_raw_recipe_serializer("redpower_2:alloy_furnace", "redpower_2:alloy_furnace");
         let _ = game::DUST.set(r.particle_key("minecraft:dust"));
         for name in TICKING {
             let id = format!("redpower_2:{name}");
             let kind = r.block_entity_type(name).blocks(&[name]).build();
             if let Err(error) = r.block_entity_part(&kind, Machine(self.input.clone())) {
                 log::error!("{id}: {error:?}");
+            }
+            if glue::tubes::weight(&id).is_some() && *name != "accelerator" {
+                glue::tubes::opens(r, &kind);
+            }
+            if *name == "pipe" {
+                glue::liquids::opens(r, &kind);
             }
             if let Some(container) = containers::container(&id) {
                 let block = r.block_key(&id);
@@ -1125,8 +1194,6 @@ impl mod_api::Hooks for RedPower {
         if let Err(error) = r.block_entity_part(&kind, Shared) {
             log::error!("{}: {error:?}", glue::covers::SHARED);
         }
-        let shared = r.block_key(glue::covers::SHARED);
-        r.block_part(shared, Shared);
         for id in rp2::core::covers::ids() {
             let cover = r.item_key(&id);
             game::remember(&id, cover);
@@ -1142,10 +1209,10 @@ impl mod_api::Hooks for RedPower {
         };
         r.item_part(canvas, open());
         r.menu_part(screens::CANVAS_BAG, open());
-        for battery in ["battery", "battery_powered"] {
-            let item = r.item_key(&format!("redpower_2:{battery}"));
-            r.item_part(item, Can);
-        }
+        let item = r.item_key("redpower_2:indigo_dye");
+        r.item_part(item, Indigo);
+        let item = r.item_key("redpower_2:battery_powered");
+        r.item_part(item, Can);
         for color in rp2::tubes::joins::PAINTS {
             let brush = r.item_key(&rp2::items::paint::brush_id(color));
             r.item_part(brush, Tool);

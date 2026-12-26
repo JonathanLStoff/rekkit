@@ -17,7 +17,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{Items:[{Slot:0b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}]}"
           ],
           "at": [
             0,
@@ -26,15 +26,33 @@
           ]
         },
         {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:0}"
           ],
           "at": [
             1,
             0,
             0
           ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
         },
         {
           "wait": 100
@@ -49,10 +67,20 @@
           "save": "sink"
         },
         {
-          "expect_value": "$sink >= 1400"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$sink <= 2000"
+          "expect_value": "$sink >= 1400 * ($t1 - $t0) / 100"
+        },
+        {
+          "expect_value": "$sink <= 2000 * ($t1 - $t0) / 100"
         }
       ]
     },
@@ -69,7 +97,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:dual_uranium_cell\",count:1,components:{{\"minecraft:damage\":0}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{Items:[{Slot:0b,id:\"industrialcraft_2:dual_uranium_cell\",count:1,components:{\"minecraft:damage\":1}}]}"
           ],
           "at": [
             0,
@@ -91,6 +119,16 @@
         {
           "ctl": [
             "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
             "data get block {x} {y} {z} Items"
           ],
           "at": [
@@ -100,7 +138,7 @@
           ],
           "save": {
             "name": "d0",
-            "regex": "industrialcraft_2:dual_uranium_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"industrialcraft_2:dual_uranium_cell\""
           }
         },
         {
@@ -118,14 +156,24 @@
           ],
           "save": {
             "name": "d1",
-            "regex": "industrialcraft_2:dual_uranium_cell\"[^}]*?minecraft:damage\\D+(\\d+)"
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"industrialcraft_2:dual_uranium_cell\""
           }
         },
         {
-          "expect_value": "$d1 - $d0 >= 4"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$d1 - $d0 <= 6"
+          "expect_value": "$d1 - $d0 >= 1 * ((($t1 - $t0) / 20) - 2)"
+        },
+        {
+          "expect_value": "$d1 - $d0 <= 1 * ((($t1 - $t0) / 20) + 1)"
         }
       ]
     },
@@ -140,7 +188,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{Items:[{Slot:0b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}]}"
           ],
           "at": [
             0,
@@ -159,13 +207,32 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:0}"
           ],
           "at": [
             1,
             0,
             0
           ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "sink0"
         },
         {
           "wait": 100
@@ -180,10 +247,20 @@
           "save": "sink"
         },
         {
-          "expect_value": "$sink >= 1600"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$sink <= 2000"
+          "expect_value": "$sink - $sink0 >= 16.0 * ($t1 - $t0)"
+        },
+        {
+          "expect_value": "$sink - $sink0 <= 20.0 * ($t1 - $t0)"
         }
       ]
     },
@@ -2628,7 +2705,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[],state:'{{\"heat\":100000,\"output\":0}}'}}"
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{Items:[],state:'{\"heat\":100000,\"output\":0}'}"
           ],
           "at": [
             4,
@@ -2637,19 +2714,27 @@
           ]
         },
         {
+          "setblock": [
+            4,
+            1,
+            4,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
           "wait": 45
         },
         {
-          "expect_blocks": [
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
             4,
             0,
-            4,
-            4,
-            0,
-            4,
-            "minecraft:air",
-            "==1"
-          ]
+            4
+          ],
+          "expect": "Test passed"
         },
         {
           "blocks": [
@@ -5094,7 +5179,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{{Items:[{{Slot:0b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:1b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:2b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:9b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:10b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:11b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:18b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:19b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:20b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:27b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:28b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:29b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:36b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:37b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:38b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:45b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:46b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}},{{Slot:47b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}}],state:'{{\"heat\":100000,\"output\":0}}'}}"
+            "setblock {x} {y} {z} industrialcraft_2:nuclear_reactor{Items:[{Slot:0b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:1b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:2b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:9b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:10b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:11b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:18b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:19b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:20b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:27b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:28b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:29b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:36b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:37b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:38b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:45b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:46b,id:\"industrialcraft_2:dual_uranium_cell\",count:1},{Slot:47b,id:\"industrialcraft_2:dual_uranium_cell\",count:1}],state:'{\"heat\":100000,\"output\":0}'}"
           ],
           "at": [
             4,
@@ -5103,19 +5188,27 @@
           ]
         },
         {
+          "setblock": [
+            4,
+            1,
+            4,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
           "wait": 45
         },
         {
-          "expect_blocks": [
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
             4,
             0,
-            4,
-            4,
-            0,
-            4,
-            "minecraft:air",
-            "==1"
-          ]
+            4
+          ],
+          "expect": "Test passed"
         },
         {
           "blocks": [

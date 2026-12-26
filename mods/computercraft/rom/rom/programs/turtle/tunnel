@@ -1,0 +1,96 @@
+-- Digs a tunnel one block wide and two high, with a floor under it.
+
+local args = { ... }
+
+if #args ~= 1 then
+    print("Usage: tunnel <length>")
+    return
+end
+
+local length = tonumber(args[1])
+if not length or length < 1 then
+    print("Tunnel length must be positive")
+    return
+end
+
+local mined = 0
+
+local function collect()
+    mined = mined + 1
+    if mined % 25 == 0 then
+        print("Mined " .. mined .. " items.")
+    end
+end
+
+local function dig(digFn)
+    if digFn() then
+        collect()
+        sleep(0.5)
+        return true
+    end
+    return false
+end
+
+local function digWhile(detectFn, digFn)
+    while detectFn() do
+        if not dig(digFn) then
+            return false
+        end
+    end
+    return true
+end
+
+local function refuelFromInventory()
+    for slot = 1, 16 do
+        turtle.select(slot)
+        if turtle.refuel(1) then
+            return true
+        end
+    end
+    return false
+end
+
+local function ensureFuel()
+    if turtle.getFuelLevel() ~= 0 or refuelFromInventory() then
+        return
+    end
+    print("Add more fuel to continue.")
+    repeat
+        sleep(1)
+    until refuelFromInventory()
+    print("Resuming Tunnel.")
+end
+
+print("Tunnelling...")
+
+for step = 1, length do
+    ensureFuel()
+    turtle.placeDown()
+    digWhile(turtle.detectUp, turtle.digUp)
+    turtle.turnLeft()
+    dig(turtle.dig)
+    digWhile(turtle.detectUp, turtle.digUp)
+    ensureFuel()
+    turtle.up()
+    dig(turtle.dig)
+    turtle.turnRight()
+    turtle.turnRight()
+    dig(turtle.dig)
+    digWhile(turtle.detectDown, turtle.digDown)
+    ensureFuel()
+    turtle.down()
+    dig(turtle.dig)
+    turtle.turnLeft()
+
+    if step < length then
+        dig(turtle.dig)
+        ensureFuel()
+        if not turtle.forward() then
+            print("Aborting Tunnel.")
+            break
+        end
+    end
+end
+
+print("Tunnel complete.")
+print("Mined " .. mined .. " items total.")

@@ -347,7 +347,7 @@ fn whole(tag: &Tag) -> Option<u32> {
 fn with_bag(game: &Game, stack: &Stack, bag: &SeedBagInventory) -> Option<Stack> {
     let mut new = game.engine(stack)?;
     if !super::bridge::custom_data(&new).is_empty() {
-        super::bridge::set_custom_data(&mut new, &SeedBagInventory::new().entries(), None);
+        super::bridge::set_custom_data(&mut new, &bag.entries(), None);
     }
     let full = bag.slots.iter().enumerate();
     let slots = full.filter_map(|(at, seeds)| {

@@ -44,11 +44,11 @@ def main() -> int:
     parser.add_argument("--fresh", action="store_true", help="Start over with a new game folder and world")
     parser.add_argument("--offscreen", action="store_true", help="No window (for checking this command itself)")
     parser.add_argument("--prepare", action=argparse.BooleanOptionalAction, default=True,
-                        help="Build missing resources from your Minecraft 26.3 install (default: True)")
+                        help="Build missing resources from your Minecraft 26.4.1 install (default: True)")
     parser.add_argument("--resources", type=Path,
-                        help="Prepared resources (default: target/e2e/source/<rev12>/.local/horizon-client/26.3)")
+                        help="Prepared resources (default: target/e2e/source/<rev12>/.local/horizon-client/26.4.1)")
     parser.add_argument("--minecraft-dir", help="Official launcher game directory")
-    parser.add_argument("--server-jar", help="Minecraft 26.3 server jar")
+    parser.add_argument("--server-jar", help="Minecraft 26.4.1 server jar")
     parser.add_argument("--bin-dir", type=Path, help="Prebuilt horizon-client and horizon-ctl")
     parser.add_argument("--horizon-rev", default="submodule", help="Horizon commit to build (default: submodule)")
     parser.add_argument("--rebuild", action="store_true", help="Ignore the cached build for this mod set")

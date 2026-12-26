@@ -1,0 +1,226 @@
+{
+  "id": "unloader_item_advanced",
+  "name": "Adv. Item Unloader",
+  "java": "BlockMachine gamma (machine.gamma.unloader.item.advanced)",
+  "facing": "horizontal",
+  "faces": {
+    "bottom": "railcraft/client/textures/machines.png#138",
+    "top": "railcraft/client/textures/machines.png#138",
+    "front": "railcraft/client/textures/machines.png#140",
+    "side": "railcraft/client/textures/machines.png#139"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Adv. Item Unloader",
+    "slots": [
+      [
+        8,
+        26
+      ],
+      [
+        26,
+        26
+      ],
+      [
+        44,
+        26
+      ],
+      [
+        8,
+        44
+      ],
+      [
+        26,
+        44
+      ],
+      [
+        44,
+        44
+      ],
+      [
+        8,
+        62
+      ],
+      [
+        26,
+        62
+      ],
+      [
+        44,
+        62
+      ],
+      [
+        71,
+        26
+      ],
+      [
+        89,
+        26
+      ],
+      [
+        116,
+        26
+      ],
+      [
+        134,
+        26
+      ],
+      [
+        152,
+        26
+      ],
+      [
+        116,
+        44
+      ],
+      [
+        134,
+        44
+      ],
+      [
+        152,
+        44
+      ],
+      [
+        116,
+        62
+      ],
+      [
+        134,
+        62
+      ],
+      [
+        152,
+        62
+      ]
+    ]
+  },
+  "shape": "full",
+  "scenarios": [
+    {
+      "for": [
+        "unloader_item_advanced"
+      ],
+      "name": "unloader_item_advanced: moves an item from the cart above into the chest beside it and gives redstone (3)",
+      "level": 3,
+      "covers": [
+        "moves an item from the cart above into the chest beside it and gives redstone"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "railcraft:unloader_item_advanced[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:chest_minecart {x}.5 {y}.1 {z}.5 {Items:[{Slot:0b,id:\"minecraft:stone\",Count:1b}]}"
+          ],
+          "at": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            3,
+            2,
+            2,
+            "minecraft:stone",
+            ">=1"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            2,
+            2,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "unloader_item_advanced"
+      ],
+      "name": "unloader_item_advanced: keeps the item in its chest through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps the item in its chest through a chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "railcraft:unloader_item_advanced[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            3,
+            2,
+            2,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            3,
+            2,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

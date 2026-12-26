@@ -14,7 +14,6 @@ const SIZE: [f32; 2] = [176.0, 153.0];
 
 pub fn register(r: &mut dyn Registrar) {
     let hopper = r.block_key(HOPPER);
-    r.block_part(hopper, HopperBlock);
     let entity = r.block_entity_type("hopper").blocks(&["hopper"]).build();
     if let Err(error) = r.block_entity_part(&entity, HopperBlock) {
         log::error!("{HOPPER}: {error:?}");
@@ -24,7 +23,7 @@ pub fn register(r: &mut dyn Registrar) {
         &hopper,
         ModContainer {
             slots: 9,
-            menu: Some("minecraft:generic_9x1".into()),
+            menu: Some("buildcraft:generic_9x1".into()),
             inputs: own.clone(),
             outputs: own.clone(),
             faces: std::array::from_fn(|_| own.clone()),

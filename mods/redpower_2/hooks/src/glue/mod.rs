@@ -13,6 +13,7 @@ pub mod power;
 pub mod table;
 pub mod tools;
 pub mod tubes;
+pub mod vorpal;
 pub mod wires;
 pub mod world;
 

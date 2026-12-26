@@ -3,7 +3,7 @@ a reflector's wear to its breaking point, the condensators' limits, and what a u
 
 from gen_lib import MOD
 from gen_steps import POWER, became, check, put, sees, test, wait, saved
-from scenarios.reactor_parts import REACTOR, heat, part, part_damage, parts
+from scenarios.reactor_parts import REACTOR, damage_regex, heat, part, part_damage, parts, undamaged
 from scenario_text import attr
 
 
@@ -16,7 +16,7 @@ def heat_at(x, save, field="heat"):
 def damage_at(x, name, save):
     """The damage of the part `name` in the reactor at [x, 0, 0], saved as `save`."""
     return {"ctl": ["command", "data get block {x} {y} {z} Items"], "at": [x, 0, 0],
-            "save": {"name": save, "regex": f'{MOD}:{name}"' + r'[^}]*?minecraft:damage\D+(\d+)'}}
+            "save": {"name": save, "regex": damage_regex(name)}}
 
 
 def explodes():
@@ -45,18 +45,19 @@ def reflector_wears(name):
     """Beside a cell, a reflector takes one wear per cycle: 100 ticks (5 cycles) give 4 to 6."""
     return test(f"{name} wears by one per reactor cycle", 2, [],
                 put(0, 0, 0, REACTOR, Items=parts(part(0, "uranium_cell"), part(1, name, 0))), put(0, 1, 0, POWER),
-                wait(10), part_damage(name, "w0"), wait(100), part_damage(name, "w1"),
-                check("$w1 - $w0 >= 4"), check("$w1 - $w0 <= 6"))
+                wait(10), part_damage(name, "u0"), wait(100), part_damage(name, "w1"),
+                check("$w1 - $u0 >= 4"), check("$w1 - $u0 <= 6"))
 
 
 def condensator(name, limit):
-    """A condensator takes reactor heat until its limit is full: at 0 damage it takes heat from 1000, at limit-1 it takes none."""
-    return test(f"{name} absorbs reactor heat until full", 2, attr(name, f"absorbs reactor heat until its {limit} limit"),
-                put(0, 0, 0, REACTOR, Items=parts(part(0, name, 0)), state=saved({"heat": 1000, "output": 0})), put(0, 1, 0, POWER),
-                put(4, 0, 0, REACTOR, Items=parts(part(0, name, limit - 1)), state=saved({"heat": 1000, "output": 0})),
-                put(4, 1, 0, POWER), wait(10), damage_at(0, name, "c0"), heat_at(0, "h0"), heat_at(4, "f0"),
-                wait(60), damage_at(0, name, "c1"), heat_at(0, "h1"), heat_at(4, "f1"),
-                check("$c1 > $c0"), check("$h1 < $h0"), check("$f1 >= $f0"))
+    """A condensator takes heat from a neighbour until its limit is full. It takes none from the reactor: its processChamber
+    is empty, and only a neighbour's alterHeat fills it (ItemReactorHeatSwitch, ItemReactorUranium). A spread heat exchanger
+    (5000 heat, up to 36 a cycle to each neighbour) beside it is that neighbour."""
+    return test(f"{name} absorbs reactor heat until full", 2, attr(name, f"takes heat from a part beside it until its {limit} limit"),
+                put(0, 0, 0, REACTOR, Items=parts(part(0, name, 1), part(1, "component_heat_exchanger", 5000)),
+                    state=saved({"heat": 1000, "output": 0})), put(0, 1, 0, POWER),
+                wait(10), damage_at(0, name, "c0"), wait(60), damage_at(0, name, "c1"),
+                check("$c1 > $c0"))
 
 
 def wears_out(block, covers):

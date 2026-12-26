@@ -5,7 +5,7 @@ from pathlib import Path
 R = Path(__file__).resolve().parents[2]; m = sys.argv[1]; C = R / f'mods/{m}/content'; D = C / f'data/{m}'
 blocks = {p.stem: json.loads(p.read_text()) for p in (D / 'horizon/block').glob('*.json')}
 items = {p.stem for p in (D / 'horizon/item').glob('*.json')} | {n for n, d in blocks.items() if d.get('item')}
-van = json.loads(sorted((R / 'target/e2e/source').glob('*/.local/horizon-client/26.3/command-registries.json'))[-1].read_text())
+van = json.loads(sorted((R / 'target/e2e/source').glob('*/.local/horizon-client/26.*/command-registries.json'))[-1].read_text())
 def find(o, key):
     if isinstance(o, dict):
         for k, v in o.items():

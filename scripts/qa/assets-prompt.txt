@@ -12,14 +12,18 @@ Replace every copied original texture and sound in the active mod with **our own
    `python -c "import sys; sys.path.insert(0,'scripts'); import release_plan as r; from pathlib import Path; print('\n'.join(r.original_assets(Path('mods/<id>'))[:25]))"`
 2. Pick a cohesive batch of **5–10 related textures** (e.g. all ores, all alloy ingots, one machine's faces, or one logic gate family).
 3. Inspect each original PNG's exact dimensions (usually 16×16) and palette (via Python/Pillow or `Read`), then author a **fresh procedural `.pixels` or `.svg` source** under `mods/<id>/art/` that matches the silhouette, color harmony, and Minecraft pixel-art readability almost identically **without copying the original's pixel buffer**.
+   - **Screens:** every screen under `textures/gui/` is drawn from its own layout (slots, bars and other sprites the hooks draw) in `mods/<id>/art/gui.json`, never one stock panel for several screens. Read the numbers from `mods/<id>/hooks/src/glue/` and the menu data; `scripts/gui_art.py` draws them, `mods/equivalent_exchange_2/art/gui.json` is the example. A sprite region the code draws from (bar, flame, arrow) must not be empty.
+   - **NEVER destroy visual identity with fake dot/stripe/checkerboard generators:** every replaced block/item texture must stay immediately recognizable as that exact ore, machine face, pipe, cable, or item (never generic diagonal dots or flat noise). Use `scripts/gui_art.py` for GUIs, `scripts/art.py` for `.pixels`/`.svg`, and `scripts/fast_replace_assets.py` for bulk faithful 16-color replacements.
+   - **Replacing is the point:** never leave an original file copied verbatim. Bad replacement art gets better art of our own.
 4. Run `make art MOD=<id>` to render the `.pixels`/`.svg` sources into `mods/<id>/content/assets/<id>/textures/...`.
 5. Update `mods/<id>/asset-map.json`:
    - Move each replaced `out` path into `"generated"` with `"origin": "generated"` (and remove its `"origin": "original"` entry from `"slices"`/`"copies"`).
    - Delete any unused copied original intermediate files if no longer referenced.
 6. Verify:
    - `make check-mods MOD=<id>` passes.
+   - `make contract-check MOD=<id>` reports no `[screen]` problem (several screens sharing one picture).
    - `python scripts/release_plan.py --mod <id>` shows the original-asset count strictly decreased.
-7. Append a concise 1-line entry to `tmp/qa/assets-journal.md` (timestamp, pass #, mod, count before -> after, batch replaced), and run `python scripts/update_readme_progress.py` when a mod reaches 0 original assets so `README.md` updates its checkmarks.
+7. Append a concise 1-line entry to `tmp/qa/assets-journal.md` (timestamp, pass #, mod, count before -> after, batch replaced), run `python scripts/update_asset_ledger.py` to refresh the repo-wide JSON of truth (`planning/replaced-assets.json`), and run `python scripts/update_readme_progress.py` when a mod reaches 0 original assets so `README.md` updates its checkmarks.
 
 ## Guardrails
 - NEVER edit `horizon/`, secrets, signing keys, or `.env`.

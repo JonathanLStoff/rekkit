@@ -21,7 +21,17 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_treetap\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:electric_treetap\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
           ],
           "at": [
             0,
@@ -30,7 +40,27 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -48,10 +78,20 @@
           }
         },
         {
-          "expect_value": "$c0 >= 800"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$c0 <= 1200"
+          "expect_value": "$c0 >= 100 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 100 * ($t2 - $ta + 2)"
         }
       ]
     },
@@ -69,7 +109,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_treetap\",count:1,components:{{\"minecraft:custom_data\":{{charge:9999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:electric_treetap\",count:1,components:{\"minecraft:custom_data\":{charge:9999}}}]}"
           ],
           "at": [
             0,
@@ -110,6 +150,9 @@
         "50 EU per click on rubber wood, spent even when no hole matches"
       ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "setblock": [
             0,

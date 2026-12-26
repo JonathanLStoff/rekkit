@@ -8,7 +8,7 @@ git clone https://github.com/JonathanLStoff/rekkit.git && cd rekkit
 make workit         # checks your build env first, then runs swam-inf -> rename-mod -> assets-inf
 ```
 
-`make workit` automatically verifies your environment (`make doctor`, `cargo`, `claude`, `python`) so you know you can build before it starts, then loops through porting mods (`make swam-inf`), prompting for the Rust-themed name switch (`make rename-mod`), and replacing copied original textures/sounds (`make assets-inf`; pass `ASSET_TOOL=agy` or run `make assets-agy-inf` to use `agy`).
+`make workit` automatically verifies your environment (`make doctor`, `cargo`, `claude`, `python`) so you know you can build before it starts, then loops through porting mods (`make swam-inf`), prompting for the Rust-themed name switch (`make rename-mod`), and replacing copied original textures/sounds (`make assets-inf`; pass `ASSET_TOOL=agy` or run `make assets-agy-inf` to use `agy`). In the asset step every screen under `textures/gui/` is drawn from its own layout (slots, bars and other sprites the hooks draw) in `mods/<id>/art/gui.json`, never one stock panel for several screens; `make contract-check` fails on shared ones.
 
 For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Windows) and see [CONTRIBUTING.md](CONTRIBUTING.md) and [the board](planning/fleet-board.md).
 
@@ -19,16 +19,13 @@ The only manual step for live game tests: own Minecraft: Java Edition and play v
 <!-- MOD-PROGRESS:START -->
 | Mod | Planning | Code Finished | Parity Tested | Assets Created | Done |
 |---|:---:|:---:|:---:|:---:|:---:|
-| RustPower 2 | ✅ | ✅ | ✅ | ❌ | ❌ |
-| BuildRust | ✅ | ✅ | ✅ | ❌ | ❌ |
-| InrustrialCraft 2 | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Equivalent Rust 2 | ✅ | ✅ | ❌ | ❌ | ❌ |
-| ComputerRust | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Applied Rustistics | ✅ | ❌ | ❌ | ❌ | ❌ |
-| RustyRails | ✅ | ❌ | ❌ | ❌ | ❌ |
+| RustPower 2 | ✅ | ✅ | ✅ | ✅ | ❌ |
+| BuildRust | ✅ | ✅ | ✅ | ✅ | ❌ |
+| InrustrialCraft 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Equivalent Rust 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
+| RustyRails | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Thermal Rustpansion | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Forustry | ✅ | ❌ | ❌ | ❌ | ❌ |
-| EnderRustage | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Oxidized Chests | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Compact SolRust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Extra RustPipes | ❌ | ❌ | ❌ | ❌ | ❌ |

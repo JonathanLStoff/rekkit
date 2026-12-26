@@ -18,12 +18,18 @@ use rp2::{BluePowerConductor, Direction};
 use std::collections::HashSet;
 
 use crate::{Entity, Game};
-use mod_api::{Compound as Nbt, Direction as Face, Tag};
+use mod_api::{
+    BlockEntityTypeKey, BlockSide, Compound as Nbt, Direction as Face, ItemStack, Registrar,
+    ServerHost, Tag,
+};
+use rekkit_hooks::conduit;
 
 const MAX_TUBES: usize = 512;
 /// What a tube holds, and whose turn it is among equal ways out, in its block entity.
 const LOAD: &str = "tube";
 const TURN: &str = "tube_dir";
+/// How often a tube looks again at what is beside it, in ticks.
+const JOIN_EVERY: i64 = 10;
 /// As many as the original sends to clients (`sendItemUpdate`).
 const SHOWN: usize = 6;
 
@@ -71,18 +77,20 @@ fn class(game: &Game, at: [i32; 3]) -> Option<(u8, u8)> {
     Some((paint, joins::class(&block, paint)?))
 }
 
-/// Joins the tube at `pos` to what is beside it, for the mod's own neighbours: the engine sees
-/// to the rest, and does not know paints or a machine's closed sides.
+/// Joins the tube at `pos` to what is beside it: tubes, machines, any inventory and the item
+/// pipes of other mods.
 pub fn join(game: &mut Game, pos: [i32; 3]) {
-    let Some((_, mine)) = class(game, pos) else {
+    let block = game.native_block(pos);
+    if weight(&block).is_none() || block == "redpower_2:accelerator" {
         return;
-    };
+    }
     for d in Direction::ALL {
-        let next = offset(pos, d);
-        let block = game.native_block(next);
-        let state = |key: &str| game.native_block_property(next, key);
-        if let Some(joined) = joins::joins(mine, &block, opposite(d), state) {
-            let joined = if joined { "true" } else { "false" };
+        let joined = if link(game, pos, d).is_some() {
+            "true"
+        } else {
+            "false"
+        };
+        if game.native_block_property(pos, joins::named(d)).as_deref() != Some(joined) {
             game.native_set_block_property(pos, joins::named(d), joined);
         }
     }
@@ -107,7 +115,12 @@ pub fn shape(
     }
     let mine = joins::class(block, joins::paint_number(&own("paint")?))?;
     let to = toward(to)?;
-    let joined = joins::joins(mine, other, opposite(to), theirs)?;
+    let joined = match joins::joins(mine, other, opposite(to), theirs) {
+        Some(joined) => joined,
+        // The engine only knows the blocks of a tag: an inventory `join` found stays joined.
+        None if other != "minecraft:air" && own(joins::named(to))? == "true" => true,
+        None => return None,
+    };
     Some((joins::named(to), if joined { "true" } else { "false" }))
 }
 
@@ -350,7 +363,10 @@ fn link(game: &mut Game, at: [i32; 3], d: Direction) -> Option<Link> {
     let joined = joins::joins(mine, &block, opposite(d), state);
     let joined = joined.unwrap_or_else(|| {
         let side = face(opposite(d));
-        game.native_container_slots(next, side).is_some()
+        conduit::item_joins(game, at, d)
+            || game
+                .native_container_slots(next, side)
+                .is_some_and(|slots| !slots.is_empty())
     });
     joined.then_some(Link::End)
 }
@@ -391,6 +407,7 @@ fn way(
                 let takes = match enter(game, next, side, parcel, i32::from(mode), false) {
                     Some(n) => n > 0,
                     None if mode == MODE_RETRIEVE || parcel.priority > 0 => false,
+                    None if conduit::item_joins(game, at, d) => true,
                     None => game.native_fits(next, face(side), &bridge::engine_stack(&item.item)),
                 };
                 takes.then_some(Beyond::Takes(0))?
@@ -438,6 +455,38 @@ pub fn start(
     ti.color = tag_to_color(item.color);
     ti.priority = priority as i32;
     put(game, entry, ti)
+}
+
+/// The way into a tube for the item pipes of other mods.
+struct Entrance(BlockSide);
+
+impl conduit::ItemConduit for Entrance {
+    fn connects_items(&self, host: &mut dyn ServerHost) -> bool {
+        // As anything else that is no tube: unpainted and painted alike, a magtube never.
+        let game = Game::at(host, self.0.level);
+        class(&game, self.0.pos).is_some_and(|c| joins::compatible(c.1, joins::PLAIN))
+    }
+
+    fn insert_item(&self, host: &mut dyn ServerHost, stack: ItemStack) -> bool {
+        let Some(from) = self
+            .0
+            .side
+            .and_then(toward)
+            .filter(|_| self.connects_items(host))
+        else {
+            return false;
+        };
+        let mut game = Game::at(host, self.0.level);
+        let item = bridge::stack(&game.stack(&stack));
+        put(&mut game, self.0.pos, TubeItem::new(from as u8, item))
+    }
+}
+
+/// Opens the tubes of `kind` to the item pipes of other mods.
+pub fn opens(r: &mut dyn Registrar, kind: &BlockEntityTypeKey) {
+    r.block_entity_capability(&conduit::ITEM_CONDUIT, kind, |_, at| {
+        Some(Box::new(Entrance(at)))
+    });
 }
 
 /// `item`, just taken out of the container across side `side` of the tube at `at`, starts on its
@@ -544,6 +593,10 @@ impl FlowContext for Around<'_, '_> {
             return false;
         }
         let stack = bridge::engine_stack(&ti.item);
+        if conduit::item_pass(self.game, self.pos, opposite(side), &stack) {
+            ti.item.count = 0;
+            return true;
+        }
         let left = self.game.native_insert_item(next, face(side), stack);
         ti.item.count = left.map_or(0, |s| s.count);
         ti.item.count == 0
@@ -563,6 +616,10 @@ pub fn tick(
     entity: &mut Entity,
     power: Option<&mut BluePowerConductor>,
 ) {
+    // Inventories come and go without the tube hearing of it.
+    if (game.game_time() + i64::from(pos[0] ^ pos[1] ^ pos[2])) % JOIN_EVERY == 0 {
+        join(game, pos);
+    }
     let Some(mut load) = read(&entity.nbt) else {
         return;
     };

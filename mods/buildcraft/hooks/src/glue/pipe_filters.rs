@@ -33,7 +33,7 @@ pub fn register(r: &mut dyn Registrar) {
             &block,
             ModContainer {
                 slots: 9,
-                menu: Some("minecraft:generic_9x1".into()),
+                menu: Some("buildcraft:generic_9x1".into()),
                 inputs: Vec::new(),
                 outputs: Vec::new(),
                 faces: std::array::from_fn(|_| Vec::new()),
@@ -46,7 +46,7 @@ pub fn register(r: &mut dyn Registrar) {
 pub fn read(nbt: &Compound) -> Vec<Option<Stack>> {
     match nbt.get(&FILTERS.into()) {
         Some(Tag::String(text)) => {
-            serde_json::from_str(&text.to_string_lossy()).unwrap_or_default()
+            ::serde_json::from_str(&text.to_string_lossy()).unwrap_or_default()
         }
         _ => Vec::new(),
     }
@@ -89,7 +89,7 @@ pub fn set(nbt: &mut Compound, count: usize, slot: i32, held: Option<Stack>) -> 
     let mut filters = read(nbt);
     filters.resize(count, None);
     filters[slot] = held.map(|stack| Stack { count: 1, ..stack });
-    match serde_json::to_string(&filters) {
+    match ::serde_json::to_string(&filters) {
         Ok(text) => {
             nbt.insert(FILTERS.into(), Tag::String(text.as_str().into()));
             true

@@ -1,6 +1,6 @@
 """Armour: the points a piece gives, what a suit piece takes off a hit, and what the boots do to a fall."""
 
-from gen_steps import check, test
+from gen_steps import check, test, wait
 from scenario_text import attr, charge_of, item
 
 HIT = 10
@@ -14,13 +14,17 @@ def points(name, slot, start, amount):
 
 
 def absorbs(name, slot, charge, share, start):
-    """A hit of 10 takes `share` off with the suit piece on, and the piece spends 800 EU per point it takes."""
+    """A hit of 10 takes `share` off with the suit piece on; the piece spends 800 EU (QuantumSuit 900) per whole point it takes (Forge's int cast, at least 1)."""
+    # Natural regeneration and hurt immunity (20 ticks after a hit) moved the bare hit by 1 to 3: stop both, heal before each hit.
+    heal = {"command": "effect give @s minecraft:instant_health 1 255"}
     return test(f"{name} takes {share} off a hit", 2, attr(name, start),
-                {"damage": HIT, "type": "minecraft:generic", "save": "bare"},
-                {"equip": item(name, charge), "slot": slot}, charge_of("before"),
-                {"damage": HIT, "type": "minecraft:generic", "save": "worn"}, charge_of("after"),
+                {"command": "gamerule natural_health_regeneration false"}, heal, wait(25),
+                {"damage": HIT, "type": "minecraft:mob_attack", "save": "bare"},
+                {"equip": item(name, charge), "slot": slot}, charge_of("before"), heal, wait(25),
+                {"damage": HIT, "type": "minecraft:mob_attack", "save": "worn"}, charge_of("after"),
+                {"command": "gamerule natural_health_regeneration true"},
                 check(f"abs($worn - $bare * {1 - share}) <= 0.5"),
-                check(f"abs($before - $after - {share * HIT * 800}) <= 150"))
+                check(f"abs($before - $after - {max(1, int(share * HIT)) * (900 if name.startswith('quantum') else 800)}) <= 150"))
 
 
 def falls(name, slot, charge, start, expect):

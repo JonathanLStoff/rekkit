@@ -19,6 +19,7 @@ import argparse
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -122,8 +123,10 @@ def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_
         except (OSError, UnicodeDecodeError):
             continue
         updated = orig
-        # Replace exact namespace and identifier occurrences cleanly.
+        # Replace exact namespace, crate suffixes (_hooks/_native), and identifier occurrences cleanly.
         updated = updated.replace(f"{old_id}:", f"{new_id}:")
+        updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
+        updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
         updated = re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated)
         if old_display and old_display != new_display:
             updated = updated.replace(old_display, new_display)
@@ -230,6 +233,8 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             except (OSError, UnicodeDecodeError):
                 continue
             updated = orig.replace(f"{old_id}:", f"{new_id}:")
+            updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
+            updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
             updated = re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated)
             if old_display and old_display != new_display:
                 updated = updated.replace(old_display, new_display)
@@ -251,6 +256,27 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     print(f"  write mods/{new_id}/rekkit-release.json (brand_approved=true)")
     if not dry_run:
         stamp_path.write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
+
+    # 7. Update tmp/qa/swarm-completed.txt & swarm-needs-live.txt so renamed mods aren't re-queued as brand new
+    for qa_rel in ("tmp/qa/swarm-completed.txt", "tmp/qa/swarm-needs-live.txt"):
+        qp = ROOT / qa_rel
+        if qp.is_file():
+            qorig = qp.read_text(encoding="utf-8", errors="replace")
+            qupd = re.sub(rf"\b{re.escape(old_id)}\b", new_id, qorig)
+            if qupd != qorig:
+                print(f"  update {qa_rel} ({old_id} -> {new_id})")
+                if not dry_run:
+                    qp.write_text(qupd, encoding="utf-8")
+
+    # 8. Refresh replaced-assets ledger, README progress table, and issuectl tracker consistency
+    if not dry_run:
+        for script_rel in ("scripts/update_asset_ledger.py", "scripts/update_readme_progress.py"):
+            sp = ROOT / script_rel
+            if sp.is_file():
+                subprocess.run([sys.executable, str(sp)], cwd=ROOT, check=False)
+        if shutil.which("issuectl"):
+            subprocess.run(["issuectl", "doctor", "--fix"], cwd=ROOT, check=False)
+        print(f"Done! File future tickets/fixes against MOD={new_id} (all existing mod:{old_id} / for:{old_id} labels updated).")
 
 
 def main() -> int:

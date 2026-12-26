@@ -4,6 +4,7 @@ refill on its last use takes one dye of its colour from the inventory. Sneaking 
 from gen_lib import MOD
 from gen_steps import became, put, test, wait
 from scenario_text import attr, item
+from scenarios.tools import survival
 
 COLOURS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
            "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"]
@@ -26,10 +27,10 @@ def refill(colour):
     dye = f"minecraft:{colour}_dye"
     return test(f"{name} refill on: the last use takes one dye (not shown: the mode key, sneaking stands for it)", 3,
                 [attr(name, "with auto refill on")], put(0, 0, 0, f"minecraft:{source}_wool"),
-                {"give": painter, "count": 1}, {"give": dye, "count": 1}, {"hold": painter},
-                {"use": item(name), "on": [0, 0, 0]}, wait(5), became(0, 0, 0, f"minecraft:{colour}_wool"),
+                {"give": dye, "count": 1}, {"hold": painter},
+                {"interact": [0, 0, 0], "keep": True}, wait(5), became(0, 0, 0, f"minecraft:{colour}_wool"),
                 {"expect_item": [dye, "==0"]}, {"expect_item": [item(name), "==1"]},
-                {"ctl": ["inventory"], "expect": r"[^_]damage\W+0\b"})
+                {"ctl": ["inventory"], "expect": rf'"durability_left": 32\b[^{{}}]*"item": "{MOD}:{name}"'})
 
 
 def plain(colour):
@@ -37,9 +38,9 @@ def plain(colour):
     name = f"{colour}_painter"
     source = "red" if colour == "white" else "white"
     return test(f"{name} refill off: the last use leaves a plain painter", 3, [],
-                put(0, 0, 0, f"minecraft:{source}_wool"), {"give": f"{MOD}:{name}[damage=31]", "count": 1},
-                {"hold": f"{MOD}:{name}[damage=31]"}, {"use": item(name), "on": [0, 0, 0]}, wait(5),
+                put(0, 0, 0, f"minecraft:{source}_wool"),
+                {"hold": f"{MOD}:{name}[damage=31]"}, {"interact": [0, 0, 0], "keep": True}, wait(5),
                 {"expect_item": [f"{MOD}:painter", "==1"]}, {"expect_item": [item(name), "==0"]})
 
 
-SCENARIOS = {f"{colour}_painter": [paints(colour), refill(colour), plain(colour)] for colour in COLOURS}
+SCENARIOS = {f"{colour}_painter": survival([paints(colour), refill(colour), plain(colour)]) for colour in COLOURS}

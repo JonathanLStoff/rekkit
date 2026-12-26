@@ -462,7 +462,7 @@ def validate_registry_toml(mod_dir: Path) -> None:
 
 
 def asset_gaps(mod_dir: Path) -> list[dict]:
-    """What Minecraft 26.3 needs for every registered block, item and effect to load and render, and
+    """What Minecraft 26.4.1 needs for every registered block, item and effect to load and render, and
     is missing: blockstate, block and item models, item model definition (items/*.json, new since
     1.21.4), the textures those models name, a particle texture for models with their own elements,
     mob effect icons, lang names, the sound files sounds.json names, and every item and block item in one
@@ -665,7 +665,7 @@ def main() -> int:
     parser.add_argument("--mod", help="Specific mod ID under ./mods/ to process (default: all)")
     parser.add_argument("--check-only", action="store_true", help="Only validate manifests and files")
     parser.add_argument("--complete", action="store_true",
-                        help="Also fail when an asset 26.3 needs is missing (the New assets step's check)")
+                        help="Also fail when an asset 26.4.1 needs is missing (the New assets step's check)")
     parser.add_argument("--gaps", action="store_true",
                         help="Print the missing assets as JSON (exit 1 if any) and nothing else")
     args = parser.parse_args()

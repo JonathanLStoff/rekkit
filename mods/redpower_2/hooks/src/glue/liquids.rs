@@ -8,7 +8,14 @@ use rp2::fluid::pump::TilePump;
 use rp2::machine::pipe::{FluidBuffer, average_pressure, flow};
 
 use crate::{Entity, Game};
-use mod_api::{Compound as Nbt, Tag};
+use mod_api::{
+    BlockEntityTypeKey, BlockSide, Compound as Nbt, FLUIDS, FluidResource, FluidStack, Registrar,
+    ResourceHandler, ServerHost, Tag, Transaction,
+};
+
+/// Most mB a pipe moves into or out of a tank or pipe of another mod in a tick.
+/// shortcut: a fixed 100 mB, not the flow `flow` gives between two pipes; upgrade when that is wired through.
+const FOREIGN_FLOW: i32 = 100;
 
 /// What a pipe or grate holds, and a pump at its intake and outlet.
 const HELD: &str = "held";
@@ -103,7 +110,11 @@ pub fn pipe(game: &mut Game, pos: [i32; 3], entity: &mut Entity, sides: &[Direct
     let level = held.get_level(game.game_time());
     let shown = liquid::shown(held.fluid_type, level);
     for &d in sides {
-        pass(game, pos, d, pressure, &mut held);
+        if opening(game, offset(pos, d), opposite(d)).is_some() {
+            pass(game, pos, d, pressure, &mut held);
+        } else if fluids_at(game, offset(pos, d), opposite(d)) {
+            trade(game, pos, d, pressure, &mut held);
+        }
     }
     write(&mut entity.nbt, HELD, &held);
     shown
@@ -156,4 +167,162 @@ pub fn into_pump(game: &mut Game, pos: [i32; 3], entity: &Entity, t: &mut TilePu
 pub fn out_of_pump(entity: &mut Entity, t: &TilePump) {
     write(&mut entity.nbt, INTAKE, &t.inbuf);
     write(&mut entity.nbt, OUTLET, &t.outbuf);
+}
+
+/// Whether a tank or pipe of another mod on side `side` of the block at `pos` takes fluid.
+pub fn fluids_at(game: &mut Game, pos: [i32; 3], side: Direction) -> bool {
+    let face = rekkit_hooks::game::face(side);
+    game.level
+        .capability(game.host, &FLUIDS, pos, Some(face))
+        .is_some_and(|tanks| tanks.size(game.host) > 0)
+}
+
+/// Moves held fluid across side `d` into or out of a tank or pipe of another mod, as the pressure
+/// says; what the neighbour really takes is what leaves the buffer.
+fn trade(game: &mut Game, pos: [i32; 3], d: Direction, pressure: i32, held: &mut FluidBuffer) {
+    let (next, side) = (offset(pos, d), rekkit_hooks::game::face(opposite(d)));
+    let level = held.get_level(game.game_time()) + held.delta;
+    if pressure > 0 {
+        let Some(name) = liquid::block(held.fluid_type) else {
+            return;
+        };
+        let mb = level.clamp(0, FOREIGN_FLOW) as u32;
+        if mb > 0 {
+            let taken = game.fill_fluid(next, side, name, mb, true);
+            held.add_level(held.fluid_type, -(taken as i32));
+        }
+    } else if pressure < 0 {
+        let room = (BLOCK - level).min(FOREIGN_FLOW);
+        if room <= 0 {
+            return;
+        }
+        // Looked at first: what comes out of another mod's tank must be a liquid we know.
+        let Some((name, _)) = game.drain_fluid(next, side, room as u32, false) else {
+            return;
+        };
+        let number = liquid::number(&name);
+        if number == 0 || (held.fluid_type != 0 && held.fluid_type != number) {
+            return;
+        }
+        if let Some((_, came @ 1..)) = game.drain_fluid(next, side, room as u32, true) {
+            held.add_level(number, came as i32);
+        }
+    }
+}
+
+/// The buffer of the pipe at the block `at` holds, read and written back through `f` with the
+/// game tick it is folded at.
+fn with_held<R>(
+    host: &mut dyn ServerHost,
+    at: &BlockSide,
+    f: impl FnOnce(&mut FluidBuffer, i64) -> R,
+) -> Option<R> {
+    let mut game = Game::at(host, at.level);
+    let now = game.game_time();
+    game.native_with_mod_block_entity(at.pos, |e| {
+        let mut held = read(&e.nbt, HELD);
+        let out = f(&mut held, now);
+        write(&mut e.nbt, HELD, &held);
+        out
+    })
+}
+
+/// The liquid number of `fluid`, 0 for one that liquid.rs does not know.
+fn number_of(host: &mut dyn ServerHost, fluid: &FluidResource) -> i32 {
+    fluid
+        .fluid()
+        .key()
+        .map_or(0, |key| liquid::number(&key.id(host)))
+}
+
+/// A pipe's buffer as the tank of its block, for the tanks and pipes of other mods to fill and
+/// drain. The writes go through the transaction the caller opened.
+pub struct Hold(pub BlockSide);
+
+impl ResourceHandler<FluidResource> for Hold {
+    fn size(&self, _: &mut dyn ServerHost) -> usize {
+        1
+    }
+
+    fn resource(&self, host: &mut dyn ServerHost, _: usize) -> Option<FluidResource> {
+        let number = with_held(host, &self.0, |h, now| {
+            h.get_level(now);
+            h.fluid_type
+        })?;
+        let key = host.fluid_key(liquid::block(number)?)?;
+        Some(FluidResource::of(&FluidStack::new(key, 1)))
+    }
+
+    fn amount(&self, host: &mut dyn ServerHost, _: usize) -> u32 {
+        with_held(host, &self.0, |h, now| {
+            (h.get_level(now) + h.delta).max(0) as u32
+        })
+        .unwrap_or(0)
+    }
+
+    fn capacity(&self, host: &mut dyn ServerHost, _: usize, fluid: &FluidResource) -> u32 {
+        if number_of(host, fluid) == 0 {
+            0
+        } else {
+            BLOCK as u32
+        }
+    }
+
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        _: &Transaction,
+        _: usize,
+        fluid: &FluidResource,
+        amount: u32,
+    ) -> u32 {
+        let number = number_of(host, fluid);
+        if number == 0 {
+            return 0;
+        }
+        with_held(host, &self.0, |h, now| {
+            let level = h.get_level(now) + h.delta;
+            if h.fluid_type != 0 && h.fluid_type != number {
+                return 0;
+            }
+            let took = amount.min((BLOCK - level).max(0) as u32);
+            if took > 0 {
+                h.add_level(number, took as i32);
+            }
+            took
+        })
+        .unwrap_or(0)
+    }
+
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        _: &Transaction,
+        _: usize,
+        fluid: &FluidResource,
+        amount: u32,
+    ) -> u32 {
+        let number = number_of(host, fluid);
+        if number == 0 {
+            return 0;
+        }
+        with_held(host, &self.0, |h, now| {
+            let level = h.get_level(now) + h.delta;
+            if h.fluid_type != number || level <= 0 {
+                return 0;
+            }
+            let took = amount.min(level as u32);
+            h.add_level(number, -(took as i32));
+            took
+        })
+        .unwrap_or(0)
+    }
+}
+
+/// Opens the pipes of `kind` to the tanks and pipes of other mods.
+pub fn opens(r: &mut dyn Registrar, kind: &BlockEntityTypeKey) {
+    r.block_entity_capability(&FLUIDS, kind, |_, at| {
+        at.side?;
+        Some(Box::new(Hold(at)))
+    });
 }

@@ -1,8 +1,8 @@
 ---
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-26
 type: epic
-status: open
+status: done
 priority: high
 labels:
 - mod
@@ -12,6 +12,7 @@ labels:
 - tier:Hard
 - wave:1
 beads_id: rk-pvin
+closed: 2026-12-26
 ---
 
 # applied_energistics

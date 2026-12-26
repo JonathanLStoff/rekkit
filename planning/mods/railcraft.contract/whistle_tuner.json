@@ -1,0 +1,125 @@
+{
+  "id": "whistle_tuner",
+  "name": "Whistle Tuner",
+  "java": "ItemWhistleTuner (icon 25)",
+  "max_stack": 1,
+  "sprite": "railcraft/client/textures/railcraft.png#25",
+  "durability": 250,
+  "scenarios": [
+    {
+      "for": [
+        "whistle_tuner"
+      ],
+      "name": "whistle_tuner: changes the pitch of a locomotive's whistle (2)",
+      "level": 2,
+      "covers": [
+        "changes the pitch of a locomotive's whistle"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "give": "railcraft:steam_locomotive",
+          "count": 1
+        },
+        {
+          "use": "railcraft:steam_locomotive",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "railcraft:whistle_tuner",
+          "count": 1
+        },
+        {
+          "hold": "railcraft:whistle_tuner"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=minecart,distance=..2]"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=item,distance=..4,limit=1] run data get entity @s Item"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "expect": "steam_locomotive(?s:.*)pitch[^0-9]+[01]\\.[0-9]"
+        }
+      ]
+    }
+  ]
+}

@@ -21,7 +21,7 @@ def attr(item, start):
 
 def item(name, charge=None):
     """The item's id, or with its charge in custom data (the harness gives it that way)."""
-    return f"{MOD}:{name}" if charge is None else f"{MOD}:{name}[custom_data={{charge:{charge}}}]"
+    return f"{MOD}:{name}" if charge is None else f"{MOD}:{name}[custom_data={{charged:'{{\"charge\":{charge}}}'}}]"
 
 
 def charge_of(name):

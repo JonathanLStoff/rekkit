@@ -33,7 +33,7 @@ Started with step 2. `asset-smith` slices exactly the sprites the contracts name
 
 ## Step 6 New assets
 
-`make fleet-gaps MOD=<id>` makes a feature per missing asset (anything 26.3 needs that the original never had). `asset-smith` draws each in mods/<id>/art/ and runs `make art MOD=<id>`. Done when `make check-mods MOD=<id> COMPLETE=1` passes. No gaps: close the story.
+`make fleet-gaps MOD=<id>` makes a feature per missing asset (anything 26.4.1 needs that the original never had). `asset-smith` draws each in mods/<id>/art/ and runs `make art MOD=<id>`. Done when `make check-mods MOD=<id> COMPLETE=1` passes. No gaps: close the story.
 
 ## Step 7 Recheck
 

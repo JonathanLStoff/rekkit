@@ -18,9 +18,12 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:300000,Items:[{{Slot:0b,id:\"industrialcraft_2:quantumsuit_leggings\",count:1,components:{{\"minecraft:custom_data\":{{charge:999999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:300000,Items:[{Slot:0b,id:\"industrialcraft_2:quantumsuit_leggings\",count:1,components:{\"minecraft:custom_data\":{charge:999999}}}]}"
           ],
           "at": [
             0,
@@ -62,9 +65,22 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:300000,Items:[{{Slot:0b,id:\"industrialcraft_2:quantumsuit_leggings\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:300000,Items:[{Slot:0b,id:\"industrialcraft_2:quantumsuit_leggings\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
           ],
           "at": [
             0,
@@ -73,7 +89,27 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -91,10 +127,20 @@
           }
         },
         {
-          "expect_value": "$c0 >= 8000"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$c0 <= 12000"
+          "expect_value": "$c0 >= 1000 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 1000 * ($t2 - $ta + 2)"
         }
       ]
     },
@@ -109,8 +155,14 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "equip": "industrialcraft_2:quantumsuit_leggings[custom_data={charge:1000000}]",
           "slot": "legs"
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "ctl": [
@@ -122,9 +174,29 @@
           }
         },
         {
-          "walk_speed": 5,
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "walk_speed": 3,
           "sprint": true,
           "save": "sp"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -136,8 +208,19 @@
           }
         },
         {
-          "expect_value": "abs(($before - $after) - 10000) <= 1000"
+          "command": "tick rate 60"
+        },
+        {
+          "expect_value": "$before - $after <= 100 * ($t1 - $t0) + 1000"
+        },
+        {
+          "expect_value": "$before - $after >= 3000"
         }
+      ],
+      "area": [
+        6,
+        40,
+        14
       ]
     },
     {
@@ -151,7 +234,10 @@
       ],
       "steps": [
         {
-          "walk_speed": 5,
+          "command": "gamemode survival @s"
+        },
+        {
+          "walk_speed": 2,
           "sprint": true,
           "save": "bare"
         },
@@ -160,7 +246,7 @@
           "slot": "legs"
         },
         {
-          "walk_speed": 5,
+          "walk_speed": 2,
           "sprint": true,
           "save": "worn"
         },

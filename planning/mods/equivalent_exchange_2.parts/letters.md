@@ -79,3 +79,15 @@ Only letters seen in the EE code are listed. `(?)` = inferred from usage, not co
 
 ## NOT READ
 - Item `ist.a` (stack size), `ist.c` meaning, Item durability and stack for the non-ItemStackable items, Material letters beyond `e`, `f`, `p`, `Entity` and `Player` helpers beyond the ones above.
+
+## Entities (read from the entity list `aao` in assets/tekkit/client/bin/modpack.jar; certain)
+Projectiles and things: `fq` item, `bz` experience_orb, `mk` painting, `nm` arrow, `uq` snowball, `bt` fireball, `qb` small_fireball, `adw` ender_pearl,
+`va` eye_of_ender, `bj` potion, `hf` experience_bottle, `agg` tnt, `abf` falling_block, `ama` minecart, `ep` boat, `el` end_crystal.
+Bases: `acq` living (Mob), `yy` monster (hostile mobs).
+Mobs: `yd` creeper, `xr` skeleton, `cb` spider, `kh` giant, `ajg` zombie, `aja` slime, `ui` ghast, `alt` zombified_piglin, `jg` enderman, `fn` cave_spider,
+`qn` silverfish, `adg` blaze, `aic` magma_cube, `oq` ender_dragon, `qr` pig, `cu` sheep, `un` cow, `rd` chicken, `all` squid, `yo` wolf, `of` mooshroom,
+`q` snow_golem, `uo` ocelot, `tl` iron_golem, `ed` villager.
+Read the class and its declaration of any other vanilla letter with `javap -p -cp assets/tekkit/client/bin/modpack.jar <letter>` ("Compiled from" names it),
+when the pack patches that class. The config shipped with the pack (assets/tekkit/client/mod_EE.props) has machineFactor=16.
+World flag: `world.t` is the WorldProvider (`alb`); `t.d` = isHellWorld, true ONLY in the Nether; `t.e` = hasNoSky, true in the Nether and the End.
+So "world.t.d" everywhere in EE2 (cobblestone -> netherrack, hostile essence mobs, 16 light for collectors) means the Nether.

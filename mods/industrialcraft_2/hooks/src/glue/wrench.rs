@@ -16,7 +16,7 @@ const LOSSLESS: i32 = 200;
 const MODE: &str = "losslessMode";
 
 /// The blocks a wrench works on, with the chance of getting the block itself (`getWrenchDropRate`).
-const BLOCKS: [(&str, f64); 33] = [
+pub const BLOCKS: [(&str, f64); 33] = [
     ("generator", 0.9),
     ("geothermal_generator", 0.9),
     ("water_mill", 0.9),
@@ -81,6 +81,10 @@ impl BlockPart for Wrenched {
         }
         let lossless = id == ELECTRIC && items::flag(held, MODE);
         let mut game = game.with_player(event.click.player, Some(held));
+        // ItemToolWrenchElectric.onItemUseFirst: the mode key (sneak here) makes it no wrench on a block.
+        if id == ELECTRIC && game.is_sneaking() {
+            return None;
+        }
         let pos = event.click.pos;
         if !super::personal::may_take(&mut game, pos, event.click.player) {
             game.native_chat("This block belongs to someone else.");

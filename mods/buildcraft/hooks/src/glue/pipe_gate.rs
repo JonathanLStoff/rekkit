@@ -114,7 +114,8 @@ impl MenuPart for GateMenu {
         Some(Screen {
             width: SIZE[0],
             height: SIZE[1],
-            slots: vec![None],
+            // Off the screen: the engine opens no screen with an unplaced slot.
+            slots: vec![Some([-9999.0, -9999.0])],
             inventory_x: 8.0,
             inventory_y: 123.0,
             own_labels: true,

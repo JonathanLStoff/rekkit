@@ -81,7 +81,7 @@ pub fn register(r: &mut dyn Registrar) {
 
 pub fn load(nbt: &Compound) -> Option<Kit> {
     match nbt.get(&KIT.into()) {
-        Some(Tag::String(text)) => serde_json::from_str(&text.to_string_lossy()).ok(),
+        Some(Tag::String(text)) => ::serde_json::from_str(&text.to_string_lossy()).ok(),
         _ => None,
     }
 }
@@ -95,7 +95,7 @@ fn store(nbt: &mut Compound, kit: &Kit) {
     }
     if !live && kit.facades == Facades::default() {
         nbt.remove(&KIT.into());
-    } else if let Ok(text) = serde_json::to_string(kit) {
+    } else if let Ok(text) = ::serde_json::to_string(kit) {
         nbt.insert(KIT.into(), Tag::String(text.as_str().into()));
     }
 }
@@ -213,12 +213,12 @@ pub fn plan(nbt: &Compound) -> Option<(String, Vec<String>)> {
         wires: kit.wires,
         ..Kit::default()
     };
-    Some((serde_json::to_string(&own).ok()?, needs))
+    Some((::serde_json::to_string(&own).ok()?, needs))
 }
 
 /// Puts a blueprint's wires and gate on a pipe just built.
 pub fn equip(game: &mut Game, pos: [i32; 3], plan: &str) {
-    if let Ok(own) = serde_json::from_str(plan) {
+    if let Ok(own) = ::serde_json::from_str(plan) {
         change(game, pos, |kit| {
             *kit = own;
             true
@@ -286,14 +286,34 @@ pub fn forget(pos: [i32; 3]) {
 }
 
 /// Notes the redstone signal of the pipe at `pos` (its joined sides, or None) and tells around.
-fn signal(game: &mut Game, pos: [i32; 3], on: Option<u8>) {
+fn key(game: &mut Game, pos: [i32; 3]) -> (u8, [i32; 3]) {
     let dimension = match game.level.dimension().id(&*game.host).as_deref() {
         Some("minecraft:overworld") => 0,
         Some("minecraft:the_nether") => 1,
         Some("minecraft:the_end") => 2,
         _ => 3,
     };
-    let key = (dimension, pos);
+    (dimension, pos)
+}
+
+/// Java's `resolveActions` clears `broadcastRedstone` before its triggers read the world, so the pipe's own
+/// output does not come back to them through a block beside it. `reveal` puts the output back, telling no one.
+fn hide(game: &mut Game, pos: [i32; 3]) -> Option<((u8, [i32; 3]), u8)> {
+    let key = key(game, pos);
+    let value = POWERED.lock().ok()?.remove(&key)?;
+    Some((key, value))
+}
+
+fn reveal(hidden: Option<((u8, [i32; 3]), u8)>) {
+    if let Some((key, value)) = hidden
+        && let Ok(mut powered) = POWERED.lock()
+    {
+        powered.insert(key, value);
+    }
+}
+
+fn signal(game: &mut Game, pos: [i32; 3], on: Option<u8>) {
+    let key = key(game, pos);
     let Ok(mut powered) = POWERED.lock() else {
         return;
     };
@@ -587,6 +607,7 @@ pub fn tick(game: &mut Game, at: &At, entity: &mut Entity) {
     if (now + turn).rem_euclid(RESOLVE_EVERY) == 0
         && let Some(gate) = &mut kit.gate
     {
+        let hidden = hide(game, pos);
         let world = World {
             game: RefCell::new(&mut *game),
             at,
@@ -599,6 +620,7 @@ pub fn tick(game: &mut Game, at: &At, entity: &mut Entity) {
                 .is_some_and(|trigger| world.lit(trigger, gate.filters[*row].as_deref()))
         };
         kit.rows = (0..ROWS).filter(on).fold(0, |all, row| all | 1 << row);
+        reveal(hidden);
         kit.redstone = done.redstone;
         kit.fed = done.wires;
         for action in done.active {

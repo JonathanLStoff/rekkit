@@ -28,7 +28,6 @@ pub fn register(r: &mut dyn Registrar) {
     if let Err(error) = r.block_entity_part(&entity, TankBlock) {
         log::error!("{TANK}: {error:?}");
     }
-    r.block_part(tank, TankBlock);
     let mut own = ModFluidTanks::default();
     own.tanks = vec![tank::CAPACITY_MB as i32];
     own.inputs = vec![0];
@@ -52,6 +51,23 @@ pub fn register(r: &mut dyn Registrar) {
     own.faces = std::array::from_fn(|_| vec![0]);
     r.block_fluids(&pump, own);
     mj::receives(r, &entity);
+
+    let bucket = r.item_key("buildcraft:bucket_fuel");
+    r.item_part(bucket, FuelBucket);
+}
+
+/// The fuel bucket places nothing in the world. A block that takes fuel has had its turn before the item's.
+struct FuelBucket;
+
+#[mod_api::horizon_part]
+impl ItemPart for FuelBucket {
+    fn use_on(&self, _: HostSide, _: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
+        Some(InteractionResult::Fail)
+    }
+
+    fn use_item(&self, _: HostSide, _: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
+        Some(InteractionResult::Fail)
+    }
 }
 
 /// A column of tanks: filled from the bottom up, drained at the bottom (`TileTank.fill`, `drain`).
@@ -184,7 +200,7 @@ impl BlockEntityPart for TankBlock {
             }
         }
         if game.game_time() % SHOW_EVERY == 0 && picture(&own) != read(&event.entity.nbt) {
-            match picture(&own).and_then(|shown| serde_json::to_string(&shown).ok()) {
+            match picture(&own).and_then(|shown| ::serde_json::to_string(&shown).ok()) {
                 Some(text) => {
                     let text = Tag::String(text.as_str().into());
                     event.entity.nbt.insert(SHOWN.into(), text);
@@ -233,7 +249,7 @@ fn picture(tank: &FluidTank) -> Option<(String, u32)> {
 
 fn read(nbt: &Compound) -> Option<(String, u32)> {
     match nbt.get(&SHOWN.into()) {
-        Some(Tag::String(text)) => serde_json::from_str(&text.to_string_lossy()).ok(),
+        Some(Tag::String(text)) => ::serde_json::from_str(&text.to_string_lossy()).ok(),
         _ => None,
     }
 }

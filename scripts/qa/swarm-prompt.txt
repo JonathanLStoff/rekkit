@@ -33,7 +33,17 @@ Environment variables `CLAUDE_CODE_SUBAGENT_MODEL=haiku`, `CLAUDE_CODE_SUBAGENT_
   - The live 26.4.1 product is `mods/<id>/hooks/` built against `mod_api::Hooks` + shared `crates/rekkit_hooks` + `crates/rekkit_core`, packaged via `scripts/package_hooks.py <id>`.
   - **DO NOT** edit, expand, or regenerate legacy 26.3 `mods/<id>/native/mixins/<id>/` or `runtime.rs`!
 - **The Goal:** Real, playable in-game parity with the original Java Minecraft mod (accurate shapes, facings, face textures, GUI slots, recipes, real working behavior — never no-op stubs or `cube_all` stand-ins).
-- **Shared code:** Reuse `crates/rekkit_core` (domain math/energy/tubes/grids/microblocks) and `crates/rekkit_hooks` (engine bridge, `Game`, stacks, components, cross-mod MJ power).
+- **Classic Bug & Quirk Policy (`planning/classic-bug-policy.md` — MANDATORY):** Follow the user's Fix-vs-Keep decisions for all 45 mods in `planning/classic-bug-policy.md` (always fix crashes/corruption/desyncs/dupes; enforce crash safety caps on uncapped classic mechanics; IC2 Wrench = 100% lossless while pickaxe still yields Machine Block; EE2 max-yield divisor rule `EMC(sub) <= floor(parent/max_yield)`; TE 0% conduit/tesseract loss; CC free turtle movement + yield timeout; Power Converters 5-10% tax; TC3 very slow Aura Node regen; etc.).
+- **Shared Rekkit Library Policy (MANDATORY — pool shared APIs, ores, items, pipes, cables, and power):**
+  - Reuse **`crates/rekkit_core`**:
+    - `rekkit_core::materials` (`tags::*`, `classify`, `same_material`, `is_wrench`) for ALL shared ores/ingots/dusts/gems/rubber/oil/fuel/cells/gears/wrenches (`c:` tags so mods interoperate without duplicating logic).
+    - `rekkit_core::energy` (`EuStorage`, `RfBuffer`, `MjBuffer`, `BlutricityNode`, `AeEnergyBuffer`, `EnergyUnit`, `convert_energy`) — **keep EU and RF strictly separate**, reusing the shared buffers and canonical conversion table.
+    - `rekkit_core::{inventory, fluid, side, grid, frequency, multiblock, util}`.
+  - Reuse **`crates/rekkit_hooks`**:
+    - Separate power capabilities: `rekkit_hooks::eu::EU` (EU), `rekkit_hooks::rf::RF` (RF), `rekkit_hooks::power::MJ` (MJ).
+    - Shared pipe/tube/cable API: `rekkit_hooks::conduit` (`ItemConduit`, `FluidConduit`, `neighbor_mask`).
+    - Engine helpers: `rekkit_hooks::{game, bridge, machine, component_text, model_box, page}`.
+  - Whenever two mods need the same helper, ore tag, conduit hook, or power interface, move it into `crates/rekkit_core` or `crates/rekkit_hooks` instead of duplicating it per mod!
 - **Forbidden edits:**
   - NEVER put `Cargo.toml` or `.rs` files under `mods/<id>/content/`.
   - NEVER edit `horizon/` (log engine gaps in `planning/horizon-gaps.md`).
@@ -41,7 +51,7 @@ Environment variables `CLAUDE_CODE_SUBAGENT_MODEL=haiku`, `CLAUDE_CODE_SUBAGENT_
 - **Git Guardrails:** Stay on the current branch. NEVER run `git commit`, `git push`, `gh release`, `minisign`, `git checkout -- .`, `git reset --hard`, or `git clean`. Never modify secrets, signing keys, or `.env`.
 
 ## Setup (Do This First Every Pass — 1 Turn)
-1. Read the top handoff block of `tmp/qa/swarm-journal.md` plus `tmp/qa/swarm-completed.txt` and `tmp/qa/swarm-needs-live.txt`.
+1. Read **ONLY the first 25 lines** (`head -n 25`) of `tmp/qa/swarm-journal.md` (never the full 18 KB history!) plus `tmp/qa/swarm-completed.txt` and `tmp/qa/swarm-needs-live.txt`.
 2. Inspect the active `MOD` from the header (in 1 chained Bash command):
    - If `mods/<id>/` exists: check `make contract-check MOD=<id>` and `make fleet-ready MOD=<id>`.
    - If `mods/<id>/` does NOT exist yet: run `make fleet-context MOD=<id>` and `make fleet-start MOD=<id>`, then dispatch Haiku workers to map/spec -> scaffold on `hooks/` -> domain + hooks + content + original assets.
@@ -51,8 +61,9 @@ Environment variables `CLAUDE_CODE_SUBAGENT_MODEL=haiku`, `CLAUDE_CODE_SUBAGENT_
 2. **Wire 26.4.1 `mod_api::Hooks` behavior** in `mods/<id>/hooks/` backed by `mods/<id>/src/` and `crates/rekkit_hooks`.
 3. **Complete ready open tickets (`make fleet-ready MOD=<id>`)** in parallel 3–4 Haiku batches and file reports (`make fleet-inbox`).
 4. **Fix remaining contract problems (`make contract-check MOD=<id>`)** — real textures, shapes, facings, GUIs, recipes, and genuine behavioral + `expect_photo` scenarios (never weaken checks or fake no-op assertions).
+   - Replaced textures stay replaced: never restore an original or ask to. A `[screen]` problem means one stock picture serves several screens: draw each from its layout in `mods/<id>/art/gui.json` (`scripts/gui_art.py`).
 5. **Auto-advance to the next mod when complete or live-only:**
-   - **Final non-human testing complete:** run `python scripts/rename_mod.py <id> --suggest`, log the suggested Rust-themed name in `tmp/qa/swarm-journal.md` so the human can approve it via `make rename-mod MOD=<id>`, and note that release stays gated until both the rename (`rekkit-release.json`) and `make assets-inf` (0 original assets) are complete.
+   - **Final non-human testing complete:** the user has already set every mod's name in `planning/mod-names.json` (old id -> new display name and id). Read it there, never suggest another name and never ask for one. Log the saved name in `tmp/qa/swarm-journal.md`; `make rename-mod MOD=<id>` applies it. Ask only if a mod is missing from that file. The release stays gated until both the rename (`rekkit-release.json`) and `make assets-inf` (0 original assets) are complete.
    - **Fully complete** (`mods/<id>/` compiles/packages cleanly, `contract-check` = 0, no ready tickets, live scenarios pass): append `<id>` to `tmp/qa/swarm-completed.txt`.
    - **Needs live 26.4.1 only** (compile/package/tests/contract-check clean, remaining items blocked solely on missing Minecraft 26.4.1 resources or a later mod in the queue): append `<id>` to `tmp/qa/swarm-needs-live.txt`.
    - Update the top handoff block of `tmp/qa/swarm-journal.md` and **immediately begin the next mod from `MOD QUEUE`**.

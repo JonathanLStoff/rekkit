@@ -25,8 +25,6 @@ static TICKETS: OnceLock<TicketController> = OnceLock::new();
 
 pub fn register(r: &mut dyn Registrar) {
     let _ = TICKETS.set(r.register_ticket_controller("quarry", false));
-    let quarry = r.block_key(QUARRY);
-    r.block_part(quarry, QuarryBlock);
     let entity = r.block_entity_type("quarry").blocks(&["quarry"]).build();
     if let Err(error) = r.block_entity_part(&entity, QuarryBlock) {
         log::error!("{QUARRY}: {error:?}");

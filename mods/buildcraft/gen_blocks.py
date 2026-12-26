@@ -85,7 +85,7 @@ def factory():
             template="minecraft:glass", sounds="minecraft:glass")
 
     machine("auto_workbench", "Autocrafting Table", 1, {"up": 43, "down": 43, "side": 44}, tool="axe",
-            sounds="minecraft:wood", screen=gui("Autocrafting Table", [176, 166], [*grid(3, 3, 30, 17), [124, 35]]))
+            sounds="minecraft:oak_planks", screen=gui("Autocrafting Table", [176, 166], [*grid(3, 3, 30, 17), [124, 35]]))
     recipe("auto_workbench", [" g ", "gwg", " g "], {"g": own("wooden_gear"), "w": TABLE})
 
     machine("pump", "Pump", 5, {"up": 101, "down": 100, "side": 99}, tool="pickaxe", energy="consumer")
@@ -184,7 +184,7 @@ def marker(name, title, side, top, dye, lit=None):
     blockstate(name, looks)
     write(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:block/{sprite(side)}"}})
     held(name, f"item/{name}")
-    block(name, title, 0, template="minecraft:glass", sounds="minecraft:wood", light=7, states=states, default=default)
+    block(name, title, 0, template="minecraft:glass", sounds="minecraft:oak_planks", light=7, states=states, default=default)
     # BlockMarker.getSelectedBoundingBox: 0.3 wide, 0.65 long.
     low, high, far = 0.35, 0.65, 0.65
     boxes = {"up": [low, 0, low, high, far, high], "down": [low, 1 - far, low, high, 1, high],
@@ -228,7 +228,7 @@ def builders():
             screen=gui("Architect Table", [175, 225], [[55, 35], [114, 35]]))
     recipe("architect_table", ["btb", "ycy", "gCg"], pens("diamond_gear", own("template")))
 
-    machine("blueprint_library", "Blueprint Library", 0.7, {"up": 53, "down": 53, "side": 56}, tool="axe", sounds="minecraft:wood",
+    machine("blueprint_library", "Blueprint Library", 0.7, {"up": 53, "down": 53, "side": 56}, tool="axe", sounds="minecraft:oak_planks",
             screen=gui("Blueprint Library", [176, 225], [[153, 61], [109, 61], [109, 79], [153, 79]]))
     recipe("blueprint_library", ["bbb", "bBb", "bbb"], {"b": own("blueprint"), "B": "minecraft:bookshelf"})
 

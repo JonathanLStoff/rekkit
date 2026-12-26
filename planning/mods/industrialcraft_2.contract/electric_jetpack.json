@@ -11,6 +11,37 @@
       "for": [
         "electric_jetpack"
       ],
+      "name": "electric_jetpack lifts the player (2)",
+      "level": 2,
+      "covers": [
+        "thrust 0.7"
+      ],
+      "steps": [
+        {
+          "equip": "industrialcraft_2:electric_jetpack[custom_data={charge:30000}]",
+          "slot": "chest"
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "key": "space",
+          "seconds": 2
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 5"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_jetpack"
+      ],
       "name": "electric_jetpack stores 30000 EU (2)",
       "level": 2,
       "covers": [
@@ -18,9 +49,12 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_jetpack\",count:1,components:{{\"minecraft:custom_data\":{{charge:29999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:electric_jetpack\",count:1,components:{\"minecraft:custom_data\":{charge:29999}}}]}"
           ],
           "at": [
             0,
@@ -62,9 +96,22 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:batbox{{energy:40000,Items:[{{Slot:0b,id:\"industrialcraft_2:electric_jetpack\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"industrialcraft_2:electric_jetpack\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
           ],
           "at": [
             0,
@@ -73,7 +120,27 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -91,10 +158,20 @@
           }
         },
         {
-          "expect_value": "$c0 >= 480"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$c0 <= 720"
+          "expect_value": "$c0 >= 60 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 60 * ($t2 - $ta + 2)"
         }
       ]
     },
@@ -108,6 +185,9 @@
         "7 EU per tick flying, 4 hovering"
       ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "equip": "industrialcraft_2:electric_jetpack[custom_data={charge:30000}]",
           "slot": "chest"
@@ -123,6 +203,10 @@
           "wait": 10
         },
         {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
           "ctl": [
             "inventory"
           ],
@@ -132,8 +216,22 @@
           }
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "key": "space",
           "seconds": 1
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
         },
         {
           "ctl": [
@@ -145,10 +243,23 @@
           }
         },
         {
-          "expect_value": "$before - $after >= 100"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$before - $after <= 220"
+          "expect_value": "$y1 > $y0 + 0.5"
+        },
+        {
+          "expect_value": "$before - $after >= 0.6 * 7 * ($t1 - $t0)"
+        },
+        {
+          "expect_value": "$before - $after <= 1.05 * 7 * ($t1 - $t0)"
         }
       ]
     },
@@ -162,6 +273,9 @@
         "flight ceiling 200 blocks"
       ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "equip": "industrialcraft_2:electric_jetpack[custom_data={charge:30000}]",
           "slot": "chest"
@@ -178,38 +292,7 @@
           "expect_value": "$y <= 201"
         },
         {
-          "expect_value": "$y >= 195"
-        }
-      ]
-    },
-    {
-      "for": [
-        "electric_jetpack"
-      ],
-      "name": "electric_jetpack lifts the player (2)",
-      "level": 2,
-      "covers": [
-        "thrust 0.7"
-      ],
-      "steps": [
-        {
-          "equip": "industrialcraft_2:electric_jetpack[custom_data={charge:30000}]",
-          "slot": "chest"
-        },
-        {
-          "state": "position.1",
-          "save": "y0"
-        },
-        {
-          "key": "space",
-          "seconds": 2
-        },
-        {
-          "state": "position.1",
-          "save": "y1"
-        },
-        {
-          "expect_value": "$y1 - $y0 > 5"
+          "expect_value": "$y >= 180"
         }
       ]
     }

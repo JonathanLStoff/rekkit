@@ -1,0 +1,188 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#68",
+  "max_stack": 1,
+  "durability": 64,
+  "max_charge": 3,
+  "scenarios": [
+    {
+      "for": [
+        "red_matter_hoe"
+      ],
+      "name": "red_matter_hoe hits for 13 (2)",
+      "level": 2,
+      "covers": [
+        "hits for 13 damage"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_exchange_2:red_matter_hoe",
+          "count": 1
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:100f,active_effects:[{id:'minecraft:fire_resistance',duration:-1}],attributes:[{id:'minecraft:max_health',base:100.0},{id:'minecraft:armor',base:0.0}]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "whole"
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($whole - $left - 13) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_matter_hoe"
+      ],
+      "name": "red_matter_hoe tills dirt at charge 0 (2)",
+      "level": 2,
+      "covers": [
+        "right click on dirt or grass tills it to farmland at charge 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "hold": "equivalent_exchange_2:red_matter_hoe",
+          "count": 1
+        },
+        {
+          "use": "equivalent_exchange_2:red_matter_hoe",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:farmland",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_matter_hoe"
+      ],
+      "name": "red_matter_hoe tills around a crop and leaves it (2)",
+      "level": 2,
+      "covers": [
+        "at charge c right click tills a square of radius c x c + 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wheat[age=7]"
+          ]
+        },
+        {
+          "give": "equivalent_exchange_2:klein_star_ein[custom_data={points:'50000'}]",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_exchange_2:red_matter_hoe[custom_data={charged:'{\"charge\":1}'}]",
+          "count": 1
+        },
+        {
+          "use": "equivalent_exchange_2:red_matter_hoe[custom_data={charged:'{\"charge\":1}'}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:wheat",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:farmland",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

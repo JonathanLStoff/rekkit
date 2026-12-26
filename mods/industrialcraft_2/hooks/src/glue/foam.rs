@@ -127,10 +127,6 @@ impl ItemPart for Sprayer {
             return None;
         };
         let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
-        // Scaffolds take a different spray (`scaffold` in the original), not built yet.
-        if game.native_block(event.pos) == SCAFFOLD {
-            return None;
-        }
         let look = game.look()?;
         let pellet = take_pellet(&mut game);
         let damage = game.held().map_or(0, |held| held.damage);
@@ -139,8 +135,14 @@ impl ItemPart for Sprayer {
         }
         let [x, y, z] = event.pos;
         let [dx, dy, dz] = event.face;
-        let start = [x + dx, y + dy, z + dz];
-        if !spray(&mut game, start, directions(look)) {
+        let sprayed = if game.native_block(event.pos) == SCAFFOLD {
+            // On scaffolds the foam goes every way.
+            spray(&mut game, event.pos, [true; 6], is_scaffold)
+        } else {
+            let start = [x + dx, y + dy, z + dz];
+            spray(&mut game, start, directions(look), takes_foam)
+        };
+        if !sprayed {
             return None;
         }
         if !pellet {
@@ -179,7 +181,7 @@ fn take_pellet(game: &mut Game) -> bool {
 /// `calculateDirectionsFromPlayer`: which of the six faces (down, up, north, south, west, east)
 /// the player sprays at, from their yaw and pitch.
 fn directions([yaw, pitch]: [f32; 2]) -> [bool; 6] {
-    let yaw = yaw % 360.0;
+    let yaw = yaw.rem_euclid(360.0);
     let mut sides = [true; 6];
     if (-65.0..=65.0).contains(&pitch) {
         sides[2] = !((300.0..=360.0).contains(&yaw) || (0.0..=60.0).contains(&yaw));
@@ -196,10 +198,15 @@ fn directions([yaw, pitch]: [f32; 2]) -> [bool; 6] {
     sides
 }
 
-/// `sprayFoam` off a scaffold: from `start`, foam on up to `MASS` places, spreading through the
-/// faces the player sprays at. Nothing changes unless `start` takes foam.
-fn spray(game: &mut Game, start: Pos, directions: [bool; 6]) -> bool {
-    if !takes_foam(game, start) {
+/// `sprayFoam`: from `start`, foam on up to `MASS` places that `takes` it, spreading through the
+/// faces the player sprays at. Nothing changes unless `start` takes foam. A scaffold drops.
+fn spray(
+    game: &mut Game,
+    start: Pos,
+    directions: [bool; 6],
+    takes: fn(&Game, Pos) -> bool,
+) -> bool {
+    if !takes(game, start) {
         return false;
     }
     let mut check = vec![start];
@@ -209,7 +216,7 @@ fn spray(game: &mut Game, start: Pos, directions: [bool; 6]) -> bool {
     while next < check.len() && mass > 0 {
         let at = check[next];
         next += 1;
-        if takes_foam(game, at) {
+        if takes(game, at) {
             place.push(at);
             spread(game, at, directions, &mut check);
             mass -= 1;
@@ -223,7 +230,11 @@ fn spray(game: &mut Game, start: Pos, directions: [bool; 6]) -> bool {
             game.native_set_block_property(at, "hard", "false");
             game.native_set_block_property(at, "color", "light_gray");
         } else {
+            let scaffold = is_scaffold(game, at);
             game.set_block(at, FOAM);
+            if scaffold {
+                game.pop_resource(at, kit::made(SCAFFOLD, 1));
+            }
         }
     }
     true
@@ -255,6 +266,10 @@ fn shuffled(game: &mut Game) -> [usize; 6] {
 fn takes_foam(game: &Game, at: Pos) -> bool {
     let id = game.native_block(at);
     id == AIR || id == FOAM || Kind::from_id(&id).is_some_and(|kind| kind.name() == COPPER)
+}
+
+fn is_scaffold(game: &Game, at: Pos) -> bool {
+    game.native_block(at) == SCAFFOLD
 }
 
 fn step([x, y, z]: Pos, side: usize) -> Pos {

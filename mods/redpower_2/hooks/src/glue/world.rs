@@ -12,6 +12,7 @@ use rp2::machine::breaker::{BufferedItem, TileBreaker, TubeBuffer};
 use crate::Entity;
 use crate::Game;
 use mod_api::Direction as Face;
+use rekkit_hooks::conduit;
 
 pub fn offset(pos: [i32; 3], d: Direction) -> [i32; 3] {
     let v = match d {
@@ -147,6 +148,12 @@ impl Exit {
         } else if super::tubes::is_inline(&block) {
             // These take items only from a tube.
             return false;
+        } else if conduit::item_joins(game, self.pos, self.side) {
+            // Another mod's item pipe takes the whole stack.
+            if !conduit::item_pass(game, self.pos, self.side, &bridge::engine_stack(&item.item)) {
+                return false;
+            }
+            left.item.count = 0;
         } else if is_air(&block) || accepts(game, target) {
             eject(game, self.pos, self.side, &mut left.item);
         } else {

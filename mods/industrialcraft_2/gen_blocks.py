@@ -222,7 +222,7 @@ def reinforced_door():
 
 def main():
     place("barrel", "Barrel", 1.0, list(CUBE), {"up": sprite(28), "down": sprite(28), "side": sprite(44)},
-          tool="axe", sounds="minecraft:wood", template="minecraft:stone", default={"tapped": "none"},
+          tool="axe", sounds="minecraft:oak_planks", template="minecraft:stone", default={"tapped": "none"},
           states={"tapped": {"type": "enum", "values": ["none", *HORIZONTAL]}})
     cube("barrel", {"up": tile(28), "down": tile(28), "side": tile(44)})
     looks = {"none": ("barrel", {})}
@@ -231,12 +231,12 @@ def main():
         looks[side] = (f"barrel/{side}", {})
     blockstate("barrel", {f"tapped={side}": look for side, look in looks.items()})
     item_of("barrel", "barrel")
-    plain("bronze_block", "Bronze Block", 4, {"all": 78}, tool="pickaxe", sounds="minecraft:metal")
+    plain("bronze_block", "Bronze Block", 4, {"all": 78}, tool="pickaxe", sounds="minecraft:iron_block")
     plain("uranium_block", "Uranium Block", 4, {"up": 79, "down": 79, "side": 95}, tool="pickaxe",
-          sounds="minecraft:metal")
-    plain("tin_block", "Tin Block", 4, {"all": 94}, tool="pickaxe", sounds="minecraft:metal")
+          sounds="minecraft:iron_block")
+    plain("tin_block", "Tin Block", 4, {"all": 94}, tool="pickaxe", sounds="minecraft:iron_block")
     plain("construction_foam", "Construction Foam", 0.01, {"all": 37}, cutout=True, item=False, drops=False,
-          resistance=10, template="minecraft:glass", sounds="minecraft:wool",
+          resistance=10, template="minecraft:glass", sounds="minecraft:white_wool",
           states={"reinforced": ON_OFF}, default={"reinforced": False})
     blockstate("construction_foam", {"reinforced=false": ("construction_foam", {}),
                                      "reinforced=true": ("construction_foam", {})})
@@ -246,7 +246,7 @@ def main():
           extra={"color_sprites": {dye: sprite(96 + n) for n, dye in enumerate(DYES)}})
     foam_wall()
     place("foamed_cable", "Foamed Cable", 0.01, list(CUBE), {"all": sprite(37)}, resistance=10,
-          template="minecraft:glass", sounds="minecraft:wool", item=False, drops=False,
+          template="minecraft:glass", sounds="minecraft:white_wool", item=False, drops=False,
           states={"hard": ON_OFF, "color": {"type": "enum", "values": list(DYES)},
                   "cable": {"type": "enum", "values": list(CABLES)}},
           default={"hard": False, "color": "black", "cable": "insulated_copper_cable"}, extra={"hard_sprites": "96 + colour"})
@@ -256,46 +256,46 @@ def main():
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{cable}"}], "condition": {
             "type": "minecraft:block_state_property", "block": f"{MOD}:foamed_cable",
             "properties": {"cable": cable}}} for cable in CABLES]})
-    plain("industrial_tnt", "Industrial TNT", 0, {"up": 59, "down": 58, "side": 60}, sounds="minecraft:grass")
-    plain("nuke", "Nuke", 0, {"up": 62, "down": 61, "side": 63}, sounds="minecraft:grass")
+    plain("industrial_tnt", "Industrial TNT", 0, {"up": 59, "down": 58, "side": 60}, sounds="minecraft:grass_block")
+    plain("nuke", "Nuke", 0, {"up": 62, "down": 61, "side": 63}, sounds="minecraft:grass_block")
     stick = {"type": "enum", "values": FACING}
     place("placed_dynamite", "Dynamite", 0, list(DYNAMITE["north"]), {"all": sprite(57)}, facing="facing",
-          template="minecraft:poppy", sounds="minecraft:grass", item=False, drops="dynamite",
+          template="minecraft:poppy", sounds="minecraft:grass_block", item=False, drops="dynamite",
           states={"facing": stick}, default={"facing": "north"})
     placed_dynamite()
     boxes("placed_dynamite", ["facing"], {side: [box] for side, box in DYNAMITE.items()})
     place("remote_dynamite", "Dynamite", 0, list(DYNAMITE["north"]), {"all": sprite(56)}, facing="facing",
-          template="minecraft:poppy", sounds="minecraft:grass", item=False, drops="dynamite",
+          template="minecraft:poppy", sounds="minecraft:grass_block", item=False, drops="dynamite",
           states={"facing": stick, "linked": ON_OFF}, default={"facing": "north", "linked": False})
     remote_dynamite()
     boxes("remote_dynamite", ["facing"], {side: [box] for side, box in DYNAMITE.items()})
     plain("mining_pipe", "Mining Pipe", 6, {"all": 35}, box=COLUMN, resistance=10, tool="pickaxe",
-          sounds="minecraft:metal", template="minecraft:glass",
+          sounds="minecraft:iron_block", template="minecraft:glass",
           states={"lowest": ON_OFF}, default={"lowest": False})
     # shapes go by a state property, and the pipe has none of its own.
     boxes("mining_pipe", ["lowest"], {on: [list(COLUMN)] for on in ("false", "true")})
     plain("mining_pipe_tip", "Mining Pipe", 6, {"all": 36}, resistance=10, tool="pickaxe",
-          sounds="minecraft:metal", template="minecraft:glass")
+          sounds="minecraft:iron_block", template="minecraft:glass")
     plain("reinforced_glass", "Reinforced Glass", 5, {"all": 13}, cutout=True, resistance=150,
           template="minecraft:glass", sounds="minecraft:glass")
     plain("reinforced_stone", "Reinforced Stone", 80, {"all": 12}, resistance=150, tool="pickaxe",
           sounds="minecraft:stone")
     place("scaffold", "Scaffold", 0.5, list(CUBE), {"up": sprite(117), "down": sprite(117), "side": sprite(116),
                                                    "reinforced": sprite(118)},
-          resistance=0.2, tool="axe", sounds="minecraft:wood", template="minecraft:glass",
+          resistance=0.2, tool="axe", sounds="minecraft:oak_planks", template="minecraft:glass",
           states={"reinforced": ON_OFF}, default={"reinforced": False})
     scaffold("scaffold", 117, 116, 118)
     place("iron_scaffold", "Iron Scaffold", 0.8, list(CUBE), {"up": sprite(133), "down": sprite(133),
                                                              "side": sprite(132), "reinforced": sprite(134)},
-          resistance=10, tool="pickaxe", sounds="minecraft:metal", template="minecraft:glass",
+          resistance=10, tool="pickaxe", sounds="minecraft:iron_block", template="minecraft:glass",
           states={"reinforced": ON_OFF}, default={"reinforced": False})
     scaffold("iron_scaffold", 133, 132, 134)
     # Who pushes against one climbs it (hooks/src/glue/scaffold.rs), so it is a little thinner than a block.
     for name in ("scaffold", "iron_scaffold"):
         boxes(name, ["reinforced"], {on: [[0.5, 0, 0.5, 15.5, 16, 15.5]] for on in ("false", "true")})
     place("iron_fence", "Iron Fence", 1.5, FENCE_POST, {"all": sprite(1)}, resistance=5, tool="pickaxe",
-          sounds="minecraft:metal", template="minecraft:iron_bars", states={**{side: ON_OFF for side in HORIZONTAL}, "state": {"type": "enum", "values": [str(n) for n in range(16)]}},
-          default={**{side: False for side in HORIZONTAL}, "state": "0"})
+          sounds="minecraft:iron_block", template="minecraft:iron_bars", states={"state": {"type": "enum", "values": [str(n) for n in range(16)]}},
+          default={"state": "0"})
     iron_fence()
     arms = {}
     for on in itertools.product((False, True), repeat=4):
@@ -304,7 +304,7 @@ def main():
             FENCE_POST, *([x1, 6, z1, x2, 15, z2] for x1, z1, x2, z2 in sides)]
     boxes("iron_fence", list(HORIZONTAL), arms)
     place("reinforced_door", "Reinforced Door", 50, "door", {"all": sprite(15)}, extra={"upper_half": sprite(14)},
-          resistance=150, tool="pickaxe", sounds="minecraft:metal", template="minecraft:iron_door")
+          resistance=150, tool="pickaxe", sounds="minecraft:iron_block", template="minecraft:iron_door")
     reinforced_door()
     place("luminator", "Luminator", 0.3, list(LUMINATOR["north"]), {"all": sprite(31)}, facing="facing", resistance=0.5,
           template="minecraft:glass", sounds="minecraft:glass",
@@ -320,13 +320,13 @@ def main():
     tag("block", "needs_iron_tool", [f"{MOD}:uranium_ore"])
     place("rubber_wood", "Rubber Wood", 1.0, list(CUBE), {"up": sprite(47), "down": sprite(47), "side": sprite(44),
                                                          "dry_hole": sprite(46), "wet_hole": sprite(45)},
-          tool="axe", sounds="minecraft:wood", template="minecraft:stone",
+          tool="axe", sounds="minecraft:oak_planks", template="minecraft:stone",
           states={"hole": {"type": "enum", "values": HOLES}}, default={"hole": "none"})
     rubber_wood()
     tag("block", "logs", [f"{MOD}:rubber_wood"])
     tag("item", "logs", [f"{MOD}:rubber_wood"])
     place("rubber_leaves", "Rubber Leaves", 0.2, list(CUBE), {"all": "minecraft:block/oak_leaves"},
-          template="minecraft:oak_leaves", sounds="minecraft:grass", drops=False)
+          template="minecraft:oak_leaves", sounds="minecraft:grass_block", drops=False)
     write(ASSETS / "models/block/rubber_leaves.json", {
         "parent": "minecraft:block/leaves", "textures": {"all": "minecraft:block/oak_leaves"}})
     blockstate("rubber_leaves", {"": ("rubber_leaves", {})})
@@ -335,16 +335,16 @@ def main():
     tag("block", "leaves", [f"{MOD}:rubber_leaves"])
     tag("item", "leaves", [f"{MOD}:rubber_leaves"])
     place("rubber_tree_sapling", "Rubber Tree Sapling", 0, "cross", {},
-          template="minecraft:poppy", sounds="minecraft:grass")
+          template="minecraft:poppy", sounds="minecraft:grass_block")
     cross("rubber_tree_sapling", tile(38))
     blockstate("rubber_tree_sapling", {"": ("rubber_tree_sapling", {})})
     sprite_item("rubber_tree_sapling", f"block/{tile(38)}")
     tag("block", "saplings", [f"{MOD}:rubber_tree_sapling"])
     tag("item", "saplings", [f"{MOD}:rubber_tree_sapling"])
     plain("rubber_sheet", "Rubber Sheet", 0.8, {"all": 40}, box=FLAT, cutout=True, resistance=2,
-          template="minecraft:carpet", sounds="minecraft:wool")
+          template="minecraft:white_carpet", sounds="minecraft:white_wool")
     plain("resin_sheet", "Resin Sheet", 1.6, {"all": 43}, box=FLAT, cutout=True, resistance=0.5,
-          template="minecraft:carpet", sounds="minecraft:wool")
+          template="minecraft:white_carpet", sounds="minecraft:white_wool")
     # Who steps on resin sinks in; broken, it gives its resin 4 times in 5 (BlockResin).
     merge(DATA / "horizon/block/resin_sheet.json", lambda data: data.update(collision_shapes={"default": []}))
     merge(DATA / "loot_table/blocks/resin_sheet.json", lambda table: table["pools"][0].update(

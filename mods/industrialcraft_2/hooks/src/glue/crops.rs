@@ -30,8 +30,6 @@ pub fn register(r: &mut dyn Registrar) {
     if let Err(error) = r.block_entity_part(&entity, CropBlock) {
         log::error!("industrialcraft_2:crop: {error:?}");
     }
-    let block = r.block_key(CROP);
-    r.block_part(block, CropBlock);
     let bag = r.item_key(seeds::SEED_ITEM);
     r.item_part(bag, SeedBag);
 }
@@ -337,6 +335,20 @@ struct SeedBag;
 
 #[mod_api::horizon_part]
 impl ItemPart for SeedBag {
+    /// `ItemCropSeed.d`: a scanned bag is named after its crop ("<name> Seeds"); others keep the default.
+    fn item_name(&self, _: &dyn Host, event: &mut ItemNameEvent<'_>) {
+        let Some(seed) = seed_of(event.stack) else {
+            return;
+        };
+        let key = seeds::name_key(Some(&seed));
+        if key == "item.cropSeedUn" || key == "item.cropSeedInvalid" {
+            return;
+        }
+        if let Some(card) = cards::card(&seed.card) {
+            *event.name = Some(Text::literal(format!("{} Seeds", card.title)));
+        }
+    }
+
     fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
         if let Some(seed) = seed_of(event.stack) {
             for line in seeds::tooltip(&seed) {

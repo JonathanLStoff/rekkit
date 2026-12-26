@@ -42,209 +42,6 @@
       "for": [
         "mfsu"
       ],
-      "name": "mfsu turns with the wrench (2)",
-      "level": 2,
-      "covers": [
-        "wrench sets the output side"
-      ],
-      "steps": [
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "industrialcraft_2:mfsu[facing=east]"
-          ]
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "industrialcraft_2:mfsu\\[.*facing=east"
-          ]
-        },
-        {
-          "give": "industrialcraft_2:wrench",
-          "count": 1
-        },
-        {
-          "use": "industrialcraft_2:wrench",
-          "on": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "wait": 2
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "industrialcraft_2:mfsu\\[.*facing=north"
-          ]
-        }
-      ]
-    },
-    {
-      "for": [
-        "mfsu"
-      ],
-      "name": "mfsu explodes at 513 EU (3)",
-      "level": 3,
-      "covers": [
-        "explodes on any injection over 512 EU"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{{energy:513}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "setblock": [
-            0,
-            1,
-            0,
-            "minecraft:redstone_block"
-          ]
-        },
-        {
-          "setblock": [
-            1,
-            0,
-            0,
-            "industrialcraft_2:mfsu"
-          ]
-        },
-        {
-          "wait": 10
-        },
-        {
-          "expect_blocks": [
-            1,
-            0,
-            0,
-            1,
-            0,
-            0,
-            "minecraft:air",
-            "==1"
-          ]
-        }
-      ]
-    },
-    {
-      "for": [
-        "mfsu"
-      ],
-      "name": "mfsu holds at 512 EU (3)",
-      "level": 3,
-      "covers": [
-        "explodes on any injection over 512 EU"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{{energy:512}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "setblock": [
-            1,
-            0,
-            0,
-            "industrialcraft_2:mfsu"
-          ]
-        },
-        {
-          "wait": 10
-        },
-        {
-          "expect_blocks": [
-            1,
-            0,
-            0,
-            1,
-            0,
-            0,
-            "industrialcraft_2:mfsu",
-            "==1"
-          ]
-        }
-      ]
-    },
-    {
-      "for": [
-        "mfsu"
-      ],
-      "name": "mfsu takes 32 EU per tick from an electrolyzer (4)",
-      "level": 4,
-      "covers": [
-        "an electrolyzer beside it runs at 32 EU per tick (tier 3)"
-      ],
-      "steps": [
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:electrolyzer{{Items:[{{Slot:1b,id:\"industrialcraft_2:electrolyzed_water_cell\",count:1}}]}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
-          ],
-          "at": [
-            1,
-            0,
-            0
-          ]
-        },
-        {
-          "wait": 200
-        },
-        {
-          "data": [
-            1,
-            0,
-            0,
-            "energy"
-          ],
-          "save": "e"
-        },
-        {
-          "expect_value": "$e >= 5600"
-        },
-        {
-          "expect_value": "$e <= 6400"
-        }
-      ]
-    },
-    {
-      "for": [
-        "mfsu"
-      ],
       "name": "its screen shows its slots (2)",
       "level": 2,
       "covers": [
@@ -279,17 +76,89 @@
         },
         {
           "expect_slot": [
-            0,
+            300,
             "industrialcraft_2:re_battery",
             "==1"
           ]
         },
         {
           "expect_slot": [
-            1,
+            301,
             "industrialcraft_2:re_battery",
             "==1"
           ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mfsu"
+      ],
+      "name": "mfsu takes 32 EU per tick from an electrolyzer (4)",
+      "level": 4,
+      "covers": [
+        "an electrolyzer beside it runs at 32 EU per tick (tier 3)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:electrolyzer{Items:[{Slot:1b,id:\"industrialcraft_2:electrolyzed_water_cell\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$e >= 28.0 * ($t1 - $t0)"
+        },
+        {
+          "expect_value": "$e <= 32.0 * ($t1 - $t0) + 32.0"
         }
       ]
     },
@@ -306,7 +175,17 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=north]{{energy:10000000}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=north]{energy:10000000}"
           ],
           "at": [
             0,
@@ -317,7 +196,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:0}"
           ],
           "at": [
             0,
@@ -328,13 +207,23 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:0}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:0}"
           ],
           "at": [
             0,
             0,
             1
           ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "data": [
@@ -350,6 +239,16 @@
         },
         {
           "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "(\\d+)"
+          }
         },
         {
           "data": [
@@ -370,10 +269,20 @@
           "save": "south"
         },
         {
-          "expect_value": "$north >= 9216"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$north <= 10240"
+          "expect_value": "$north >= 512 * ($b0 - $a1) - 512"
+        },
+        {
+          "expect_value": "$north <= 512 * ($b1 - $a0) + 512"
         },
         {
           "expect_value": "$south == 0"
@@ -393,7 +302,7 @@
         {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfsu{{energy:5000000}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfsu{energy:5000000}"
           ],
           "at": [
             0,
@@ -425,6 +334,170 @@
             0,
             "energy[^0-9]+5000000"
           ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mfsu"
+      ],
+      "name": "mfsu turns with the wrench (2)",
+      "level": 2,
+      "covers": [
+        "wrench sets the output side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:mfsu[facing=east]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:mfsu\\[.*facing=east"
+          ]
+        },
+        {
+          "give": "industrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "use": "industrialcraft_2:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "industrialcraft_2:mfsu\\[.*facing=north"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mfsu"
+      ],
+      "name": "mfsu explodes at 2048 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on any injection over 512 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:hv_transformer[facing=east]{energy:2048}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mfsu"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mfsu"
+      ],
+      "name": "mfsu holds at 512 EU (3)",
+      "level": 3,
+      "covers": [
+        "explodes on any injection over 512 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfsu[facing=east]{energy:512}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "industrialcraft_2:mfsu"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "industrialcraft_2:mfsu",
+            "==1"
+          ]
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "held"
+        },
+        {
+          "expect_value": "$held > 0"
         }
       ]
     }

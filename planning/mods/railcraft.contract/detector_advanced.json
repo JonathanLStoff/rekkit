@@ -1,0 +1,208 @@
+{
+  "id": "detector_advanced",
+  "name": "Detector - Advanced",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "railcraft/client/textures/railcraft.png#158",
+    "side": "railcraft/client/textures/railcraft.png#157"
+  },
+  "java": "BlockDetector: texture[9] = [157, 158, 159]; no setBlockBounds",
+  "gui": {
+    "size": [
+      176,
+      140
+    ],
+    "title": "Detector - Advanced",
+    "slots": [
+      [
+        8,
+        24
+      ],
+      [
+        26,
+        24
+      ],
+      [
+        44,
+        24
+      ],
+      [
+        62,
+        24
+      ],
+      [
+        80,
+        24
+      ],
+      [
+        98,
+        24
+      ],
+      [
+        116,
+        24
+      ],
+      [
+        134,
+        24
+      ],
+      [
+        152,
+        24
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "detector_advanced"
+      ],
+      "name": "detector_advanced: does not see a cart with no filter (3)",
+      "level": 3,
+      "covers": [
+        "does not see a cart with no filter"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_advanced"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 "
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_advanced"
+      ],
+      "name": "detector_advanced: keeps its cart filter through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps its cart filter through a chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "railcraft:detector_advanced"
+          ]
+        },
+        {
+          "give": "minecraft:chest_minecart",
+          "count": 1
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_at": [
+            16,
+            32
+          ],
+          "size": [
+            176,
+            140
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:chest_minecart {x}.5 {y}.1 {z}.5 "
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    }
+  ]
+}

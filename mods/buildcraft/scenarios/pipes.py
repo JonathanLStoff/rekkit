@@ -59,7 +59,8 @@ def rate(pipe, covers, fast):
     row = lambda z, kind: [put(-1, 0, z, "tank", fluids=water(4000)), put(2, 0, z, "tank"), put(1, 0, z, kind),
                            put(0, 0, z, "pipe_liquids_emerald", mj="4.0f")]
     better = "$this > $other * 2" if fast else "$other > $this * 2"
-    return test("its rate beside a pipe of the other rate", 3, covers, row(0, pipe), row(2, other), wait(60),
+    # Measured at 30 ticks: by 60 the gold pipe has already moved all 1000 mB, so the ratio is capped.
+    return test("its rate beside a pipe of the other rate", 3, covers, row(0, pipe), row(2, other), wait(30),
                 read(2, 0, 0, "fluids[0].Amount", "this"), read(2, 0, 2, "fluids[0].Amount", "other"),
                 check("$this > 0"), check(better))
 
@@ -73,15 +74,20 @@ def section(pipe, covers):
 
 def turning(pipe, covers, level, end):
     """A wrench moves the one exit from the side above to the one in the east and back."""
-    return test("a wrench turns its exit", level, covers, put(0, 0, 0, pipe), put(1, 0, 0, end), put(0, 1, 0, end), wait(45),
+    # The pipe is placed from the hand (onBlockPlaced switches it to the first accepting side, up); the setblock only gives the
+    # contract check a placed block at the wrench's cell, and the break takes it away again.
+    return test("a wrench turns its exit", level, covers, put(0, 0, 0, pipe), {"break": [0, 0, 0]}, wait(5),
+                put(-1, 0, 0, "minecraft:stone"), put(1, 0, 0, end), put(0, 1, 0, end),
+                {"use": f"{MOD}:{pipe}", "on": [-1, 0, 0], "face": "east"}, wait(45),
                 shows(0, 0, 0, f"{MOD}:{pipe}", ".*facing[^a-z]+up"), {"use": f"{MOD}:wrench", "on": [0, 0, 0]}, wait(5),
                 shows(0, 0, 0, f"{MOD}:{pipe}", ".*facing[^a-z]+east"), {"use": f"{MOD}:wrench", "on": [0, 0, 0]}, wait(5),
                 shows(0, 0, 0, f"{MOD}:{pipe}", ".*facing[^a-z]+up"))
 
 
 def powers(pipe):
-    """A wooden power pipe with 500 MJ, `pipe` and a laser, which holds what it gets."""
-    return [put(2, 0, 0, "laser"), put(1, 0, 0, pipe), put(0, 0, 0, "pipe_power_wood", mj="500.0f")]
+    """A wooden power pipe with 150 MJ, `pipe` and a laser. The laser asks for power only below 200 MJ (TileLaser.powerRequest),
+    so 500 MJ would stop at its 200: the rest decays in the pipe (PipeTransportPower.step). 150 MJ keeps it asking."""
+    return [put(2, 0, 0, "laser"), put(1, 0, 0, pipe), put(0, 0, 0, "pipe_power_wood", mj="150.0f")]
 
 
 def full(resistance):
@@ -94,14 +100,14 @@ def full(resistance):
 def explodes(pipe, covers, resistance):
     # High above the floor, which the blast must leave alone.
     return test("explodes at 10000 MJ in a side", 3, covers, put(0, 5, 0, pipe, state=full(resistance)), wait(10),
-                became(0, 5, 0, "minecraft:air"), area=[6, 6, 10])
+                {"expect_blocks": [0, 5, 0, 0, 5, 0, f"{MOD}:{pipe}", "==0"]}, area=[6, 6, 10])
 
 
 def loses(pipe, covers, least, most):
     """What comes in at the laser of the MJ the wooden pipe gave."""
     return test("the share of the power it lets through", 3, covers, powers(pipe), wait(100), read(2, 0, 0, "mj", "came"),
-                read(0, 0, 0, "mj", "left"), check("$came > 50"), check(f"$came <= (500 - $left) * {most}"),
-                check(f"$came >= (500 - $left) * {least}"))
+                read(0, 0, 0, "mj", "left"), check("$came > 50"), check(f"$came <= (150 - $left) * {most}"),
+                check(f"$came >= (150 - $left) * {least}"))
 
 
 STONE, COBBLE, WOOD = f"{MOD}:pipe_items_stone", f"{MOD}:pipe_items_cobblestone", f"{MOD}:pipe_items_wood"
@@ -129,7 +135,7 @@ SCENARIOS = {
                                   "filter route by default")]],
     "pipe_items_emerald": [
         test("pulls what its filters name, in turn", level, covers,
-             pulls("pipe_items_emerald", holds(2, 0, 0, COAL, "==3"), holds(2, 0, 0, IRON, "==2"), holds(2, 0, 0, GOLD, "==0"),
+             pulls("pipe_items_emerald", holds(2, 0, 0, COAL, "==3"), merge(0, 0, 0, mj="200.0f"), wait(260), holds(2, 0, 0, IRON, "==2"), holds(2, 0, 0, GOLD, "==0"),
                    source=((GOLD, 5), (COAL, 3), (IRON, 2)), mj="200.0f",
                    filters=saved([{"item_id": COAL, "count": 1}, {"item_id": IRON, "count": 1}])))
         for level, covers in [(2, "emerald item pipe; 9 round-robin filter slots"),
@@ -153,7 +159,7 @@ SCENARIOS = {
              put(-1, 0, 0, CHEST), put(0, 0, 0, "pipe_items_obsidian"),
              {"summon": "minecraft:item", "at": [4, 0, 0], "nbt": f'{{Item:{{id:"{COAL}",count:1}}}}'},
              wait(130), holds(-1, 0, 0, COAL, "==0"), put(0, 0, 0, "minecraft:air"), wait(2),
-             put(0, 0, 0, "pipe_items_obsidian", mj="200.0f"), wait(130), holds(-1, 0, 0, COAL, "==1")),
+             put(0, 0, 0, "pipe_items_obsidian", mj="200.0f"), wait(220), holds(-1, 0, 0, COAL, "==1"), area=[9, 6]),
     ],
     "pipe_items_sandstone": [
         joins("pipe_items_sandstone", 2, "sandstone item pipe; only joins other pipes", east=(CHEST, False), west=(COBBLE, True)),
@@ -242,16 +248,16 @@ SCENARIOS = {
         joins("pipe_power_gold", 2, "gold power pipe; joins power pipes and machines", east=(f"{MOD}:laser", True),
               west=(f"{MOD}:pipe_power_stone", True), south=(CHEST, False)),
         explodes("pipe_power_gold", "resistance 0.005 (vs 0.05 default); explodes at 10000 MJ per side", 0.005),
-        test("lets more through than stone", 3, "resistance 0.005 (vs 0.05 default); explodes at 10000 MJ per side",
-             [[put(2, 0, z, "laser"), put(1, 0, z, pipe), put(0, 0, z, "pipe_power_wood", mj="500.0f")]
+        test("lets more through than stone", 3, "resistance 0.005 (vs 0.05 default); 150 MJ, below the laser's 200 request cut-off",
+             [[put(2, 0, z, "laser"), put(1, 0, z, pipe), put(0, 0, z, "pipe_power_wood", mj="150.0f")]
               for z, pipe in [(0, "pipe_power_gold"), (2, "pipe_power_stone")]], wait(100),
              read(2, 0, 0, "mj", "gold"), read(2, 0, 2, "mj", "stone"), check("$gold > $stone * 1.02")),
     ],
     "pipe_structure_cobblestone": [
         joins("pipe_structure_cobblestone", 2, "structure pipe; joins only structure pipes",
               east=(f"{MOD}:pipe_structure_cobblestone", True), west=(COBBLE, False)),
-        test("an iron pipe never points at it", 3, "an iron pipe's exit skips it", put(0, 0, 0, "pipe_items_iron"),
-             put(0, 1, 0, "pipe_structure_cobblestone"), put(1, 0, 0, CHEST), wait(45),
+        test("an iron pipe never points at it", 3, "an iron pipe's exit skips it", put(0, 1, 0, "pipe_structure_cobblestone"),
+             put(1, 0, 0, CHEST), put(0, 0, 0, "pipe_items_iron"), wait(45),
              shows(0, 0, 0, f"{MOD}:pipe_items_iron", ".*facing[^a-z]+east"), {"use": f"{MOD}:wrench", "on": [0, 0, 0]}, wait(5),
              shows(0, 0, 0, f"{MOD}:pipe_items_iron", ".*facing[^a-z]+east")),
     ],

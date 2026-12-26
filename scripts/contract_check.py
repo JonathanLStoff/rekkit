@@ -161,6 +161,8 @@ def rotate_box(box: tuple, x_rot: int, y_rot: int) -> tuple:
 
 def same_shape(model: tuple, contract: tuple) -> bool:
     """The same box in some orientation (a plate on the floor or on a wall is one shape)."""
+    if isinstance(contract, str) or isinstance(model, str):  # "cross" is no box
+        return contract == model
     return any(rotate_box(contract, x, y) == model for x in (0, 90, 180, 270) for y in (0, 90, 180, 270))
 
 
@@ -248,14 +250,38 @@ def unused_tiles(mod: "Mod") -> list[tuple[str, str]]:
     return found
 
 
-def default_variant(blockstate: dict) -> dict | None:
-    """The variant a block placed facing north (or with no state) shows."""
+def stock_screens(mod: "Mod") -> list[list[str]]:
+    """Groups of screen textures that are one and the same picture: a stock panel fits none of their slots.
+    Pictures no code draws are left out: `unused` in the mod's art/gui.json."""
+    unused = mod.json(ROOT / "mods" / mod.id / "art" / "gui.json").get("unused", [])
+    same = {}
+    for path in sorted((mod.assets / "textures" / "gui").rglob("*.png")):
+        if path.stem in unused:
+            continue
+        width, height, pixels = read_png(path)
+        same.setdefault((width, height, tuple(map(tuple, pixels))), []).append(path.stem)
+    return [names for names in same.values() if len(names) > 1]
+
+
+def declared_shape(block: dict) -> tuple | None:
+    """The outline the block's own data gives its default state: the game uses that, not the model."""
+    shapes = block.get("shapes") or {}
+    state = {"facing": "up", **(block.get("default_state") or {})}  # put on the floor, unless it says otherwise
+    key = ",".join(str(state.get(p)) for p in shapes.get("properties") or [shapes.get("property")])
+    boxes = shapes.get("values", {}).get(key) or shapes.get("default")
+    if not boxes:
+        return None
+    return tuple(round(pick(b[i] for b in boxes) * 16, 4) for i, pick in enumerate((min,) * 3 + (max,) * 3))
+
+
+def default_variant(blockstate: dict, facing: str = "north") -> dict | None:
+    """The variant a block placed facing `facing` (or with no state) shows."""
     variants = blockstate.get("variants")
     if isinstance(variants, dict) and variants:
         def pick(v):
             return v[0] if isinstance(v, list) else v
         for key, v in variants.items():
-            if "facing=north" in key.split(","):
+            if f"facing={facing}" in key.split(","):
                 return pick(v)
         return pick(next(iter(variants.values())))
     parts = blockstate.get("multipart")
@@ -267,8 +293,13 @@ def default_variant(blockstate: dict) -> dict | None:
 def turns(blockstate: dict) -> bool:
     """Whether the blockstate turns the model with the block's facing."""
     variants = blockstate.get("variants") or {}
-    rotations = {(v[0] if isinstance(v, list) else v).get("y", 0) for k, v in variants.items() if "facing=" in k}
-    if len(rotations) > 1:
+    shown = {}  # what each facing shows: a turned model, or a model of its own (a torch on each wall)
+    for k, v in variants.items():
+        for part in k.split(","):
+            if part.startswith("facing="):
+                v = v[0] if isinstance(v, list) else v
+                shown.setdefault(part, (v.get("y", 0), v.get("model")))
+    if len({y for y, _ in shown.values()}) > 1 or 1 < len(shown) == len(set(shown.values())):
         return True
     return any("facing" in json.dumps(p.get("when", {})) for p in blockstate.get("multipart", []))
 
@@ -282,7 +313,7 @@ OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_
 
 
 def vanilla_registry() -> dict:
-    """Minecraft 26.3's own ids ({"items": set, "blocks": set, "item_tags": {tag: [ids]}, ...}), read from the
+    """Minecraft 26.4.1's own ids ({"items": set, "blocks": set, "item_tags": {tag: [ids]}, ...}), read from the
     prepared game resources on this machine (command-registries.json and data/minecraft/tags), never
     committed: they are Mojang's. Empty when none are prepared here (./setup.sh makes them)."""
     return _vanilla_registry()
@@ -292,7 +323,7 @@ def vanilla_registry() -> dict:
 def _vanilla_registry() -> dict:
     roots = [
         ROOT / "horizon" / ".local" / "horizon-client" / "26.4.1",
-        ROOT / "horizon" / ".local" / "horizon-client" / "26.3",
+        ROOT / "horizon" / ".local" / "horizon-client" / "26.4.1",
     ]
     roots += sorted((ROOT / "target" / "e2e" / "source").glob("*/.local/horizon-client/26.*"),
                     key=lambda p: p.stat().st_mtime, reverse=True)
@@ -495,7 +526,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
     for name in sorted(set(items) - port_items - shared):
         problem(name, "missing", "content-author", "in the contract, not in the port")
 
-    # A second copy of what Minecraft 26.3 already has (copper ingot, copper block, raw copper, amethyst...)
+    # A second copy of what Minecraft 26.4.1 already has (copper ingot, copper block, raw copper, amethyst...)
     # or what another mod already ports (tin ingot in IC2 and Thermal): the port uses the existing one
     # (recipes name it or a c: tag), unless the entry says why it is a different thing ("not_vanilla": why).
     vanilla = vanilla_registry()
@@ -525,7 +556,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f'it in {others[name]} and mark this entry "shared_with": "{others[name]}", using its id or a c: tag), '
                     f'or say why it differs ("not_shared": "why")')
     if not vanilla:
-        print("[WARN] no prepared Minecraft 26.3 resources on this machine (./setup.sh): the port's items and "
+        print("[WARN] no prepared Minecraft 26.4.1 resources on this machine (./setup.sh): the port's items and "
               "blocks were not checked against vanilla's own", file=sys.stderr)
 
     def levels_for(name: str) -> set[int]:
@@ -555,6 +586,26 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             if level not in have:
                 problem(name, "level", "content-author", f"needs a level-{level} scenario ({LEVELS[level]})")
 
+    def replaced_assets(mod_id: str) -> set[str]:
+        ledger_path = ROOT / "planning" / "replaced-assets.json"
+        if not ledger_path.is_file():
+            return set()
+        try:
+            data = json.loads(ledger_path.read_text(encoding="utf-8"))
+            return set(data.get("mods", {}).get(mod_id, {}).get("replaced_files", []))
+        except (OSError, ValueError):
+            return set()
+
+    replaced = replaced_assets(mod_id)
+
+    def is_replaced_tex(tex: str) -> bool:
+        if ":" in tex:
+            ns, path = tex.split(":", 1)
+        else:
+            ns, path = mod_id, tex
+        rel = f"content/assets/{ns}/textures/{path}.png"
+        return rel in replaced
+
     def check_face(name: str, label: str, tex: str | None, want: object) -> None:
         if want == "drawn by the original's code":
             return  # no picture of it to compare with (a TextureFX)
@@ -569,6 +620,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             if tex != ref:
                 problem(name, "texture", "content-author", f"{label} is {tex}; the original uses vanilla's {ref}")
             return
+        if not tex.startswith("minecraft:") and is_replaced_tex(tex):
+            return  # deliberately replaced with our own asset (planning/replaced-assets.json)
         if ref["index"] is None:
             whole, ours = mod.sheets.sheet(ref["sheet"], None), mod.whole_texture(tex)
             if whole is None:
@@ -610,6 +663,56 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         problem(name, "texture", "asset-smith",
                 f"{ref} is an empty tile of the original's sheet: the sprite number is wrong; read it from the renderer's Java")
 
+    for names in stock_screens(mod):
+        problem(names[0], "screen", "asset-smith",
+                f"{len(names)} screens are the same picture ({', '.join(names)}): draw each from its own slots and "
+                f"bars in mods/{mod_id}/art/gui.json (make art MOD={mod_id})")
+
+    # Guard against fake diagonal-dot / generic-GUI bulk asset scripts.
+    bad_art_methods = {"procedural palette-matched", "procedural buildcraft ui", "procedural minecraft gui", "procedural fuel strip"}
+    amap_path = ROOT / "mods" / mod_id / "asset-map.json"
+    if amap_path.is_file():
+        try:
+            amap_data = json.loads(amap_path.read_text(encoding="utf-8"))
+            bad_entries = [
+                e.get("out", "?") for e in amap_data.get("generated", [])
+                if isinstance(e, dict) and (e.get("method") or e.get("palette")) in bad_art_methods
+            ]
+            if bad_entries:
+                problem(mod_id, "asset", "asset-smith",
+                        f"{len(bad_entries)} texture(s) use banned fake procedural-dot/generic-GUI output "
+                        f"(e.g. {bad_entries[0]}): use scripts/gui_art.py, scripts/art.py, or scripts/fast_replace_assets.py")
+        except Exception:
+            pass
+
+    # Guard against broken torch/marker block models (fat collision-box cubes or missing explicit UVs).
+    models_root = mod.assets / "models" / "block"
+    if models_root.is_dir():
+        for mp in sorted(models_root.rglob("*.json")):
+            rel_m = mp.relative_to(models_root).as_posix().lower()
+            if not ("torch" in rel_m or "marker" in rel_m) or "gate" in rel_m:
+                continue
+            try:
+                mdata = json.loads(mp.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            elems = mdata.get("elements") or []
+            if len(elems) == 1:
+                f, t = elems[0].get("from") or [0, 0, 0], elems[0].get("to") or [0, 0, 0]
+                dims = sorted([abs(t[0] - f[0]), abs(t[1] - f[1]), abs(t[2] - f[2])])
+                if dims[0] > 2.5 and dims[1] > 2.5:
+                    problem(mp.stem, "model", "content-author",
+                            f"{rel_m}: torch/marker uses a fat {dims[0]:.1f}x{dims[1]:.1f} bounding box; "
+                            "use 2px vanilla torch geometry with 1:1 UVs")
+            for el in elems:
+                f, t = el.get("from") or [0, 0, 0], el.get("to") or [0, 0, 0]
+                if min(abs(t[0] - f[0]), abs(t[1] - f[1]), abs(t[2] - f[2])) <= 4.0:
+                    faces_d = el.get("faces") or {}
+                    if faces_d and any("uv" not in fv for fv in faces_d.values() if isinstance(fv, dict)):
+                        problem(mp.stem, "model", "content-author",
+                                f"{rel_m}: thin torch/marker element is missing explicit 'uv' coordinates")
+                        break
+
     required_block = ("shape", "facing", "gui")
     for name, entry in sorted(blocks.items()):
         if name not in port_blocks:
@@ -621,7 +724,9 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         if name in from_fluids:
             continue
         blockstate = mod.json(mod.assets / "blockstates" / f"{name}.json")
-        variant = default_variant(blockstate)
+        # As /setblock places it: a torch stands on the floor, not on the north side of a wall.
+        placed = (mod.json(mod.data / "block" / f"{name}.json").get("default_state") or {}).get("facing", "north")
+        variant = default_variant(blockstate, placed)
         if not variant or "model" not in variant:
             problem(name, "model", "content-author", "no blockstate model")
             continue
@@ -631,6 +736,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f"{variant['model']}: a vanilla or unknown model; give the block its own model (the original's shape and sprites)")
             continue
         faces, textures, shape = resolved
+        declared = declared_shape(mod.json(mod.data / "block" / f"{name}.json"))
         y_rot = int(variant.get("y", 0))
 
         def world_textures(direction: str) -> list[str]:
@@ -639,7 +745,26 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 model_dir = HORIZONTAL[(HORIZONTAL.index(direction) - y_rot // 90) % 4]
             got = faces.get(model_dir)
             refs = got if isinstance(got, list) else ([got] if got else [])
-            return [mod.resolve(r, textures) for r in refs]
+            return [mod.resolve(r, textures) for r in refs] or other_parts(direction)
+
+        def other_parts(direction: str) -> list[str]:
+            """A multipart block's face that its first part lacks, from the other parts its default state shows."""
+            state = mod.json(mod.data / "block" / f"{name}.json").get("default_state") or {}
+            found = []
+            for part in (blockstate.get("multipart") or [])[1:]:
+                when, apply = part.get("when") or {}, part.get("apply")
+                if not isinstance(apply, dict) or not all(
+                        isinstance(v, str) and str(state.get(k)) in v.split("|") for k, v in when.items()):
+                    continue
+                shown = mod.model(apply.get("model", ""))
+                if shown is None:
+                    continue
+                turned = direction
+                if direction in HORIZONTAL:
+                    turned = HORIZONTAL[(HORIZONTAL.index(direction) - int(apply.get("y", 0)) // 90) % 4]
+                got = shown[0].get(turned)
+                found += [mod.resolve(r, shown[1]) for r in (got if isinstance(got, list) else [got] if got else [])]
+            return found
 
         want_faces = entry.get("faces")
         if isinstance(want_faces, dict):
@@ -659,7 +784,9 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 want_shape = CUBE
             if isinstance(want_shape, list):
                 want_shape = tuple(want_shape)
-            if want_shape != shape if isinstance(want_shape, str) or isinstance(shape, str) \
+            if isinstance(want_shape, tuple) and declared and same_shape(declared, want_shape):
+                pass
+            elif want_shape != shape if isinstance(want_shape, str) or isinstance(shape, str) \
                     else not same_shape(shape, want_shape):
                 drawn = "a full cube" if shape == CUBE else shape
                 problem(name, "shape", "content-author", f"the original's shape is {list(want_shape) if isinstance(want_shape, tuple) else want_shape}; the model is {drawn}")
@@ -675,7 +802,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             problem(name, "contract", "content-author",
                     f"planning/mods/{mod_id}.contract/{name}.json lacks " + ", ".join(lacking) + " (read them from the Java)")
         item = mod.json(mod.data / "item" / f"{name}.json")
-        if name in from_fluids:
+        if name in from_fluids and not item:  # an item file of ours is no bucket
             item = {"max_stack_size": 1}
         if "max_stack" in entry and item.get("max_stack_size", None) not in (entry["max_stack"],) \
                 and not (entry["max_stack"] == 64 and "max_stack_size" not in item):

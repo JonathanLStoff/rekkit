@@ -23,6 +23,17 @@ const PUMP: &str = "industrialcraft_2:pump";
 const OAK_SAPLING: &str = "minecraft:oak_sapling";
 const GEOTHERMAL: &str = "industrialcraft_2:geothermal_generator";
 const TERRAFORMER: &str = "industrialcraft_2:terraformer";
+/// The blocks beside a machine in `Direction`'s order, with the face of each that is met.
+const DISTRIBUTE: [([i32; 3], Direction); 6] = [
+    ([-1, 0, 0], Direction::East),
+    ([1, 0, 0], Direction::West),
+    ([0, -1, 0], Direction::Up),
+    ([0, 1, 0], Direction::Down),
+    ([0, 0, -1], Direction::South),
+    ([0, 0, 1], Direction::North),
+];
+/// The least slots of an inventory that takes a machine's drops: a furnace does not.
+const DISTRIBUTE_SLOTS: usize = 6;
 /// How long the rain of an irrigation blueprint lasts, in ticks: the shortest the game rolls.
 const RAIN_TICKS: i32 = 12_000;
 
@@ -160,10 +171,24 @@ impl World for FieldWorld<'_, '_> {
         kit::roll(&mut self.game.borrow_mut(), n.max(1))
     }
 
+    /// `StackUtil.distributeDrop`: into the inventories beside the machine, the rest on the ground.
     fn drop_items(&mut self, pos: [i32; 3], items: Vec<Item>) {
         let mut game = self.game.borrow_mut();
-        for item in items {
-            game.pop_resource(pos, bridge::engine_stack(&item));
+        let mut left: Vec<_> = items.iter().map(bridge::engine_stack).collect();
+        for (step, side) in DISTRIBUTE {
+            if left.is_empty() {
+                return;
+            }
+            let beside = std::array::from_fn(|i| pos[i] + step[i]);
+            if game.stored(beside).len() >= DISTRIBUTE_SLOTS {
+                left = left
+                    .into_iter()
+                    .filter_map(|stack| game.native_insert_item(beside, side, stack))
+                    .collect();
+            }
+        }
+        for stack in left {
+            game.pop_resource(pos, stack);
         }
     }
 
@@ -301,14 +326,13 @@ impl World for FieldWorld<'_, '_> {
     }
 
     fn chest_has_bucket(&self, pos: [i32; 3]) -> bool {
-        self.block_id(pos) == "minecraft:chest"
-            && self
-                .game
-                .borrow()
-                .item_slots(pos)
-                .iter()
-                .flatten()
-                .any(|item| self.game.borrow().item_id(item.item()) == "minecraft:bucket")
+        if self.block_id(pos) != "minecraft:chest" {
+            return false;
+        }
+        let mut game = self.game.borrow_mut();
+        let stored = game.stored(pos);
+        let mut items = stored.iter().flatten();
+        items.any(|item| game.item_id(item.item()) == "minecraft:bucket")
     }
 
     fn chest_fill_bucket(&mut self, pos: [i32; 3], filled: &str) -> bool {
@@ -316,7 +340,7 @@ impl World for FieldWorld<'_, '_> {
             return false;
         }
         let mut game = self.game.borrow_mut();
-        let items = game.item_slots(pos);
+        let items = game.stored(pos);
         let slot = items.iter().position(|item| {
             item.as_ref()
                 .is_some_and(|item| game.item_id(item.item()) == "minecraft:bucket")

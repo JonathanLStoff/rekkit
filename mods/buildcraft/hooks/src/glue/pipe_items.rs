@@ -9,11 +9,13 @@ use bc::transport::item_kinds::open;
 use bc::transport::items::{Around, ItemPipe, NORMAL_SPEED, Out, Travelling};
 use bc::{Direction, Stack};
 use mod_api::*;
-use rekkit_hooks::{Entity, Game, bridge, game, machine};
+use rekkit_hooks::{Entity, Game, bridge, conduit, game, machine};
 use std::cell::RefCell;
 
 /// When the clients' picture of the items was taken.
 const AT: &str = "at";
+/// The game time of the pipe's last `doWork` (`SafeTimeTracker`), as a long.
+const PULLED: &str = "pulled";
 
 /// Whether the pipe has anything to do.
 pub fn busy(nbt: &Compound) -> bool {
@@ -69,7 +71,8 @@ impl Around for Beside<'_, '_> {
             Some(pipe) => pipe.family == Family::Items,
             None => {
                 let face = game::face(side.opposite());
-                game.native_fits(to, face, &bridge::engine_stack(stack))
+                conduit::item_joins(&mut game, self.at.pos, side)
+                    || game.native_fits(to, face, &bridge::engine_stack(stack))
             }
         }
     }
@@ -136,6 +139,9 @@ fn leave(
         return false;
     }
     let stack = bridge::engine_stack(&item.stack);
+    if conduit::item_pass(game, at.pos, side, &stack) {
+        return false;
+    }
     if game.native_container_slots(to, game::face(from)).is_none() {
         game.pop_resource(to, stack);
         return false;
@@ -160,9 +166,19 @@ fn pull(game: &mut Game, at: &At, entity: &mut Entity, items: &mut ItemPipe) {
         return;
     };
     let mut power = mj::load(&entity.nbt);
+    // `doWork` runs once per latency, and only when the MJ is there (`PowerProvider.update`).
+    let mut last = match entity.nbt.get(&PULLED.into()) {
+        Some(Tag::Long(last)) => *last,
+        _ => 0,
+    };
+    let latency = power::latency(at.pipe.id());
+    let ready = power.works(&config) && power::due(&mut last, game.game_time(), latency);
+    entity.nbt.insert(PULLED.into(), Tag::Long(last));
     if at.pipe.material == Obsidian {
-        pipe_suck::tick(game, at, &config, &mut power, items);
-    } else if let Some(side) = at.facing.filter(|_| power.works(&config)) {
+        if ready {
+            pipe_suck::tick(game, at, &config, &mut power, items);
+        }
+    } else if let Some(side) = at.facing.filter(|_| ready) {
         let (from, face) = (at.beside(side), game::face(side.opposite()));
         let views = game.native_container_slots(from, face).unwrap_or_default();
         let slots: Vec<(usize, Stack)> = views

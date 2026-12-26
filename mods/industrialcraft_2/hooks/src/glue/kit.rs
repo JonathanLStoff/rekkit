@@ -151,7 +151,7 @@ pub fn container(r: &mut dyn Registrar, name: &str, slots: usize, sides: [&[usiz
         &block,
         ModContainer {
             slots: MENU,
-            menu: Some("minecraft:generic_9x1".into()),
+            menu: Some("industrialcraft_2:generic_9x1".into()),
             inputs: (0..slots).collect(),
             outputs: (0..slots).collect(),
             faces: [below, above, north, south, west, east],

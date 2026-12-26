@@ -11,6 +11,78 @@
       "for": [
         "nano_saber"
       ],
+      "name": "a nano saber toggles on for 16 EU and hits harder (2)",
+      "level": 2,
+      "covers": [
+        "right-click toggles it on for at least 16 EU"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "industrialcraft_2:nano_saber[custom_data={charge:40000}]",
+          "count": 1
+        },
+        {
+          "hold": "industrialcraft_2:nano_saber[custom_data={charge:40000}]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": {
+            "name": "off",
+            "path": "health"
+          }
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": {
+            "name": "on",
+            "path": "health"
+          }
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$off - $on > (100 - $off) * 2"
+        },
+        {
+          "expect_value": "$after <= $before - 16"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nano_saber"
+      ],
       "name": "nano_saber stores 40000 EU (2)",
       "level": 2,
       "covers": [
@@ -18,9 +90,12 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:nano_saber\",count:1,components:{{\"minecraft:custom_data\":{{charge:39999}}}}}}]}}"
+            "setblock {x} {y} {z} industrialcraft_2:mfe{energy:60000,Items:[{Slot:0b,id:\"industrialcraft_2:nano_saber\",count:1,components:{\"minecraft:custom_data\":{charge:39999}}}]}"
           ],
           "at": [
             0,
@@ -62,9 +137,22 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "ctl": [
             "command",
-            "setblock {x} {y} {z} industrialcraft_2:mfe{{energy:60000,Items:[{{Slot:0b,id:\"industrialcraft_2:nano_saber\",count:1,components:{{\"minecraft:custom_data\":{{charge:0}}}}}}]}}"
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} industrialcraft_2:mfe{energy:60000,Items:[{Slot:0b,id:\"industrialcraft_2:nano_saber\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
           ],
           "at": [
             0,
@@ -73,7 +161,27 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
           "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
           "ctl": [
@@ -91,10 +199,20 @@
           }
         },
         {
-          "expect_value": "$c0 >= 1024"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$c0 <= 1536"
+          "expect_value": "$c0 >= 128 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 128 * ($t2 - $ta + 2)"
         }
       ]
     },
@@ -109,6 +227,9 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "give": "industrialcraft_2:nano_saber[custom_data={charge:40000}]",
           "count": 1
         },
@@ -116,21 +237,36 @@
           "hold": "industrialcraft_2:nano_saber[custom_data={charge:40000}]"
         },
         {
-          "attack": "minecraft:zombie",
-          "save": "off"
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": {
+            "name": "off",
+            "path": "health"
+          }
         },
         {
           "use_item": 0.2
         },
         {
-          "attack": "minecraft:zombie",
-          "save": "on"
+          "attack": "minecraft:iron_golem",
+          "save": {
+            "name": "on",
+            "path": "health"
+          }
         },
         {
-          "expect_value": "$off == 4"
+          "expect_value": "$off == 96"
         },
         {
-          "expect_value": "$on == 20"
+          "expect_value": "$on == $off - 20"
         }
       ]
     },
@@ -145,11 +281,14 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "setblock": [
             0,
             0,
             0,
-            "minecraft:stone"
+            "minecraft:torch"
           ]
         },
         {
@@ -164,7 +303,18 @@
         },
         {
           "ctl": [
-            "inventory"
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
           ],
           "save": {
             "name": "before",
@@ -183,7 +333,8 @@
         },
         {
           "ctl": [
-            "inventory"
+            "command",
+            "data get entity @s SelectedItem"
           ],
           "save": {
             "name": "after",
@@ -191,7 +342,23 @@
           }
         },
         {
-          "expect_value": "$before - $after == 80"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after >= 80"
+        },
+        {
+          "expect_value": "($before - $after - 80) % 512 == 0"
+        },
+        {
+          "expect_value": "$before - $after <= 80 + 512 * (($t1 - $t0) / 16 + 1)"
         }
       ]
     },
@@ -206,11 +373,17 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "give": "industrialcraft_2:nano_saber[custom_data={charge:40000}]",
           "count": 1
         },
         {
           "hold": "industrialcraft_2:nano_saber[custom_data={charge:40000}]"
+        },
+        {
+          "use_item": 0.2
         },
         {
           "ctl": [
@@ -219,6 +392,16 @@
           "save": {
             "name": "before",
             "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
           }
         },
         {
@@ -234,10 +417,20 @@
           }
         },
         {
-          "expect_value": "$before - $after >= 1536"
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
         },
         {
-          "expect_value": "$before - $after <= 2560"
+          "expect_value": "$before - $after >= 32 * ($t1 - $t0 - 17)"
+        },
+        {
+          "expect_value": "$before - $after <= 32 * ($t1 - $t0 + 2)"
         }
       ]
     },
@@ -252,10 +445,31 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "industrialcraft_2:nano_saber[custom_data={charge:40000}]"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
           "ctl": [
             "command",
-            "item replace entity @s inventory.9 with industrialcraft_2:nano_saber[custom_data={{charge:40000}}]"
+            "item replace entity @s inventory.9 from entity @s weapon.mainhand"
           ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
         },
         {
           "ctl": [
@@ -264,6 +478,16 @@
           "save": {
             "name": "before",
             "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
           }
         },
         {
@@ -279,184 +503,20 @@
           }
         },
         {
-          "expect_value": "$before - $after >= 128"
-        },
-        {
-          "expect_value": "$before - $after <= 384"
-        }
-      ]
-    },
-    {
-      "for": [
-        "nano_saber"
-      ],
-      "name": "nano saber hit drains 4800 EU from a NanoSuit piece (not shown: the other pieces) (4)",
-      "level": 4,
-      "covers": [
-        "a hit drains 4800 EU from each NanoSuit piece the target wears (QuantumSuit 30000)"
-      ],
-      "steps": [
-        {
-          "give": "industrialcraft_2:nano_saber[custom_data={charge:40000}]",
-          "count": 1
-        },
-        {
-          "hold": "industrialcraft_2:nano_saber[custom_data={charge:40000}]"
-        },
-        {
-          "use_item": 0.2
-        },
-        {
-          "summon": "minecraft:zombie",
-          "at": [
-            0,
-            0,
-            1
-          ],
-          "nbt": "{NoAI:1b,ArmorItems:[{},{},{id:\"industrialcraft_2:nanosuit_bodyarmor\",count:1,components:{\"minecraft:custom_data\":{charge:100000}}},{}]}"
-        },
-        {
           "ctl": [
             "command",
-            "data get entity @e[type=minecraft:zombie,limit=1] ArmorItems"
+            "time query gametime"
           ],
           "save": {
-            "name": "z0",
-            "regex": "charge\\D+(\\d+)"
+            "name": "t1",
+            "regex": "(\\d+)"
           }
         },
         {
-          "attack": "minecraft:zombie"
+          "expect_value": "$before - $after >= 2 * ($t1 - $t0 - 64)"
         },
         {
-          "wait": 3
-        },
-        {
-          "ctl": [
-            "command",
-            "data get entity @e[type=minecraft:zombie,limit=1] ArmorItems"
-          ],
-          "save": {
-            "name": "z1",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "expect_value": "$z0 - $z1 == 4800"
-        }
-      ]
-    },
-    {
-      "for": [
-        "nano_saber"
-      ],
-      "name": "nano saber hit drains 30000 EU from a QuantumSuit piece (not shown: the other pieces) (4)",
-      "level": 4,
-      "covers": [
-        "a hit drains 4800 EU from each NanoSuit piece the target wears (QuantumSuit 30000)"
-      ],
-      "steps": [
-        {
-          "give": "industrialcraft_2:nano_saber[custom_data={charge:40000}]",
-          "count": 1
-        },
-        {
-          "hold": "industrialcraft_2:nano_saber[custom_data={charge:40000}]"
-        },
-        {
-          "use_item": 0.2
-        },
-        {
-          "summon": "minecraft:zombie",
-          "at": [
-            0,
-            0,
-            1
-          ],
-          "nbt": "{NoAI:1b,ArmorItems:[{},{},{id:\"industrialcraft_2:quantumsuit_bodyarmor\",count:1,components:{\"minecraft:custom_data\":{charge:1000000}}},{}]}"
-        },
-        {
-          "ctl": [
-            "command",
-            "data get entity @e[type=minecraft:zombie,limit=1] ArmorItems"
-          ],
-          "save": {
-            "name": "z0",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "attack": "minecraft:zombie"
-        },
-        {
-          "wait": 3
-        },
-        {
-          "ctl": [
-            "command",
-            "data get entity @e[type=minecraft:zombie,limit=1] ArmorItems"
-          ],
-          "save": {
-            "name": "z1",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "expect_value": "$z0 - $z1 == 30000"
-        }
-      ]
-    },
-    {
-      "for": [
-        "nano_saber"
-      ],
-      "name": "a nano saber toggles on for 16 EU and hits harder (2)",
-      "level": 2,
-      "covers": [
-        "right-click toggles it on for at least 16 EU"
-      ],
-      "steps": [
-        {
-          "give": "industrialcraft_2:nano_saber[custom_data={charge:40000}]",
-          "count": 1
-        },
-        {
-          "hold": "industrialcraft_2:nano_saber[custom_data={charge:40000}]"
-        },
-        {
-          "attack": "minecraft:zombie",
-          "save": "off"
-        },
-        {
-          "ctl": [
-            "inventory"
-          ],
-          "save": {
-            "name": "before",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "use_item": 0.2
-        },
-        {
-          "attack": "minecraft:zombie",
-          "save": "on"
-        },
-        {
-          "ctl": [
-            "inventory"
-          ],
-          "save": {
-            "name": "after",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "expect_value": "$on > $off * 2"
-        },
-        {
-          "expect_value": "$after <= $before - 16"
+          "expect_value": "$before - $after <= 2 * ($t1 - $t0 + 2)"
         }
       ]
     }

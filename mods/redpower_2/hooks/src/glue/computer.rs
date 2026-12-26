@@ -5,7 +5,7 @@
 use super::bridge;
 use super::world::{facing, offset, opposite};
 use crate::{Entity, Game};
-use mod_api::{InteractionResult, ItemStack, PlayerRef};
+use mod_api::{ClientHost, Compound, InteractionResult, ItemStack, PlayerRef};
 use rp2::Direction;
 use rp2::control::cpu::El02;
 use rp2::control::panel;
@@ -180,6 +180,26 @@ pub fn cpu(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     }
 }
 
+/// The terminal's characters in its data, in hex.
+const TEXT: &str = "fb";
+
+/// What clients get of a terminal: its characters.
+pub fn sent(entity: &Entity) -> Option<Compound> {
+    let mut tag = Compound::default();
+    tag.insert(TEXT.into(), entity.nbt.get(&TEXT.into())?.clone());
+    Some(tag)
+}
+
+/// The terminal's characters on the client, as its screen reads them after the menu's numbers.
+pub fn text(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> Vec<i32> {
+    let read = || {
+        let level = host.client_session().client_level()?;
+        let nbt = host.block_entity(level, pos?)?.data(host)?;
+        Some(panel::cells(bridge::nbt(&nbt).get(TEXT)?))
+    };
+    read().unwrap_or_default()
+}
+
 /// The terminal, the drive and the expander: their own tick, then what their screen shows.
 pub fn device(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let before = own_view(game, entity);
@@ -202,9 +222,14 @@ pub fn device(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     }
     let mut after = before.clone();
     device.save(&mut after);
+    if before.get(TEXT) != after.get(TEXT) {
+        game.sync(pos);
+    }
     put(entity, &before, after);
     let bus_view = before.get("view").is_some_and(|v| v == "bus");
-    let data = panel::device_data(&device, bus_view);
+    let mut data = panel::device_data(&device, bus_view);
+    // A mod's menu carries 256 numbers: the characters go with the block entity (`sent`).
+    data.truncate(panel::DISPLAY_HEAD);
     if entity.data != data {
         entity.data = data;
     }

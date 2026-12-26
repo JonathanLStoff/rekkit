@@ -27,14 +27,14 @@ INSIDE = (put(5, 1, 5, COBBLE), put(6, 1, 6, COBBLE))
 
 def drawn(kind, inside=INSIDE):
     """An architect table beside a marked box with `inside` in it; its slot 1 has the written `kind` at the end."""
-    floor = ["SSSSSSS"] * 5
-    return [{"build": {"layers": [floor], "key": {"S": "minecraft:stone"}, "at": [2, 0, 3]}}, put(4, 1, 4, "marker"),
-            put(6, 1, 4, "marker"), put(4, 1, 6, "marker"), {"tp": [4, 0, 1]}, CLICK_A, wait(5), *inside,
+    # One stone under each marker (y 0, not a floor: a template's row 0 is built at the builder's height), cleared by CLEARED.
+    return [put(4, 0, 4, "minecraft:stone"), put(6, 0, 4, "minecraft:stone"), put(4, 0, 6, "minecraft:stone"),
+            put(4, 1, 4, "marker"), put(6, 1, 4, "marker"), put(4, 1, 6, "marker"), {"tp": [4, 0, 1]}, CLICK_A, wait(5), *inside,
             put(3, 1, 4, "architect_table[facing=north]", Items=items(f"{MOD}:{kind}")), wait(230)]
 
 
 #: Takes the original away and leaves the table on its own.
-CLEARED = [put(x, 1, z, "minecraft:air") for x, z in ((5, 5), (6, 6))]
+CLEARED = [put(x, 1, z, "minecraft:air") for x, z in ((5, 5), (6, 6))] + [put(x, 0, z, "minecraft:air") for x, z in ((4, 4), (6, 4), (4, 6))]
 
 
 def built(kind="template", path=(), facing="north", inside=INSIDE, stock=((COBBLE, 10),)):
@@ -82,7 +82,7 @@ SCENARIOS = {
         test("its screen shows its slots", 2, "36 slots: a 3x3 pattern grid and 27 storage slots; GUI 175 x 240",
              put(0, 0, 0, "filler"),
              merge(0, 0, 0, Items=items(BRICKS, *[None] * 34, (COBBLE, 5))), {"interact": [0, 0, 0]},
-             {"expect_slot": [0, BRICKS, "==1"]}, {"expect_slot": [35, COBBLE, "==5"]}),
+             {"expect_slot": [300, BRICKS, "==1"]}, {"expect_slot": [335, COBBLE, "==5"]}),
         test("25 MJ a block", 3, "fills the marker box with the stack, costing 25 MJ per block placed", filler("100.0f"),
              {"expect_blocks": [1, 0, 1, 3, 0, 3, COBBLE, ">=3"]}, {"expect_blocks": [1, 0, 1, 3, 0, 3, COBBLE, "<=4"]}),
         test("fills the whole box", 4, "the 3x3 recipe picks the pattern and the fill runs to completion", filler("1000.0f"),
@@ -93,7 +93,7 @@ SCENARIOS = {
               at=(0, 0, 1), seen=[r"area\W+-?\d"]),
         test("its screen shows its slots", 2, "two slots, input at (55,35) and output at (114,35)", put(0, 0, 0, "architect_table"),
              merge(0, 0, 0, Items=items(f"{MOD}:template", f"{MOD}:blueprint")), {"interact": [0, 0, 0]},
-             {"expect_slot": [0, f"{MOD}:template", "==1"]}, {"expect_slot": [1, f"{MOD}:blueprint", "==1"]}),
+             {"expect_slot": [300, f"{MOD}:template", "==1"]}, {"expect_slot": [301, f"{MOD}:blueprint", "==1"]}),
         test("starts with a blank item", 3, "starts computing only with a blueprint item in slot 0 and an empty slot 1", mark(1, 1),
              mark(3, 1), mark(1, 3), {"interact": [1, 0, 1]}, wait(5), put(0, 0, 1, "architect_table"), wait(10),
              sees(0, 0, 1, r"computing\W+false"), merge(0, 0, 1, Items=items(f"{MOD}:template", f"{MOD}:template")), wait(10),
@@ -121,7 +121,9 @@ SCENARIOS = {
               put(0, 0, 0, "builder", Items=items(None, (COBBLE, 9))), seen=[r"path\W+-?\d", COBBLE]),
         test("its screen shows its slots", 2, "28 slots, one blueprint input and 27 storage; GUI 176 x 225", put(0, 0, 0, "builder"),
              merge(0, 0, 0, Items=items(f"{MOD}:template", *[None] * 26, (COBBLE, 5))), {"interact": [0, 0, 0]},
-             {"expect_slot": [0, f"{MOD}:template", "==1"]}, {"expect_slot": [27, COBBLE, "==5"]}),
+             {"expect_slot": [300, f"{MOD}:template", "==1"]}, {"expect_slot": [327, COBBLE, "==5"]}),
+        test("takes no MJ with nothing to build", 2, "powerRequest is 0 without a blueprint, so the MJ stays out of it",
+             put(0, 0, 0, "builder", mj="5000.0f"), wait(10), sees(0, 0, 0, r"mj_shut\W+1")),
         test("pays for each step", 3, "each path step costs 25 MJ and advances the build", built(), placed("==2"),
              holds(2, 0, 4, COBBLE, "==8"), read(2, 0, 4, "mj", "left"), check("$left <= 4950"), area=ROOM),
         test("builds along a path", 4, "builds the blueprint along the path marker chain",
@@ -132,21 +134,21 @@ SCENARIOS = {
     "path_marker": [
         test("searches and links", 2, "places as a marker with two path links", put(0, 0, 0, "path_marker"),
              {"interact": [0, 0, 0]}, wait(5), shows(0, 0, 0, f"{MOD}:path_marker", side("linking", True)),
-             put(4, 0, 2, "path_marker"), wait(5), sees(0, 0, 0, r"links\W+-?\d"), sees(4, 0, 2, r"links\W+-?\d")),
+             put(4, 0, 2, "path_marker"), wait(5), sees(0, 0, 0, r"links\W+-?\d"), sees(4, 0, 2, r"links\W+-?\d"), area=[12, 8]),
         test("links to the nearest", 3, "links to the nearest free path marker within 64 blocks and forms a chain",
              put(0, 0, 0, "path_marker"), put(2, 0, 0, "path_marker"), put(5, 0, 0, "path_marker"), {"interact": [0, 0, 0]}, wait(5),
              sees(2, 0, 0, r"links\W+-?\d"), {"ctl": ["command", "data get block {x} {y} {z}"], "at": [5, 0, 0],
                                               "expect": r"^(?!.*links\W+-?\d)"},
-             {"interact": [2, 0, 0]}, wait(5), sees(5, 0, 0, r"links\W+-?\d")),
+             {"interact": [2, 0, 0]}, wait(5), sees(5, 0, 0, r"links\W+-?\d"), area=[12, 8]),
         test("a builder takes the chain", 4, "a builder beside the chain takes the chain as its path", put(1, 0, 0, "path_marker"),
              put(5, 0, 0, "path_marker"), {"interact": [1, 0, 0]}, wait(5), put(0, 0, 0, "builder"), wait(5),
-             sees(0, 0, 0, r"path\W+-?\d"), shows(1, 0, 0, "minecraft:air"), shows(5, 0, 0, "minecraft:air")),
+             sees(0, 0, 0, r"path\W+-?\d"), shows(1, 0, 0, "minecraft:air"), shows(5, 0, 0, "minecraft:air"), area=[12, 8]),
     ],
     "blueprint_library": [
         keeps("its page and its items", SHELVED, at=(2, 0, 4), seen=[r"page.*\.bpt", NUMBERED], area=ROOM),
         test("its screen shows its slots", 2, "four item slots; names listed 12 per page", put(0, 0, 0, "blueprint_library"),
              merge(0, 0, 0, Items=items(None, f"{MOD}:template", None, f"{MOD}:blueprint")), {"interact": [0, 0, 0]},
-             {"expect_slot": [1, f"{MOD}:template", "==1"]}, {"expect_slot": [3, f"{MOD}:blueprint", "==1"]}),
+             {"expect_slot": [301, f"{MOD}:template", "==1"]}, {"expect_slot": [303, f"{MOD}:blueprint", "==1"]}),
         test("its buttons work", 3, "next, previous, lock and delete commands work on the page", SHELVED,
              {"interact": [2, 0, 4]}, press(130, 120), sees(2, 0, 4, r"locked\W+true"),
              press(130, 120), sees(2, 0, 4, r"locked\W+false"), press(20, 28), sees(2, 0, 4, r"selected\W+0"),

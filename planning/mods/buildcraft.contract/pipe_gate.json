@@ -22,6 +22,9 @@
           ]
         },
         {
+          "command": "gamemode survival"
+        },
+        {
           "use": "buildcraft:pipe_gate",
           "on": [
             0,
@@ -49,10 +52,14 @@
           ]
         },
         {
-          "command": "gamemode survival"
+          "break": [
+            0,
+            0,
+            0
+          ]
         },
         {
-          "break": [
+          "tp": [
             0,
             0,
             0
@@ -148,6 +155,69 @@
       "for": [
         "pipe_gate"
       ],
+      "name": "its screen sets its trigger (3)",
+      "level": 3,
+      "covers": [
+        "one trigger and one action; triggers include redstone and pipe contents"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildcraft:pipe_items_cobblestone{{kit_live:1b,kit:'{{\"gate\":{{\"kind\":\"Single\",\"pulser\":null,\"triggers\":[null,null,null,null,null,null,null,null],\"filters\":[null,null,null,null,null,null,null,null],\"actions\":[\"Redstone\",null,null,null,null,null,null,null]}},\"wires\":[false,false,false,false]}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"container\""
+        },
+        {
+          "click_at": [
+            73,
+            62
+          ],
+          "size": [
+            175,
+            207
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "triggers\\W+(?!null)\\w"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipe_gate"
+      ],
       "name": "sees what is in the pipe (3)",
       "level": 3,
       "covers": [
@@ -155,11 +225,14 @@
       ],
       "steps": [
         {
-          "setblock": [
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:dropper[facing=up]{{Items:[{{Slot:0b,id:\"minecraft:stone\",count:1}}]}}"
+          ],
+          "at": [
             0,
             1,
-            0,
-            "minecraft:redstone_lamp"
+            0
           ]
         },
         {
@@ -185,22 +258,12 @@
           "wait": 30
         },
         {
-          "expect_block": [
+          "expect_container": [
             0,
             1,
             0,
-            "minecraft:redstone_lamp.*lit[^a-z]+false"
-          ]
-        },
-        {
-          "ctl": [
-            "command",
-            "setblock {x} {y} {z} buildcraft:pipe_items_wood{{mj:1.0f}}"
-          ],
-          "at": [
-            -1,
-            0,
-            0
+            "minecraft:stone",
+            "==1"
           ]
         },
         {
@@ -217,7 +280,7 @@
         {
           "ctl": [
             "command",
-            "data merge block {x} {y} {z} {{mj:1.0f}}"
+            "setblock {x} {y} {z} buildcraft:pipe_items_wood{{mj:1.0f}}"
           ],
           "at": [
             -1,
@@ -229,11 +292,12 @@
           "wait": 130
         },
         {
-          "expect_block": [
+          "expect_container": [
             0,
             1,
             0,
-            "minecraft:redstone_lamp.*lit[^a-z]+true"
+            "minecraft:stone",
+            "==0"
           ]
         }
       ]

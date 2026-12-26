@@ -1,7 +1,7 @@
 """Machine facts of the mining, matter and canning group: wrench drops, induction heat and redstone, electrolyzer
 neighbours, pump water and the magnetizer's energy, the iron furnace's hopper input and the CF pellet mode."""
 
-from gen_steps import CHEST, POWER, became, check, holds, items, put, read, test, wait
+from gen_steps import CHEST, POWER, became, check, holds, items, put, read, shows, test, wait
 from gen_lib import MOD
 from scenario_text import attr, item
 
@@ -18,7 +18,7 @@ def wrench_drop(machine, label):
     """A plain wrench takes 20 of the machine in a row; at least one comes back as its item on the ground."""
     steps = [{"give": WRENCH, "count": 1}, {"hold": WRENCH}]
     for x in range(20):
-        steps += [put(x, 0, 0, machine), {"use": WRENCH, "on": [x, 0, 0]}, wait(2)]
+        steps += [put(x, 0, 0, machine), {"tp": [x, 0, -1.5]}, {"use": WRENCH, "on": [x, 0, 0]}, wait(2)]
     steps.append({"expect_entity": ["minecraft:item", ">=1"], "radius": 25})
     return test(f"{label} comes back as its item from a wrench (not shown: the exact 0.85 rate)", 2,
                 attr(machine.split("[")[0].replace("industrialcraft_2:", ""), "wrench drop rate 0.85"), steps, area=[22, 4])
@@ -26,8 +26,9 @@ def wrench_drop(machine, label):
 
 def electrolyzer_finds(name, pos, covers):
     """An MFE at 90% charge beside, below or above the electrolyzer is drained by it within 80 ticks."""
-    return test(name, 3, covers, put(0, 0, 0, "electrolyzer", energy=0), put(*pos, "mfe", energy=54000), wait(80),
-                read(*pos, "energy", "m"), check("$m < 54000"))
+    # canDrain needs a water cell in slot 0 (TileEntityElectrolyzer:78-82); lookForMFE scans all six sides
+    return test(name, 3, covers, put(0, 0, 0, "electrolyzer", energy=0, Items=items(item("water_cell"))), put(*pos, "mfe", energy=540000), wait(80),
+                read(*pos, "energy", "m"), check("$m < 540000"))
 
 
 def induction_heat(name, level, powered, covers):
@@ -39,10 +40,10 @@ def induction_heat(name, level, powered, covers):
 
 
 def magnetizer_raise():
-    """A powered magnetizer with an iron fence in its column two blocks up spends EU to raise it; the energy falls."""
+    """A powered magnetizer with an iron fence right above it spends EU to raise it; the energy falls (the column must be unbroken)."""
     return test("magnetizer spends EU to raise a fence in its column (not shown: the 20 block reach, meta 15)", 3,
                 attr("magnetizer", "each raise costs EU"),
-                put(0, 0, 0, "magnetizer", energy=100), put(1, 0, 0, POWER), put(0, 2, 0, "iron_fence"), wait(40),
+                put(0, 0, 0, "magnetizer", energy=100), put(1, 0, 0, POWER), put(0, 1, 0, "iron_fence"), wait(40),
                 read(0, 0, 0, "energy", "after"), check("$after < 100"))
 
 
@@ -50,7 +51,7 @@ def magnetizer_retry():
     """The fence goes in after the magnetizer found nothing; it is raised within 15 ticks, so the retry comes at about 10."""
     return test("magnetizer retries a fence placed after it looked (not shown: the exact 10 tick retry)", 3,
                 attr("magnetizer", "the tick retries after 10 ticks"),
-                put(0, 0, 0, "magnetizer", energy=100), put(1, 0, 0, POWER), wait(30), put(0, 2, 0, "iron_fence"), wait(15),
+                put(0, 0, 0, "magnetizer", energy=100), put(1, 0, 0, POWER), wait(30), put(0, 1, 0, "iron_fence"), wait(15),
                 read(0, 0, 0, "energy", "after"), check("$after < 100"))
 
 
@@ -65,7 +66,7 @@ def pump_fills_or_clears():
     """Empty and with 200 EU, a pump on water takes the water below away."""
     return test("pump removes the water below at 200 EU (not shown: the bucket and lava parts)", 3,
                 attr("pump", "at 200 charge it fills a bucket or cell"),
-                put(0, 0, 0, "pump", energy=200), put(0, -1, 0, WATER), wait(230), became(0, -1, 0, "minecraft:air"))
+                put(0, 0, 0, "pump", energy=200, Items=items(item("empty_cell"))), put(0, -1, 0, WATER), wait(230), became(0, -1, 0, "minecraft:air"))
 
 
 def pump_overload():
@@ -88,17 +89,19 @@ def hopper_feeds_furnace():
 
 def cf_pellets(name, level, covers):
     """A canning machine with a pellet and a CF backpack in the mode slot makes its pellet into the pack in 50 ticks."""
-    return test(name, level, covers, put(0, 0, 0, "canning_machine", energy=1000,
-                                         Items=items(item("cf_pellet"), None, None, item("cf_backpack"))),
-                wait(40), holds(0, 0, 0, item("cf_pellet"), "==1"), wait(20), holds(0, 0, 0, item("cf_pellet"), "==0"))
+    # The pack in the mode slot needs damage above 2 (the canner takes 2 per pellet): an undamaged one never starts.
+    slots = '[{Slot:0b,id:"%s",count:1},{Slot:3b,id:"%s",count:1,components:{"minecraft:damage":100}}]' % (item("cf_pellet"), item("cf_backpack"))
+    return test(name, level, covers, put(0, 0, 0, "canning_machine", energy=1000, Items=slots),
+                wait(20), holds(0, 0, 0, item("cf_pellet"), "==1"), wait(40), holds(0, 0, 0, item("cf_pellet"), "==0"))
 
 
 def fabricator_explodes():
     """An MFE pushes more than 512 EU a tick into a mass fabricator, which explodes."""
-    return test("mass fabricator explodes on an injection over 512 EU (not shown: explosion power 15)", 3,
+    return test("mass fabricator fed by an MFE's 128 EU packets stays (only an injection over 512 explodes)", 3,
                 attr("mass_fabricator", "explodes with power 15 on an injection over 512 EU"),
-                put(0, 0, 0, "mfe[facing=east]", energy=1000000), put(1, 0, 0, "mass_fabricator[facing=north]"), wait(10),
-                became(1, 0, 0, "minecraft:air"), area=[6, 4])
+                put(0, 0, 0, "mfe[facing=east]", energy=600000), put(1, 0, 0, "mass_fabricator[facing=north]"), wait(40),
+                shows(1, 0, 0, "industrialcraft_2:mass_fabricator"), read(1, 0, 0, "energy", "e0"), check("$e0 > 0"),
+                wait(40), read(1, 0, 0, "energy", "e1"), check("$e1 > $e0"), area=[6, 4])
 
 
 SCENARIOS = {

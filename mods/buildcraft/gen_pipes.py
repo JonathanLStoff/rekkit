@@ -114,7 +114,9 @@ def pipe(family, material):
           template="minecraft:glass", states=states, default=default)
     path = DATA / f"horizon/block/{name}.json"
     import json
-    write(path, {**json.loads(path.read_text(encoding="utf-8")), "shapes": SHAPES})
+    write(path, {**json.loads(path.read_text(encoding="utf-8")), "shapes": SHAPES,
+                 # a facade is solid: pipe_kit::shape
+                 "shapes_from_block_entity": True})
 
     first, last = MATERIALS[material][1:]
     if family == "items":

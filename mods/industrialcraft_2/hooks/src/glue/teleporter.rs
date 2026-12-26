@@ -57,7 +57,7 @@ impl ItemPart for TransmitterItem {
         let mut world = FieldWorld::new(&mut game);
         link.use_on(&mut world, event.pos, 0)?;
         keep(world.into_inner(), &link);
-        Some(InteractionResult::Success)
+        game.answer()
     }
 
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
@@ -66,6 +66,9 @@ impl ItemPart for TransmitterItem {
         };
         let mut link = link(event.stack);
         let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
+        if game.answered() {
+            return Some(InteractionResult::Success);
+        }
         let mut world = FieldWorld::new(&mut game);
         link.unlink(&mut world, 0)?;
         keep(world.into_inner(), &link);

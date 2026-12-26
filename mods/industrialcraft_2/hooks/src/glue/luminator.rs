@@ -7,8 +7,6 @@ use mod_api::*;
 use rekkit_hooks::{Entity, Game};
 
 pub fn register(r: &mut dyn Registrar) {
-    let block = r.block_key("industrialcraft_2:luminator");
-    r.block_part(block, LuminatorBlock);
     let entity = r
         .block_entity_type("luminator")
         .blocks(&["luminator"])

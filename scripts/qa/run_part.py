@@ -113,17 +113,21 @@ p.add_argument("mod")
 p.add_argument("bins", type=Path)
 p.add_argument("part")
 p.add_argument("--stages", default="^10_")
-p.add_argument("--only", default="")
+p.add_argument("--only", default="", help="a regex, or @FILE with one scenario name a line")
 p.add_argument("--affected", nargs="?", const="HEAD", default=None,
                help="Run only scenarios affected by git diff against BASE (default: HEAD)")
 p.add_argument("--name", default="")
 p.add_argument("--dry", action="store_true")
 # Without a window: a locked screen starves one of frames. Steps that need the screen's pixels are left out.
 p.add_argument("--headless", action="store_true")
+p.add_argument("--drawn", action="store_true", help="only the scenarios that --headless leaves out, drawn offscreen")
 # Ticks a second: the waits count the server's ticks, so a faster clock changes none of them.
+p.add_argument("--resources", type=Path, help="prepared resources of the build in BINS (default: the harness's own)")
 p.add_argument("--rate", type=int, default=20)
 a = p.parse_args()
 k, n = map(int, a.part.split("/"))
+if a.only.startswith("@"):
+    a.only = "|".join(re.escape(json.dumps(name)[1:-1]) for name in Path(a.only[1:]).read_text(encoding="utf-8").splitlines() if name)
 
 AFFECTED_TERMS: set[str] | None = None
 if a.affected is not None:
@@ -168,8 +172,9 @@ def part(spec, plot_index=0):
         ]
     if a.only:
         groups = [g for g in groups if re.search(a.only, json.dumps([g[0].get("scenario"), g[0].get("for"), g[0].get("block")]))]
-    if a.headless:
-        groups = [g for g in groups if not re.search(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "', json.dumps(g))]
+    if a.headless or a.drawn:
+        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "ui"|"ui"')
+        groups = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
     mine = groups[k - 1::n]
     print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
     for g in mine:
@@ -249,12 +254,13 @@ def strict(self, *words, timeout=120):
     # The harness's wait counts the client's ticks; a busy machine's server falls behind them.
     if words[0] == "wait" and int(words[1]) >= 4 and (t0 := clock(self)) is not None:
         now = t0
-        for _ in range(20):
+        for _ in range(200):
             left = int(words[1]) - (now - t0)
             if left <= 0:
                 break
             # The client's wait runs at 20 a second whatever the server's rate: scaled, so a fast clock is not overshot.
-            call(self, "wait", max(1, left * 20 // rate_now()), timeout=60)
+            # In pieces of 40 s: a wait past the time limit goes on in the game and the next one finds it busy.
+            call(self, "wait", min(800, max(1, left * 20 // rate_now())), timeout=60)
             now = clock(self)
             if now is None:
                 hung(words)
@@ -265,8 +271,18 @@ def strict(self, *words, timeout=120):
         code, reply = call(self, *words, timeout=timeout)
         if not code:
             call(self, "wait", 200, timeout=120)  # a new world's sky light comes in its own time
+    elif words[0] == "mouse" and words[2:] == ("click",):
+        # A click shorter than a tick can be lost: the button stays down for one. A screen it opens refuses the release.
+        code, reply = call(self, "mouse", words[1], "down", timeout=60)
+        if not code:
+            call(self, "wait", 1, timeout=60)
+            call(self, "mouse", words[1], "up", timeout=60)
     else:
         code, reply = call(self, *words, timeout=min(timeout, 60))
+        # A scenario that killed the player fails by itself; the ones after it need a living one.
+        if words[0] == "close" and "use: respawn" in str(reply.get("error")):
+            call(self, "respawn", timeout=60)
+            call(self, "wait", 20, timeout=60)
     # The client hears of a move a few ticks later, and lands before a scenario goes to survival.
     if words[0] == "command" and words[1].startswith("tp @s") and "~" not in words[1]:
         call(self, "wait", 6, timeout=60)
@@ -302,7 +318,7 @@ spec = h.discover_mod_spec(ROOT / "mods" / a.mod)
 if a.dry:
     part(spec)
     raise SystemExit(0)
-res = next((ROOT / "target/e2e/source").glob("*/.local/horizon-client/26.*"))
+res = a.resources or next((ROOT / "target/e2e/source").glob("*/.local/horizon-client/26.*"))
 class Args:
     keep_home = False
 out = h.run_live_session(f"part_{a.name or k}", [spec], a.bins.resolve(), res, Args)

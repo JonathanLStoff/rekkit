@@ -26,8 +26,6 @@ pub fn register(r: &mut dyn Registrar) {
     if let Err(error) = r.block_entity_part(&entity, BarrelBlock) {
         log::error!("{BARREL}: {error:?}");
     }
-    let block = r.block_key(BARREL);
-    r.block_part(block, BarrelBlock);
     let barrel = r.item_key(BARREL);
     r.item_part(barrel, BarrelItem);
     let booze = r.item_key(BOOZE);
@@ -326,14 +324,8 @@ impl ItemPart for Mug {
         if event.stack.count() > 1 {
             let rest = kit::less(&game, event.stack, 1);
             hold(&mut game, rest);
-            let Some(player) = game.player() else {
-                return Some(InteractionResult::Success);
-            };
-            let given =
-                game.host
-                    .server_give_inventory_stack(player, PlayerInventoryKind::Player, &booze);
-            if given.is_err() {
-                let stack = game.stack(&booze);
+            let stack = game.stack(&booze);
+            if !game.give_whole(&stack) {
                 game.pop_resource(pos, stack);
             }
         } else {

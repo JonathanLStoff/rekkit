@@ -33,6 +33,16 @@ def item(name):
     return V.get(name, f"redpower_2:{name}")
 
 
+#: What the original took by its ore name (`registerOre`), from any mod.
+SHARED = {"copper": "c:ingots/copper", "tin_ingot": "c:ingots/tin", "silver_ingot": "c:ingots/silver",
+          "brass_ingot": "c:ingots/brass"}
+
+
+def part(name):
+    """An ingredient."""
+    return f"#{SHARED[name]}" if name in SHARED else item(name)
+
+
 def shaped(result, rows, count=1, components=None, file=None, **key):
     """`rows` as "ABC/D E", a letter's ingredient as a keyword."""
     out = {"id": item(result), "count": count}
@@ -40,7 +50,7 @@ def shaped(result, rows, count=1, components=None, file=None, **key):
         out["components"] = components
     yield file or result, {
         "type": "minecraft:crafting_shaped", "category": "misc", "pattern": rows.split("/"),
-        "key": {k: item(v) for k, v in key.items()}, "result": out,
+        "key": {k: part(v) for k, v in key.items()}, "result": out,
     }
 
 
@@ -48,7 +58,7 @@ def shapeless(result, *parts, count=1, file=None, components=None):
     out = {"id": item(result), "count": count} | ({"components": components} if components else {})
     yield file or result, {
         "type": "minecraft:crafting_shapeless", "category": "misc",
-        "ingredients": [p if isinstance(p, list) else item(p) for p in parts], "result": out,
+        "ingredients": [p if isinstance(p, list) else part(p) for p in parts], "result": out,
     }
 
 
@@ -127,7 +137,7 @@ def recipes():
     yield from shapeless("cable_jacketed", "planks", "wire_bundled")
     yield from shapeless("wire_jacketed_blutricity", "planks", blue, count=4)
     # RedPowerControl
-    yield from shaped("blank_disk", "WWW/W W/WIW", I="iron", W="planks", file="floppy_disk")
+    yield from shaped("blank_disk", "WWW/W W/WIW", I="iron", W="planks", file="blank_disk")
     yield from shapeless("forth_boot_disk", "blank_disk", "dust")
     yield from shapeless("forth_extra_disk", "forth_boot_disk", "dust")
     yield from shaped("backplane", "ICI/IGI/ICI", C="fine_copper_wire", I="bars", G="gold")
@@ -179,8 +189,33 @@ def recipes():
                          file="blue_paint_can_from_indigo")
 
 
+ORES = ("ruby", "green_sapphire", "sapphire", "silver", "tin", "tungsten", "nikolite")
+
+
+def tags():
+    """The common tags that stand for the original's `registerOre` names."""
+    for n in ORES:
+        yield f"item/ores/{n}", [f"redpower_2:ore_{n}"]
+        yield f"block/ores/{n}", [f"redpower_2:ore_{n}"]
+    for kind in ("item", "block"):
+        yield f"{kind}/ores", [f"#c:ores/{n}" for n in ORES]
+    yield "item/ingots/copper", ["minecraft:copper_ingot"]
+    for n in ("tin", "silver", "brass"):
+        yield f"item/ingots/{n}", [f"redpower_2:{n}_ingot"]
+    for n in ("tin", "silver"):
+        yield f"item/nuggets/{n}", [f"redpower_2:{n}_nugget"]
+    for n in ("ruby", "sapphire", "green_sapphire"):
+        yield f"item/gems/{n}", [f"redpower_2:{n}"]
+    yield "item/dusts/nikolite", ["redpower_2:nikolite"]
+    yield "item/dyes/blue", ["redpower_2:indigo_dye"]
+
+
 def main():
     check = "--check" in sys.argv
+    for name, values in () if check else tags():
+        path = OUT.parents[1] / f"c/tags/{name}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"values": values}, indent=2) + "\n")
     for name, recipe in recipes():
         path = OUT / f"{name}.json"
         text = json.dumps(recipe, indent=2) + "\n"

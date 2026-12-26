@@ -12,6 +12,7 @@ const BOXES: &str = "boxes";
 const PACKED: u32 = 1;
 /// The most items one toolbox holds: the original reads eight boxes back.
 const MOST: usize = 8;
+const HOTBAR: usize = 9;
 
 /// A stored stack: item id, count, damage and its other components.
 type Boxed = (String, u32, u32, Option<String>);
@@ -24,54 +25,36 @@ pub fn register(r: &mut dyn Registrar) {
 fn boxes_of(item: &ItemStack) -> Vec<Boxed> {
     bridge::custom_data(item)
         .get(BOXES)
-        .and_then(|text| serde_json::from_str(text).ok())
+        .and_then(|text| ::serde_json::from_str(text).ok())
         .unwrap_or_default()
 }
 
 fn set_boxes(item: &mut ItemStack, boxes: &[Boxed]) {
-    let text = serde_json::to_string(boxes).unwrap_or_else(|_| "[]".to_string());
+    let text = ::serde_json::to_string(boxes).unwrap_or_else(|_| "[]".to_string());
     let entry = HashMap::from([(BOXES.to_string(), text)]);
     bridge::set_custom_data(item, &entry, None);
 }
 
 /// `ItemToolbox.pack`: takes what fits from the hotbar into the toolbox in hand.
 fn pack(game: &mut Game, held: &ItemStack) {
-    let Some(player) = game.player() else {
-        return;
-    };
-    let Ok(snapshot) = game
-        .host
-        .server_player_inventory(player, PlayerInventoryKind::Player)
-    else {
-        return;
-    };
     let mut boxes = boxes_of(held);
     let before = boxes.len();
-    for (slot, found) in snapshot.slots.iter().take(9).enumerate() {
-        let Some(item) = found else {
+    for slot in 0..HOTBAR {
+        let Some(stack) = game.slot(slot) else {
             continue;
         };
-        let id = game.item_id(item.item());
-        let max = game.host.max_stack_size(item.item()).unwrap_or(64);
-        if boxes.len() >= MOST || !barrel::can_store_in_toolbox(&id, max) {
+        let max = game
+            .engine(&stack)
+            .and_then(|item| game.host.max_stack_size(item.item()))
+            .unwrap_or(64);
+        if boxes.len() >= MOST || !barrel::can_store_in_toolbox(&stack.item, max) {
             continue;
         }
-        let taken = game.host.server_take_inventory_stack(
-            player,
-            PlayerInventoryKind::Player,
-            slot as u32,
-            item,
-        );
-        if taken.is_err() {
+        game.set_slot(slot, None);
+        if game.slot(slot).is_some() {
             continue;
         }
-        let Stack {
-            item,
-            count,
-            damage,
-            extra,
-        } = game.stack(item);
-        boxes.push((item, count, damage, extra));
+        boxes.push((stack.item, stack.count, stack.damage, stack.extra));
     }
     if boxes.len() > before {
         items::change_held(game, |toolbox| {
@@ -83,9 +66,6 @@ fn pack(game: &mut Game, held: &ItemStack) {
 
 /// `ItemToolbox.unpack`: gives the stored items back to the player; any that do not fit stay in.
 fn unpack(game: &mut Game, held: &ItemStack) {
-    let Some(player) = game.player() else {
-        return;
-    };
     let boxes = boxes_of(held);
     if boxes.is_empty() {
         return;
@@ -98,14 +78,7 @@ fn unpack(game: &mut Game, held: &ItemStack) {
             damage: boxed.2,
             extra: boxed.3.clone(),
         };
-        let given = match game.engine(&stack) {
-            Some(item) => game
-                .host
-                .server_give_inventory_stack(player, PlayerInventoryKind::Player, &item)
-                .is_ok(),
-            None => false,
-        };
-        if !given {
+        if !game.give_whole(&stack) {
             kept.push(boxed);
         }
     }

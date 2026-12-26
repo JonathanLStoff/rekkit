@@ -8,8 +8,10 @@ use super::{
 use bc::Direction;
 use bc::transport::connect::{Family, Material, Neighbour, Pipe};
 use bc::transport::item_kinds;
+use bc::transport::items::NORMAL_SPEED;
+use bc::transport::liquid::CAPACITY_MB;
 use mod_api::*;
-use rekkit_hooks::{Entity, Game, bridge, game, power};
+use rekkit_hooks::{Entity, Game, bridge, conduit, game, power};
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
@@ -61,9 +63,86 @@ pub fn register(r: &mut dyn Registrar) {
         log::error!("buildcraft:pipe: {error:?}");
     }
     mj::receives(r, &entity);
-    for name in PIPES {
-        let block = r.block_key(&format!("buildcraft:{name}"));
-        r.block_part(block, PipeBlock);
+    r.block_entity_capability(&conduit::ITEM_CONDUIT, &entity, |host, at| {
+        let pipe = pipe_at(&Game::at(host, at.level), at.pos)?;
+        (pipe.family == Family::Items).then(|| Box::new(Entrance(at)) as Box<_>)
+    });
+    r.block_entity_capability(&FLUIDS, &entity, |host, at| {
+        let pipe = pipe_at(&Game::at(host, at.level), at.pos)?;
+        (pipe.family == Family::Liquids).then(|| Box::new(Entrance(at)) as Box<_>)
+    });
+}
+
+/// The way into an item or liquid pipe for the tubes, pipes and machines of other mods.
+struct Entrance(BlockSide);
+
+impl Entrance {
+    fn from(&self) -> Option<Direction> {
+        let to = self.0.side?;
+        Direction::ALL
+            .into_iter()
+            .find(|&side| game::face(side) == to)
+    }
+}
+
+/// Liquid goes in and moves on by itself; nothing is taken out of a pipe from outside.
+impl ResourceHandler<FluidResource> for Entrance {
+    fn size(&self, _: &mut dyn ServerHost) -> usize {
+        1
+    }
+
+    fn resource(&self, _: &mut dyn ServerHost, _: usize) -> Option<FluidResource> {
+        None
+    }
+
+    fn amount(&self, _: &mut dyn ServerHost, _: usize) -> u32 {
+        0
+    }
+
+    fn capacity(&self, _: &mut dyn ServerHost, _: usize, _: &FluidResource) -> u32 {
+        CAPACITY_MB
+    }
+
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        _: &Transaction,
+        _: usize,
+        fluid: &FluidResource,
+        amount: u32,
+    ) -> u32 {
+        let (Some(from), Some(key)) = (self.from(), fluid.fluid().key()) else {
+            return 0;
+        };
+        let name = key.id(host);
+        let mut game = Game::at(host, self.0.level);
+        pipe_liquids::push(&mut game, self.0.pos, from, &name, amount)
+    }
+
+    fn extract(
+        &self,
+        _: &mut dyn ServerHost,
+        _: &Transaction,
+        _: usize,
+        _: &FluidResource,
+        _: u32,
+    ) -> u32 {
+        0
+    }
+}
+
+impl conduit::ItemConduit for Entrance {
+    fn connects_items(&self, _: &mut dyn ServerHost) -> bool {
+        true
+    }
+
+    fn insert_item(&self, host: &mut dyn ServerHost, stack: ItemStack) -> bool {
+        let Some(from) = self.from() else {
+            return false;
+        };
+        let mut game = Game::at(host, self.0.level);
+        let stack = bridge::stack(&game.stack(&stack));
+        pipe_items::enter(&mut game, self.0.pos, from, stack, NORMAL_SPEED, None)
     }
 }
 
@@ -138,6 +217,9 @@ fn neighbour(game: &mut Game, pos: [i32; 3], side: Direction, family: Family) ->
         return machine;
     }
     let face = game::face(side.opposite());
+    if family == Family::Items && conduit::item_joins(game, pos, side) {
+        return Neighbour::Inventory;
+    }
     match family {
         Family::Items => match game.native_container_slots(at, face) {
             Some(slots) if !slots.is_empty() => Neighbour::Inventory,
@@ -182,9 +264,9 @@ fn join(game: &mut Game, at: &mut At, fresh: bool) {
         Material::Wood | Material::Emerald => {
             item_kinds::keep_source(at.facing, |side| gives(at, beside[side as usize], side))
         }
+        // `switchPosition` on placement: counts on from the placed metadata (down), and keeps it when no side takes.
         Material::Iron if fresh => {
-            item_kinds::next_exit(Some(Direction::Up), |side| beside[side as usize])
-                .or(Some(Direction::Up))
+            item_kinds::next_exit(Some(Direction::Down), |side| beside[side as usize]).or(at.facing)
         }
         _ => return,
     };

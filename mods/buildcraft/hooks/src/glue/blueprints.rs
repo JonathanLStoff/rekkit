@@ -41,7 +41,7 @@ fn save(game: &Game, name: &str, what: &impl serde::Serialize) -> bool {
     let write = |path: PathBuf| -> std::io::Result<()> {
         std::fs::create_dir_all(path.parent().unwrap_or(&path))?;
         let part = path.with_extension("part");
-        std::fs::write(&part, serde_json::to_vec(what)?)?;
+        std::fs::write(&part, ::serde_json::to_vec(what)?)?;
         std::fs::rename(part, path)
     };
     match file(game, name).map(write) {
@@ -64,7 +64,7 @@ fn shelf(game: &Game) -> Option<Shelf> {
             return None;
         }
     };
-    let shelf = serde_json::from_slice(&text);
+    let shelf = ::serde_json::from_slice(&text);
     shelf
         .inspect_err(|error| log::error!("{}: {error}", path.display()))
         .ok()
@@ -79,7 +79,7 @@ pub fn read(game: &Game, number: u32) -> Option<Arc<Blueprint>> {
         return Some(known.clone());
     }
     let text = std::fs::read(file(game, &format!("{number}.json"))?).ok()?;
-    let read: Blueprint = serde_json::from_slice(&text)
+    let read: Blueprint = ::serde_json::from_slice(&text)
         .inspect_err(|error| log::error!("blueprint {number}: {error}"))
         .ok()?;
     let read = Arc::new(read);

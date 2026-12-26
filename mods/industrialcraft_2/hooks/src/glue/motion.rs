@@ -127,16 +127,47 @@ pub fn step(
     costs
 }
 
-/// What `entity` is doing. `motion` is the client's own; the server passes how far the player came.
-pub fn input(host: &dyn Host, living: LivingRef, motion: [f64; 3]) -> Option<Input> {
+/// The key flags of the game's own input packet.
+const FORWARD_KEY: i32 = 1;
+const JUMP_KEY: i32 = 16;
+
+/// The keys each player last sent the server: it cannot see another client's own.
+static KEYS: Mutex<Vec<(u128, i32)>> = Mutex::new(Vec::new());
+
+/// `Hooks::player_input`.
+pub fn pressed(player: u128, flags: i32) {
+    let Ok(mut keys) = KEYS.lock() else {
+        return;
+    };
+    keys.retain(|(id, _)| *id != player);
+    keys.push((player, flags));
+}
+
+/// The keys the server knows `player` holds; None for one who sent none, as this game's own player.
+pub fn keys_of(player: u128) -> Option<i32> {
+    let keys = KEYS.lock().ok()?;
+    keys.iter()
+        .find(|(id, _)| *id == player)
+        .map(|&(_, flags)| flags)
+}
+
+/// What `entity` is doing. `motion` is the client's own; the server passes how far the player came
+/// and the keys they sent.
+pub fn input(
+    host: &dyn Host,
+    living: LivingRef,
+    motion: [f64; 3],
+    keys: Option<i32>,
+) -> Option<Input> {
     let entity = living.entity();
     Some(Input {
         on_ground: entity.on_ground(host).unwrap_or(false),
         in_water: entity.is_in_water(host).unwrap_or(false),
         sprinting: entity.is_sprinting(host).unwrap_or(false),
         sneaking: entity.is_shift_key_down(host).unwrap_or(false),
-        jump: living.is_jumping(host).unwrap_or(false),
-        forward: scaffold::forward_held(),
+        jump: living.is_jumping(host).unwrap_or(false)
+            || keys.is_some_and(|keys| keys & JUMP_KEY != 0),
+        forward: keys.map_or_else(scaffold::forward_held, |keys| keys & FORWARD_KEY != 0),
         y: entity.position(host)?[1],
         motion,
         view: entity.view_vector(host)?,
@@ -154,9 +185,11 @@ pub fn client(host: &mut dyn ClientHost, player: PlayerRef) {
     let (Some(living), Some(motion)) = (host.living(entity), entity.velocity(&*host)) else {
         return;
     };
-    let Some(mut input) = input(&*host, living, motion) else {
+    let Some(mut input) = input(&*host, living, motion, None) else {
         return;
     };
+    // `on_ground` of the entity is always false here: the engine reads the server's list.
+    input.on_ground = host.local_is_on_ground();
     let Ok(mut own) = OWN.lock() else {
         return;
     };

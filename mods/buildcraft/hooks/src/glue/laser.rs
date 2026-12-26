@@ -19,8 +19,6 @@ type Shown = ([f32; 3], [f32; 3], u8);
 static LASERS: Kept<Laser> = Kept::new();
 
 pub fn register(r: &mut dyn Registrar) {
-    let block = r.block_key(LASER);
-    r.block_part(block, LaserBlock);
     let entity = r.block_entity_type("laser").blocks(&["laser"]).build();
     if let Err(error) = r.block_entity_part(&entity, LaserBlock) {
         log::error!("{LASER}: {error:?}");
@@ -59,7 +57,7 @@ impl BlockPart for LaserBlock {
 
 fn shown(nbt: &Compound) -> Option<Shown> {
     match nbt.get(&BEAM.into()) {
-        Some(Tag::String(text)) => serde_json::from_str(&text.to_string_lossy()).ok(),
+        Some(Tag::String(text)) => ::serde_json::from_str(&text.to_string_lossy()).ok(),
         _ => None,
     }
 }
@@ -99,7 +97,7 @@ fn tick(game: &mut Game, pos: [i32; 3], nbt: &mut Compound) {
             .map(|(head, tail, _)| (head, tail, look)),
     };
     if beam != before {
-        match beam.and_then(|beam| serde_json::to_string(&beam).ok()) {
+        match beam.and_then(|beam| ::serde_json::to_string(&beam).ok()) {
             Some(text) => {
                 nbt.insert(BEAM.into(), Tag::String(text.as_str().into()));
             }

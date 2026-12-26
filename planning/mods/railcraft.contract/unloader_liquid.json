@@ -1,0 +1,284 @@
+{
+  "id": "unloader_liquid",
+  "name": "Liquid Unloader",
+  "java": "BlockMachine gamma meta 5",
+  "faces": {
+    "bottom": "railcraft/client/textures/machines.png#26",
+    "top": "railcraft/client/textures/machines.png#28",
+    "side": "railcraft/client/textures/machines.png#24"
+  },
+  "facing": "none",
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Liquid Unloader",
+    "slots": [
+      [
+        53,
+        39
+      ],
+      [
+        89,
+        29
+      ],
+      [
+        89,
+        47
+      ],
+      [
+        134,
+        21
+      ],
+      [
+        134,
+        56
+      ]
+    ]
+  },
+  "shape": "full",
+  "scenarios": [
+    {
+      "for": [
+        "unloader_liquid"
+      ],
+      "name": "unloader_liquid: draws the water out of the tank cart above it into its own tank (3)",
+      "level": 3,
+      "covers": [
+        "draws the water out of the tank cart above it into its own tank"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~5 ~0 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "railcraft:unloader_liquid"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            3,
+            2,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "give": "railcraft:tank_cart",
+          "count": 1
+        },
+        {
+          "use": "railcraft:tank_cart",
+          "on": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:water_bucket",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:water_bucket"
+        },
+        {
+          "tp": [
+            3.5,
+            1,
+            2.5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "minecraft:water"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "Amount: ?[1-9]"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "for": [
+        "unloader_liquid"
+      ],
+      "name": "unloader_liquid: keeps the water in its tank through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps the water in its tank through a chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~5 ~0 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "railcraft:unloader_liquid"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            3,
+            2,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "give": "railcraft:tank_cart",
+          "count": 1
+        },
+        {
+          "use": "railcraft:tank_cart",
+          "on": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:water_bucket",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:water_bucket"
+        },
+        {
+          "tp": [
+            3.5,
+            1,
+            2.5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 40
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "minecraft:water"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    }
+  ]
+}

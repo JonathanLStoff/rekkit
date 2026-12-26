@@ -8,62 +8,6 @@
       "for": [
         "filled_tin_can"
       ],
-      "name": "the quantum helmet eats a filled tin can for 1000 EU when food is low (not shown: nothing) (2)",
-      "level": 2,
-      "covers": [
-        "the quantum helmet eats one for 1000 EU when food is low"
-      ],
-      "steps": [
-        {
-          "command": "gamemode survival @s"
-        },
-        {
-          "equip": "industrialcraft_2:quantumsuit_helmet[custom_data={charge:1000000}]",
-          "slot": "head"
-        },
-        {
-          "give": "industrialcraft_2:filled_tin_can",
-          "count": 1
-        },
-        {
-          "command": "effect give @s minecraft:hunger 60 127"
-        },
-        {
-          "ctl": [
-            "inventory"
-          ],
-          "save": {
-            "name": "before",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "wait": 80
-        },
-        {
-          "ctl": [
-            "inventory"
-          ],
-          "save": {
-            "name": "after",
-            "regex": "charge\\D+(\\d+)"
-          }
-        },
-        {
-          "expect_value": "$before - $after == 1000"
-        },
-        {
-          "expect_item": [
-            "industrialcraft_2:tin_can",
-            "==1"
-          ]
-        }
-      ]
-    },
-    {
-      "for": [
-        "filled_tin_can"
-      ],
       "name": "a canned food (1) gives its effect when eaten (2)",
       "level": 2,
       "covers": [
@@ -169,6 +113,88 @@
         },
         {
           "expect_effect": "regeneration"
+        }
+      ]
+    },
+    {
+      "for": [
+        "filled_tin_can"
+      ],
+      "name": "quantum helmet eats a tin can for 1000 EU when food is low (not shown: nothing) (3)",
+      "level": 2,
+      "covers": [
+        "eats a tin can for 1000 EU when food is low",
+        "the quantum helmet eats one for 1000 EU when food is low"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "industrialcraft_2:quantumsuit_helmet[custom_data={charge:1000000}]",
+          "slot": "head"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 255"
+        },
+        {
+          "wait": 105
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s foodLevel"
+          ],
+          "save": {
+            "name": "food",
+            "regex": "entity data: (\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "give": "industrialcraft_2:filled_tin_can",
+          "count": 1
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$food < 20"
+        },
+        {
+          "expect_value": "$before - $after == 1000"
+        },
+        {
+          "expect_item": [
+            "industrialcraft_2:tin_can",
+            "==1"
+          ]
         }
       ]
     }

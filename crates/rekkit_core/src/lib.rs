@@ -42,6 +42,8 @@ pub mod energy {
         pub const EU_STORED: &str = "eu_stored";
         pub const EU_CAPACITY: &str = "eu_capacity";
         pub const EU_MAX_TIER: &str = "eu_max_tier";
+        pub const RF_STORED: &str = "rf_stored";
+        pub const RF_CAPACITY: &str = "rf_capacity";
         pub const MJ_STORED: &str = "mj_stored";
         pub const MJ_CAPACITY: &str = "mj_capacity";
         pub const BT_VOLTAGE: &str = "bt_voltage";
@@ -375,6 +377,52 @@ pub mod energy {
         }
     }
 
+    /// Redstone Flux (RF) buffer: intentionally separate from [`EuStorage`] and [`MjBuffer`],
+    /// while sharing the same canonical conversion bridge via [`EnergyUnit::RF`] and [`convert_energy`].
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct RfBuffer {
+        pub stored_rf: u64,
+        pub capacity_rf: u64,
+        pub max_receive_rf: u64,
+        pub max_extract_rf: u64,
+    }
+
+    impl RfBuffer {
+        pub const fn new(capacity_rf: u64, max_receive_rf: u64, max_extract_rf: u64) -> Self {
+            Self {
+                stored_rf: 0,
+                capacity_rf,
+                max_receive_rf,
+                max_extract_rf,
+            }
+        }
+
+        pub fn receive(&mut self, amount_rf: u64, simulate: bool) -> u64 {
+            let room = self.capacity_rf.saturating_sub(self.stored_rf);
+            let accepted = amount_rf.min(self.max_receive_rf).min(room);
+            if !simulate {
+                self.stored_rf += accepted;
+            }
+            accepted
+        }
+
+        pub fn extract(&mut self, max_rf: u64, simulate: bool) -> u64 {
+            let taken = max_rf.min(self.max_extract_rf).min(self.stored_rf);
+            if !simulate {
+                self.stored_rf -= taken;
+            }
+            taken
+        }
+
+        pub fn write_nbt(&self, nbt: &mut HashMap<String, String>) {
+            nbt.insert(nbt_keys::RF_STORED.to_string(), self.stored_rf.to_string());
+            nbt.insert(
+                nbt_keys::RF_CAPACITY.to_string(),
+                self.capacity_rf.to_string(),
+            );
+        }
+    }
+
     /// Energy units supported by Rekkit's cross-mod `Power Converters` / `AE1` bridge.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
     pub enum EnergyUnit {
@@ -411,6 +459,169 @@ pub mod energy {
             EnergyUnit::RF => mj * 10.0,
             EnergyUnit::BlutricityWatt => mj * 6.25,
         }
+    }
+}
+
+// ============================================================================
+// 1b. Shared Ores, Metals, Gems, Organics & Common Cross-Mod Items
+// ============================================================================
+
+/// Canonical shared materials and cross-mod item equivalence (pooled in `rekkit_core` so every
+/// mod's recipes, machines, and hooks interoperate on tin, copper, silver, bronze, brass, steel,
+/// lead, uranium, rubber, oil/fuel, gems, gears, empty cells, and wrenches via `c:` tags).
+pub mod materials {
+    use super::*;
+
+    pub mod tags {
+        pub const ORE_TIN: &str = "c:ores/tin";
+        pub const INGOT_TIN: &str = "c:ingots/tin";
+        pub const DUST_TIN: &str = "c:dusts/tin";
+        pub const BLOCK_TIN: &str = "c:storage_blocks/tin";
+
+        pub const ORE_COPPER: &str = "c:ores/copper";
+        pub const INGOT_COPPER: &str = "c:ingots/copper";
+        pub const DUST_COPPER: &str = "c:dusts/copper";
+
+        pub const ORE_SILVER: &str = "c:ores/silver";
+        pub const INGOT_SILVER: &str = "c:ingots/silver";
+        pub const DUST_SILVER: &str = "c:dusts/silver";
+        pub const BLOCK_SILVER: &str = "c:storage_blocks/silver";
+
+        pub const ORE_LEAD: &str = "c:ores/lead";
+        pub const INGOT_LEAD: &str = "c:ingots/lead";
+        pub const DUST_LEAD: &str = "c:dusts/lead";
+
+        pub const INGOT_BRONZE: &str = "c:ingots/bronze";
+        pub const DUST_BRONZE: &str = "c:dusts/bronze";
+        pub const INGOT_BRASS: &str = "c:ingots/brass";
+        pub const INGOT_STEEL: &str = "c:ingots/steel";
+
+        pub const ORE_TUNGSTEN: &str = "c:ores/tungsten";
+        pub const ORE_URANIUM: &str = "c:ores/uranium";
+        pub const ORE_NIKOLITE: &str = "c:ores/nikolite";
+
+        pub const GEM_RUBY: &str = "c:gems/ruby";
+        pub const GEM_SAPPHIRE: &str = "c:gems/sapphire";
+        pub const GEM_GREEN_SAPPHIRE: &str = "c:gems/green_sapphire";
+
+        pub const RUBBER: &str = "c:rubber";
+        pub const RESIN: &str = "c:resin";
+        pub const EMPTY_CELL: &str = "c:empty_cells";
+        pub const WRENCH: &str = "c:tools/wrench";
+        pub const GEAR_WOOD: &str = "c:gears/wood";
+        pub const GEAR_STONE: &str = "c:gears/stone";
+        pub const GEAR_IRON: &str = "c:gears/iron";
+        pub const GEAR_GOLD: &str = "c:gears/gold";
+        pub const GEAR_DIAMOND: &str = "c:gears/diamond";
+        pub const FLUID_OIL: &str = "c:oil";
+        pub const FLUID_FUEL: &str = "c:fuel";
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+    pub enum SharedMaterial {
+        OreTin,
+        IngotTin,
+        DustTin,
+        OreCopper,
+        IngotCopper,
+        DustCopper,
+        OreSilver,
+        IngotSilver,
+        DustSilver,
+        OreLead,
+        IngotLead,
+        IngotBronze,
+        IngotBrass,
+        IngotSteel,
+        OreTungsten,
+        OreUranium,
+        OreNikolite,
+        GemRuby,
+        GemSapphire,
+        GemGreenSapphire,
+        Rubber,
+        EmptyCell,
+        Wrench,
+    }
+
+    impl SharedMaterial {
+        pub const fn tag(self) -> &'static str {
+            match self {
+                Self::OreTin => tags::ORE_TIN,
+                Self::IngotTin => tags::INGOT_TIN,
+                Self::DustTin => tags::DUST_TIN,
+                Self::OreCopper => tags::ORE_COPPER,
+                Self::IngotCopper => tags::INGOT_COPPER,
+                Self::DustCopper => tags::DUST_COPPER,
+                Self::OreSilver => tags::ORE_SILVER,
+                Self::IngotSilver => tags::INGOT_SILVER,
+                Self::DustSilver => tags::DUST_SILVER,
+                Self::OreLead => tags::ORE_LEAD,
+                Self::IngotLead => tags::INGOT_LEAD,
+                Self::IngotBronze => tags::INGOT_BRONZE,
+                Self::IngotBrass => tags::INGOT_BRASS,
+                Self::IngotSteel => tags::INGOT_STEEL,
+                Self::OreTungsten => tags::ORE_TUNGSTEN,
+                Self::OreUranium => tags::ORE_URANIUM,
+                Self::OreNikolite => tags::ORE_NIKOLITE,
+                Self::GemRuby => tags::GEM_RUBY,
+                Self::GemSapphire => tags::GEM_SAPPHIRE,
+                Self::GemGreenSapphire => tags::GEM_GREEN_SAPPHIRE,
+                Self::Rubber => tags::RUBBER,
+                Self::EmptyCell => tags::EMPTY_CELL,
+                Self::Wrench => tags::WRENCH,
+            }
+        }
+    }
+
+    /// Classify any namespaced block/item ID (from any Rekkit mod or vanilla) into a shared material.
+    pub fn classify(id: &str) -> Option<SharedMaterial> {
+        let path = id.split_once(':').map(|(_, p)| p).unwrap_or(id);
+        match path {
+            "ore_tin" | "tin_ore" => Some(SharedMaterial::OreTin),
+            "tin_ingot" | "ingot_tin" => Some(SharedMaterial::IngotTin),
+            "tin_dust" | "dust_tin" => Some(SharedMaterial::DustTin),
+            "ore_copper" | "copper_ore" | "deepslate_copper_ore" => Some(SharedMaterial::OreCopper),
+            "copper_ingot" | "ingot_copper" => Some(SharedMaterial::IngotCopper),
+            "copper_dust" | "dust_copper" => Some(SharedMaterial::DustCopper),
+            "ore_silver" | "silver_ore" => Some(SharedMaterial::OreSilver),
+            "silver_ingot" | "ingot_silver" => Some(SharedMaterial::IngotSilver),
+            "silver_dust" | "dust_silver" => Some(SharedMaterial::DustSilver),
+            "ore_lead" | "lead_ore" => Some(SharedMaterial::OreLead),
+            "lead_ingot" | "ingot_lead" => Some(SharedMaterial::IngotLead),
+            "bronze_ingot" | "ingot_bronze" => Some(SharedMaterial::IngotBronze),
+            "brass_ingot" | "ingot_brass" => Some(SharedMaterial::IngotBrass),
+            "steel_ingot" | "ingot_steel" | "refined_iron_ingot" => {
+                Some(SharedMaterial::IngotSteel)
+            }
+            "ore_tungsten" | "tungsten_ore" => Some(SharedMaterial::OreTungsten),
+            "ore_uranium" | "uranium_ore" => Some(SharedMaterial::OreUranium),
+            "ore_nikolite" | "nikolite_ore" => Some(SharedMaterial::OreNikolite),
+            "ruby" | "gem_ruby" => Some(SharedMaterial::GemRuby),
+            "sapphire" | "gem_sapphire" => Some(SharedMaterial::GemSapphire),
+            "green_sapphire" | "gem_green_sapphire" => Some(SharedMaterial::GemGreenSapphire),
+            "rubber" | "rubber_bar" => Some(SharedMaterial::Rubber),
+            "empty_cell" | "cell" => Some(SharedMaterial::EmptyCell),
+            "wrench" | "electric_wrench" | "screwdriver" | "sonic_screwdriver" => {
+                Some(SharedMaterial::Wrench)
+            }
+            _ => None,
+        }
+    }
+
+    pub fn canonical_tag(id: &str) -> Option<&'static str> {
+        classify(id).map(SharedMaterial::tag)
+    }
+
+    pub fn same_material(a: &str, b: &str) -> bool {
+        if a == b {
+            return true;
+        }
+        matches!((classify(a), classify(b)), (Some(ma), Some(mb)) if ma == mb)
+    }
+
+    pub fn is_wrench(id: &str) -> bool {
+        classify(id) == Some(SharedMaterial::Wrench)
     }
 }
 
@@ -1243,6 +1454,28 @@ pub mod frequency {
                 Self::Green => "Green",
                 Self::Red => "Red",
                 Self::Black => "Black",
+            }
+        }
+
+        /// The name as the game writes it in ids and states (`light_blue`).
+        pub const fn id(self) -> &'static str {
+            match self {
+                Self::White => "white",
+                Self::Orange => "orange",
+                Self::Magenta => "magenta",
+                Self::LightBlue => "light_blue",
+                Self::Yellow => "yellow",
+                Self::Lime => "lime",
+                Self::Pink => "pink",
+                Self::Gray => "gray",
+                Self::LightGray => "light_gray",
+                Self::Cyan => "cyan",
+                Self::Purple => "purple",
+                Self::Blue => "blue",
+                Self::Brown => "brown",
+                Self::Green => "green",
+                Self::Red => "red",
+                Self::Black => "black",
             }
         }
 

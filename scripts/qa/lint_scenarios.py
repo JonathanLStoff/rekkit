@@ -4,7 +4,7 @@ import json, re, sys, glob
 from pathlib import Path
 m = sys.argv[1]; fix = '--fix' in sys.argv; n = 0
 C = Path(f'mods/{m}/content/data/{m}/horizon'); own = {p.stem for k in ('block', 'item') for p in (C / k).glob('*.json')}
-van = json.loads(sorted(Path('target/e2e/source').glob('*/.local/horizon-client/26.3/command-registries.json'))[-1].read_text())
+van = json.loads(sorted(Path('target/e2e/source').glob('*/.local/horizon-client/26.*/command-registries.json'))[-1].read_text())
 blocks = set(van['blocks']); items = set(van['items'])
 known = lambda i: (i.split(':')[1] in own) if i.startswith(m + ':') else (i in blocks | items or i.removeprefix('minecraft:') in blocks | items)
 STATE = re.compile(r'(?<!\\)\[((?:[a-z_]+=[a-z0-9_]+,?)+)\]')
