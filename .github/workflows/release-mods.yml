@@ -23,6 +23,11 @@ on:
       - "scripts/release_plan.py"
       - ".github/workflows/release-mods.yml"
   workflow_dispatch:
+    inputs:
+      horizon_rev:
+        description: "Published Horizon commit SHA (overrides HORIZON_REV repo variable; defaults to submodule HEAD)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -78,8 +83,17 @@ jobs:
         run: |
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             num="${RELEASE_TAG#v}"
+            cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+Rekkit release $num — 26.4.1 single-package native \`.hmod\` builds.
+
+## Installing
+These are **native mods** (not content-only packs). Do **not** place them in \`horizon-mods/\` — Horizon skips native mods there and their items will not appear.
+
+1. Install via the **Horizon Launcher** Mods browser when available, **or**
+2. Place the \`.hmod\` files in \`horizon-native-mods/\` inside your Horizon data directory, then run **Settings > Native mods** (build) in the launcher — or run \`horizon-launcher native-build --trust-native-code\`.
+EOF
             gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Rekkit $num" \
-              --notes "Rekkit release $num — 26.4.1 single-package .hmod builds."
+              --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
 
   release:
@@ -115,8 +129,16 @@ jobs:
         run: cargo test --manifest-path "mods/$ID/Cargo.toml"
 
       - name: Package 26.4.1 single-package .hmod
+        env:
+          HORIZON_REV: ${{ inputs.horizon_rev || vars.HORIZON_REV }}
         run: |
-          python scripts/package_hooks.py "$ID"
+          if [ -z "$HORIZON_REV" ]; then
+            echo "::warning::HORIZON_REV is not set; pinning to horizon/ submodule HEAD. Set repo variable HORIZON_REV or dispatch input horizon_rev to pin a published Horizon build."
+            python scripts/package_hooks.py "$ID"
+          else
+            echo "Pinning native mod package to Horizon revision: $HORIZON_REV"
+            python scripts/package_hooks.py "$ID" "$HORIZON_REV"
+          fi
           mkdir -p target/release-artifacts
           python - "$ID" "$VERSION" <<'PY'
           import sys, zipfile
@@ -131,6 +153,36 @@ jobs:
                       zf.writestr(zi, p.read_bytes())
           print(f"Built {out} ({out.stat().st_size} bytes)")
           PY
+
+      - name: Validate .hmod package
+        run: |
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          python - "$art" "$ID" "$VERSION" <<'PY'
+          import sys, tomllib, zipfile
+          art, mod_id, version = sys.argv[1], sys.argv[2], sys.argv[3]
+          with zipfile.ZipFile(art) as zf:
+              names = set(zf.namelist())
+              for required in ("horizon-mod.toml", "Cargo.toml", "Cargo.lock"):
+                  if required not in names:
+                      raise SystemExit(f"ERROR: {art} is missing {required}")
+              if not any(n.startswith("src/") and n.endswith(".rs") for n in names):
+                  raise SystemExit(f"ERROR: {art} has no Rust sources under src/")
+              manifest = tomllib.loads(zf.read("horizon-mod.toml").decode("utf-8"))
+          if manifest.get("id") != mod_id:
+              raise SystemExit(f"ERROR: manifest id {manifest.get('id')!r} != {mod_id!r}")
+          if str(manifest.get("version")) != version:
+              raise SystemExit(f"ERROR: manifest version {manifest.get('version')!r} != {version!r}")
+          native = manifest.get("native") or {}
+          for key in ("game", "horizon", "mixins"):
+              if not native.get(key):
+                  raise SystemExit(f"ERROR: manifest [native].{key} is missing")
+          print(f"Validated {art}: native-1/{native['horizon']}/{native['mixins']} (game {native['game']})")
+          PY
+          if command -v cargo-horizon-mod >/dev/null 2>&1; then
+            cargo horizon-mod check "$art"
+          else
+            echo "::notice::cargo-horizon-mod is not installed on this runner; skipped full SDK check (manifest and archive structure verified)."
+          fi
 
       - name: Sign with minisign (when key & secret are configured)
         env:
@@ -155,3 +207,57 @@ jobs:
           [ -f "${art}.minisig" ] && files+=("${art}.minisig")
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
           echo "### Uploaded \`$(basename "$art")\` to \`$RELEASE_TAG\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prepare Horizon registry version record
+        env:
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          rec="target/release-artifacts/${ID}-${VERSION}.registry.toml"
+          python - "$art" "$RELEASE_TAG" "$REPO_SLUG" "$rec" <<'PY'
+          import datetime, hashlib, os, sys, tomllib, zipfile
+          from pathlib import Path
+
+          art = Path(sys.argv[1])
+          tag, repo, out = sys.argv[2], sys.argv[3], Path(sys.argv[4])
+          data = art.read_bytes()
+          sha256 = hashlib.sha256(data).hexdigest()
+          with zipfile.ZipFile(art) as zf:
+              manifest = tomllib.loads(zf.read("horizon-mod.toml").decode("utf-8"))
+          native = manifest["native"]
+          sig_path = Path(f"{art}.minisig")
+          sig_block = ""
+          if sig_path.is_file():
+              sig_text = sig_path.read_text(encoding="utf-8").strip().replace('"""', '\\"\\"\\"')
+              sig_block = f'signature = """\n{sig_text}\n"""\n'
+          published = datetime.date.today().isoformat()
+          url = f"https://github.com/{repo}/releases/download/{tag}/{art.name}"
+          api = f"native-1/{native['horizon']}/{native['mixins']}"
+          snippet = (
+              "[[versions]]\n"
+              f'version = "{manifest["version"]}"\n'
+              f'published = "{published}"\n'
+              f'game = "{native["game"]}"\n'
+              f'api = "{api}"\n'
+              f'side = "{manifest.get("side", "both")}"\n'
+              'changelog = ""\n\n'
+              "[versions.file]\n"
+              f'name = "{art.name}"\n'
+              f'url = "{url}"\n'
+              f"size = {len(data)}\n"
+              f'sha256 = "{sha256}"\n'
+              + sig_block
+          )
+          out.write_text(snippet, encoding="utf-8")
+          print(snippet)
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as sf:
+                  sf.write(
+                      "\n#### Horizon registry record (`horizon-rust/horizon-mods` PR)\n"
+                      "> Note: `playhorizon.dev/mods` has no direct upload API for SDK `.hmod` files yet; "
+                      "submit this record in a PR to `horizon-rust/horizon-mods` (`mods/"
+                      f"{manifest['id']}.toml`).\n\n"
+                      "```toml\n" + snippet + "```\n"
+                  )
+          PY
