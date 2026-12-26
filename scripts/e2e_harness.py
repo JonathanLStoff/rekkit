@@ -55,11 +55,13 @@ import e2e_probes as probes
 import pack_mod
 
 ROOT = Path(__file__).resolve().parents[1]
+
+TARGET_ROOT = pack_mod.TARGET_ROOT
 HORIZON_ROOT = ROOT / "horizon"
 MODS_ROOT = ROOT / "mods"
-REPORT_DIR = ROOT / "target" / "e2e-report"
+REPORT_DIR = TARGET_ROOT / "e2e-report"
 FAILURES_SHOWN = 25  # failures a live run prints (the rest are in summary.json)
-E2E_ROOT = ROOT / "target" / "e2e"
+E2E_ROOT = TARGET_ROOT / "e2e"
 MIXINS_GIT = "https://github.com/horizon-rust/horizon-mixins"
 GAME_VERSION = "26.4.1"
 EXE = ".exe" if os.name == "nt" else ""
@@ -74,7 +76,7 @@ LOG_ERROR = re.compile(
 ALLOWED_WARNINGS = ROOT / "planning" / "harness-allowed-warnings.txt"
 # What Horizon itself does at a revision, with no mods (--baseline): decides whether a failure is
 # Horizon's or the mod's.
-HORIZON_STATUS = ROOT / "target" / "horizon-status.json"
+HORIZON_STATUS = TARGET_ROOT / "horizon-status.json"
 # Blockstate variants placed per block, at most (a multipart block can have thousands).
 MAX_VARIANTS = 32
 
@@ -749,14 +751,39 @@ def check_cross_mod_compatibility(specs: list[dict]) -> None:
         )
 
 
+_AGENT_ENV = ("REKKIT_AGENT", "CLAUDECODE", "AGENT_MODEL", "AGENT_CMD", "AGENT_STEPS", "FLEET_TASK",
+              "FLEET_START", "REKKIT_FLAT", "REKKIT_TASK_TURNS", "REKKIT_MAX_SUBAGENTS", "AGY_CONVERSATION_ID")
+
+
+def human_watching() -> bool:
+    """A person at a terminal: stdout is a TTY and no agent/workit/fleet run is driving this."""
+    return sys.stdout.isatty() and not any(os.environ.get(k) for k in _AGENT_ENV)
+
+
 def run(cmd: list, *, cwd: Path | None = None, env: dict | None = None, timeout: int | None = None,
         capture: bool = False, log: Path | None = None) -> subprocess.CompletedProcess:
     """Run a setup command, echoing it; a failure raises HarnessError with the end of its output."""
     print(f"  $ {' '.join(str(c) for c in cmd)}", flush=True)
     if log:
         with log.open("a", encoding="utf-8") as handle:
-            result = subprocess.run([str(c) for c in cmd], cwd=cwd, env=env, timeout=timeout,
-                                    stdout=handle, stderr=subprocess.STDOUT)
+            # Always logged; echoed live only for a human (agents would pay tokens for it).
+            proc = subprocess.Popen([str(c) for c in cmd], cwd=cwd, env=env, stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+            started = time.time()
+            live = human_watching()
+            try:
+                for line in proc.stdout:
+                    handle.write(line)
+                    handle.flush()
+                    if live:
+                        sys.stdout.write(line)
+                        sys.stdout.flush()
+                    if timeout and time.time() - started > timeout:
+                        proc.kill()
+                        raise subprocess.TimeoutExpired(cmd, timeout)
+            finally:
+                proc.wait()
+            result = subprocess.CompletedProcess(cmd, proc.returncode)
         if result.returncode:
             tail = "\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-40:])
             raise HarnessError(f"{cmd[0]} failed (exit {result.returncode}); end of {log}:\n{tail}")
@@ -1455,7 +1482,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         for spec in specs:
             if (bins / "horizon-native-mods" / spec["id"]).is_dir():
                 continue  # the launcher built it into the game; a second copy is refused
-            hmod = MODS_ROOT / spec["id"] / "target" / "horizon-mod" / f"{spec['id']}.hmod"
+            hmod = TARGET_ROOT / "mods" / spec["id"] / "horizon-mod" / f"{spec['id']}.hmod"
             shutil.copy2(hmod, work / "horizon-mods" / hmod.name)
         (work / "horizon-mods.txt").write_text("".join(f"mod.{s['id']}:true\n" for s in specs), encoding="utf-8")
 

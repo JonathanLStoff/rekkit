@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e2e_harness as h  # noqa: E402
 import pack_mod  # noqa: E402
 
-PLAY = h.ROOT / "target" / "play"
+PLAY = h.TARGET_ROOT / "play"
 WORLD = "Rekkit test"
 SHOWCASE_STAGES = {"2_clear_plot", "2_floor_plot", "2_plot_ready", "2_place_mod_block", "2_block_lands"}
 
@@ -87,7 +87,7 @@ def main() -> int:
     shutil.rmtree(mods_dir, ignore_errors=True)
     mods_dir.mkdir()
     for spec in specs:
-        hmod = h.MODS_ROOT / spec["id"] / "target" / "horizon-mod" / f"{spec['id']}.hmod"
+        hmod = h.TARGET_ROOT / "mods" / spec["id"] / "horizon-mod" / f"{spec['id']}.hmod"
         shutil.copy2(hmod, mods_dir / hmod.name)
     (home / "horizon-mods.txt").write_text("".join(f"mod.{n}:true\n" for n in names), encoding="utf-8")
 
@@ -102,7 +102,7 @@ def main() -> int:
     sock_dir.mkdir(exist_ok=True)
     ctl = h.Ctl(bins / f"horizon-ctl{h.EXE}", sock_dir / ("c.json" if os.name == "nt" else "c.sock"), home, env)
 
-    print(f"[play] Opening Horizon {rev[:12]} with {', '.join(names)} (game folder {home.relative_to(h.ROOT)})")
+    print(f"[play] Opening Horizon {rev[:12]} with {', '.join(names)} (game folder {home})")
     launch = ["launch", "--game", bins / f"horizon-client{h.EXE}", "--world", WORLD, "--creative", "--wait",
               "--resources", resources] + (["--offscreen"] if args.offscreen else [])
     code, reply = ctl(*launch, timeout=900)

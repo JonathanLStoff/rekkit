@@ -26,6 +26,27 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contract_check  # noqa: E402
 
+import os, sys
+_ROOT = Path(__file__).resolve().parents[1]
+
+def _target_root() -> Path:
+    """target/ on the connected external drive (macOS: a real mount under /Volumes, not the boot
+    volume's symlink), else ROOT/target. REKKIT_TARGET_DIR overrides."""
+    if os.environ.get("REKKIT_TARGET_DIR"):
+        return Path(os.environ["REKKIT_TARGET_DIR"]).resolve()
+    if sys.platform == "darwin":
+        vols = Path("/Volumes")
+        try:
+            for v in sorted(vols.iterdir()):
+                if not v.is_symlink() and os.path.ismount(v) and os.access(v, os.W_OK):
+                    return v / "rekkit-target"
+        except OSError:
+            pass
+    return _ROOT / "target"
+
+
+TARGET_ROOT = _target_root()
+
 ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
 NS_RE = re.compile(r"^[a-z0-9_.-]{1,64}$")
 PATH_PART_RE = re.compile(r"^[a-z0-9_.-]+$")
@@ -646,7 +667,7 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
     )
 
     if pack:
-        out_dir = mod_dir / "target" / "horizon-mod"
+        out_dir = TARGET_ROOT / "mods" / mod_id / "horizon-mod"
         hmod_path = out_dir / f"{mod_id}.hmod"
         hmod_entries = [("horizon-mod.toml", manifest_text.encode("utf-8")), *content_files]
         hmod_sha = write_deterministic_zip(hmod_path, hmod_entries)
