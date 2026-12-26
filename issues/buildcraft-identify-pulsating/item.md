@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: identify pulsating chipset ingredient up.bn and engine energy units
+# buildrust: identify pulsating chipset ingredient up.bn and engine energy units
 
 assembly recipe item and MJ unit semantics unconfirmed
 

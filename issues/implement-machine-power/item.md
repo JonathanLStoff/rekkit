@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ closed: 2026-11-12
 
 # Implement machine_power_renders.rs for power generator and transformer TESR / block renderers
 
-Needs mods/redpower_2/src/render/machine_power_renders.rs created with RenderSolarPanel, RenderThermopile, RenderTransformer, and TileWindTurbineRenderer implementations matching RenderContext.
+Needs mods/rustpower_2/src/render/machine_power_renders.rs created with RenderSolarPanel, RenderThermopile, RenderTransformer, and TileWindTurbineRenderer implementations matching RenderContext.
 
 ## Beads import
 
@@ -29,4 +29,4 @@ Needs mods/redpower_2/src/render/machine_power_renders.rs created with RenderSol
 - Beads type: `feature`
 - Created (Beads): 2026-11-07T18:11:48Z
 - Closed (Beads): 2026-11-08T03:35:58Z
-- Close reason (Beads): Implemented RenderSolarPanel, RenderThermopile, RenderTransformer, and RenderWindTurbine in mods/redpower_2/src/render/machine_power_renders.rs.
+- Close reason (Beads): Implemented RenderSolarPanel, RenderThermopile, RenderTransformer, and RenderWindTurbine in mods/rustpower_2/src/render/machine_power_renders.rs.

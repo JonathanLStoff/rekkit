@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: read liquid emerald, stone power and structure cobblestone pipes (logic and transport)
+# buildrust: read liquid emerald, stone power and structure cobblestone pipes (logic and transport)
 
 Connection table assumes wood-like emerald and stone-like power logic; not read.
 

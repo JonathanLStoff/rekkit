@@ -737,7 +737,7 @@ impl BlockPart for Part {
         }
     }
 
-    /// A click on a lever toggles it. Other signal tiles do nothing to a bare hand.
+    /// A click on a lever toggles it. Other signal tiles do nothing to a bare hand (a motor's screen needs a crowbar).
     fn use_without_item(
         &self,
         host: &mut dyn ServerHost,
@@ -745,8 +745,11 @@ impl BlockPart for Part {
     ) -> Option<InteractionResult> {
         let mut game = Game::new(host)?;
         let pos = event.click.pos;
-        if tile_of(&game.native_block(pos)) != Some(Tile::SwitchLever) {
-            return None;
+        match tile_of(&game.native_block(pos)) {
+            Some(Tile::SwitchLever) => {}
+            // Without an answer the engine opens the motor's menu, and a tuner in hand never pairs it.
+            Some(Tile::SwitchMotor) => return Some(InteractionResult::Pass),
+            _ => return None,
         }
         edit(&mut game, pos, |kept| kept.switch = !kept.switch);
         game.answer()

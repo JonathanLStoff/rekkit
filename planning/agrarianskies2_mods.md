@@ -18,8 +18,8 @@
 17	BiomeTweaker	69	Progressive Automation
 18	Blood Magic	70	Rainmaker
 19	Botania	71	Recall Stones
-20	BuildCraft	72	Redstone Arsenal
-21	BuildCraft Core	73	Refined Relocation
+20	BuildRust	72	Redstone Arsenal
+21	BuildRust Core	73	Refined Relocation
 22	CodeChickenCore	74	Resource Loader
 23	CoFH Core	75	RF Windmills
 24	CoFH Lib	76	Router Reborn

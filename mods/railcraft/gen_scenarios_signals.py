@@ -39,11 +39,13 @@ MORE = {
         test(5, "keeps its charge through a chunk reload", SIGNAL_LINE,
              put(1, 1, 1, "signal_box_controller"), put(5, 1, 1, "signal_box_receiver"),
              put(5, 1, 2, "signal_box_capacitor"), *pair("railcraft:signal_tuner", [1, 1, 1], [5, 1, 1]), wait(20),
-             is_block(5, 1, 2, "aspect[^a-z]+red"),
-             # The receiver goes, so nothing refills the capacitor: only the stored count can keep it red. The count
-             # (200 ticks at most) must still be 100 or more before and after the reload, so it cannot drain unnoticed.
-             put(5, 1, 1, STONE), wait(5), {"expect_data": [5, 1, 2, "ticks[^a-z]+[1-9][0-9]{2}"]},
-             *set_reload(), {"expect_data": [5, 1, 2, "ticks[^a-z]+[1-9][0-9]{2}"]}, is_block(5, 1, 2, "aspect[^a-z]+red")),
+             is_block(5, 1, 1, "aspect[^a-z]+green"),
+             # The receiver goes red and green again (a fresh 200 ticks), then away, so nothing refills the capacitor:
+             # only the saved `charge` keeps it red. A reload costs about 150 of the 200.
+             put(1, 2, 1, POWER), wait(20), put(1, 2, 1, STONE), put(5, 1, 1, STONE),
+             {"expect_data": [5, 1, 2, "charge[^a-z0-9]+(?:1[6-9][0-9]|200)\\b"]},
+             {"reload_chunk": True}, {"expect_data": [5, 1, 2, "charge[^a-z0-9]+[1-9]"]},
+             is_block(5, 1, 2, "aspect[^a-z]+red")),
     ],
     "signal_box_controller": [
         test(5, "keeps its pairing and the red it gave its receiver through a chunk reload", SIGNAL_LINE,
@@ -53,7 +55,8 @@ MORE = {
              *set_reload(), wait(20), is_block(5, 1, 1, "aspect[^a-z]+red")),
     ],
     "signal_box_receiver": [
-        test(3, "a paired controller's aspect reaches it, and it gives redstone out only while it shows green", TRACK_LINE,
+        test(3, "a paired controller's aspect reaches it, and it gives redstone out only while it shows green",
+             fill(0, 1, 3, 8, 4, 5, "minecraft:air"), TRACK_LINE,  # a hill behind the plot hides the receiver
              put(1, 1, 1, "signal_box_controller"), put(5, 1, 1, "signal_box_receiver"), put(6, 1, 1, "minecraft:redstone_lamp"),
              *pair("railcraft:signal_tuner", [1, 1, 1], [5, 1, 1]), wait(20),
              is_block(5, 1, 1, "aspect[^a-z]+green"), is_block(6, 1, 1, "lit[^a-z]+true"),
@@ -115,9 +118,10 @@ MORE = {
         # A locomotive keeps its pitch on the item it drops: "1" when never tuned, a fraction from 0.5 to 1.5 after.
         test(2, "changes the pitch of a locomotive's whistle", RAIL_LINE,
              {"give": "railcraft:steam_locomotive", "count": 1}, {"use": "railcraft:steam_locomotive", "on": [2, 1, 0]}, wait(5),
-             {"give": "railcraft:whistle_tuner", "count": 1}, {"hold": "railcraft:whistle_tuner"},
-             tp_beside(2), *on_cart(2), wait(5),
-             command(2, 1, 0, "execute positioned {x} {y} {z} run kill @e[type=minecart,distance=..2]"), wait(3),
+             {"give": "minecraft:diamond_sword", "count": 1}, {"give": "railcraft:whistle_tuner", "count": 1}, {"hold": "railcraft:whistle_tuner"},
+             tp_beside(2), *on_cart(2), wait(5), {"command": "gamemode survival"}, {"hold": "minecraft:diamond_sword"},
+             {"ctl": ["look-at", "{x}.5", "{y}.4", "{z}.5"], "at": [2, 1, 0]}, wait(20),
+             {"ctl": ["mouse", "left", "click"]}, {"tp": [7, 1, 0.5]}, wait(10),
              command(2, 1, 0, "execute positioned {x} {y} {z} as @e[type=item,distance=..4,limit=1] run data get entity @s Item")
              | {"expect": r"steam_locomotive(?s:.*)pitch[^0-9]+[01]\.[0-9]"}),
     ],

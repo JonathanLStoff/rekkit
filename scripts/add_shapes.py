@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTRACT_DIR = ROOT / "planning" / "mods" / "redpower_2.contract"
-BLOCK_DIR = ROOT / "mods" / "redpower_2" / "content" / "data" / "redpower_2" / "horizon" / "block"
+CONTRACT_DIR = ROOT / "planning" / "mods" / "rustpower_2.contract"
+BLOCK_DIR = ROOT / "mods" / "rustpower_2" / "content" / "data" / "rustpower_2" / "horizon" / "block"
 
 
 def pixel_to_normalized(box):

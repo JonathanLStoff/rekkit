@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm the assembly GUI output click plans or cancels, as handleSelectionMessage does
+# buildrust: confirm the assembly GUI output click plans or cancels, as handleSelectionMessage does
 
 Assembly::click is a toggle that is assumed from the outline; TileAssemblyTable.handleSelectionMessage was not read because the read budget ran out.
 

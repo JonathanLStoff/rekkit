@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: verify SafeTimeTracker.markTimeIfDelay semantics for laser search and update timers
+# buildrust: verify SafeTimeTracker.markTimeIfDelay semantics for laser search and update timers
 
 due() in laser.rs mirrors the pump pattern without reading the Java tracker.
 

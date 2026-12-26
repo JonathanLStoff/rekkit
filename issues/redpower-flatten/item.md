@@ -7,7 +7,7 @@ priority: normal
 epic: redpower-play
 ---
 
-# Flatten redpower_2 content into data/ and assets/ with horizon-mod.toml
+# Flatten rustpower_2 content into data/ and assets/ with horizon-mod.toml
 
 ## Description
 

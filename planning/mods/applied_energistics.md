@@ -17,8 +17,8 @@
 ### 2.2 Energy Units (AE) & Power Integration
 * **Internal Energy:** Applied Energistics Units (AE).
 * **Cross-Power Conversion:**
-  * $1 \text{ EU} = 2 \text{ AE}$ (IndustrialCraft 2).
-  * $1 \text{ MJ} = 5 \text{ AE}$ (BuildCraft).
+  * $1 \text{ EU} = 2 \text{ AE}$ (InrustrialCraft 2).
+  * $1 \text{ MJ} = 5 \text{ AE}$ (BuildRust).
 * **Energy Consumption:**
   * Every device attached to the network has an idle power drain (e.g. Cables: 0.1 AE/t; Terminals: 1.0 AE/t; Storage Bus: 1.0 AE/t; Drives: 2.0 AE/t).
   * Active operations (inserting, extracting, autocrafting) consume additional energy bursts.

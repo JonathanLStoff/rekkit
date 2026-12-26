@@ -8,9 +8,9 @@ labels:
 - creative
 - harness
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:8
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ epic: redpower-2-8
 closed: 2026-11-12
 ---
 
-# redpower_2: creative battery
+# rustpower_2: creative battery
 
 ## Beads import
 
@@ -35,4 +35,4 @@ closed: 2026-11-12
 
 ### 2026-11-12T16:48:03Z · @beads-import
 
-[2026-11-08T15:00:00Z · unknown] [content-author] complete: Verified creative tab registration in creative_tab/redpower_2.json and E2E harness action steps for rk-c682
+[2026-11-08T15:00:00Z · unknown] [content-author] complete: Verified creative tab registration in creative_tab/rustpower_2.json and E2E harness action steps for rk-c682

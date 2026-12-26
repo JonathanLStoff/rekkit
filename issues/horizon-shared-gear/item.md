@@ -7,6 +7,6 @@ priority: normal
 epic: buildcraft-1-spec
 ---
 
-# horizon: shared gear and wrench ownership with redpower_2
+# horizon: shared gear and wrench ownership with rustpower_2
 
-wrench, frame, pipe and pump are marked shared_with redpower_2; core may need to own them
+wrench, frame, pipe and pump are marked shared_with rustpower_2; core may need to own them

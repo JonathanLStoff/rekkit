@@ -6,13 +6,13 @@ status: deferred
 priority: normal
 epic: absurdly-gabby-corn
 labels:
-- mod:buildcraft
+- mod:buildrust
 - step:11
 - story
 blocked_by: ['@buildcraft-10-human']
 ---
 
-# buildcraft: 11 Own art
+# buildrust: 11 Own art
 
 ## Description
 

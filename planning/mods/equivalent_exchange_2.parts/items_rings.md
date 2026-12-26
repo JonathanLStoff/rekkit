@@ -1,4 +1,4 @@
-# Equivalent Exchange 2 (1.2.5): rings, amulets, bands, stones
+# Equivalent Rust 2 (1.2.5): rings, amulets, bands, stones
 
 Source: `assets/decompiled/EE2ClientV1.4.6.5`. Base rules (charge, toggle, keys, fuel) are in `items.md`; this file only adds what each item does. Letters: see `letters.json` (`pb.aS` = snow, `pb.aT` = ice, `pb.ap` = obsidian, `pb.ar` = fire, `pb.J` = oak log, `pb.K` = oak leaves, `pb.v` = dirt, `pb.E` = sand, `pb.w` = cobblestone, `yr.l` = arrow, `yr.aC` = redstone, `yr.m` = coal (damage 1 = charcoal), `yr.aT` = glowstone dust, `yr.M` = gunpowder). Block id 8 = flowing water, 10 = flowing lava, 78 = snow layer. Side numbers: 0 -Y, 1 +Y, 2 -Z, 3 +Z, 4 -X, 5 +X.
 
@@ -30,7 +30,7 @@ Shared pieces used below:
 
 ## Evertide Amulet (`ee\ItemEvertide.java`)
 
-- Id: `equivalent_exchange_2:evertide_amulet`. Charged item, maxCharge **4** (no active flag, so max damage 41; charge bar 0-4 levels). Stack size 1.
+- Id: `equivalent_rust_2:evertide_amulet`. Charged item, maxCharge **4** (no active flag, so max damage 41; charge bar 0-4 levels). Stack size 1.
 - No EMC, no fuel: every use is free. Each use that places water empties the charge (`resetCharge`, silent). Charge is not used by release or air click.
 - Sprite: no change (no `b(int)` override). Damage: no change except the charge bar.
 
@@ -84,7 +84,7 @@ Shared pieces used below:
 
 ## Volcanite Amulet (`ee\ItemVolcanite.java`)
 
-- Id: `equivalent_exchange_2:volcanite_amulet`. Charged item, maxCharge **4** (max damage 41, no active flag).
+- Id: `equivalent_rust_2:volcanite_amulet`. Charged item, maxCharge **4** (max damage 41, no active flag).
 - Fuel (`ConsumeReagent(player, flag)`, per lava block placed or per air click; one call = one unit): first match wins:
   1. 64 Klein points (`consumeKleinStarPoint`)
   2. 1 redstone (`yr.aC`)
@@ -136,7 +136,7 @@ Shared pieces used below:
 
 ## Ring of Ignition (`ee\ItemIgnitionRing.java`)
 
-- Id: `equivalent_exchange_2:ring_of_ignition`. Charged, maxCharge **4**, `canActivate` true. Max damage 84 (k = 1). Active bit 1.
+- Id: `equivalent_rust_2:ring_of_ignition`. Charged, maxCharge **4**, `canActivate` true. Max damage 84 (k = 1). Active bit 1.
 - Sprite: `b(int)` returns the base icon index `bS` when off, `bS + 1` when on (`bS` identity: NOT READ).
 
 ### Right click in air (`ItemIgnitionRing#a(aan, xd, yw)`)
@@ -183,7 +183,7 @@ Shared pieces used below:
 
 ## Zero Ring (`ee\ItemZeroRing.java`)
 
-- Id: `equivalent_exchange_2:zero_ring`. Charged, maxCharge **4**, `canActivate` true. Max damage 84. Active bit 1.
+- Id: `equivalent_rust_2:zero_ring`. Charged, maxCharge **4**, `canActivate` true. Max damage 84. Active bit 1.
 - Sprite: `b(int)` = `bS` off, `bS + 1` on.
 
 ### Right click in air (`ItemZeroRing#a`) and Release (`doRelease`)
@@ -212,7 +212,7 @@ Shared pieces used below:
 
 ## Swiftwolf's Rending Gale (`ee\ItemSwiftWolfRing.java`)
 
-- Id: `equivalent_exchange_2:swiftwolfs_rending_gale`. Maxcharge **0** (no charge bar). `canActivate` (bit 1) and `canActivate2` (bit 2). Flags stored in damage.
+- Id: `equivalent_rust_2:swiftwolfs_rending_gale`. Maxcharge **0** (no charge bar). `canActivate` (bit 1) and `canActivate2` (bit 2). Flags stored in damage.
 - Sprite: `bS` none; `bS+1` bit 1 only; `bS+2` bit 2 only; `bS+3` both.
 
 ### Right click in air (`a(aan, xd, yw)`) and Release (`doRelease`)
@@ -251,7 +251,7 @@ Shared pieces used below:
 
 ## Archangel's Smite (`ee\ItemGrimarchRing.java`)
 
-- Id: `equivalent_exchange_2:archangels_smite`. Maxcharge **0** (no bar). `canActivate` (bit 1). Flags in damage.
+- Id: `equivalent_rust_2:archangels_smite`. Maxcharge **0** (no bar). `canActivate` (bit 1). Flags in damage.
 - Sprite: none (no `b(int)` override).
 
 ### Ammunition: `ConsumeReagent(player)` (one call = one arrow)
@@ -284,7 +284,7 @@ If none: fire nothing.
 
 ## Black Hole Band (`ee\ItemAttractionRing.java`)
 
-- Id: `equivalent_exchange_2:black_hole_band`. Maxcharge **0** (no bar). Stack size 1 (`bR = 1`). `canActivate` (bit 1). Flags in damage.
+- Id: `equivalent_rust_2:black_hole_band`. Maxcharge **0** (no bar). Stack size 1 (`bR = 1`). `canActivate` (bit 1). Flags in damage.
 - Sprite: `bS` off, `bS+1` on (`b(int)` override).
 
 ### Right click in air (`a(aan, xd, yw)`)
@@ -325,13 +325,13 @@ If none: fire nothing.
 
 ## Iron Band (`EEItem.baseRing`, `ee\EEItem.java:81`)
 
-- Id: `equivalent_exchange_2:iron_band`. Class `ItemStackable` (plain stackable item, no charge, no bar, no active flag, no key or hook overrides in this class). Nothing happens on use, toggle, or in the inventory. Its only role is as an ingredient (recipes: not in this file).
+- Id: `equivalent_rust_2:iron_band`. Class `ItemStackable` (plain stackable item, no charge, no bar, no active flag, no key or hook overrides in this class). Nothing happens on use, toggle, or in the inventory. Its only role is as an ingredient (recipes: not in this file).
 
 ---
 
 ## Talisman of Repair (`ee\ItemRepairCharm.java`)
 
-- Id: `equivalent_exchange_2:talisman_of_repair`. Class `ItemModEE` (not charged), stack size 1.
+- Id: `equivalent_rust_2:talisman_of_repair`. Class `ItemModEE` (not charged), stack size 1.
 - Tick (`a(aan, xd, nn, int, boolean)`): if the holder is a player, `doRepair` runs every tick, for any slot in the inventory (`player.ap.a` main, `player.ap.b` armour).
 - `doRepair`: for each slot, if the stack's item is in the repair table at index j, and its damage >= the table value, and `Consume` of covalence dust (`EEItem.covalenceDust`, count 1, damage = type) succeeds: damage -= table value. One repair per slot per tick (break after one).
 - Covalence dust type by table index j: type 1 for j in 10-19, 29-40, 45, 47; type 2 for j in 20-24, 41-44; type 0 for the rest (0-9, 25-28, 46, 48).
@@ -353,7 +353,7 @@ If none: fire nothing.
 
 ## Void Ring (`ee\ItemVoidRing.java`, read lines 1-200 of 458)
 
-- Id: `equivalent_exchange_2:void_ring`. Class `ItemVoidRing`, `super(i, 0)`: maxCharge 0, no bar, no canActivate in the lines read (the rest: NOT READ).
+- Id: `equivalent_rust_2:void_ring`. Class `ItemVoidRing`, `super(i, 0)`: maxCharge 0, no bar, no canActivate in the lines read (the rest: NOT READ).
 - Sprite (`b(int)`): damage 0 -> `bS`, damage 1 -> `bS+1`, else `bS`.
 - Passive (`doPassive`, lines 195-200): if `isActivated(stack)`, runs `doAttraction` and `doCondense` (both NOT READ, lines 200+).
 - Release (`doRelease`) = `doTeleport`: no cost, no sound, no cooldown. Ray trace 150 blocks, liquids included (`world.a(vec3d, vec3d1, true)`). If a block is hit:

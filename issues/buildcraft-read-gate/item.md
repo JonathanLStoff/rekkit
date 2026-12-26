@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: read gate and facade item recipes (BuildCraftTransport 177-237)
+# buildrust: read gate and facade item recipes (BuildRustTransport 177-237)
 
 Ingredient lists for gates and facades are not read; only the assembly energies are known.
 

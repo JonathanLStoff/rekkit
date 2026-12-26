@@ -8,9 +8,9 @@ labels:
 - content-author
 - contract
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block models are stand-ins for the original's
+# rustpower_2: block models are stand-ins for the original's
 
 120 of 121 block models are cube_all; 92 use vanilla textures (project_table: crafting_table_top on all six faces, though project_table_top/front/side/bottom.png were sliced); gates are full cubes with the repeater texture on a repeater outline; no blockstate turns with facing. Templates were picked for their menus (dispenser, furnace, crafting_table) rather than the original's behaviour. Rebuild each model from the contract: its face sprites, its shape as elements, facing variants.
 

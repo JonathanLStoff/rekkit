@@ -2,13 +2,13 @@
 //!
 //! Covers:
 //! 1. IC2 EU voltage tiers, over-voltage explosion threshold, and cable distance losses.
-//! 2. BuildCraft / Thermal Expansion MJ buffers, thermal engine stages, and 5% conduit loss.
-//! 3. RedPower 2 Blutricity ($V, I, Q$) Ohm's law charge transfer and operating voltage threshold.
+//! 2. BuildRust / Thermal Expansion MJ buffers, thermal engine stages, and 5% conduit loss.
+//! 3. RustPower 2 Blutricity ($V, I, Q$) Ohm's law charge transfer and operating voltage threshold.
 //! 4. Applied Energistics (`AE1`) idle drain & power-off state, plus cross-mod `convert_energy` ratios.
 //! 5. ItemStack merging, sided Inventory insertion/extraction, and comparator signal (`0..=15`).
 //! 6. FluidTank millibucket fill/drain simulation and NBT persistence roundtrips.
 //! 7. 6-face `Direction`, `ConnectionMask` bitmasks, and CoFH `SideConfig` -> `ModContainer.faces`.
-//! 8. `UnionFind` connected components and RedPower 2 Dijkstra pneumatic tube routing (color tags + 500-weight restrictors).
+//! 8. `UnionFind` connected components and RustPower 2 Dijkstra pneumatic tube routing (color tags + 500-weight restrictors).
 //! 9. 16-color `DyeColor`, `BundledSignal` 16-bit masks, and 4,096-channel `FrequencyKey` roundtrips.
 //! 10. Solid and hollow 3D `MultiblockShape` validation (Coke Oven 3x3x3 and Blast Furnace 3x3x4).
 //! 11. `HorizonNativeMod` trait defaults, `TickTimer`, and deterministic `XorShift64` RNG.
@@ -142,7 +142,7 @@ fn test_inventory_slot_rules_and_comparator_signal() {
 fn test_fluid_tank_fill_drain_and_nbt_roundtrip() {
     let mut tank = FluidTank::new(16_000);
     assert_eq!(
-        tank.fill(FluidStack::new("buildcraft:oil", 5_000), true),
+        tank.fill(FluidStack::new("buildrust:oil", 5_000), true),
         5_000
     );
     // Rejects different fluid while non-empty
@@ -151,7 +151,7 @@ fn test_fluid_tank_fill_drain_and_nbt_roundtrip() {
         0
     );
     assert_eq!(
-        tank.fill(FluidStack::new("buildcraft:oil", 15_000), true),
+        tank.fill(FluidStack::new("buildrust:oil", 15_000), true),
         11_000
     );
     assert_eq!(tank.amount_mb(), 16_000);

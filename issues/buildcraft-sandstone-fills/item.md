@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: sandstone fills-only-from-pipes is kept by the glue, not by fill
+# buildrust: sandstone fills-only-from-pipes is kept by the glue, not by fill
 
 liquid_kinds::pipes_only is true for sandstone, but LiquidPipe::fill cannot see the sender. The glue must only push into a sandstone pipe from a liquid pipe; a test of this belongs with the glue.
 

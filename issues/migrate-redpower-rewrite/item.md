@@ -7,8 +7,8 @@ priority: high
 epic: horizon-api-migration
 ---
 
-# Rewrite redpower_2 glue as Hooks and Part impls
+# Rewrite rustpower_2 glue as Hooks and Part impls
 
 ## Description
 
-Replace native/mixins/redpower_2/*.rs with Hooks/Part code per the hook map; flatten the layout, write horizon-mod.toml, move content into assets/ and data/. Keep mods/redpower_2/src domain code unchanged. Depends on migrate-redpower-hook-map and migrate-example-mod.
+Replace native/mixins/rustpower_2/*.rs with Hooks/Part code per the hook map; flatten the layout, write horizon-mod.toml, move content into assets/ and data/. Keep mods/rustpower_2/src domain code unchanged. Depends on migrate-redpower-hook-map and migrate-example-mod.

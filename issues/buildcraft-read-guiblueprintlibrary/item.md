@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: read GuiBlueprintLibrary constructor for GUI size
+# buildrust: read GuiBlueprintLibrary constructor for GUI size
 
 The library screen size and background texture were not read, so the contract's GUI size is not yet checked.
 

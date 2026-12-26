@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:5
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ closed: 2026-11-12
 
 # content-author: wire item model definitions in items/*.json to models/item/*.json
 
-The items in content/data/redpower_2/horizon/item/ still point to placeholder minecraft:item/iron_ingot and need item models created in models/item/ linking to the extracted textures.
+The items in content/data/rustpower_2/horizon/item/ still point to placeholder minecraft:item/iron_ingot and need item models created in models/item/ linking to the extracted textures.
 
 ## Beads import
 

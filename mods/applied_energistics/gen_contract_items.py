@@ -38,7 +38,7 @@ USE = {
     "vibration_catalyst": "right-click a block to heat-convert it, or to replace it with its smelted drops",
 }
 NOT_SHARED = {
-    "wooden_gear": "the grindstone's gear of Applied Energistics; BuildCraft's Wooden Gear is its own item",
+    "wooden_gear": "the grindstone's gear of Applied Energistics; BuildRust's Wooden Gear is its own item",
     "iron_dust": "Applied Energistics' own grinder dust; IC2's dust is a separate item of its own",
     "gold_dust": "Applied Energistics' own grinder dust; IC2's dust is a separate item of its own",
 }

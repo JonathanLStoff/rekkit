@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: verify the obfuscated biome and block ids in yy and amq against their declarations
+# buildrust: verify the obfuscated biome and block ids in yy and amq against their declarations
 
 populate.rs and spring.rs map yy.d/j/k and amq.H/C/D/E/N/M/x/w/y/I by reading their use only; a wrong letter changes which blocks and biomes get oil or water. The list is in the notes.
 

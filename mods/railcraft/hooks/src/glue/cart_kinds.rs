@@ -54,19 +54,19 @@ pub static KINDS: [Kind; 12] = [
     Kind {
         item: "railcraft:batbox_cart",
         shown: "railcraft:cart_energy",
-        ic2: Some("industrialcraft_2:batbox"),
+        ic2: Some("inrustrialcraft_2:batbox"),
         role: Role::Energy(1),
     },
     Kind {
         item: "railcraft:mfe_cart",
         shown: "railcraft:cart_energy",
-        ic2: Some("industrialcraft_2:mfe"),
+        ic2: Some("inrustrialcraft_2:mfe"),
         role: Role::Energy(2),
     },
     Kind {
         item: "railcraft:mfsu_cart",
         shown: "railcraft:cart_energy",
-        ic2: Some("industrialcraft_2:mfsu"),
+        ic2: Some("inrustrialcraft_2:mfsu"),
         role: Role::Energy(3),
     },
     Kind {

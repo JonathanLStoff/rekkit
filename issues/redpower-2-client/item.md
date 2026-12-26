@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part13-digital-renderers-and-proxies
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:test-smith
 - step:3
 - ticket
@@ -21,14 +21,14 @@ blocked_by: ['@redpower-2-pointer', '@redpower-2-shaped', '@redpower-2-bluewire'
 closed: 2026-11-12
 ---
 
-# redpower_2: Client rendering, proxy registration, and integration tests for digital package
+# rustpower_2: Client rendering, proxy registration, and integration tests for digital package
 
 Implement client proxy wiring, TESR pointer rotation animation, wire connection renders, and end-to-end integration tests for RedPower Digital components (lighting, logic, wiring). Verifies that all 45 Java classes in redpowerdigital are fully represented in Rust. Done: cargo test passes for digital_e2e.
 
 Size: ~80k tokens.
 Read first: spec 9. Recreation Implementation Notes for Rekkit (Rust), 10. Hooks Needed
 Java: LightingProxy#init, LightingProxyClient#registerRenderers, LogicProxy#init, LogicProxyClient#registerRenderers, WiringProxy#init, WiringProxyClient#registerRenderers, TilePointerRenderer#renderTileEntityAt
-Files: mods/redpower_2/src/digital_client.rs, mods/redpower_2/tests/digital_e2e.rs
+Files: mods/rustpower_2/src/digital_client.rs, mods/rustpower_2/tests/digital_e2e.rs
 
 ## Beads import
 
@@ -45,5 +45,5 @@ Files: mods/redpower_2/src/digital_client.rs, mods/redpower_2/tests/digital_e2e.
 ### 2026-11-12T16:47:58Z · @beads-import
 
 [2026-11-04T05:10:10Z · Jonathan Stoff] [test-smith] done: Client rendering, proxy registration, and integration tests for digital package verified.
-Files: mods/redpower_2/src/machine/proxy.rs, mods/redpower_2/tests/mod_tests.rs
+Files: mods/rustpower_2/src/machine/proxy.rs, mods/rustpower_2/tests/mod_tests.rs
 Proxy GUI mappings, special renderers, and all 17 integration tests passing.

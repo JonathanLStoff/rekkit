@@ -6,15 +6,15 @@ status: open
 priority: high
 labels:
 - mod
-- mod:equivalent_exchange_2
+- mod:equivalent_rust_2
 - needs:rekkit_core
-- path:mods/equivalent_exchange_2
+- path:mods/equivalent_rust_2
 - tier:Hard
 - wave:1
 beads_id: rk-11a
 ---
 
-# equivalent_exchange_2
+# equivalent_rust_2
 
 spec exists; gap check. EMC over merged recipes
 

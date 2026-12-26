@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: bucket_oil, bucket_fuel and fuel items are not written
+# buildrust: bucket_oil, bucket_fuel and fuel items are not written
 
 this bead covered only the two world-generation stubs; the bucket and fuel items from the brief remain.
 

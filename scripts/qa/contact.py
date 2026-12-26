@@ -2,11 +2,11 @@
 import json,re,sys
 from pathlib import Path
 from PIL import Image,ImageDraw
-A=Path('mods/redpower_2/content/assets/redpower_2'); out,kind=sys.argv[1:3]; rx=re.compile(sys.argv[3] if len(sys.argv)>3 else '')
+A=Path('mods/rustpower_2/content/assets/rustpower_2'); out,kind=sys.argv[1:3]; rx=re.compile(sys.argv[3] if len(sys.argv)>3 else '')
 def tex(r):
     ns,_,p=r.partition(':'); 
     if not p: ns,p='minecraft',r
-    f=A/f'textures/{p}.png' if ns=='redpower_2' else None
+    f=A/f'textures/{p}.png' if ns=='rustpower_2' else None
     return Image.open(f).convert('RGBA').crop((0,0,16,16)) if f and f.exists() else None
 rows=[]
 skip=re.compile(r'^(cover|half|panel|gate|cell|bus_transceiver_|fixture_|cage_lamp_|lamp_|.*_paint_|frame_|array)')

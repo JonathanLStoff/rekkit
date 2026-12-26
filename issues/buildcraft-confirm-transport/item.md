@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm the transport powerResistance default
+# buildrust: confirm the transport powerResistance default
 
 The default 0.05 in transport/power.rs comes from the ticket; the field declaration of PipeTransportPower could not be read with java-show (fields are not members). Confirm it in the decompiled source.
 

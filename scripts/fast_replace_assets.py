@@ -11,8 +11,8 @@ For each matching PNG still marked as original in `mods/<id>/asset-map.json`:
 Screens (`textures/gui/`) are left out: their slots and bars must match the code, so scripts/gui_art.py draws them.
 
 Usage:
-  python3 scripts/fast_replace_assets.py redpower_2 --bulk
-  python3 scripts/fast_replace_assets.py redpower_2 --regex "lumar|lamp|paint"
+  python3 scripts/fast_replace_assets.py rustpower_2 --bulk
+  python3 scripts/fast_replace_assets.py rustpower_2 --regex "lumar|lamp|paint"
 """
 from __future__ import annotations
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: glue must implement Around (beside, lit) and Nearby (wire) and call Gate::resolve, Gate::tick and Wires::update per tick
+# buildrust: glue must implement Around (beside, lit) and Nearby (wire) and call Gate::resolve, Gate::tick and Wires::update per tick
 
 The new gate, wire and pulser modules are pure; the pipe tile must answer the trait methods from the world (isNearbyTriggerActive, neighbour tiles, isWireConnectedTo via wire_joins) and apply the returned Resolved, Pulse and Spread. Not my file.
 

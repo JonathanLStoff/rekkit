@@ -6,13 +6,13 @@ status: done
 priority: normal
 epic: industrialcraft-2
 labels:
-- mod:industrialcraft_2
+- mod:inrustrialcraft_2
 - step:1
 - story
 closed: 2026-12-24
 ---
 
-# industrialcraft_2: 1 Spec
+# inrustrialcraft_2: 1 Spec
 
 ## Description
 

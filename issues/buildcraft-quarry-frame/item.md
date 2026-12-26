@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: quarry frame origin uses the quarry height, not the box floor
+# buildrust: quarry frame origin uses the quarry height, not the box floor
 
 initializeBluePrintBuilder passes this.m as the origin, so a land-mark box whose floor differs from the quarry height gets its frame at the quarry height. Kept as the original; confirm against the contract scenario.
 

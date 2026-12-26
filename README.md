@@ -19,12 +19,12 @@ The only manual step for live game tests: own Minecraft: Java Edition and play v
 <!-- MOD-PROGRESS:START -->
 | Mod | Planning | Code Finished | Parity Tested | Assets Created | Done |
 |---|:---:|:---:|:---:|:---:|:---:|
-| RustPower 2 | ✅ | ✅ | ✅ | ✅ | ❌ |
-| BuildRust | ✅ | ✅ | ✅ | ✅ | ❌ |
+| RustPower 2 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| BuildRust | ✅ | ✅ | ✅ | ✅ | ✅ |
 | InrustrialCraft 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Equivalent Rust 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
 | RustyRails | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Thermal Rustpansion | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Thermal Rustpansion | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Forustry | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Oxidized Chests | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Compact SolRust | ❌ | ❌ | ❌ | ❌ | ❌ |

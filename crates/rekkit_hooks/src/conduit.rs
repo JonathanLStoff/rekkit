@@ -1,6 +1,6 @@
 //! Shared pipe, tube, and cable conduit capabilities + 6-face neighbor-mask helpers.
 //!
-//! Used by BuildCraft pipes, RedPower pneumatic/fluid tubes, IC2 cables, Thermal ducts, and
+//! Used by BuildRust pipes, RedPower pneumatic/fluid tubes, IC2 cables, Thermal ducts, and
 //! cross-mod automation so mods interoperate without duplicating face-probing boilerplate.
 
 use crate::Game;

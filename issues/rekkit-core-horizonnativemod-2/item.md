@@ -6,7 +6,7 @@ status: open
 priority: normal
 labels:
 - core
-- for:redpower_2
+- for:rustpower_2
 - mod
 - mod:rekkit_core
 - path:crates/rekkit_core
@@ -18,7 +18,7 @@ epic: rekkit-core-3
 
 # rekkit_core: HorizonNativeMod hooks native_random_tick, native_chunk_load/worldgen, native_hurt_enemy, native_place_block
 
-The trait has none of these; the engine has native_random_tick (GameLevel), native_hurt_enemy (Game) and chunk load hooks, and the mixin helpers in native/mixins/redpower_2/*.rs (not under src/) are stubs. Core must expose the hooks, then lib.rs calls redpower_2::world_hooks::{flora_random_tick,chunk_features,melee_damage,ribbon_placement}.
+The trait has none of these; the engine has native_random_tick (GameLevel), native_hurt_enemy (Game) and chunk load hooks, and the mixin helpers in native/mixins/rustpower_2/*.rs (not under src/) are stubs. Core must expose the hooks, then lib.rs calls rustpower_2::world_hooks::{flora_random_tick,chunk_features,melee_damage,ribbon_placement}.
 
 ## Beads import
 

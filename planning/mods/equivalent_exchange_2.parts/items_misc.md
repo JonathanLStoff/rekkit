@@ -1,16 +1,16 @@
-# Equivalent Exchange 2 (1.2.5): misc items
+# Equivalent Rust 2 (1.2.5): misc items
 
-Source: `assets/decompiled/EE2ClientV1.4.6.5`. Letters: see items.md (letter table). Ids: `equivalent_exchange_2:<snake_name>`.
+Source: `assets/decompiled/EE2ClientV1.4.6.5`. Letters: see items.md (letter table). Ids: `equivalent_rust_2:<snake_name>`.
 Armour slot numbers (`slot` in getProperties, item constructor 3rd arg): 0 helmet, 1 chest, 2 legs, 3 boots.
 Inventory array: `ap.b[0]` boots, `b[1]` legs, `b[2]` chest, `b[3]` helmet (as EEBase reads them).
 
 ## Gem armour: abyss helmet, infernal armor, gravity greaves, hurricane boots
 
-Ids and classes (`EEItem` lines 137-146, names 171-174, `ItemRedArmorPlus` = `equivalent_exchange_2` gem line):
-- `equivalent_exchange_2:abyss_helmet`: redMatterHelmetP, `ItemRedArmorPlus`, slot 0.
-- `equivalent_exchange_2:infernal_armor`: redMatterArmorP, `ItemRedArmorPlus`, slot 1.
-- `equivalent_exchange_2:gravity_greaves`: redMatterGreavesP, `ItemRedArmorPlus`, slot 2.
-- `equivalent_exchange_2:hurricane_boots`: redMatterBootsP, `ItemRedArmorPlus`, slot 3.
+Ids and classes (`EEItem` lines 137-146, names 171-174, `ItemRedArmorPlus` = `equivalent_rust_2` gem line):
+- `equivalent_rust_2:abyss_helmet`: redMatterHelmetP, `ItemRedArmorPlus`, slot 0.
+- `equivalent_rust_2:infernal_armor`: redMatterArmorP, `ItemRedArmorPlus`, slot 1.
+- `equivalent_rust_2:gravity_greaves`: redMatterGreavesP, `ItemRedArmorPlus`, slot 2.
+- `equivalent_rust_2:hurricane_boots`: redMatterBootsP, `ItemRedArmorPlus`, slot 3.
 - Plain red matter pieces (`ItemRedArmor`, EEItem 133-136) use the same logic with the weaker numbers below.
 - Dark matter pieces are `ItemDarkArmor` (base class).
 - Class chain: `ItemRedArmorPlus extends ItemRedArmor extends ItemDarkArmor extends ql (ItemArmor)`. Material `cg.e`.
@@ -67,7 +67,7 @@ Port note: the Java's flags and cooldown live in memory; a port keeps them the s
 ## Klein stars (`ItemKleinStar`, `EEBase` helpers)
 
 Ids and names (`EEItem` 112-117, names 211-216), all `ItemKleinStar`, level 1-6:
-- level 1: `equivalent_exchange_2:klein_star_ein` ("Klein Star Ein")
+- level 1: `equivalent_rust_2:klein_star_ein` ("Klein Star Ein")
 - level 2: `klein_star_zwei` ("Klein Star Zwei")
 - level 3: `klein_star_drei` ("Klein Star Drei")
 - level 4: `klein_star_vier` ("Klein Star Vier")
@@ -124,7 +124,7 @@ Sword mode (boolean; `getSwordMode`, `updateSwordMode(player)`):
 
 ## Alchemical bag (`ItemAlchemyBag`, `AlchemyBagData`)
 
-Item: `ItemAlchemyBag extends ItemEECharged`, id `equivalent_exchange_2:<colour>_alchemical_bag`, one id per damage 0-15 (`EEItem.alchemyBag`, `ItemAlchemyBag#b(int)` icon = base index + damage). Stack size 1 (`bR = 1`), `a(true)` (has subtypes). No charge (maxCharge 0).
+Item: `ItemAlchemyBag extends ItemEECharged`, id `equivalent_rust_2:<colour>_alchemical_bag`, one id per damage 0-15 (`EEItem.alchemyBag`, `ItemAlchemyBag#b(int)` icon = base index + damage). Stack size 1 (`bR = 1`), `a(true)` (has subtypes). No charge (maxCharge 0).
 Colour names and per-damage order: NOT READ (the lang/addName entries for `alchemyBag` were not found; see the report).
 
 Use: right click on a block or air, and the Extra key, open `GuiIds.ALCH_BAG` (this item's GUI) for the stack damage. Client does not open it when `ModLoader.getMinecraftInstance().l()` (a GUI already open).
@@ -157,7 +157,7 @@ NBT: as above. Ring "active" bits live on the ring stacks, not the bag.
 
 ## Destruction catalyst (`ItemCatalystStone`)
 
-Id `equivalent_exchange_2:destruction_catalyst`. `ItemEECharged` with maxCharge **3** (charge levels 0-3; the charge level sets the size `s = (chargeLevel + 1)^2`: 1, 4, 9, 16).
+Id `equivalent_rust_2:destruction_catalyst`. `ItemEECharged` with maxCharge **3** (charge levels 0-3; the charge level sets the size `s = (chargeLevel + 1)^2`: 1, 4, 9, 16).
 Stack: bar and sprite from base.
 
 Block break (`onItemUse`-style `a(stack, player, world, x, y, z, side)`, the server only; client plays `ee.sound.destruct` volume 0.5 pitch 1.0 first):
@@ -184,7 +184,7 @@ Sound: `ee.sound.destruct` (0.5, 1.0) on use and release.
 
 ## Hyperkinetic lens (`ItemHyperkineticLens`) and projectile (`EntityHyperkinesis`)
 
-Lens: id `equivalent_exchange_2:hyperkinetic_lens`, `ItemEECharged` with maxCharge **3**.
+Lens: id `equivalent_rust_2:hyperkinetic_lens`, `ItemEECharged` with maxCharge **3**.
 - Use (right click, `a(stack, world, player)`): sound `ee.sound.wall` (volume 1.0, pitch 1.0) first; server only: `doBreak`.
 - Release key (`doRelease`): sound `ee.sound.wall`; server only: `doBreak`.
 - Left click (`doLeftClick`): server only: `doBreak`.
@@ -207,7 +207,7 @@ Projectile (`EntityHyperkinesis extends nn`, Render `RenderHyperkinesis`, `Minec
 
 ## Catalytic lens (`ItemHyperCatalyst`)
 
-Id `equivalent_exchange_2:catalytic_lens`. `ItemEECharged` with maxCharge **7** (charge 0-7).
+Id `equivalent_rust_2:catalytic_lens`. `ItemEECharged` with maxCharge **7** (charge 0-7).
 - Use (`a(stack, player, world, x, y, z, side)`, block click): client false. Cooldown > 0: false. Else cooldown = 5, sound `ee.sound.destruct` (0.5, 1.0), droplist cleared, then the same box rule as the destruction catalyst with `s = (chargeLevel + 1)^2` (side 0-5 loops as in `ItemCatalystStone`), `breakBlock` per block, then `ejectDropList`. NOT CHECKED: this is the body of `ItemHyperCatalyst#a` lines 155-200 and onward (the rest of the side loops are the same shape); the box and break rules are read in full only for the stone.
 - Release key (`doBreak2`): cooldown check (5 ticks), `player.ax()`, droplist cleared, origin = player position (floor of x, y + eye offset, z), direction `EEBase.direction(player)` 0-5 with the loop ranges as written (sides 0-5 in `ItemCatalystStone`'s release shape, with the origin offset -2 / +2 on Y), `ejectDropList` at the player.
 - `doBreak` (projectile): cost = 1, +1 if charge > 2, +1 if charge > 4, +1 if charge > 6. Spawns `EntityHyperkinesis(world, player, (charge + 1) / 2, cost)` (power 0-4 from charge 0-7). Cost values: charge 0-2 = 1, 3-4 = 2, 5-6 = 3, 7 = 4.
@@ -253,11 +253,11 @@ Class letters (`yo`, `rd`, `un`, `qr`, `cu`, `ed`, `of`, `uo`, `yd`, `xr`, `cb`,
 
 ## Alchemical tome (`alchemyTome`)
 
-Id `equivalent_exchange_2:alchemical_tome`, class `ItemStackable` (not a charged item), name "Alchemical Tome" (`EEItem` 155, 229). `EEBase#addPlayerTome(player)` (line 649) pushes the tome data (`mapdata.pushTome()`); the body of `addPlayerTome` and `pushTome` is NOT READ.
+Id `equivalent_rust_2:alchemical_tome`, class `ItemStackable` (not a charged item), name "Alchemical Tome" (`EEItem` 155, 229). `EEBase#addPlayerTome(player)` (line 649) pushes the tome data (`mapdata.pushTome()`); the body of `addPlayerTome` and `pushTome` is NOT READ.
 
 ## Mercurial eye (`ItemMercurialEye`, partial)
 
-Id `equivalent_exchange_2:mercurial_eye`. `ItemEECharged`, maxCharge **4**. Extra key / `doAlternate` -> `doExtra` opens `GuiIds.MERCURIAL_EYE` (`GuiMercurial` with `ContainerMercurial`, the eye's inventory from `MercurialEyeData`; slot 0 = a Klein star, slot 1 = the target block stack).
+Id `equivalent_rust_2:mercurial_eye`. `ItemEECharged`, maxCharge **4**. Extra key / `doAlternate` -> `doExtra` opens `GuiIds.MERCURIAL_EYE` (`GuiMercurial` with `ContainerMercurial`, the eye's inventory from `MercurialEyeData`; slot 0 = a Klein star, slot 1 = the target block stack).
 - Block use (`a(stack, player, world, x, y, z, side)`): sound `ee.sound.wall` (0.8, 0.8 / (rand*0.4+0.8)) first; server only. Needs: eye slot 0 a Klein star (`isKleinStar`), eye slot 1 a block with EMC > 0 and id < 256 (`pb.m.length`), both not tile-entity blocks except the `EEBlock.eeStone` meta <= 7 case (the check in lines 153-171 as written).
 - Points cost: `ConsumeTransmuteReagent`: cost = EMC(clicked block) - EMC(target). Allowed when the Klein points >= cost; a negative cost (gain) is refused if points - cost would exceed the star's max. Points are then reduced by cost (`decKleinStarPoints`, floored at 0).
 - Side offsets for the placed block (lines 176-226): `pb.aS` (the transmute block) shifts the target; `EEBase#getBuildMode == 1` shifts the target one block out of the clicked face (side 0 -Y, 1 +Y, 2 -Z, 3 +Z, 4 -X, 5 +X). The area (`xMin..yMax`) and the rest of the placement loop (lines 228 on): NOT READ.

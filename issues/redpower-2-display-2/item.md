@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part14-control-display-gui
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:content-author
 - step:3
 - ticket
@@ -21,7 +21,7 @@ blocked_by: ['@redpower-2-display', '@redpower-2-display-3']
 closed: 2026-11-12
 ---
 
-# redpower_2: Display terminal GUI, RLE screen compression, and Keyboard
+# rustpower_2: Display terminal GUI, RLE screen compression, and Keyboard
 
 Implement ContainerDisplay, GuiDisplay, and RLE screen compression (RLECompressor) for the terminal screen. Renders 80x50 monochrome character glyphs, double-sized rendering rects, handles blinking hardware cursor, and forwards user keystrokes into the keyboard buffer. Includes Keyboard block contract. Done: make contract-check clean for keyboard; GUI renders terminal text from tile display buffer and transmits keystrokes reliably.
 
@@ -29,7 +29,7 @@ Size: ~80k tokens.
 Covers: keyboard
 Read first: spec 2.7 Control 6502 Computing Subsystem
 Java: com.eloraam.redpower.control.ContainerDisplay#getDisplayRLE, com.eloraam.redpower.control.ContainerDisplay#decompress, com.eloraam.redpower.control.GuiDisplay#sendKey, com.eloraam.redpower.control.GuiDisplay#a, com.eloraam.redpower.control.GuiDisplay#drawDoubledRect
-Files: mods/redpower_2/src/control/display_gui.rs
+Files: mods/rustpower_2/src/control/display_gui.rs
 
 ## Beads import
 

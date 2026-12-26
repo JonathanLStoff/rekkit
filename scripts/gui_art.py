@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw a mod's machine GUI sheets from mods/<id>/art/gui.json (Pillow only).
 
-Usage: python scripts/gui_art.py [--mod id] [--check]   (default: equivalent_exchange_2)
+Usage: python scripts/gui_art.py [--mod id] [--check]   (default: equivalent_rust_2)
 
 Each screen is a 256x256 transparent PNG: a Minecraft-style panel at the top left, slot frames
 (18x18, one pixel out from the item's corner), empty bar wells on the panel, and the sprites at the
@@ -181,7 +181,7 @@ def main():
     args = sys.argv[1:]
     check_only = "--check" in args
     args = [a for a in args if a != "--check"]
-    mod = "equivalent_exchange_2"
+    mod = "equivalent_rust_2"
     if "--mod" in args:
         mod = args[args.index("--mod") + 1]
     mod_dir = ROOT / "mods" / mod

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # native_build.sh MOD [TAG]: build MOD's 26.4.1 package with the launcher, in a launcher home of its own
-# MOD may be several joined with + (redpower_2+buildcraft): one game with all of them.
+# MOD may be several joined with + (rustpower_2+buildrust): one game with all of them.
 # (X:/rekkit-build/launcher), so the player's Horizon and its instances are never touched.
 set -u; cd "$(dirname "$0")/../.."
 MOD=${1:?Usage: scripts/qa/native_build.sh MOD [TAG]}

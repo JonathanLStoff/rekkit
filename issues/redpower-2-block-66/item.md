@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,13 +18,13 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block ore_silver
+# rustpower_2: block ore_silver
 
 Differs from the original (attribute), for content-author:
-- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'drops itself and smelts to silver ingot in a furnace' has no scenario testing it (a level-3 scenario with "covers": ['drops itself and smelts to silver ingot in a furnace'] in planning/mods/redpower_2.contract/ore_silver.json)
-- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'generates underground in world generation' has no scenario testing it (a level-3 scenario with "covers": ['generates underground in world generation'] in planning/mods/redpower_2.contract/ore_silver.json)
+- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'drops itself and smelts to silver ingot in a furnace' has no scenario testing it (a level-3 scenario with "covers": ['drops itself and smelts to silver ingot in a furnace'] in planning/mods/rustpower_2.contract/ore_silver.json)
+- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'generates underground in world generation' has no scenario testing it (a level-3 scenario with "covers": ['generates underground in world generation'] in planning/mods/rustpower_2.contract/ore_silver.json)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

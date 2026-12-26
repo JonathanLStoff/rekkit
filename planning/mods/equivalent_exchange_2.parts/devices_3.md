@@ -1,4 +1,4 @@
-# Equivalent Exchange 2: devices, part 3
+# Equivalent Rust 2: devices, part 3
 
 ## 1. Transmutation (portable tablet)
 

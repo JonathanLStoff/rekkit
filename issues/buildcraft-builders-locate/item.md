@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft builders: locate BptBuilderBase and read TileBuilder.iterateBpt (142-209)
+# buildrust builders: locate BptBuilderBase and read TileBuilder.iterateBpt (142-209)
 
 builder step logic not confirmed; part03-builder-logic depends on them
 

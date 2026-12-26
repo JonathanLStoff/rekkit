@@ -7,9 +7,9 @@ priority: normal
 labels:
 - mod
 - mod:power_converters
-- needs:buildcraft
-- needs:industrialcraft_2
-- needs:redpower_2
+- needs:buildrust
+- needs:inrustrialcraft_2
+- needs:rustpower_2
 - path:mods/power_converters
 - tier:Std
 - wave:2

@@ -6,15 +6,15 @@ status: open
 priority: high
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - tier:Hard
 - wave:1
 beads_id: rk-23va
 ---
 
-# redpower_2
+# rustpower_2
 
 rk-qst
 

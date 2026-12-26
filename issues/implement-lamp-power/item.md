@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ closed: 2026-11-12
 
 # Implement lamp power state checking tests and scenarios for rk-fd2o
 
-Fresh agent needed with full token budget to implement mods/redpower_2/tests/lamp_tests.rs, lighting logic, and contract scenarios.
+Fresh agent needed with full token budget to implement mods/rustpower_2/tests/lamp_tests.rs, lighting logic, and contract scenarios.
 
 ## Beads import
 

@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part16-stone-mossifier
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:content-author
 - step:3
 - ticket
@@ -21,7 +21,7 @@ blocked_by: ['@redpower-2-world-2', '@redpower-2-decorative']
 closed: 2026-11-12
 ---
 
-# redpower_2: World Blocks: Marble, Basalt variants, hardness properties and mossifier spread
+# rustpower_2: World Blocks: Marble, Basalt variants, hardness properties and mossifier spread
 
 Implement Marble and Basalt stone variants (raw, brick, cobblestone, chiseled, paver) with custom hardness and blast resistance. Includes mossifier tick logic for spreading moss onto adjacent cobblestone and stone bricks near water sources. Done: contract-check clean for all 9 stone blocks and aliases; Level 1 scenarios passing.
 
@@ -29,7 +29,7 @@ Size: ~120k tokens.
 Covers: marble, block_marble, basalt, block_basalt, marble_brick, basalt_cobblestone, basalt_brick, basalt_chiseled, basalt_paver
 Read first: spec 5. World Generation & Resources, 6.1 Blocks (121 entries)
 Java: BlockCustomStone#getPrototypicalHardness, BlockCustomStone#getExplosionResistance, BlockBrickMossifier#crackBrick, BlockBrickMossifier#spreadMoss, BlockCobbleMossifier#b
-Files: mods/redpower_2/src/world/stone.rs, mods/redpower_2/src/world/mossifier.rs, planning/mods/redpower_2.contract/marble.json, planning/mods/redpower_2.contract/block_marble.json, planning/mods/redpower_2.contract/basalt.json, planning/mods/redpower_2.contract/block_basalt.json, planning/mods/redpower_2.contract/marble_brick.json, planning/mods/redpower_2.contract/basalt_cobblestone.json, planning/mods/redpower_2.contract/basalt_brick.json, planning/mods/redpower_2.contract/basalt_chiseled.json, planning/mods/redpower_2.contract/basalt_paver.json
+Files: mods/rustpower_2/src/world/stone.rs, mods/rustpower_2/src/world/mossifier.rs, planning/mods/rustpower_2.contract/marble.json, planning/mods/rustpower_2.contract/block_marble.json, planning/mods/rustpower_2.contract/basalt.json, planning/mods/rustpower_2.contract/block_basalt.json, planning/mods/rustpower_2.contract/marble_brick.json, planning/mods/rustpower_2.contract/basalt_cobblestone.json, planning/mods/rustpower_2.contract/basalt_brick.json, planning/mods/rustpower_2.contract/basalt_chiseled.json, planning/mods/rustpower_2.contract/basalt_paver.json
 
 ## Beads import
 

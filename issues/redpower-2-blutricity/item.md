@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part16-turbine-transformer
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder-pro
 - step:3
 - ticket
@@ -21,7 +21,7 @@ blocked_by: ['@redpower-2-machine', '@redpower-2-blutricity-2', '@redpower-2-pow
 closed: 2026-11-12
 ---
 
-# redpower_2: Blutricity: Wind Turbine multiblock generation and 100x Transformer
+# rustpower_2: Blutricity: Wind Turbine multiblock generation and 100x Transformer
 
 Implement Wind Turbine (multiblock tower turbine raytracing clear air space in 4 directions to determine efficiency, sail durability degradation, redstone brakes) and Transformer (steps voltage between 100V low voltage and 10,000V high voltage for long distance power lines). Includes Wooden Windmill Sail (wood_sail) and Turbine GUI. Done: contract-check clean for wind_turbine, transformer, and wood_sail; Level 1, 2, 3, 4, 5 scenarios passing.
 
@@ -29,7 +29,7 @@ Size: ~150k tokens.
 Covers: wind_turbine, transformer, wood_sail, blutricity_grid
 Read first: spec 2.5 Blutricity Power Grid, 3.3 Power & Fluid Machines, 6.1 Blocks (121 entries), 6.2 Items (99 entries)
 Java: TileWindTurbine#traceAir0, TileWindTurbine#traceAir1, TileWindTurbine#tryDeployBlades, TileWindTurbine#onTileTick, TileTransformer#g, TileTransformer#onBlockPlaced
-Files: mods/redpower_2/src/blutricity/turbine.rs, mods/redpower_2/src/blutricity/transformer.rs, planning/mods/redpower_2.contract/wind_turbine.json, planning/mods/redpower_2.contract/transformer.json, planning/mods/redpower_2.contract/wood_sail.json
+Files: mods/rustpower_2/src/blutricity/turbine.rs, mods/rustpower_2/src/blutricity/transformer.rs, planning/mods/rustpower_2.contract/wind_turbine.json, planning/mods/rustpower_2.contract/transformer.json, planning/mods/rustpower_2.contract/wood_sail.json
 
 ## Beads import
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: check TileTank settle order across a column
+# buildrust: check TileTank settle order across a column
 
 settle goes bottom first; the original's per-tile tick order was not read
 

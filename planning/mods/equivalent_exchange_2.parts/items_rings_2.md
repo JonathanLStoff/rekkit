@@ -1,4 +1,4 @@
-# Equivalent Exchange 2 (1.2.5): rings, stones, projectiles, part 2
+# Equivalent Rust 2 (1.2.5): rings, stones, projectiles, part 2
 
 Source: `assets/decompiled/EE2ClientV1.4.6.5`. Base rules (charge, toggle, keys, fuel, duration timer) are in `items.md` and `items_rings.md`; this file only adds what each item does. Each group ends with `Class#method`.
 
@@ -18,7 +18,7 @@ Health units: "half-hearts" = health points (20 = 10 hearts). `player.k(n)` is t
 
 ## Harvest Goddess Band (`ee\ItemHarvestRing.java`, 502 lines)
 
-- Id `equivalent_exchange_2:harvest_goddess_band`. Class `ItemHarvestRing`, `super(i, 0)`: no charge, no bar, no charge ticks (`doChargeTick`, `doUncharge` empty). `canActivate` true (bit 1).
+- Id `equivalent_rust_2:harvest_goddess_band`. Class `ItemHarvestRing`, `super(i, 0)`: no charge, no bar, no charge ticks (`doChargeTick`, `doUncharge` empty). `canActivate` true (bit 1).
 - Icon: off `bS`, on `bS+1` (`b(int)`).
 - Mining speed: `a(stack, block)` returns 0 for every block (no digging bonus).
 - Timer: duration fuel (`ConsumeReagent` = `ConsumeReagentForDuration`). Costs the duration table once per timer expiry while on.
@@ -76,7 +76,7 @@ Health units: "half-hearts" = health points (20 = 10 hearts). `player.k(n)` is t
 
 ## Gem of Eternal Density (`ee\ItemEternalDensity.java`, 246 lines)
 
-- Id `equivalent_exchange_2:gem_of_eternal_density`. `super(i, 0)` (no charge, no bar), stack size 1. `canActivate` true (bit 1).
+- Id `equivalent_rust_2:gem_of_eternal_density`. `super(i, 0)` (no charge, no bar), stack size 1. `canActivate` true (bit 1).
 - Icon: off `bS`, on `bS+1`.
 - Timer: refill 200 with no cost (`ConsumeReagent` = `updatePlayerEffect(200)`). It stays on until toggled off.
 - Stored EMC: NBT int `emc`. Target: NBT `targetID` / `targetMeta`.
@@ -123,7 +123,7 @@ Health units: "half-hearts" = health points (20 = 10 hearts). `player.k(n)` is t
 
 ## Watch of Flowing Time (`ee\ItemWatchOfTime.java`, 92 lines)
 
-- Id `equivalent_exchange_2:watch_of_flowing_time`. `super(i, 4)`: maxCharge 4. `canActivate` true (bit 1).
+- Id `equivalent_rust_2:watch_of_flowing_time`. `super(i, 4)`: maxCharge 4. `canActivate` true (bit 1).
 - Icon: off `bS`, on `bS+1`.
 - Timer: duration fuel (`ConsumeReagent` = `ConsumeReagentForDuration`). Paid per timer expiry while on.
 - Extra key (`doAlternate`): `EEBase.updateWatchCycle(player)`, which advances the player's watch cycle (values 0, 1, 2 are used). Cycle function: NOT READ.
@@ -144,7 +144,7 @@ Health units: "half-hearts" = health points (20 = 10 hearts). `player.k(n)` is t
 
 ## Soul Stone (`ee\ItemSoulStone.java`, 109 lines)
 
-- Id `equivalent_exchange_2:soul_stone`. `super(i, 0)`: no charge, no bar. `weaponDamage` = -2 (the field is set; the melee code that reads it is NOT READ). `canActivate` true.
+- Id `equivalent_rust_2:soul_stone`. `super(i, 0)`: no charge, no bar. `weaponDamage` = -2 (the field is set; the melee code that reads it is NOT READ). `canActivate` true.
 - Icon: off `bS`, on `bS+1`.
 - Timer: refill 200 free (`ConsumeReagent` overridden).
 - Right click in air (`a(stack, world, player)`): sound `ee.sound.heal` (0.8, pitch 1/(rand*0.4+0.8)) on both sides, even if no heal happens. Server: `doHeal(2)`.
@@ -161,7 +161,7 @@ Health units: "half-hearts" = health points (20 = 10 hearts). `player.k(n)` is t
 
 ## Life Stone (`ee\ItemLifeStone.java`, 120 lines)
 
-- Id `equivalent_exchange_2:life_stone`. `super(i, 0)`, `weaponDamage` -2 (as above), `canActivate` true. Timer refill 200 free. Icon `bS`/`bS+1`.
+- Id `equivalent_rust_2:life_stone`. `super(i, 0)`, `weaponDamage` -2 (as above), `canActivate` true. Timer refill 200 free. Icon `bS`/`bS+1`.
 - `doHeal(n)`: two independent parts.
   1. Food: if food < 19 and `burnFuel` succeeds: food +1 (saturation 1.0). No sound.
   2. Health: if health < 20 and `burnFuel` succeeds: heal n points, sound `ee.sound.heal` (0.8, pitch formula).
@@ -179,7 +179,7 @@ Health units: "half-hearts" = health points (20 = 10 hearts). `player.k(n)` is t
 
 ## Mind Stone (`ee\ItemMindStone.java`, 86 lines)
 
-- Id `equivalent_exchange_2:mind_stone`. `super(i, 0)`, `weaponDamage` 1, `canActivate` true. Timer refill 200 free. Icon `bS`/`bS+1`.
+- Id `equivalent_rust_2:mind_stone`. `super(i, 0)`, `weaponDamage` 1, `canActivate` true. Timer refill 200 free. Icon `bS`/`bS+1`.
 - Stored XP: NBT long `experience`.
 - Right click in air (`a`): no sound, no swing, no cooldown, no cost. Client returns. Server: `playerTakeLevel(1)`:
   - While stored XP > 0 and no level was gained yet: stored -1, player progress +1/xpCap (xpCap = `player.aE()`, XP needed for the next level). If progress reaches 1: progress -1, level +1, stop.
@@ -195,7 +195,7 @@ Health units: "half-hearts" = health points (20 = 10 hearts). `player.k(n)` is t
 
 ## Body Stone (`ee\ItemBodyStone.java`, 110 lines)
 
-- Id `equivalent_exchange_2:body_stone`. `super(i, 0)`, `weaponDamage` 1, `canActivate` true. Timer refill 200 free. Icon `bS`/`bS+1`.
+- Id `equivalent_rust_2:body_stone`. `super(i, 0)`, `weaponDamage` 1, `canActivate` true. Timer refill 200 free. Icon `bS`/`bS+1`.
 - Feeds food only, never health. `doHeal(n)`: if food < 19 and `burnFuel` succeeds: food +1 (saturation 1.0). The n argument is not used.
 - Right click (`a`): sound heal (0.8, pitch formula) on both sides. Server: `doHeal`: +1 food for 4 fuel.
 - Release (`doRelease`): same sound, same +1 food for 4 fuel.
@@ -207,7 +207,7 @@ Health units: "half-hearts" = health points (20 = 10 hearts). `player.k(n)` is t
 
 ## Ring of Arcana (`ee\ItemArcaneRing.java`, 973 lines)
 
-- Id `equivalent_exchange_2:ring_of_arcana`. `super(i, 0)`: maxCharge 0, so the charge never rises and every "charge" effect runs at charge 0. `canActivate` true (bit 1). Timer: duration fuel (`ConsumeReagent` = `ConsumeReagentForDuration`), in the duration list; the timer runs in every mode while on.
+- Id `equivalent_rust_2:ring_of_arcana`. `super(i, 0)`: maxCharge 0, so the charge never rises and every "charge" effect runs at charge 0. `canActivate` true (bit 1). Timer: duration fuel (`ConsumeReagent` = `ConsumeReagentForDuration`), in the duration list; the timer runs in every mode while on.
 - Modes: NBT string `mode`, default ice. The damage value is the icon and the state: ice 0, fire 2, wind 4, earth 6, plus 1 when on. `b(int)` returns `bS + damage` for damage <= 7.
 - Inventory tick (`a(stack, world, entity, slot, held)`, server only): the first time a ring is seen (`init` flag not set), it advances one mode (ice -> fire, damage +2) and sets `init`. As written, a new ring starts in fire mode. Then the icon is updated.
 - Extra key (`doAlternate`): advance the mode: ice -> fire -> wind -> earth -> ice. Damage +2 each step (earth -> ice: -6). No sound, no cost.

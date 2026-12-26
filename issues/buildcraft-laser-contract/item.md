@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: laser contract says facing none but the Java uses block meta for facing
+# buildrust: laser contract says facing none but the Java uses block meta for facing
 
 The search box and beam head depend on the facing; the glue must supply it at placement.
 

@@ -15,14 +15,14 @@ use rekkit_hooks::{Entity, Game, machine};
 pub const WATER: &str = "minecraft:water";
 pub const STEAM: &str = "railcraft:steam";
 const CREOSOTE: &str = "railcraft:creosote";
-const BUILDCRAFT_FUEL: &str = "buildcraft:fuel";
+const BUILDCRAFT_FUEL: &str = "buildrust:fuel";
 const FUEL_CAPACITY: u32 = 16_000;
 pub const BUCKET: &str = "minecraft:bucket";
 /// Liquid containers: (filled item, liquid, empty item). Every one holds 1000 mB.
 const CONTAINERS: [(&str, &str, &str); 4] = [
     ("minecraft:water_bucket", WATER, BUCKET),
     ("railcraft:creosote_bucket", CREOSOTE, BUCKET),
-    ("buildcraft:bucket_fuel", BUILDCRAFT_FUEL, BUCKET),
+    ("buildrust:bucket_fuel", BUILDCRAFT_FUEL, BUCKET),
     // `LiquidItems#getCreosoteOilBottle`: 1000 mB, emptied to a glass bottle (`LiquidManager#registerBottle`).
     (
         "railcraft:creosote_bottle",
@@ -76,7 +76,7 @@ pub fn fluid_id(fluid: &str) -> i32 {
     }
 }
 
-/// `FuelManager` boiler values, per 1000 mB: Creosote Oil (`LiquidItems`) and BuildCraft's fuel
+/// `FuelManager` boiler values, per 1000 mB: Creosote Oil (`LiquidItems`) and BuildRust's fuel
 /// (`ModuleCore.addLiquidFuels`). Oil and lava are not boiler fuels.
 fn fuel_value(fluid: &str) -> f32 {
     match fluid {
@@ -106,7 +106,7 @@ pub fn take_fuel(
             continue;
         }
         let emptied = match pile.id.as_str() {
-            "minecraft:lava_bucket" | "buildcraft:bucket_fuel" => Some(BUCKET),
+            "minecraft:lava_bucket" | "buildrust:bucket_fuel" => Some(BUCKET),
             _ => None,
         };
         pile.count -= 1;
@@ -204,6 +204,28 @@ fn add(slots: &mut [Slot], index: usize, id: &str, most: &dyn Fn(&str) -> u32) {
     });
 }
 
+/// `TileBoilerFireboxSolid#process`: each tick one item of the stock (slots 3 to 5) goes into the burn slot (2).
+fn stock_to_burn(slots: &mut [Slot]) {
+    for index in 3..6 {
+        let Some(pile) = slots[index].as_ref() else {
+            continue;
+        };
+        let mut one = pile.clone();
+        one.count = 1;
+        match slots[2].as_mut() {
+            None => slots[2] = Some(one),
+            Some(burn)
+                if burn.id == one.id && burn.extra == one.extra && burn.count < burn.most =>
+            {
+                burn.count += 1;
+            }
+            Some(_) => continue,
+        }
+        take(slots, index);
+        return;
+    }
+}
+
 /// Takes one item out of slot `index`.
 fn take(slots: &mut [Slot], index: usize) {
     if let Some(pile) = slots[index].as_mut() {
@@ -298,6 +320,9 @@ fn tick_boiler(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
             );
         }
     }
+    if !liquid {
+        stock_to_burn(&mut slots);
+    }
     // Water that arrived in an empty boiler at 300 heat or more blows it up (`TileBoiler#explode`),
     // from a pipe or a bucket. The fill is already in the tank, so it is taken out again here.
     let explode = water_before <= 0.0 && state.water >= 1.0 && state.heat >= 300.0;
@@ -319,7 +344,7 @@ fn tick_boiler(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
                 }
                 Some(value * taken / 1000.0)
             } else {
-                take_fuel(game, &mut slots, 2..6, &|_| bucket_most)
+                take_fuel(game, &mut slots, 2..3, &|_| bucket_most)
             }
         };
         state.tick(shape, &mut fuel)
@@ -334,7 +359,11 @@ fn tick_boiler(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
             }
             let [dx, dy, dz] = side.offset();
             let neighbour = [at[0] + dx, at[1] + dy, at[2] + dz];
-            if !STEAM_USERS.contains(&game.native_block(neighbour).as_str()) {
+            let user = game.native_block(neighbour);
+            // An engine without a redstone signal takes no steam; the turbine always does.
+            let off = user.starts_with("railcraft:engine_")
+                && game.native_neighbor_signal(neighbour) == 0;
+            if off || !STEAM_USERS.contains(&user.as_str()) {
                 continue;
             }
             let sent = game.fill_fluid(
@@ -384,11 +413,17 @@ fn tick_boiler(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
 }
 
 /// `TileBoilerFireboxSolid#g`: each tick one fuel item from a chest beside the firebox goes into the
-/// master's stock (slots 3 to 5), when the stock takes it.
-fn pull_fuel(game: &mut Game, pos: [i32; 3]) {
-    let Some(link) = structures::master(game, pos) else {
-        return;
-    };
+/// master's stock (slots 3 to 5), when the stock takes it. The master is not found by position in its own tick, so
+/// its slots are then `entity`'s.
+fn pull_fuel(game: &mut Game, pos: [i32; 3], entity: &mut Entity, master: [i32; 3]) {
+    let stocked: [Option<Stack>; 3] = std::array::from_fn(|index| {
+        let slot = if master == pos {
+            entity.items.get(index + 3).cloned().flatten()
+        } else {
+            game.item_slot(master, index as u32 + 3)
+        };
+        slot.map(|there| game.stack(&there))
+    });
     for side in [
         Direction::North,
         Direction::South,
@@ -400,7 +435,7 @@ fn pull_fuel(game: &mut Game, pos: [i32; 3]) {
         if game.native_block(at).starts_with("railcraft:boiler_") {
             continue;
         }
-        for (index, slot) in game.item_slots(at).into_iter().enumerate() {
+        for (index, slot) in game.stored(at).into_iter().enumerate() {
             let Some(item) = slot else {
                 continue;
             };
@@ -412,20 +447,16 @@ fn pull_fuel(game: &mut Game, pos: [i32; 3]) {
                 continue;
             }
             let most = machines::stack_size(game, &held.item);
-            let stock = (3..6).find(|&stock| match game.item_slot(link.master, stock) {
-                None => true,
-                Some(there) => {
-                    let there = game.stack(&there);
-                    there.item == held.item && there.count < most
-                }
+            let stock = stocked.iter().position(|there| {
+                there
+                    .as_ref()
+                    .is_none_or(|there| there.item == held.item && there.count < most)
             });
             let Some(stock) = stock else {
                 return;
             };
             if game.native_extract_item(at, face(side.opposite()), index, 1) == 1 {
-                let count = game
-                    .item_slot(link.master, stock)
-                    .map_or(0, |there| game.stack(&there).count);
+                let count = stocked[stock].as_ref().map_or(0, |there| there.count);
                 let made = game.engine(&Stack {
                     item: held.item.clone(),
                     count: count + 1,
@@ -433,7 +464,11 @@ fn pull_fuel(game: &mut Game, pos: [i32; 3]) {
                     extra: None,
                 });
                 if let Some(made) = made {
-                    game.set_item_slot(link.master, stock, Some(made));
+                    if master == pos {
+                        entity.items[stock + 3] = Some(made);
+                    } else {
+                        game.set_item_slot(master, stock as u32 + 3, Some(made));
+                    }
                 }
             }
             return;
@@ -455,7 +490,7 @@ fn fluids(liquid: bool) -> ModFluidTanks {
         vec![
             vec![WATER.into()],
             vec![STEAM.into()],
-            vec![CREOSOTE.into(), BUILDCRAFT_FUEL.into()],
+            vec!["#railcraft:boiler_fuel".into()],
         ]
     } else {
         vec![vec![WATER.into()], vec![STEAM.into()]]
@@ -609,8 +644,8 @@ impl BlockEntityPart for BoilerBlock {
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         let solid = self.0.ends_with("firebox_solid");
         machines::ticked(host, event, move |game, pos, entity| {
-            if solid && structures::own(&entity.nbt).is_some_and(|link| link.master == pos) {
-                pull_fuel(game, pos);
+            if solid && let Some(link) = structures::own(&entity.nbt) {
+                pull_fuel(game, pos, entity, link.master);
             }
             tick_boiler(game, pos, entity);
         });

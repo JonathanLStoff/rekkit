@@ -8,7 +8,7 @@ epic: redpower-play
 blocked_by: ['@redpower-flatten', '@redpower-serde-lock', '@rekkit-core-dep-mod']
 ---
 
-# Rewrite redpower_2 glue as Hooks: register blocks, items and tiles, no GUI
+# Rewrite rustpower_2 glue as Hooks: register blocks, items and tiles, no GUI
 
 ## Description
 

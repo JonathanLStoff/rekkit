@@ -7,7 +7,7 @@ priority: normal
 labels:
 - mod
 - mod:compact_solars
-- needs:industrialcraft_2
+- needs:inrustrialcraft_2
 - path:mods/compact_solars
 - tier:Std
 - wave:2

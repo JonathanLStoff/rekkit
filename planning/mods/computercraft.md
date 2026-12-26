@@ -104,7 +104,7 @@
 * `redstone.getSides()`: Returns table of 6 faces.
 * `redstone.getInput(side)`, `redstone.setOutput(side, bool)`: Binary signals.
 * `redstone.getAnalogInput(side)`, `redstone.setAnalogOutput(side, 0_to_15)`: Analog signals.
-* `redstone.getBundledInput(side)`, `redstone.setBundledOutput(side, mask)`: 16-bit bundled bitmask compatible with RedPower 2 Bundled Cables.
+* `redstone.getBundledInput(side)`, `redstone.setBundledOutput(side, mask)`: 16-bit bundled bitmask compatible with RustPower 2 Bundled Cables.
 
 #### `rednet`
 * `rednet.open(modemSide)`: Opens wireless communication.

@@ -7,10 +7,10 @@ priority: normal
 labels:
 - key:part03-subvoxel-rendering
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs-split
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:hook-engineer
 - step:3
 - ticket
@@ -22,14 +22,14 @@ blocked_by: ['@redpower-2-model', '@redpower-2-sub-3']
 closed: 2026-11-12
 ---
 
-# redpower_2: Sub-voxel rendering context, microblock mesh generation and highlight preview
+# rustpower_2: Sub-voxel rendering context, microblock mesh generation and highlight preview
 
 Implement sub-voxel mesh rendering context (RenderContext), microblock cover rendering (RenderCovers), raycast selection box rendering, and placement preview highlights (RenderHighlight). Computes matrix rotations, face UV alignments, smooth lighting interpolation, and pointer rendering for analog dials. Done: rendering unit tests and mesh generation tests verify exact sub-voxel vertices and UV coordinates matching original RedPower box dimensions.
 
 Size: ~150k tokens.
 Read first: spec 2.1 Microblocks & Sub-Voxel System, 10. Hooks Needed
 Java: RenderContext#setupBox, RenderContext#renderBox, RenderContext#orientTextures, RenderContext#lightSmoothFace, RenderCovers#renderCovers, RenderHighlight#onBlockHighlight, RenderHighlight#drawPreview, RenderLib#renderPointer, TextureAnimFX#convertRGB
-Files: mods/redpower_2/src/render/subvoxel.rs
+Files: mods/rustpower_2/src/render/subvoxel.rs
 
 ## Beads import
 

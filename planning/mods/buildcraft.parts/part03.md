@@ -1,6 +1,6 @@
-# buildcraft part03: core items and builders (landmarks, filler, builder, architect, library, spring)
+# buildrust part03: core items and builders (landmarks, filler, builder, architect, library, spring)
 
-Source: Direwolf20 3.x client build (`buildcraft/builders`, `buildcraft/core`), obfuscated names kept. Java read in this pass: TileMarker, TilePathMarker (outline only), TileFiller, TileBuilder, TileArchitect, TileBlueprintLibrary (outline only), FillerRegistry, FillerFillPyramid, FillerFillAll, FillerFlattener, ContainerFiller, ContainerBuilder, ContainerTemplate, GuiFiller, GuiBuilder, BlockSpring, SpringPopulate (outline only), ItemWrench (outline only), BuildCraftBuilders (imports only). Not read: see the last section.
+Source: Direwolf20 3.x client build (`buildrust/builders`, `buildrust/core`), obfuscated names kept. Java read in this pass: TileMarker, TilePathMarker (outline only), TileFiller, TileBuilder, TileArchitect, TileBlueprintLibrary (outline only), FillerRegistry, FillerFillPyramid, FillerFillAll, FillerFlattener, ContainerFiller, ContainerBuilder, ContainerTemplate, GuiFiller, GuiBuilder, BlockSpring, SpringPopulate (outline only), ItemWrench (outline only), BuildRustBuilders (imports only). Not read: see the last section.
 
 ## Systems
 
@@ -39,21 +39,21 @@ Source: Direwolf20 3.x client build (`buildcraft/builders`, `buildcraft/core`), 
 ### Blueprint library (builders/TileBlueprintLibrary, ContainerBlueprintLibrary, GuiBlueprintLibrary)
 - Four item slots (`stack[4]`, progressIn and progressOut for the in/out slots), pages of `LIBRARY_PAGE_SIZE` = 12 names (`currentNames[12]`).
 - Commands: next (1), prev (2), lock/update (3), delete (4). `getNextPage` / `getPrevPage` walk the owner's blueprint index by name.
-- GUI: `GuiBlueprintLibrary` extends `GuiBuildCraft`; size and slot positions not read.
+- GUI: `GuiBlueprintLibrary` extends `GuiBuildRust`; size and slot positions not read.
 
 ### Blueprint and template items (builders/ItemBptBase, ItemBptBluePrint, ItemBptTemplate)
 - Abstract `ItemBptBase` with an abstract `b(int)`; `ItemBptTemplate` and `ItemBptBluePrint` each implement it (the values are not read). The template is what the architect writes, the blueprint is what the builder consumes.
 
 ### Eternal spring (core/BlockSpring, SpringPopulate)
-- `BlockSpring(id)`: texture index 17, material `agi.e`, blast resistance 6000000 (`b(float)`), not a cube (`b(true)` call not decoded). Creative tab: BuildCraft core.
+- `BlockSpring(id)`: texture index 17, material `agi.e`, blast resistance 6000000 (`b(float)`), not a cube (`b(true)` call not decoded). Creative tab: BuildRust core.
 - `updateTick` and `neighborChanged` both call `assertSpring`: if the block above is air (`world.c(x, y+1, z)`), it places block `amq.E` (a fluid block; which one is not confirmed) at y+1.
 - `SpringPopulate.populate` (world gen event) calls `doPopulate` (21-47) and `boreToSurface` (49-61) to place springs in the world. Chance and depth not read.
 
 ### Wrench (core/ItemWrench)
-- `ItemWrench` extends `ItemBuildCraft`, implements `IToolWrench`: `canWrench(player, x, y, z)` (lines 11-13) and `wrenchUsed` (16-17) for the wear hook; `shouldPassSneakingClickToBlock` (19-21) lets sneak-click reach the block.
-- Core item shared with redpower_2 (part01 notes).
+- `ItemWrench` extends `ItemBuildRust`, implements `IToolWrench`: `canWrench(player, x, y, z)` (lines 11-13) and `wrenchUsed` (16-17) for the wear hook; `shouldPassSneakingClickToBlock` (19-21) lets sneak-click reach the block.
+- Core item shared with rustpower_2 (part01 notes).
 
-### Gears and chipsets (core, BuildCraftSilicon)
+### Gears and chipsets (core, BuildRustSilicon)
 - Gears (wooden, stone, iron, gold, diamond) and the five chipsets are plain items. Their recipes are in 7.1 of the spec; the chipset assembly recipes are in part05 (7.3). Classes not read in this pass.
 
 ## Blocks
@@ -93,7 +93,7 @@ Source: Direwolf20 3.x client build (`buildcraft/builders`, `buildcraft/core`), 
 ### blueprint (builders/ItemBptBluePrint)
 - Output of the architect's blueprint mode; consumed by the builder.
 
-### redstone_chipset, iron_chipset, golden_chipset, diamond_chipset, pulsating_chipset (BuildCraftSilicon)
+### redstone_chipset, iron_chipset, golden_chipset, diamond_chipset, pulsating_chipset (BuildRustSilicon)
 - Plain items; classes not read. Recipes: part05 7.3 (energy per recipe).
 
 ## Features
@@ -115,7 +115,7 @@ Source: Direwolf20 3.x client build (`buildcraft/builders`, `buildcraft/core`), 
 - BptBuilderBase (location not confirmed in core/blueprints), TileBuilder.iterateBpt (142-209), PathIterator internals.
 - TileArchitect.g (tick), createBpt body, TileBlueprintLibrary getNextPage/command bodies, ContainerBlueprintLibrary and GuiTemplate and GuiBlueprintLibrary sizes and slot positions.
 - FillerFillStairs, FillerFillWalls, FillerRemover, FillerFillAll and FillerFlattener bodies (only FillerFillPyramid read).
-- BuildCraftBuilders initialize (the seven pattern registrations, recipe shapes); the seventh pattern.
+- BuildRustBuilders initialize (the seven pattern registrations, recipe shapes); the seventh pattern.
 - BlockMarker, BlockArchitect, BlockBuilder, BlockFiller, BlockBlueprintLibrary textures and creative tab.
 - SpringPopulate chance and depth; `amq.E` fluid identity.
 - Gears and chipsets classes; ItemBptBase.b meaning.

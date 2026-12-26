@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: check the gate item ids beyond pipe_gate and pipe_gate_autarchic against the port's contracts
+# buildrust: check the gate item ids beyond pipe_gate and pipe_gate_autarchic against the port's contracts
 
 Gate::item_id uses names like pipe_gate_iron_and and pipe_gate_autarchic_gold_or that I chose; the Java only registers pipeGate and pipeGateAutarchic. A mismatch would break the contract's item ids.
 

@@ -189,8 +189,8 @@ fn fluid_number(fluid: Option<&str>) -> i32 {
     match fluid {
         Some("minecraft:water") => 1,
         Some("minecraft:lava") => 4,
-        Some("buildcraft:oil") => 5,
-        Some("buildcraft:fuel") => 6,
+        Some("buildrust:oil") => 5,
+        Some("buildrust:fuel") => 6,
         _ => 0,
     }
 }

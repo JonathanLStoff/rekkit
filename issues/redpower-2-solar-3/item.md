@@ -6,9 +6,9 @@ status: fixed
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2 solar_panel: thin 16x4x16 model and machine1 sprites 230/84/231
+# rustpower_2 solar_panel: thin 16x4x16 model and machine1 sprites 230/84/231
 
 Model is a full cube with vanilla texture.
 

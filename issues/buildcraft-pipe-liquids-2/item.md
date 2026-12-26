@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: pipe_liquids_emerald L3 says pending: liquid extraction not read
+# buildrust: pipe_liquids_emerald L3 says pending: liquid extraction not read
 
 Contract attribute is a placeholder; the emerald liquid pipe's extraction needs reading from the Java and a real attribute.
 

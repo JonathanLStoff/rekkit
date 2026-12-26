@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm where the wood store's perdition is applied
+# buildrust: confirm where the wood store's perdition is applied
 
 Pipe.updateEntity does not call the power provider update, so WoodPipe::tick applies the 1 MJ per 100 ticks fade itself. Confirm the Java call site (the power framework) and its order against the transport step.
 

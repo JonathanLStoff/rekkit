@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: oil tick_delay from BuildCraftCore.oilModel
+# buildrust: oil tick_delay from BuildRustCore.oilModel
 
 the flow speed was not read; the engine default is used
 

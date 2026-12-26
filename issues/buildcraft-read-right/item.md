@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: read the right-click and wrench path in BlockGenericPipe
+# buildrust: read the right-click and wrench path in BlockGenericPipe
 
 TileGenericPipe 120-520 has no right-click; part06-glue-pipes must read BlockGenericPipe for the wrench and gate open.
 

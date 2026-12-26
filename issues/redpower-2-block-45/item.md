@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,13 +18,13 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block rubber_log
+# rustpower_2: block rubber_log
 
 Differs from the original (attribute), for content-author:
-- level 1 (placement & hitbox): attribute 'places as a log with end and side textures' has no scenario testing it (a level-1 scenario with "covers": ['places as a log with end and side textures'] in planning/mods/redpower_2.contract/rubber_log.json)
-- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'grows as part of rubber trees' has no scenario testing it (a level-3 scenario with "covers": ['grows as part of rubber trees'] in planning/mods/redpower_2.contract/rubber_log.json)
+- level 1 (placement & hitbox): attribute 'places as a log with end and side textures' has no scenario testing it (a level-1 scenario with "covers": ['places as a log with end and side textures'] in planning/mods/rustpower_2.contract/rubber_log.json)
+- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'grows as part of rubber trees' has no scenario testing it (a level-3 scenario with "covers": ['grows as part of rubber trees'] in planning/mods/rustpower_2.contract/rubber_log.json)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

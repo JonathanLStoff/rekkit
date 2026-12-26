@@ -8,9 +8,9 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: bucket_fuel and fuel item classes not read
+# buildrust: bucket_fuel and fuel item classes not read
 
-part05 tickets name BuildCraftEnergy fields only; the item class is needed before content
+part05 tickets name BuildRustEnergy fields only; the item class is needed before content
 
 ## Comments
 

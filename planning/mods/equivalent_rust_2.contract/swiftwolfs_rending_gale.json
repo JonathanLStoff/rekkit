@@ -1,0 +1,168 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#10",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "swiftwolfs_rending_gale"
+      ],
+      "name": "swiftwolfs_rending_gale passive cancels fall distance #1 (2)",
+      "level": 2,
+      "covers": [
+        "passive cancels fall distance, so the wearer takes no fall damage"
+      ],
+      "steps": [
+        {
+          "fall": 9,
+          "save": "bare"
+        },
+        {
+          "hold": "equivalent_rust_2:swiftwolfs_rending_gale"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "fall": 9,
+          "save": "worn"
+        },
+        {
+          "expect_value": "$bare > 0"
+        },
+        {
+          "expect_value": "$worn == 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "swiftwolfs_rending_gale"
+      ],
+      "name": "swiftwolfs rending gale pushes a mob 3 blocks away (2)",
+      "level": 2,
+      "covers": [
+        "the extra key toggles the push of mobs within 6 blocks away, applied while it is on"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+        },
+        {
+          "hold": "equivalent_rust_2:swiftwolfs_rending_gale[custom_data={charged:'{\"charge\":1}'}]"
+        },
+        {
+          "key": "c",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "for": [
+        "swiftwolfs_rending_gale"
+      ],
+      "name": "wind essence in a storm 6 blocks away on a wall pays two glowstone dust for its bolts (2)",
+      "level": 2,
+      "covers": [
+        "right click in air fires a wind essence projectile"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ],
+              [
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:dirt"
+            },
+            "at": [
+              -3,
+              -1,
+              6
+            ]
+          }
+        },
+        {
+          "give": "minecraft:glowstone_dust",
+          "count": 3
+        },
+        {
+          "give": "equivalent_rust_2:swiftwolfs_rending_gale",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_rust_2:swiftwolfs_rending_gale"
+        },
+        {
+          "command": "weather thunder 6000"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "minecraft:glowstone_dust",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        24,
+        24
+      ]
+    }
+  ]
+}

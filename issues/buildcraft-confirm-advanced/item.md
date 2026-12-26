@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm the advanced workbench crafts at most once per tick in practice
+# buildrust: confirm the advanced workbench crafts at most once per tick in practice
 
 The original's while loop can craft several times in one tick when energy allows; Workbench::tick returns one craft per tick.
 

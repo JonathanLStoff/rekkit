@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft builders: read FillerFillStairs, FillerFillWalls, FillerRemover and FillerFillAll bodies
+# buildrust builders: read FillerFillStairs, FillerFillWalls, FillerRemover and FillerFillAll bodies
 
 pattern logic for four of six patterns not read; part03-filler-logic must read them
 

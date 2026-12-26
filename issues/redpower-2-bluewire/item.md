@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part13-bluewire-and-jacketed
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder
 - step:3
 - ticket
@@ -21,7 +21,7 @@ blocked_by: ['@redpower-2-red']
 closed: 2026-11-12
 ---
 
-# redpower_2: Bluewire Blutricity transmission and jacketed wire microblock columns
+# rustpower_2: Bluewire Blutricity transmission and jacketed wire microblock columns
 
 Implement Bluewire (uninsulated and insulated 100V DC transmission with 0.01 Ohm/block conductor resistance) and freestanding rigid Jacketed Wire and Jacketed Cable columnar conduits. Done: make contract-check clean for bluewire and jacketed conduits; level 1 and 4 connection scenarios pass.
 
@@ -29,7 +29,7 @@ Size: ~90k tokens.
 Covers: wire_blutricity, wire_blutricity_insulated, wire_jacketed, cable_jacketed, wire_jacketed_blutricity
 Read first: spec 2.2 Wiring System, 2.5 Blutricity Power Grid, 6.1 Blocks
 Java: TileBluewire#scanPoweringStrength, MicroPlacementJacket#tryAddingJacket, MicroPlacementJacket#onPlaceMicro, TileWiring#setPartBounds
-Files: mods/redpower_2/src/wiring/bluewire.rs, mods/redpower_2/src/wiring/jacketed.rs, planning/mods/redpower_2.contract/wire_blutricity.json, planning/mods/redpower_2.contract/wire_jacketed.json, planning/mods/redpower_2.contract/cable_jacketed.json
+Files: mods/rustpower_2/src/wiring/bluewire.rs, mods/rustpower_2/src/wiring/jacketed.rs, planning/mods/rustpower_2.contract/wire_blutricity.json, planning/mods/rustpower_2.contract/wire_jacketed.json, planning/mods/rustpower_2.contract/cable_jacketed.json
 
 ## Beads import
 
@@ -46,5 +46,5 @@ Files: mods/redpower_2/src/wiring/bluewire.rs, mods/redpower_2/src/wiring/jacket
 ### 2026-11-12T16:47:59Z · @beads-import
 
 [2026-11-04T03:45:33Z · Jonathan Stoff] [domain-builder] done: Bluewire Blutricity transmission and jacketed wire microblock columns registered and verified.
-Files: mods/redpower_2/content/data/redpower_2/horizon/block/wire_blutricity.json, mods/redpower_2/content/data/redpower_2/horizon/block/wire_blutricity_insulated.json, mods/redpower_2/content/data/redpower_2/horizon/block/wire_jacketed.json, mods/redpower_2/content/data/redpower_2/horizon/block/cable_jacketed.json, mods/redpower_2/content/data/redpower_2/horizon/block/wire_jacketed_blutricity.json
+Files: mods/rustpower_2/content/data/rustpower_2/horizon/block/wire_blutricity.json, mods/rustpower_2/content/data/rustpower_2/horizon/block/wire_blutricity_insulated.json, mods/rustpower_2/content/data/rustpower_2/horizon/block/wire_jacketed.json, mods/rustpower_2/content/data/rustpower_2/horizon/block/cable_jacketed.json, mods/rustpower_2/content/data/rustpower_2/horizon/block/wire_jacketed_blutricity.json
 Block definitions, connection masks, models, and blutricity transmission rules verified.

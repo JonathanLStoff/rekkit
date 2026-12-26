@@ -19,9 +19,36 @@ pub fn placed(host: &mut dyn ServerHost, event: &SetPlacedByEvent<'_>) {
     game.native_with_mod_block_entity(event.pos, |entity| entity.nbt.insert(KEY.into(), owner));
 }
 
+/// Turns the block just placed up or down when its placer stands close and looks from above or below
+/// (`MiscTools#getSideClosestToPlayer`); the level directions come from `state_for_placement`.
+pub fn face_vertical(host: &mut dyn ServerHost, event: &SetPlacedByEvent<'_>) {
+    let Some([x, y, z]) = event.placer.and_then(|placer| placer.position(&*host)) else {
+        return;
+    };
+    let [bx, by, bz] = event.pos.map(f64::from);
+    if (x - bx).abs() >= 2.0 || (z - bz).abs() >= 2.0 {
+        return;
+    }
+    let eye = y + 1.82;
+    let side = if eye - by > 2.0 {
+        "up"
+    } else if by - eye > 0.0 {
+        "down"
+    } else {
+        return;
+    };
+    if let Some(mut game) = Game::new(host) {
+        game.native_set_block_property(event.pos, "facing", side);
+    }
+}
+
 /// The placer of the block at `pos`, if one was recorded.
 pub fn get(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<u128> {
-    let data = host.block_entity(level, pos)?.data(host)?;
+    in_data(&host.block_entity(level, pos)?.data(host)?)
+}
+
+/// The placer in a block entity's data. A block's own tick must use this: `get` finds no entity there.
+pub fn in_data(data: &Compound) -> Option<u128> {
     match data.get(&KEY.into())? {
         Tag::String(owner) => owner.to_string_lossy().parse().ok(),
         _ => None,

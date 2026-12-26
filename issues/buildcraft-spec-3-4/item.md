@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft spec: 3.1 quarry default size and 3.2 mining well extent are wrong
+# buildrust spec: 3.1 quarry default size and 3.2 mining well extent are wrong
 
 Java default is 11x11x5; mining well stops when it cannot change a block (no bedrock extension)
 

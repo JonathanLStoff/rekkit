@@ -7,7 +7,7 @@ priority: normal
 labels:
 - mod
 - mod:mffs
-- needs:industrialcraft_2
+- needs:inrustrialcraft_2
 - path:mods/mffs
 - tier:Hard
 - wave:2

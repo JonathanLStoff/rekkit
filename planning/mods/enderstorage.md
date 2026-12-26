@@ -40,7 +40,7 @@
 * **Capacity:** 27 slots (or 54 slots in double-chest mode / configurable).
 * **Dimensional Reach:** True zero-latency cross-dimensional access (Overworld, Nether, The End, Mystcraft Ages).
 * **Automation Ready:**
-  * Connects natively to BuildCraft Wooden Transport Pipes, RedPower Pneumatic Tubes, IndustrialCraft Hoppers, and Applied Energistics Storage/Import/Export Buses.
+  * Connects natively to BuildRust Wooden Transport Pipes, RedPower Pneumatic Tubes, IndustrialCraft Hoppers, and Applied Energistics Storage/Import/Export Buses.
 * **Lid Animation:**
   * The lid smoothly swings open whenever any player on the server opens a chest or pouch on that frequency channel.
   * Synchronized over multiplayer network packets.

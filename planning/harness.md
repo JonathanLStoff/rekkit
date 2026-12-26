@@ -72,7 +72,7 @@ The summary lists `items`, `entities`, `worldgen` and `recipes` beside `blocks`,
 
 ### Scenario steps
 
-A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row (`"area": [w, d]` for a bigger one; a `walk_speed` gets a 48-block runway), starting in creative with an empty inventory and no effects. Positions are `[dx, dy, dz]` from the patch's origin; the player stands at `[0, 0, -1.5]` facing it. One that needs another mod says so (`"with": ["buildcraft"]`): it is skipped, and named, in a session without it.
+A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row (`"area": [w, d]` for a bigger one; a `walk_speed` gets a 48-block runway), starting in creative with an empty inventory and no effects. Positions are `[dx, dy, dz]` from the patch's origin; the player stands at `[0, 0, -1.5]` facing it. One that needs another mod says so (`"with": ["buildrust"]`): it is skipped, and named, in a session without it.
 
 | Step | Does |
 | :--- | :--- |
@@ -108,8 +108,8 @@ A contract's `"multiblocks"` (in the outline or a block's contract file) is a st
   "incomplete": [{"expect_entity": ["minecraft:wither", "==0"]}]
 }, {
   "name": "solar panel powers a machine through wire", "covers": ["powers machines through wire"], "rotations": [0, 90, 180, 270],
-  "build": {"layers": [["CWWM"]], "key": {"C": "redpower_2:solar_panel", "W": "redpower_2:blue_alloy_wire",
-                                          "M": "redpower_2:alloy_furnace[facing=north]"}},
+  "build": {"layers": [["CWWM"]], "key": {"C": "rustpower_2:solar_panel", "W": "rustpower_2:blue_alloy_wire",
+                                          "M": "rustpower_2:alloy_furnace[facing=north]"}},
   "before": [{"command": "time set noon"}], "wait": 200,
   "formed": [{"data": [3, 0, 0, "Energy"], "save": "e1"}, {"wait": 40}, {"data": [3, 0, 0, "Energy"], "save": "e2"},
              {"expect_value": "$e2 > $e1"}],
@@ -128,9 +128,9 @@ Measure against the same thing without the item, so the test holds whatever the 
 {"name": "quantum armor", "for": ["quantum_boots", "quantum_bodyarmor"], "level": 2,
  "covers": ["jumps higher", "absorbs nearly all damage"], "steps": [
   {"jump_height": true, "save": "bare"}, {"damage": 10, "save": "hit_bare"},
-  {"equip": "industrialcraft_2:quantum_boots[custom_data={charge:1000000}]", "slot": "feet"},
+  {"equip": "inrustrialcraft_2:quantum_boots[custom_data={charge:1000000}]", "slot": "feet"},
   {"jump_height": true, "save": "boots"}, {"expect_value": "$boots >= $bare * 2"},
-  {"equip": "industrialcraft_2:quantum_bodyarmor[custom_data={charge:1000000}]", "slot": "chest"},
+  {"equip": "inrustrialcraft_2:quantum_bodyarmor[custom_data={charge:1000000}]", "slot": "chest"},
   {"damage": 10, "save": "hit_armored"}, {"expect_value": "$hit_armored <= $hit_bare * 0.2"}]}
 ```
 

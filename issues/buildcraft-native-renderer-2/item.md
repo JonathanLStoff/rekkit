@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: native renderer must draw the facade stub with sprite 125
+# buildrust: native renderer must draw the facade stub with sprite 125
 
 pieces(side, false) returns a stub that the original draws with the pipe-facade sprite.
 

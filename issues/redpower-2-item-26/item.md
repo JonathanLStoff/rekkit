@@ -7,9 +7,9 @@ priority: normal
 labels:
 - item
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,13 +18,13 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: item empty_paint_can
+# rustpower_2: item empty_paint_can
 
 Differs from the original (attribute, item), for content-author:
-- level 2 (item use): attribute 'is filled with dye to become a paint can' has no scenario testing it (a level-2 scenario with "covers": ['is filled with dye to become a paint can'] in planning/mods/redpower_2.contract/empty_paint_can.json)
+- level 2 (item use): attribute 'is filled with dye to become a paint can' has no scenario testing it (a level-2 scenario with "covers": ['is filled with dye to become a paint can'] in planning/mods/rustpower_2.contract/empty_paint_can.json)
 - stacks to 64 in the original; max_stack_size is 16
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

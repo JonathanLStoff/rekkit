@@ -7,7 +7,7 @@ priority: normal
 labels:
 - mod
 - mod:advanced_machines
-- needs:industrialcraft_2
+- needs:inrustrialcraft_2
 - path:mods/advanced_machines
 - tier:Std
 - wave:2

@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:5
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ blocked_by: ['@redpower-2-1']
 closed: 2026-11-12
 ---
 
-# redpower_2: 5 Extract assets
+# rustpower_2: 5 Extract assets
 
 ## Beads import
 
@@ -44,10 +44,10 @@ closed: 2026-11-12
 ### 2026-11-12T16:48:14Z · @beads-import
 
 [2026-11-01T19:51:22Z · Jonathan Stoff] [asset-smith] partial: raw extraction done; mapping pending spec
-Files: assets/extracted/redpower_2/INVENTORY.md
+Files: assets/extracted/rustpower_2/INVENTORY.md
 STATUS: partial
 TEXTURES: 15 sprite sheets, 23 guis, 2 standalone (DW20 2.0pr6); 12 sprite sheets, 19 guis (Tekkit 2.0pr5b2)
-SOUNDS: 0 (RedPower 2 ships no custom sounds; uses vanilla Minecraft sound events)
+SOUNDS: 0 (RustPower 2 ships no custom sounds; uses vanilla Minecraft sound events)
 UNMAPPED: mapping pending final mod spec
 GENERATED: none
 

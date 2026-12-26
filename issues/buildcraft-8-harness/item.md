@@ -6,13 +6,13 @@ status: open
 priority: normal
 epic: absurdly-gabby-corn
 labels:
-- mod:buildcraft
+- mod:buildrust
 - step:8
 - story
 blocked_by: ['@buildcraft-7-recheck']
 ---
 
-# buildcraft: 8 Harness
+# buildrust: 8 Harness
 
 ## Description
 

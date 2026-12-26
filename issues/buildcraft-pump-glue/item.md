@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: pump glue applies Action and offers the tank to the six sides
+# buildrust: pump glue applies Action and offers the tank to the six sides
 
 tick returns Lower, Take or Nothing; the glue must move the tube entity, clear the block when Take.clear, and call Pump::offer with the neighbour tank column each tick
 

@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,7 +18,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block buffer
+# rustpower_2: block buffer
 
 Differs from the original (attribute, facing, level, texture), for content-author:
 

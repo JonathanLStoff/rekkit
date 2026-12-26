@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: fuel item sprite and fluid look
+# buildrust: fuel item sprite and fluid look
 
 fuel has no sprite in the Java show output and the fluid has no client sprite
 

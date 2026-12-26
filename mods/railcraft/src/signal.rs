@@ -63,16 +63,6 @@ impl Aspect {
             0
         }
     }
-
-    /// `getTextureOffset`: green 0, the yellows 1, the reds 2, off 3. A blink uses its steady aspect's column.
-    pub fn texture_offset(self) -> u8 {
-        match self {
-            Aspect::Green => 0,
-            Aspect::BlinkYellow | Aspect::Yellow => 1,
-            Aspect::BlinkRed | Aspect::Red => 2,
-            Aspect::Off => 3,
-        }
-    }
 }
 
 /// `SignalAspect#mostRestrictive`: both missing gives red, one missing gives the other. Off against anything

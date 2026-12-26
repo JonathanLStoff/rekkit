@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft builders: read BuildCraftBuilders registration (lines 74-200) to confirm the seven filler pattern registrations and their recipe shapes; only six pattern classes found in the package
+# buildrust builders: read BuildRustBuilders registration (lines 74-200) to confirm the seven filler pattern registrations and their recipe shapes; only six pattern classes found in the package
 
 filler_patterns recipe list incomplete; the seventh pattern is unidentified
 

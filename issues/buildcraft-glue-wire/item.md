@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft glue: wire mining_well tick, Cell classification, drop distribution and removed_pipes
+# buildrust glue: wire mining_well tick, Cell classification, drop distribution and removed_pipes
 
 The domain returns Action Dig and Stop and the column list, but the glue must classify cells from the level, hand over drops (inventory, pipe, ground) before placing the pipe, and clear the column when the well breaks.
 

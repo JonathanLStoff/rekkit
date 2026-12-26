@@ -8,7 +8,7 @@ epic: redpower-play
 blocked_by: ['@play-tooling-flat', '@redpower-glue-min']
 ---
 
-# Run make play MOD=redpower_2 and confirm the window opens with the mod
+# Run make play MOD=rustpower_2 and confirm the window opens with the mod
 
 ## Description
 

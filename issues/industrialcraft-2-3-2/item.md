@@ -6,14 +6,14 @@ status: done
 priority: normal
 epic: industrialcraft-2
 labels:
-- mod:industrialcraft_2
+- mod:inrustrialcraft_2
 - step:3
 - story
 blocked_by: ['@industrialcraft-2-2-2']
 closed: 2026-12-24
 ---
 
-# industrialcraft_2: 3 Code
+# inrustrialcraft_2: 3 Code
 
 ## Description
 

@@ -6,9 +6,9 @@ status: fixed
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: slice eloraam/lighting/lighting1.png sprites 0,16,32,48 into asset-map.json and point lamp models at them
+# rustpower_2: slice eloraam/lighting/lighting1.png sprites 0,16,32,48 into asset-map.json and point lamp models at them
 
 textures dir and asset-map.json are not content-author owned; lamp, lamp_lit, lamp_inverted, inverted_lamp, lamp_inverted_lit still use vanilla redstone_lamp textures (contract-check texture failures)
 

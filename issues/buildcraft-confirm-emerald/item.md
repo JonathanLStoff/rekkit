@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm emerald pipe logic extends wood (liquid and item emerald refusals)
+# buildrust: confirm emerald pipe logic extends wood (liquid and item emerald refusals)
 
 emerald refusal of wood and wood refusal of emerald are inferred from the table note, not read in the Java
 

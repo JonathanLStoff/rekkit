@@ -65,10 +65,10 @@ Source: `assets/decompiled/appeng-rv9-i/appeng/`. Facts are what the listed code
 
 **Units**
 - Internal unit: "AE units" (the `storedPower` buffer). No separate unit name in these files.
-- BuildCraft MJ (`TilePoweredBase#init`): if `AppEng.PowerMJProxy` exists and `requirePower`, a provider is created and `configure(0, 1, 320, 8, 640)` is called. Parameter meanings: UNSURE (BuildCraft API not read).
+- BuildRust MJ (`TilePoweredBase#init`): if `AppEng.PowerMJProxy` exists and `requirePower`, a provider is created and `configure(0, 1, 320, 8, 640)` is called. Parameter meanings: UNSURE (BuildRust API not read).
   - Charging (`TilePoweredBase#g`): `want = (maxStoredPower - storedPower) / 5`; `used = pp.useEnergy(1.0, min(want, pp.getMaxEnergyStored()), true)`; `storedPower += used * 5`.
   - Conversion: **1 MJ = 5 AE units.**
-  - `powerRequest()` (BuildCraft receptor) = `(max - stored) / 5`, as an int.
+  - `powerRequest()` (BuildRust receptor) = `(max - stored) / 5`, as an int.
 - IC2 EU (`TilePoweredBase`, `IEnergySink`):
   - `acceptsEnergyFrom` always true. `getMaxSafeInput()` = 2048.
   - `demandsEnergy()` = floor((max - stored) / 2).
@@ -237,7 +237,7 @@ Source: `assets/decompiled/appeng-rv9-i/appeng/`. Facts are what the listed code
   - `simulateRemove`: same slot choice, returns a copy of the count but changes nothing.
   - `addItems(A)`: fills empty slots first with up to `min(stack limit, inventory max)`, then top-up matching slots (`isSameItem`) up to the stack limit. Returns leftover (or null if all placed). Calls `d()` only if something changed.
   - `simulateAdd(A)`: same, without writes.
-- `AdaptorISpecialInventory` (BuildCraft `ISpecialInventory`, direction `d`):
+- `AdaptorISpecialInventory` (BuildRust `ISpecialInventory`, direction `d`):
   - `removeItems`: `extractItem(true, dir, count)`; returns the single stack or null.
   - `simulateRemove`: same with `doRemove=false`; checks the filter.
   - `addItems`: `addItem(A, true, dir)` returns the number used; leftover = count - used, or null.
@@ -298,7 +298,7 @@ UNSURE:
 - Plain cable and `TileColorlessCable` drain, and `isColored()` for the colourless cable.
 - `TileWireless` and `TileAssemblerMB` drain values.
 - Link between a machine's own `storedPower` and the controller buffer (section 2).
-- BuildCraft `configure(0,1,320,8,640)` parameter meanings.
+- BuildRust `configure(0,1,320,8,640)` parameter meanings.
 - Exact `Platform.isSameItem` / `isSameItemType` rules (damage, NBT).
 - Fuzzy mode behaviour.
 - Which neighbour adaptor is chosen and when.

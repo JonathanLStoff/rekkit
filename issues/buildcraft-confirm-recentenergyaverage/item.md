@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm recentEnergyAverage is the mean of the 20-tick ring, set in the base tile
+# buildrust: confirm recentEnergyAverage is the mean of the 20-tick ring, set in the base tile
 
 Ledger::average assumes the mean truncated to an int; the field is set outside the methods that were read.
 

@@ -6,15 +6,15 @@ status: open
 priority: high
 labels:
 - mod
-- mod:buildcraft
+- mod:buildrust
 - needs:rekkit_core
-- path:mods/buildcraft
+- path:mods/buildrust
 - tier:Hard
 - wave:1
 beads_id: rk-juev
 ---
 
-# buildcraft
+# buildrust
 
 rk-dvp
 

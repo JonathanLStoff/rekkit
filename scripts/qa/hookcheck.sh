@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 PYTHON="$(scripts/fleet/python.sh 2>/dev/null || command -v python3 || command -v python)"
-MOD="${1:-redpower_2}"
+MOD="${1:-rustpower_2}"
 REV="$(git -C "$ROOT/horizon" rev-parse HEAD)"
 OUT="$ROOT/target/e2e/hookcheck"
 rm -rf "$OUT/incoming" "$OUT/fresh"

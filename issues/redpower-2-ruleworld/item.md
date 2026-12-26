@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: RuleWorld engine adapter + hook rules::connections into WireWorld
+# rustpower_2: RuleWorld engine adapter + hook rules::connections into WireWorld
 
 rules.rs is pure; nothing implements RuleWorld against the real world and network.rs computes its own masks
 

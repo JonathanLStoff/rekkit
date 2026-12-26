@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: attributes for every block and item (contract-check still flags them)
+# buildrust: attributes for every block and item (contract-check still flags them)
 
 features.json has no attributes yet; part mode adds them
 

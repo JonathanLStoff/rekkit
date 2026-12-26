@@ -14,7 +14,7 @@ Kinds and where each API lives:
 | Blast furnace | `blastFurnace.addRecipe` | section 6 |
 | Rock crusher | `rockCrusher.addRecipe` | section 7 |
 | Track recipes | `EnumTrack#registerRecipe` | section 8 |
-| External (needs another mod) | IC2, BuildCraft, Forestry | section 9 |
+| External (needs another mod) | IC2, BuildRust, Forestry | section 9 |
 
 Config conditions: "sub-block X" means `RailcraftConfig.isSubBlockEnabled("rc.<tag>")` and the module is loaded. Most machine recipes sit behind that check. "cart X" means `isCartEnabled`. "recipe X" means `getRecipeConfig("<key>")`, default in the config list of `registry.md` section 5.
 
@@ -202,9 +202,9 @@ Signal Tuner and Signal Block Surveyor recipes (in `blocks/signals`):
 |---|---|---|---|
 | Iron Ingot x1 | `NNN / NNN / NNN` | N `"nuggetIron"` (ore dict) | ItemNugget:36 |
 | Steel Ingot x1 | `NNN / NNN / NNN` | N `"nuggetSteel"` | ItemNugget:37 |
-| Iron Gear (BuildCraft output) | section 9 | | ItemGear:73 |
-| Steel Gear x1 | `_I_ / ISI / _I_` | I `"ingotSteel"`, S stone gear (BuildCraft) | ItemGear:77 (section 9) |
-| Gold-Plate Gear x1 | `_G_ / GSG / _G_` | G gold nugget (`up.bq`), S stone gear (BuildCraft) | ItemGear:76 (section 9) |
+| Iron Gear (BuildRust output) | section 9 | | ItemGear:73 |
+| Steel Gear x1 | `_I_ / ISI / _I_` | I `"ingotSteel"`, S stone gear (BuildRust) | ItemGear:77 (section 9) |
+| Gold-Plate Gear x1 | `_G_ / GSG / _G_` | G gold nugget (`up.bq`), S stone gear (BuildRust) | ItemGear:76 (section 9) |
 
 ### 1.9 Track blocks (`EnumTrack`)
 
@@ -450,8 +450,8 @@ Tracks with no recipe in this list (no `registerRecipe` line): ELEVATOR track is
 
 ## 9. External recipes (need another mod, one line each)
 
-- Iron Gear (`ItemGear` line 73): output is BuildCraft's iron gear; needs BuildCraft `stoneGearItem`.
-- Gold-Plate Gear (`ItemGear:76`) and Steel Gear (`ItemGear:77`): need BuildCraft stone gear.
+- Iron Gear (`ItemGear` line 73): output is BuildRust's iron gear; needs BuildRust `stoneGearItem`.
+- Gold-Plate Gear (`ItemGear:76`) and Steel Gear (`ItemGear:77`): need BuildRust stone gear.
 - IC2 Energy Loader (`ModuleIC2:41`), Energy Unloader (`ModuleIC2:47`): IC2 items through `EnumMachineGamma.ENERGY_*`; shapes not read (UNSURE).
 - IC2 Energy Detector (`ModuleIC2:113-114`): `"ingotTin"` ore dict; needs IC2 or another tin source.
 - IC2 Batbox, MFE, MFSU Carts (`ModuleIC2:122,132,142`): shape `E / M`, E = IC2 batbox/MFE/MFSU, M = minecart (`up.az`); shapeless back to minecart (`ModuleIC2:123,133,143`).

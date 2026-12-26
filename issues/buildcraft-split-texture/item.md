@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: split texture numbers from behaviour in pipe attributes
+# buildrust: split texture numbers from behaviour in pipe attributes
 
 Attributes like stone item pipe, texture 29; refuses cobblestone pipes mix an unmeasurable texture with a measurable joins rule, so no scenario can cover them without overclaiming.
 

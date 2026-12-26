@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: wooden liquid exclusion list (woodenPipe.liquid.exclusion) is not modelled
+# buildrust: wooden liquid exclusion list (woodenPipe.liquid.exclusion) is not modelled
 
 The original's PipeManager.canExtractLiquids and the config exclusion stop a wooden pipe from pulling from excluded blocks. Not in the pure logic; the glue must pass tank_in_front as false for them.
 

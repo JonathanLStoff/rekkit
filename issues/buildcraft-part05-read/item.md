@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft part05: read RenderEngine, engine getTextureFile, OilBucketHandler, ItemBucketOil, GuiAdvancedInterface gauges, render models for hopper, refinery and tank
+# buildrust part05: read RenderEngine, engine getTextureFile, OilBucketHandler, ItemBucketOil, GuiAdvancedInterface gauges, render models for hopper, refinery and tank
 
 sheet tiles, shapes and tank gauge positions still unverified
 

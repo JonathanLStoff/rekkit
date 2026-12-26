@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm Utils.liquidFromBlockId amount and amq.E.cm are 1000 mB and still water
+# buildrust: confirm Utils.liquidFromBlockId amount and amq.E.cm are 1000 mB and still water
 
 BLOCK_MB and WATER are inferred, not read from the Java
 

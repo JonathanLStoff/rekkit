@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: quarry 64x64 land-mark cap is not in the Java
+# buildrust: quarry 64x64 land-mark cap is not in the Java
 
 Outline 3.1 says land marks give up to 64x64, but setBoundaries only falls back to the default when a side is under 3 or xSize*zSize>>8 reaches the chunk ticket depth. Check the spec text and the contract scenario.
 

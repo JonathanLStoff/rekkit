@@ -7,7 +7,7 @@ priority: normal
 epic: buildcraft-3-code
 labels:
 - key:part03-markers-glue
-- mod:buildcraft
+- mod:buildrust
 - role:hook-engineer
 - step:3
 - ticket
@@ -15,15 +15,15 @@ blocked_by: ['@buildcraft-marker-path', '@buildcraft-block-content', '@buildcraf
 closed: 2026-12-24
 ---
 
-# buildcraft: Marker and path marker glue: tick, wrench, box to logic
+# buildrust: Marker and path marker glue: tick, wrench, box to logic
 
-Glue for marker and path_marker on the marker logic: place and break update the box, link on placement with the nearest marker, signals drawn as lasers. Namespace check buildcraft: before acting. Done: contract-check clean for marker and path_marker; their L2 and L4 scenarios pass.
+Glue for marker and path_marker on the marker logic: place and break update the box, link on placement with the nearest marker, signals drawn as lasers. Namespace check buildrust: before acting. Done: contract-check clean for marker and path_marker; their L2 and L4 scenarios pass.
 
 Size: ~120k tokens.
 Covers: marker, path_marker
 Read first: spec 5. Hazards and Hooks, 3.7 Architect Table, Builder & Filler
 Java: TileMarker:131-157, TilePathMarker:66-81
-Files: mods/buildcraft/hooks/src/glue/builders.rs
+Files: mods/buildrust/hooks/src/glue/builders.rs
 
 ## Comments
 

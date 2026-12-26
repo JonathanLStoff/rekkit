@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: assembly table GUI ids (meta 0/1) may collide with GUI 30/31 ids
+# buildrust: assembly table GUI ids (meta 0/1) may collide with GUI 30/31 ids
 
 GuiHandler id mapping not read; confirm before the GUI ticket
 

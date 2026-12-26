@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: declare library.rs in builders/mod.rs
+# buildrust: declare library.rs in builders/mod.rs
 
 library.rs is written but not in the module tree, so it is neither compiled nor linted; add the module line in mod.rs (owner of that file).
 

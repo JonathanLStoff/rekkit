@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: names for Eternal Spring, Pipe Facade and Pipe block not in code
+# buildrust: names for Eternal Spring, Pipe Facade and Pipe block not in code
 
 names are placeholders; confirm against lang files
 

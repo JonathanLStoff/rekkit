@@ -1,9 +1,9 @@
 | Priority | Mod | Why it matters |
 |---|---|---|
-| 1 | RedPower 2 | Complex wiring, logic, microblocks, and automation |
-| 2 | BuildCraft | Pipes, quarries, engines, and automated resource extraction |
-| 3 | IndustrialCraft 2 | Electrical power, industrial machines, and processing |
-| 4 | Equivalent Exchange 2 | Transmutation and resource conversion |
+| 1 | RustPower 2 | Complex wiring, logic, microblocks, and automation |
+| 2 | BuildRust | Pipes, quarries, engines, and automated resource extraction |
+| 3 | InrustrialCraft 2 | Electrical power, industrial machines, and processing |
+| 4 | Equivalent Rust 2 | Transmutation and resource conversion |
 | 5 | Railcraft | Rail transport and industrial logistics |
 | 6 | Thermal Expansion | Processing machines and energy systems |
 | 7 | Forestry | Automated farming and production chains |

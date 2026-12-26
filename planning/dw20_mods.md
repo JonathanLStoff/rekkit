@@ -1,7 +1,7 @@
 | # | Mod | Primary purpose |
 |---:|---|---|
 | 1 | Applied Energistics | Digital item storage and automation |
-| 2 | BuildCraft 3 | Pipes, engines, quarries, and automation |
+| 2 | BuildRust 3 | Pipes, engines, quarries, and automation |
 | 3 | Charge Pads | Wireless charging |
 | 4 | CodeChickenCore | Shared library and modding utilities |
 | 5 | ChickenChunks | Chunk loading |
@@ -15,7 +15,7 @@
 | 13 | Forestry | Forestry, bees, trees, and automated farming |
 | 14 | Gravitation Suite | Advanced IndustrialCraft equipment |
 | 15 | Gravity Gun | Gravity Gun-inspired item manipulation |
-| 16 | IndustrialCraft 2 | Industrial machines, electricity, and processing |
+| 16 | InrustrialCraft 2 | Industrial machines, electricity, and processing |
 | 17 | Inventory Tweaks | Inventory sorting |
 | 18 | Iron Chests | Expanded storage |
 | 19 | Minecraft Forge | Modding framework |
@@ -29,7 +29,7 @@
 | 27 | OmniTools | Utility tools and wrench functionality |
 | 28 | Portal Gun | Portal-based transportation |
 | 29 | Railcraft | Advanced railway systems |
-| 30 | RedPower 2 | Wiring, logic, machines, microblocks, and automation |
+| 30 | RustPower 2 | Wiring, logic, machines, microblocks, and automation |
 | 31 | Rei's Minimap | Minimap and waypoints |
 | 32 | Soul Shards | Mob collection and spawning mechanics |
 | 33 | Steve's Carts 2 | Customizable automated minecarts |

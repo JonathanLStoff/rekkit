@@ -6,7 +6,7 @@ status: done
 priority: normal
 epic: absurdly-gabby-corn
 labels:
-- mod:buildcraft
+- mod:buildrust
 - step:2
 - story
 blocked_by: ['@buildcraft-1-spec']
@@ -14,7 +14,7 @@ closed: 2026-12-24
 closed_by: claude
 ---
 
-# buildcraft: 2 Scaffold
+# buildrust: 2 Scaffold
 
 ## Description
 

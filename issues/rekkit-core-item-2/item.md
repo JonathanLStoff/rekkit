@@ -7,7 +7,7 @@ priority: normal
 epic: rekkit-core-3
 labels:
 - core
-- for:buildcraft
+- for:buildrust
 ---
 
 # rekkit_core: item registry query for max durability and container item

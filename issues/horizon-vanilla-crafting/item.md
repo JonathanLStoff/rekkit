@@ -9,4 +9,4 @@ epic: buildcraft-3-code
 
 # horizon: vanilla crafting GUI texture path for the auto workbench background
 
-Java binds /gui/crafting.png; no buildcraft content copy; path minecraft:textures/gui/container/crafting_table.png is unverified
+Java binds /gui/crafting.png; no buildrust content copy; path minecraft:textures/gui/container/crafting_table.png is unverified

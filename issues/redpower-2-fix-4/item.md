@@ -6,9 +6,9 @@ status: fixed
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: fix missing texture references in buffer, buffer_chest and relay models
+# rustpower_2: fix missing texture references in buffer, buffer_chest and relay models
 
 replace invalid minecraft:block/chest with minecraft:block/barrel_side and hopper_side with hopper_outside
 
@@ -36,8 +36,8 @@ replace invalid minecraft:block/chest with minecraft:block/barrel_side and hoppe
 ### 2026-11-12T16:48:04Z · @beads-import
 
 [2026-11-02T00:07:54Z · Jonathan Stoff] [content-author] done: Fix missing texture references in buffer, buffer_chest and relay models
-Files: mods/redpower_2/content/assets/redpower_2/models/block/buffer.json, mods/redpower_2/content/assets/redpower_2/models/block/buffer_chest.json, mods/redpower_2/content/assets/redpower_2/models/block/relay.json
+Files: mods/rustpower_2/content/assets/rustpower_2/models/block/buffer.json, mods/rustpower_2/content/assets/rustpower_2/models/block/buffer_chest.json, mods/rustpower_2/content/assets/rustpower_2/models/block/relay.json
 STATUS: done
 COUNTS: 121 blocks, 99 items, 136 recipes, 121 loot tables, 221 lang keys
-CHECK: make check-mods MOD=redpower_2 COMPLETE=1 passed
+CHECK: make check-mods MOD=rustpower_2 COMPLETE=1 passed
 MISSING: none

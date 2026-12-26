@@ -1,0 +1,204 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "front": "eloraam/machine/machine1.png#48",
+    "back": "eloraam/machine/machine1.png#56",
+    "side": "eloraam/machine/machine1.png#55",
+    "top": "eloraam/machine/machine1.png#53",
+    "bottom": "eloraam/machine/machine1.png#48"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Deployer",
+    "slots": [
+      [
+        62,
+        17
+      ],
+      [
+        80,
+        17
+      ],
+      [
+        98,
+        17
+      ],
+      [
+        62,
+        35
+      ],
+      [
+        80,
+        35
+      ],
+      [
+        98,
+        35
+      ],
+      [
+        62,
+        53
+      ],
+      [
+        80,
+        53
+      ],
+      [
+        98,
+        53
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "holds 9 inventory slots for items to deploy",
+      "for": [
+        "deployer"
+      ],
+      "level": 3,
+      "covers": [
+        "holds 9 inventory slots for items to deploy"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:deployer"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "simulates right-click with held item on redstone pulse",
+      "for": [
+        "deployer"
+      ],
+      "level": 4,
+      "covers": [
+        "simulates right-click with held item on redstone pulse"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:deployer[facing=west]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            0,
+            0,
+            "minecraft:stone",
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps its inventory when its chunk reloads",
+      "for": [
+        "deployer"
+      ],
+      "level": 5,
+      "covers": [
+        "keeps its inventory when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:deployer[facing=east]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            9
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==9"
+          ]
+        }
+      ]
+    }
+  ]
+}

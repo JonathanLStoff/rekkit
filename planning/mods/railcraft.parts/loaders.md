@@ -32,7 +32,7 @@ Status: part 1 (gamma machines), part 2 (alpha and beta: feed station, anchors, 
 - `TileLoaderBase` (extends `TileMachineItem`, implements IHasCart, IWrenchable):
   - `invCarts`: 2 phantom cart filter slots (`PhantomInventory(2)`). Slot 0 and 1.
   - `currentCart`: the cart in front now. `hasMinecart()` = not null.
-  - `sendCart`: set by the BuildCraft action `SEND_CART`. The next stopping cart is treated as a send cart (the machine releases it). Cleared by `cartSent()`.
+  - `sendCart`: set by the BuildRust action `SEND_CART`. The next stopping cart is treated as a send cart (the machine releases it). Cleared by `cartSent()`.
   - `canUpdate()` is always true: `g()` runs every tick.
   - Redstone: connects on all sides. `isPoweringTo(side)` is true only while `powered` and the block on the opposite side is accepted by `alr.e(id)` or one of three block ids `amq.ay`, `amq.bl`, `amq.bk` (UNSURE which blocks; probably track types).
   - `setPowered(p)` on change sends a neighbour block update.

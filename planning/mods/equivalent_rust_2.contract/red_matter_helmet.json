@@ -1,0 +1,102 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#83",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "red_matter_helmet"
+      ],
+      "name": "red_matter_helmet reduces other damage (2)",
+      "level": 2,
+      "covers": [
+        "worn, reduces other helmet damage by 20%, up to 150 points, and it takes no durability damage"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "bare"
+        },
+        {
+          "equip": "equivalent_rust_2:red_matter_helmet",
+          "slot": "head"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn <= $bare * 0.80"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_matter_helmet"
+      ],
+      "name": "red_matter_helmet takes no durability (2)",
+      "level": 2,
+      "covers": [
+        "worn, reduces other helmet damage by 20%, up to 150 points, and it takes no durability damage"
+      ],
+      "steps": [
+        {
+          "equip": "equivalent_rust_2:red_matter_helmet[damage=100]",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "dur_before",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "dur_after",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dur_before == 100"
+        },
+        {
+          "expect_value": "$worn > 0"
+        },
+        {
+          "expect_value": "$dur_after == $dur_before"
+        }
+      ]
+    }
+  ]
+}

@@ -7,10 +7,10 @@ priority: normal
 labels:
 - key:part16-transposer-relay
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs-split
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder
 - step:3
 - ticket
@@ -22,7 +22,7 @@ blocked_by: ['@redpower-2-base', '@redpower-2-relay', '@redpower-2-pneumatic-2',
 closed: 2026-11-12
 ---
 
-# redpower_2: Logistics Machines: Transposer suction/vacuum and Relay auto-ejection
+# rustpower_2: Logistics Machines: Transposer suction/vacuum and Relay auto-ejection
 
 Implement Transposer (vacuums nearby dropped entities or extracts single item stack from adjacent inventory on redstone pulse, feeding rear tube) and Relay (9-slot buffer inventory automatically ejecting one stack every 10 ticks into connected pneumatic network). Done: contract-check clean for transposer and relay; Level 1, 3, 4 scenarios passing.
 
@@ -30,7 +30,7 @@ Size: ~110k tokens.
 Covers: transposer, relay
 Read first: spec 3.2 Tube & Logistics Machines, 6.1 Blocks (121 entries)
 Java: TileTranspose#suckEntities, TileTranspose#handleExtract, TileTranspose#drainBuffer, TileRelay#onTileTick, TileRelay#handleExtract
-Files: mods/redpower_2/src/machines/transposer.rs, mods/redpower_2/src/machines/relay.rs, planning/mods/redpower_2.contract/transposer.json, planning/mods/redpower_2.contract/relay.json
+Files: mods/rustpower_2/src/machines/transposer.rs, mods/rustpower_2/src/machines/relay.rs, planning/mods/rustpower_2.contract/transposer.json, planning/mods/rustpower_2.contract/relay.json
 
 ## Beads import
 

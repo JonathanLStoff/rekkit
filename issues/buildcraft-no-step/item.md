@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: no step kind measures gates, wire signals, facade sneak-use or power explosions
+# buildrust: no step kind measures gates, wire signals, facade sneak-use or power explosions
 
 About 60 pipe attributes (gates, wires, facades, power pipes) need a gate-set NBT key, a wire signal read and a sneak-use step before they can be covered.
 

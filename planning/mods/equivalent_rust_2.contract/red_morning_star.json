@@ -1,0 +1,367 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#72",
+  "max_stack": 1,
+  "durability": 84,
+  "max_charge": 4,
+  "scenarios": [
+    {
+      "for": [
+        "red_morning_star"
+      ],
+      "name": "red_morning_star hits for 21 (2)",
+      "level": 2,
+      "covers": [
+        "hits for 21 damage"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_rust_2:red_morning_star",
+          "count": 1
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:100f,active_effects:[{id:'minecraft:fire_resistance',duration:-1}],attributes:[{id:'minecraft:max_health',base:100.0},{id:'minecraft:armor',base:0.0}]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "whole"
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($whole - $left - 21) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_morning_star"
+      ],
+      "name": "red_morning_star vein mines ore (2)",
+      "level": 2,
+      "covers": [
+        "right click on ore at charge 1 or more vein mines the ore, free"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:coal_ore"
+          ]
+        },
+        {
+          "give": "equivalent_rust_2:klein_star_ein[custom_data={points:'50000'}]",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_rust_2:red_morning_star[custom_data={charged:'{\"charge\":1}'}]",
+          "count": 1
+        },
+        {
+          "use": "equivalent_rust_2:red_morning_star[custom_data={charged:'{\"charge\":1}'}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:coal_ore",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_morning_star"
+      ],
+      "name": "red_morning_star breaks hammer area (2)",
+      "level": 2,
+      "covers": [
+        "right click on a rock block at charge 1 or more breaks the hammer area, 1 fuel per block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "equivalent_rust_2:klein_star_ein[custom_data={points:'50000'}]",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_rust_2:red_morning_star[custom_data={charged:'{\"charge\":1}'}]",
+          "count": 1
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            "minecraft:stone"
+          ],
+          "save": "before"
+        },
+        {
+          "use": "equivalent_rust_2:red_morning_star[custom_data={charged:'{\"charge\":1}'}]",
+          "on": [
+            1,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            "minecraft:stone"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$after < $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_morning_star"
+      ],
+      "name": "red_morning_star hammer mode breaks wall (2)",
+      "level": 2,
+      "covers": [
+        "the extra key toggles hammer mode when no tool mode is set, otherwise it cycles the tool mode"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "equivalent_rust_2:red_morning_star",
+          "count": 1
+        },
+        {
+          "key": "c",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "c",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

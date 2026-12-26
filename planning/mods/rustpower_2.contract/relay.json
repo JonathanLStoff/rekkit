@@ -1,0 +1,306 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "front": "eloraam/machine/machine1.png#89",
+    "back": "eloraam/machine/machine1.png#58",
+    "side": "eloraam/machine/machine1.png#90",
+    "top": "eloraam/machine/machine1.png#93",
+    "bottom": "eloraam/machine/machine1.png#58"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Relay",
+    "slots": [
+      [
+        62,
+        17
+      ],
+      [
+        80,
+        17
+      ],
+      [
+        98,
+        17
+      ],
+      [
+        62,
+        35
+      ],
+      [
+        80,
+        35
+      ],
+      [
+        98,
+        35
+      ],
+      [
+        62,
+        53
+      ],
+      [
+        80,
+        53
+      ],
+      [
+        98,
+        53
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "holds 9 inventory slots in GUI",
+      "for": [
+        "relay"
+      ],
+      "level": 1,
+      "covers": [
+        "holds 9 inventory slots in GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:relay"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "rustpower_2:relay"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "automatically ejects items into connected tube every 10 ticks",
+      "for": [
+        "relay"
+      ],
+      "level": 4,
+      "covers": [
+        "automatically ejects items into connected tube every 10 ticks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:relay[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            5
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps its inventory when its chunk reloads",
+      "for": [
+        "relay"
+      ],
+      "level": 5,
+      "covers": [
+        "keeps its inventory when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:relay[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            9
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:gold_ingot",
+            4
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:gold_ingot",
+            "==4"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:gold_ingot",
+            "==4"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==9"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:gold_ingot",
+            "==4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "holds 9 inventory slots in GUI",
+      "for": [
+        "relay"
+      ],
+      "level": 3,
+      "covers": [
+        "holds 9 inventory slots in GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:relay[facing=west]"
+          ]
+        },
+        {
+          "command": "data merge block ~1 ~ ~2 {Items:[{Slot:0b,id:\"minecraft:gold_ingot\",count:1},{Slot:8b,id:\"minecraft:iron_ingot\",count:3}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "\"slot\": 308, \"stack\": \\{\"count\": 3[^}]*minecraft:iron_ingot"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    }
+  ]
+}

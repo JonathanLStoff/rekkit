@@ -7,7 +7,7 @@ priority: normal
 labels:
 - mod
 - mod:tubestuff
-- needs:redpower_2
+- needs:rustpower_2
 - path:mods/tubestuff
 - tier:Std
 - wave:2

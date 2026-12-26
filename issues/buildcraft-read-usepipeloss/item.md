@@ -8,9 +8,9 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: read usePipeLoss default and BuildCraftTransport.diamondTextures
+# buildrust: read usePipeLoss default and BuildRustTransport.diamondTextures
 
-BuildCraftTransport:142-144 and diamond texture indices are not read; part06-power and part06-art-pipes need them.
+BuildRustTransport:142-144 and diamond texture indices are not read; part06-power and part06-art-pipes need them.
 
 ## Comments
 

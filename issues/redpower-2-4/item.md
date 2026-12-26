@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:4
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ blocked_by: ['@redpower-2-3-2']
 closed: 2026-11-12
 ---
 
-# redpower_2: 4 Check
+# rustpower_2: 4 Check
 
 ## Beads import
 
@@ -36,5 +36,5 @@ closed: 2026-11-12
 ### 2026-11-12T16:48:14Z · @beads-import
 
 [2026-11-01T21:01:02Z · Jonathan Stoff] [parity-critic] failed: Check failed: Athame/Vorpal/Disjunction formulas and decapitation hazard missing (blocker); BLOCK_IDS/ITEM_IDS truncated; sickle radius missing.
-Parity Check Report: redpower_2 (rk-qst.4 - Step 4 Check)
+Parity Check Report: rustpower_2 (rk-qst.4 - Step 4 Check)
 VERDICT: fail

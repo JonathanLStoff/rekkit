@@ -6,13 +6,13 @@ status: open
 priority: normal
 epic: industrialcraft-2
 labels:
-- mod:industrialcraft_2
+- mod:inrustrialcraft_2
 - step:9
 - story
 blocked_by: ['@industrialcraft-2-8']
 ---
 
-# industrialcraft_2: 9 Package
+# inrustrialcraft_2: 9 Package
 
 ## Description
 

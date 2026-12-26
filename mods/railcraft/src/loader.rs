@@ -264,7 +264,7 @@ pub struct Filter {
 pub struct Gate {
     /// The redstone out. On releases the cart.
     pub powered: bool,
-    /// A BuildCraft order that the next cart is a send cart (`sendCart`).
+    /// A BuildRust order that the next cart is a send cart (`sendCart`).
     pub send: bool,
     cart: Option<u128>,
     cart_send: bool,

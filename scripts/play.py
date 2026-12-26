@@ -7,7 +7,7 @@ A new world, "Rekkit test" (creative), gets a showcase plot first: every block o
 in a row per mod at y=100, from x=0. Close the game window when done; run it again to come back.
 
 Usage:
-  make play MOD=redpower_2         one mod
+  make play MOD=rustpower_2         one mod
   make play                         every mod
   python3 scripts/play.py [--mod a,b] [--fresh] [--offscreen]
 """

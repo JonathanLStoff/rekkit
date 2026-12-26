@@ -6,15 +6,15 @@ status: needs-info
 priority: high
 labels:
 - mod
-- mod:industrialcraft_2
+- mod:inrustrialcraft_2
 - needs:rekkit_core
-- path:mods/industrialcraft_2
+- path:mods/inrustrialcraft_2
 - tier:Hard
 - wave:1
 beads_id: rk-03c1
 ---
 
-# industrialcraft_2
+# inrustrialcraft_2
 
 rk-x3e
 
@@ -30,4 +30,4 @@ rk-x3e
 
 ### 2026-12-25T02:26:45Z · @claude
 
-Blocked on a person: Minecraft 26.4.1 is not on this PC, so nothing has run in a game. Contract-check has 4 facts left that no harness step can read (solar panel sun icon, wind mill gauges, water mill without storage bar, seed bag tooltip at scan 4): check by eye. Code is done, gate green, packaged in target/package/industrialcraft_2.
+Blocked on a person: Minecraft 26.4.1 is not on this PC, so nothing has run in a game. Contract-check has 4 facts left that no harness step can read (solar panel sun icon, wind mill gauges, water mill without storage bar, seed bag tooltip at scan 4): check by eye. Code is done, gate green, packaged in target/package/inrustrialcraft_2.

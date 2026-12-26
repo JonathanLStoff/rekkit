@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """play.py start MOD BINS [draw]: opens one game with the mod and leaves it running; play.py stop ends it.
-MOD may be several, joined with + (redpower_2+buildcraft), as native_build.sh built them.
+MOD may be several, joined with + (rustpower_2+buildrust), as native_build.sh built them.
 play.py do 'words...' ['words...' ...]: horizon-ctl commands, one reply a line ("/x" is chat command x; "~n" waits n ticks).
 "> X Y Z [FEET]" stands north of a block (two away, feet at height FEET or two below it) and right-clicks it; "slot N [right] [shift]" clicks a slot of the
 open menu (0-35 the player's, the menu's own from 300); "slots" lists the open menu in one line,

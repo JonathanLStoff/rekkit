@@ -6,9 +6,9 @@ status: fixed
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:5
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-5
 closed: 2026-11-12
 ---
 
-# redpower_2 features.json: wrong world1.png indexes for ores, rubber_leaves, rubber_log
+# rustpower_2 features.json: wrong world1.png indexes for ores, rubber_leaves, rubber_log
 
 BlockCustomOre.a returns 32+meta, BlockCustomLeaves 48, BlockCustomLog side 50/top 51; features.json says 0-7, 52, 51. Spec-writer should correct so contract-check stops flagging correct textures.
 

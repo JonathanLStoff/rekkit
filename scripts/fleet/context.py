@@ -23,8 +23,8 @@ ROOT = tracker.main_checkout()
 PACKS = ("tekkit", "direwolf20", "agrarian")
 # Archive names that do not contain the mod id: regexes on the name lowercased without punctuation.
 ALIASES = {
-    "industrialcraft_2": ["^ic2(?!nuclear)", "industrialcraft"], "ic2_nuclear_control": ["nuclearcontrol"],
-    "equivalent_exchange_2": ["^ee2"], "equivalent_exchange_3": ["^ee3"], "gravitation_suite": ["gravisuite"],
+    "inrustrialcraft_2": ["^ic2(?!nuclear)", "industrialcraft"], "ic2_nuclear_control": ["nuclearcontrol"],
+    "equivalent_rust_2": ["^ee2"], "equivalent_exchange_3": ["^ee3"], "gravitation_suite": ["gravisuite"],
     "wireless_redstone_cbe": ["wrcbe", "wirelessredstone"], "obsidian_pressure_plates": ["obsidiplates"],
     "xenos_reliquary": ["xreliquary"], "applied_energistics": ["appeng"], "balkons_weaponmod": ["weaponmod"],
     "dimensional_anchors": ["dimanchor", "dimensionalanchor"], "iron_chests": ["ironchest"],

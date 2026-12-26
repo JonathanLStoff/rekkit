@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part16-worldgen
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder
 - step:3
 - ticket
@@ -21,7 +21,7 @@ blocked_by: ['@redpower-2-world-3', '@redpower-2-world-5']
 closed: 2026-11-12
 ---
 
-# redpower_2: World Generation: Ore clusters, Marble veins, Basalt volcanoes & Rubber trees
+# rustpower_2: World Generation: Ore clusters, Marble veins, Basalt volcanoes & Rubber trees
 
 Implement world generation features: Custom ore vein distribution (Ruby, Sapphire, Silver, Tin, Copper, Tungsten, Nikolite Y-ranges and cluster sizes), Marble pockets in Y 32..63, Basalt volcano cones with internal magma chambers and lava tubes, and Jungle rubber tree distribution. Includes WorldEvents hook. Done: world generation unit and integration tests passing; Level 4 scenario verifying terrain feature generation.
 
@@ -29,7 +29,7 @@ Size: ~140k tokens.
 Covers: world_generation
 Read first: spec 5. World Generation & Resources
 Java: WorldGenHandler#generate, WorldGenCustomOre#a, WorldGenMarble#a, WorldGenVolcano#a, WorldGenRubberTree#a, WorldEvents#onBonemeal
-Files: mods/redpower_2/src/world/gen.rs, mods/redpower_2/src/world/events.rs
+Files: mods/rustpower_2/src/world/gen.rs, mods/rustpower_2/src/world/events.rs
 
 ## Beads import
 

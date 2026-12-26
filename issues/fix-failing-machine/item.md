@@ -6,9 +6,9 @@ status: fixed
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ closed: 2026-11-12
 
 # Fix failing machine::pipe::tests::tank_fills_and_drains_pipe
 
-fails in redpower_2 cargo test, unrelated to GUI
+fails in rustpower_2 cargo test, unrelated to GUI
 
 ## Beads import
 

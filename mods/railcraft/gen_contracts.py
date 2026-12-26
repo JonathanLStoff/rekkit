@@ -267,7 +267,7 @@ def item_entries():
 EXTRA = {
     "sulfur": {"not_vanilla": "Railcraft's Sulfur is a dust for gunpowder; Minecraft's sulfur is a building block"},
     "blast_furnace": {"not_vanilla": "Railcraft's Blast Furnace Brick is a multiblock brick, not vanilla's furnace"},
-    "iron_gear": {"shared_with": "buildcraft"},
+    "iron_gear": {"shared_with": "buildrust"},
 }
 
 
@@ -488,7 +488,7 @@ def outline_fields(contracts):
     for name, top in BOX_TOP.items():
         contracts[name]["faces"] = {"top": f"{RAIL_SHEET}#{top}", "bottom": f"{RAIL_SHEET}#{top}", "side": f"{RAIL_SHEET}#92"}
     contracts["elevator_track"]["faces"] = {"all": "railcraft/client/textures/tracks.png#85"}  # 84 + 1 unpowered, placed
-    # Engines draw their body with RenderPneumaticEngine from one file per engine (buildcraft engines use files too).
+    # Engines draw their body with RenderPneumaticEngine from one file per engine (buildrust engines use files too).
     for name, file in (("engine_steam_low", "steam_low"), ("engine_steam_high", "steam_high"), ("engine_steam_hobby", "steam_hobby")):
         contracts[name]["faces"] = {"all": f"railcraft/client/textures/engines/{file}.png"}
     # steam oven: the invalid-structure faces (machines.md); the valid-structure front differs per position

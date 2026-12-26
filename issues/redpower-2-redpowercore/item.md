@@ -7,10 +7,10 @@ priority: normal
 labels:
 - key:part03-core-lifecycle
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs-split
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:hook-engineer
 - step:3
 - ticket
@@ -22,14 +22,14 @@ blocked_by: ['@redpower-2-red-3', '@redpower-2-pneumatic-6', '@redpower-2-sub-4'
 closed: 2026-11-12
 ---
 
-# redpower_2: RedPowerCore module lifecycle, network handling and native hook wiring
+# rustpower_2: RedPowerCore module lifecycle, network handling and native hook wiring
 
 Implement RedPowerCore lifecycle registration, subsystem initialization hooks, network packet dispatch, and GUI event routing. Binds native hooks for block entity tick loops, block entity descriptions, and crafting callbacks. Done: mixin compilation clean and native hooks initialize core subsystems on mod load.
 
 Size: ~90k tokens.
 Read first: spec 1. Overview & Version Target, 10. Hooks Needed
 Java: mod_RedPowerCore#initialize, mod_RedPowerCore#init_guihandler, mod_RedPowerCore#renderWorldBlock, mod_RedPowerCore#takenFromCrafting, mod_RedPowerCore#takenFromFurnace
-Files: mods/redpower_2/native/mixins/redpower_2/core_init.rs
+Files: mods/rustpower_2/native/mixins/rustpower_2/core_init.rs
 
 ## Beads import
 

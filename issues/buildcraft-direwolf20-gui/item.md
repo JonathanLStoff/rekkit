@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: Direwolf20 GUI layouts and textures not read
+# buildrust: Direwolf20 GUI layouts and textures not read
 
 Tekkit build is server-only; GUI slots and faces need the Direwolf20 client classes
 

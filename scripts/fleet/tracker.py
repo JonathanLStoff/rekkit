@@ -577,8 +577,8 @@ TICKET_SCHEMA = f"""planning/mods/<id>.tickets/<part>.json, one file per part (k
   "step": 3,                                   # the story it is under (3 Code; 5, 6 assets)
   "effort_k": 120,                             # aimed at <= {TICKET_BUDGET_K} (thousand tokens, reading included)
   "covers": ["solar_panel"],                   # outline ids (blocks, items, features) it makes work
-  "files": ["mods/redpower_2/src/blutricity/solar.rs",
-            "planning/mods/redpower_2.contract/solar_panel.json"],   # at most {TICKET_MAX_FILES}
+  "files": ["mods/rustpower_2/src/blutricity/solar.rs",
+            "planning/mods/rustpower_2.contract/solar_panel.json"],   # at most {TICKET_MAX_FILES}
   "spec": ["2.5 Blutricity Power Grid"],       # spec headings; spec + java at most {TICKET_MAX_READS}
   "java": ["TileSolarPanel#updateEntity", "BlockMachinePanel#getBlockTexture"],
   "after": ["part12-bluewire-grid"],           # keys that must be closed first

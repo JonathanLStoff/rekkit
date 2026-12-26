@@ -6,15 +6,15 @@ status: open
 priority: high
 labels:
 - mod
-- mod:industrialcraft_2
+- mod:inrustrialcraft_2
 - needs:rekkit_core
-- path:mods/industrialcraft_2
+- path:mods/inrustrialcraft_2
 - tier:Hard
 - wave:1
 beads_id: rk-x3e
 ---
 
-# industrialcraft_2
+# inrustrialcraft_2
 
 spec exists; gap check
 

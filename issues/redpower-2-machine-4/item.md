@@ -7,10 +7,10 @@ priority: normal
 labels:
 - key:part07-machine-registration
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs-split
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder
 - step:3
 - ticket
@@ -22,14 +22,14 @@ blocked_by: ['@redpower-2-sorting-3', '@redpower-2-retriever', '@redpower-2-regu
 closed: 2026-11-12
 ---
 
-# redpower_2: Machine registration: tile entity descriptors and machine packet handlers
+# rustpower_2: Machine registration: tile entity descriptors and machine packet handlers
 
 Wire tile entity registration and packet descriptors for all part07 machines (FrameMotor, Transposer, Relay, Retriever, Sorter, Regulator) into the machine module framework. Done: all part07 machine tile entities register cleanly and handle tile packets without error.
 
 Size: ~70k tokens.
 Read first: spec 3.2 Tube & Logistics Machines, 3.3 Power & Fluid Machines
 Java: mod_RedPowerMachine#initialize, mod_RedPowerMachine#init_guihandler
-Files: mods/redpower_2/src/machine/mod.rs
+Files: mods/rustpower_2/src/machine/mod.rs
 
 ## Beads import
 
@@ -46,7 +46,7 @@ Files: mods/redpower_2/src/machine/mod.rs
 ### 2026-11-12T16:48:02Z · @beads-import
 
 [2026-11-04T05:56:47Z · Jonathan Stoff] [domain-builder] partial: Implemented TileMotor and TileTranspose with tile packet descriptors and serialization; remaining: TileRelay, TileRetriever, TileSorter, TileRegulator and registry module wiring.
-Files: mods/redpower_2/src/machine/motor.rs, mods/redpower_2/src/machine/transposer.rs
+Files: mods/rustpower_2/src/machine/motor.rs, mods/rustpower_2/src/machine/transposer.rs
 Token budget reached at 200k. Implemented TileMotor and TileTranspose with packet descriptors (Packet 211 subId 7), FrameSupport, Rotatable, TubeConnectable, and NBT serialization with tests. Ready for continuing agent to complete TileRelay, TileRetriever, TileSorter, TileRegulator and centralized registration wiring in machine::registration/machine::mod.
 
 ### 2026-11-12T16:48:02Z · @beads-import

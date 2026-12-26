@@ -7,9 +7,9 @@ priority: normal
 labels:
 - asset
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:5
 - tier:Hard
 - wave:1
@@ -18,13 +18,13 @@ epic: redpower-2-5
 closed: 2026-11-12
 ---
 
-# redpower_2: assets for block rubber_log
+# rustpower_2: assets for block rubber_log
 
 Differs from the original (texture), for asset-smith:
-- face up: redpower_2:block/rubber_log is not sprite 51 of eloraam/world/world1.png; that file is sprite 50 of the sheet (swapped?)
-- face down: redpower_2:block/rubber_log is not sprite 51 of eloraam/world/world1.png; that file is sprite 50 of the sheet (swapped?)
+- face up: rustpower_2:block/rubber_log is not sprite 51 of eloraam/world/world1.png; that file is sprite 50 of the sheet (swapped?)
+- face down: rustpower_2:block/rubber_log is not sprite 51 of eloraam/world/world1.png; that file is sprite 50 of the sheet (swapped?)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

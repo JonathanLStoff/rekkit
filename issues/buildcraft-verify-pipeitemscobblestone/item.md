@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: verify PipeItemsCobblestone readjustSpeed and PipeTransportItems allowBouncing in the Java
+# buildrust: verify PipeItemsCobblestone readjustSpeed and PipeTransportItems allowBouncing in the Java
 
 java-show could not resolve these members; the port assumes default speed for cobblestone and bouncing on dead ends.
 

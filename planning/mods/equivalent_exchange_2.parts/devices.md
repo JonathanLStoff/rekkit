@@ -1,11 +1,11 @@
-# Equivalent Exchange 2 devices (block entities): port facts
+# Equivalent Rust 2 devices (block entities): port facts
 
 Source: EE 1.4.6.5 decompile (`assets/decompiled/EE2ClientV1.4.6.5`). Letters: see `letters.md` in this folder. Extra letters used here:
 - `yr` = Item, `pb` = Block (`pb.n[]` = per-block-id solid flag), `aan` = ItemStack, `kw` = TileEntity, `xd` = World, `yw` = EntityPlayer, `ady` = NBT.
 - World: `this.i` (world), `i.F` = isRemote (?), `i.t.d` = provider has no sky (?), `i.o(x,y,z)` = block light value at x,y,z (?), `i.r` = world random (?), `i.b(x,y,z)` = tile entity at x,y,z (?).
 - Vanilla fuel items: `yr.m`, `yr.aC`, `yr.M`, `yr.aT`, `yr.bw`, `pb.bd` are unnamed (?): their vanilla names are NOT resolved. Use the ids of the fuel chain below, not the letters, until resolved.
 - `EEItem.*` and `EEBase.*` fields are named (EE's own), so use those names.
-- Ports: `equivalent_exchange_2:<snake_name>`.
+- Ports: `equivalent_rust_2:<snake_name>`.
 
 ## Shared base: TileEE (`ee\TileEE.java`)
 

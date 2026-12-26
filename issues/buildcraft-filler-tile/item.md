@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: the filler tile must take the first stack from slots 9..36 and pass the filler's own position to tick
+# buildrust: the filler tile must take the first stack from slots 9..36 and pass the filler's own position to tick
 
 Filler::tick needs the base position, has_stack and the Cell reader from the world; the tile wiring is not in this bead.
 

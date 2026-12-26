@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: 16 lamp colours (lumar metadata) not representable with single lumar item/lamp block
+# rustpower_2: 16 lamp colours (lumar metadata) not representable with single lumar item/lamp block
 
 original has 16 coloured lamps and lumar; port has one of each
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: quarry builder clear order and drops were not read
+# buildrust: quarry builder clear order and drops were not read
 
 BptBuilderBlueprint was not read: the clear order in Area::cells and whether clearing a block drops its items are guesses.
 

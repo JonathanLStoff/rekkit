@@ -8,9 +8,9 @@ labels:
 - creative
 - harness
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:8
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ epic: redpower-2-8
 closed: 2026-11-12
 ---
 
-# redpower_2: creative copper_ingot
+# rustpower_2: creative copper_ingot
 
 ## Beads import
 

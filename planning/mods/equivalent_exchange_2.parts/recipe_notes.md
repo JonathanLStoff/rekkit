@@ -1,4 +1,4 @@
-# Equivalent Exchange 2 (1.2.5): recipe helpers, klein merge, repair, bag names, yr.ba
+# Equivalent Rust 2 (1.2.5): recipe helpers, klein merge, repair, bag names, yr.ba
 
 Sources: ee/EEMaps.java (helpers 136-153, 973-1028, 1313-1385), ee/EEMergeLib.java, ee/EEBase.java (setupCraftHook 927-948), ee/ItemKleinStar.java, ee/ItemEECharged.java, ee/ItemAlchemyBag.java, ee/EEItem.java. Names from letters.json; `Class#method` and line ranges after each group.
 

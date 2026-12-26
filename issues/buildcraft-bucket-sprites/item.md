@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: bucket sprites from items.png
+# buildrust: bucket sprites from items.png
 
 bucket_oil and bucket_fuel have no sprite: the Java sprite index is not in the show output and items_048 is not a bucket
 

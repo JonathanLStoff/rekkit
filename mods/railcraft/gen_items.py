@@ -254,7 +254,7 @@ RECIPES = [
     S("whistle_tuner", "N_N/NNN/_N_", 1, N="#c:nuggets/steel"),
     S("signal_tuner", "_T_/BRB/___", 1, T="redstone_torch", B="stone_button", R="receiver_circuit"),
     S("signal_surveyor", "_C_/BGB/_R_", 1, C="compass", G="glass_pane", B="stone_button", R="redstone"),
-    # 1.8 nuggets and gears (BuildCraft's stone gear is replaced by cobblestone: the notes have no
+    # 1.8 nuggets and gears (BuildRust's stone gear is replaced by cobblestone: the notes have no
     # stone-gear-free recipe for these, so the gear shape uses cobblestone here)
     S("iron_gear", "_I_/ISI/_I_", 1, I="iron_ingot", S="cobblestone"),
     S("steel_gear", "_I_/ISI/_I_", 1, I="#c:ingots/steel", S="cobblestone"),

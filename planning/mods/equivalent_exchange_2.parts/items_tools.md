@@ -1,6 +1,6 @@
-# Equivalent Exchange 2 (1.2.5): tools, armour, klein stars, bags, lenses
+# Equivalent Rust 2 (1.2.5): tools, armour, klein stars, bags, lenses
 
-Source: `assets/decompiled/EE2ClientV1.4.6.5`. Common base (charge, toggle, keys, fuel, loot ball list): `items.md`. Ids: `equivalent_exchange_2:<snake_name>`.
+Source: `assets/decompiled/EE2ClientV1.4.6.5`. Common base (charge, toggle, keys, fuel, loot ball list): `items.md`. Ids: `equivalent_rust_2:<snake_name>`.
 Block letters used below (from letters.json): `pb.u` grass_block, `pb.v` dirt, `pb.K` oak_leaves, `pb.W` cobweb, `pb.ab` white_wool, `pb.X` short_grass, `pb.Y` dead_bush, `pb.bu` vine, `pb.ag` red_mushroom, `pb.aA` farmland, `pb.aN`/`pb.aO` redstone_ore (lit/unlit), `pb.F` gravel, `pb.aS` snow, `pb.aU` snow_block, `pb.aW` clay, `pb.bc` soul_sand, `pb.E` sand, `pb.z` bedrock, `pb.ap` obsidian, `pb.J` oak_log, `pb.H` iron_ore, `pb.G` gold_ore, `pb.I` coal_ore, `pb.N` lapis_ore, `pb.O` lapis_block, `pb.w` cobblestone, `pb.t` stone, `pb.Q` sandstone, `pb.ao` mossy_cobblestone, `pb.aj` smooth_stone, `pb.ak` smooth_stone_slab, `pb.ai` iron_block, `pb.ah` gold_block, `pb.aw` diamond_ore, `pb.ax` diamond_block, `pb.aT` ice, `pb.bb` netherrack, `pb.x` oak_planks, `pb.an` bookshelf, `pb.au` chest.
 Unverified letters: `qk.ad`, `qk.ae`, `qk.af`, `qk.ag` (crop-like items, `qk.ag` is red_mushroom), `my.X`, `gs.Y`, `qk.X`, `qk.Y`: not in the letter table's block set as read here (NOT READ in full).
 

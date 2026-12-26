@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 BINS="${1:?Usage: scripts/qa/suite.sh BINS [PREFIX] [MOD] [JOBS]}"
 PREFIX="${2:-suite}"
-MOD="${3:-redpower_2}"
+MOD="${3:-rustpower_2}"
 JOBS="${4:-3}"
 PYTHON="$(scripts/fleet/python.sh 2>/dev/null || command -v python3 || command -v python)"
 mkdir -p tmp/qa

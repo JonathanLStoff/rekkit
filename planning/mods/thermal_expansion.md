@@ -26,7 +26,7 @@ Thermal Expansion revolutionized tech mods by replacing cumbersome external extr
 * **Energy Standard:** Minecraft Joules (MJ) (native in TE2; later RF in TE3).
 * **Redstone Energy Conduit:**
   * Liquid Destabilized Redstone encased in Lead-reinforced glass.
-  * Solved BuildCraft pipe loop explosion bugs. Transmits power reliably up to 100 MJ/t per connection with a fixed 5% energy loss penalty.
+  * Solved BuildRust pipe loop explosion bugs. Transmits power reliably up to 100 MJ/t per connection with a fixed 5% energy loss penalty.
 * **Liquid Conduit:** High-throughput pressurized fluid transfer.
 * **Redstone Energy Cell:**
   * Stores up to 600,000 MJ.

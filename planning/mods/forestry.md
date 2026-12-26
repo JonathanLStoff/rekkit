@@ -65,7 +65,7 @@ Each bee carries two alleles for every trait: **Active (Phenotype)** and **Inact
 ## 4. Automated Agriculture & Farming Systems
 
 ### 4.1 Automated Farm Multiblocks
-* Powered by BuildCraft MJ or Forestry engines.
+* Powered by BuildRust MJ or Forestry engines.
 * Requires continuous supplies of **Water**, **Fertilizer** (Apatite-based), and soil substrates (Humus, Bog Earth, Sand, Dirt).
 * Farm Types:
   * **Arboretum / Tree Farm:** Clears land, places Humus, plants saplings, cuts mature trees, harvests wood and apples.

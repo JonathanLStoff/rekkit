@@ -1,4 +1,4 @@
-# Equivalent Exchange 2 (1.2.5): transmutation, philosopher's stone
+# Equivalent Rust 2 (1.2.5): transmutation, philosopher's stone
 
 Sources: `ItemPhilosopherStone` (ee/ItemPhilosopherStone.java), `EntityPhilosopherEssence` (ee/EntityPhilosopherEssence.java), `EEProxy` (EEProxy.java). Block names are the 1.2.5 letters from letters.json, with today's ids in brackets. Each group ends with its Class#method and the decompiled line range. Smoke is `largesmoke`, `nextInt(8) == 0` (1 in 8) at (x, y+1, z) on every matched block, even where nothing changes.
 

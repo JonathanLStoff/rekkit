@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,10 +18,10 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block igniter
+# rustpower_2: block igniter
 
 Differs from the original (attribute, facing, texture), for content-author:
-- level 4 (interaction with other blocks): attribute 'creates fire in front on redstone pulse and extinguishes it when unpowered' has no scenario testing it (a level-4 scenario with "covers": ['creates fire in front on redstone pulse and extinguishes it when unpowered'] in planning/mods/redpower_2.contract/igniter.json)
+- level 4 (interaction with other blocks): attribute 'creates fire in front on redstone pulse and extinguishes it when unpowered' has no scenario testing it (a level-4 scenario with "covers": ['creates fire in front on redstone pulse and extinguishes it when unpowered'] in planning/mods/rustpower_2.contract/igniter.json)
 - face north is vanilla's minecraft:block/dispenser_front; the original is sprite 164 of eloraam/machine/machine1.png
 - face south is vanilla's minecraft:block/dispenser_front; the original is sprite 48 of eloraam/machine/machine1.png
 - face up is vanilla's minecraft:block/dispenser_front; the original is sprite 167 of eloraam/machine/machine1.png
@@ -30,7 +30,7 @@ Differs from the original (attribute, facing, texture), for content-author:
 - face west is vanilla's minecraft:block/dispenser_front; the original is sprite 166 of eloraam/machine/machine1.png
 - the original turns to face the player; the blockstate does not turn the model (facing=... variants with y/x)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft spec: 3.6 laser power is 4 MJ per tick
+# buildrust spec: 3.6 laser power is 4 MJ per tick
 
 spec leaves it unchecked
 

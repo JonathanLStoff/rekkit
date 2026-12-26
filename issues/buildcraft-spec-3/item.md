@@ -8,9 +8,9 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft spec 3.4 and 3.5 contradict the Java (refinery 1 mB ratio; auto workbench has a 9-slot recipe grid, not a material buffer)
+# buildrust spec 3.4 and 3.5 contradict the Java (refinery 1 mB ratio; auto workbench has a 9-slot recipe grid, not a material buffer)
 
-spec numbers disagree with BuildCraftEnergy.initialize and TileAutoWorkbench
+spec numbers disagree with BuildRustEnergy.initialize and TileAutoWorkbench
 
 ## Comments
 

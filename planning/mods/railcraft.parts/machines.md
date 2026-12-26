@@ -121,7 +121,7 @@ Item tooltips (`addItemInfo`): both anchors show "fuel remaining" in hours when 
 - Right-click: if the structure is valid and `LiquidManager.handleRightClick` takes the held container, that is used; otherwise the GUI opens. The GUI opens only when the structure is valid. Screen: `EnumGui.COKE_OVEN`.
 - Textures: the wall `'W'` uses 170 (off), 171 (idle wall), 172 (burning wall). Other blocks: 170.
 - Light: not set here (base `getLightValue` = 13 when burning and `'W'`, from `TileMultiBlockOven`).
-- Fuel trigger: `needsFuel()` is true when slot 0 has fewer than 8 items (BuildCraft trigger only).
+- Fuel trigger: `needsFuel()` is true when slot 0 has fewer than 8 items (BuildRust trigger only).
 
 ### Blast furnace (`alpha/TileBlastFurnace`)
 - Pattern (`static` block, lines 327-337, read): 6 layers y0-y5, footprint 5x5, master cell (x1,y1,z1) = bottom corner.
@@ -189,7 +189,7 @@ Item tooltips (`addItemInfo`): both anchors show "fuel remaining" in hours when 
 - Process (`g`, master only): the first input slot with a recipe is used. Each powered tick adds 1 to `processTime`. At `processTime >= 100` the recipe's randomised outputs are checked for room (a copy of the output slots). If there is room, they are added, one input item is removed, sound `mob.irongolem.death` plays (pitch 0.7-0.95), and `processTime` resets. No recipe resets `processTime` to 0.
   - 100 ticks per item.
   - Power: 16 units per tick while working, 1600 per item. Buffer 1600.
-  - BuildCraft provider `configure(0, 1, 500, 16, 1600)`, perdition `(1, 10)`. The meaning of the first numbers is UNSURE.
+  - BuildRust provider `configure(0, 1, 500, 16, 1600)`, perdition `(1, 10)`. The meaning of the first numbers is UNSURE.
 - `processActions` every 16 ticks (pause and similar actions).
 - Redstone: none. Texture: 3 for DOWN, 5 for UP, 4 for the sides (index = ForgeDirection ordinal).
 - GUI: `EnumGui.ROCK_CRUSHER`, opened through the master.
@@ -205,7 +205,7 @@ Item tooltips (`addItemInfo`): both anchors show "fuel remaining" in hours when 
   3. `processActions` every 16 ticks.
   4. If not paused: find the recipe (`RollingMachineCraftingManager.findMatchingRecipe`). No recipe or `canMakeMore` false gives progress 0. Progress 100 or more: if the output fits in slot 0, each grid slot loses 1 and the output moves to slot 0; progress 0. Otherwise progress +1 per tick while power is paid.
 - Time: 100 ticks per craft.
-- Power: 5 units per tick (`ACTIVATION_POWER`). `MAX_RECEIVE` 100, `MAX_ENERGY` 500. BuildCraft provider `configure(0, 1, 100, 5, 500)`, perdition `(1, 40)`. Parameter names UNSURE.
+- Power: 5 units per tick (`ACTIVATION_POWER`). `MAX_RECEIVE` 100, `MAX_ENERGY` 500. BuildRust provider `configure(0, 1, 100, 5, 500)`, perdition `(1, 40)`. Parameter names UNSURE.
 - Redstone: none. Texture: 186 for DOWN, 188 for UP, 187 for the sides.
 - GUI: `EnumGui.ROLLING_MACHINE`. Opens only within 64 squared distance of the player.
 
@@ -382,7 +382,7 @@ Blocks: `BOILER_FIREBOX_SOLID`, `BOILER_FIREBOX_LIQUID`, `BOILER_TANK_LOW_PRESSU
 - Sides: DOWN gives slots 0-1 (size 2; water). Other sides (UP included): slots 2-5 (size 4; fuel), per `getStartInventorySide`/`getSizeInventorySide`.
 - `addItem`: any item with burn time `> 0` into slots 2-5 (fuel, `moveItemStack`). A filled container holding water into slot 0. Other items refused.
 - `extractItem`: slot 1 (water output) only.
-- `needsFuel` (BuildCraft trigger): fuel count in slots 2-5 `< 64`.
+- `needsFuel` (BuildRust trigger): fuel count in slots 2-5 `< 64`.
 - Texture: `BOILER_FIREBOX_SOLID` = `{99, 99, 100, 100, 100, 100}`. Side faces (2-5) add +1 while burning: sprite 101. Top and bottom: 99.
 
 ### Liquid firebox (`TileBoilerFireboxLiquid`, 2 slots + fuel tank)
@@ -455,7 +455,7 @@ Blocks: `ENGINE_STEAM_HOBBY` (sprite 83), `ENGINE_STEAM_LOW` (84), `ENGINE_STEAM
 - Heat level for the gauge: `(heat - 20) / 480`.
 - Light and texture: `ENGINE_STEAM_HOBBY` sprite 83 (single sprite entry).
 - `ITemperature` implemented: `getTemperature()` = heat.
-- `needsFuel` (BuildCraft trigger): slot 0 empty or fewer than 8 items.
+- `needsFuel` (BuildRust trigger): slot 0 empty or fewer than 8 items.
 - Water and steam of the hobby use tank 0 for steam: its `getTank` for UP and DOWN is steam; for sides the water wrapper (tank 1).
 
 ### Low and high engines
@@ -507,7 +507,7 @@ Still open:
 ## Settled from the Java (rc-ovens round 3)
 
 - `TileRockCrusher#g` (common/blocks/machine/beta/TileRockCrusher.java 75-145): no entity search, no items thrown on top, no creature damage. Works on the input and output slots only. Sound `mob.irongolem.death` (pitch rand*0.25+0.7, volume 1.5).
-- `TileRockCrusher#processActions` (258-268): clears actions; PAUSE is set only when a BuildCraft gate action of type PAUSE is queued. Actions are added only at TileRockCrusher.java:274 and TileRollingMachine.java:320, produced by `common/plugins/buildcraft/actions/ActionProvider.java` (PAUSE line 17, SEND_CART line 21). Decision: PAUSE left out; only a BuildCraft gate can start it.
+- `TileRockCrusher#processActions` (258-268): clears actions; PAUSE is set only when a BuildRust gate action of type PAUSE is queued. Actions are added only at TileRockCrusher.java:274 and TileRollingMachine.java:320, produced by `common/plugins/buildrust/actions/ActionProvider.java` (PAUSE line 17, SEND_CART line 21). Decision: PAUSE left out; only a BuildRust gate can start it.
 - `TileRollingMachine#g` (203-295), chest pull at 243-260: each tick, the first grid slot holding exactly one stackable item takes one more of the same item from an adjacent chest (`InvTools#getAdjacentInventories(world,x,y,z, anm.class)`, six sides; `InvTools#removeOneItem` takes one matching item). At most one pull per tick. `anm` is assumed to be the chest class (not confirmed).
 - `TileRollingMachine#processActions` (306-316): same PAUSE-only logic as the crusher. Left out.
 - `InvTools#getAdjacentInventories` (28-43), `InvTools#removeOneItem` (780-800).
@@ -520,7 +520,7 @@ Still open:
 - Horizon: `BiomeProperties.downfall` (horizon-mod-vocab world/biome.rs:66) via `level_biome_at` + `level_biome_properties` (host/levels.rs 179, 256).
 
 ## Boiler, engine and turbine facts (verified in the Java, rc-factory)
-- `FuelManager.addBoilerFuel` (common/api/fuel/FuelManager.java:11) is a map from liquid to heat value, read by `getBoilerFuelValue`. Values per 1000 mB: Creosote Oil 3200 (`LiquidItems.java:47`, the liquid is `liquidCreosoteOil`, our `railcraft:creosote`); BuildCraft fuel 96000 (`ModuleCore.java:222`, only when BuildCraft is present, our `buildcraft:fuel`); Forestry biofuel 32000 (not ours). No buildcraft:oil and no lava are registered, so neither is a boiler fuel.
+- `FuelManager.addBoilerFuel` (common/api/fuel/FuelManager.java:11) is a map from liquid to heat value, read by `getBoilerFuelValue`. Values per 1000 mB: Creosote Oil 3200 (`LiquidItems.java:47`, the liquid is `liquidCreosoteOil`, our `railcraft:creosote`); BuildRust fuel 96000 (`ModuleCore.java:222`, only when BuildRust is present, our `buildrust:fuel`); Forestry biofuel 32000 (not ours). No buildrust:oil and no lava are registered, so neither is a boiler fuel.
 - Liquid firebox `getMoreFuel` (TileBoilerFireboxLiquid.java:59-74): value = `getBoilerFuelValue(fuel)` of 1000 mB; if above 0, drain 1000 mB and scale by amount/1000 when less. The value is added to burnTime in ticks. Fuel tank accepts only fuel-valued liquids (BoilerFuelTank.java:12).
 - Liquid firebox `addItem` (TileBoilerFireboxLiquid.java:77-94): slot 0 takes water or fuel-valued containers. `processBuckets`: water into tank 0, then fuel into tank 2 (`processContainers(this, 2, ...)`), slots 0 in and 1 out.
 - Solid firebox `addItem` (TileBoilerFireboxSolid.java:127-150): any item with burn time into slots 2-5; water containers into slot 0. `process()` moves one item stock to burn each tick and an empty bucket from burn to slot 1. `getMoreFuel` takes the burn-slot item and `depleteItem` leaves its container.
@@ -533,7 +533,7 @@ Still open:
 - Turbine energy cap: energy is only raised while < 64, so it holds at most 127. `getMaxEnergyOutput` = 128 (line 358).
 - Turbine tanks (TileSteamTurbine.java:61-67): tank 0 steam 4000, tank 1 water 4000 at pressure 1, water filter. `getTank`: DOWN gives tank 1 (water), any other side gives tank 0 (steam) (lines 405-418). Water comes back to the water tank and is drained from the bottom.
 - Rotor (RailcraftPartItems.java:413-421): `railcraft:turbine_rotor`, `setMaxDamage(30000)`, stack size 1. `damageItem` (InvTools.java:152-170) adds damage; at the maximum the stack loses one and damage resets, so the one rotor is removed. `needsMaintenance` at damage/max > 0.75 (not ported).
-- Screen fluid numbers (screens.rs `fluid`): 1 water, 2 steam, 3 creosote, 4 lava, 5 buildcraft oil, 6 buildcraft fuel. Boiler and engine hooks use 1, 2, 3, 6; tanks.rs has no steam or creosote entries.
+- Screen fluid numbers (screens.rs `fluid`): 1 water, 2 steam, 3 creosote, 4 lava, 5 buildrust oil, 6 buildrust fuel. Boiler and engine hooks use 1, 2, 3, 6; tanks.rs has no steam or creosote entries.
 
 ## Anchors, feed station, goggles, magnifying glass, chest loot (rc-factory)
 Sources: `common/blocks/machine/alpha/TileAnchorWorld.java`, `TileAnchorPersonal.java`, `beta/TileSentinel.java`, `alpha/TileFeedStation` (`common/blocks/machine/beta/TileFeedStation.java`), `common/items/ItemGoggles.java`, `ItemMagnifyingGlass.java`, `common/plugins/forge/LootPlugin.java`, `common/liquids/LiquidItems.java`.

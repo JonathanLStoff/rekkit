@@ -6,13 +6,13 @@ status: deferred
 priority: normal
 epic: industrialcraft-2
 labels:
-- mod:industrialcraft_2
+- mod:inrustrialcraft_2
 - step:11
 - story
 blocked_by: ['@industrialcraft-2-10']
 ---
 
-# industrialcraft_2: 11 Own art
+# inrustrialcraft_2: 11 Own art
 
 ## Description
 

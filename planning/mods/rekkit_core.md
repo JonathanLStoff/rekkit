@@ -12,13 +12,13 @@
 
 | Subsystem Module | Shared Types & Functions | Queued Mods Using It ($\ge 2$ required) |
 | :--- | :--- | :--- |
-| **`energy`** | `EuTier`, `EuPacket`, `EuCableKind`, `EuStorage`, `MjBuffer`, `EngineHeatStage`, `BlutricityNode`, `AeEnergyBuffer`, `EnergyUnit`, `convert_energy`, NBT energy sync helpers | `industrialcraft_2`, `buildcraft`, `redpower_2`, `thermal_expansion`, `applied_energistics`, `railcraft`, `forestry`, `advanced_machines`, `charging_bench`, `compact_solars`, `mffs`, `power_converters`, `charge_pads`, `gravitation_suite`, `modular_powersuits` |
-| **`inventory`** | `ItemStack`, `Inventory`, slot insertion/extraction rules, sided slot masks, redstone comparator fill signal (`0..=15`) | All 10 Wave 1 mods (`redpower_2`, `buildcraft`, `industrialcraft_2`, `equivalent_exchange_2`, `computercraft`, `applied_energistics`, `railcraft`, `thermal_expansion`, `forestry`, `enderstorage`) + `iron_chests`, `tubestuff` |
-| **`fluid`** | `FluidStack`, `FluidTank` (millibuckets `mB`), fill/drain transfers, NBT serialization (`fluid_id`, `fluid_mb`) | `buildcraft`, `railcraft`, `thermal_expansion`, `forestry`, `enderstorage`, `industrialcraft_2`, `redpower_2`, `additional_pipes`, `xycraft` |
-| **`side`** | `Direction` (`Down`, `Up`, `North`, `South`, `West`, `East`), `ConnectionMask` (6-bit neighbor mask for `native_update_shape` API 32), `SideMode` & `SideConfig` (CoFH 6-color IO matrix + auto-output) | `thermal_expansion`, `redpower_2`, `buildcraft`, `industrialcraft_2`, `applied_energistics`, `computercraft`, `omni_tools` |
-| **`grid`** | `BlockPos`, `UnionFind`, `GridGraph` (connected components + weighted Dijkstra/BFS pathfinding with color filters and restrictor weights) | `redpower_2` (wires, bundled cables, pneumatic tubes, frames), `buildcraft` (item/fluid/conductive pipes), `industrialcraft_2` (EU cable networks), `applied_energistics` (ME cable bus), `computercraft` (wired modems) |
-| **`frequency`** | `DyeColor` (`0..16`), `BundledSignal` (16-bit / 16-channel analog wire bus), `FrequencyKey` ($16^3 = 4,096$ dye triads), `ChannelOwner` (`Public` / `Private(String)`) | `enderstorage`, `redpower_2`, `computercraft`, `wireless_redstone_cbe`, `thermal_expansion` (Tesseracts), `buildcraft` (pipe wires & Diamond Pipe filters), `additional_pipes` |
-| **`multiblock`** | `MultiblockSpec`, solid cuboid validator, hollow cuboid validator, variable-size tank/boiler/MAC bounds detector | `railcraft` (Coke Oven, Blast Furnace, Steam Boilers, Iron/Steel Tanks), `forestry` (Alveary, Multi-Farms), `applied_energistics` (Molecular Assembler Chamber, ME Controller), `industrialcraft_2` (Nuclear Reactor chambers) |
+| **`energy`** | `EuTier`, `EuPacket`, `EuCableKind`, `EuStorage`, `MjBuffer`, `EngineHeatStage`, `BlutricityNode`, `AeEnergyBuffer`, `EnergyUnit`, `convert_energy`, NBT energy sync helpers | `inrustrialcraft_2`, `buildrust`, `rustpower_2`, `thermal_expansion`, `applied_energistics`, `railcraft`, `forestry`, `advanced_machines`, `charging_bench`, `compact_solars`, `mffs`, `power_converters`, `charge_pads`, `gravitation_suite`, `modular_powersuits` |
+| **`inventory`** | `ItemStack`, `Inventory`, slot insertion/extraction rules, sided slot masks, redstone comparator fill signal (`0..=15`) | All 10 Wave 1 mods (`rustpower_2`, `buildrust`, `inrustrialcraft_2`, `equivalent_rust_2`, `computercraft`, `applied_energistics`, `railcraft`, `thermal_expansion`, `forestry`, `enderstorage`) + `iron_chests`, `tubestuff` |
+| **`fluid`** | `FluidStack`, `FluidTank` (millibuckets `mB`), fill/drain transfers, NBT serialization (`fluid_id`, `fluid_mb`) | `buildrust`, `railcraft`, `thermal_expansion`, `forestry`, `enderstorage`, `inrustrialcraft_2`, `rustpower_2`, `additional_pipes`, `xycraft` |
+| **`side`** | `Direction` (`Down`, `Up`, `North`, `South`, `West`, `East`), `ConnectionMask` (6-bit neighbor mask for `native_update_shape` API 32), `SideMode` & `SideConfig` (CoFH 6-color IO matrix + auto-output) | `thermal_expansion`, `rustpower_2`, `buildrust`, `inrustrialcraft_2`, `applied_energistics`, `computercraft`, `omni_tools` |
+| **`grid`** | `BlockPos`, `UnionFind`, `GridGraph` (connected components + weighted Dijkstra/BFS pathfinding with color filters and restrictor weights) | `rustpower_2` (wires, bundled cables, pneumatic tubes, frames), `buildrust` (item/fluid/conductive pipes), `inrustrialcraft_2` (EU cable networks), `applied_energistics` (ME cable bus), `computercraft` (wired modems) |
+| **`frequency`** | `DyeColor` (`0..16`), `BundledSignal` (16-bit / 16-channel analog wire bus), `FrequencyKey` ($16^3 = 4,096$ dye triads), `ChannelOwner` (`Public` / `Private(String)`) | `enderstorage`, `rustpower_2`, `computercraft`, `wireless_redstone_cbe`, `thermal_expansion` (Tesseracts), `buildrust` (pipe wires & Diamond Pipe filters), `additional_pipes` |
+| **`multiblock`** | `MultiblockSpec`, solid cuboid validator, hollow cuboid validator, variable-size tank/boiler/MAC bounds detector | `railcraft` (Coke Oven, Blast Furnace, Steam Boilers, Iron/Steel Tanks), `forestry` (Alveary, Multi-Farms), `applied_energistics` (Molecular Assembler Chamber, ME Controller), `inrustrialcraft_2` (Nuclear Reactor chambers) |
 | **`hooks` & `util`** | `HorizonNativeMod` trait (`NATIVE_HOOKS_API = 40`), `NativeModInfo`, `ModContainer`, `ModBlockEntity`, `NativeScreen`, `TickTimer`, `XorShift64` deterministic RNG | Every Rekkit mod crate under `mods/*` |
 
 ---
@@ -27,7 +27,7 @@
 
 ### 3.1 Energy Systems & Cross-Mod Conversions (`energy`)
 
-#### A. IndustrialCraft 2 Energy Units (`EU`)
+#### A. InrustrialCraft 2 Energy Units (`EU`)
 * **Voltage Tiers (`EuTier`):**
   * `LV` (Low Voltage): max `32` EU/packet.
   * `MV` (Medium Voltage): max `128` EU/packet.
@@ -45,7 +45,7 @@
   * `GlassFibre`: max `512` EU/p, loss `0.025` EU/block (1 EU every 40 blocks).
   * `HvTransformer`: max `2048` EU/p, loss `0.80` EU/block.
 
-#### B. BuildCraft / Thermal Expansion / Forestry / Railcraft Minecraft Joules (`MJ`)
+#### B. BuildRust / Thermal Expansion / Forestry / Railcraft Minecraft Joules (`MJ`)
 * **`MjBuffer`**: Tracks `stored_mj: f64`, `capacity_mj: f64`, `max_in_mj: f64`, `max_out_mj: f64`.
 * **Engine Thermal Stages (`EngineHeatStage`):**
   * Ratio $r = \text{heat} / \text{max\_heat}$:
@@ -56,7 +56,7 @@
     * `Overheated` (Explodes if `can_explode == true`): $r \ge 1.00$
 * **Conduit Loss (`RedstoneEnergyConduit`):** Fixed `5%` loss ($0.95\times$ transmitted MJ) regardless of distance.
 
-#### C. RedPower 2 Blutricity (`V`, `I`, `Q`)
+#### C. RustPower 2 Blutricity (`V`, `I`, `Q`)
 * **`BlutricityNode`:**
   * Nominal operating voltage: `100.0 V`.
   * Minimum machine operating threshold: `60.0 V`.
@@ -137,14 +137,14 @@ For cross-mod `native_with_mod_block_entity` (`API 18`) interoperability:
 * **`GridGraph`**:
   * Stores nodes at `BlockPos` with per-node traversal cost (`1` for normal tubes/pipes, `500` for RedPower `RestrictorTube`) and optional `DyeColor` channel tag.
   * `connected_components() -> Vec<Vec<BlockPos>>` using `UnionFind`.
-  * `shortest_path(start, goals, item_color) -> Option<(BlockPos, Vec<BlockPos>, u32)>`: Dijkstra shortest-path solver implementing **RedPower 2 Pneumatic Tube strict pathfinding** (only traverses uncolored or matching-color tubes, respects restrictor +500 cost, and picks the nearest valid recipient).
+  * `shortest_path(start, goals, item_color) -> Option<(BlockPos, Vec<BlockPos>, u32)>`: Dijkstra shortest-path solver implementing **RustPower 2 Pneumatic Tube strict pathfinding** (only traverses uncolored or matching-color tubes, respects restrictor +500 cost, and picks the nearest valid recipient).
 
 ---
 
 ### 3.6 16-Color Dyes, Bundled Signals & Frequency Triads (`frequency`)
 * **`DyeColor` (`0..16`)**: White (`0`) through Black (`15`), `from_dye_item("minecraft:*_dye")`, `next()`, `rgb_hex()`.
 * **`BundledSignal(u16, [u8; 16])`**:
-  * 16-color bundled cable state supporting both ComputerCraft's 16-bit digital bitmask (`1 << color`) and RedPower 2's per-color analog strength (`0..=255`).
+  * 16-color bundled cable state supporting both ComputerCraft's 16-bit digital bitmask (`1 << color`) and RustPower 2's per-color analog strength (`0..=255`).
 * **`FrequencyKey(DyeColor, DyeColor, DyeColor)`**:
   * 12-bit index `0..4096` (`(c0 << 8) | (c1 << 4) | c2`), `cycle_pad(0..3)`, and `ChannelOwner` (`Public` vs `Private(String)`).
 

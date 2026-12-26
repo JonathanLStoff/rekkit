@@ -176,7 +176,7 @@ Check with E1 that `low` doesn't add turns or failed gates. If it does, move tha
 - per run: turns, billed input, weighted cost, discovery commands, refused commands (from A1–A3), files written, finished yes/no.
 
 ### E2. Order and acceptance
-Re-measure after each phase, on `buildcraft` (and `redpower_2` for S4–S9, as in the audit):
+Re-measure after each phase, on `buildrust` (and `rustpower_2` for S4–S9, as in the audit):
 
 | After | Re-run | Accept when |
 |---|---|---|
@@ -252,6 +252,6 @@ Not tested live (no tickets in Beads on this machine, and agy quota is the perso
 - Headless workers through the dispatcher (`agy -p --agent <role>`, `claude -p --agent <role> --effort`).
 - Whether agy reads `effort:` from a role file for its in-session subagents.
 - The billed-turn count against a real agy transcript (the guard assumes one row with `input_tokens` per turn, as before).
-- The brief through a real bead (tested by ticket key: `python scripts/fleet/brief.py --mod redpower_2 --key part01-ribbon-cable`).
+- The brief through a real bead (tested by ticket key: `python scripts/fleet/brief.py --mod rustpower_2 --key part01-ribbon-cable`).
 - The guards were tested with 33 hook payloads for a subagent and a conductor, and the budget with fake transcripts.
-- The existing redpower_2 tickets fail the new caps (for example 25 files in one ticket). They are already filed, so this matters only if they are re-filed.
+- The existing rustpower_2 tickets fail the new caps (for example 25 files in one ticket). They are already filed, so this matters only if they are re-filed.

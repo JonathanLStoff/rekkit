@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: gears and chipsets need a craft step or a display name check
+# buildrust: gears and chipsets need a craft step or a display name check
 
 10 crafting-item attributes have no measurable step; the brief's give-and-read-name route needs a lang name per item
 

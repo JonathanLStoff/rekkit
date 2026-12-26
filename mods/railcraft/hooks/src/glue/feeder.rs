@@ -121,7 +121,8 @@ fn pull(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     ] {
         let [dx, dy, dz] = side.offset();
         let at = [pos[0] + dx, pos[1] + dy, pos[2] + dz];
-        for (index, slot) in game.item_slots(at).into_iter().enumerate() {
+        // `item_slots` sees only a mod's own slots; a vanilla chest needs `stored`.
+        for (index, slot) in game.stored(at).into_iter().enumerate() {
             let Some(item) = slot else {
                 continue;
             };

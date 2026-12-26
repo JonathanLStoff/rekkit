@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: decide IPipeEntry neighbours and the engine front/wood join rule
+# buildrust: decide IPipeEntry neighbours and the engine front/wood join rule
 
 IPipeEntry joins item pipes in Java but has no Neighbour variant; engine joins are power-only until TileEngine is read
 

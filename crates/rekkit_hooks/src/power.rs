@@ -1,4 +1,4 @@
-//! Minecraft Joules between mods: BuildCraft's `IPowerReceptor` and `PowerProvider`. Each mod
+//! Minecraft Joules between mods: BuildRust's `IPowerReceptor` and `PowerProvider`. Each mod
 //! compiles its own copy of this file; the engine matches the copies by the trait's shape.
 
 use crate::Game;
@@ -24,7 +24,7 @@ pub trait MjReceiver: Send + Sync {
     fn receive(&self, host: &mut dyn ServerHost, mj: f64);
 }
 
-pub const MJ: CapabilityKey<dyn MjReceiver> = CapabilityKey::extension("buildcraft:mj");
+pub const MJ: CapabilityKey<dyn MjReceiver> = CapabilityKey::extension("buildrust:mj");
 
 /// What takes MJ next to `pos` on its `side`.
 pub fn receiver(

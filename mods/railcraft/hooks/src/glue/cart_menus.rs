@@ -992,7 +992,9 @@ pub fn clicked(host: &mut dyn ServerHost, uuid: u128, window: i32, slot: i32, bu
             })
         }));
     }
-    let _ = host.menu_set_items(uuid, window, items);
+    if let Err(refusal) = host.menu_set_items(uuid, window, items) {
+        log::warn!("a cart menu did not show its pattern: {refusal:?}");
+    }
 }
 
 /// Each tick: the given-back remainders, and where each open menu's cart is now, and whether it is gone.

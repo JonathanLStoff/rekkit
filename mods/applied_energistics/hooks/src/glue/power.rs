@@ -1,4 +1,4 @@
-//! Power from outside, for the controller and for a chest that stands alone: BuildCraft's MJ and IndustrialCraft's EU.
+//! Power from outside, for the controller and for a chest that stands alone: BuildRust's MJ and IndustrialCraft's EU.
 
 use super::{name_of, net};
 use ae::power::{PER_EU, PER_MJ};

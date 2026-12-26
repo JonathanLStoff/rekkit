@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part16-sorting-machine
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder-pro
 - step:3
 - ticket
@@ -21,7 +21,7 @@ blocked_by: ['@redpower-2-sorting-3', '@redpower-2-logistics-3', '@redpower-2-ro
 closed: 2026-11-12
 ---
 
-# redpower_2: Sorting Machine: 8-channel routing, operational modes, color tagging & GUI
+# rustpower_2: Sorting Machine: 8-channel routing, operational modes, color tagging & GUI
 
 Implement Sorting Machine with 40-slot filter inventory (8 columns x 5 rows), 8-channel color selector buttons, operational routing modes (Any, Sequential, Full Stack, All Items, Even Distribution, Random), Blutricity automatic extraction, and GUI networking event sync. Done: contract-check clean for sorting_machine; Level 1, 3, 4, 5 scenarios passing.
 
@@ -29,7 +29,7 @@ Size: ~140k tokens.
 Covers: sorting_machine
 Read first: spec 3.2 Tube & Logistics Machines, 6.1 Blocks (121 entries)
 Java: TileSorter#handleExtract, TileSorter#tubeItemEnter, TileSorter#stepColumn, ContainerSorter#handleGuiEvent, GuiSorter#actionPerformed
-Files: mods/redpower_2/src/machines/sorter.rs, planning/mods/redpower_2.contract/sorting_machine.json
+Files: mods/rustpower_2/src/machines/sorter.rs, planning/mods/rustpower_2.contract/sorting_machine.json
 
 ## Beads import
 

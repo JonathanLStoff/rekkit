@@ -7,7 +7,7 @@ priority: normal
 labels:
 - mod
 - mod:charging_bench
-- needs:industrialcraft_2
+- needs:inrustrialcraft_2
 - path:mods/charging_bench
 - tier:Std
 - wave:2

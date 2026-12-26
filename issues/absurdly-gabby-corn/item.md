@@ -6,15 +6,15 @@ status: in-progress
 priority: high
 labels:
 - mod
-- mod:buildcraft
+- mod:buildrust
 - needs:rekkit_core
-- path:mods/buildcraft
+- path:mods/buildrust
 - tier:Hard
 - wave:1
 beads_id: rk-dvp
 ---
 
-# buildcraft
+# buildrust
 
 spec exists; gap check
 

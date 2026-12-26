@@ -7,7 +7,7 @@ priority: normal
 labels:
 - mod
 - mod:ic2_nuclear_control
-- needs:industrialcraft_2
+- needs:inrustrialcraft_2
 - path:mods/ic2_nuclear_control
 - tier:Std
 - wave:2

@@ -285,7 +285,7 @@ Read from the doc comments of the hook files in `horizon/crates/horizon-mod-voca
 
 **Corrected by the orchestrator (2026-12-25): the table below read only the hook files. The rest of what a client mod can do is in `horizon/crates/horizon-mod-vocab/src/host/` (`screens.rs`, `client_input.rs`, `payloads.rs`), and it overrides every "none" here:**
 
-- Own key bindings: `Registrar::register_key_mapping`, read with `is_down`, `consume_click`, `key_mapping_matches` (also inside a screen). In use: `mods/equivalent_exchange_2/hooks/src/glue/charged.rs:275`.
+- Own key bindings: `Registrar::register_key_mapping`, read with `is_down`, `consume_click`, `key_mapping_matches` (also inside a screen). In use: `mods/equivalent_rust_2/hooks/src/glue/charged.rs:275`.
 - Client to server messages: `payload_handlers()` to register, `send_payload_to_server` / `queue_payload_to_server` to send. In use: `charged.rs:281`.
 - An own screen from a key or a button: `mod_screen_open`, `mod_screen_open_over_menu`, `mod_screen_close`.
 - The item under the mouse in any screen: `screen_hovered_item`, `screen_hovered_stack`; room taken beside a screen: `screen_exclusion`; the pointer: `cursor`; settings page: `open_mod_settings`; config files: `horizon/docs/modding/src/how-to/mod-settings.md`.

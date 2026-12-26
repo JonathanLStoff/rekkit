@@ -6,7 +6,7 @@ status: open
 priority: normal
 epic: rekkit-core-3
 labels:
-- for:equivalent_exchange_2
+- for:equivalent_rust_2
 ---
 
 # EE2 classic bug policy: Watch of Flowing Time crash-safe tick cap

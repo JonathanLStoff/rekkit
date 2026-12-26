@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:1
 - tier:Hard
 - wave:1
@@ -29,10 +29,10 @@ Iterative conductor relaxation with current conservation and reactive load track
 - Beads type: `feature`
 - Created (Beads): 2026-11-01T19:55:45Z
 - Closed (Beads): 2026-11-01T19:57:41Z
-- Close reason (Beads): Not core: implemented in redpower_2 domain as the blutricity_grid subsystem
+- Close reason (Beads): Not core: implemented in rustpower_2 domain as the blutricity_grid subsystem
 
 ## Comments
 
 ### 2026-11-12T16:48:13Z · @beads-import
 
-[2026-11-01T19:57:40Z · Jonathan Stoff] Conductor: the Blutricity conductor solver is redpower_2-specific (power_converters only converts at the node level via BlutricityNode), so it belongs in the redpower_2 domain crate under the 'blutricity_grid' subsystem feature (step 3).
+[2026-11-01T19:57:40Z · Jonathan Stoff] Conductor: the Blutricity conductor solver is rustpower_2-specific (power_converters only converts at the node level via BlutricityNode), so it belongs in the rustpower_2 domain crate under the 'blutricity_grid' subsystem feature (step 3).

@@ -28,7 +28,7 @@ export CURSEFORGE_API_KEY
 
 .PHONY: fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
 	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find art play horizon-baseline horizon-status horizon-pull pull \
-	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit
+	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit registry-bundle
 
 all: tekkit direwolf20 agrarian
 
@@ -72,6 +72,9 @@ check-mods:
 
 pack-mods:
 	$(PYTHON) scripts/pack_mod.py $(if $(MOD),--mod "$(MOD)",)
+
+registry-bundle:
+	$(PYTHON) scripts/registry_bundle.py $(if $(MOD),--mod "$(MOD)",) $(if $(AI),--ai "$(AI)",) $(if $(filter 1,$(FORCE_AI)),--force-ai,) $(if $(SCREENSHOTS),--screenshots "$(SCREENSHOTS)",) $(if $(ICON),--icon "$(ICON)",) $(if $(MC_VERSION),--mc-version "$(MC_VERSION)",) $(ARGS)
 
 E2E_FLAGS = $(if $(MOD),--mod "$(MOD)",) $(if $(REV),--horizon-rev "$(REV)",) $(if $(filter 1,$(DRY_RUN)),--dry-run,) $(ARGS)
 
@@ -327,6 +330,8 @@ make check-mods [MOD=example_mod]
                       Validate .hmod content and .hnmod native manifests/assets
 make pack-mods [MOD=example_mod]
                       Package deterministic .hmod and .hnmod release bundles
+make registry-bundle MOD=<id|all> [AI=auto|claude|agy|none] [FORCE_AI=1] [SCREENSHOTS=dir] [ICON=img]
+                      Build git-ignored Horizon registry submission bundle in target/registry/<id>/ (no .hmod)
 make e2e-setup [MOD=a,b] [REV=submodule|pinned|latest|<sha>]
                       Fetch the horizon submodule, apply native mixins, build horizon-client (no game)
 make e2e-mod [MOD=a,b] [REV=...] [DRY_RUN=1]
@@ -481,10 +486,10 @@ PREFIX ?= suite
 JOBS   ?= 3
 
 qa-affected:
-	@bash scripts/qa/affected.sh "$(or $(MOD),redpower_2)" "$(BINS)" "$(BASE)" $(ARGS)
+	@bash scripts/qa/affected.sh "$(or $(MOD),rustpower_2)" "$(BINS)" "$(BASE)" $(ARGS)
 
 qa-suite:
-	@bash scripts/qa/suite.sh "$(BINS)" "$(PREFIX)" "$(or $(MOD),redpower_2)" "$(JOBS)"
+	@bash scripts/qa/suite.sh "$(BINS)" "$(PREFIX)" "$(or $(MOD),rustpower_2)" "$(JOBS)"
 
 ASSETS_PASSES ?= 0
 ASSET_TOOL    ?= claude

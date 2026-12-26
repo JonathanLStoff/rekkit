@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,10 +18,10 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block wire
+# rustpower_2: block wire
 
 Differs from the original (attribute, level, shape, texture), for content-author:
-- level 4 (interaction with other blocks): attribute 'transmits redstone signals up to 256 blocks with analog strength' has no scenario testing it (a level-4 scenario with "covers": ['transmits redstone signals up to 256 blocks with analog strength'] in planning/mods/redpower_2.contract/wire.json)
+- level 4 (interaction with other blocks): attribute 'transmits redstone signals up to 256 blocks with analog strength' has no scenario testing it (a level-4 scenario with "covers": ['transmits redstone signals up to 256 blocks with analog strength'] in planning/mods/rustpower_2.contract/wire.json)
 - needs a level-3 scenario (block function (energy, fuel, storage, GUI slots))
 - needs a level-5 scenario (persistence (chunk reloaded from disk))
 - face north is vanilla's minecraft:block/redstone_dust_line0; the original is sprite 97 of eloraam/wiring/redpower1.png
@@ -32,7 +32,7 @@ Differs from the original (attribute, level, shape, texture), for content-author
 - face down is vanilla's minecraft:block/redstone_dust_line0; the original is sprite 97 of eloraam/wiring/redpower1.png
 - the original's shape is [0, 0, 0, 16, 2, 16]; the model is a full cube
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

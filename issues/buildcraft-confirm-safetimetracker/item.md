@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm SafeTimeTracker.markTimeIfDelay semantics
+# buildrust: confirm SafeTimeTracker.markTimeIfDelay semantics
 
 tick uses now >= last_work + delay; the tracker class was not read
 

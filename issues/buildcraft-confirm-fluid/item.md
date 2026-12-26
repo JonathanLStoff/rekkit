@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm fluid ids for oil and fuel in refinery.rs (OIL, FUEL consts)
+# buildrust: confirm fluid ids for oil and fuel in refinery.rs (OIL, FUEL consts)
 
 the ids are guessed; the recipe will not match if the mod registers other names
 

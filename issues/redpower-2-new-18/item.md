@@ -7,10 +7,10 @@ priority: normal
 labels:
 - asset
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
 - new-asset
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:6
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ epic: redpower-2-6
 closed: 2026-11-12
 ---
 
-# redpower_2: new asset assets/redpower_2/textures/item/redwire_part.png
+# rustpower_2: new asset assets/rustpower_2/textures/item/redwire_part.png
 
 ## Beads import
 

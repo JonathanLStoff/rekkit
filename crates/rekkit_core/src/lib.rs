@@ -1,15 +1,15 @@
 //! Shared foundation library (`rekkit_core`) for Rekkit mods targeting the Horizon engine.
 //!
 //! Implements the cross-mod building blocks specified in `planning/mods/rekkit_core.md`:
-//! - [`energy`]: IC2 EU (voltage tiers, over-voltage explosion checks, cable loss), BuildCraft/TE MJ
-//!   (thermal stages, 5% conduit loss), RedPower 2 Blutricity ($V, I, Q$), AE1 energy, and Power
+//! - [`energy`]: IC2 EU (voltage tiers, over-voltage explosion checks, cable loss), BuildRust/TE MJ
+//!   (thermal stages, 5% conduit loss), RustPower 2 Blutricity ($V, I, Q$), AE1 energy, and Power
 //!   Converters cross-mod conversion ratios.
 //! - [`inventory`]: [`ItemStack`], fixed-size [`Inventory`], sided slot insertion/extraction, and
 //!   redstone comparator fill signal calculation (`0..=15`).
 //! - [`fluid`]: [`FluidStack`] and millibucket [`FluidTank`] with NBT persistence helpers.
 //! - [`side`]: 6-face [`Direction`], 6-bit [`ConnectionMask`] (`API 32`), and Thermal Expansion
 //!   6-color [`SideMode`] / [`SideConfig`].
-//! - [`grid`]: [`BlockPos`], [`UnionFind`], and [`GridGraph`] (connected components + RedPower 2
+//! - [`grid`]: [`BlockPos`], [`UnionFind`], and [`GridGraph`] (connected components + RustPower 2
 //!   Dijkstra pneumatic tube routing with color tags and restrictor weights).
 //! - [`frequency`]: 16-color [`DyeColor`], 16-channel [`BundledSignal`], 4,096-channel
 //!   [`FrequencyKey`], and [`ChannelOwner`].
@@ -57,7 +57,7 @@ pub mod energy {
         pub const FLUID_CAPACITY_MB: &str = "fluid_capacity_mb";
     }
 
-    /// IndustrialCraft 2 voltage tiers (`LV`, `MV`, `HV`, `EV`).
+    /// InrustrialCraft 2 voltage tiers (`LV`, `MV`, `HV`, `EV`).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
     pub enum EuTier {
         /// Low Voltage: up to 32 EU/packet.
@@ -102,7 +102,7 @@ pub mod energy {
         pub max_safe_voltage: u32,
     }
 
-    /// A discrete IndustrialCraft 2 energy packet.
+    /// A discrete InrustrialCraft 2 energy packet.
     #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
     pub struct EuPacket {
         pub amount: f64,
@@ -227,7 +227,7 @@ pub mod energy {
         }
     }
 
-    /// BuildCraft engine thermal stages (`Blue` -> `Green` -> `Yellow` -> `Red` -> `Overheated`).
+    /// BuildRust engine thermal stages (`Blue` -> `Green` -> `Yellow` -> `Red` -> `Overheated`).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
     pub enum EngineHeatStage {
         Blue,
@@ -253,7 +253,7 @@ pub mod energy {
         }
     }
 
-    /// Minecraft Joules (`MJ`) energy buffer for BuildCraft, Thermal Expansion, Forestry, and Railcraft.
+    /// Minecraft Joules (`MJ`) energy buffer for BuildRust, Thermal Expansion, Forestry, and Railcraft.
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     pub struct MjBuffer {
         pub stored_mj: f64,
@@ -304,7 +304,7 @@ pub mod energy {
         }
     }
 
-    /// RedPower 2 Blutricity electrical node ($V$ in Volts, $Q$ in Coulombs/Charge).
+    /// RustPower 2 Blutricity electrical node ($V$ in Volts, $Q$ in Coulombs/Charge).
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     pub struct BlutricityNode {
         pub voltage: f64,
@@ -426,15 +426,15 @@ pub mod energy {
     /// Energy units supported by Rekkit's cross-mod `Power Converters` / `AE1` bridge.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
     pub enum EnergyUnit {
-        /// IndustrialCraft 2 Energy Unit (`1 MJ = 2.5 EU`).
+        /// InrustrialCraft 2 Energy Unit (`1 MJ = 2.5 EU`).
         EU,
-        /// BuildCraft / Thermal Expansion / Forestry / Railcraft Minecraft Joule (`1 MJ = 2.5 EU`).
+        /// BuildRust / Thermal Expansion / Forestry / Railcraft Minecraft Joule (`1 MJ = 2.5 EU`).
         MJ,
         /// Applied Energistics Unit (`1 EU = 2 AE`, `1 MJ = 5 AE`).
         AE,
         /// Redstone Flux (`1 MJ = 10 RF`).
         RF,
-        /// RedPower 2 Blutricity Watt-tick (`1 EU = 2.5 W`).
+        /// RustPower 2 Blutricity Watt-tick (`1 EU = 2.5 W`).
         BlutricityWatt,
     }
 
@@ -1203,7 +1203,7 @@ pub mod grid {
             weight: 1,
             color: None,
         };
-        /// RedPower 2 Restrictor Tube virtual distance weight (`500` blocks).
+        /// RustPower 2 Restrictor Tube virtual distance weight (`500` blocks).
         pub const RESTRICTOR_WEIGHT: u32 = 500;
 
         pub const fn restrictor(color: Option<DyeColor>) -> Self {
@@ -1293,7 +1293,7 @@ pub mod grid {
         }
 
         /// Find the lowest-cost route from `start` to the nearest reachable position in `goals`
-        /// using Dijkstra's algorithm, respecting RedPower 2 tube color tags and Restrictor weights.
+        /// using Dijkstra's algorithm, respecting RustPower 2 tube color tags and Restrictor weights.
         /// Returns `Some((chosen_goal, full_path_from_start_to_goal, total_cost))`.
         pub fn shortest_path(
             &self,
@@ -1484,7 +1484,7 @@ pub mod frequency {
         }
     }
 
-    /// 16-channel Bundled Cable state for RedPower 2 and ComputerCraft (`redstone.getBundledInput`).
+    /// 16-channel Bundled Cable state for RustPower 2 and ComputerCraft (`redstone.getBundledInput`).
     #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
     pub struct BundledSignal {
         pub levels: [u8; 16],

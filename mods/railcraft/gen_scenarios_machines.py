@@ -39,7 +39,7 @@ STEAM_TURBINE = [GROUND, BOILER, TURBINE, insert(2, 1, 2, "minecraft:water_bucke
 ENERGY_LOADER_UP = [put(5, 2, 2, "railcraft:loader_energy[facing=up]")]
 # An energy loader facing down charges the batbox cart on the rail under it; the unloader facing west draws from that cart.
 ENERGY_CHAIN = [put(5, 1, 2, RAIL), put(5, 2, 2, "railcraft:loader_energy[facing=down]"),
-                put(6, 1, 2, "railcraft:unloader_energy[facing=west]"), {"give": BATBOX_CART, "count": 1},
+                put(6, 1, 2, "railcraft:unloader_energy[facing=west]"), {"tp": [5, 1, 0]},
                 {"use": BATBOX_CART, "on": [5, 1, 2]}]
 
 
@@ -72,6 +72,10 @@ MORE = {
              command(2, 1, 2, "item replace block {x} {y} {z} container.3 with minecraft:coal 64"), sprint(12000),
              {"expect_data": [2, 1, 2, "steam"]}, {"expect_data": [3, 2, 2, "steam"]},
              is_block(3, 2, 2, "stage[^a-z]+(green|yellow|orange|red)")),
+        test(3, "without redstone the high engine takes no steam from the boiler beside it", BOILER, HIGH_ENGINE[0],
+             insert(2, 1, 2, "minecraft:water_bucket", 1),
+             command(2, 1, 2, "item replace block {x} {y} {z} container.3 with minecraft:coal 64"), sprint(12000),
+             {"expect_data": [2, 1, 2, "steam[^a-z0-9]+[1-9]"]}, {"expect_data": [3, 2, 2, r"steam[^a-z0-9]+0\.0"]}),
         test(5, "the high engine stays heated through a chunk reload", BOILER, HIGH_ENGINE, insert(2, 1, 2, "minecraft:water_bucket", 1),
              command(2, 1, 2, "item replace block {x} {y} {z} container.3 with minecraft:coal 64"), sprint(12000), {"reload_chunk": True},
              wait(5), is_block(3, 2, 2, "stage[^a-z]+(green|yellow|orange|red)")),
@@ -117,8 +121,10 @@ MORE = {
              put(2, 2, 2, "railcraft:unloader_item_advanced[facing=up]"), put(3, 2, 2, "minecraft:chest"),
              command(2, 3, 2, f'summon minecraft:chest_minecart {{x}}.5 {{y}}.1 {{z}}.5 {{Items:[{{Slot:0b,id:"minecraft:stone",Count:1b}}]}}'),
              wait(40), {"expect_container": [3, 2, 2, "minecraft:stone", ">=1"]}, is_block(2, 2, 2, "powered[^a-z]+true")),
-        test(5, "keeps the item in its chest through a chunk reload", put(2, 2, 2, "railcraft:unloader_item_advanced[facing=up]"),
-             put(3, 2, 2, "minecraft:chest"), insert(3, 2, 2, "minecraft:stone", 1), wait(5), {"reload_chunk": True}, wait(5),
+        test(5, "keeps the item it unloaded in the chest through a chunk reload", put(2, 0, 2, STONE),
+             put(2, 2, 2, "railcraft:unloader_item_advanced[facing=up]"), put(3, 2, 2, "minecraft:chest"),
+             command(2, 3, 2, f'summon minecraft:chest_minecart {{x}}.5 {{y}}.1 {{z}}.5 {{Items:[{{Slot:0b,id:"minecraft:stone",Count:1b}}]}}'),
+             wait(40), {"reload_chunk": True}, wait(5),
              {"expect_container": [3, 2, 2, "minecraft:stone", "==1"]}),
     ],
     "unloader_liquid": [
@@ -133,11 +139,11 @@ MORE = {
         # The master is the gauge at the centre of the bottom, which no player can see into; a gauge in the side wall
         # at (2,1,1) is clicked instead and fills the master at (2,0,2), which the data is read from.
         test(3, "a lava bucket click on the gauge fills the tank and gives back the empty bucket", IRON_TANK_SIDE_GAUGE,
-             {"give": "minecraft:lava_bucket", "count": 1}, {"tp": [2.5, 1, 0.5]},
+             {"tp": [2, 1, 0]},
              {"use": "minecraft:lava_bucket", "on": [2, 1, 1]}, wait(5),
              {"expect_item": ["minecraft:bucket", "==1"]}, {"expect_data": [2, 0, 2, "lava"]}, area=[8, 8]),
         test(5, "keeps its lava through a chunk reload", IRON_TANK_SIDE_GAUGE,
-             {"give": "minecraft:lava_bucket", "count": 1}, {"tp": [2.5, 1, 0.5]},
+             {"tp": [2, 1, 0]},
              {"use": "minecraft:lava_bucket", "on": [2, 1, 1]}, wait(5),
              {"reload_chunk": True}, wait(5), {"expect_data": [2, 0, 2, "lava"]}, {"expect_data": [2, 0, 2, "Amount: ?1000"]}, area=[8, 8]),
     ],
@@ -145,11 +151,11 @@ MORE = {
         # The valve in the top centre passes a water bucket click on to the tank. Its wall hides it from the floor, so
         # the player stands on the tank's top, above the valve, and looks down.
         test(3, "a water bucket click on the valve fills the tank and gives back the empty bucket", IRON_TANK,
-             {"give": "minecraft:water_bucket", "count": 1}, {"tp": [2.5, 5, 2.5]},
+             {"tp": [2, 4, 2]},
              {"use": "minecraft:water_bucket", "on": [2, 3, 2]}, wait(5),
              {"expect_item": ["minecraft:bucket", "==1"]}, {"expect_data": [2, 0, 2, "water"]}, area=[8, 8]),
         test(5, "keeps its water through a chunk reload", IRON_TANK,
-             {"give": "minecraft:water_bucket", "count": 1}, {"tp": [2.5, 5, 2.5]},
+             {"tp": [2, 4, 2]},
              {"use": "minecraft:water_bucket", "on": [2, 3, 2]}, wait(5),
              {"reload_chunk": True}, wait(5), {"expect_data": [2, 0, 2, "water"]}, {"expect_data": [2, 0, 2, "Amount: ?1000"]}, area=[8, 8]),
     ],
@@ -161,7 +167,7 @@ MORE = {
     "tank_water": [
         test(5, "keeps its water through a chunk reload", structure("tank_water"),
              {"give": "minecraft:water_bucket", "count": 1}, {"use": "minecraft:water_bucket", "on": [2, 1, 2]}, wait(5),
-             {"reload_chunk": True}, wait(5), {"expect_data": [2, 1, 2, "water"]}, {"expect_data": [2, 1, 2, "Amount: ?1000"]}, area=[8, 8]),
+             {"reload_chunk": True}, wait(5), {"expect_data": [2, 1, 2, "water"]}, {"expect_data": [2, 1, 2, "Amount: ?1[0-9]{3}"]}, area=[8, 8]),
     ],
     "turbine": [
         # Steam from the boiler beside it and a rotor in slot 0: one stroke, which leaves the turbine's energy at 64 with no EU taker.

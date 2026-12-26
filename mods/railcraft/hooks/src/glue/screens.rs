@@ -931,16 +931,16 @@ pub fn screen(sheet: &Sheet) -> Screen {
     }
 }
 
-/// A fluid id from a gauge's data: 0 none, 1 water, 2 steam, 3 creosote, 4 lava, 5 BuildCraft
-/// oil, 6 BuildCraft fuel.
+/// A fluid id from a gauge's data: 0 none, 1 water, 2 steam, 3 creosote, 4 lava, 5 BuildRust
+/// oil, 6 BuildRust fuel.
 fn fluid(id: i32) -> Option<&'static str> {
     Some(match id {
         1 => "minecraft:water",
         2 => "railcraft:steam",
         3 => "railcraft:creosote",
         4 => "minecraft:lava",
-        5 => "buildcraft:oil",
-        6 => "buildcraft:fuel",
+        5 => "buildrust:oil",
+        6 => "buildrust:fuel",
         _ => return None,
     })
 }

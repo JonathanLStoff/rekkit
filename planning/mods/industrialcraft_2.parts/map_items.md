@@ -3,7 +3,7 @@
 Source: assets/decompiled/IC2 (IC2 1.115.231-lf, Minecraft 1.4.7). Items are registered in `ic2/core/IC2.java` `load` (lines 516-815). Sprite sheet for every item: `ic2/sprites/item_0.png` (ItemIC2.getTextureFile), index from the constructor. English names: `ic2/core/init/Localization.java` `initItems` (lines 95-271); no lang file is in IC2.jar. Block-placing items are kept only where they are real items (dynamite, cables); barrel, machines, luminators and other block-items are left out.
 
 ### Ingots and dusts
-- `ItemIC2` (sprite 0-14, 53, 240; stack 64, no durability): 14 dusts and ingots, uranium ore drop (13), tin ingot shared with redpower_2.
+- `ItemIC2` (sprite 0-14, 53, 240; stack 64, no durability): 14 dusts and ingots, uranium ore drop (13), tin ingot shared with rustpower_2.
 - Copper ingot skipped (Minecraft 26 has it). Silver ingot is RedPower's, not in this family.
 
 ### Rubber and resin

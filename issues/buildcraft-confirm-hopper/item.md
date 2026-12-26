@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm hopper block id is buildcraft:hopper and that insert accepts 256 into 4 slots
+# buildrust: confirm hopper block id is buildrust:hopper and that insert accepts 256 into 4 slots
 
 machines.py assumes both; a wrong id makes the hopper scenarios fail for the wrong reason
 

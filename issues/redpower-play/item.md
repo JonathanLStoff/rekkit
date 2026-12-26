@@ -6,7 +6,7 @@ status: open
 priority: normal
 ---
 
-# make play MOD=redpower_2 works on Horizon 0.2
+# make play MOD=rustpower_2 works on Horizon 0.2
 
 ## Description
 

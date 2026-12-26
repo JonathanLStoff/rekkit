@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: quarry head start position is a guess
+# buildrust: quarry head start position is a guess
 
 The Java headPos fields have no initialiser, and the first move depends on where the arm starts; the quarry block was used. Confirm against the original arm placement.
 

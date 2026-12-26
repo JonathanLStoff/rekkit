@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: write energy scenarios for pump, quarry, refinery, laser, mining_well (holds and spends MJ)
+# buildrust: write energy scenarios for pump, quarry, refinery, laser, mining_well (holds and spends MJ)
 
 about 20 attributes name MJ or mB numbers from factory/oil/silicon domain files; the step kinds exist but the NBT key format for mj was not checked against a running world
 

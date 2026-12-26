@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,12 +18,12 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block regulator
+# rustpower_2: block regulator
 
 Differs from the original (attribute, facing, level, texture), for content-author:
-- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'provides 27 slots for stock template, buffer, and export filter in GUI' has no scenario testing it (a level-3 scenario with "covers": ['provides 27 slots for stock template, buffer, and export filter in GUI'] in planning/mods/redpower_2.contract/regulator.json)
-- level 4 (interaction with other blocks): attribute 'maintains exact item counts in adjacent inventory using tube network' has no scenario testing it (a level-4 scenario with "covers": ['maintains exact item counts in adjacent inventory using tube network'] in planning/mods/redpower_2.contract/regulator.json)
-- level 5 (persistence (chunk reloaded from disk)): attribute 'keeps its inventory slots and template settings when its chunk reloads' has no scenario testing it (a level-5 scenario with "covers": ['keeps its inventory slots and template settings when its chunk reloads'] in planning/mods/redpower_2.contract/regulator.json)
+- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'provides 27 slots for stock template, buffer, and export filter in GUI' has no scenario testing it (a level-3 scenario with "covers": ['provides 27 slots for stock template, buffer, and export filter in GUI'] in planning/mods/rustpower_2.contract/regulator.json)
+- level 4 (interaction with other blocks): attribute 'maintains exact item counts in adjacent inventory using tube network' has no scenario testing it (a level-4 scenario with "covers": ['maintains exact item counts in adjacent inventory using tube network'] in planning/mods/rustpower_2.contract/regulator.json)
+- level 5 (persistence (chunk reloaded from disk)): attribute 'keeps its inventory slots and template settings when its chunk reloads' has no scenario testing it (a level-5 scenario with "covers": ['keeps its inventory slots and template settings when its chunk reloads'] in planning/mods/rustpower_2.contract/regulator.json)
 - needs a level-3 scenario (block function (energy, fuel, storage, GUI slots))
 - needs a level-5 scenario (persistence (chunk reloaded from disk))
 - face north is vanilla's minecraft:block/comparator; the original is sprite 104 of eloraam/machine/machine1.png
@@ -34,7 +34,7 @@ Differs from the original (attribute, facing, level, texture), for content-autho
 - face west is vanilla's minecraft:block/comparator; the original is sprite 106 of eloraam/machine/machine1.png
 - the original turns to face the player; the blockstate does not turn the model (facing=... variants with y/x)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

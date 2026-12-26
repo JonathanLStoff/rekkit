@@ -1,6 +1,6 @@
 # part06: pipes, gates, wires, facades (with part07's six files)
 
-Source: Direwolf20 client build (`assets/decompiled/buildcraft`), `buildcraft/transport/**`. Tekkit Classic has no gates, wires, facades, emerald, void or sandstone pipes. Numbers are from the Java; `not read` marks what this part did not open.
+Source: Direwolf20 client build (`assets/decompiled/buildrust`), `buildrust/transport/**`. Tekkit Classic has no gates, wires, facades, emerald, void or sandstone pipes. Numbers are from the Java; `not read` marks what this part did not open.
 
 Shape shared by every pipe (block `pipe`): centre box 4/16..12/16 on all axes; each connected side extends the arm to the face (0 or 16). A facade adds a 1/16 plate on its face, full face extents, the other axes forced to 0..1 (BlockGenericPipe:52-180). Pipe durability 0.25 (pipes.durability, DefaultProps:91).
 
@@ -8,7 +8,7 @@ Shape shared by every pipe (block `pipe`): centre box 4/16..12/16 on all axes; e
 
 ### Item transport (PipeTransportItems, all `pipe_items_*`)
 - Normal speed 0.01 blocks per tick (Utils.pipeNormalSpeed, Utils:31). Default readjust (PipeTransportItems:43-54): speed above normal drops 0.01 per block, floor 0.01.
-- Stack limit 100 items per pipe (pipes.maxItems, BuildCraftTransport:163-164). Items on one pipe group at 32 (groupItemsTrigger, :166). Over the limit after grouping: explodes, power 1.0 (PipeTransportItems:87-91).
+- Stack limit 100 items per pipe (pipes.maxItems, BuildRustTransport:163-164). Items on one pipe group at 32 (groupItemsTrigger, :166). Over the limit after grouping: explodes, power 1.0 (PipeTransportItems:87-91).
 - Routing (PipeTransportItems:130-150): never back; side must be open; target must accept (same-kind pipe, IPipeEntry, or inventory with room, :152-164). Random choice among legal sides (:120-128).
 - No exit: output unknown at centre, item drops at the input side (moveSolids, :184-254). Reaches a non-pipe non-inventory block: drops at output side (handleTileReached, :256-281). Inventory with leftover: reverseItem (:96-118).
 - Void item pipe: the drop sets stack size 0, the item is destroyed (PipeItemsVoid:27-29).
@@ -19,7 +19,7 @@ Shape shared by every pipe (block `pipe`): centre box 4/16..12/16 on all axes; e
 - stone: speed drops 0.005 per block, floor 0.01 (PipeItemsStone:29-37); no routing filter (filterPossibleMovements returns as is). Texture 29 (sides vary).
 - iron: routes only out of one side (PipeLogicIron:80-82, the side stored in metadata). Wrench cycles the side (blockActivated:60-71 -> switchPosition:21-44; skips wood logic and structure cobblestone; next side with IPipeEntry, inventory, tank or pipe). Redstone toggles the side (switchPower:13-19). Texture base 18, plain 19.
 - gold: speed doubles per block, capped at 0.3 (30x normal), floor 0.01 (PipeItemsGold:34-41). Texture 30.
-- diamond: 6 sides x 9 filter slots (54 slots, GUI 6 rows x 9). Item id match, subtype match if damageable; a side with no filter is default (PipeItemsDiamond:33-62). Speed via defaultReajustSpeed (:69-71). Texture 21 on the centre (`BuildCraftTransport.diamondTextures` per side: values not read).
+- diamond: 6 sides x 9 filter slots (54 slots, GUI 6 rows x 9). Item id match, subtype match if damageable; a side with no filter is default (PipeItemsDiamond:33-62). Speed via defaultReajustSpeed (:69-71). Texture 21 on the centre (`BuildRustTransport.diamondTextures` per side: values not read).
 - obsidian: item extraction with suction (see Item extraction). Texture 28.
 - emerald: wood extraction from ISelectiveInventory, 9 round-robin filter slots (PipeItemsEmerald:50-68). Costs stack count MJ per extract.
 - void: destroys items (above).
@@ -43,7 +43,7 @@ Shape shared by every pipe (block `pipe`): centre box 4/16..12/16 on all axes; e
 
 ### Power transport (PipeTransportPower, `pipe_power_*`)
 - Internal store per side (6 sides). MAX_POWER_INTERNAL 10000; OVERLOAD_LIMIT 7500 (display). Reaching 10000 on a side explodes the pipe (power 3.0, receiveEnergy:198-201).
-- receiveEnergy(from, val) (:187-203): stores val * (1 - powerResistance) when BuildCraftTransport.usePipeLoss is on (default not read), else val.
+- receiveEnergy(from, val) (:187-203): stores val * (1 - powerResistance) when BuildRustTransport.usePipeLoss is on (default not read), else val.
 - powerResistance 0.05 default; gold 0.005 (PipePowerGold:10-11).
 - Decay: each world tick a side with no request this tick loses 1 stored MJ (step:170-185).
 - requestEnergy adds to nextPowerQuery (:205-213); the update (lines 140-160 of the transport) passes energy to neighbours that asked. Full formula not read.
@@ -58,15 +58,15 @@ Shape shared by every pipe (block `pipe`): centre box 4/16..12/16 on all axes; e
 - Not read. Id from the outline only. Behaviour to confirm before tickets go past content.
 
 ### Gates (`pipe_gate*`, feature `pipe_gate_logic`)
-- Java: one ItemGate with 7 metas (Gate.GateKind: Single, AND_2, OR_2, AND_3, OR_3, AND_4, OR_4; BuildCraftTransport:234-237, ItemGate:52-60). The port splits them: meta 0 `pipe_gate` (Single), 1 `pipe_gate_iron_and` (AND_2), 2 `pipe_gate_iron_or` (OR_2), 3 `pipe_gate_gold_and` (AND_3), 4 `pipe_gate_gold_or` (OR_3), 5 `pipe_gate_diamond_and` (AND_4), 6 `pipe_gate_diamond_or` (OR_4). Series 1 is the autarchic set: `pipe_gate_autarchic` and `pipe_gate_autarchic_{iron,gold,diamond}_{and,or}`.
+- Java: one ItemGate with 7 metas (Gate.GateKind: Single, AND_2, OR_2, AND_3, OR_3, AND_4, OR_4; BuildRustTransport:234-237, ItemGate:52-60). The port splits them: meta 0 `pipe_gate` (Single), 1 `pipe_gate_iron_and` (AND_2), 2 `pipe_gate_iron_or` (OR_2), 3 `pipe_gate_gold_and` (AND_3), 4 `pipe_gate_gold_or` (OR_3), 5 `pipe_gate_diamond_and` (AND_4), 6 `pipe_gate_diamond_or` (OR_4). Series 1 is the autarchic set: `pipe_gate_autarchic` and `pipe_gate_autarchic_{iron,gold,diamond}_{and,or}`.
 - Tier names are the language file's ("Iron AND Gate" etc.); not in the Java code.
 - Autarchic: adds EnergyPulser (GateVanilla:22-27, 100-108). Not on the wood power pipe.
 - Triggers and actions (GateVanilla:149-209): red/blue/green/yellow signal wires; energy pulser action. Wire colours by kind: >= AND_2 red; >= AND_3 blue; >= AND_4 green and yellow.
 - Pipe holds 8 trigger and 8 action slots (Pipe:41-43). Pipe triggers: empty, items, energy, liquids, plus gate triggers (PipeTriggerProvider:11-34).
 - EnergyPulser (update:18-33): when the gate is active, a pulse runs progress 0 to 1; past 0.5 it sends 1.0 MJ to the pipe's power provider from the WEST side, then resets.
-- Gate GUI 175 wide; file gate_interface_1 (Single), _2 (AND_2/OR_2), _3 (AND_3/OR_3), _4 (AND_4/OR_4) under /gfx/buildcraft/gui (Gate:289-299). Title centred y 15; inventory label y 110 (GuiGateInterface:81-86). Single: trigger (65,54), action (99,54). AND_2/OR_2: triggers (65,46),(65,64), actions (99,46),(99,64). AND_3/OR_3: triggers x 60 y 36+18k, actions x 112, parameters x 78. AND_4/OR_4: triggers x 8 and 100, actions x 60 and 152, parameters x 26 and 118. Signal icons at 176,0/18 in the gate texture. Height 207 for _1 to _4 (per GateVanilla GUI size; the _3/_4 height not read).
+- Gate GUI 175 wide; file gate_interface_1 (Single), _2 (AND_2/OR_2), _3 (AND_3/OR_3), _4 (AND_4/OR_4) under /gfx/buildrust/gui (Gate:289-299). Title centred y 15; inventory label y 110 (GuiGateInterface:81-86). Single: trigger (65,54), action (99,54). AND_2/OR_2: triggers (65,46),(65,64), actions (99,46),(99,64). AND_3/OR_3: triggers x 60 y 36+18k, actions x 112, parameters x 78. AND_4/OR_4: triggers x 8 and 100, actions x 60 and 152, parameters x 26 and 118. Signal icons at 176,0/18 in the gate texture. Height 207 for _1 to _4 (per GateVanilla GUI size; the _3/_4 height not read).
 - Gate icon: ItemGate.b:20-45 row 2 (series 0) or 3 (series 1), 16*row+6..12.
-- Gate recipes (assembly table, energy in MJ): plain gate 20000 from chipset 0; autarchic 10000; AND/OR iron 40000, gold 80000, diamond 160000. Ingredient lists not read (BuildCraftSilicon).
+- Gate recipes (assembly table, energy in MJ): plain gate 20000 from chipset 0; autarchic 10000; AND/OR iron 40000, gold 80000, diamond 160000. Ingredient lists not read (BuildRustSilicon).
 - Gate on the block: BlockGenericPipe:315-402 sets pipe.gate = GateVanilla; not on the interface. Sneak with empty hand strips gate and wires (stripEquipment:404-427). Gate stubs: an unconnected side with no facade draws a stub: 0.15..0.25 or 0.75..0.85 along the axis, 0.3..0.7 across (PipeWorldRenderer:327-366).
 
 ### Wires (`pipe_wire_{red,blue,green,yellow}`)
@@ -81,7 +81,7 @@ Shape shared by every pipe (block `pipe`): centre box 4/16..12/16 on all axes; e
 - Facade drop: dropFacade gives the facade item back (TileGenericPipe:481-496).
 
 ### Pipe connections (table)
-Rule: a pipe joins a neighbour only if the transports are the same class or the transport allows the other (TileGenericPipe:369-387), and both logics accept (Pipe:100-102). Non-pipe neighbours: items join inventories (routing decides); liquids join tanks and IMachine; power joins IMachine and IPowerReceptor. Cobblestone and stone refuse each other unless BuildCraftTransport.alwaysConnectPipes (default false, DefaultProps:90).
+Rule: a pipe joins a neighbour only if the transports are the same class or the transport allows the other (TileGenericPipe:369-387), and both logics accept (Pipe:100-102). Non-pipe neighbours: items join inventories (routing decides); liquids join tanks and IMachine; power joins IMachine and IPowerReceptor. Cobblestone and stone refuse each other unless BuildRustTransport.alwaysConnectPipes (default false, DefaultProps:90).
 
 | Pipe | Transport | Joins pipes of | Joins non-pipes | Refuses |
 |---|---|---|---|---|
@@ -115,8 +115,8 @@ Items joining items: a same-transport item pipe always joins; a liquid or power 
 
 ## Open in this part
 - Liquid emerald, stone power, stripes, structure cobblestone: logic and transport not read; table marks the assumptions.
-- usePipeLoss default (BuildCraftTransport:142-144) and BuildCraftTransport.diamondTextures values: not read.
+- usePipeLoss default (BuildRustTransport:142-144) and BuildRustTransport.diamondTextures values: not read.
 - Power transfer formula (PipeTransportPower update, lines 100-160): not read beyond the request step.
 - Wire box and facade strips beyond 203: not read.
 - Waterproof item behaviour: not read.
-- Gate and facade item recipes (BuildCraftTransport 177-237): not read except the assembly gate energies above.
+- Gate and facade item recipes (BuildRustTransport 177-237): not read except the assembly gate energies above.

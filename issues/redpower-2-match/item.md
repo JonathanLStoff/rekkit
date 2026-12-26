@@ -8,9 +8,9 @@ labels:
 - content-author
 - contract
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -19,12 +19,12 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: match the original: pipe,pump,voltmeter (content-author)
+# rustpower_2: match the original: pipe,pump,voltmeter (content-author)
 
 Differs from the original (scenario), for content-author:
 - scenario 'voltmeter measures fluid pipe pressure' has no test level ("level": 1-6: 1 placement & hitbox, 2 item use, 3 block function (energy, fuel, storage, GUI slots), 4 interaction with other blocks, 5 persistence (chunk reloaded from disk), 6 automation & sides (hoppers, tubes, sided access))
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

@@ -3,7 +3,6 @@
 //! `cart_kinds::before_tick` for the two kinds below.
 
 use super::carts;
-use super::loaders::phantom_cart;
 use mod_api::*;
 use rail::work_carts as rules;
 use rekkit_hooks::{Game, Stack, machine};
@@ -89,7 +88,30 @@ pub(super) fn pattern(host: &mut dyn ServerHost, cart: EntityRef, n: usize) -> O
     held(host, cart).pattern.get(n).cloned().flatten()
 }
 
-/// A click on pattern slot `n` (phantom: as `loaders::phantom_cart` does for a filter).
+/// Whether pattern slot `n` takes `item`: a relayer's slots are `SlotTrackFilter`, an undercutter's 0-3 are
+/// `SlotBlockFilter` (any block item), its 4 and 5 `SlotUndercutterFilter` (`isValidBallast`).
+fn pattern_takes(host: &mut dyn ServerHost, relayer: bool, n: usize, item: &str) -> bool {
+    if relayer {
+        return rules::track_block(item).is_some();
+    }
+    let Some(game) = Game::new(host) else {
+        return false;
+    };
+    let (block_item, opaque) = block_item_opaque(&game, item);
+    if n < 4 {
+        block_item
+    } else {
+        rules::valid_ballast(
+            item == rules::BEDROCK,
+            block_item,
+            opaque,
+            rules::is_post(item),
+        )
+    }
+}
+
+/// A click on pattern slot `n` (phantom, as `RailcraftContainer.fillPhantomSlot` and `adjustPhantomSlot`): a held
+/// item the slot's filter takes fills it; an empty hand's left click clears it.
 pub(super) fn pattern_click(
     host: &mut dyn ServerHost,
     cart: EntityRef,
@@ -100,10 +122,32 @@ pub(super) fn pattern_click(
     let Some((size, _)) = cart_kind_slots(host, cart) else {
         return;
     };
+    let relayer = super::cart_kinds::kind(host, cart).is_some_and(|item| item == RELAYER_ITEM);
+    let accepted = match held_stack {
+        Some(held) => pattern_takes(host, relayer, n, &held.item),
+        None => false,
+    };
     change(host, cart, |work| {
         work.pattern.resize(size, None);
-        if let Some(cell) = work.pattern.get_mut(n) {
-            phantom_cart(cell, held_stack, right);
+        let Some(cell) = work.pattern.get_mut(n) else {
+            return;
+        };
+        match held_stack {
+            Some(held) if accepted => {
+                if cell.as_deref() == Some(held.item.as_str()) {
+                    if !right {
+                        *cell = None;
+                    }
+                } else {
+                    *cell = Some(held.item.clone());
+                }
+            }
+            Some(_) => {}
+            None => {
+                if !right {
+                    *cell = None;
+                }
+            }
         }
     });
 }

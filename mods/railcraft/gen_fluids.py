@@ -29,7 +29,7 @@ FLUIDS = {
     "creosote": (0, "Creosote Oil", f"{NS}:creosote_bucket"),
     "steam": (16, "Steam", None),
 }
-# Lang keys in BuildCraft's form: fluid.<namespace>.<name>.
+# Lang keys in BuildRust's form: fluid.<namespace>.<name>.
 FLUID_NAMES = {f"fluid.{NS}.{name}": english for name, (_, english, _) in FLUIDS.items()}
 PROBLEMS = []
 
@@ -46,6 +46,12 @@ def write_fluids():
             data["bucket_item"] = bucket
         DATA.mkdir(parents=True, exist_ok=True)
         (DATA / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+    # The liquid firebox's fuel filter. A tag may name a liquid of a mod that is not installed; a filter may not.
+    tag = MOD / "content/data" / NS / "tags/fluid/boiler_fuel.json"
+    tag.parent.mkdir(parents=True, exist_ok=True)
+    values = [f"{NS}:creosote", {"id": "buildrust:fuel", "required": False}]
+    tag.write_text(json.dumps({"values": values}, indent=2) + "\n", encoding="utf-8")
 
 
 def check():

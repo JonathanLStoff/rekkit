@@ -9,7 +9,7 @@ MAX_PASSES=0
 MAX_CONSECUTIVE_ERRORS=4
 IDLE_SECONDS=180
 REMOTE_CONTROL="auto"
-MOD="${MOD:-redpower_2}"
+MOD="${MOD:-rustpower_2}"
 PROMPT_FILE=""
 
 while [ $# -gt 0 ]; do

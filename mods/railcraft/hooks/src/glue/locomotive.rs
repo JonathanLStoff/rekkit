@@ -44,7 +44,11 @@ static LOCO: AttachmentType<Loco> = AttachmentType {
 struct Gone {
     uuid: u128,
     level: LevelRef,
+    /// The game time it last ticked at.
+    time: i64,
     pos: [f64; 3],
+    /// The sideways speed it set off with into the next tick.
+    velocity: [f64; 2],
     loco: Loco,
 }
 
@@ -98,19 +102,37 @@ pub(super) fn burn_of(game: &Game, id: &str) -> Option<f32> {
     (time > 0).then_some(time as f32)
 }
 
-/// Once per level tick: the burn, the go juice and the drive of every locomotive in the level.
+/// The burn, the go juice and the drive of every locomotive in the level, once per game time each: the engine tells
+/// a level's tick for the server's part and again for each region's, and the time stands still in a frozen game.
 pub fn tick(host: &mut dyn ServerHost, level: LevelRef) {
     let carts = rows(host);
+    // TEMP-DEBUG
+    if let Err(error) = host.query(&LOCO) {
+        log::warn!("TEMP loco query: {error:?}");
+    }
+    for (cart, _) in &carts {
+        log::warn!("TEMP loco {:?} uuid {:?} pos {:?} level {:?} tick {:?} v {:?}", cart.id(), cart.uuid(host).is_some(), cart.position(&*host), cart.level(&*host), level, cart.velocity(&*host));
+    }
     let Some(mut game) = Game::new(host) else {
         return;
     };
-    let clock = game.game_time() as u32;
+    let time = game.game_time();
+    let clock = time as u32;
     let mut now = Vec::new();
     for (cart, mut loco) in carts {
         let (Some(uuid), Some(pos)) = (cart.uuid(game.host), cart.position(&*game.host)) else {
             continue;
         };
         if cart.level(&*game.host) != Some(level) {
+            continue;
+        }
+        let last = {
+            let gone = GONE.lock().unwrap_or_else(PoisonError::into_inner);
+            gone.iter()
+                .find(|old| old.uuid == uuid && old.level == level)
+                .map(|old| (old.time, old.velocity))
+        };
+        if last.is_some_and(|(at, _)| at == time) {
             continue;
         }
         let before = loco.clone();
@@ -140,8 +162,12 @@ pub fn tick(host: &mut dyn ServerHost, level: LevelRef) {
             cart.set_rotation(game.host, turned, pitch);
         }
         let [x, z] = loco.drive([vx, vz], yaw, high_speed, locked);
+        // The engine stops a cart dead against a mob before this runs: the speed it set off with is the hit's.
+        let set_off = last.map(|(_, velocity)| velocity);
+        let blow = set_off.filter(|_| !hits([x, z])).unwrap_or([x, z]);
+        let cleared = road_kill(&mut game, cart, pos, blow);
+        let [x, z] = if cleared { blow } else { [x, z] };
         let _ = cart.set_velocity(game.host, [x, 0.0, z]);
-        road_kill(&mut game, cart, pos, [x, z]);
 
         if loco != before {
             change(game.host, cart, |kept| *kept = loco.clone());
@@ -149,27 +175,35 @@ pub fn tick(host: &mut dyn ServerHost, level: LevelRef) {
         now.push(Gone {
             uuid,
             level,
+            time,
             pos,
+            velocity: [x, z],
             loco,
         });
     }
     let mut gone = GONE.lock().unwrap_or_else(PoisonError::into_inner);
-    gone.retain(|old| old.level != level);
+    // Another region's locomotives of this tick stay; one not seen for a tick is gone.
+    gone.retain(|old| {
+        !now.iter().any(|new| new.uuid == old.uuid)
+            && (old.level != level || (time - old.time).abs() <= 1)
+    });
     gone.extend(now);
 }
 
 /// `EntityLocomotive#applyEntityCollision`'s road kill: while the cart moves, a living thing in its box takes the
 /// hit, except its own rider, anything riding a minecart, and anything with 100 or more max health. A player in
-/// overalls takes less, and the overalls lose 5 durability.
-fn road_kill(game: &mut Game, cart: EntityRef, pos: [f64; 3], velocity: [f64; 2]) {
+/// overalls takes less, and the overalls lose 5 durability. True when something was hit and all of it died, so the
+/// way is clear.
+fn road_kill(game: &mut Game, cart: EntityRef, pos: [f64; 3], velocity: [f64; 2]) -> bool {
     if !hits(velocity) {
-        return;
+        return false;
     }
     let low = [pos[0] - 0.69, pos[1], pos[2] - 0.69];
     let high = [pos[0] + 0.69, pos[1] + 0.7, pos[2] + 0.69];
     let Some(near) = game.level.entities_in(&*game.host, low, high) else {
-        return;
+        return false;
     };
+    let (mut hit, mut standing) = (false, false);
     let riders = cart.passengers(&*game.host).unwrap_or_default();
     for entity in near {
         if riders.iter().any(|rider| rider.id() == entity.id())
@@ -213,7 +247,10 @@ fn road_kill(game: &mut Game, cart: EntityRef, pos: [f64; 3], velocity: [f64; 2]
             Some(cart),
             Some(cart),
         );
+        hit = true;
+        standing |= entity.is_alive(&*game.host) == Some(true);
     }
+    hit && !standing
 }
 
 /// The server stopped: nothing is carried over to the next world.

@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ blocked_by: ['@redpower-2-2-2']
 closed: 2026-11-12
 ---
 
-# redpower_2: 3 Code
+# rustpower_2: 3 Code
 
 ## Beads import
 
@@ -39,7 +39,7 @@ closed: 2026-11-12
 
 ### 2026-11-12T16:48:14Z · @beads-import
 
-[2026-11-01T22:39:34Z · Jonathan Stoff] Reopened with its 201 item and block features: none of them is in the creative menu. A content mod lists its items in data/<id>/horizon/creative_tab/*.json, which needs Horizon 74ff545e6 (2026-10-30) or later; redpower_2 pins 38a97ea, which has no mod creative tabs. To close each feature: repin the mod to a Horizon with creative tabs, list the item (or the block's item) in a creative tab with a translated title (itemGroup.redpower_2.<tab>), make check-mods MOD=redpower_2 COMPLETE=1 passes, and the harness finds it in the creative menu (step 8 'creative <id>' features).
+[2026-11-01T22:39:34Z · Jonathan Stoff] Reopened with its 201 item and block features: none of them is in the creative menu. A content mod lists its items in data/<id>/horizon/creative_tab/*.json, which needs Horizon 74ff545e6 (2026-10-30) or later; rustpower_2 pins 38a97ea, which has no mod creative tabs. To close each feature: repin the mod to a Horizon with creative tabs, list the item (or the block's item) in a creative tab with a translated title (itemGroup.rustpower_2.<tab>), make check-mods MOD=rustpower_2 COMPLETE=1 passes, and the harness finds it in the creative menu (step 8 'creative <id>' features).
 
 ### 2026-11-12T16:48:14Z · @beads-import
 

@@ -7,9 +7,9 @@ priority: normal
 labels:
 - item
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,12 +18,12 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: item nikolite
+# rustpower_2: item nikolite
 
 Differs from the original (attribute), for content-author:
-- level 2 (item use): attribute 'crafts into blue alloy and blue-powered parts as an ingredient' has no scenario testing it (a level-2 scenario with "covers": ['crafts into blue alloy and blue-powered parts as an ingredient'] in planning/mods/redpower_2.contract/nikolite.json)
+- level 2 (item use): attribute 'crafts into blue alloy and blue-powered parts as an ingredient' has no scenario testing it (a level-2 scenario with "covers": ['crafts into blue alloy and blue-powered parts as an ingredient'] in planning/mods/rustpower_2.contract/nikolite.json)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: glue must map slot 0 item to Kind, store Act::Write blueprints in the library and clear slot 0
+# buildrust: glue must map slot 0 item to Kind, store Act::Write blueprints in the library and clear slot 0
 
 architect.rs returns the blueprint; TileArchitect.createBpt stores it via getBptRootIndex with lastBptId de-duplication, which the glue owns.
 

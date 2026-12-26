@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: call machine::base::init_machine_nbt on block placement
+# rustpower_2: call machine::base::init_machine_nbt on block placement
 
 needs a native placement hook with player pos/yaw; sets rot/ps for machines and panels
 

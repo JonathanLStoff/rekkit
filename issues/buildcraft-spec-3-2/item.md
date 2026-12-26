@@ -8,9 +8,9 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft spec: 3.4 refinery says oil 1000 mB to fuel 1000 mB; Java is 1 mB each
+# buildrust spec: 3.4 refinery says oil 1000 mB to fuel 1000 mB; Java is 1 mB each
 
-planning/mods/buildcraft.md contradicts TileRefinery recipe
+planning/mods/buildrust.md contradicts TileRefinery recipe
 
 ## Comments
 

@@ -7,9 +7,9 @@ priority: normal
 labels:
 - asset
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:5
 - tier:Hard
 - wave:1
@@ -18,12 +18,12 @@ epic: redpower-2-5
 closed: 2026-11-12
 ---
 
-# redpower_2: assets for item empty_paint_can
+# rustpower_2: assets for item empty_paint_can
 
 Differs from the original (texture), for asset-smith:
-- icon: redpower_2:item/empty_paint_can is not sprite 23 of eloraam/base/items1.png; that file is sprite 24 of the sheet (swapped?)
+- icon: rustpower_2:item/empty_paint_can is not sprite 23 of eloraam/base/items1.png; that file is sprite 24 of the sheet (swapped?)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

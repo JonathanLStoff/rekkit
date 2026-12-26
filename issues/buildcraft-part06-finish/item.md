@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft part06: finish transport spec and tickets
+# buildrust part06: finish transport spec and tickets
 
 part06 files not written; see progress notes
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm the liquid trigger takes an item filter
+# buildrust: confirm the liquid trigger takes an item filter
 
 TriggerLiquid's isTriggerActive was not read (the class name guess failed). Trigger::takes_filter assumes it does, like TriggerInventory. Read it once and fix takes_filter if not.
 

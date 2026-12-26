@@ -356,6 +356,12 @@ fn turn(game: &mut Game, entity: EntityRef, route: [Side; 2], top: f64) -> Optio
     } else if into(b) {
         a
     } else {
+        // The engine turned it already: only the cap is left to do.
+        let speed = x.hypot(z);
+        if speed > top {
+            let part = top / speed;
+            let _ = entity.set_velocity(game.host, [x * part, up, z * part]);
+        }
         return Some(());
     };
     let [dx, _, dz] = exit.step();
@@ -425,7 +431,7 @@ fn pass(game: &mut Game, track: &Track, pos: Pos, entity: EntityRef) -> Option<(
         let route = switch::route(switch_set(game, pos, track), is(game, pos, "switched"));
         if !switch::straight(route) {
             let top = match track.gauge {
-                Gauge::Reinforced => track.top_speed(true, false),
+                Gauge::Reinforced | Gauge::Slow => track.top_speed(true, false),
                 _ => f64::MAX,
             };
             return turn(game, entity, route, top);
@@ -788,7 +794,12 @@ impl BlockPart for Part {
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
         let mut game = Game::new(host)?;
-        used(&mut game, self.0, event.click.pos, false).then_some(InteractionResult::Success)
+        // Without an answer the engine opens the settings screen, and a minecart in hand is never placed.
+        Some(if used(&mut game, self.0, event.click.pos, false) {
+            InteractionResult::Success
+        } else {
+            InteractionResult::Pass
+        })
     }
 
     fn is_signal_source(&self, _: &dyn LevelHost, event: &mut IsSignalSourceEvent) {

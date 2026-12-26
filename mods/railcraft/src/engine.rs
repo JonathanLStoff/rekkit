@@ -178,16 +178,6 @@ impl Engine {
         }
     }
 
-    /// Steam from a pipe or tank. Refused unless powered.
-    pub fn fill_steam(&mut self, kind: Kind, mb: f32, powered: bool) -> f32 {
-        if !powered {
-            return 0.0;
-        }
-        let accepted = mb.min(kind.stats().steam_cap - self.steam).max(0.0);
-        self.steam += accepted;
-        accepted
-    }
-
     /// The hobby's water. Filling an empty tank at 300 heat or more explodes it (blast 2.0).
     pub fn fill_water(&mut self, mb: f32) -> Fill {
         fill_water_tank(&mut self.water, WATER_CAPACITY, self.heat, mb)

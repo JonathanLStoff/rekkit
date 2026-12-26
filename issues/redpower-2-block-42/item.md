@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,7 +18,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block block_breaker
+# rustpower_2: block block_breaker
 
 Differs from the original (facing, texture), for content-author:
 - face north is vanilla's minecraft:block/dropper_front; the original is sprite 49 of eloraam/machine/machine1.png
@@ -29,7 +29,7 @@ Differs from the original (facing, texture), for content-author:
 - face west is vanilla's minecraft:block/dropper_front; the original is sprite 51 of eloraam/machine/machine1.png
 - the original turns to face the player; the blockstate does not turn the model (facing=... variants with y/x)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

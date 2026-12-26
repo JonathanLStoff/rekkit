@@ -6,7 +6,7 @@ status: open
 priority: normal
 labels:
 - core
-- for:redpower_2
+- for:rustpower_2
 - mod
 - mod:rekkit_core
 - path:crates/rekkit_core

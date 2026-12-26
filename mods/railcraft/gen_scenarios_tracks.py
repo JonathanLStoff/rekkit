@@ -38,11 +38,19 @@ def motion(name="motion"):
 
 
 def capped(track, covers):
-    """A cart at 0.6 starts at x=1.5 on reinforced rail; frozen ticks step it 10 ticks (a plain rail moves 4.0 blocks,
-    reinforced more than 4.6). The world is unfrozen before the check, so a failed check leaves it running."""
+    """A cart at 0.6 starts at x=1.5 on reinforced rail; frozen ticks step it 10 ticks. Two ticks start
+    on the detector rail (0.4 each), then the cap holds until drag takes the cart below it: 4.456 blocks (4.0 on plain
+    rail, 4.50 with no cap at all). The world is unfrozen before the check, so a failed check leaves it running."""
     return test(3, covers, reinforced_line(track), command(0, 1, 0, "tick freeze"), cart(1, 0.6),
-                pos_x(1, "x0"), command(0, 1, 0, "tick step 10"), wait(15), command(0, 1, 0, "tick unfreeze"), pos_x(3, "x"),
-                {"expect_value": "$x - $x0 > 4.5"}, area=LINE)
+                pos_x(1, "x0"), stepped_ticks(10), pos_x(4, "x"), command(0, 1, 0, "tick unfreeze"),
+                {"expect_value": "$x - $x0 > 4.4"}, {"expect_value": "$x - $x0 < 4.475"}, area=LINE)
+
+
+def stepped_ticks(n):
+    """Runs n ticks of a frozen world. `wait` counts server ticks, so in a frozen world it hangs until it times out:
+    two harmless queries give the steps their time instead."""
+    return [command(0, 1, 0, f"tick step {n}"), command(0, 1, 0, "tick query"), command(0, 1, 0, "tick query"),
+            command(0, 1, 0, "tick query")]
 
 
 def pos_x(x, name):
@@ -59,10 +67,9 @@ def capped_switch(title, track, z, start, branch, end, thrown=False):
     steps = t["steps"]
     at = steps.index(cart_at(start, z, 0.6))
     rails = [fill(2, 1, z, 3, 1, z, RAIL_REINFORCED), fill(5, 1, z, 6, 1, z, RAIL_REINFORCED)]
-    steps[at + 1:at + 1] = [command(0, 1, 0, "tick freeze"), pos_x(start, "x0"), command(0, 1, 0, "tick step 2"), wait(5),
-                            command(0, 1, 0, "tick unfreeze"), pos_x(4, "x"),
+    steps[at + 1:at + 1] = [pos_x(start, "x0"), *stepped_ticks(2), pos_x(start, "x"), command(0, 1, 0, "tick unfreeze"),
                             {"expect_value": "$x - $x0 > 0.85"}, {"expect_value": "$x - $x0 < 1.1"}]
-    steps[at:at] = rails
+    steps[at:at] = [*rails, command(0, 1, 0, "tick freeze")]
     return t
 
 
@@ -106,21 +113,23 @@ def stepped(covers, rails, start, speed, lo, hi):
     """A cart at `speed` from `start`, frozen and stepped 10 ticks: it must have moved between lo and hi blocks.
     A plain rail moves it 4.0 in 10 ticks and a stopped cart 0, so both fail."""
     return test(3, covers, rails, command(0, 1, 0, "tick freeze"), cart(start, speed), pos_x(start, "x0"),
-                command(0, 1, 0, "tick step 10"), wait(15), command(0, 1, 0, "tick unfreeze"), pos_x(4, "x"),
+                stepped_ticks(10), pos_x(4, "x"), command(0, 1, 0, "tick unfreeze"),
                 {"expect_value": f"$x - $x0 > {lo}"}, {"expect_value": f"$x - $x0 < {hi}"}, area=LINE)
 
 
 def routed(title, track, branch, end, rail, lo, hi, *, thrown=False, fast=False):
     """switch_test with a cart at 0.6 from x=3 on `rail` round the switch. After 3 ticks the cart has turned onto the
     branch, so its branch speed (the z of Motion) is read on the switch (x=4) and must lie between lo and hi.
-    `fast`: a speed transition at x=3 turns the cart fast (it is past 0.39 and the track ahead is speed rail), and the
-    branch is speed track, which keeps a fast cart, so the branch speed is above a plain rail's 0.4."""
+    `fast`: a powered speed transition at x=3 turns the cart fast (it is past 0.39 and the track ahead is speed rail:
+    its speed becomes 0.4, then +0.04 a tick), and the branch is speed track, which keeps a fast cart, so the branch speed is above a plain rail's 0.4."""
     t = switch_test(title, title, track, 0, 3, 0.6, branch, end, thrown=thrown)
     steps = t["steps"]
     at = steps.index(cart_at(3, 0, 0.6))
-    steps[at + 1:at + 1] = [wait(3), motion_leg(4), {"expect_value": f"$motion > {lo}"}, {"expect_value": f"$motion < {hi}"}]
+    steps[at + 1:at + 1] = [*stepped_ticks(3), motion_leg(4), command(0, 1, 0, "tick unfreeze"), {"expect_value": f"$motion > {lo}"}, {"expect_value": f"$motion < {hi}"}]
+    steps.insert(at, command(0, 1, 0, "tick freeze"))
     if fast:
-        steps[at:at] = [fill(2, 1, 0, 2, 1, 0, rail), put(3, 1, 0, "speed_transition[shape=east_west]"),
+        steps[at:at] = [fill(2, 1, 0, 2, 1, 0, rail), put(3, 0, 0, POWER),
+                        put(3, 1, 0, "speed_transition_track[shape=east_west]"),
                         fill(5, 1, 0, 6, 1, 0, rail)]
         for step in steps:
             if isinstance(step, dict) and "ctl" in step:
@@ -179,7 +188,7 @@ MORE = {
         routed("routes a cart by a lever or motor, capped at 0.12 speed",
                "slow_switch_track[switched=false,mirrored=false,reversed=false]", "south", (4, 2), RAIL_REINFORCED, 0.05, 0.2,
                thrown=True)],
-    "speed_track": [stepped("lets a cart run up to the high-speed cap of 0.39", around("speed_track", SPEED_RAIL), 1, 0.6, 4.5, 6.5)],
+    "speed_track": [stepped("lets a cart run up to the high-speed cap of 0.39", around("speed_track", SPEED_RAIL), 1, 0.6, 3.55, 3.7)],  # 0.4 off the detector rail, then 0.39 and drag: 3.62 (plain 4.0)
     "speed_switch_track": [
         routed("routes a cart by a lever or motor at high speed", "speed_switch_track[switched=false,mirrored=false,reversed=false]",
                "south", (4, 2), SPEED_RAIL, 0.4, 0.7, thrown=True, fast=True)],

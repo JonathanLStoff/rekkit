@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: quarry, tank, laser models and faces not accepted by content-gen
+# buildrust: quarry, tank, laser models and faces not accepted by content-gen
 
 content-gen reports faces not in contract for these three; the contract face key format needs checking against content_gen.py
 

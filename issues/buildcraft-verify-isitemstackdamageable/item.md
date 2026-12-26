@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: verify isItemStackDamageable (f()) meaning in TileAutoWorkbench
+# buildrust: verify isItemStackDamageable (f()) meaning in TileAutoWorkbench
 
 auto_workbench treats f() as max damage > 0 from its name; confirm against the 1.2.5 ItemStack before the glue relies on it.
 

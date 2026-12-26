@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:8
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ blocked_by: ['@redpower-2-7']
 closed: 2026-11-12
 ---
 
-# redpower_2: 8 Harness
+# rustpower_2: 8 Harness
 
 ## Beads import
 
@@ -35,20 +35,20 @@ closed: 2026-11-12
 
 ### 2026-11-12T16:48:13Z · @beads-import
 
-[2026-11-01T21:50:31Z · Jonathan Stoff] [compat-auditor] done: E2E harness dry runs passed (isolated redpower_2: 5035 steps, all-mods: 5091 steps); live socket isolated in sandbox (exit 3).
+[2026-11-01T21:50:31Z · Jonathan Stoff] [compat-auditor] done: E2E harness dry runs passed (isolated rustpower_2: 5035 steps, all-mods: 5091 steps); live socket isolated in sandbox (exit 3).
 Horizon 38a97ea64e81: socket in sandbox
 
-PHASE1: pass (redpower_2: 5035 action steps planned and validated)
-PHASE2: pass, 0 namespace/tag/recipe/hook clashes across example_mod and redpower_2 (5091 action steps planned)
-FAILURES: none in dry run. Live socket communication returns exit code 3 (Operation not permitted) due to sandbox isolation. Also noted 9 block definitions specifying "minecraft:wood" sounds (Horizon log: "Horizon: content mods not loaded: redpower_2:buffer: sounds minecraft:wood is not a block").
+PHASE1: pass (rustpower_2: 5035 action steps planned and validated)
+PHASE2: pass, 0 namespace/tag/recipe/hook clashes across example_mod and rustpower_2 (5091 action steps planned)
+FAILURES: none in dry run. Live socket communication returns exit code 3 (Operation not permitted) due to sandbox isolation. Also noted 9 block definitions specifying "minecraft:wood" sounds (Horizon log: "Horizon: content mods not loaded: rustpower_2:buffer: sounds minecraft:wood is not a block").
 VERDICT: pass
 
 ### 2026-11-12T16:48:13Z · @beads-import
 
-[2026-11-01T21:51:45Z · Jonathan Stoff] [compat-auditor] done: E2E harness dry runs passed (isolated redpower_2: 5035 steps, all-mods: 5091 steps); live socket isolated in sandbox (exit 3).
+[2026-11-01T21:51:45Z · Jonathan Stoff] [compat-auditor] done: E2E harness dry runs passed (isolated rustpower_2: 5035 steps, all-mods: 5091 steps); live socket isolated in sandbox (exit 3).
 Horizon 38a97ea64e81: socket in sandbox
 
-PHASE1: pass (redpower_2: 5035 action steps planned and validated)
-PHASE2: pass, 0 namespace/tag/recipe/hook clashes across example_mod and redpower_2 (5091 action steps planned)
-FAILURES: none in dry run. Live socket communication returns exit code 3 (Operation not permitted) due to sandbox isolation. Also noted 9 block definitions specifying "minecraft:wood" sounds (Horizon log: "Horizon: content mods not loaded: redpower_2:buffer: sounds minecraft:wood is not a block").
+PHASE1: pass (rustpower_2: 5035 action steps planned and validated)
+PHASE2: pass, 0 namespace/tag/recipe/hook clashes across example_mod and rustpower_2 (5091 action steps planned)
+FAILURES: none in dry run. Live socket communication returns exit code 3 (Operation not permitted) due to sandbox isolation. Also noted 9 block definitions specifying "minecraft:wood" sounds (Horizon log: "Horizon: content mods not loaded: rustpower_2:buffer: sounds minecraft:wood is not a block").
 VERDICT: pass

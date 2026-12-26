@@ -13,21 +13,21 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 
 ## Core Tech & Magic Mods
 
-### 1. RedPower 2 (`redpower_2` -> RustPower 2)
+### 1. RustPower 2 (`rustpower_2` -> RustPower 2)
 - **Crashes & dupes** (Frame chunk corruption/tile-entity crash, Project Table / Canvas Bag / Deployer / Tube / Alloy Furnace dupes): **FIX ALL**.
 - **1-tick Timer / rapid redstone loops:** **LEAVE UNCAPPED** like original, **with crash/infinite-recursion protection** so rapid loops cannot crash the game.
 
-### 2. BuildCraft (`buildcraft` -> BuildRust)
+### 2. BuildRust (`buildrust` -> BuildRust)
 - **Pipe item spilling onto the ground when chests fill up:** **LEAVE LIKE ORIGINAL** (classic BC mechanic rewarding gates, void/obsidian/iron pipes).
 - **Combustion Engine overheating explosions & Conductive Pipe power-loop explosions:** **LEAVE LIKE ORIGINAL** (classic BC hazard).
 - **Quarry & Pipe chunk-boundary desyncs/stalls:** **FIX** (prevent chunk-border stalls, lost power, and dropped pipe items).
 
-### 3. IndustrialCraft 2 (`industrialcraft_2` -> InrustrialCraft 2)
+### 3. InrustrialCraft 2 (`inrustrialcraft_2` -> InrustrialCraft 2)
 - **Wrench & pickaxe machine removal:** **FIX standard Wrench to 100% lossless** (remove ~20% break RNG); **KEEP** pickaxe breaking machines into basic Machine Blocks.
 - **Overvoltage machine explosions, cable melting & bare-wire electrocution:** **LEAVE LIKE ORIGINAL** (classic IC2 voltage/cable hazards).
 - **E-Net / Nuclear Reactor chunk-unload desyncs & Trade-O-Mat / Wrench / Quantum Armor dupes:** **FIX ALL**.
 
-### 4. Equivalent Exchange 2 (`equivalent_exchange_2` -> Equivalent Rust 2)
+### 4. Equivalent Rust 2 (`equivalent_rust_2` -> Equivalent Rust 2)
 - **RM Furnace shift-click, Transmutation Table lag, Alchemy Bag + Black Hole Band dupes:** **FIX ALL**.
 - **Cross-mod infinite EMC loops** (Blaze Rod -> IC2 Macerator 5x Blaze Powder, Bone -> 5x Bone Meal, ore doubling, etc.): **FIX VIA UNIVERSAL MAX-YIELD DIVISOR RULE** (`EMC(sub) = floor(parent_emc / max_yield)`).
 - **Classic OP power quirks** (DM/RM Furnace 50%/100% ore doubling, Solar Flower Mk3 scaling, Watch of Flowing Time pedestal stacking): **LEAVE LIKE ORIGINAL**, **with a tick-rate safety cap** so stacked Watches cannot crash the game.
@@ -123,6 +123,6 @@ Applies to: `enderstorage`, `chickenchunks`, `dimensional_anchors`, `additional_
 - **Authentic mechanics to LEAVE LIKE ORIGINAL:** Additional Pipes Teleport Pipe energy loss over distance, EnderStorage public-until-diamond-locked color frequencies, free ChickenChunks chunk loaders (and Dimensional Anchors default config), classic Wireless Redstone / Balkon's WeaponMod / Obsidian Pressure Plates / ExtraBiomesXL behavior.
 
 ### 25. Not Enough Items (`not_enough_items` -> Not Enough Rust / NER)
-- **Feature scope:** Full classic NEI — Recipe (`R`) & Usage (`U`) lookup, custom mod machine recipe tabs (Alloy Furnace, Blulectric Alloy Furnace, IC2 Macerator/Extractor/Compressor/Recycler, BuildCraft Refinery/Assembly Table, EE2/EMC values, etc. via shared `rekkit_core` recipe registry), search bar, item list panel, `?` crafting-grid overlay/fill, plus **Recipe / Utility / Cheat mode toggle**.
+- **Feature scope:** Full classic NEI — Recipe (`R`) & Usage (`U`) lookup, custom mod machine recipe tabs (Alloy Furnace, Blulectric Alloy Furnace, IC2 Macerator/Extractor/Compressor/Recycler, BuildRust Refinery/Assembly Table, EE2/EMC values, etc. via shared `rekkit_core` recipe registry), search bar, item list panel, `?` crafting-grid overlay/fill, plus **Recipe / Utility / Cheat mode toggle**.
 - **Cheat Mode default (MANDATORY):** **Cheat Mode MUST be OFF by default** (start in **Recipe Mode** where left-click shows Recipe and right-click shows Uses) and easily toggled off/on in NEI options so players never accidentally click the panel and spawn items.
 - **Classic bugs to FIX:** Server permission bypasses on Cheat/Utility buttons (strict OP/creative check), Shift+`?` crafting-grid item dupes, and item-subset/search crash bugs.

@@ -41,10 +41,10 @@ if [ "$ASSET_TOOL" = "agy" ]; then
   command -v agy >/dev/null 2>&1 || { echo "ERROR: agy CLI not found on PATH (needed for ASSET_TOOL=agy)." >&2; exit 1; }
 fi
 
-# Keep legacy redpower_2 runtime.rs synced so setup.py's runtime_fresh check never blocks resuming after a swarm pass.
-if [ -f "$ROOT/mods/redpower_2/native/gen_runtime.py" ]; then
-  "$PYTHON" "$ROOT/mods/redpower_2/native/gen_runtime.py" --check >/dev/null 2>&1 || \
-    "$PYTHON" "$ROOT/mods/redpower_2/native/gen_runtime.py" >/dev/null
+# Keep legacy rustpower_2 runtime.rs synced so setup.py's runtime_fresh check never blocks resuming after a swarm pass.
+if [ -f "$ROOT/mods/rustpower_2/native/gen_runtime.py" ]; then
+  "$PYTHON" "$ROOT/mods/rustpower_2/native/gen_runtime.py" --check >/dev/null 2>&1 || \
+    "$PYTHON" "$ROOT/mods/rustpower_2/native/gen_runtime.py" >/dev/null
 fi
 
 "$PYTHON" "$ROOT/scripts/setup.py" --check --skip-smoke

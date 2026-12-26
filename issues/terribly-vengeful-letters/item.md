@@ -7,9 +7,9 @@ priority: normal
 labels:
 - asset
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:5
 - tier:Hard
 - wave:1
@@ -18,7 +18,7 @@ epic: redpower-2-5
 closed: 2026-11-12
 ---
 
-# redpower_2: assets for block io_expander
+# rustpower_2: assets for block io_expander
 
 ## Beads import
 

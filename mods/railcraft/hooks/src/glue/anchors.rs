@@ -131,7 +131,7 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: Kind) {
             false
         });
     }
-    let owner = owner::get(game.host, game.level, pos);
+    let owner = owner::in_data(&entity.nbt);
     if let Some(owner) = owner {
         state.away = if game.host.player(owner).is_some() {
             0

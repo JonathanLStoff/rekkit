@@ -6,13 +6,13 @@ status: open
 priority: normal
 epic: absurdly-gabby-corn
 labels:
-- mod:buildcraft
+- mod:buildrust
 - step:4
 - story
 blocked_by: ['@buildcraft-3-code']
 ---
 
-# buildcraft: 4 Check
+# buildrust: 4 Check
 
 ## Description
 

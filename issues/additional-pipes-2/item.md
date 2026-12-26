@@ -7,7 +7,7 @@ priority: normal
 labels:
 - mod
 - mod:additional_pipes
-- needs:buildcraft
+- needs:buildrust
 - path:mods/additional_pipes
 - tier:Std
 - wave:2

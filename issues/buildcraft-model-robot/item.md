@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: model the robot timing and the post-processing list
+# buildrust: model the robot timing and the post-processing list
 
 EntityRobot readyToBuild, updateWait and build decide when a step places; postProcessingList is not ported.
 

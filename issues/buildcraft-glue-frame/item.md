@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft glue: frame random tick and collision wiring
+# buildrust glue: frame random tick and collision wiring
 
 decays(meta, roll) and bounds(linked) need the glue to call them with random.nextInt(10) on the server and the neighbour check for frames and pipes.
 

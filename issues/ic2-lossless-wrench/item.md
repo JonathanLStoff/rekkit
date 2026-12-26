@@ -6,7 +6,7 @@ status: open
 priority: normal
 epic: rekkit-core-3
 labels:
-- for:industrialcraft_2
+- for:inrustrialcraft_2
 ---
 
 # IC2 classic bug policy: 100% lossless standard Wrench (keep pickaxe -> Machine Block)

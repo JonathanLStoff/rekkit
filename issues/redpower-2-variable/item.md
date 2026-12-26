@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part12-core-data-vlc
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder
 - step:3
 - ticket
@@ -20,14 +20,14 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: Variable-Length Packet Coding & Hierarchical TagFiles: PacketVLC, TagFile
+# rustpower_2: Variable-Length Packet Coding & Hierarchical TagFiles: PacketVLC, TagFile
 
 Implement compact variable-length integer stream coding (PacketVLC) and RedPower's hierarchical structured config/tag format (TagFile). PacketVLC provides 7-bit VLC/UVLC zigzag and unsigned varint encoding for network packets and compact state serialization. TagFile provides nested dictionary/tree parsing with comments, type queries, and round-trip serialization. Also includes reflection/dyn interop helper patterns for mod hooks. Done: unit tests pass for VLC/UVLC roundtrip of boundary integers (0, -1, 1, max, min) and parsing/serialization of sample RedPower config and Forth disk tag files.
 
 Size: ~120k tokens.
 Read first: spec 1. Overview & Version Target, 9. Recreation Implementation Notes for Rekkit (Rust)
 Java: PacketVLC#writeUVLC, PacketVLC#readUVLC, PacketVLC#writeVLC, PacketVLC#readVLC, TagFile#readtag, TagFile#savetag, TagFile#addTag, TagFile#query, ReflectLib#callClassMethod
-Files: mods/redpower_2/src/core/tag_file.rs, mods/redpower_2/src/core/vlc.rs
+Files: mods/rustpower_2/src/core/tag_file.rs, mods/rustpower_2/src/core/vlc.rs
 
 ## Beads import
 
@@ -44,5 +44,5 @@ Files: mods/redpower_2/src/core/tag_file.rs, mods/redpower_2/src/core/vlc.rs
 ### 2026-11-12T16:47:58Z · @beads-import
 
 [2026-11-04T03:29:20Z · Jonathan Stoff] [domain-builder] done: Variable-Length Packet Coding & Hierarchical TagFiles: PacketVLC, TagFile implemented and verified with tests.
-Files: mods/redpower_2/src/core/foundation.rs, mods/redpower_2/src/core/model_loader.rs
+Files: mods/rustpower_2/src/core/foundation.rs, mods/rustpower_2/src/core/model_loader.rs
 VLC / UVLC round-trip serialization of zigzag integers and TagFile nested tree parsing, comments, and serialization pass all tests.

@@ -7,7 +7,7 @@ priority: low
 labels:
 - mod
 - mod:gravitation_suite
-- needs:industrialcraft_2
+- needs:inrustrialcraft_2
 - path:mods/gravitation_suite
 - tier:Std
 - wave:3

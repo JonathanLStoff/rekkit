@@ -7,7 +7,7 @@ LIST="$2"
 RATE="$3"
 NAME="$4"
 MODE="--headless"
-MOD="redpower_2"
+MOD="rustpower_2"
 shift 4
 while [ $# -gt 0 ]; do
   case "$1" in

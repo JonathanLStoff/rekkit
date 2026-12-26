@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft spec: 3.5 auto workbench has a material buffer; Java is a 9-slot recipe grid fed by neighbours
+# buildrust spec: 3.5 auto workbench has a material buffer; Java is a 9-slot recipe grid fed by neighbours
 
 spec contradicts TileAutoWorkbench
 

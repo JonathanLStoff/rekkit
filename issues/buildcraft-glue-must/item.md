@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: glue must enter the next pipe through side.opposite() and call ItemPipe::reverse for inventory leftovers
+# buildrust: glue must enter the next pipe through side.opposite() and call ItemPipe::reverse for inventory leftovers
 
 Out::Leave carries the item and its far face; the glue owns the neighbour lookup and the inventory insert.
 

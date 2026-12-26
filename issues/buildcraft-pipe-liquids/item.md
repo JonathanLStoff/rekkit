@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: pipe_liquids_emerald contract L3 is still pending; Java is read
+# buildrust: pipe_liquids_emerald contract L3 is still pending; Java is read
 
 PipeLiquidsEmerald extends PipeLiquidsWood, sets flowRate 40 and travelDelay 4, and pulls like wood. The contract's L2 says assumed wood-like and L3 says pending; both should now say this.
 

@@ -697,10 +697,10 @@ fn set_held(item: &mut ItemStack, eu: f32) {
 /// An upgrade in the energy machine's slots 2 to 5, by the item's path name.
 fn upgrade_of(id: &str) -> Option<loader::Upgrade> {
     Some(match id {
-        "industrialcraft_2:transformer_upgrade" => loader::Upgrade::Transformer,
-        "industrialcraft_2:lapotron_crystal" => loader::Upgrade::Lapotron,
-        "industrialcraft_2:energy_storage_upgrade" => loader::Upgrade::Storage,
-        "industrialcraft_2:overclocker_upgrade" => loader::Upgrade::Overclock,
+        "inrustrialcraft_2:transformer_upgrade" => loader::Upgrade::Transformer,
+        "inrustrialcraft_2:lapotron_crystal" => loader::Upgrade::Lapotron,
+        "inrustrialcraft_2:energy_storage_upgrade" => loader::Upgrade::Storage,
+        "inrustrialcraft_2:overclocker_upgrade" => loader::Upgrade::Overclock,
         _ => return None,
     })
 }
@@ -939,6 +939,9 @@ struct LoaderBlock(Kind);
 impl BlockPart for LoaderBlock {
     fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
         owner::placed(host, event);
+        if self.0.fixed_side().is_none() {
+            owner::face_vertical(host, event);
+        }
     }
 
     fn state_for_placement(
@@ -950,12 +953,7 @@ impl BlockPart for LoaderBlock {
             return None;
         }
         let states = level.block_states();
-        let name = match ((event.context.yaw * 4.0 / 360.0 + 0.5).floor() as i32) & 3 {
-            0 => "north",
-            1 => "east",
-            2 => "south",
-            _ => "west",
-        };
+        let name = super::ovens::facing_toward(event.context.yaw);
         Some(event.state.with(&states, "facing", name).ok())
     }
 

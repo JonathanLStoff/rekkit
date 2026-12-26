@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: port IBptContributor save and load for tile-entity cells
+# buildrust: port IBptContributor save and load for tile-entity cells
 
 BptBlueprint.readFromWorld calls saveToBluePrint for tile entities; the scan and build skip that data.
 

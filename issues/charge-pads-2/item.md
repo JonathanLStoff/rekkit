@@ -7,7 +7,7 @@ priority: low
 labels:
 - mod
 - mod:charge_pads
-- needs:industrialcraft_2
+- needs:inrustrialcraft_2
 - path:mods/charge_pads
 - tier:Std
 - wave:3

@@ -1,6 +1,6 @@
-# Equivalent Exchange 2 (1.2.5): items
+# Equivalent Rust 2 (1.2.5): items
 
-Source: `assets/decompiled/EE2ClientV1.4.6.5`. Obfuscated names: the item and block fields are 1.2.5 letters. Ids of the port: `equivalent_exchange_2:<snake_name>`.
+Source: `assets/decompiled/EE2ClientV1.4.6.5`. Obfuscated names: the item and block fields are 1.2.5 letters. Ids of the port: `equivalent_rust_2:<snake_name>`.
 
 ## Letter table (1.2.5 obfuscation, as used in these sections)
 
@@ -96,7 +96,7 @@ Nothing is added when nothing matches. The fuel is not turned into charge here; 
 
 ## Philosopher's stone (`ee\ItemPhilosopherStone.java`)
 
-Charged item: maxCharge **4** (so chargeLevel 0-4). Ids: `equivalent_exchange_2:philosophers_stone`.
+Charged item: maxCharge **4** (so chargeLevel 0-4). Ids: `equivalent_rust_2:philosophers_stone`.
 Block letters used below: `pb.v`=V, `pb.u`=U (the "dirt pair"), `pb.bb`, `pb.w`, `pb.M`, `pb.E`, `pb.Q`, `pb.F`, `pb.Y`, `pb.X`, `pb.y`, `pb.t`, `pb.ba`, `pb.br`, `pb.J`, `pb.K`, `pb.aS`, `pb.aT`, `pb.ap`; `qk.ae`/`qk.ad`/`qk.ag`/`qk.af` (other class). Identities of these letters: NOT READ (block letter table of 1.2.5 not in this dir). Use the letters in the port's table.
 
 ### Right click on a block (`onItemUse`, `a(aan, yw, xd, i, j, k, side)`)

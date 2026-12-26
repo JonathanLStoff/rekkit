@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm step numbers for content-author tickets (4) and assets (5)
+# buildrust: confirm step numbers for content-author tickets (4) and assets (5)
 
 part06 tickets use step 4 for content and 5 for art; the schema only names 3 Code and 5, 6 assets.
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: author the other 19 block data files and contracts
+# buildrust: author the other 19 block data files and contracts
 
 oil, auto workbench, frame, marker, filler, builder, architect, hopper, path marker, library, assembly, advanced crafting, eternal spring, mining well, mining pipe, refinery, bucket and fuel items were not read
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm TileTank constructor capacity is 16000 mB
+# buildrust: confirm TileTank constructor capacity is 16000 mB
 
 CAPACITY_MB comes from the ticket only
 

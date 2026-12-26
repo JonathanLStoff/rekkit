@@ -12,13 +12,13 @@ Checked 2026-12-23 against upstream `504e629dd3ae6df05644cea6d19436d626473097`
   `[[native.mixin]]` rows in that manifest. `game/native_hooks.rs` is now a directory.
   See upstream `docs/modding/src/how-to/native-mods/`.
 
-## Done for redpower_2: `mods/redpower_2/hooks/`
+## Done for rustpower_2: `mods/rustpower_2/hooks/`
 
 Type-checks against the newest `mod_api` (no mixins): block entity ticks for every machine
 in the old registry, container slots, redstone signals, tick/random-tick suppression,
 facing on placement, screwdriver/voltmeter, sickle.
 
-    cd mods/redpower_2/hooks && CARGO_TARGET_DIR=../../../target/hooks-latest cargo clippy
+    cd mods/rustpower_2/hooks && CARGO_TARGET_DIR=../../../target/hooks-latest cargo clippy
 
 Also ported: screens, screen clicks and hover text, menu buttons, item tooltips.
 Never run in game, and no tests: upstream's `mod_api::testing` fake world has no block ids or
@@ -26,11 +26,11 @@ state properties, which these machines need. Not yet ported from the old bundle:
 the item-capability side of canvas/seed bags.
 
 Since then: the computer blocks, every machine's drawn screen, terminal typing, menus and
-clicks (`glue/computer.rs`, `screens.rs`). `python3 mods/redpower_2/hooks/port_glue.py`
+clicks (`glue/computer.rs`, `screens.rs`). `python3 mods/rustpower_2/hooks/port_glue.py`
 derives `glue/{logistics,machines,movers,tubes}.rs` from `native/`; edit them there.
 
-`python3 scripts/package_hooks.py redpower_2` assembles the flat 26.4.1 package in
-`target/package/redpower_2` (content, hooks, domain and core crates). It passed `cargo check`
+`python3 scripts/package_hooks.py rustpower_2` assembles the flat 26.4.1 package in
+`target/package/rustpower_2` (content, hooks, domain and core crates). It passed `cargo check`
 with `.horizon/sdk/api` linked to the clone; the launcher has not built it. Remove that link
 before packing it.
 

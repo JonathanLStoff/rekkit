@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: read the waterproof item and its behaviour
+# buildrust: read the waterproof item and its behaviour
 
 pipe_waterproof has no Java read; its contract is a guess until it is read.
 

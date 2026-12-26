@@ -390,7 +390,7 @@ Liquids, carts, bore heads, tunnel bore, signal tuner, signal block surveyor, lo
 | Iron Ingot | 1 | `"NNN"` x3; N `nuggetIron` | crafting | same |
 | Steel Nugget | 9 | shapeless: 1 steel ingot | crafting | same |
 | Steel Ingot | 1 | `"NNN"` x3; N `nuggetSteel` | crafting | same |
-| Iron Gear | 1 | `" I "`, `"ISI"`, `" I "`; I iron ingot, S stone gear (BuildCraft `stoneGearItem`, needs BuildCraft) | crafting | `ItemGear` line 73 |
+| Iron Gear | 1 | `" I "`, `"ISI"`, `" I "`; I iron ingot, S stone gear (BuildRust `stoneGearItem`, needs BuildRust) | crafting | `ItemGear` line 73 |
 | Steel Gear | 1 | same; I `ingotSteel` | crafting (ore dict) | `ItemGear` line 77 |
 | Gold-Plate Gear | 1 | `" G "`, `"GSG"`, `" G "`; G `up.bq`, S stone gear | crafting | `ItemGear` line 76 |
 | Rebar | 4 | `"  I"`, `" I "`, `"I  "`; I iron ingot | rolling machine | `RailcraftPartItems#getRebar` |

@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:7
 - tier:Hard
 - wave:1
@@ -19,7 +19,7 @@ blocked_by: ['@redpower-2-4', '@redpower-2-6']
 closed: 2026-11-12
 ---
 
-# redpower_2: 7 Recheck
+# rustpower_2: 7 Recheck
 
 ## Beads import
 
@@ -36,7 +36,7 @@ closed: 2026-11-12
 ### 2026-11-12T16:48:13Z · @beads-import
 
 [2026-11-01T21:44:02Z · Jonathan Stoff] [parity-critic] done: Recheck passed: all 121 blocks, 99 items, 136 recipes, 121 loot tables, 38 GUIs, 6 hazards, and 13 hooks verified; clean-room parity and asset mappings validated.
-Parity Critic Recheck Report: redpower_2 (rk-qst.7 - Step 7 Recheck)
+Parity Critic Recheck Report: rustpower_2 (rk-qst.7 - Step 7 Recheck)
 Blocks: 113 spec / 121 implemented
 Items: 88 spec / 99 implemented
 Recipes: 136 spec / 136 implemented

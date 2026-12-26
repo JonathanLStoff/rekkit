@@ -1,0 +1,225 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "eloraam/control/control1.png#28",
+    "top": "eloraam/control/control1.png#29",
+    "bottom": "eloraam/control/control1.png#23",
+    "side": "eloraam/control/control1.png#22"
+  },
+  "gui": {
+    "size": [
+      123,
+      81
+    ],
+    "title": "Disk Drive",
+    "slots": []
+  },
+  "scenarios": [
+    {
+      "name": "accepts floppy disks and reads or writes 128-byte sectors",
+      "for": [
+        "disk_drive"
+      ],
+      "level": 3,
+      "covers": [
+        "accepts floppy disks and reads or writes 128-byte sectors"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:disk_drive"
+          ]
+        },
+        {
+          "use": "rustpower_2:forth_boot_disk",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "rustpower_2:forth_boot_disk"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "communicates over Redbus with CPU",
+      "for": [
+        "disk_drive"
+      ],
+      "level": 4,
+      "covers": [
+        "communicates over Redbus with CPU"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "rustpower_2:cpu[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "rustpower_2:monitor"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:disk_drive"
+          ]
+        },
+        {
+          "use": "rustpower_2:forth_boot_disk",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "click-at",
+            "190",
+            "149"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 620
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            2,
+            "fb: \"[0-9a-f]*4d696e654f53"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "keeps its inserted disk when its chunk reloads",
+      "for": [
+        "disk_drive"
+      ],
+      "level": 5,
+      "covers": [
+        "keeps its inserted disk when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:disk_drive"
+          ]
+        },
+        {
+          "use": "rustpower_2:forth_boot_disk",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "rustpower_2:forth_boot_disk"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "accepts floppy disks and reads or writes 128-byte sectors",
+      "for": [
+        "disk_drive"
+      ],
+      "level": 1,
+      "covers": [
+        "accepts floppy disks and reads or writes 128-byte sectors"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:disk_drive"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "rustpower_2:disk_drive"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_shared": "boots its 6502 from a disk over ribbon cable; ComputerCraft's disk drive holds a floppy disk for a computer beside it"
+}

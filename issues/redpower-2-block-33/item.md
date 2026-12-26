@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,11 +18,11 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block thermopile
+# rustpower_2: block thermopile
 
 Differs from the original (attribute, level, texture), for content-author:
-- level 4 (interaction with other blocks): attribute 'conducts blutricity to adjacent conductors' has no scenario testing it (a level-4 scenario with "covers": ['conducts blutricity to adjacent conductors'] in planning/mods/redpower_2.contract/thermopile.json)
-- level 5 (persistence (chunk reloaded from disk)): attribute 'keeps its power state when its chunk reloads' has no scenario testing it (a level-5 scenario with "covers": ['keeps its power state when its chunk reloads'] in planning/mods/redpower_2.contract/thermopile.json)
+- level 4 (interaction with other blocks): attribute 'conducts blutricity to adjacent conductors' has no scenario testing it (a level-4 scenario with "covers": ['conducts blutricity to adjacent conductors'] in planning/mods/rustpower_2.contract/thermopile.json)
+- level 5 (persistence (chunk reloaded from disk)): attribute 'keeps its power state when its chunk reloads' has no scenario testing it (a level-5 scenario with "covers": ['keeps its power state when its chunk reloads'] in planning/mods/rustpower_2.contract/thermopile.json)
 - needs a level-5 scenario (persistence (chunk reloaded from disk))
 - face up is vanilla's minecraft:block/furnace_side; the original is sprite 140 of eloraam/machine/machine1.png
 - face down is vanilla's minecraft:block/furnace_side; the original is sprite 140 of eloraam/machine/machine1.png
@@ -31,7 +31,7 @@ Differs from the original (attribute, level, texture), for content-author:
 - face east is vanilla's minecraft:block/furnace_side; the original is sprite 139 of eloraam/machine/machine1.png
 - face west is vanilla's minecraft:block/furnace_side; the original is sprite 139 of eloraam/machine/machine1.png
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

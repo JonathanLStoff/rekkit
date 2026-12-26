@@ -1,6 +1,6 @@
 # Token audit: performance (1 sample per step)
 
-One run per step on `agy`, model `gemini-3.8-flash-medium`, in a throwaway worktree of `buildcraft` (S0 to S3) or a proxy mod (`redpower_2` or `example_mod`, S4 to S9). Raw data, the full event streams and agy's own logs are in `runs/`; `harness/make_report.py` rebuilds this table and the chart. Predictions to compare against: [`predictions.md`](predictions.md).
+One run per step on `agy`, model `gemini-3.8-flash-medium`, in a throwaway worktree of `buildrust` (S0 to S3) or a proxy mod (`rustpower_2` or `example_mod`, S4 to S9). Raw data, the full event streams and agy's own logs are in `runs/`; `harness/make_report.py` rebuilds this table and the chart. Predictions to compare against: [`predictions.md`](predictions.md).
 
 ![billed input per step](performance.svg)
 
@@ -71,7 +71,7 @@ If the fleet starts N agents at once and each does a ticket like the S3 code tic
 - **Short samples.** S4a, S6, S8 and S9 were single-command prompts, so they show only the floor. The real agent-gate and harness steps cost far more when something fails.
 - **The first harness sample failed on missing game resources**; fixed by linking the prepared resources, and the real run (S8c) passed.
 - **Some S3 runs are lower bounds.** Three of four stopped at 500k and two of four at 1.5M before finishing.
-- **Proxy mods.** S4 to S9 ran on `redpower_2` and `example_mod`, not `buildcraft`.
+- **Proxy mods.** S4 to S9 ran on `rustpower_2` and `example_mod`, not `buildrust`.
 - **No Beads writes.** The prompts forbade `bd`, so ticket filing and report ingestion are unmeasured.
 
 ## Second batch: the unmeasured items (run after the first report)
@@ -79,7 +79,7 @@ If the fleet starts N agents at once and each does a ticket like the S3 code tic
 | Sample | Result |
 |---|---|
 | **S3 code tickets, 1.5M cap** | Only the hook-engineer finished (1.39M billed, 44 turns, 4 files written). The domain-builder finished its task in 46 turns, but hit the cap just after (1.50M, 2 unit tests passed). The content-author (1.51M, 42 turns) and the test-smith (1.52M, 50 turns) **hit 1.5M with the task unfinished**; the content-author wrote no file in 42 turns, it only read and searched. So the smallest code ticket costs about 1.4M to 1.5M billed input (0.35M to 0.43M weighted) when it finishes, and some do not finish. |
-| **C2 conductor loop** | 17 turns, 349k billed, 28k peak for 3 read-only report events plus status commands: about **100k billed per event**, once the 13k-token conductor file and boot (C1, 61k) are paid. With 525 code items in `redpower_2` as a scale reference, a conductor handling hundreds of events in one context would pass the 200k wrap-up at roughly 200 events, with the context re-paid on every turn. Not measured end to end: this is a three-event proxy. |
+| **C2 conductor loop** | 17 turns, 349k billed, 28k peak for 3 read-only report events plus status commands: about **100k billed per event**, once the 13k-token conductor file and boot (C1, 61k) are paid. With 525 code items in `rustpower_2` as a scale reference, a conductor handling hundreds of events in one context would pass the 200k wrap-up at roughly 200 events, with the context re-paid on every turn. Not measured end to end: this is a three-event proxy. |
 | **S8 live harness (real)** | **Passed**: 85 actions run, 3 skipped, 0 errors, 1/1 blocks OK, 2/2 creative items found, in 97 s of game time. The agent used 12 turns and 335k billed (143k weighted); the game's own logs were read through `read_file` (42.7k peak). So the environment works with Minecraft 26.3 and the linked prepared resources, and the harness itself is cheap in tokens (the earlier one-command S8 failed on the missing resources). Wall time was 773 s. |
 
 Cleanup: every worktree from this batch was removed, `git worktree list` shows only the main checkout, and the old `rekkit-audit-*` folders are gone.

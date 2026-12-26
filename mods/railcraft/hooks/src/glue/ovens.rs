@@ -98,7 +98,7 @@ fn one_tank(_: Option<Direction>) -> &'static [usize] {
 }
 
 /// The steam oven's facing from the player, as `BlockElectric#onBlockPlacedBy` gives it.
-fn facing_toward(yaw: f32) -> &'static str {
+pub fn facing_toward(yaw: f32) -> &'static str {
     match (yaw * 4.0 / 360.0 + 0.5).floor() as i32 & 3 {
         0 => "north",
         1 => "east",

@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: read PipeTransportPower update (lines 100-160) for the energy split
+# buildrust: read PipeTransportPower update (lines 100-160) for the energy split
 
 Transfer formula between neighbours is not read; only the request step and receive path are.
 

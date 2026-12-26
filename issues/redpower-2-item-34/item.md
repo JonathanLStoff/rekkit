@@ -7,9 +7,9 @@ priority: normal
 labels:
 - item
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,12 +18,12 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: item ruby_sickle
+# rustpower_2: item ruby_sickle
 
 Differs from the original (item), for content-author:
 - durability 500 in the original; minecraft:max_damage is None
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

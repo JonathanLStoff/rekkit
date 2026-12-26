@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,7 +18,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block restrictor_tube
+# rustpower_2: block restrictor_tube
 
 Differs from the original (scenario, shape, texture), for content-author:
 - scenario 'restrictor tube provides overflow priority via 1000000 routing weight' checks nothing (no expect step)
@@ -30,7 +30,7 @@ Differs from the original (scenario, shape, texture), for content-author:
 - face down is vanilla's minecraft:block/iron_block; the original is sprite 24 of eloraam/machine/machine1.png
 - the original's shape is [4, 4, 4, 12, 12, 12]; the model is a full cube
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

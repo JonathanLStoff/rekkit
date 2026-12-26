@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: contract files for buffer_chest, filter, battery_box with gui
+# rustpower_2: contract files for buffer_chest, filter, battery_box with gui
 
 only item_detector has a contract; harness cannot compare slot positions otherwise
 

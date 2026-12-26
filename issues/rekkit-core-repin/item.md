@@ -6,7 +6,7 @@ status: done
 priority: normal
 labels:
 - core
-- for:redpower_2
+- for:rustpower_2
 - mod
 - mod:rekkit_core
 - path:crates/rekkit_core
@@ -41,6 +41,6 @@ STATUS: done
 FILES:
 - crates/rekkit_core/src/lib.rs
 - mods/example_mod/src/lib.rs
-TEST: cargo test --manifest-path crates/rekkit_core/Cargo.toml (11 passed), cargo test --manifest-path mods/redpower_2/Cargo.toml (29 passed), cargo test --manifest-path mods/example_mod/Cargo.toml (6 passed)
+TEST: cargo test --manifest-path crates/rekkit_core/Cargo.toml (11 passed), cargo test --manifest-path mods/rustpower_2/Cargo.toml (29 passed), cargo test --manifest-path mods/example_mod/Cargo.toml (6 passed)
 DEFERRED: none
 CORE-NEEDS: none

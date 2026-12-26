@@ -150,10 +150,10 @@ for fp in (completed_path, needs_live_path):
 
 # Parse planning/priority.md into canonical mod IDs.
 priority_name_map = {
-    "redpower 2": "redpower_2",
-    "buildcraft": "buildcraft",
-    "industrialcraft 2": "industrialcraft_2",
-    "equivalent exchange 2": "equivalent_exchange_2",
+    "redpower 2": "rustpower_2",
+    "buildrust": "buildrust",
+    "industrialcraft 2": "inrustrialcraft_2",
+    "equivalent exchange 2": "equivalent_rust_2",
     "railcraft": "railcraft",
     "thermal expansion": "thermal_expansion",
     "forestry": "forestry",

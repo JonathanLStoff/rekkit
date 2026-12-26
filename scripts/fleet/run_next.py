@@ -32,7 +32,7 @@ It has no model chain: on a limit the run waits for the reset.
 
 Usage:
   python3 scripts/fleet/run_next.py
-  python3 scripts/fleet/run_next.py --agent agy redpower_2
+  python3 scripts/fleet/run_next.py --agent agy rustpower_2
   AGENT_CMD="gemini --approval-mode auto_edit -p" python3 scripts/fleet/run_next.py
 """
 

@@ -669,7 +669,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 f"bars in mods/{mod_id}/art/gui.json (make art MOD={mod_id})")
 
     # Guard against fake diagonal-dot / generic-GUI bulk asset scripts.
-    bad_art_methods = {"procedural palette-matched", "procedural buildcraft ui", "procedural minecraft gui", "procedural fuel strip"}
+    bad_art_methods = {"procedural palette-matched", "procedural buildrust ui", "procedural minecraft gui", "procedural fuel strip"}
     amap_path = ROOT / "mods" / mod_id / "asset-map.json"
     if amap_path.is_file():
         try:

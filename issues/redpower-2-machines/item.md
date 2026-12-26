@@ -9,9 +9,9 @@ labels:
 - domain-builder-pro
 - hook-engineer
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -20,7 +20,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: machines and tools do nothing in the game
+# rustpower_2: machines and tools do nothing in the game
 
 The domain logic has unit tests but is not wired into the world: a solar panel at noon makes no power and a voltmeter right-clicked on it prints nothing (the original: chat 'Reading %.2fV %.2fA (%.2fW)'). The voltmeter is a compass. Every generator, machine and tool in the contract's scenarios must work in the game; the harness plays them (stage 10).
 

@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,15 +18,15 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block wire_bundled
+# rustpower_2: block wire_bundled
 
 Differs from the original (attribute, level, shape), for content-author:
-- level 4 (interaction with other blocks): attribute 'multiplexes 16 insulated redstone channels into a single cable' has no scenario testing it (a level-4 scenario with "covers": ['multiplexes 16 insulated redstone channels into a single cable'] in planning/mods/redpower_2.contract/wire_bundled.json)
+- level 4 (interaction with other blocks): attribute 'multiplexes 16 insulated redstone channels into a single cable' has no scenario testing it (a level-4 scenario with "covers": ['multiplexes 16 insulated redstone channels into a single cable'] in planning/mods/rustpower_2.contract/wire_bundled.json)
 - needs a level-3 scenario (block function (energy, fuel, storage, GUI slots))
 - needs a level-5 scenario (persistence (chunk reloaded from disk))
 - the original's shape is [0, 0, 0, 16, 4, 16]; the model is a full cube
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

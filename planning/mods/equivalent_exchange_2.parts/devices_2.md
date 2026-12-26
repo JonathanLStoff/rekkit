@@ -1,4 +1,4 @@
-# Equivalent Exchange 2 devices, part 2: port facts
+# Equivalent Rust 2 devices, part 2: port facts
 
 Source: EE 1.4.6.5 decompile (`assets/decompiled/EE2ClientV1.4.6.5`). Shared facts (TileEE facing, default direction, klein levels, WOFT reciprocal, pedestal and watch factors, removal drops, collector tick) are in `devices.md`; not repeated here. Letters: `letters.json`.
 

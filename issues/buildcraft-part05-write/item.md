@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft part05: write part05.md, part05.features.json and tickets from the progress notes
+# buildrust part05: write part05.md, part05.features.json and tickets from the progress notes
 
 budget ran out after reading; the three part files are missing
 

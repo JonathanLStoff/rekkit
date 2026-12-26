@@ -9,10 +9,10 @@ Agents file them through their reports (`.agents/skills/horizon-hooks/SKILL.md`)
 (upstream a Horizon PR, work around it, or defer). The entry that was here is `rk-yls` (vanilla loot-pool
 `conditions` drop nothing).
 
-## redpower_2 (2026-12-23, pinned Horizon ed102e0)
+## rustpower_2 (2026-12-23, pinned Horizon ed102e0)
 
 - ~~No mob health or damage hook~~ (solved 2026-12-24: `native_attack_entity` marks the blow and `native_living_incoming_damage` raises it).
-- **Menu for an item: closed on 26.4.1.** `player_open_mod_menu` + `player_back_mod_menu_slots` open an item's own slots; the canvas bag and seed bag use them (`mods/redpower_2/hooks`, `Bag`). The old 26.3 bundle (`native/`) cannot do either.
+- **Menu for an item: closed on 26.4.1.** `player_open_mod_menu` + `player_back_mod_menu_slots` open an item's own slots; the canvas bag and seed bag use them (`mods/rustpower_2/hooks`, `Bag`). The old 26.3 bundle (`native/`) cannot do either.
 - **Basalt volcanoes in world generation.** They need code-driven generation. Rubber trees and indigo are data features since 2026-12-24; no trunk placer makes the 3x3 trunk, so wild trees have 2x2.
 - **No crafting grid wear.** A recipe's remainder is a fixed item, so the wool card (63 uses), handsaws, drawplate and paint cans cannot lose durability in a grid (the card and the drawplate stay in it unworn, `crafting_remainder`), and a recipe cannot take a damaged one along. Needed on both engines: a hook for the crafting remainder that sees the stack.
 - **An off-hand click follows a click a mod cancels.** When the client expects nothing of a block (template `iron_block`), it sends `UseItemOn` for both hands, and `native_right_click_block` runs twice. Worked round in the mod (`tools::one_hand`); a canceled main-hand click should end the use.
@@ -23,9 +23,9 @@ Agents file them through their reports (`.agents/skills/horizon-hooks/SKILL.md`)
 - **One cover a block.** `shapes` picks boxes by one property of the *template*, so a cover, panel or slab (`gen_covers.py`) is one block against one of six faces: no several covers, wires or tubes in one space, and no strips or corners yet.
 - **No "would it fit" call in the pinned engine.** `Containers::can_place` is private to `machines`; `tubes::fits` puts one item in and restores the block entity for furnaces, brewing stands and mod containers. A composter is never a tube's destination.
 
-- **Shift-click order of a block entity's menu (redpower_2 project table, 26.1 and 26.4.1).** The original (`ContainerAdvBench.b`) sends a shift-clicked stack from the player's inventory to the 18 storage slots only, and one from the crafting grid to storage as well. The engine's quick move fills the container's slots in order, so the grid takes it first, and a mod cannot give an order or keep a slot out of it. Wanted: a range of slots (or a hook) for quick moves in and out of a mod container. The result slot is done: the mod takes the shift-press itself and crafts up to a stack.
+- **Shift-click order of a block entity's menu (rustpower_2 project table, 26.1 and 26.4.1).** The original (`ContainerAdvBench.b`) sends a shift-clicked stack from the player's inventory to the 18 storage slots only, and one from the crafting grid to storage as well. The engine's quick move fills the container's slots in order, so the grid takes it first, and a mod cannot give an order or keep a slot out of it. Wanted: a range of slots (or a hook) for quick moves in and out of a mod container. The result slot is done: the mod takes the shift-press itself and crafts up to a stack.
 
-## industrialcraft_2 (26.4.1, `mod_api::Hooks`)
+## inrustrialcraft_2 (26.4.1, `mod_api::Hooks`)
 
 - **A machine screen does not know its place.** `screen()` gets the block only, so the nuclear reactor's screen (3 to 9 columns by its chambers) always has nine; the port covers the closed columns when it draws.
 - **Nothing says whether a block burns for ever or a fluid's kind by tag from `Host`.** Fire effects of the reactor's heat judge by the ending of a block's name.
@@ -36,21 +36,21 @@ Agents file them through their reports (`.agents/skills/horizon-hooks/SKILL.md`)
 - **`hurt_enemy` is not told of a player as the target.** The chainsaw and the nano saber take no EU for a hit on a player.
 - **No part write lowers a fall distance by a share** (`EntityWrite` only resets it), so the resin sheet slows a fall but does not soften it.
 - **A block's menu has one slot layout for everybody** (`BlockEntityPart::screen` is told the block's name only, and a mod menu opened with
-  `open_mod_menu` cannot show a block's slots): IndustrialCraft 2's Trade-O-Mat and Energy-O-Mat have a second screen for customers (wanted item
+  `open_mod_menu` cannot show a block's slots): InrustrialCraft 2's Trade-O-Mat and Energy-O-Mat have a second screen for customers (wanted item
   and offer as display slots, "Stock", "Paid For"). Now a customer sees the owner's screen with the owner's slots locked. Wanted: the player or
   the synced `data` in `ScreenEvent`, or a `MenuSlotPlace::BlockEntity { pos, slot }`.
 
-## equivalent_exchange_2 (2026-12-25, `mod_api::Hooks`)
+## equivalent_rust_2 (2026-12-25, `mod_api::Hooks`)
 
 - **A mod cannot see what a crafter crafts from.** `PrepareBlockCraftEvent` has no grid, and `block_entity_item_slot` answers `Unavailable` for any block entity that is not a mod's (`game/modding/native_block_entity_refs.rs:427-441`). So Klein stars merged in a crafter lose their points. Wanted: the grid in the event.
 - **A block's loot table does not know `entity_properties`** (`horizon-items/src/items.rs`, `condition`): the drop is silently left out. Worked around for the nova blocks: a plain table plus `can_drop_from_explosion`.
 - **A hopper cannot be refused a take from a mod container.** `can_place_item` judges what goes in only, and nothing asks before a hopper or pipe takes a stack out of a block entity's slot; so a collector's fuel being upgraded or a relay's klein star can be taken by a hopper, unless `outputs` limits it. Wanted: a `can_take_item` block-entity hook (slot, key, without a `Host`), the counterpart of `can_place_item`.
 
-## industrialcraft_2 foam side solidity (2026-12-25)
+## inrustrialcraft_2 foam side solidity (2026-12-25)
 
 - **A block's sides cannot be set not sturdy on a cube.** Construction foam is a full cube (`BlockFoam#isBlockNormalCube` true) whose `a_` (`isBlockSolidOnSide`) returns false, so a torch cannot hang on it. The port's per-state `sturdy_full` comes only from the vanilla template's behaviour table (`horizon-items/src/blocks.rs:715`), and no block JSON key overrides it, so with `template: minecraft:glass` a torch hangs on the foam. Wanted: a block property (e.g. `"sturdy_faces": []`) that clears `sturdy_full` bits for listed directions.
 
-## industrialcraft_2 quantum suit (2026-12-25)
+## inrustrialcraft_2 quantum suit (2026-12-25)
 
 - **`EntityRef::on_ground` is always false for a client's own player** (`game/modding/native_entity_motion.rs`, `entity_on_ground`): it resolves with `native_entity_target`, where `entity_velocity` uses the read target and answers the client's copy. Worked around: `host.local_is_on_ground()` in `motion.rs`.
 

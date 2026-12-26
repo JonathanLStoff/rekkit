@@ -6,11 +6,11 @@ status: done
 priority: normal
 labels:
 - core
-- for:redpower_2
+- for:rustpower_2
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -21,7 +21,7 @@ closed: 2026-11-12
 
 # rekkit_core: expose BluePowerConductor RLC dynamic solver in energy module
 
-RedPower 2 Blutricity conductors require dynamic inductive scaling (0.07) and parallel conductance (0.5) currently implemented mod-locally.
+RustPower 2 Blutricity conductors require dynamic inductive scaling (0.07) and parallel conductance (0.5) currently implemented mod-locally.
 
 ## Beads import
 
@@ -31,4 +31,4 @@ RedPower 2 Blutricity conductors require dynamic inductive scaling (0.07) and pa
 - Beads type: `feature`
 - Created (Beads): 2026-11-01T20:32:16Z
 - Closed (Beads): 2026-11-01T21:32:40Z
-- Close reason (Beads): Implemented locally in redpower_2; core enhancement filed
+- Close reason (Beads): Implemented locally in rustpower_2; core enhancement filed

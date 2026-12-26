@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: add asset-smith art tickets (step 5) for the seven builder blocks and the item sprites once content contracts exist
+# buildrust: add asset-smith art tickets (step 5) for the seven builder blocks and the item sprites once content contracts exist
 
 no art tickets in part03; textures depend on the content tickets
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: wire LiquidPipe into the eight liquid pipe blocks
+# buildrust: wire LiquidPipe into the eight liquid pipe blocks
 
 liquid.rs has the flow logic but no block calls it: the glue must build a Setup, implement Around, apply Action::Push and Action::Drain, and call charge before tick, then pass contract-check and the level 3 flow-rate scenarios.
 

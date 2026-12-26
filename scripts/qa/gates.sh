@@ -9,8 +9,8 @@ i=0
 for g in "${G[@]}"; do
   x=$((3-(i%5)*2))
   z=$((i/5*2))
-  c+=("/setblock $x 100 $z redpower_2:${g}[facing=north]")
+  c+=("/setblock $x 100 $z rustpower_2:${g}[facing=north]")
   i=$((i+1))
 done
-c+=('/setblock 3 100 -1 redstone_block' '/setblock -5 100 0 redpower_2:wire_blutricity' '/setblock -6 100 0 redpower_2:wire_blutricity' '/setblock -6 100 1 redpower_2:wire_blutricity_insulated' '/setblock -5 100 3 redpower_2:ribbon_cable' '/gamemode spectator' '/tp @s -1 104 -1.5 0 60' '~220' "screenshot $1")
+c+=('/setblock 3 100 -1 redstone_block' '/setblock -5 100 0 rustpower_2:wire_blutricity' '/setblock -6 100 0 rustpower_2:wire_blutricity' '/setblock -6 100 1 rustpower_2:wire_blutricity_insulated' '/setblock -5 100 3 rustpower_2:ribbon_cable' '/gamemode spectator' '/tp @s -1 104 -1.5 0 60' '~220' "screenshot $1")
 "$PYTHON" scripts/qa/play.py do "${c[@]}" 2>&1 | tail -1 | cut -c1-200

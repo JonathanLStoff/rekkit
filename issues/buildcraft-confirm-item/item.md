@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm the item ids behind amq.ao (brick) and amq.P (glass) in the filler recipes
+# buildrust: confirm the item ids behind amq.ao (brick) and amq.P (glass) in the filler recipes
 
 The Block field names are obfuscated; the recipe ids in filler_patterns.rs are inferred and unverified in game.
 

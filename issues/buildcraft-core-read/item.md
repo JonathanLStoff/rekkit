@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft core: read gear and chipset item classes and ItemBptBase/ItemBptTemplate b(int) values
+# buildrust core: read gear and chipset item classes and ItemBptBase/ItemBptTemplate b(int) values
 
 item stack sizes and kinds not confirmed for gears, chipsets and blueprint items
 

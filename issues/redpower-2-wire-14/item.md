@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: wire flora into native_random_tick and chunk generation
+# rustpower_2: wire flora into native_random_tick and chunk generation
 
 Engine layer must call flora functions for growth, leaf decay, and jungle/plains/swamp worldgen.
 
@@ -36,7 +36,7 @@ Engine layer must call flora functions for growth, leaf decay, and jungle/plains
 ### 2026-11-12T16:47:57Z · @beads-import
 
 [2026-11-03T03:50:00Z · Jonathan Stoff] [domain-builder] partial: flora_random_tick (flax, sapling) + rubber/indigo chunk_features done; hook wiring not done
-Files: mods/redpower_2/src/world/hooks.rs, mods/redpower_2/src/lib.rs
+Files: mods/rustpower_2/src/world/hooks.rs, mods/rustpower_2/src/lib.rs
 Pure glue in src/world/hooks.rs (module world_hooks, 3 tests pass, clippy clean). The engine wiring is blocked: core's HorizonNativeMod lacks the hook and the mixin helpers live outside src/**. DEFERRED: calling it from a native hook.
 
 ### 2026-11-12T16:47:57Z · @beads-import

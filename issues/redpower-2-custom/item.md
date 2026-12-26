@@ -7,10 +7,10 @@ priority: normal
 labels:
 - key:part15-machine-power-renders
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs-split
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:asset-smith
 - step:3
 - ticket
@@ -22,14 +22,14 @@ blocked_by: ['@redpower-2-machine-2']
 closed: 2026-11-12
 ---
 
-# redpower_2: Custom TESR and block renderers for power generators and transformers
+# rustpower_2: Custom TESR and block renderers for power generators and transformers
 
 Implement custom client block and TESR renderers from RenderSolarPanel.java, RenderThermopile.java, RenderTransformer.java, and RenderWindTurbine.java. Draws accurate quarter-block solar panel shapes, thermopile face gradients, high-voltage transformer coils, and animated wind turbine rotating blades. Done: models and texture coordinates match original decompiled render passes; contract-check model verification clean.
 
 Size: ~110k tokens.
 Read first: spec 2.5 Blutricity Power Grid, 3.3 Power & Fluid Machines
 Java: RenderSolarPanel#renderWorldBlock, RenderThermopile#renderWorldBlock, RenderTransformer#renderWorldBlock, RenderWindTurbine#renderWorldBlock
-Files: mods/redpower_2/src/render/machine_power_renders.rs
+Files: mods/rustpower_2/src/render/machine_power_renders.rs
 
 ## Beads import
 

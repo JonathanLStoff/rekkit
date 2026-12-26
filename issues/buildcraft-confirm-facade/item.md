@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm facade recipe numbers (3 pipes, 6 facades, 8000 MJ) against the Java
+# buildrust: confirm facade recipe numbers (3 pipes, 6 facades, 8000 MJ) against the Java
 
 The values come from silicon/recipes.rs consts and were not re-read in the Java.
 

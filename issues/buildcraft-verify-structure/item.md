@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: verify the structure pipe id (buildcraft:pipe_structure_cobblestone) and the facade item id (buildcraft:facade) against the registry
+# buildrust: verify the structure pipe id (buildrust:pipe_structure_cobblestone) and the facade item id (buildrust:facade) against the registry
 
 assembly.rs assumes both ids; recipes.rs does not name them, and the facade recipe needs the right pipe id to match a real stack.
 

@@ -7,9 +7,9 @@ priority: normal
 labels:
 - asset
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:5
 - tier:Hard
 - wave:1
@@ -18,17 +18,17 @@ epic: redpower-2-5
 closed: 2026-11-12
 ---
 
-# redpower_2: assets for block ore_nikolite
+# rustpower_2: assets for block ore_nikolite
 
 Differs from the original (texture), for asset-smith:
-- face north: redpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
-- face east: redpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
-- face south: redpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
-- face west: redpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
-- face up: redpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
-- face down: redpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
+- face north: rustpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
+- face east: rustpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
+- face south: rustpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
+- face west: rustpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
+- face up: rustpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
+- face down: rustpower_2:block/ore_nikolite is not sprite 7 of eloraam/world/world1.png; that file is sprite 39 of the sheet (swapped?)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft glue: verify the lava block ids amq.G and amq.F in BlockUtil.canChangeBlock
+# buildrust glue: verify the lava block ids amq.G and amq.F in BlockUtil.canChangeBlock
 
 The Cell::Unchangeable mapping for lava assumes those two ids; confirm them against the decompiled block table.
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: port BptSlot.rotateLeft so a turned blueprint turns its cells' facing states
+# buildrust: port BptSlot.rotateLeft so a turned blueprint turns its cells' facing states
 
 Blueprint::turned moves cells but keeps their state strings, so directional blocks placed from a rotated blueprint face the wrong way.
 

@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: quarry glue must supply the chunk depth and report a missing loader
+# buildrust: quarry glue must supply the chunk depth and report a missing loader
 
 Around::chunk_depth must return ForgeChunkManager's max list depth (not read) or None when no chunk loader is left; the glue must report once and stop when Quarry::alive is false.
 

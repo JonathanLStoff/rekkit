@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part16-athame-enchantments
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder
 - step:3
 - ticket
@@ -21,7 +21,7 @@ blocked_by: ['@redpower-2-athame', '@redpower-2-equipment']
 closed: 2026-11-12
 ---
 
-# redpower_2: Combat: Athame Ender-slaying dagger, Disjunction and Vorpal decapitation enchantments
+# rustpower_2: Combat: Athame Ender-slaying dagger, Disjunction and Vorpal decapitation enchantments
 
 Implement Athame silver ritual dagger (durability 100, 1 base damage to normal mobs, 25 massive damage to Endermen and Ender Dragon), Disjunction enchantment (+6 dmg/level vs Ender mobs), and Vorpal weapon enchantment (2*lvl^2 % chance of +100 critical damage, overkill <= -20 HP decapitates victim heads). Done: contract-check clean for athame; Level 2 combat and damage scenarios passing.
 
@@ -29,7 +29,7 @@ Size: ~110k tokens.
 Covers: athame
 Read first: spec 4.2 Mining & Combat Equipment, 6.2 Items (99 entries)
 Java: ItemAthame#a, EnchantmentDisjunction#a, EnchantmentVorpal#a, WorldEvents#onDeath
-Files: mods/redpower_2/src/items/athame.rs, mods/redpower_2/src/items/enchantments.rs, planning/mods/redpower_2.contract/athame.json
+Files: mods/rustpower_2/src/items/athame.rs, mods/rustpower_2/src/items/enchantments.rs, planning/mods/rustpower_2.contract/athame.json
 
 ## Beads import
 

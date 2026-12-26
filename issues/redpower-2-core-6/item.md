@@ -7,10 +7,10 @@ priority: normal
 labels:
 - key:part03-core-scenarios
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs-split
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:test-smith
 - step:3
 - ticket
@@ -22,14 +22,14 @@ blocked_by: ['@redpower-2-redpowercore']
 closed: 2026-11-12
 ---
 
-# redpower_2: Core subsystem integration tests and verification scenarios
+# rustpower_2: Core subsystem integration tests and verification scenarios
 
 Automated scenario tests validating microblock compound placement, pneumatic tube Dijkstra routing with restrictor tubes (+1,000,000 weight) and color tags, and red alloy wire pathfinding across corner boundaries. Done: all scenarios pass at Level 3 and Level 4 verification.
 
 Size: ~100k tokens.
 Read first: spec 2.1 Microblocks & Sub-Voxel System, 2.2 Wiring System, 2.4 Pneumatic Tubes & Item Logistics
 Java: TileCovered#canAddCover, TubeLib#findRoute, WirePathfinder#iterate
-Files: mods/redpower_2/tests/core_systems.rs
+Files: mods/rustpower_2/tests/core_systems.rs
 
 ## Beads import
 
@@ -45,7 +45,7 @@ Files: mods/redpower_2/tests/core_systems.rs
 
 ### 2026-11-12T16:48:02Z · @beads-import
 
-[2026-11-07T13:11:56Z · unknown] [test-smith] partial: Token budget reached during brief analysis; ready to write mods/redpower_2/tests/core_systems.rs
+[2026-11-07T13:11:56Z · unknown] [test-smith] partial: Token budget reached during brief analysis; ready to write mods/rustpower_2/tests/core_systems.rs
 
 ### 2026-11-12T16:48:02Z · @beads-import
 

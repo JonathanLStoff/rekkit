@@ -4,7 +4,7 @@
 # (drawn mode by default so real mouse input and photo checks execute; pass --headless to skip drawn steps).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-MOD="${1:-redpower_2}"
+MOD="${1:-rustpower_2}"
 BINS="${2:?Usage: scripts/qa/affected.sh MOD BINS [BASE_REF] [extra run_part.py args...]}"
 BASE_REF="${3:-HEAD}"
 shift 2

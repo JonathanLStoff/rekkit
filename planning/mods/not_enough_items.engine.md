@@ -7,7 +7,7 @@ Checked against `horizon/crates/horizon-mod-vocab/src` (declarations and doc com
 **Corrections (orchestrator, checked in the declarations; they win over the text below):**
 - The panel's rectangle is no gap: `screen_init_post_v2`, `screen_render_post` and every screen mouse hook carry `ScreenView` with `rect`, `mouse`, `menu`, `slots` (`client/types.rs:993`). `glue/state.rs` keeps the last one for `gui_render_post`.
 - Moving and clicking slots from the client is no gap: `menu_click(menu, &[MenuClick])` (`host/menus.rs:292`), with prediction, exactly as Not Enough Items clicked windows. It refuses the creative screen.
-- A player is a living entity: `host.living(player.entity())` (used in `mods/industrialcraft_2/hooks/src/glue/armour.rs`), so `living_heal` works.
+- A player is a living entity: `host.living(player.entity())` (used in `mods/inrustrialcraft_2/hooks/src/glue/armour.rs`), so `living_heal` works.
 - `screen_exclusion_areas` tells the game which rectangles the mod covers; `screen_widgets` / `screen_widget_click` draw the game's own buttons.
 - `gui_render_post` draws after tooltips: draw the game's hovered tooltip again only if the panel really covers it.
 
@@ -44,16 +44,16 @@ fn gui_render_post(&self, host: &dyn ClientHost, event: &mut GuiRenderPostEvent<
 
 ## 2. Mouse, scroll, keys, and typing on a container screen
 
-- **Mouse press:** `screen_mouse_button_pressed_pre` (`hooks/screen_mouse_button_pressed_pre.rs`, client, cancel). Event has `screen` (`rect`, `mouse`), `button` (0 left, 1 right, 2 middle), `modifiers`. `Flow::Cancel` stops the slot, button, drag and hotbar key. Real: `mods/redpower_2/hooks/src/lib.rs:1086`.
+- **Mouse press:** `screen_mouse_button_pressed_pre` (`hooks/screen_mouse_button_pressed_pre.rs`, client, cancel). Event has `screen` (`rect`, `mouse`), `button` (0 left, 1 right, 2 middle), `modifiers`. `Flow::Cancel` stops the slot, button, drag and hotbar key. Real: `mods/rustpower_2/hooks/src/lib.rs:1086`.
 - **Mouse release:** `screen_mouse_button_released_pre` (cancel only if the press was cancelled).
 - **Drag:** `screen_mouse_dragged_pre`. **Wheel:** `screen_mouse_scrolled_pre` (`hooks/screen_mouse_scrolled_pre.rs`, cancel stops the screen's own scrolling; no hotbar change).
-- **Key:** `screen_key_pressed_pre` (`hooks/screen_key_pressed_pre.rs`, cancel: focus moves, Escape, inventory and hotbar keys, typing by the key). Key names are vanilla's (`key.keyboard.e`). Real: `mods/buildcraft/hooks/src/lib.rs:52`.
-- **Mod's own keys:** `key_mapping_matches(mod_id, id, key, modifiers)` (`host/client_input.rs:84`), `key_mapping_matches_mouse` (`:90`), `is_down` (`:66`), `consume_click` (`:74`). Register with `register_key_mapping(KeyRegistration::new(id, default_key))` (`parts/key_mappings.rs:11`, `client/key_mapping.rs:52`). Real: `mods/equivalent_exchange_2/hooks/src/glue/charged.rs:275`.
+- **Key:** `screen_key_pressed_pre` (`hooks/screen_key_pressed_pre.rs`, cancel: focus moves, Escape, inventory and hotbar keys, typing by the key). Key names are vanilla's (`key.keyboard.e`). Real: `mods/buildrust/hooks/src/lib.rs:52`.
+- **Mod's own keys:** `key_mapping_matches(mod_id, id, key, modifiers)` (`host/client_input.rs:84`), `key_mapping_matches_mouse` (`:90`), `is_down` (`:66`), `consume_click` (`:74`). Register with `register_key_mapping(KeyRegistration::new(id, default_key))` (`parts/key_mappings.rs:11`, `client/key_mapping.rs:52`). Real: `mods/equivalent_rust_2/hooks/src/glue/charged.rs:275`.
 - **Typed text:** `screen_char_typed_pre` (`hooks/screen_char_typed_pre.rs`, cancel swallows one character). `field` is a copy of the vanilla text box, `None` with no box focused. A mod's own search box takes characters only with `field` None, cancels each one, and does its own caret and focus. Partial, as the spec says. Own box drawing: `DrawContext::widget_text_field` (`host/draw.rs:405`), `focus_target` (`:429`), `scroll_area` (`:442`).
 - **Cannot:** swallow the mouse on a container slot while keeping the screen's hover (the press hook cancels the whole press). A press in a mod-owned area that must not reach the slots has to be cancelled and redrawn by the mod.
 
 ```rust
-// Modelled on mods/buildcraft/hooks/src/lib.rs:52 and mods/redpower_2/hooks/src/lib.rs:1086.
+// Modelled on mods/buildrust/hooks/src/lib.rs:52 and mods/rustpower_2/hooks/src/lib.rs:1086.
 // `search_focused` and `panel_contains` are the mod's own helpers, not engine names.
 fn screen_key_pressed_pre(&self, host: &dyn ClientHost, event: &mut ScreenKeyPressedPreEvent<'_>) -> Flow {
     if host.key_mapping_matches("not_enough_items", "search", event.key, event.modifiers) {
@@ -127,14 +127,14 @@ fn recipes_received(&self, host: &dyn ClientHost, _: &mut RecipesReceivedEvent<'
 
 ## 5. The tooltip of a stack, at a pixel, and extra lines
 
-- **Add lines:** `item_tooltip` (`hooks/item_tooltip.rs`, client, listen): `lines: &mut Vec<(Text, u32)>` (colour `rgba`, `u32::MAX` keeps the text's). Real: `mods/buildcraft/hooks/src/lib.rs:43-48`; `mods/example_mod/hooks/src/lib.rs:13-20`. Asked each frame a tooltip shows, not for a hidden one.
+- **Add lines:** `item_tooltip` (`hooks/item_tooltip.rs`, client, listen): `lines: &mut Vec<(Text, u32)>` (colour `rgba`, `u32::MAX` keeps the text's). Real: `mods/buildrust/hooks/src/lib.rs:43-48`; `mods/example_mod/hooks/src/lib.rs:13-20`. Asked each frame a tooltip shows, not for a hidden one.
 - **Lines from the item itself, before the components:** `tooltip` (`hooks/tooltip.rs`, `scope = "item"`).
 - **Draw a tooltip at a pixel:** `event.batch.gui_tooltip(&[Text], [x, y])` (`host/draw.rs:175`, on `DrawContext`), in `gui_render_post`. The hook `render_tooltip_pre` (`hooks/render_tooltip_pre.rs`, client) gets `draw: &mut dyn DrawContext` and `place` (the point it hangs from, GUI pixels) and may cancel the vanilla tooltip.
 - **Hovered stack (for the tooltip position):** `host.screen_hovered_stack()` (`host/screens.rs:90`).
 - **Cannot:** draw a tooltip with a custom layout from `item_tooltip` (it gives text lines only). Tooltip text for a stack that the tooltip hides is never asked.
 
 ```rust
-// Modelled on mods/buildcraft/hooks/src/lib.rs:43-48.
+// Modelled on mods/buildrust/hooks/src/lib.rs:43-48.
 fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
     let id = event.stack.item().id(host);
     if id.starts_with("not_enough_items:") {
@@ -195,7 +195,7 @@ fn client_tick_pre(&self, host: &mut dyn ClientHost) {
 
 - **Client send (typed):** `ToServer<T>::send(&self, host: &mut dyn ClientHost, value: &T)` (`payload/typed.rs:179`). Raw: `send_payload_to_server(&PayloadId, bytes)` (`host/payloads.rs:83`).
 - **Send from a screen hook** (that gets `&dyn ClientHost`): `queue_payload_to_server(&PayloadId, bytes)` (`host/payloads.rs:97`), published on a later tick. Typed `send` needs `&mut`; a typed queue was not found.
-- **Declare on both sides:** `payloads.payload_handlers()` (`payload/registrar.rs:198`) then `registrar("1").play_to_server_typed::<T>(PayloadId("not_enough_items:give"), |value, cx| ...)` (macro at `payload/typed.rs:489`). Real: `mods/equivalent_exchange_2/hooks/src/glue/charged.rs:281-292`. The sender's value is in `value`; `cx.player() -> Result<PlayerRef, PayloadContextError>` (`payload.rs:318`).
+- **Declare on both sides:** `payloads.payload_handlers()` (`payload/registrar.rs:198`) then `registrar("1").play_to_server_typed::<T>(PayloadId("not_enough_items:give"), |value, cx| ...)` (macro at `payload/typed.rs:489`). Real: `mods/equivalent_rust_2/hooks/src/glue/charged.rs:281-292`. The sender's value is in `value`; `cx.player() -> Result<PlayerRef, PayloadContextError>` (`payload.rs:318`).
 - **Answer to the client:** a clientbound payload (`play_to_client`, `payload/registrar.rs:85`) or `players_send_bundled_payloads` (`host/payloads.rs:67`, server, `WorldOnly`).
 - **Serverbound receive without a handler:** `serverbound_packet` (`hooks/serverbound_packet.rs`, server, sees each play packet; cancel drops it).
 - **Operator check:** `host.player_permission_level(player) -> Option<u8>` (`host/players.rs:833`, server; `None` if unknown). Operator list by uuid: `operator_level(uuid) -> Option<u8>` (`host/players.rs:304`). Use level 2 for NEI's cheat actions (vanilla's op 2; the value is the caller's).
@@ -209,7 +209,7 @@ fn client_tick_pre(&self, host: &mut dyn ClientHost) {
 - **Cannot:** check the sender's operator level on the client (the server decides). Cannot set a client's creative inventory from the server (menu-slots refuses the creative screen, spec section 11).
 
 ```rust
-// Registration modelled on mods/equivalent_exchange_2/hooks/src/glue/charged.rs:281-292.
+// Registration modelled on mods/equivalent_rust_2/hooks/src/glue/charged.rs:281-292.
 // The handler's server access: cx.server_host() (payload.rs:326), then the players area
 // (ServerHost::players, host/services.rs:26) for player_permission_level (host/players.rs:833).
 let mut payloads = r.payload_handlers();

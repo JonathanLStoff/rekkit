@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part15-logistics-advanced
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder-pro
 - step:3
 - ticket
@@ -21,15 +21,15 @@ blocked_by: ['@redpower-2-assembler', '@redpower-2-machine-2']
 closed: 2026-11-12
 ---
 
-# redpower_2: Advanced logistics: Bundled-cable Assembler and Blutricity Manager
+# rustpower_2: Advanced logistics: Bundled-cable Assembler and Blutricity Manager
 
-Implement Assembler (34 slots: 16 template selectors connected to 16 bundled cable channels, 18 internal inventory slots; deploys matching item on corresponding channel signal) and Manager (blutricity-powered inventory regulator: continuously balances and syncs connected inventory to match 24-slot template, requesting missing items across tube network and ejecting excess). Done: make contract-check MOD=redpower_2 clean for assembler and manager; level 1, 3, 4, 5 scenarios pass.
+Implement Assembler (34 slots: 16 template selectors connected to 16 bundled cable channels, 18 internal inventory slots; deploys matching item on corresponding channel signal) and Manager (blutricity-powered inventory regulator: continuously balances and syncs connected inventory to match 24-slot template, requesting missing items across tube network and ejecting excess). Done: make contract-check MOD=rustpower_2 clean for assembler and manager; level 1, 3, 4, 5 scenarios pass.
 
 Size: ~180k tokens.
 Covers: assembler, manager
 Read first: spec 3.2 Tube & Logistics Machines
 Java: TileAssemble#enableTowardsActive, TileAssemble#updateCurrentStrength, TileManager#scanInventory, TileManager#doRequest, TileManager#handleTubeItem, TileManager#requestTubeItem
-Files: mods/redpower_2/src/machine/logistics_advanced.rs, planning/mods/redpower_2.contract/assembler.json, planning/mods/redpower_2.contract/manager.json
+Files: mods/rustpower_2/src/machine/logistics_advanced.rs, planning/mods/rustpower_2.contract/assembler.json, planning/mods/rustpower_2.contract/manager.json
 
 ## Beads import
 
@@ -46,5 +46,5 @@ Files: mods/redpower_2/src/machine/logistics_advanced.rs, planning/mods/redpower
 ### 2026-11-12T16:47:58Z · @beads-import
 
 [2026-11-04T05:34:21Z · Jonathan Stoff] [domain-builder-pro] done: Advanced logistics: Bundled-cable Assembler and Blutricity Manager verified with tests.
-Files: mods/redpower_2/src/lib.rs, mods/redpower_2/src/machine/base.rs
+Files: mods/rustpower_2/src/lib.rs, mods/rustpower_2/src/machine/base.rs
 Assembler and Manager tile entities, native block entity containers, and proxy mappings tested.

@@ -7,7 +7,7 @@ priority: low
 labels:
 - mod
 - mod:modular_powersuits
-- needs:industrialcraft_2
+- needs:inrustrialcraft_2
 - path:mods/modular_powersuits
 - tier:Hard
 - wave:3

@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: pipe items need one block per pipe id or the shared pipe block
+# buildrust: pipe items need one block per pipe id or the shared pipe block
 
 The brief says each pipe is its own block with the pipe item's id, but also names one block pipe; the content ticket follows the listed ids. Decide in the spec.
 

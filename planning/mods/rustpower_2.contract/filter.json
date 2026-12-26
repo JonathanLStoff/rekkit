@@ -1,0 +1,292 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "front": "eloraam/machine/machine1.png#51",
+    "back": "eloraam/machine/machine1.png#58",
+    "side": "eloraam/machine/machine1.png#61",
+    "top": "eloraam/machine/machine1.png#57",
+    "bottom": "eloraam/machine/machine1.png#58"
+  },
+  "scenarios": [
+    {
+      "name": "holds 9 ghost filter slots and configured color tag in GUI",
+      "for": [
+        "filter"
+      ],
+      "level": 3,
+      "covers": [
+        "holds 9 ghost filter slots and configured color tag in GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:filter[facing=west]"
+          ]
+        },
+        {
+          "command": "data merge block ~1 ~ ~2 {color:\"3\",Items:[{Slot:8b,id:\"minecraft:stone\",count:1}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "\"slot\": 308, \"stack\": \\{\"count\": 1[^}]*minecraft:stone"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "color: \"3\""
+          ]
+        }
+      ]
+    },
+    {
+      "name": "holds 9 ghost filter slots and configured color tag in GUI",
+      "for": [
+        "filter"
+      ],
+      "level": 1,
+      "covers": [
+        "holds 9 ghost filter slots and configured color tag in GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:filter"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "rustpower_2:filter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "extracts 1 stack matching filter on pulse and applies color tag to passing items",
+      "for": [
+        "filter"
+      ],
+      "level": 4,
+      "covers": [
+        "extracts 1 stack matching filter on pulse and applies color tag to passing items"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            7
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            5
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:filter[facing=west]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "rustpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==7"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "keeps its filter slots and color tag when its chunk reloads",
+      "for": [
+        "filter"
+      ],
+      "level": 5,
+      "covers": [
+        "keeps its filter slots and color tag when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:filter[facing=west]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            1
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Filter",
+    "slots": [
+      [
+        62,
+        17
+      ],
+      [
+        80,
+        17
+      ],
+      [
+        98,
+        17
+      ],
+      [
+        62,
+        35
+      ],
+      [
+        80,
+        35
+      ],
+      [
+        98,
+        35
+      ],
+      [
+        62,
+        53
+      ],
+      [
+        80,
+        53
+      ],
+      [
+        98,
+        53
+      ]
+    ]
+  }
+}

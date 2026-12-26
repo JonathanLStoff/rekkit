@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: glue must encode facade items with ItemFacade.encode (meta 0..14 by unique name)
+# buildrust: glue must encode facade items with ItemFacade.encode (meta 0..14 by unique name)
 
 facade.rs keeps block ids only; the item meta mapping is not written yet.
 

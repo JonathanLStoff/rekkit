@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,13 +18,13 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block rubber_leaves
+# rustpower_2: block rubber_leaves
 
 Differs from the original (attribute), for content-author:
-- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'drops a rubber sapling when broken' has no scenario testing it (a level-3 scenario with "covers": ['drops a rubber sapling when broken'] in planning/mods/redpower_2.contract/rubber_leaves.json)
-- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'decays when no rubber log is near' has no scenario testing it (a level-3 scenario with "covers": ['decays when no rubber log is near'] in planning/mods/redpower_2.contract/rubber_leaves.json)
+- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'drops a rubber sapling when broken' has no scenario testing it (a level-3 scenario with "covers": ['drops a rubber sapling when broken'] in planning/mods/rustpower_2.contract/rubber_leaves.json)
+- level 3 (block function (energy, fuel, storage, GUI slots)): attribute 'decays when no rubber log is near' has no scenario testing it (a level-3 scenario with "covers": ['decays when no rubber log is near'] in planning/mods/rustpower_2.contract/rubber_leaves.json)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

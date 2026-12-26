@@ -315,7 +315,8 @@ impl BlockPart for Part {
         event: &mut StateForPlacementEvent<'_>,
     ) -> Option<Option<BlockState>> {
         let states = level.block_states();
-        Some(event.state.with(&states, "facing", "up").ok())
+        let facing = super::ovens::facing_toward(event.context.yaw);
+        Some(event.state.with(&states, "facing", facing).ok())
     }
 
     fn is_signal_source(&self, _: &dyn LevelHost, event: &mut IsSignalSourceEvent) {
@@ -349,6 +350,7 @@ impl BlockPart for Part {
 impl BlockPart for Device {
     fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
         owner::placed(host, event);
+        owner::face_vertical(host, event);
     }
 }
 

@@ -84,7 +84,7 @@ Consumes steam produced by Boilers to generate kinetic power (MJ):
 
 ### 4.3 Specialty Minecarts
 * **Tank Cart:** Transports up to 32 buckets (32,000 mB) of any liquid.
-* **Energy Cart:** Stores IndustrialCraft EU or BuildCraft MJ to power distant outposts.
+* **Energy Cart:** Stores IndustrialCraft EU or BuildRust MJ to power distant outposts.
 * **Anchor Cart:** Acts as a mobile chunk loader, keeping surrounding chunks loaded while the train traverses the world.
 * **Tunnel Bore:**
   * Massive multiblock tunneling engine.

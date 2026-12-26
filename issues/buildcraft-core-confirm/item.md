@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft core: confirm the fluid block amq.E placed by BlockSpring and SpringPopulate chance and depth
+# buildrust core: confirm the fluid block amq.E placed by BlockSpring and SpringPopulate chance and depth
 
 eternal_spring fluid identity and world generation numbers unknown
 

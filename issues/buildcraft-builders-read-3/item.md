@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft builders: read ContainerBlueprintLibrary, GuiTemplate and GuiBlueprintLibrary sizes and slot positions, and GuiHandler GUI ids for filler, builder, architect, library
+# buildrust builders: read ContainerBlueprintLibrary, GuiTemplate and GuiBlueprintLibrary sizes and slot positions, and GuiHandler GUI ids for filler, builder, architect, library
 
 GUI sizes and ids for four machines unconfirmed; content and glue tickets need them
 

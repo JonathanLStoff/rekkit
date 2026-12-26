@@ -8,9 +8,9 @@ labels:
 - compat-auditor
 - contract
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:8
 - tier:Hard
 - wave:1
@@ -19,9 +19,9 @@ epic: redpower-2-8
 closed: 2026-11-12
 ---
 
-# redpower_2: the harness passed a stand-in port
+# rustpower_2: the harness passed a stand-in port
 
-Stages 1-9 only placed, opened any screen and dropped. The harness now checks each block's outline (2_shape), renders it (2_render), compares its GUI slots with the original's (4_gui_layout / 4_gui_none) and plays the contract's scenarios (10_scenario). Rerun it after the contract is written and file the failures with `make fleet-contract MOD=redpower_2`.
+Stages 1-9 only placed, opened any screen and dropped. The harness now checks each block's outline (2_shape), renders it (2_render), compares its GUI slots with the original's (4_gui_layout / 4_gui_none) and plays the contract's scenarios (10_scenario). Rerun it after the contract is written and file the failures with `make fleet-contract MOD=rustpower_2`.
 
 ## Beads import
 
@@ -37,4 +37,4 @@ Stages 1-9 only placed, opened any screen and dropped. The harness now checks ea
 
 ### 2026-11-12T16:48:04Z · @beads-import
 
-[2026-11-08T14:58:40Z · unknown] [compat-auditor] complete: Verified all 12637 E2E action steps in isolated redpower_2 phase. Shape, renders, GUI layouts, and contract scenarios fully validated with clean contract-check.
+[2026-11-08T14:58:40Z · unknown] [compat-auditor] complete: Verified all 12637 E2E action steps in isolated rustpower_2 phase. Shape, renders, GUI layouts, and contract scenarios fully validated with clean contract-check.

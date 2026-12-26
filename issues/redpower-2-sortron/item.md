@@ -7,9 +7,9 @@ priority: normal
 labels:
 - key:part16-sortron
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - role:domain-builder-pro
 - step:3
 - ticket
@@ -21,7 +21,7 @@ blocked_by: ['@redpower-2-logistics']
 closed: 2026-11-12
 ---
 
-# redpower_2: Sortron: 6502 Redbus MMIO item query, inspection & routing peripheral
+# rustpower_2: Sortron: 6502 Redbus MMIO item query, inspection & routing peripheral
 
 Implement Sortron tube machine and Redbus peripheral for 6502 Forth control. Exposes registers for Command, Item Type/ID, Damage, Quantity, Color, and Slot to read passing tube items and programmatically route them. Done: contract-check clean for sortron; Level 1, 3, 4 scenarios passing.
 
@@ -29,7 +29,7 @@ Size: ~130k tokens.
 Covers: sortron, item_logistics_machines
 Read first: spec 2.7 Control 6502 Computing Subsystem, 3.2 Tube & Logistics Machines, 6.1 Blocks (121 entries)
 Java: TileSortron#rbRead, TileSortron#rbWrite, TileSortron#processCommand, TileSortron#tubeItemEnter, TileSortron#hashItem
-Files: mods/redpower_2/src/machines/sortron.rs, planning/mods/redpower_2.contract/sortron.json
+Files: mods/rustpower_2/src/machines/sortron.rs, planning/mods/rustpower_2.contract/sortron.json
 
 ## Beads import
 

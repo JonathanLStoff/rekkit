@@ -7,9 +7,9 @@ priority: normal
 labels:
 - item
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,14 +18,14 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: item wood_turbine
+# rustpower_2: item wood_turbine
 
 Differs from the original (attribute, item, level), for content-author:
-- level 2 (item use): attribute 'mounts into wind turbine machine to generate blutricity losing durability from wind wear' has no scenario testing it (a level-2 scenario with "covers": ['mounts into wind turbine machine to generate blutricity losing durability from wind wear'] in planning/mods/redpower_2.contract/wood_turbine.json)
+- level 2 (item use): attribute 'mounts into wind turbine machine to generate blutricity losing durability from wind wear' has no scenario testing it (a level-2 scenario with "covers": ['mounts into wind turbine machine to generate blutricity losing durability from wind wear'] in planning/mods/rustpower_2.contract/wood_turbine.json)
 - needs a level-2 scenario (item use)
 - durability 1000 in the original; minecraft:max_damage is None
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

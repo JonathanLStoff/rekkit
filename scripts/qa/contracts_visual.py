@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 sys.path.insert(0,'scripts')
 import contract_check as cc
-C=Path('planning/mods/redpower_2.contract'); mod=cc.Mod('redpower_2')
+C=Path('planning/mods/rustpower_2.contract'); mod=cc.Mod('rustpower_2')
 SHEET={'array1':'eloraam/logic/array1.png','machine1':'eloraam/machine/machine1.png','machine2':'eloraam/machine/machine2.png','logic1':'eloraam/logic/logic1.png'}
 def put(name,**kw):
     p=C/f'{name}.json'

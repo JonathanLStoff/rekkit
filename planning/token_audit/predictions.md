@@ -15,7 +15,7 @@ Method: file sizes from `wc -c` at about 4 bytes per token, plus the one measure
 | `fleet-plan.md` (if read) | 22.8k | 5.7k | anyone who opens it |
 | role file | 1.1k to 3.8k | 0.3k to 1k | each subagent |
 | other skills (`port-mod`, `horizon-hooks`, `parity-checklist`, `legacy-asset-mapping`, `extract-jar-assets`) | 3.7k to 4.7k each | 1k to 1.2k each | per role |
-| `buildcraft.md` spec | 11.6k | 2.9k | any role that reads it whole |
+| `buildrust.md` spec | 11.6k | 2.9k | any role that reads it whole |
 
 So a subagent starts at roughly **15k to 25k** tokens, and pays that on every one of its 30 to 80 turns: **0.5M to 2M billed input before any real work**. Hypothesis H1: this fixed floor times the number of subagents and turns is the biggest line.
 

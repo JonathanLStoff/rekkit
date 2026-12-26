@@ -9,9 +9,9 @@ labels:
 - domain-builder-pro
 - hook-engineer
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -20,7 +20,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: every GUI is a stock grid, not the original's
+# rustpower_2: every GUI is a stock grid, not the original's
 
 native_block_entity_container gives generic_9x3/generic_3x3 menus: the alloy furnace opens 27 slots (the original 11: a 3x3 input, fuel at 17,42, output at 141,35), the project table 27 (the original: a persistent 3x3 crafting grid with its result, a plan slot and 18 storage), the battery box 9 (the original 2). Each GUI needs the original's slots at the contract's positions in its own screen (native_screen), and its progress, fuel and charge bars.
 
@@ -38,4 +38,4 @@ native_block_entity_container gives generic_9x3/generic_3x3 menus: the alloy fur
 
 ### 2026-11-12T16:48:04Z · @beads-import
 
-[2026-11-08T14:17:56Z · unknown] [domain-builder-pro] complete: Implemented custom native_screen GUIs, accurate slot coordinates, progress bars, and inventory handlers for all RedPower 2 machines matching original specs.
+[2026-11-08T14:17:56Z · unknown] [domain-builder-pro] complete: Implemented custom native_screen GUIs, accurate slot coordinates, progress bars, and inventory handlers for all RustPower 2 machines matching original specs.

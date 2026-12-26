@@ -142,19 +142,22 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
         raise SystemExit(f"Invalid mod ID {new_id!r}: must match ^[a-z0-9_]{{1,64}}$")
     old_dir = MODS_ROOT / old_id
     new_dir = MODS_ROOT / new_id
-    if not old_dir.is_dir():
-        raise SystemExit(f"Mod folder not found: {old_dir}")
-    if new_id != old_id and new_dir.exists():
-        raise SystemExit(f"Target mod folder already exists: {new_dir}")
+    already_moved = new_id != old_id and new_dir.is_dir() and (not old_dir.exists() or not any(old_dir.iterdir()))
+    if not already_moved:
+        if not old_dir.is_dir():
+            raise SystemExit(f"Mod folder not found: {old_dir}")
+        if new_id != old_id and new_dir.exists():
+            raise SystemExit(f"Target mod folder already exists: {new_dir}")
 
-    old_display = current_display_name(old_dir, old_id)
+    old_display = current_display_name(new_dir if already_moved else old_dir, old_id)
     print(f"{'[DRY RUN] ' if dry_run else ''}Renaming {old_id} ({old_display}) -> {new_id} ({new_display})")
 
     # 1. Rename nested content namespace folders (assets/<old_id>, data/<old_id>)
+    base_for_sub = new_dir if already_moved else old_dir
     for sub in (
-        old_dir / "content" / "assets" / old_id,
-        old_dir / "content" / "data" / old_id,
-        old_dir / "native" / "mixins" / old_id,
+        base_for_sub / "content" / "assets" / old_id,
+        base_for_sub / "content" / "data" / old_id,
+        base_for_sub / "native" / "mixins" / old_id,
     ):
         if sub.is_dir() and new_id != old_id:
             dst = sub.parent / new_id
@@ -163,11 +166,21 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
                 shutil.move(str(sub), str(dst))
 
     # 2. Rename mod folder itself
-    target_dir = old_dir if dry_run else new_dir
-    if new_id != old_id:
+    target_dir = old_dir if (dry_run and not already_moved) else new_dir
+    if new_id != old_id and not already_moved:
         print(f"  mv mods/{old_id} -> mods/{new_id}")
         if not dry_run:
-            shutil.move(str(old_dir), str(new_dir))
+            try:
+                shutil.move(str(old_dir), str(new_dir))
+            except PermissionError:
+                if not (new_dir.is_dir() and (not old_dir.exists() or not any(old_dir.iterdir()))):
+                    raise
+                print(f"  note: mods/{old_id} is now empty (locked handle); continuing rename in mods/{new_id}")
+    elif already_moved and old_dir.is_dir() and not dry_run:
+        try:
+            old_dir.rmdir()
+        except OSError:
+            pass
 
     # 3. Update text/code/manifest/lang references inside the mod folder
     n_mod = replace_in_tree(target_dir, old_id, new_id, old_display, new_display, dry_run)
@@ -235,7 +248,9 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             updated = orig.replace(f"{old_id}:", f"{new_id}:")
             updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
             updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
-            updated = re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated)
+            # Avoid rewriting hyphenated issue slugs (e.g. buildcraft-1-spec) inside issues/
+            pat = rf"\b{re.escape(old_id)}\b(?!-)" if "issues" in p.relative_to(ROOT).parts else rf"\b{re.escape(old_id)}\b"
+            updated = re.sub(pat, new_id, updated)
             if old_display and old_display != new_display:
                 updated = updated.replace(old_display, new_display)
             if updated != orig:

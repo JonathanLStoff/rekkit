@@ -488,7 +488,9 @@ ITEMS.update({
              {"give": TANK_CART, "count": 1}, {"use": TANK_CART, "on": [2, 1, 0]}, wait(5),
              # One strong blow: a cart forgets a point of damage each tick, and breaks above 40 (4 blows of a fist).
              {"hold": "minecraft:diamond_sword"},
-             tp_beside(2), *on_cart(2, "left"), wait(10),
+             # The player leaves on the blow's tick: a drop at his feet is picked up into his inventory.
+             tp_beside(2), {"ctl": ["look-at", "{x}.5", "{y}.4", "{z}.5"], "at": [2, 1, 0]}, wait(20),
+             {"ctl": ["mouse", "left", "click"]}, {"tp": [7, 1, 0.5]}, wait(10),
              *dropped(TANK_CART)),
         test(2, "an explosion drops one tank cart and no minecart", RAIL_LINE, {"command": "gamemode survival"},
              {"give": TANK_CART, "count": 1}, {"use": TANK_CART, "on": [2, 1, 0]}, wait(5),
@@ -564,9 +566,10 @@ def loader_filter(title, mode_at, chest_items, cart_nbt, expect):
 BLOCKS.setdefault("dispenser_train", []).append(test(5, "keeps its minecart through a chunk reload", put(2, 0, 2, STONE),
     put(2, 2, 2, "railcraft:dispenser_train"), insert(2, 2, 2, "minecraft:minecart", 1), wait(5), {"reload_chunk": True}, wait(5),
     {"expect_container": [2, 2, 2, "minecraft:minecart", "==1"]}))
-BLOCKS.setdefault("loader_item_advanced", []).append(test(5, "keeps the item in its chest through a chunk reload", put(2, 0, 2, STONE),
-    put(2, 2, 2, "railcraft:loader_item_advanced"), put(3, 2, 2, "minecraft:chest"), insert(3, 2, 2, "minecraft:stone", 1), wait(5),
-    {"reload_chunk": True}, wait(5), {"expect_container": [3, 2, 2, "minecraft:stone", "==1"]}))
+BLOCKS.setdefault("loader_item_advanced", []).append(test(5, "keeps the item it moved into the cart below through a chunk reload", put(2, 0, 2, STONE),
+    put(2, 2, 2, "railcraft:loader_item_advanced[facing=down]"), put(3, 2, 2, "minecraft:chest"), insert(3, 2, 2, "minecraft:stone", 1),
+    command(2, 1, 2, "summon minecraft:chest_minecart {x}.5 {y}.1 {z}.5"), wait(40),
+    {"reload_chunk": True}, wait(5), {"expect_container": [3, 2, 2, "minecraft:stone", "==0"]}, {"expect_entity": ["minecraft:chest_minecart", "==1"], "radius": 6}))
 
 
 # Signals sit beside a track at z=0 (signal at z=1 finds it at offset (0,-1)); tuner and surveyor are `use`d on them.
@@ -794,6 +797,11 @@ BLOCKS["boiler_firebox_solid"].append(test(5, "keeps its water through a chunk r
     insert(2, 1, 2, "minecraft:water_bucket", 1), wait(20), {"reload_chunk": True}, wait(5),
     {"expect_data": [2, 1, 2, "water[^a-z]+1000"]}))
 
+BLOCKS["boiler_firebox_solid"].append(test(3, "takes coal from the chest beside it, burns one without water and keeps the rest", BOILER,
+    put(3, 1, 2, "minecraft:chest"), insert(3, 1, 2, "minecraft:coal", 5), wait(40),
+    {"expect_container": [3, 1, 2, "minecraft:coal", "==0"]}, is_block(2, 1, 2, "lit[^a-z]+true"),
+    {"expect_container": [2, 1, 2, "minecraft:coal", "==4"]}))
+
 BLOCKS["loader_item"].append(test(5, "keeps the item in its chest through a chunk reload", put(2, 2, 2, "railcraft:loader_item"),
     put(3, 2, 2, "minecraft:chest"), insert(3, 2, 2, "minecraft:stone", 1), wait(5), {"reload_chunk": True}, wait(5),
     {"expect_container": [3, 2, 2, "minecraft:stone", "==1"]}))
@@ -833,7 +841,7 @@ BLOCKS.setdefault("embarking_track", []).append(test(5, "keeps the creature it t
 
 # Level 3: the advanced item loader moves an item from the chest beside it into the cart below, as the item loader does.
 BLOCKS.setdefault("loader_item_advanced", []).append(test(3, "moves an item from the chest beside it into the cart below and gives redstone",
-    put(2, 0, 2, STONE), put(2, 2, 2, "railcraft:loader_item_advanced"), put(3, 2, 2, "minecraft:chest"), insert(3, 2, 2, "minecraft:stone", 1),
+    put(2, 0, 2, STONE), put(2, 2, 2, "railcraft:loader_item_advanced[facing=down]"), put(3, 2, 2, "minecraft:chest"), insert(3, 2, 2, "minecraft:stone", 1),
     command(2, 1, 2, "summon minecraft:chest_minecart {x}.5 {y}.1 {z}.5"), wait(40),
     {"expect_container": [3, 2, 2, "minecraft:stone", "==0"]}, is_block(2, 2, 2, "powered[^a-z]+true")))
 

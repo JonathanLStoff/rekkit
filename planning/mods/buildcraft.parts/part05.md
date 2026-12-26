@@ -1,4 +1,4 @@
-# buildcraft part05: engines, factory machines, oil, silicon
+# buildrust part05: engines, factory machines, oil, silicon
 
 Source: Direwolf20 client build (obfuscated names kept). Tekkit has no silicon package; lasers and assembly tables are Direwolf20 only. Numbers verified in the Java by the first pass; the gaps filled here are noted inline.
 
@@ -11,7 +11,7 @@ Source: Direwolf20 client build (obfuscated names kept). Tekkit has no silicon p
 - Base stage by energy % of maxEnergy: Blue <=25, Green <=50, Yellow <=75, Red <=100, else Explosion (addEnergy triggers an explosion of explosionRange).
 - Iron heat: MAX_HEAT 100000, COOLANT_THRESHOLD 49000; stages Blue <=25000, Green <=50000, Yellow <=75000, Red <=100000, Explosion above.
 
-### Iron fuel and coolant (BuildCraftEnergy.initialize)
+### Iron fuel and coolant (BuildRustEnergy.initialize)
 - Lava 1.0 power, burn 20000; oil 1000 mB power 3.0 burn 20000; Fuel 1000 mB power 6.0 burn 100000. Coolant: water 1000 mB at 1.0.
 
 ### Oil world generation (energy/OilPopulate)
@@ -20,10 +20,10 @@ Source: Direwolf20 client build (obfuscated names kept). Tekkit has no silicon p
 ### Quarry area (factory/TileQuarry, DefaultAreaProvider)
 - Default offsets 10,4,10: footprint 11 x 11, height 5 (minimum height 5), placed behind the quarry. Minimum footprint 3x3. Forces its chunk through ForgeChunkManager; no chunk loader gives a chat message and isAlive false.
 
-### Refinery recipe (BuildCraftEnergy.loadRecipes)
+### Refinery recipe (BuildRustEnergy.loadRecipes)
 - Oil 1 mB -> fuel 1 mB, energy 12, 1 tick per op. (The spec's 1000 mB reading is wrong.)
 
-### Assembly recipes (BuildCraftSilicon)
+### Assembly recipes (BuildRustSilicon)
 - Energy units as the Java `AssemblyRecipe` gives them; see the table in 7.3 of the spec.
 
 ## Blocks
@@ -46,12 +46,12 @@ Source: Direwolf20 client build (obfuscated names kept). Tekkit has no silicon p
 - Same constructor values as oil_still. Flow decay 0..7 per block, updateFlow raises meta by 1 per step; flow cost picks the optimal direction per call (four neighbours). Texture DefaultProps.TEXTURE_BLOCKS.
 
 ### bucket_oil (energy/ItemBucketOil)
-- Oil bucket, stack size 1, container BuildCraftEnergy.oilMoving. Creative tab tabBuildCraft. Texture TEXTURE_ITEMS. Filled by OilBucketHandler.fillCustomBucket: meta 0 source block becomes air, returns bucket_oil.
+- Oil bucket, stack size 1, container BuildRustEnergy.oilMoving. Creative tab tabBuildRust. Texture TEXTURE_ITEMS. Filled by OilBucketHandler.fillCustomBucket: meta 0 source block becomes air, returns bucket_oil.
 
-### bucket_fuel (BuildCraftEnergy.bucketFuel; class not read)
+### bucket_fuel (BuildRustEnergy.bucketFuel; class not read)
 - Fuel bucket, 1000 mB, container of fuel. Meaning of the set call c(3).d(1) unverified.
 
-### fuel (BuildCraftEnergy.fuel; item named "Fuel")
+### fuel (BuildRustEnergy.fuel; item named "Fuel")
 - Fluid item for combustion engines; burn value in iron_engine_fuel (Fuel 1000 mB, power 6.0, burn 100000).
 
 ### quarry (factory/TileQuarry, BlockQuarry)
@@ -101,7 +101,7 @@ Source: Direwolf20 client build (obfuscated names kept). Tekkit has no silicon p
 
 ## Recipes
 
-### Engines (BuildCraftEnergy.loadRecipes)
+### Engines (BuildRustEnergy.loadRecipes)
 - Wood engine: w plankWood, g obfuscated item (amq.P, not named), G woodenGear, p obfuscated item (amq.ac). Stone engine: w cobblestone, G stoneGear. Iron engine: w iron ingot, G ironGear.
 
 ### Refinery
@@ -123,7 +123,7 @@ Source: Direwolf20 client build (obfuscated names kept). Tekkit has no silicon p
 - World generation: OilPopulate (three deposit sizes).
 - Chunk loading: quarry forces its chunk.
 
-## Contradicts planning/mods/buildcraft.md
+## Contradicts planning/mods/buildrust.md
 
 - 3.4 refinery says oil 1000 mB to fuel 1000 mB; Java is 1 mB each.
 - 3.5 says the auto workbench has a 9-slot material buffer; Java is a 9-slot recipe grid, materials from neighbours.

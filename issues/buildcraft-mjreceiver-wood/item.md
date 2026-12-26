@@ -8,9 +8,9 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: MjReceiver for the wood pipe store
+# buildrust: MjReceiver for the wood pipe store
 
-The wooden pipe must accept MJ from engines through rekkit_hooks::power::MjReceiver, which needs a rekkit_hooks dependency in mods/buildcraft/Cargo.toml (not present). Store accessors are ready: store.stored, capacity 1000, min_in 2, max_in 1000 from crate::power::config, and WoodPipe::takes() for the overheat gate.
+The wooden pipe must accept MJ from engines through rekkit_hooks::power::MjReceiver, which needs a rekkit_hooks dependency in mods/buildrust/Cargo.toml (not present). Store accessors are ready: store.stored, capacity 1000, min_in 2, max_in 1000 from crate::power::config, and WoodPipe::takes() for the overheat gate.
 
 ## Comments
 

@@ -6,9 +6,9 @@ status: done
 priority: normal
 labels:
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -17,7 +17,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# Implement core subsystem integration tests in mods/redpower_2/tests/core_systems.rs
+# Implement core subsystem integration tests in mods/rustpower_2/tests/core_systems.rs
 
 Subsystems verified via unit tests; integration scenarios for compound microblock placement, pneumatic Dijkstra routing with restrictor tubes, and wire corner boundary traversal need dedicated integration suite in tests/core_systems.rs.
 

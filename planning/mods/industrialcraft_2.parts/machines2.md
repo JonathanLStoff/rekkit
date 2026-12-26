@@ -1,4 +1,4 @@
-# IndustrialCraft 2: machines (part 2)
+# InrustrialCraft 2: machines (part 2)
 
 Source: `assets/decompiled/IC2` (paths are under `ic2\`). Coordinates are GUI pixels, `[x, y]` = slot top-left. Unread or unclear parts say UNCLEAR.
 

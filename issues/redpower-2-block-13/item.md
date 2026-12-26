@@ -7,9 +7,9 @@ priority: normal
 labels:
 - block
 - mod
-- mod:redpower_2
+- mod:rustpower_2
 - needs:rekkit_core
-- path:mods/redpower_2
+- path:mods/rustpower_2
 - step:3
 - tier:Hard
 - wave:1
@@ -18,11 +18,11 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# redpower_2: block disk_drive
+# rustpower_2: block disk_drive
 
 Differs from the original (attribute, facing, level, texture), for content-author:
-- level 4 (interaction with other blocks): attribute 'communicates over Redbus with CPU' has no scenario testing it (a level-4 scenario with "covers": ['communicates over Redbus with CPU'] in planning/mods/redpower_2.contract/disk_drive.json)
-- level 5 (persistence (chunk reloaded from disk)): attribute 'keeps its inserted disk when its chunk reloads' has no scenario testing it (a level-5 scenario with "covers": ['keeps its inserted disk when its chunk reloads'] in planning/mods/redpower_2.contract/disk_drive.json)
+- level 4 (interaction with other blocks): attribute 'communicates over Redbus with CPU' has no scenario testing it (a level-4 scenario with "covers": ['communicates over Redbus with CPU'] in planning/mods/rustpower_2.contract/disk_drive.json)
+- level 5 (persistence (chunk reloaded from disk)): attribute 'keeps its inserted disk when its chunk reloads' has no scenario testing it (a level-5 scenario with "covers": ['keeps its inserted disk when its chunk reloads'] in planning/mods/rustpower_2.contract/disk_drive.json)
 - needs a level-5 scenario (persistence (chunk reloaded from disk))
 - face north is vanilla's minecraft:block/iron_block; the original is sprite 28 of eloraam/control/control1.png
 - face up is vanilla's minecraft:block/iron_block; the original is sprite 29 of eloraam/control/control1.png
@@ -32,7 +32,7 @@ Differs from the original (attribute, facing, level, texture), for content-autho
 - face west is vanilla's minecraft:block/iron_block; the original is sprite 22 of eloraam/control/control1.png
 - the original turns to face the player; the blockstate does not turn the model (facing=... variants with y/x)
 
-Recheck: make contract-check MOD=redpower_2
+Recheck: make contract-check MOD=rustpower_2
 
 ## Beads import
 

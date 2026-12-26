@@ -184,7 +184,7 @@ Creative order (`AppEngMultiItem#getSubItems`): the `Ordered` list = "ME 1k Stor
 
 ### 2.2 Materials (`AppEngMaterials`, item registered "AppEngMaterials", texture `material.png`)
 
-Damage = index in `Names` (`AppEngMaterials#<init>`). Max stack 64 (`d(64)`), no durability (`e(0)`), has subtypes (`a(true)`). Creative order: names "Storage Cell", "Storage Segment", "Storage Block", "Storage Cluster" first (matched by name, so "Storage Cell" = meta 1 and "Storage Segment" = meta 17 both appear), then the rest; Wooden Gear is hidden in BuildCraft mode (`AppEngMaterials#a(int, tj, List)`).
+Damage = index in `Names` (`AppEngMaterials#<init>`). Max stack 64 (`d(64)`), no durability (`e(0)`), has subtypes (`a(true)`). Creative order: names "Storage Cell", "Storage Segment", "Storage Block", "Storage Cluster" first (matched by name, so "Storage Cell" = meta 1 and "Storage Segment" = meta 17 both appear), then the rest; Wooden Gear is hidden in BuildRust mode (`AppEngMaterials#a(int, tj, List)`).
 
 | meta | English name | Field (Materials.*) |
 |---|---|---|
@@ -213,7 +213,7 @@ Damage = index in `Names` (`AppEngMaterials#<init>`). Max stack 64 (`d(64)`), no
 
 Sprites: `material.png` at the index in the `Names` list above is NOT given in code (the sprite is implicit by damage): UNSURE for the grid index; assume the damage value unless proven.
 
-Materials with NBT/behavior: none in these files except the Wooden Gear removal in BuildCraft mode.
+Materials with NBT/behavior: none in these files except the Wooden Gear removal in BuildRust mode.
 
 ### 2.3 Tools (`appeng/tools`)
 
@@ -272,7 +272,7 @@ Notation: shaped rows as written; key lists obfuscated ids. Ore dictionary names
 - **Basic Processor Assembly** (matProcessorBasicUncooked): ShapedOre rows ` K ` / `RXR` / ` S `; K = `ur(itemQuartzKnife, 1, -1)` (knife any damage), S = Silicon, R = `up.aC`, X = `up.p` (gold ingot). Advanced: X = `up.n` (diamond, UNSURE), otherwise identical.
 - **Blank Pattern** (matBlankPattern): ShapedOre rows `GRG` / `RXR` / `III`; G = `amq.P`, R = `up.aT`, I = `up.o`, X = "ingotQuartz".
 - **Crank** (matCrank): `SSS` / `  S` / `  S`; S = stick (`up.D`). Shaped.
-- **Wooden Gear** (matWoodenGear), BuildCraft present: via BC assembly (`AssemblyRecipe`), not a grid recipe. If BC is absent: `" S "`/`"S S"`/`" S "` with S = `up.D`. Shaped, only if grinder enabled.
+- **Wooden Gear** (matWoodenGear), BuildRust present: via BC assembly (`AssemblyRecipe`), not a grid recipe. If BC is absent: `" S "`/`"S S"`/`" S "` with S = `up.D`. Shaped, only if grinder enabled.
 - **Processor Basic/Advanced** (BC present): assembly recipes: Basic: silicon, BC chipset `up.aC`, `up.p` (60000 cost); Advanced: silicon, `up.aC`, `up.n` (100000 cost). Shapeless conversions from BC chipsets only when `enableBCtoMEChipRecipe` (config default false).
 
 ### 3.3 Cells and parts (all shaped unless noted)
@@ -383,7 +383,7 @@ Logging (`logging`): enableLogging = false; logGrinderOres = false; logPowerUsag
 
 Graphics (`graphics`): gfxDrivesHighDef = true; gfxCableAnimation = true.
 
-BuildCraft (`appeng.bcIntegration`): useBuildcraftChips = false; enableBCtoMEChipRecipe = false.
+BuildRust (`appeng.bcIntegration`): useBuildcraftChips = false; enableBCtoMEChipRecipe = false.
 
 Features (`features`): enableSpaceClickMoving = true; enableGrinder = true; enableVibrationCata = true; enableEntropyAcc = true.
 

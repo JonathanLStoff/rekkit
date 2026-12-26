@@ -8,7 +8,7 @@ epic: buildcraft-1-spec
 closed: 2026-12-24
 ---
 
-# buildcraft: GuiAdvancedInterface tank gauge positions and GuiEngine/GuiHopper default size unverified
+# buildrust: GuiAdvancedInterface tank gauge positions and GuiEngine/GuiHopper default size unverified
 
 refinery and engine GUIs need exact gauge boxes
 

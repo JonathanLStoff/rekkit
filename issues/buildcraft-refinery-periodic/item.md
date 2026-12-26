@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: refinery periodic network sync timer (2 * BuildCraftCore.updateFactor)
+# buildrust: refinery periodic network sync timer (2 * BuildRustCore.updateFactor)
 
 TileRefinery.g sends an update on this timer; updateFactor was not read, so the glue has no sync tick yet
 

@@ -1,4 +1,4 @@
-# IC2 tools: exact rules (part of planning/mods/industrialcraft_2)
+# IC2 tools: exact rules (part of planning/mods/inrustrialcraft_2)
 
 Source: `assets/decompiled/IC2` (IC2 1.115.231-lf for Minecraft 1.4.7). Java names are obfuscated for Minecraft classes (`uq`, `amq`, `ur`, `md`, `qx` ...). The IC2 classes and methods named here are real names. Java `Class#method` references are given after each rule. "EU" is energy units. "Damage" means item damage (durability used). `e(n)` in a constructor sets max damage (durability) n, `d(1)` sets max stack size 1. `e(n)` as max damage follows the 1.4.x Item API convention; UNCLEAR: not confirmed inside this source.
 

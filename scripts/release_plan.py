@@ -20,7 +20,7 @@ A mod is eligible for release ONLY when ALL THREE gates pass:
 Usage:
   python3 scripts/release_plan.py --mode rel --release-tag v0.1.0 --exclude example_mod
   python3 scripts/release_plan.py --mode main --exclude example_mod
-  python3 scripts/release_plan.py --mod redpower_2
+  python3 scripts/release_plan.py --mod rustpower_2
 """
 from __future__ import annotations
 

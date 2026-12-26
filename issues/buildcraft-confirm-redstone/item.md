@@ -8,7 +8,7 @@ epic: buildcraft-3-code
 closed: 2026-12-24
 ---
 
-# buildcraft: confirm redstone triggers are offered on every pipe and redstone actions per non-pipe neighbour
+# buildrust: confirm redstone triggers are offered on every pipe and redstone actions per non-pipe neighbour
 
 Trigger::Redstone is put on every gate from TileGenericPipe line 341 and Action::Redstone from DefaultActionProvider per neighbour; the outer conditions were not traced in full.
 
