@@ -7,8 +7,9 @@ use mod_api::*;
 use rekkit_core::inventory::ItemStack as Held;
 use rekkit_core::util::XorShift64;
 use rekkit_hooks::rf::{RF, RfReceiver, RfStore};
-use rekkit_hooks::{Entity, Game, machine};
-use thermal::machine::{Kind, Machine, Step, TickInput};
+use rekkit_hooks::{Entity, Game, game, machine};
+use thermal::augment;
+use thermal::machine::{AugmentError, Kind, Machine, Step, TickInput};
 
 /// The machine blocks, by name, and their kind.
 pub const KINDS: [(&str, Kind); 4] = [
@@ -47,6 +48,22 @@ impl BlockPart for MachineBlock {
         let states = level.block_states();
         let facing = facing_toward(event.context.yaw);
         Some(event.state.with(&states, "facing", facing).ok())
+    }
+
+    /// An augment in hand is installed into the machine; a refusal says why in chat.
+    fn use_item_on(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseItemOnEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let kind = self.0;
+        use_augment(host, event, |game, pos, name| {
+            let augment = augment::machine_augment(name).ok_or(AugmentError::NoEffect)?;
+            let mut machine = sides::load(game, kind, pos);
+            machine.install_augment(augment)?;
+            game.native_with_mod_block_entity(pos, |other| machine::store(&mut other.nbt, &machine));
+            Ok(())
+        })
     }
 
     fn use_without_item(
@@ -89,6 +106,23 @@ impl BlockEntityPart for MachineBlock {
         }
     }
 
+    /// The installed augments come out with the block, one item each.
+    fn pre_remove_side_effects(
+        &self,
+        host: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        if host.is_client_side() {
+            return;
+        }
+        let machine = sides::from_nbt(self.0, &event.entity.nbt);
+        for installed in &machine.augments {
+            if let Some(stack) = augment::machine_drop(installed).and_then(drop_of) {
+                event.drops.push(stack);
+            }
+        }
+    }
+
     fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
         Some(screens::screen(screens::sheet(self.0)))
     }
@@ -125,6 +159,60 @@ impl MenuPart for SlotRules {
         if let Some((_, kind)) = KINDS.iter().find(|(block, _)| *block == name) {
             event.may_place &= !refuses(*kind, event.slot);
         }
+    }
+}
+
+/// One item stack of the augment item `id` (a name without the namespace), if the engine knows it.
+pub fn drop_of(id: &str) -> Option<ItemStack> {
+    let full = format!("thermal_expansion:{id}");
+    let key = game::known_key(&full)?;
+    let item = game::Stack {
+        item: full,
+        count: 1,
+        damage: 0,
+        extra: None,
+    };
+    game::build(key, &item)
+}
+
+/// A click with an augment in hand: `install` puts it into the block at the click and saves the
+/// block, or refuses. A used augment leaves the hand (not in creative); a refusal is said in chat.
+/// None when the item in hand is not an augment, so the block's other rules still run.
+pub fn use_augment(
+    host: &mut dyn ServerHost,
+    event: &UseItemOnEvent<'_>,
+    install: impl FnOnce(&mut Game, [i32; 3], &str) -> Result<(), AugmentError>,
+) -> Option<InteractionResult> {
+    if event.click.hand != Hand::Main {
+        return None;
+    }
+    let held = event.click.stack?;
+    let mut game = Game::new(host)?.with_player(event.click.player, Some(held));
+    let id = game.item_id(held.item());
+    let name = id.strip_prefix("thermal_expansion:")?;
+    if !name.starts_with("augment_") {
+        return None;
+    }
+    match install(&mut game, event.click.pos, name) {
+        Ok(()) => {
+            game.consume_held();
+            Some(InteractionResult::Success)
+        }
+        Err(error) => {
+            game.native_chat(refusal(error));
+            Some(InteractionResult::Fail)
+        }
+    }
+}
+
+/// Why an augment will not go into a block, in one line of chat.
+pub fn refusal(error: AugmentError) -> &'static str {
+    match error {
+        AugmentError::NoEffect => "This augment does not work in this block.",
+        AugmentError::TierTooLow => "This block's tier is too low for that augment.",
+        AugmentError::Duplicate => "That augment is already installed.",
+        AugmentError::ChainBroken => "An augment it needs is not installed yet.",
+        AugmentError::SlotsFull => "No augment slot is free.",
     }
 }
 

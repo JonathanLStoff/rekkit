@@ -97,9 +97,12 @@ def last_activity_mtime(main_log: pathlib.Path) -> float:
 
 
 def session_stats(path: pathlib.Path) -> tuple[int, int]:
-    """Return (compactions, assistant_turns) recorded in the active main session JSONL."""
+    """Return (compactions, unique_assistant_turns) recorded in the active main session JSONL.
+    Deduplicates by `message.id` because Claude Code writes 2-4 JSONL records per assistant turn
+    (thinking, text, tool_use)."""
     compactions = 0
-    turns = 0
+    seen_ids: set[str] = set()
+    no_id_turns = 0
     try:
         for ln in path.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
@@ -108,11 +111,17 @@ def session_stats(path: pathlib.Path) -> tuple[int, int]:
                 continue
             if d.get("type") == "system" and "compact" in str(d.get("subtype", "")):
                 compactions += 1
-            elif (d.get("message") or {}).get("role") == "assistant":
-                turns += 1
+            else:
+                msg = d.get("message") or {}
+                if msg.get("role") == "assistant":
+                    mid = msg.get("id")
+                    if mid:
+                        seen_ids.add(str(mid))
+                    else:
+                        no_id_turns += 1
     except OSError:
         pass
-    return compactions, turns
+    return compactions, len(seen_ids) + no_id_turns
 
 
 def parse_reset_wait_seconds(blob: str) -> int | None:

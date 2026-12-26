@@ -1,0 +1,558 @@
+//! Satchels and florbs. A satchel's contents live in its own stack (custom data), so closing, dropping
+//! and logging out keep them. Every click saves the satchel in the hand it was opened from, and only if
+//! that hand still holds the same stack; the item moves in the same transaction as its save, so nothing
+//! is lost or doubled. A florb thrown places one source block of its fluid where it lands.
+
+use mod_api::*;
+use rekkit_hooks::{Game, Stack, bridge};
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::sync::{Mutex, MutexGuard, PoisonError};
+use thermal::carried::{self, Tier};
+
+/// The custom data key a satchel keeps its contents under, as JSON.
+const KEY: &str = "thermal_expansion:satchel";
+/// The custom data key a florb keeps its fluid under.
+const FLUID: &str = "thermal_expansion:fluid";
+const MENU: &str = "thermal_expansion:satchel";
+const TITLE: &str = "Satchel";
+const AIR: &str = "minecraft:air";
+const PICKUP: i32 = 0;
+const SNOWBALL: &str = "minecraft:snowball";
+/// The power a florb is thrown with (the snowball's).
+const THROW: f32 = 1.5;
+
+/// The windows open on a satchel: (player, window, the hand it was opened from). In memory only.
+static OPEN: Mutex<Vec<(u128, i32, Hand)>> = Mutex::new(Vec::new());
+
+/// A thrown florb in the air: the projectile, its level and thrower, the florb it stands for (one item).
+struct Flight {
+    entity: EntityRef,
+    level: LevelRef,
+    owner: u128,
+    florb: Stack,
+}
+
+static FLIGHTS: Mutex<Vec<Flight>> = Mutex::new(Vec::new());
+
+fn flights() -> MutexGuard<'static, Vec<Flight>> {
+    FLIGHTS.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// A satchel's slot in the custom data.
+#[derive(Serialize, Deserialize)]
+struct Saved {
+    item: String,
+    count: u32,
+    damage: u32,
+    extra: Option<String>,
+}
+
+/// The satchel's contents, `slots` long. None when the custom data cannot be read: then nothing is written.
+fn load(game: &Game, held: &ItemStack, slots: usize) -> Option<Vec<Option<Stack>>> {
+    let mut contents = match bridge::custom_data_text(game.stack(held).extra.as_deref()).remove(KEY)
+    {
+        None => Vec::new(),
+        Some(text) => ::serde_json::from_str::<Vec<Option<Saved>>>(&text)
+            .ok()?
+            .into_iter()
+            .map(|slot| {
+                slot.map(|saved| Stack {
+                    item: saved.item,
+                    count: saved.count,
+                    damage: saved.damage,
+                    extra: saved.extra,
+                })
+            })
+            .collect(),
+    };
+    contents.resize(slots, None);
+    Some(contents)
+}
+
+/// The satchel `held` with `contents` written into its custom data.
+fn pack(game: &Game, held: &ItemStack, contents: &[Option<Stack>]) -> Option<ItemStack> {
+    let saved: Vec<Option<Saved>> = contents
+        .iter()
+        .map(|slot| {
+            slot.as_ref().map(|stack| Saved {
+                item: stack.item.clone(),
+                count: stack.count,
+                damage: stack.damage,
+                extra: stack.extra.clone(),
+            })
+        })
+        .collect();
+    let json = ::serde_json::to_string(&saved).ok()?;
+    let mut stack = game.engine(&game.stack(held))?;
+    bridge::set_custom_data(&mut stack, &HashMap::from([(KEY.into(), json)]), None);
+    Some(stack)
+}
+
+/// The engine form of a slot's stack: None for an empty slot, None overall when it cannot be made.
+fn raw(game: &Game, slot: &Option<Stack>) -> Option<Option<ItemStack>> {
+    match slot {
+        None => Some(None),
+        Some(stack) => game.engine(stack).map(Some),
+    }
+}
+
+fn same(a: &Stack, b: &Stack) -> bool {
+    a.item == b.item && a.damage == b.damage && a.extra == b.extra
+}
+
+/// Vanilla's left or right click between a slot and the cursor (right: one, or half). False, and
+/// nothing changed, when the click does nothing. `most` is the stack size of the item.
+fn trade(slot: &mut Option<Stack>, cursor: &mut Option<Stack>, right: bool, most: u32) -> bool {
+    match (slot.take(), cursor.take()) {
+        (None, None) => false,
+        (Some(there), None) => {
+            let take = if right {
+                there.count.div_ceil(2)
+            } else {
+                there.count
+            };
+            let left = there.count - take;
+            *cursor = Some(Stack {
+                count: take,
+                ..there.clone()
+            });
+            if left > 0 {
+                *slot = Some(Stack {
+                    count: left,
+                    ..there
+                });
+            }
+            true
+        }
+        (None, Some(held)) => {
+            let put = if right { 1 } else { held.count.min(most) };
+            let left = held.count - put;
+            *slot = Some(Stack {
+                count: put,
+                ..held.clone()
+            });
+            if left > 0 {
+                *cursor = Some(Stack {
+                    count: left,
+                    ..held
+                });
+            }
+            true
+        }
+        (Some(there), Some(held)) if same(&there, &held) => {
+            let want = if right { 1 } else { held.count };
+            let put = want.min(most.saturating_sub(there.count));
+            if put == 0 {
+                *slot = Some(there);
+                *cursor = Some(held);
+                return false;
+            }
+            *slot = Some(Stack {
+                count: there.count + put,
+                ..there
+            });
+            let left = held.count - put;
+            if left > 0 {
+                *cursor = Some(Stack {
+                    count: left,
+                    ..held
+                });
+            }
+            true
+        }
+        (Some(there), Some(held)) if !right && held.count <= most => {
+            *slot = Some(held);
+            *cursor = Some(there);
+            true
+        }
+        (there, held) => {
+            *slot = there;
+            *cursor = held;
+            false
+        }
+    }
+}
+
+/// The player's inventory slot for index 0..36 of a menu's inventory part.
+fn inventory_slot(index: usize) -> Option<i32> {
+    match index {
+        0..27 => i32::try_from(index + 9).ok(),
+        27..36 => i32::try_from(index - 27).ok(),
+        _ => None,
+    }
+}
+
+/// Writes `new` into `place` if it still holds `old`; false, and nothing changed, otherwise.
+fn set(
+    host: &mut dyn ServerHost,
+    tx: &Transaction,
+    place: &ItemPlace,
+    old: Option<&ItemStack>,
+    new: Option<&ItemStack>,
+) -> Result<(), ()> {
+    if place.stack(host).as_ref() != old {
+        return Err(());
+    }
+    if let Some(old) = old
+        && place.extract(host, tx, &ItemResource::of(old), old.count()) != old.count()
+    {
+        return Err(());
+    }
+    if let Some(new) = new
+        && place.insert(host, tx, &ItemResource::of(new), new.count()) != new.count()
+    {
+        return Err(());
+    }
+    Ok(())
+}
+
+/// The hand a window of `uuid` was opened from, if the window is a satchel's.
+fn hand_open(uuid: u128, window: i32) -> Option<Hand> {
+    OPEN.lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find(|entry| entry.0 == uuid && entry.1 == window)
+        .map(|entry| entry.2)
+}
+
+/// The satchel's slots as the client shows them.
+fn pictures(game: &Game, contents: &[Option<Stack>]) -> Vec<Option<ItemStack>> {
+    contents
+        .iter()
+        .map(|slot| slot.as_ref().and_then(|stack| game.engine(stack)))
+        .collect()
+}
+
+/// Opens the satchel in `hand` for `uuid` and shows what it holds. Nothing opens if the contents
+/// cannot be read.
+fn open(host: &mut dyn ServerHost, uuid: u128, hand: Hand) {
+    let Some(player) = host.player(uuid) else {
+        return;
+    };
+    let Some(menu) = host
+        .menu_keys()
+        .into_iter()
+        .find(|key| key.id(host) == MENU)
+    else {
+        return;
+    };
+    let Some(game) = Game::new(host).map(|game| game.with_player(uuid, None)) else {
+        return;
+    };
+    let place = ItemPlace::PlayerHand { player: uuid, hand };
+    let Some(held) = place.stack(&mut *game.host) else {
+        return;
+    };
+    let Some(tier) = tier_of_item(&game, &held) else {
+        return;
+    };
+    let Some(contents) = load(&game, &held, tier.slots()) else {
+        return;
+    };
+    let opened = player.open_mod_menu(
+        game.host,
+        menu,
+        Text::literal(TITLE),
+        Vec::new(),
+        None,
+        MenuReplace::CloseFirst,
+    );
+    let Ok(Some(window)) = opened else {
+        return;
+    };
+    OPEN.lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .push((uuid, window, hand));
+    let items = pictures(&game, &contents);
+    let _ = game.host.menu_set_items(uuid, window, items);
+}
+
+fn tier_of_item(game: &Game, held: &ItemStack) -> Option<Tier> {
+    carried::tier_of(&game.item_id(held.item()))
+}
+
+/// A click in a satchel's window: only PICKUP with button 0 or 1. The satchel in use never moves:
+/// its own slot is refused, and so is any click that would take it onto the cursor.
+pub fn clicked(
+    host: &mut dyn ServerHost,
+    uuid: u128,
+    window: i32,
+    slot: i32,
+    button: i32,
+    mode: i32,
+) {
+    let Some(hand) = hand_open(uuid, window) else {
+        return;
+    };
+    let Ok(slot) = usize::try_from(slot) else {
+        return;
+    };
+    if mode != PICKUP || !matches!(button, 0 | 1) {
+        return;
+    }
+    let Some(menu) = host.menu(uuid, window) else {
+        return;
+    };
+    let Some(game) = Game::new(host).map(|game| game.with_player(uuid, None)) else {
+        return;
+    };
+    let place = ItemPlace::PlayerHand { player: uuid, hand };
+    let Some(held) = place.stack(&mut *game.host) else {
+        return;
+    };
+    let Some(tier) = tier_of_item(&game, &held) else {
+        return;
+    };
+    let Some(mut contents) = load(&game, &held, tier.slots()) else {
+        return;
+    };
+    let cursor = menu.cursor();
+    let cursor_raw = cursor.stack(&mut *game.host);
+    let mut cursor_now = cursor_raw.as_ref().map(|stack| game.stack(stack));
+    if cursor_raw.as_ref() == Some(&held) {
+        return;
+    }
+    let right = button == 1;
+    let mut edits = Vec::new();
+    if slot < tier.slots() {
+        // A satchel never takes a satchel.
+        if let Some(item) = &cursor_now
+            && !carried::accepts(&item.item)
+        {
+            return;
+        }
+        let most = cursor_now
+            .as_ref()
+            .or(contents[slot].as_ref())
+            .and_then(|stack| game.key(&stack.item))
+            .and_then(|key| game.host.max_stack_size(key))
+            .unwrap_or(64);
+        if !trade(&mut contents[slot], &mut cursor_now, right, most) {
+            return;
+        }
+        let Some(cursor_new) = raw(&game, &cursor_now) else {
+            return;
+        };
+        edits.push((cursor, cursor_raw, cursor_new));
+    } else {
+        let Some(index) = slot.checked_sub(tier.slots()).and_then(inventory_slot) else {
+            return;
+        };
+        let there_place = ItemPlace::PlayerSlot {
+            player: uuid,
+            slot: index,
+        };
+        let there_raw = there_place.stack(&mut *game.host);
+        if there_raw.as_ref() == Some(&held) {
+            return;
+        }
+        let mut there = there_raw.as_ref().map(|stack| game.stack(stack));
+        if let Some(item) = &there
+            && !carried::accepts(&item.item)
+        {
+            return;
+        }
+        let most = cursor_now
+            .as_ref()
+            .or(there.as_ref())
+            .and_then(|stack| game.key(&stack.item))
+            .and_then(|key| game.host.max_stack_size(key))
+            .unwrap_or(64);
+        if !trade(&mut there, &mut cursor_now, right, most) {
+            return;
+        }
+        let (Some(there_new), Some(cursor_new)) = (raw(&game, &there), raw(&game, &cursor_now))
+        else {
+            return;
+        };
+        edits.push((there_place, there_raw, there_new));
+        edits.push((cursor, cursor_raw, cursor_new));
+    }
+    let Some(new_held) = pack(&game, &held, &contents) else {
+        return;
+    };
+    // The satchel is saved first: its set re-checks that the hand still holds this stack.
+    let mut writes = vec![(place, Some(held.clone()), Some(new_held))];
+    writes.extend(edits);
+    let committed = game.host.transaction(|host, tx| {
+        writes
+            .iter()
+            .try_for_each(|(place, old, new)| set(host, tx, place, old.as_ref(), new.as_ref()))
+    });
+    if committed.is_err() {
+        return;
+    }
+    let items = pictures(&game, &contents);
+    let _ = game.host.menu_set_items(uuid, window, items);
+}
+
+/// The window closed: it is no longer a satchel's. The contents stay in the satchel.
+pub fn closed(uuid: u128, window: i32) {
+    OPEN.lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .retain(|entry| (entry.0, entry.1) != (uuid, window));
+}
+
+/// Whether a flying florb needs its impact reported: only while one flies.
+pub fn hears() -> bool {
+    !flights().is_empty()
+}
+
+/// `projectile_impact`: a florb lands and places one source block of its fluid where it hit. The
+/// vanilla hit is cancelled. A florb that cannot be placed drops back where it landed.
+pub fn impact(host: &mut dyn ServerHost, event: &mut ProjectileImpactEvent<'_>) {
+    let Some(projectile) = host.entity(event.projectile) else {
+        return;
+    };
+    let found = {
+        let mut list = flights();
+        let index = list.iter().position(|flight| flight.entity == projectile);
+        index.map(|index| list.swap_remove(index))
+    };
+    let Some(flight) = found else {
+        return;
+    };
+    event.cancelled = true;
+    let cell = if event.entity.is_some() {
+        event.at.map(|c| c.floor() as i32)
+    } else {
+        std::array::from_fn(|i| event.block[i] + event.face[i])
+    };
+    let mut game = Game::at(&mut *host, flight.level).with_player(flight.owner, None);
+    let fluid = fluid_of(&flight.florb).unwrap_or_default();
+    let placed = game.native_block(cell) == AIR && game.set_block(cell, &fluid);
+    if !placed {
+        game.pop_resource(cell, flight.florb);
+    }
+    flight.entity.discard(&mut *game.host);
+}
+
+/// The fluid a florb holds: its custom data, if it is a florb at all.
+fn fluid_of(florb: &Stack) -> Option<String> {
+    if !carried::is_florb(&florb.item) {
+        return None;
+    }
+    bridge::custom_data_text(florb.extra.as_deref()).remove(FLUID)
+}
+
+/// Throws the florb held in `hand`: one is spent and a snowball flies on, as the florb's fluid.
+fn throw(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> bool {
+    let place = ItemPlace::PlayerHand { player: uuid, hand };
+    let Some(held) = place.stack(&mut *host) else {
+        return false;
+    };
+    let Some(game) = Game::new(host).map(|game| game.with_player(uuid, None)) else {
+        return false;
+    };
+    let florb = game.stack(&held);
+    if fluid_of(&florb).is_none() {
+        return false;
+    }
+    let Ok(kind) = Identifier::parse(SNOWBALL) else {
+        return false;
+    };
+    let Some(snowball) = game.engine(&Stack {
+        item: SNOWBALL.into(),
+        count: 1,
+        damage: 0,
+        extra: None,
+    }) else {
+        return false;
+    };
+    let Some(thrower) = game.host.player(uuid).map(|p| LivingRef::new(p.entity())) else {
+        return false;
+    };
+    let Some(entity) = game
+        .host
+        .spawn_projectile_from_rotation(thrower, &kind, &snowball, 0.0, THROW, 0.0)
+        .map(|projectile| projectile.entity())
+    else {
+        return false;
+    };
+    let mut spent = florb.clone();
+    spent.count -= 1;
+    let new_held = if spent.count == 0 {
+        None
+    } else {
+        game.engine(&spent)
+    };
+    let committed = game
+        .host
+        .transaction(|host, tx| set(host, tx, &place, Some(&held), new_held.as_ref()));
+    if committed.is_err() {
+        entity.discard(&mut *game.host);
+        return false;
+    }
+    let level = game.level;
+    flights().push(Flight {
+        entity,
+        level,
+        owner: uuid,
+        florb: Stack { count: 1, ..florb },
+    });
+    true
+}
+
+struct SatchelMenu;
+
+#[mod_api::horizon_part]
+impl MenuPart for SatchelMenu {
+    /// Every click is the mod's own (`clicked`); this only keeps the client from predicting one.
+    fn menu_slot_rules(&self, _: &dyn Host, event: &mut MenuSlotRulesEvent<'_>) {
+        if event.container == MenuContainer::Main {
+            event.may_place = false;
+        }
+    }
+}
+
+/// One satchel tier: right click opens its contents.
+struct SatchelItem;
+
+#[mod_api::horizon_part]
+impl ItemPart for SatchelItem {
+    fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        open(host, event.player, event.hand);
+        Some(InteractionResult::Success)
+    }
+}
+
+/// A florb: right click throws it when it holds a fluid; an empty one is just an item.
+struct FlorbItem;
+
+#[mod_api::horizon_part]
+impl ItemPart for FlorbItem {
+    fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        throw(host, event.player, event.hand).then_some(InteractionResult::Success)
+    }
+}
+
+pub fn register(r: &mut dyn Registrar) {
+    r.menu_part(MENU, SatchelMenu);
+    for name in [
+        "satchel_creative",
+        "satchel_basic",
+        "satchel_hardened",
+        "satchel_reinforced",
+        "satchel_resonant",
+    ] {
+        let item = r.item_key(&format!("thermal_expansion:{name}"));
+        r.item_part(item, SatchelItem);
+    }
+    for name in ["florb", "florb_magmatic"] {
+        let item = r.item_key(&format!("thermal_expansion:{name}"));
+        r.item_part(item, FlorbItem);
+    }
+}
+
+/// The server stopped: no window is open and no florb flies.
+pub fn stopped() {
+    OPEN.lock().unwrap_or_else(PoisonError::into_inner).clear();
+    flights().clear();
+}

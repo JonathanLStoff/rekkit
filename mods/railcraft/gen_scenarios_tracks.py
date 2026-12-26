@@ -165,11 +165,10 @@ MORE = {
     ],
     "locomotive_track": [
         # The steam locomotive on the track keeps its mode: Shutdown (index 2) is set by the track only while powered.
-        # The locomotive's mode is Running until the powered track sets Shutdown (the track's mode is by name).
-        # Water first (a bucket click fills 1000 mB), so the steam locomotive does not shut itself down for want of it.
+        # A dry locomotive shuts itself down on its first tick; the powered track then sets Idle (the track's mode is by name).
         test(3, "sets a locomotive's mode when powered", line("locomotive_track[mode=idle]"), steam_on([MIDDLE, 1, 0]),
              {"give": "minecraft:water_bucket", "count": 1}, {"hold": "minecraft:water_bucket"}, click_loco(MIDDLE, 1, 0), wait(10),
-             read_loco(r"mode[^a-z]+Running"), power(), wait(10), read_loco(r"mode[^a-z]+Idle"), area=LINE),
+             read_loco(r"mode[^a-z]+Shutdown"), power(), wait(10), read_loco(r"mode[^a-z]+Idle"), area=LINE),
     ],
     "limiter_track": [
         # The speed cap is Max until the powered track sets Slowest (the track's mode is by name).

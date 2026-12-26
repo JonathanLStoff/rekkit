@@ -282,4 +282,5 @@ def main():
         print("  " + p)
 
 
-main()
+if __name__ == "__main__":
+    main()

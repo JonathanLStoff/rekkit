@@ -153,8 +153,6 @@ pub fn register(r: &mut dyn Registrar) {
         if let Err(error) = r.block_entity_part(&entity, CellBlock(tier)) {
             log::error!("thermal_expansion:{name}: {error:?}");
         }
-        r.block_entity_capability(&RF, &entity, move |_, at| {
-            Some(Box::new(Port { tier, at }))
-        });
+        r.block_entity_capability(&RF, &entity, move |_, at| Some(Box::new(Port { tier, at })));
     }
 }

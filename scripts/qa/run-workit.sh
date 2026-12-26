@@ -26,19 +26,95 @@ done
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-PYTHON="$("$ROOT/scripts/fleet/python.sh" 2>/dev/null || command -v python3 || command -v python)"
-[ -n "$PYTHON" ] || { echo "ERROR: Python 3.11+ not found on PATH." >&2; exit 1; }
+# Make sure user-local Cargo / Python bins are on PATH (fresh installs on Windows/macOS/Linux).
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+
+IS_WIN=0
+case "$(uname -s 2>/dev/null || echo '')" in
+  MINGW*|MSYS*|CYGWIN*) IS_WIN=1 ;;
+esac
+
+bootstrap_tool() {
+  local name="$1" check_cmd="$2" win_id="$3" brew_pkg="$4" apt_pkg="$5" dnf_pkg="${6:-$5}" pacman_pkg="${7:-$5}"
+  if eval "$check_cmd" >/dev/null 2>&1; then
+    return 0
+  fi
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "[workit] DRY RUN: missing $name (would auto-install)."
+    return 0
+  fi
+  echo "[workit] Auto-installing missing prerequisite: $name..."
+  if [ "$IS_WIN" = 1 ] && command -v winget >/dev/null 2>&1 && [ -n "$win_id" ]; then
+    winget install --id "$win_id" -e --accept-source-agreements --accept-package-agreements || true
+  elif command -v brew >/dev/null 2>&1 && [ -n "$brew_pkg" ]; then
+    brew install $brew_pkg || true
+  elif command -v apt-get >/dev/null 2>&1 && [ -n "$apt_pkg" ]; then
+    sudo apt-get update -qq && sudo apt-get install -y $apt_pkg || true
+  elif command -v dnf >/dev/null 2>&1 && [ -n "$dnf_pkg" ]; then
+    sudo dnf install -y $dnf_pkg || true
+  elif command -v pacman >/dev/null 2>&1 && [ -n "$pacman_pkg" ]; then
+    sudo pacman -S --noconfirm --needed $pacman_pkg || true
+  fi
+}
+
+echo "=== [workit] Step 0: Bootstrapping & checking build environment ==="
+if ! command -v claude >/dev/null 2>&1; then
+  echo "ERROR: claude CLI not found on PATH. Install Claude Code first: https://claude.ai/code" >&2
+  exit 1
+fi
+if [ "$ASSET_TOOL" = "agy" ] && ! command -v agy >/dev/null 2>&1; then
+  echo "ERROR: agy CLI not found on PATH (needed for ASSET_TOOL=agy)." >&2
+  exit 1
+fi
+
+# Auto-install make, Rust, Python 3, Pillow, JDK 25, rsvg-convert, and issuectl if missing on a fresh machine.
+bootstrap_tool "make" "command -v make" "ezwinports.make" "make" "make" "make" "make"
+bootstrap_tool "rsvg-convert" "command -v rsvg-convert" "" "librsvg" "librsvg2-bin" "librsvg2-tools" "librsvg"
+
+if ! command -v cargo >/dev/null 2>&1; then
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "[workit] DRY RUN: missing cargo (would auto-install via rustup)."
+  elif [ "$IS_WIN" = 1 ]; then
+    bootstrap_tool "Rust (rustup)" "command -v cargo" "Rustlang.Rustup" "" ""
+    export PATH="$USERPROFILE/.cargo/bin:$HOME/.cargo/bin:$PATH"
+  else
+    echo "[workit] Auto-installing Rust via rustup..."
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y || true
+    export PATH="$HOME/.cargo/bin:$PATH"
+  fi
+fi
+command -v cargo >/dev/null 2>&1 || { echo "ERROR: cargo still not on PATH. Restart your terminal after Rust finishes installing." >&2; exit 1; }
+
+PYTHON="$("$ROOT/scripts/fleet/python.sh" 2>/dev/null || command -v python3 || command -v python || true)"
+if [ -z "$PYTHON" ]; then
+  bootstrap_tool "Python 3" "command -v python3 || command -v python" "Python.Python.3.13" "python@3.13" "python3 python3-pip" "python3 python3-pip" "python python-pip"
+  PYTHON="$("$ROOT/scripts/fleet/python.sh" 2>/dev/null || command -v python3 || command -v python || true)"
+fi
+[ -n "$PYTHON" ] || { echo "ERROR: Python 3.11+ not found on PATH. Restart your terminal after Python installs." >&2; exit 1; }
+
+if ! "$PYTHON" -c "import PIL" >/dev/null 2>&1 && [ "$DRY_RUN" != 1 ]; then
+  echo "[workit] Installing Python Pillow (needed for texture & GUI scripts)..."
+  "$PYTHON" -m pip install --user --break-system-packages -q pillow 2>/dev/null || \
+    "$PYTHON" -m pip install --user -q pillow 2>/dev/null || \
+    "$PYTHON" -m pip install -q pillow || true
+fi
+
+if ! command -v java >/dev/null 2>&1; then
+  bootstrap_tool "JDK 25" "command -v java" "EclipseAdoptium.Temurin.25.JDK" "--cask temurin@25" "openjdk-25-jdk" "java-25-openjdk-devel" "jdk-openjdk"
+fi
+
+if ! command -v issuectl >/dev/null 2>&1; then
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "[workit] DRY RUN: missing issuectl (would install via cargo install issuectl)."
+  else
+    echo "[workit] Auto-installing issuectl via cargo..."
+    cargo install issuectl || true
+  fi
+fi
 
 if [ -z "${CARGO_TARGET_DIR:-}" ] && [ -f "$ROOT/.env" ]; then
   env_ctd="$(grep -E '^[[:space:]]*CARGO_TARGET_DIR=' "$ROOT/.env" | tail -n 1 | cut -d= -f2- | tr -d '\r"'"'" )"
   [ -n "$env_ctd" ] && export CARGO_TARGET_DIR="$env_ctd"
-fi
-
-echo "=== [workit] Step 0: Checking build environment ==="
-command -v cargo >/dev/null 2>&1 || { echo "ERROR: cargo not found on PATH. Install Rust (rustup) first." >&2; exit 1; }
-command -v claude >/dev/null 2>&1 || { echo "ERROR: claude CLI not found on PATH." >&2; exit 1; }
-if [ "$ASSET_TOOL" = "agy" ]; then
-  command -v agy >/dev/null 2>&1 || { echo "ERROR: agy CLI not found on PATH (needed for ASSET_TOOL=agy)." >&2; exit 1; }
 fi
 
 # Keep legacy rustpower_2 runtime.rs synced so setup.py's runtime_fresh check never blocks resuming after a swarm pass.

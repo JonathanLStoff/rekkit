@@ -10,7 +10,13 @@ JOBS="${4:-3}"
 PYTHON="$(scripts/fleet/python.sh 2>/dev/null || command -v python3 || command -v python)"
 mkdir -p tmp/qa
 # Two part games beside the suite are fine (a worker's run_part); three mean another suite.
-if [ "$(powershell -NoProfile -Command "@(Get-CimInstance Win32_Process -Filter \"Name='horizon-client.exe'\" | ? CommandLine -match 'E2E_part_').Count" | tr -d '\r')" -gt 2 ]; then
+running_parts=0
+if command -v powershell >/dev/null 2>&1; then
+  running_parts="$(powershell -NoProfile -Command "@(Get-CimInstance Win32_Process -Filter \"Name='horizon-client.exe'\" | ? CommandLine -match 'E2E_part_').Count" | tr -d '\r')"
+elif command -v pgrep >/dev/null 2>&1; then
+  running_parts="$(pgrep -fc 'horizon-client.*E2E_part_' 2>/dev/null || echo 0)"
+fi
+if [ "${running_parts:-0}" -gt 2 ]; then
   echo "suite.sh: another suite's games are running; two suites at once use up the memory" >&2
   exit 75
 fi

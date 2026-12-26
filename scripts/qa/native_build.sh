@@ -5,9 +5,13 @@
 set -u; cd "$(dirname "$0")/../.."
 MOD=${1:?Usage: scripts/qa/native_build.sh MOD [TAG]}
 TAG=${2:-nightly-2026-12-25-0342a42}
-export HORIZON_LAUNCHER_HOME=X:/rekkit-build/launcher HORIZON_HOME=X:/rekkit-build/launcher-game
+BUILD_ROOT="${REKKIT_BUILD_ROOT:-$([ -d /x/rekkit-build ] && echo "X:/rekkit-build" || echo "$PWD/target/rekkit-build")}"
+export HORIZON_LAUNCHER_HOME="$BUILD_ROOT/launcher" HORIZON_HOME="$BUILD_ROOT/launcher-game"
 export HORIZON_TELEMETRY_URL=off HORIZON_LAUNCHER_NO_SELF_UPDATE=1 HORIZON_NO_DISCORD=1; unset CARGO_TARGET_DIR
-L=X:/rekkit-build/horizon-target/debug/horizon-launcher.exe  # built from horizon/launcher: released ones refuse newer block files
+EXE=""; case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) EXE=".exe" ;; esac
+L="$BUILD_ROOT/horizon-target/debug/horizon-launcher$EXE"
+[ -x "$L" ] || L="$PWD/horizon/target/debug/horizon-launcher$EXE"
+[ -x "$L" ] || { t cargo build --manifest-path horizon/Cargo.toml -p horizon-launcher && L="$PWD/horizon/target/debug/horizon-launcher$EXE"; } || exit 1
 t(){ s=$SECONDS; echo "## $*"; "$@"; r=$?; echo "## exit=$r $((SECONDS-s))s"; return $r; }
 mkdir -p $HORIZON_LAUNCHER_HOME $HORIZON_HOME
 "$L" versions --installed | grep -q "$TAG" || t "$L" install "$TAG" || exit 1

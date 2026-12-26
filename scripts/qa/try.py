@@ -6,6 +6,7 @@ NAME is yours alone (it names the world and the trace). It waits for the end: gi
 600000 ms and keep to 20 scenarios a run. For every failed scenario it prints the steps that matter with the
 game's replies, so nobody needs to read the log or the trace."""
 import json
+import os
 import re
 import subprocess
 import sys
@@ -91,11 +92,15 @@ with open(log, "w", encoding="utf-8") as out:
     except subprocess.TimeoutExpired:
         code = f"cut off after {limit} s"
         # Its own game only: the world's name is this run's.
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(game.pid)], capture_output=True)
-        # The game is no child of the script any more: left open, it keeps its memory and a slot.
-        subprocess.run(["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Process -Filter \"Name='horizon-client.exe'\" | "
-                        f"? CommandLine -match '--world E2E_part_{re.escape(name)}(--drawn)? ' | % {{ Stop-Process -Id $_.ProcessId -Force }}"],
-                       capture_output=True)
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(game.pid)], capture_output=True)
+            # The game is no child of the script any more: left open, it keeps its memory and a slot.
+            subprocess.run(["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Process -Filter \"Name='horizon-client.exe'\" | "
+                            f"? CommandLine -match '--world E2E_part_{re.escape(name)}(--drawn)? ' | % {{ Stop-Process -Id $_.ProcessId -Force }}"],
+                           capture_output=True)
+        else:
+            game.kill()
+            subprocess.run(["pkill", "-f", f"horizon-client.*--world E2E_part_{name}"], capture_output=True)
 bad = why(name)
 text = log.read_text(encoding="utf-8", errors="replace")
 if not re.search(r"^done|errors$", text, re.M):

@@ -18,6 +18,8 @@ const LAVA: &str = "minecraft:lava";
 const ENERGY_CAPACITY: [u64; 4] = [2, 3, 4, 5];
 const ENERGY_TRANSFER: [u64; 4] = [3, 6, 12, 24];
 const FLUID_CAPACITY: [u32; 4] = [1, 2, 4, 8];
+// `TileMachineBase` AUTO_TRANSFER per tier (the same table as `machine.rs`).
+const AUTO_TRANSFER: [u32; 4] = [8, 16, 32, 64];
 
 /// `TileExtruder.onInstalled` outputs one item per process; the augment count is not read here.
 const EXTRUDER_OUTPUT_COUNT: u32 = 1;
@@ -517,6 +519,11 @@ pub struct FluidMachine {
     pub inventory: Inventory,
     pub tanks: Vec<FluidTank>,
     pub sides: [usize; 6],
+    /// Augment flags for the item and fluid auto transfers. No augment sets them yet.
+    #[serde(default)]
+    pub auto_input: bool,
+    #[serde(default)]
+    pub auto_output: bool,
     pub redstone: Redstone,
     /// Precipitator and Extruder: the output the player picked (`curSelection`).
     selection: u8,
@@ -554,6 +561,8 @@ impl FluidMachine {
                 .collect(),
             sides: spec.default_sides,
             redstone: Redstone::default(),
+            auto_input: false,
+            auto_output: false,
             selection: 0,
             prev_selection: 0,
             reverse_flag: false,
@@ -581,6 +590,73 @@ impl FluidMachine {
 
     pub fn spec(&self) -> &'static FluidSpec {
         self.kind.spec()
+    }
+
+    /// `selection`: the output the player picked (Precipitator, Extruder).
+    pub const fn selection(&self) -> u8 {
+        self.selection
+    }
+
+    /// `reverse`: the Transposer's mode in use (true is empty, which extracts).
+    pub const fn reverse(&self) -> bool {
+        self.reverse
+    }
+
+    /// `AUTO_TRANSFER[tier]`: items moved per auto transfer.
+    pub fn auto_transfer(&self) -> u32 {
+        AUTO_TRANSFER[self.tier.index()]
+    }
+
+    /// Whether `slot` takes `id` from a hand or a hopper: an input slot whose recipe lookup finds it.
+    /// Energy items for the charge slot are not checked here (no energy-item table in this crate).
+    pub fn accepts_item(&self, slot: usize, id: &str) -> bool {
+        if slot != 0 {
+            return false;
+        }
+        match self.kind {
+            FluidKind::Crucible => crucible_recipe(id).is_some(),
+            FluidKind::Transposer if self.reverse => transposer_extract(id).is_some(),
+            FluidKind::Transposer => self.tanks[0]
+                .fluid_id()
+                .is_some_and(|fluid| transposer_fill(id, fluid).is_some()),
+            FluidKind::Charger => charger_recipe(id).is_some(),
+            FluidKind::Precipitator | FluidKind::Extruder => false,
+        }
+    }
+
+    /// The tank a fluid goes to, or `None` when the rules take it nowhere.
+    pub fn tank_for(&self, fluid: &str) -> Option<usize> {
+        match (self.kind, fluid) {
+            (FluidKind::Extruder, LAVA) => Some(0),
+            (FluidKind::Extruder, WATER) => Some(1),
+            (FluidKind::Precipitator, WATER) => Some(0),
+            (FluidKind::Precipitator | FluidKind::Extruder | FluidKind::Charger, _) => None,
+            _ => Some(0),
+        }
+    }
+
+    /// Whether the side's state takes fluid in (never in empty mode, for the Transposer).
+    pub fn takes_fluid(&self, side: Direction) -> bool {
+        self.spec().fluid_in.contains(&self.side(side))
+            && !(self.kind == FluidKind::Transposer && self.reverse)
+    }
+
+    /// Whether the side's state gives fluid out (the Transposer only in empty mode).
+    pub fn gives_fluid(&self, side: Direction) -> bool {
+        self.spec().fluid_out.contains(&self.side(side))
+            && !(self.kind == FluidKind::Transposer && !self.reverse)
+    }
+
+    /// Whether the side's state moves items into `slot`.
+    pub fn may_insert(&self, side: Direction, slot: usize) -> bool {
+        let state = &self.spec().sides[self.side(side)];
+        state.insert && state.slots.contains(&slot)
+    }
+
+    /// Whether the side's state moves items out of `slot`.
+    pub fn may_extract(&self, side: Direction, slot: usize) -> bool {
+        let state = &self.spec().sides[self.side(side)];
+        state.extract && state.slots.contains(&slot)
     }
 
     /// Precipitator and Extruder: pick the output. Takes effect on the next start while idle.
@@ -639,31 +715,20 @@ impl FluidMachine {
         next
     }
 
-    /// `fill`: only the spec's fluid-in states take fluid. The Transposer takes none in empty mode;
-    /// the Precipitator takes water only; the Extruder sends lava to the hot tank, water to the cold.
+    /// `fill`: only the spec's fluid-in states take fluid, into the tank `tank_for` names.
     pub fn fill(&mut self, side: Direction, fluid: FluidStack, do_fill: bool) -> u32 {
-        let state = self.side(side);
-        if !self.spec().fluid_in.contains(&state)
-            || (self.kind == FluidKind::Transposer && self.reverse)
-        {
+        if !self.takes_fluid(side) {
             return 0;
         }
-        let tank = match (self.kind, fluid.fluid_id.as_str()) {
-            (FluidKind::Extruder, LAVA) => 0,
-            (FluidKind::Extruder, WATER) => 1,
-            (FluidKind::Precipitator, WATER) => 0,
-            (FluidKind::Precipitator | FluidKind::Extruder, _) => return 0,
-            _ => 0,
+        let Some(tank) = self.tank_for(&fluid.fluid_id) else {
+            return 0;
         };
         self.tanks[tank].fill(fluid, do_fill)
     }
 
-    /// `drain`: only the spec's fluid-out states give fluid. The Transposer gives fluid in empty mode.
+    /// `drain`: only the spec's fluid-out states give fluid, from tank 0.
     pub fn drain(&mut self, side: Direction, max_mb: u32, do_drain: bool) -> Option<FluidStack> {
-        let state = self.side(side);
-        if !self.spec().fluid_out.contains(&state)
-            || (self.kind == FluidKind::Transposer && !self.reverse)
-        {
+        if !self.gives_fluid(side) {
             return None;
         }
         self.tanks[0].drain(max_mb, do_drain)
@@ -999,4 +1064,29 @@ impl FluidMachine {
             }
         }
     }
+}
+
+/// The fluids the screens can show, sorted: a fluid's code is its place here plus one (0 is none).
+fn screen_fluids() -> Vec<&'static str> {
+    let mut all = vec![WATER, LAVA];
+    all.extend(CRUCIBLE_RECIPES.iter().map(|r| r.fluid));
+    all.extend(TRANSPOSER_RECIPES.iter().map(|r| r.fluid));
+    all.sort_unstable();
+    all.dedup();
+    all
+}
+
+/// The screen code of `fluid`; 0 when no screen shows it.
+pub fn fluid_code(fluid: &str) -> i32 {
+    screen_fluids()
+        .iter()
+        .position(|&name| name == fluid)
+        .map_or(0, |index| index as i32 + 1)
+}
+
+/// The fluid a screen code names.
+pub fn fluid_name(code: i32) -> Option<&'static str> {
+    usize::try_from(code - 1)
+        .ok()
+        .and_then(|index| screen_fluids().get(index).copied())
 }

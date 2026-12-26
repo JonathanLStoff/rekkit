@@ -1,6 +1,7 @@
 //! The five dynamos: each keeps its fuel slot, tanks and RF in the block entity, ticks on the server
 //! and pushes its RF out of the coil. Only the coil face gives RF; nothing is taken in.
 
+use super::machines::{drop_of, refusal};
 use super::sides;
 use mod_api::*;
 use rekkit_core::fluid::FluidTank;
@@ -8,10 +9,12 @@ use rekkit_core::side::Direction as Side;
 use rekkit_hooks::game::face;
 use rekkit_hooks::rf::{RF, RfReceiver, RfStore, receiver};
 use rekkit_hooks::{Entity, Game, machine};
+use thermal::augment;
 use thermal::dynamo::{
-    DynamoKind, Dynamo, DynamoInput, ENERVATION_ITEMS, OTHER_RF, REACTANT_ITEMS, STEAM_ITEMS,
+    Dynamo, DynamoInput, DynamoKind, ENERVATION_ITEMS, OTHER_RF, REACTANT_ITEMS, STEAM_ITEMS,
     SlotItem, SlotUse, WOOD_RF, burn_rf, table_rf,
 };
+use thermal::machine::AugmentError;
 
 /// The dynamo blocks, by name, and their kind.
 const KINDS: [(&str, DynamoKind); 5] = [
@@ -142,11 +145,9 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: DynamoKind) {
         slot,
     };
     let out = dynamo.tick(input);
-    if out.offer_rf > 0 {
-        if let Some(cap) = receiver(game, pos, dynamo.facing) {
-            let accepted = cap.receive_rf(game.host, out.offer_rf, false);
-            dynamo.sent(accepted);
-        }
+    if let Some(cap) = receiver(game, pos, dynamo.facing).filter(|_| out.offer_rf > 0) {
+        let accepted = cap.receive_rf(game.host, out.offer_rf, false);
+        dynamo.sent(accepted);
     }
     match out.slot {
         SlotUse::Consumed => consume(game, entity),
@@ -167,6 +168,53 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: DynamoKind) {
 }
 
 #[mod_api::horizon_part]
+impl BlockPart for DynamoBlock {
+    /// An augment in hand is installed into the dynamo; a refusal says why in chat.
+    fn use_item_on(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseItemOnEvent<'_>,
+    ) -> Option<InteractionResult> {
+        if event.click.hand != Hand::Main {
+            return None;
+        }
+        let held = event.click.stack?;
+        let mut game = Game::new(host)?.with_player(event.click.player, Some(held));
+        let id = game.item_id(held.item());
+        let name = id.strip_prefix("thermal_expansion:")?;
+        if !name.starts_with("augment_") {
+            return None;
+        }
+        let (pos, kind) = (event.click.pos, self.0);
+        let installed = match augment::dynamo_augment(name) {
+            None => Err(AugmentError::NoEffect),
+            Some(augment) => {
+                let mut dynamo = game
+                    .native_with_mod_block_entity(pos, |other| saved(&other.nbt, kind))
+                    .unwrap_or_else(|| Dynamo::new(kind));
+                let result = dynamo.install_augment(augment);
+                if result.is_ok() {
+                    game.native_with_mod_block_entity(pos, |other| {
+                        machine::store(&mut other.nbt, &dynamo)
+                    });
+                }
+                result
+            }
+        };
+        match installed {
+            Ok(()) => {
+                game.consume_held();
+                Some(InteractionResult::Success)
+            }
+            Err(error) => {
+                game.native_chat(refusal(error));
+                Some(InteractionResult::Fail)
+            }
+        }
+    }
+}
+
+#[mod_api::horizon_part]
 impl BlockEntityPart for DynamoBlock {
     fn block_entity_ticks(&self, _: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
         event.ticks = true;
@@ -174,6 +222,23 @@ impl BlockEntityPart for DynamoBlock {
 
     fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
         Some(Compound::default())
+    }
+
+    /// The installed augments come out with the block, one item each.
+    fn pre_remove_side_effects(
+        &self,
+        host: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        if host.is_client_side() {
+            return;
+        }
+        let dynamo = saved(&event.entity.nbt, self.0);
+        for installed in &dynamo.augments {
+            if let Some(stack) = augment::dynamo_item(installed).and_then(drop_of) {
+                event.drops.push(stack);
+            }
+        }
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
@@ -246,8 +311,6 @@ pub fn register(r: &mut dyn Registrar) {
             let block = r.block_key(&format!("thermal_expansion:{name}"));
             r.block_fluids(&block, fluids(kind));
         }
-        r.block_entity_capability(&RF, &entity, move |_, at| {
-            Some(Box::new(Coil { kind, at }))
-        });
+        r.block_entity_capability(&RF, &entity, move |_, at| Some(Box::new(Coil { kind, at })));
     }
 }

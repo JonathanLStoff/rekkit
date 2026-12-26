@@ -1,16 +1,25 @@
-//! The screens of the four item machines, one table row per machine. Slot places are the
-//! originals' (`planning/mods/thermal_expansion.parts/machines.md`, "Slots" and "GUI").
+//! The screens of the four item machines and the five fluid machines, one table row per machine.
+//! Slot places are the originals' (`planning/mods/thermal_expansion.parts/machines.md`, "Slots" and "GUI").
 
 use mod_api::*;
 use rekkit_hooks::page::{LABEL, Page};
+use thermal::fluid_machine::{self, FluidKind};
 use thermal::machine::Kind;
 
-/// The menus that exist, `thermal_expansion:slots_N`: one for each machine's slot count.
+/// The menus that exist, `thermal_expansion:slots_N`: one for each item machine's slot count.
 pub const MENUS: [usize; 3] = [3, 5, 6];
+
+/// The machine a sheet is drawn for.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Key {
+    Item(Kind),
+    Fluid(FluidKind),
+    Accumulator,
+    Insolator,
+}
 
 /// Which way a bar grows from its anchor.
 #[derive(Clone, Copy)]
-#[allow(dead_code)] // bars wait for their fill sprites, which are not extracted yet
 pub enum Grow {
     /// Left to right: the value is the width.
     Right,
@@ -29,32 +38,122 @@ pub struct Bar {
     pub extra: f32,
 }
 
+/// A tank's gauge: `data[data[0]]` is the fluid's screen code, `data[data[1]]` its height in pixels.
+#[derive(Clone, Copy)]
+pub struct Gauge {
+    pub at: [f32; 2],
+    pub size: [f32; 2],
+    pub data: [usize; 2],
+}
+
+/// A button of a fluid screen, drawn at `rect` and pressed as menu button `id`. Its label is
+/// `labels[data[pick]]`, so one button can show the state it is in.
+#[derive(Clone, Copy)]
+pub struct Choice {
+    pub id: i32,
+    pub rect: [f32; 4],
+    pub labels: &'static [&'static str],
+    pub pick: usize,
+}
+
+impl Choice {
+    fn label(&self, value: &impl Fn(usize) -> i32) -> &'static str {
+        let index = usize::try_from(value(self.pick))
+            .unwrap_or(0)
+            .min(self.labels.len() - 1);
+        self.labels[index]
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct Sheet {
-    pub kind: Kind,
+    pub kind: Key,
     pub title: &'static str,
     pub texture: &'static str,
     pub size: [f32; 2],
     /// Slot places in the block's own slot order.
     pub slots: &'static [Option<[f32; 2]>],
-    /// Bars of the machine. None are drawn yet: their fill sprites are not in the extracted assets.
+    pub gauges: &'static [Gauge],
     pub bars: &'static [Bar],
+    pub choices: &'static [Choice],
     /// Top of the player inventory; the hotbar is 58 below it.
     pub inventory_y: f32,
 }
 
+/// Energy as the fluid machines draw it: `data[0]` in pixels of 48, bottom up.
+const ENERGY: Bar = Bar {
+    data: 0,
+    at: [8.0, 8.0],
+    from: [176.0, 0.0],
+    size: [16.0, 48.0],
+    grow: Grow::Up,
+    extra: 0.0,
+};
+
+const PRECIPITATOR_CHOICES: &[Choice] = &[
+    Choice {
+        id: 0,
+        rect: [49.0, 18.0, 18.0, 18.0],
+        labels: &["1"],
+        pick: 6,
+    },
+    Choice {
+        id: 1,
+        rect: [79.0, 18.0, 18.0, 18.0],
+        labels: &["2"],
+        pick: 6,
+    },
+    Choice {
+        id: 2,
+        rect: [109.0, 18.0, 18.0, 18.0],
+        labels: &["3"],
+        pick: 6,
+    },
+];
+
+const EXTRUDER_CHOICES: &[Choice] = &[
+    Choice {
+        id: 0,
+        rect: [49.0, 18.0, 18.0, 18.0],
+        labels: &["1"],
+        pick: 6,
+    },
+    Choice {
+        id: 1,
+        rect: [79.0, 18.0, 18.0, 18.0],
+        labels: &["2"],
+        pick: 6,
+    },
+    Choice {
+        id: 2,
+        rect: [109.0, 18.0, 18.0, 18.0],
+        labels: &["3"],
+        pick: 6,
+    },
+];
+
+/// Pressing it toggles the Transposer's mode (`set_reverse`).
+const TRANSPOSER_CHOICES: &[Choice] = &[Choice {
+    id: 0,
+    rect: [116.0, 49.0, 20.0, 16.0],
+    labels: &["Fill", "Empty"],
+    pick: 7,
+}];
+
 const SHEETS: [Sheet; 4] = [
     Sheet {
-        kind: Kind::Furnace,
+        kind: Key::Item(Kind::Furnace),
         title: "Furnace",
         texture: "thermal_expansion:gui/furnace",
         size: [176.0, 166.0],
         slots: &[Some([56.0, 26.0]), Some([116.0, 35.0]), Some([8.0, 53.0])],
+        gauges: &[],
         bars: &[],
+        choices: &[],
         inventory_y: 84.0,
     },
     Sheet {
-        kind: Kind::Pulverizer,
+        kind: Key::Item(Kind::Pulverizer),
         title: "Pulverizer",
         texture: "thermal_expansion:gui/pulverizer",
         size: [176.0, 166.0],
@@ -65,11 +164,13 @@ const SHEETS: [Sheet; 4] = [
             Some([116.0, 53.0]),
             Some([8.0, 53.0]),
         ],
+        gauges: &[],
         bars: &[],
+        choices: &[],
         inventory_y: 84.0,
     },
     Sheet {
-        kind: Kind::Sawmill,
+        kind: Key::Item(Kind::Sawmill),
         title: "Sawmill",
         texture: "thermal_expansion:gui/sawmill",
         size: [176.0, 166.0],
@@ -80,11 +181,13 @@ const SHEETS: [Sheet; 4] = [
             Some([116.0, 53.0]),
             Some([8.0, 53.0]),
         ],
+        gauges: &[],
         bars: &[],
+        choices: &[],
         inventory_y: 84.0,
     },
     Sheet {
-        kind: Kind::Smelter,
+        kind: Key::Item(Kind::Smelter),
         title: "Smelter",
         texture: "thermal_expansion:gui/smelter",
         size: [176.0, 166.0],
@@ -96,17 +199,185 @@ const SHEETS: [Sheet; 4] = [
             Some([116.0, 53.0]),
             Some([8.0, 53.0]),
         ],
+        gauges: &[],
         bars: &[],
+        choices: &[],
         inventory_y: 84.0,
     },
 ];
 
-/// The sheet of a machine kind.
+const FLUID_SHEETS: [Sheet; 5] = [
+    Sheet {
+        kind: Key::Fluid(FluidKind::Crucible),
+        title: "Magma Crucible",
+        texture: "thermal_expansion:gui/crucible",
+        size: [176.0, 166.0],
+        slots: &[Some([56.0, 26.0]), Some([8.0, 53.0])],
+        gauges: &[Gauge {
+            at: [152.0, 9.0],
+            size: [16.0, 47.0],
+            data: [2, 3],
+        }],
+        bars: &[ENERGY],
+        choices: &[],
+        inventory_y: 84.0,
+    },
+    Sheet {
+        kind: Key::Fluid(FluidKind::Transposer),
+        title: "Fluid Transposer",
+        texture: "thermal_expansion:gui/transposer",
+        size: [176.0, 166.0],
+        slots: &[
+            Some([44.0, 19.0]),
+            Some([80.0, 19.0]),
+            Some([80.0, 49.0]),
+            Some([8.0, 53.0]),
+        ],
+        gauges: &[Gauge {
+            at: [152.0, 9.0],
+            size: [16.0, 47.0],
+            data: [2, 3],
+        }],
+        bars: &[ENERGY],
+        choices: TRANSPOSER_CHOICES,
+        inventory_y: 84.0,
+    },
+    Sheet {
+        kind: Key::Fluid(FluidKind::Precipitator),
+        title: "Glacial Precipitator",
+        texture: "thermal_expansion:gui/precipitator",
+        size: [176.0, 166.0],
+        slots: &[Some([80.0, 49.0]), Some([8.0, 53.0])],
+        gauges: &[Gauge {
+            at: [152.0, 9.0],
+            size: [16.0, 47.0],
+            data: [2, 3],
+        }],
+        bars: &[ENERGY],
+        choices: PRECIPITATOR_CHOICES,
+        inventory_y: 84.0,
+    },
+    Sheet {
+        kind: Key::Fluid(FluidKind::Extruder),
+        title: "Igneous Extruder",
+        texture: "thermal_expansion:gui/extruder",
+        size: [176.0, 166.0],
+        slots: &[Some([80.0, 49.0]), None],
+        gauges: &[
+            Gauge {
+                at: [8.0, 9.0],
+                size: [16.0, 47.0],
+                data: [2, 3],
+            },
+            Gauge {
+                at: [152.0, 9.0],
+                size: [16.0, 47.0],
+                data: [4, 5],
+            },
+        ],
+        bars: &[],
+        choices: EXTRUDER_CHOICES,
+        inventory_y: 84.0,
+    },
+    Sheet {
+        kind: Key::Fluid(FluidKind::Charger),
+        title: "Energetic Infuser",
+        texture: "thermal_expansion:gui/charger",
+        size: [176.0, 166.0],
+        slots: &[
+            Some([44.0, 35.0]),
+            Some([80.0, 35.0]),
+            Some([125.0, 35.0]),
+            Some([8.0, 53.0]),
+        ],
+        gauges: &[],
+        bars: &[ENERGY],
+        choices: &[],
+        inventory_y: 84.0,
+    },
+];
+
+/// The accumulator's and the insolator's screens. The insolator's data: energy px (of 48), progress px (of 24),
+/// fluid code, fluid px (of 47), locked (1 or 0).
+const GROWER_SHEETS: [Sheet; 2] = [
+    Sheet {
+        kind: Key::Accumulator,
+        title: "Atmospheric Accumulator",
+        texture: "thermal_expansion:gui/accumulator",
+        size: [176.0, 166.0],
+        slots: &[],
+        gauges: &[Gauge {
+            at: [152.0, 9.0],
+            size: [16.0, 47.0],
+            data: [0, 1],
+        }],
+        bars: &[],
+        choices: &[],
+        inventory_y: 84.0,
+    },
+    Sheet {
+        kind: Key::Insolator,
+        title: "Phytogenic Insolator",
+        texture: "thermal_expansion:gui/insolator",
+        size: [176.0, 166.0],
+        slots: &[
+            Some([32.0, 26.0]),
+            Some([56.0, 26.0]),
+            Some([116.0, 26.0]),
+            Some([116.0, 53.0]),
+            Some([8.0, 53.0]),
+        ],
+        gauges: &[Gauge {
+            at: [152.0, 9.0],
+            size: [16.0, 47.0],
+            data: [2, 3],
+        }],
+        bars: &[
+            ENERGY,
+            Bar {
+                data: 1,
+                at: [79.0, 34.0],
+                from: [176.0, 16.0],
+                size: [24.0, 16.0],
+                grow: Grow::Right,
+                extra: 0.0,
+            },
+        ],
+        choices: INSOLATOR_CHOICES,
+        inventory_y: 84.0,
+    },
+];
+
+/// Pressing it toggles the insolator's lock (menu button 0).
+const INSOLATOR_CHOICES: &[Choice] = &[Choice {
+    id: 0,
+    rect: [80.0, 53.0, 16.0, 16.0],
+    labels: &["Free", "Lock"],
+    pick: 4,
+}];
+
+/// The sheet of the accumulator or the insolator.
+pub fn grower_sheet(kind: Key) -> &'static Sheet {
+    GROWER_SHEETS
+        .iter()
+        .find(|sheet| sheet.kind == kind)
+        .expect("every grower has a sheet")
+}
+
+/// The sheet of an item machine kind.
 pub fn sheet(kind: Kind) -> &'static Sheet {
     SHEETS
         .iter()
-        .find(|sheet| sheet.kind == kind)
+        .find(|sheet| sheet.kind == Key::Item(kind))
         .expect("every machine kind has a sheet")
+}
+
+/// The sheet of a fluid machine kind.
+pub fn fluid_sheet(kind: FluidKind) -> &'static Sheet {
+    FLUID_SHEETS
+        .iter()
+        .find(|sheet| sheet.kind == Key::Fluid(kind))
+        .expect("every fluid machine kind has a sheet")
 }
 
 /// The smallest menu that holds `count` slots.
@@ -115,6 +386,11 @@ fn menu(count: usize) -> usize {
         .into_iter()
         .find(|&n| n >= count)
         .expect("no thermal_expansion menu holds this many slots")
+}
+
+/// Whether `at` is inside `rect` (x, y, width, height).
+pub fn inside(rect: [f32; 4], at: [f32; 2]) -> bool {
+    at[0] >= rect[0] && at[0] < rect[0] + rect[2] && at[1] >= rect[1] && at[1] < rect[1] + rect[3]
 }
 
 pub fn screen(sheet: &Sheet) -> Screen {
@@ -146,13 +422,34 @@ fn bar(page: &mut Page, bar: &Bar, value: &impl Fn(usize) -> i32) {
     }
 }
 
+/// A tank's fluid, its foot on the gauge's bottom edge.
+fn gauge(page: &mut Page, gauge: &Gauge, value: &impl Fn(usize) -> i32) {
+    let Some(fluid) = fluid_machine::fluid_name(value(gauge.data[0])) else {
+        return;
+    };
+    let height = value(gauge.data[1]).clamp(0, gauge.size[1] as i32) as f32;
+    if height > 0.0 {
+        page.fluid(fluid, [gauge.at[0], gauge.at[1] + gauge.size[1]], height);
+    }
+}
+
 /// Draws the screen of `sheet` over its texture.
 pub fn draw(sheet: &Sheet, event: &mut ScreenDrawV2Event<'_>) {
-    let data = event.data.to_vec();
+    paint(sheet, event.draw, event.origin, event.data);
+}
+
+/// Draws `sheet` at `origin` with the values in `data` (the machine's data), buttons included.
+pub fn paint(sheet: &Sheet, draw: &mut dyn DrawContext, origin: [f32; 2], data: &[i32]) {
     let value = |i: usize| data.get(i).copied().unwrap_or(0);
-    let mut page = Page::new(event.draw, event.origin, sheet.texture, sheet.size);
+    let mut page = Page::new(draw, origin, sheet.texture, sheet.size);
     for part in sheet.bars {
         bar(&mut page, part, &value);
+    }
+    for part in sheet.gauges {
+        gauge(&mut page, part, &value);
+    }
+    for choice in sheet.choices {
+        page.button(choice.rect, choice.label(&value));
     }
     page.title(sheet.title, sheet.size[0], 6.0);
     page.text("Inventory", [8.0, sheet.inventory_y - 12.0], LABEL);

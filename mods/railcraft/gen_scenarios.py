@@ -284,8 +284,8 @@ MACHINES = {
              {"expect_container": [2, 1, 2, "railcraft:coal_coke", ">=1"]}, {"expect_data": [2, 1, 2, "creosote"]},
              area=[8, 8]),
         test(3, "an empty bucket in slot 3 with 1000 mB in the tank becomes a creosote bucket", structure("coke_oven"),
-             insert(2, 1, 2, "minecraft:coal", 3), sprint(6200), {"give": "minecraft:bucket", "count": 1},
-             {"interact": [2, 1, 2], "keep": True}, {"click_slot": 0}, {"click_slot": 303}, wait(10),
+             insert(2, 1, 2, "minecraft:coal", 3), sprint(6200),  # a bucket in hand would drain the tank on the click
+             {"interact": [2, 1, 2], "keep": True}, {"give": "minecraft:bucket", "count": 1}, {"click_slot": 0}, {"click_slot": 303}, wait(10),
              {"expect_container": [2, 1, 2, "railcraft:creosote_bucket", ">=1"]}, area=[8, 8]),
         test(3, "breaking a formed oven drops its items once and resets the window to part=none",
              structure("coke_oven"), insert(2, 1, 2, "minecraft:coal", 1), wait(10), {"break": [3, 1, 2]}, wait(5),
@@ -485,15 +485,16 @@ ITEMS.update({
              tp_beside(2), *on_cart(2), wait(5),
              {"expect_item": ["minecraft:water_bucket", "==0"]}, {"expect_item": ["minecraft:bucket", "==1"]}),
         test(2, "broken, it drops one tank cart and no minecart", RAIL_LINE, {"command": "gamemode survival"},
-             {"give": TANK_CART, "count": 1}, {"use": TANK_CART, "on": [2, 1, 0]}, wait(5),
+             tp_beside(2), {"give": TANK_CART, "count": 1}, {"use": TANK_CART, "on": [2, 1, 0]}, wait(5),
              # One strong blow: a cart forgets a point of damage each tick, and breaks above 40 (4 blows of a fist).
+             # A sword just taken in hand hits weakly for 13 client ticks: 40 server ticks at the harness's 60 a second.
              {"hold": "minecraft:diamond_sword"},
              # The player leaves on the blow's tick: a drop at his feet is picked up into his inventory.
-             tp_beside(2), {"ctl": ["look-at", "{x}.5", "{y}.4", "{z}.5"], "at": [2, 1, 0]}, wait(20),
+             tp_beside(2), {"ctl": ["look-at", "{x}.5", "{y}.4", "{z}.5"], "at": [2, 1, 0]}, wait(60),
              {"ctl": ["mouse", "left", "click"]}, {"tp": [7, 1, 0.5]}, wait(10),
              *dropped(TANK_CART)),
         test(2, "an explosion drops one tank cart and no minecart", RAIL_LINE, {"command": "gamemode survival"},
-             {"give": TANK_CART, "count": 1}, {"use": TANK_CART, "on": [2, 1, 0]}, wait(5),
+             tp_beside(2), {"give": TANK_CART, "count": 1}, {"use": TANK_CART, "on": [2, 1, 0]}, wait(5),
              command(2, 1, 0, "summon minecraft:tnt {x}.5 {y}.1 {z}.5 {fuse:1s}"), wait(40),
              *dropped(TANK_CART)),
     ],

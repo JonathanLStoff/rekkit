@@ -2,7 +2,7 @@
 
 use mod_api::*;
 use rail::train::{self, Links};
-use rekkit_hooks::machine;
+use rekkit_hooks::{Game, machine};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
@@ -35,6 +35,50 @@ pub fn heading(cart: EntityRef) -> Option<[f64; 2]> {
 
 pub fn stopped() {
     *HEADINGS.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    *MET.lock().unwrap_or_else(PoisonError::into_inner) = None;
+}
+
+/// Every minecart met, with its world and the game time it was last found at. `host.query` lists no minecarts, and
+/// the entity tick passes over a cart with a rider (planning/horizon-gaps.md).
+static MET: Mutex<Option<HashMap<u128, (LevelRef, i64)>>> = Mutex::new(None);
+/// A cart not found for this long is gone or unloaded; it is met again when it next loads.
+const FORGET_TICKS: i64 = 200;
+
+fn game_time(host: &mut dyn ServerHost) -> Option<i64> {
+    Game::new(host).map(|game| game.game_time())
+}
+
+/// A minecart joined the world or is about to tick.
+pub fn meet(host: &mut dyn ServerHost, cart: EntityRef) {
+    let (Some(uuid), Some(level)) = (cart.uuid(host), cart.level(&*host)) else {
+        return;
+    };
+    let Some(time) = game_time(host) else {
+        return;
+    };
+    let mut met = MET.lock().unwrap_or_else(PoisonError::into_inner);
+    met.get_or_insert_default().insert(uuid, (level, time));
+}
+
+/// The loaded minecarts of a world, ridden ones too, always in the same order.
+pub fn loaded(host: &mut dyn ServerHost, level: LevelRef) -> Vec<EntityRef> {
+    let Some(time) = game_time(host) else {
+        return Vec::new();
+    };
+    let mut met = MET.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut found = Vec::new();
+    met.get_or_insert_default().retain(|uuid, (home, last)| {
+        if *home != level {
+            return true;
+        }
+        if let Some(cart) = host.entity_by_uuid(EntityUuid(*uuid)) {
+            *last = time;
+            found.push((*uuid, cart));
+        }
+        (time - *last).abs() <= FORGET_TICKS
+    });
+    found.sort_unstable_by_key(|(uuid, _)| *uuid);
+    found.into_iter().map(|(_, cart)| cart).collect()
 }
 
 /// Before a cart moves.
@@ -122,23 +166,14 @@ struct Seen {
     up: f64,
 }
 
-/// Every loaded cart of this world that has something remembered.
-fn seen(host: &mut dyn ServerHost) -> HashMap<u128, Seen> {
-    let rows: Vec<(EntityRef, Cart)> = match host.query(&CART) {
-        Ok(batch) => batch
-            .iter()
-            .filter_map(|row| {
-                let row = row.ok()?;
-                match row.holder {
-                    AttachmentHolder::Entity(entity) => Some((entity, row.value.clone())),
-                    _ => None,
-                }
-            })
-            .collect(),
-        Err(_) => return HashMap::new(),
-    };
+/// Those of the loaded carts that have something remembered.
+fn seen(host: &mut dyn ServerHost, loaded: &[EntityRef]) -> HashMap<u128, Seen> {
     let mut all = HashMap::new();
-    for (entity, data) in rows {
+    for &entity in loaded {
+        let holder = Holder::Entity(entity.id());
+        let Some(data) = CART.get_existing(host, holder).ok().flatten() else {
+            continue;
+        };
         let place = (
             entity.position(&*host),
             entity.velocity(&*host),
@@ -162,8 +197,8 @@ fn seen(host: &mut dyn ServerHost) -> HashMap<u128, Seen> {
     all
 }
 
-pub fn tick(host: &mut dyn ServerHost) {
-    let mut all = seen(host);
+pub fn tick(host: &mut dyn ServerHost, loaded: &[EntityRef]) {
+    let mut all = seen(host, loaded);
     let mut names: Vec<u128> = all.keys().copied().collect();
     names.sort_unstable();
     for name in &names {

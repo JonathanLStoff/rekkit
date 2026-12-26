@@ -93,3 +93,20 @@ FRAMES = {
     "frame_cell_reinforced_empty": "Empty Reinforced Cell Frame", "frame_cell_reinforced_full": "Reinforced Cell Frame",
     "frame_cell_resonant_empty": "Empty Resonant Cell Frame", "frame_cell_resonant_full": "Resonant Cell Frame",
 }
+
+# Fluid and energy machines (block/machine, block/tesseract; written by gen_fluid_machines.py).
+MORE_MACHINES = {
+    "crucible": "Magma Crucible", "transposer": "Fluid Transposer", "precipitator": "Glacial Precipitator",
+    "extruder": "Igneous Extruder", "charger": "Energetic Infuser", "tesseract": "Tesseract",
+}
+
+# Tesseract frames (block/tesseract, BlockFrame metas 10 and 11; written by gen_fluid_machines.py).
+TESSERACT_FRAMES = {
+    "frame_tesseract_empty": "Tesseract Frame (Empty)", "frame_tesseract_full": "Tesseract Frame (Full)",
+}
+
+# Portable tanks (block/tank, BlockTank metas 0-4; written by gen_tanks.py).
+TANKS = {
+    "tank_creative": "Creative Portable Tank", "tank_basic": "Portable Tank", "tank_hardened": "Hardened Portable Tank",
+    "tank_reinforced": "Reinforced Portable Tank", "tank_resonant": "Resonant Portable Tank",
+}

@@ -90,7 +90,7 @@ UNDERCUT = {
     "undercutter_cart": [
         lined("replaces the block under its track with its stock, and takes one from the stock", 
              fill(0, 0, 0, 8, 0, 0, STONE), put(4, 1, 0, RAIL),
-             {"give": UNDERCUTTER, "count": 1}, {"use": UNDERCUTTER, "on": [4, 1, 0]}, wait(3),
+             tp_beside(4), {"give": UNDERCUTTER, "count": 1}, {"use": UNDERCUTTER, "on": [4, 1, 0]}, wait(3),
              plain_click(4), {"give": "minecraft:stone", "count": 1}, {"hold": "minecraft:stone"}, {"click_slot": 1},
              {"click_slot": 302}, {"click_slot": 1},
              {"give": "minecraft:dirt", "count": 4}, {"hold": "minecraft:dirt"}, {"click_slot": 2}, {"click_slot": 306},
@@ -105,7 +105,7 @@ UNDERCUT = {
 RELAY = {
     "track_relayer_cart": [
         lined("lays its stock track over the track it stands on", *ROAD,
-             {"give": RELAYER, "count": 1}, {"use": RELAYER, "on": [4, 1, 0]}, wait(3),
+             tp_beside(4), {"give": RELAYER, "count": 1}, {"use": RELAYER, "on": [4, 1, 0]}, wait(3),
              plain_click(4), {"give": "minecraft:rail", "count": 1}, {"give": "minecraft:powered_rail", "count": 4},
              {"give": "minecraft:powered_rail", "count": 1}, {"click_slot": 1}, {"click_slot": 301}, {"click_slot": 1},
              {"click_slot": 2}, {"click_slot": 302}, {"click_slot": 2}, {"click_slot": 2, "shift": True}, {"ctl": ["close"]}, wait(3), wait(20), now(4, 1, 0, "minecraft:powered_rail")),

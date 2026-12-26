@@ -12,13 +12,13 @@ use serde::{Deserialize, Serialize};
 const CAPACITY_FACTOR: [u64; 4] = [2, 3, 4, 5];
 const TRANSFER_FACTOR: [u64; 4] = [3, 6, 12, 24];
 const AUTO_TRANSFER: [u32; 4] = [8, 16, 32, 64];
-const AUGMENT_SLOTS: [usize; 4] = [3, 4, 5, 6];
+pub const AUGMENT_SLOTS: [usize; 4] = [3, 4, 5, 6];
 
 // Indexed by augment level 1..=3; index 0 is never read.
 const SPEED_PROCESS_MOD: [u32; 4] = [1, 2, 4, 8];
 const SPEED_ENERGY_MOD: [u32; 4] = [1, 3, 8, 20];
 const SECONDARY_MOD: [u32; 4] = [0, 10, 15, 20];
-const STORAGE_MOD: [u64; 4] = [1, 2, 4, 8];
+pub const STORAGE_MOD: [u64; 4] = [1, 2, 4, 8];
 const MAX_AUGMENT_LEVEL: u8 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -428,11 +428,12 @@ pub struct Machine {
 }
 
 impl Machine {
+    /// A new machine with its config defaults installed (`BlockMachine#initialize`).
     pub fn new(kind: Kind, tier: Tier) -> Self {
         let spec = kind.spec();
         let energy_config = EnergyConfig::new(spec.base_power, tier);
         let transfer = energy_config.max_power * TRANSFER_FACTOR[tier.index()];
-        Self {
+        let mut machine = Self {
             kind,
             tier,
             energy_config,
@@ -448,7 +449,12 @@ impl Machine {
             process_total: 0,
             process_rem: 0,
             active: false,
+        };
+        for augment in crate::augment::machine_defaults() {
+            // A new machine has every slot free and no duplicate: the defaults always fit.
+            let _ = machine.install_augment(augment);
         }
+        machine
     }
 
     pub const fn kind(&self) -> Kind {

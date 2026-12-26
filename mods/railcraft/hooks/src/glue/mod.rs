@@ -54,10 +54,13 @@ pub fn register(r: &mut dyn Registrar) {
 pub fn tick(host: &mut dyn ServerHost, event: &mut LevelTickPostEvent) {
     structures::tick(host, event.level);
     tracks::tick(host, event.level);
-    carts::tick(host);
+    let loaded = carts::loaded(host, event.level);
+    carts::tick(host, &loaded);
+    for cart in loaded {
+        locomotive::tick(host, cart);
+    }
     cart_kinds::sweep(host);
     cart_menus::sweep(host);
-    locomotive::tick(host, event.level);
     anchors::level_tick(host);
 }
 

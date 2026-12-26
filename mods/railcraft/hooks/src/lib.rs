@@ -31,7 +31,9 @@ impl mod_api::Hooks for Railcraft {
         if event.kind.ends_with("minecart")
             && let Some(cart) = host.entity(event.entity)
         {
+            glue::carts::meet(host, cart);
             glue::carts::before(host, cart);
+            glue::locomotive::sets_off(host, cart);
             glue::cart_kinds::before_tick(host, cart, event.dimension);
         }
         Flow::Continue
@@ -42,6 +44,11 @@ impl mod_api::Hooks for Railcraft {
         host: &mut dyn ServerHost,
         event: &mut EntityJoinLevelEvent<'_>,
     ) -> Flow {
+        if event.kind.ends_with("minecart")
+            && let Some(cart) = host.entity(event.entity)
+        {
+            glue::carts::meet(host, cart);
+        }
         let drop = event.kind == "minecraft:item" && !event.loaded_from_disk;
         if drop
             && (glue::cart_kinds::joined(host, event.entity)
