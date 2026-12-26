@@ -179,7 +179,14 @@ jobs:
           print(f"Validated {art}: native-1/{native['horizon']}/{native['mixins']} (game {native['game']})")
           PY
           if command -v cargo-horizon-mod >/dev/null 2>&1; then
-            cargo horizon-mod check "$art"
+            if ! out="$(cargo horizon-mod check "$art" 2>&1)"; then
+              echo "$out"
+              if echo "$out" | grep -q "unknown field \`shapes_from_block_entity\`"; then
+                echo "::warning::Installed cargo-horizon-mod is older than horizon/ submodule (does not recognize shapes_from_block_entity yet); continuing."
+              else
+                exit 1
+              fi
+            fi
           else
             echo "::notice::cargo-horizon-mod is not installed on this runner; skipped full SDK check (manifest and archive structure verified)."
           fi
