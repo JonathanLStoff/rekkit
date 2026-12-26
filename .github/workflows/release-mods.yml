@@ -83,15 +83,15 @@ jobs:
         run: |
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             num="${RELEASE_TAG#v}"
-            cat > "$RUNNER_TEMP/release-notes.md" <<EOF
-Rekkit release $num — 26.4.1 single-package native \`.hmod\` builds.
-
-## Installing
-These are **native mods** (not content-only packs). Do **not** place them in \`horizon-mods/\` — Horizon skips native mods there and their items will not appear.
-
-1. Install via the **Horizon Launcher** Mods browser when available, **or**
-2. Place the \`.hmod\` files in \`horizon-native-mods/\` inside your Horizon data directory, then run **Settings > Native mods** (build) in the launcher — or run \`horizon-launcher native-build --trust-native-code\`.
-EOF
+            printf '%s\n' \
+              "Rekkit release $num — 26.4.1 single-package native \`.hmod\` builds." \
+              "" \
+              "## Installing" \
+              "These are **native mods** (not content-only packs). Do **not** place them in \`horizon-mods/\` — Horizon skips native mods there and their items will not appear." \
+              "" \
+              "1. Install via the **Horizon Launcher** Mods browser when available, **or**" \
+              "2. Place the \`.hmod\` files in \`horizon-native-mods/\` inside your Horizon data directory, then run **Settings > Native mods** (build) in the launcher — or run \`horizon-launcher native-build --trust-native-code\`." \
+              > "$RUNNER_TEMP/release-notes.md"
             gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Rekkit $num" \
               --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
