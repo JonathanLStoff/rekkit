@@ -6,8 +6,8 @@ use rekkit_hooks::page::{LABEL, Page};
 use thermal::fluid_machine::{self, FluidKind};
 use thermal::machine::Kind;
 
-/// The menus that exist, `thermal_expansion:slots_N`: one for each item machine's slot count.
-pub const MENUS: [usize; 4] = [3, 5, 6, 21];
+/// The menus that exist, `thermal_expansion:slots_N`: one for each item and fluid machine's slot count.
+pub const MENUS: [usize; 6] = [2, 3, 4, 5, 6, 21];
 
 /// The machine a sheet is drawn for.
 #[derive(Clone, Copy, PartialEq)]

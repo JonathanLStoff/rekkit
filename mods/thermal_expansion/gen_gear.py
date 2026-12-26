@@ -279,6 +279,12 @@ def write_recipes():
                                                        "result": {"id": result, "count": count}})
 
 
+def write_menus():
+    # The satchel's slot counts (ItemSatchel: one row of 9 for basic, then 9 per row); creative's one slot has no menu.
+    for n in (9, 18, 27, 36):
+        write(DATA / NS / f"horizon/menu/satchel_{n}.json", {"slots": n, "data_slots": 0})
+
+
 def write_tags():
     write(DATA / NS / "tags/item/rockwool.json", {"values": [ours(f"rockwool_{c_}") for c_ in ROCKWOOL]})
     write(DATA / "c/tags/item/tools/wrench.json", {"values": [ours("wrench"), ours("battle_wrench")]})
@@ -310,6 +316,7 @@ def main():
     write_items()
     write_recipes()
     write_tags()
+    write_menus()
     check()
     print(f"items {len(SPECS)}, recipes {len(SHAPED) + len(SHAPELESS)}, names {len(NAMES)}")
     print(f"problems {len(PROBLEMS)}")

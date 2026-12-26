@@ -129,6 +129,32 @@ def merge_shared(ids):
     merge_list(DATA / "minecraft/tags/block/needs_iron_tool.json", [ours(b) for b in ids if b != "tesseract"])
 
 
+# Slots each fluid machine holds (fluid_machines.rs `spec.slot_count`, fluid_machine.rs FluidSpec). Data ints
+# synced: fluid_machines.rs `shown` (energy, progress, two tanks of code and height, selection, mode).
+FLUID_SLOTS = {"crucible": 2, "transposer": 4, "precipitator": 2, "extruder": 2, "charger": 4}
+FLUID_DATA_SLOTS = 8
+GUI = g.ROOT / "assets/extracted/thermalexpansion/textures/gui/machine"
+GUI_SRC = {"crucible": "Crucible.png", "transposer": "Transposer.png", "precipitator": "Precipitator.png",
+           "extruder": "Extruder.png", "charger": "Charger.png"}
+
+
+def write_menus():
+    # `thermal_expansion:fluid_<name>` (fluid_machines.rs `menu`), and the slots_2 and slots_4 menus that
+    # screens.rs MENUS pads a screen to.
+    for m, n in FLUID_SLOTS.items():
+        g.write(DATA / NS / "horizon/menu" / f"fluid_{m}.json", {"slots": n, "data_slots": FLUID_DATA_SLOTS})
+    for n in (2, 4):
+        g.write(DATA / NS / "horizon/menu" / f"slots_{n}.json", {"slots": n, "data_slots": FLUID_DATA_SLOTS})
+
+
+def write_gui():
+    # The machine GUIs, 176 x 166 on their sheets; a picture already under content/ is kept as it is.
+    for m, src in GUI_SRC.items():
+        dst = ASSETS / "textures/gui" / f"{m}.png"
+        if not dst.exists():
+            g.copy_texture(GUI / src, dst)
+
+
 def check(ids):
     """Every block's blockstate, model, item model and textures exist; every model texture named exists."""
     bad = []
@@ -167,6 +193,8 @@ def main():
         gb.shaped(m, [" X ", "YCY", "IPI"], {"X": r["X"], "Y": r["Y"], "C": f"#{NS}:machine_frame", "I": r["I"],
                                              "P": r["P"]}, ours(m))
     shaped_recipes()
+    write_menus()
+    write_gui()
     merge_shared(ids)
     bad = check(ids)
     print(f"machines {len(MACHINES)}, tesseract 1, frames {len(TESSERACT_FRAMES)}; "

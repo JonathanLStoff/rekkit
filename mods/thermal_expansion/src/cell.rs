@@ -201,4 +201,10 @@ impl Cell {
     /// 0-8: the charge sprite on the front face and the light level, `min(8, stored scaled to 9)`.
     pub fn charge_level(&self) -> u8 {
         let level = u128::from(self.energy.stored_rf)
-  
+            .saturating_mul(9)
+            .checked_div(u128::from(self.energy.capacity_rf))
+            .unwrap_or(0)
+            .min(8);
+        u8::try_from(level).unwrap_or(8)
+    }
+}

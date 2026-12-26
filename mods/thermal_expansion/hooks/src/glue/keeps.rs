@@ -100,10 +100,14 @@ fn carried(family: &str, rank: u64, data: &HashMap<String, String>) -> HashMap<S
                 return entries;
             };
             // RecipeUpgradeOverride: the rates become the new tier's maximum; the energy is capped at its capacity.
-            let Some(tier) = [CellTier::Basic, CellTier::Hardened, CellTier::Reinforced, CellTier::Resonant]
-                .into_iter()
-                .find(|tier| tier.capacity() == rank)
-            else {
+            let Some(tier) = [
+                CellTier::Basic,
+                CellTier::Hardened,
+                CellTier::Reinforced,
+                CellTier::Resonant,
+            ]
+            .into_iter()
+            .find(|tier| tier.capacity() == rank) else {
                 return entries;
             };
             cell.energy = cell.energy.min(rank);
@@ -116,4 +120,22 @@ fn carried(family: &str, rank: u64, data: &HashMap<String, String>) -> HashMap<S
         _ => {
             // The new satchel's slot list must have its own length: `load` refuses a longer one.
             let Some(mut slots) = data.get(SATCHEL).and_then(|text| {
-                ::serde_json::from_str::<Vec<Option<::serde_json::
+                ::serde_json::from_str::<Vec<Option<::serde_json::Value>>>(text).ok()
+            }) else {
+                return entries;
+            };
+            if slots.len() as u64 > rank {
+                return entries;
+            }
+            slots.resize(rank as usize, None);
+            if let Ok(text) = ::serde_json::to_string(&slots) {
+                entries.insert(SATCHEL.to_string(), text);
+            }
+        }
+    }
+    entries
+}
+
+fn number(text: Option<&String>) -> Option<u64> {
+    text?.parse().ok()
+}

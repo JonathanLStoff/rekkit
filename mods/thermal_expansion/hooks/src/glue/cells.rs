@@ -4,8 +4,12 @@
 use mod_api::*;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::rf::{RF, RfReceiver, RfStore, receiver};
-use rekkit_hooks::{Entity, Game, machine};
-use thermal::cell::{Cell, CellTier};
+use rekkit_hooks::{Entity, Game, bridge, game, machine};
+use std::collections::HashMap;
+use thermal::cell::{Cell, CellItem, CellTier};
+
+/// The custom data entry a broken cell keeps its `CellItem` under, as JSON.
+const CELL: &str = "cell";
 
 /// The cell blocks, by name, and their tier.
 const TIERS: [(&str, CellTier); 5] = [
@@ -17,7 +21,10 @@ const TIERS: [(&str, CellTier); 5] = [
 ];
 
 /// One cell block, of one tier.
-pub struct CellBlock(pub CellTier);
+pub struct CellBlock {
+    name: &'static str,
+    tier: CellTier,
+}
 
 /// The cell in a block entity, or a new one where none is saved yet.
 fn saved(nbt: &Compound, tier: CellTier) -> Cell {
@@ -70,6 +77,25 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, tier: CellTier) {
 
 #[mod_api::horizon_part]
 impl BlockPart for CellBlock {
+    /// `ItemBlockCell` placement: the item's energy and settings become the new cell's.
+    fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
+        let Some(stack) = event.stack else {
+            return;
+        };
+        let Some(item) = bridge::custom_data(stack)
+            .get(CELL)
+            .and_then(|text| ::serde_json::from_str::<CellItem>(text).ok())
+        else {
+            return;
+        };
+        let tier = self.tier;
+        if let Some(mut game) = Game::new(host) {
+            game.native_with_mod_block_entity(event.pos, |entity| {
+                machine::store(&mut entity.nbt, &Cell::from_item(tier, item));
+            });
+        }
+    }
+
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -96,10 +122,40 @@ impl BlockEntityPart for CellBlock {
             return;
         };
         let mut entity = Entity::new(event.entity.id().to_string(), (*event.entity).clone());
-        tick(&mut game, event.pos, &mut entity, self.0);
+        tick(&mut game, event.pos, &mut entity, self.tier);
         if *entity != *event.entity {
             *event.entity = (*entity).clone();
         }
+    }
+
+    /// `ItemBlockCell`: the broken cell drops one item holding its `CellItem`; the block's loot table is empty.
+    fn pre_remove_side_effects(
+        &self,
+        host: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        if host.is_client_side() {
+            return;
+        }
+        let id = format!("thermal_expansion:{}", self.name);
+        let Some(key) = game::known_key(&id) else {
+            return;
+        };
+        let item = game::Stack {
+            item: id,
+            count: 1,
+            damage: 0,
+            extra: None,
+        };
+        let Some(mut stack) = game::build(key, &item) else {
+            return;
+        };
+        let cell = saved(&event.entity.nbt, self.tier).to_item();
+        let Ok(text) = ::serde_json::to_string(&cell) else {
+            return;
+        };
+        bridge::set_custom_data(&mut stack, &HashMap::from([(CELL.to_string(), text)]), None);
+        event.drops.push(stack);
     }
 }
 
@@ -149,8 +205,11 @@ impl RfReceiver for Port {
 
 pub fn register(r: &mut dyn Registrar) {
     for (name, tier) in TIERS {
+        let id = format!("thermal_expansion:{name}");
+        let key = r.item_key(&id);
+        game::remember(&id, key);
         let entity = r.block_entity_type(name).blocks(&[name]).build();
-        if let Err(error) = r.block_entity_part(&entity, CellBlock(tier)) {
+        if let Err(error) = r.block_entity_part(&entity, CellBlock { name, tier }) {
             log::error!("thermal_expansion:{name}: {error:?}");
         }
         r.block_entity_capability(&RF, &entity, move |_, at| Some(Box::new(Port { tier, at })));

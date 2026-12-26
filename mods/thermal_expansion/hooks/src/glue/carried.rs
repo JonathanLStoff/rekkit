@@ -14,7 +14,11 @@ use thermal::carried::{self, Tier};
 const KEY: &str = "thermal_expansion:satchel";
 /// The custom data key a florb keeps its fluid under.
 const FLUID: &str = "thermal_expansion:fluid";
-const MENU: &str = "thermal_expansion:satchel";
+/// The satchel's menu for its tier: a menu's slot count is fixed, so each count has its own file
+/// (`horizon/menu/satchel_N.json`). Creative has one slot and no menu.
+fn menu_id(tier: Tier) -> String {
+    format!("thermal_expansion:satchel_{}", tier.slots())
+}
 const TITLE: &str = "Satchel";
 const AIR: &str = "minecraft:air";
 const PICKUP: i32 = 0;
@@ -242,13 +246,6 @@ fn open(host: &mut dyn ServerHost, uuid: u128, hand: Hand) {
     let Some(player) = host.player(uuid) else {
         return;
     };
-    let Some(menu) = host
-        .menu_keys()
-        .into_iter()
-        .find(|key| key.id(host) == MENU)
-    else {
-        return;
-    };
     let Some(game) = Game::new(host).map(|game| game.with_player(uuid, None)) else {
         return;
     };
@@ -260,6 +257,15 @@ fn open(host: &mut dyn ServerHost, uuid: u128, hand: Hand) {
         return;
     };
     let Some(contents) = load(&game, &held, tier.slots()) else {
+        return;
+    };
+    let wanted = menu_id(tier);
+    let Some(menu) = game
+        .host
+        .menu_keys()
+        .into_iter()
+        .find(|key| key.id(game.host) == wanted)
+    else {
         return;
     };
     let opened = player.open_mod_menu(
@@ -549,7 +555,14 @@ impl ItemPart for FlorbItem {
 }
 
 pub fn register(r: &mut dyn Registrar) {
-    r.menu_part(MENU, SatchelMenu);
+    for tier in [
+        Tier::Basic,
+        Tier::Hardened,
+        Tier::Reinforced,
+        Tier::Resonant,
+    ] {
+        r.menu_part(&menu_id(tier), SatchelMenu);
+    }
     for name in [
         "satchel_creative",
         "satchel_basic",
