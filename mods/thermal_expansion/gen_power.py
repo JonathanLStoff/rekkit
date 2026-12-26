@@ -213,19 +213,23 @@ def write_conduit(b, name):
 
 
 # Cell frames: BlockFrame.HARDNESS / RESISTANCE per type; the outer sprite is the cell's own (getFrameIcon).
-FRAME_TEX = {"frame_cell_basic": "Cell_Basic", "frame_cell_hardened": "Cell_Hardened",
-             "frame_cell_reinforced_empty": "Cell_Reinforced", "frame_cell_reinforced_full": "Cell_Reinforced",
-             "frame_cell_resonant_empty": "Cell_Resonant", "frame_cell_resonant_full": "Cell_Resonant"}
+FRAME_TEX = {"frame_cell_basic": "cell/Cell_Basic", "frame_cell_hardened": "cell/Cell_Hardened",
+             "frame_cell_reinforced_empty": "cell/Cell_Reinforced", "frame_cell_reinforced_full": "cell/Cell_Reinforced",
+             "frame_cell_resonant_empty": "cell/Cell_Resonant", "frame_cell_resonant_full": "cell/Cell_Resonant",
+             "frame_illuminator": "light/Illuminator_Frame"}
 FRAME_SPEC = {"frame_cell_basic": (5.0, 15, "stone"), "frame_cell_hardened": (15.0, 90, "iron"),
               "frame_cell_reinforced_empty": (20.0, 120, "iron"), "frame_cell_reinforced_full": (20.0, 120, "iron"),
-              "frame_cell_resonant_empty": (20.0, 120, "iron"), "frame_cell_resonant_full": (20.0, 120, "iron")}
+              "frame_cell_resonant_empty": (20.0, 120, "iron"), "frame_cell_resonant_full": (20.0, 120, "iron"),
+              "frame_illuminator": (3.0, 150, "stone")}  # BlockFrame HARDNESS / RESISTANCE meta 12; tier approximated
+# BlockFrame meta 12 (names.py's FRAMES lists the cell frames); the sprite is getFrameIcon's "FrameIlluminator".
+ILLUMINATOR = {"frame_illuminator": "Illuminator Frame"}
 
 
 def write_frame(b, name):
     hard, res, tier = FRAME_SPEC[b]
     spec = dict(hard=hard, res=res, sounds="minecraft:iron_block", template="minecraft:iron_block", tier=tier)
     register_block(b, name, spec, {}, {}, None, block_ref(b))
-    copy(TE / "blocks/cell" / f"{FRAME_TEX[b]}.png", ASSETS / "textures/block" / f"{b}.png")
+    copy(TE / "blocks" / f"{FRAME_TEX[b]}.png", ASSETS / "textures/block" / f"{b}.png")
     put(ASSETS / "models/block" / f"{b}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": block_ref(b)}})
     put(ASSETS / "blockstates" / f"{b}.json", {"variants": {"": {"model": block_ref(b)}}})
 
@@ -248,6 +252,10 @@ def shaped_recipes():
               ours("frame_cell_reinforced_empty"))
     gb.shaped("frame_cell_resonant_empty", [" I ", "IXI", " I "],
               {"I": "#c:ingots/enderium", "X": ours("frame_cell_reinforced_empty")}, ours("frame_cell_resonant_empty"))
+    # BlockFrame#postInit: quartz, hardened glass and a signalum ingot, 2 made.
+    g.recipe("frame_illuminator", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": [" Q ", "G G", " S "],
+             "key": {"Q": "#c:gems/quartz", "G": ours("hardened_glass"), "S": "#c:ingots/signalum"},
+             "result": {"id": ours("frame_illuminator"), "count": 2}})
     # The full frames are only made by TransposerManager fill recipes (not written here).
     for b in ("frame_cell_reinforced_full", "frame_cell_resonant_full"):
         g.PROBLEMS.append(f"{b}: no crafting recipe; the original fills the empty frame in a transposer "
@@ -326,7 +334,7 @@ def main():
     for b, name in DYNAMOS.items():
         write_dynamo(b, name)
     write_cell_meters()
-    for b, name in FRAMES.items():
+    for b, name in {**FRAMES, **ILLUMINATOR}.items():
         write_frame(b, name)
     for b, name in CELLS.items():
         write_cell(b, name)

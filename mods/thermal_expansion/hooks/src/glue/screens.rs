@@ -7,7 +7,7 @@ use thermal::fluid_machine::{self, FluidKind};
 use thermal::machine::Kind;
 
 /// The menus that exist, `thermal_expansion:slots_N`: one for each item machine's slot count.
-pub const MENUS: [usize; 3] = [3, 5, 6];
+pub const MENUS: [usize; 4] = [3, 5, 6, 21];
 
 /// The machine a sheet is drawn for.
 #[derive(Clone, Copy, PartialEq)]
@@ -16,6 +16,7 @@ pub enum Key {
     Fluid(FluidKind),
     Accumulator,
     Insolator,
+    Assembler,
 }
 
 /// Which way a bar grows from its anchor.
@@ -378,6 +379,50 @@ pub fn fluid_sheet(kind: FluidKind) -> &'static Sheet {
         .iter()
         .find(|sheet| sheet.kind == Key::Fluid(kind))
         .expect("every fluid machine kind has a sheet")
+}
+
+/// The cyclic assembler: slots as its container orders them (schematic, output, charge, then the 18
+/// buffer slots); its data is energy, the tank's fluid code and height (`assembler::shown`).
+const ASSEMBLER_SHEET: Sheet = Sheet {
+    kind: Key::Assembler,
+    title: "Cyclic Assembler",
+    texture: "thermal_expansion:gui/assembler",
+    size: [176.0, 205.0],
+    slots: &[
+        Some([56.0, 34.0]),
+        Some([116.0, 35.0]),
+        Some([8.0, 53.0]),
+        Some([8.0, 74.0]),
+        Some([26.0, 74.0]),
+        Some([44.0, 74.0]),
+        Some([62.0, 74.0]),
+        Some([80.0, 74.0]),
+        Some([98.0, 74.0]),
+        Some([116.0, 74.0]),
+        Some([134.0, 74.0]),
+        Some([152.0, 74.0]),
+        Some([8.0, 92.0]),
+        Some([26.0, 92.0]),
+        Some([44.0, 92.0]),
+        Some([62.0, 92.0]),
+        Some([80.0, 92.0]),
+        Some([98.0, 92.0]),
+        Some([116.0, 92.0]),
+        Some([134.0, 92.0]),
+        Some([152.0, 92.0]),
+    ],
+    gauges: &[Gauge {
+        at: [152.0, 9.0],
+        size: [16.0, 47.0],
+        data: [1, 2],
+    }],
+    bars: &[ENERGY],
+    choices: &[],
+    inventory_y: 123.0,
+};
+
+pub fn assembler_sheet() -> &'static Sheet {
+    &ASSEMBLER_SHEET
 }
 
 /// The smallest menu that holds `count` slots.

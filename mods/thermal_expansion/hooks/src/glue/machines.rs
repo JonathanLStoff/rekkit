@@ -23,7 +23,7 @@ pub const KINDS: [(&str, Kind); 4] = [
 pub struct MachineBlock(pub Kind);
 
 /// The front of the block faces the placer (the same yaw rule as the other mods' machines).
-fn facing_toward(yaw: f32) -> &'static str {
+pub(super) fn facing_toward(yaw: f32) -> &'static str {
     match (yaw * 4.0 / 360.0 + 0.5).floor() as i32 & 3 {
         0 => "north",
         1 => "east",
@@ -61,7 +61,9 @@ impl BlockPart for MachineBlock {
             let augment = augment::machine_augment(name).ok_or(AugmentError::NoEffect)?;
             let mut machine = sides::load(game, kind, pos);
             machine.install_augment(augment)?;
-            game.native_with_mod_block_entity(pos, |other| machine::store(&mut other.nbt, &machine));
+            game.native_with_mod_block_entity(pos, |other| {
+                machine::store(&mut other.nbt, &machine)
+            });
             Ok(())
         })
     }

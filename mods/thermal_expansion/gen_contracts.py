@@ -41,9 +41,14 @@ MACHINE_SLOTS = {
     "crucible": [[56, 26], [8, 53]],
     "transposer": [[44, 19], [80, 19], [80, 49], [8, 53]],
     "charger": [[44, 35], [80, 35], [125, 35], [8, 53]],
+    "extruder": [[80, 49], [50, 19], [80, 19], [110, 19]],  # ContainerExtruder: output, then 3 custom slots; no charge
+    "insolator": [[32, 26], [56, 26], [116, 26], [116, 53], [8, 53]],  # ContainerInsolator:ctor 29-37: 2 inputs, 2 outputs, charge
+    "precipitator": [[80, 49], [8, 53], [50, 19], [80, 19], [110, 19]],  # ContainerPrecipitator:ctor 17-21: output, charge, 3 custom
+    "accumulator": [],  # ContainerTEBase, no item slot (GuiAccumulator draws only the tank)
 }
+PLAIN = {"facing": "none", "gui": None}  # a block that does not turn and has no GUI (BlockFrame, BlockTank)
 MACHINES = ["furnace", "pulverizer", "sawmill", "smelter", "crucible", "transposer", "precipitator", "extruder",
-            "charger"]
+            "charger", "insolator", "accumulator"]
 CELL_FRAME = {"frame_cell_basic": "Cell_Basic", "frame_cell_hardened": "Cell_Hardened",
               "frame_cell_reinforced_empty": "Cell_Reinforced", "frame_cell_reinforced_full": "Cell_Reinforced",
               "frame_cell_resonant_empty": "Cell_Resonant", "frame_cell_resonant_full": "Cell_Resonant"}
@@ -79,35 +84,59 @@ def block_fields(b, fluids):
     if b == "hardened_glass_illuminated":
         return {"shape": CUBE, "facing": "none", "gui": None,
                 "faces": all_faces(f"{TE}/blocks/glass/Glass_Hardened_Lumium.png")}
+    if b == "frame_illuminator":  # BlockFrame ILLUMINATOR (meta 12): getFrameIcon -> FrameIlluminator on every face
+        return PLAIN | {"shape": CUBE, "faces": all_faces(f"{TE}/blocks/light/Illuminator_Frame.png")}
     if b.startswith("machine_frame"):  # gen_power/gen_blocks: Machine_Frame_Bottom, _Top, _Side
-        return {"shape": CUBE, "faces": {"bottom": f"{TE}/blocks/machine/Machine_Frame_Bottom.png",
-                                         "top": f"{TE}/blocks/machine/Machine_Frame_Top.png",
-                                         "side": f"{TE}/blocks/machine/Machine_Frame_Side.png"}}
+        return PLAIN | {"shape": CUBE, "faces": {"bottom": f"{TE}/blocks/machine/Machine_Frame_Bottom.png",
+                                                 "top": f"{TE}/blocks/machine/Machine_Frame_Top.png",
+                                                 "side": f"{TE}/blocks/machine/Machine_Frame_Side.png"}}
     if b in CELL_FRAME:
-        return {"shape": CUBE, "faces": all_faces(f"{TE}/blocks/cell/{CELL_FRAME[b]}.png")}
-    if b == "tesseract" or b.startswith("frame_tesseract"):  # FrameTesseract: the Tesseract sprite on every face
-        return {"shape": CUBE, "faces": all_faces(f"{TE}/blocks/tesseract/Tesseract.png")}
+        return PLAIN | {"shape": CUBE, "faces": all_faces(f"{TE}/blocks/cell/{CELL_FRAME[b]}.png")}
+    if b == "tesseract":  # TileTesseract extends TileRSControl (no facing); GuiTesseract places no slots
+        return {"shape": CUBE, "facing": "none", "gui": {"slots": []},
+                "faces": all_faces(f"{TE}/blocks/tesseract/Tesseract.png")}
+    if b.startswith("frame_tesseract"):  # FrameTesseract: the Tesseract sprite on every face
+        return PLAIN | {"shape": CUBE, "faces": all_faces(f"{TE}/blocks/tesseract/Tesseract.png")}
     if b in MACHINES:  # gen_blocks.machine_model: bottom, top, side and the facing side's front
-        out = {"shape": CUBE, "faces": {"bottom": f"{TE}/blocks/machine/Machine_Bottom.png",
-                                        "top": f"{TE}/blocks/machine/Machine_Top.png",
-                                        "side": f"{TE}/blocks/machine/Machine_Side.png",
-                                        "front": f"{TE}/blocks/machine/Machine_Face_{b.title()}.png"}}
+        out = {"shape": CUBE, "facing": "horizontal",  # TileMachineBase -> TileReconfigurable (allowYAxisFacing false)
+               "faces": {"bottom": f"{TE}/blocks/machine/Machine_Bottom.png",
+                         "top": f"{TE}/blocks/machine/Machine_Top.png",
+                         "side": f"{TE}/blocks/machine/Machine_Side.png",
+                         "front": f"{TE}/blocks/machine/Machine_Face_{b.title()}.png"}}
         if b in MACHINE_SLOTS:
             out["gui"] = {"slots": MACHINE_SLOTS[b]}
         return out
     if b.startswith("dynamo_"):  # allowYAxisFacing true (energy.md Dynamos)
-        return {"facing": "all"}
-    if b.startswith("cell_"):  # allowYAxisFacing false (energy.md Energy cells)
-        return {"shape": CUBE, "facing": "horizontal"}
-    if b.startswith("conduit_"):  # the centre box, 0.25 to 0.75 of a block (BlockConduit)
-        return {"shape": [4, 4, 4, 12, 12, 12], "faces": all_faces(f"{TE}/render/{b}.png")}
+        # shape: the bounding box of the body (0..1 x 0..0.625 x 0..1) and the coil (0.25..0.75, 0.5..1), which is a cube;
+        # the checker takes one box only. Steam, reactant and enervation have one fuel slot at (44,35) (energy.md).
+        # RenderDynamo.renderBase draws textureBase[type] (BlockDynamo#func_149651_a) on the whole body; the coil
+        # (Dynamo_Coil_Redstone) and the active fluid are extra layers the one-sprite-per-face form cannot state.
+        out = {"facing": "all", "shape": CUBE, "faces": all_faces(f"{TE}/blocks/dynamo/Dynamo_{b[len('dynamo_'):].title()}.png")}
+        if b in ("dynamo_steam", "dynamo_reactant", "dynamo_enervation"):
+            out["gui"] = {"slots": [[44, 35]]}
+        elif b in ("dynamo_compression", "dynamo_magmatic"):  # TileDynamo*#getGuiServer: ContainerTEBase, no item slot
+            out["gui"] = {"slots": []}
+        return out
+    if b.startswith("cell_"):  # allowYAxisFacing false; GuiCell via ContainerTEBase with no item slot (energy.md Energy cells)
+        tier = {"creative": "Cell_Creative", "basic": "Cell_Basic", "hardened": "Cell_Hardened",
+                "reinforced": "Cell_Reinforced", "resonant": "Cell_Resonant"}[b[len("cell_"):]]
+        faces = {"top": f"{TE}/blocks/cell/{tier}.png", "side": f"{TE}/blocks/cell/{tier}.png"}  # layer 1: Cell<type*2>
+        if b == "cell_basic":  # layer 0 for types below 2: StorageRedstone = Cell_Center_Solid; creative and above need FluidRedstone (not found)
+            faces["bottom"] = f"{TE}/blocks/cell/Cell_Center_Solid.png"
+        return {"shape": CUBE, "facing": "horizontal", "gui": {"slots": []}, "faces": faces}
+    if b.startswith("conduit_"):  # the centre box, 0.25 to 0.75 of a block (BlockConduit); no GUI (TileConduitRoot)
+        # no rotation in BlockConduit; RenderBlockConduit binds one texture per type for every part
+        return {"shape": [4, 4, 4, 12, 12, 12], "facing": "none", "gui": None,
+                "faces": all_faces(f"thermalexpansion/gfx/render/{b}.png")}
     if b.startswith("tank_"):  # BlockTank setBlockBounds 0.125..0.875; RenderTank: blue at mode 0
         t = b[len("tank_"):].title()
-        return {"shape": [2, 0, 2, 14, 16, 14], "faces": {"bottom": f"{TE}/blocks/tank/Tank_{t}_Bottom_Blue.png",
-                                                          "side": f"{TE}/blocks/tank/Tank_{t}_Side_Blue.png",
-                                                          "top": f"{TE}/blocks/tank/Tank_{t}_Top_Blue.png"}}
-    if b in fluids:  # gen_fluids: the still sprite
-        return {"faces": all_faces(f"{TF}/blocks/fluid/Fluid_{b.title()}_Still.png")}
+        return PLAIN | {"shape": [2, 0, 2, 14, 16, 14],  # TileTank implements no facing; hasGui false (energy.md Tanks)
+                        "faces": {"bottom": f"{TE}/blocks/tank/Tank_{t}_Bottom_Blue.png",
+                                  "side": f"{TE}/blocks/tank/Tank_{t}_Side_Blue.png",
+                                  "top": f"{TE}/blocks/tank/Tank_{t}_Top_Blue.png"}}
+    if b in fluids:  # gen_fluids: the still sprite; BlockFluid* override no bounds (CoFHCore BlockFluidCoFHBase): a full cube
+        return {"shape": CUBE, "facing": "none", "gui": None,
+                "faces": all_faces(f"{TF}/blocks/fluid/Fluid_{b.title()}_Still.png")}
     return {}
 
 
@@ -126,6 +155,8 @@ def item_fields(i):
         name = metal.title() + table[piece][0] + ("_Uncast" if piece == "fishing_rod" else "")
         return {"max_stack": 1, "sprite": f"{TF}/items/{folder}/{metal}/{name}.png",
                 "durability": table[piece][3] * mult if folder == "armor" else uses}
+    if i.endswith("_bucket"):  # ItemBucket (CoFHCore) calls setMaxStackSize(1); the sprite gen_fluids copies
+        return {"max_stack": 1, "sprite": f"{TF}/items/bucket/Bucket{i[:-len('_bucket')].title()}.png"}
     return {"max_stack": 64} | material_sprite(i)
 
 
@@ -142,7 +173,8 @@ def material_sprite(i):
 
 
 def existing(ref):
-    return ref.startswith("minecraft:") or (EXTRACTED / ref).is_file()
+    # The conduits are from the 1.4.7 jar, whose pictures are under gfx/ (extracted to textures/).
+    return ref.startswith("minecraft:") or (EXTRACTED / ref.replace("/gfx/", "/textures/")).is_file()
 
 
 def main():
@@ -150,6 +182,9 @@ def main():
     blocks = {p.stem for p in (HORIZON / "block").glob("*.json")}
     fluids = {p.stem for p in (HORIZON / "fluid").glob("*.json")}
     items = {p.stem for p in (HORIZON / "item").glob("*.json")}
+    # A fluid's file makes its bucket: the item has no file of its own.
+    items |= {json.loads(p.read_text(encoding="utf-8")).get("bucket_item", "").partition(":")[2]
+              for p in (HORIZON / "fluid").glob("*.json")} - {""}
     FOLDER.mkdir(parents=True, exist_ok=True)
     left = {}
     written = 0

@@ -111,7 +111,7 @@ fn neighbour(pos: [i32; 3], dir: Side) -> [i32; 3] {
     [pos[0] + x, pos[1] + y, pos[2] + z]
 }
 
-fn side_of(face: mod_api::Direction) -> Side {
+pub(super) fn side_of(face: mod_api::Direction) -> Side {
     use mod_api::Direction as Face;
     match face {
         Face::Down => Side::Down,

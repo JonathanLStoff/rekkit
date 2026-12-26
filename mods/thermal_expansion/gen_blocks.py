@@ -18,6 +18,7 @@ MOD = Path(__file__).resolve().parent
 sys.path.insert(0, str(MOD))
 import gen_items as g  # noqa: E402  (runs gen_items' main(), which writes the shared files)
 from names import MACHINE_ITEMS, MACHINES, SIMPLE_BLOCKS  # noqa: E402
+MACHINES = {**MACHINES, "assembler": "Cyclic Assembler"}  # the assembler is written with the machines
 
 NS = g.NS
 DATA = g.DATA
@@ -220,6 +221,7 @@ def write_extra():
         ("pulverizer", "minecraft:piston", "minecraft:flint", "#c:gears/copper"),
         ("sawmill", "minecraft:iron_axe", "#minecraft:planks", "#c:gears/copper"),
         ("smelter", "minecraft:bucket", "#c:ingots/invar", "#c:gears/invar"),
+        ("assembler", "minecraft:chest", "#c:gears/tin", "#c:gears/copper"),
     ]
     for m, x, y, casing in machines:
         shaped(m, [" X ", "YCY", "IPI"],
@@ -268,6 +270,8 @@ def main():
         write_simple(b)
     for m in MACHINES:
         write_machine(m)
+    g.copy_texture(TE / "gui/machine/Assembler.png", ASSETS / "textures/gui/assembler.png")
+    g.write(DATA / NS / "horizon/menu/slots_21.json", {"slots": 21, "data_slots": 3})
     for i in MACHINE_ITEMS:
         write_machine_item(i)
     write_recipes()

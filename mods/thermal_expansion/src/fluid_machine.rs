@@ -306,7 +306,7 @@ macro_rules! bucket_recipe {
     ($fluid:literal) => {
         TransposerRecipe {
             input: "minecraft:bucket",
-            output: concat!("thermal_expansion:bucket_", $fluid),
+            output: concat!("thermal_expansion:", $fluid, "_bucket"),
             fluid: concat!("thermal_expansion:", $fluid),
             mb: 1000,
             energy: 800,

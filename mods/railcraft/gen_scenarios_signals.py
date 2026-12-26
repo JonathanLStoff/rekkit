@@ -123,9 +123,9 @@ MORE = {
              # A sword just taken in hand hits weakly for 13 client ticks: 40 server ticks at the harness's 60 a second.
              tp_beside(2), *on_cart(2), wait(5), {"command": "gamemode survival"}, {"hold": "minecraft:diamond_sword"},
              {"ctl": ["look-at", "{x}.5", "{y}.4", "{z}.5"], "at": [2, 1, 0]}, wait(60),
-             {"ctl": ["mouse", "left", "click"]}, {"tp": [7, 1, 0.5]}, wait(10),
-             command(2, 1, 0, "execute positioned {x} {y} {z} as @e[type=item,distance=..4,limit=1] run data get entity @s Item")
-             | {"expect": r"pitch[^0-9]+[01]\.[0-9](?s:.*)steam_locomotive"}),
+             # The player may pick the drop up at once: walk onto it and read it in the inventory.
+             {"ctl": ["mouse", "left", "click"]}, {"tp": [2, 1, 0.5]}, wait(60),
+             {"ctl": ["inventory"], "expect": r"pitch[^0-9]+[01]\.[0-9]"}),
     ],
     "magnifying_glass": [
         test(2, "names a Railcraft tile or cart on right-click", RAIL_LINE,

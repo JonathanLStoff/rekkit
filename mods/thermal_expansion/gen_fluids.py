@@ -49,13 +49,13 @@ def write_fluid(name, english, light, bucket):
     copy_with_meta(FLUID_TEX / f"Fluid_{cap}_Flow.png", ASSETS / "textures/block" / f"{name}_flow.png")
     data = {"sprite": f"{NS}:block/{name}_still"}
     if bucket:
-        data["bucket_item"] = ours(f"bucket_{name}")
+        data["bucket_item"] = ours(f"{name}_bucket")
     data["light_level"] = light
     data["world"] = {} if bucket else {"bucket": False}
     g.write(DATA / NS / "horizon/fluid" / f"{name}.json", data)
     LANG[f"fluid.{NS}.{name}"] = english
     if bucket:
-        item = f"bucket_{name}"
+        item = f"{name}_bucket"
         copy_with_meta(BUCKET_TEX / f"Bucket{cap}.png", ASSETS / "textures/item" / f"{item}.png")
         g.write(ASSETS / "models/item" / f"{item}.json",
                 {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{item}"}})
@@ -71,7 +71,7 @@ def write_tags():
             values.append({"id": "railcraft:steam", "required": False})  # Railcraft's steam, shared as c:steam
         g.write(DATA / "c/tags/fluid" / f"{name}.json", {"values": values})
         if bucket:
-            g.write(DATA / "c/tags/item/buckets" / f"{name}.json", {"values": [ours(f"bucket_{name}")]})
+            g.write(DATA / "c/tags/item/buckets" / f"{name}.json", {"values": [ours(f"{name}_bucket")]})
 
 
 def merge_lang():

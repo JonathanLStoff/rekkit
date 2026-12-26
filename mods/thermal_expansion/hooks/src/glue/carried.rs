@@ -66,6 +66,10 @@ fn load(game: &Game, held: &ItemStack, slots: usize) -> Option<Vec<Option<Stack>
             })
             .collect(),
     };
+    // A longer list would lose its tail on the next save.
+    if contents.len() > slots {
+        return None;
+    }
     contents.resize(slots, None);
     Some(contents)
 }
@@ -216,11 +220,19 @@ fn hand_open(uuid: u128, window: i32) -> Option<Hand> {
         .map(|entry| entry.2)
 }
 
-/// The satchel's slots as the client shows them.
+/// The satchel's slots as the client shows them. A picture over its max damage would make
+/// `menu_set_items` refuse the whole menu, so it shows empty (its stack is still saved).
 fn pictures(game: &Game, contents: &[Option<Stack>]) -> Vec<Option<ItemStack>> {
     contents
         .iter()
-        .map(|slot| slot.as_ref().and_then(|stack| game.engine(stack)))
+        .map(|slot| {
+            slot.as_ref()
+                .and_then(|stack| game.engine(stack))
+                .filter(|picture| {
+                    let max = game.host.max_damage(picture.item()).unwrap_or(0);
+                    picture.damage() <= max
+                })
+        })
         .collect()
 }
 
@@ -261,9 +273,12 @@ fn open(host: &mut dyn ServerHost, uuid: u128, hand: Hand) {
     let Ok(Some(window)) = opened else {
         return;
     };
-    OPEN.lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .push((uuid, window, hand));
+    {
+        // One satchel window a player: a reopen replaces the old one's entry.
+        let mut open = OPEN.lock().unwrap_or_else(PoisonError::into_inner);
+        open.retain(|entry| entry.0 != uuid);
+        open.push((uuid, window, hand));
+    }
     let items = pictures(&game, &contents);
     let _ = game.host.menu_set_items(uuid, window, items);
 }

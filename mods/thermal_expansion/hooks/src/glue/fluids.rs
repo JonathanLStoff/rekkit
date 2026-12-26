@@ -12,12 +12,8 @@ use thermal::fluid_effect::{
 };
 
 pub fn register(r: &mut dyn Registrar) {
-    for name in [
-        "thermal_expansion:redstone",
-        "thermal_expansion:flowing_redstone",
-        "thermal_expansion:mana",
-        "thermal_expansion:flowing_mana",
-    ] {
+    // One block serves the source and the flowing form: only the fluid has a `flowing_` id.
+    for name in ["thermal_expansion:redstone", "thermal_expansion:mana"] {
         let key = r.block_key(name);
         r.block_part(key, FluidSignal);
     }

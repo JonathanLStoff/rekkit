@@ -3,6 +3,7 @@
   "name": "Smelter",
   "java": "BlockMachine meta 3 (TileSmelter)",
   "shape": "full",
+  "facing": "horizontal",
   "faces": {
     "bottom": "thermalexpansion/textures/blocks/machine/Machine_Bottom.png",
     "top": "thermalexpansion/textures/blocks/machine/Machine_Top.png",
@@ -36,5 +37,208 @@
         53
       ]
     ]
-  }
+  },
+  "scenarios": [
+    {
+      "for": [
+        "smelter"
+      ],
+      "name": "smelter smelts 2 cobblestone and 1 sand into a stone brick and a slag with RF (3)",
+      "level": 3,
+      "covers": [
+        "smelts two inputs (primary and secondary) into a primary and a secondary output"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:smelter"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            2
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:sand",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone_bricks",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:slag",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "smelter"
+      ],
+      "name": "smelter makes 2 hardened glass from 1 lead dust and 4 obsidian dust (3)",
+      "level": 3,
+      "covers": [
+        "an alloy recipe takes 1 lead or lumium and 4 obsidian dust into 2 hardened glass (4000 RF)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:smelter"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "thermal_expansion:lead_dust",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "thermal_expansion:obsidian_dust",
+            4
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:hardened_glass",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "smelter"
+      ],
+      "name": "smelter keeps its input and its process through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps its input through a chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:smelter"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            2
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:sand",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            ">=1"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone_bricks",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
 }
