@@ -151,9 +151,12 @@ for fp in (completed_path, needs_live_path):
 # Parse planning/priority.md into canonical mod IDs.
 priority_name_map = {
     "redpower 2": "rustpower_2",
+    "rustpower 2": "rustpower_2",
     "buildrust": "buildrust",
     "industrialcraft 2": "inrustrialcraft_2",
+    "inrustrialcraft 2": "inrustrialcraft_2",
     "equivalent exchange 2": "equivalent_rust_2",
+    "equivalent rust 2": "equivalent_rust_2",
     "railcraft": "railcraft",
     "thermal expansion": "thermal_expansion",
     "forestry": "forestry",
@@ -188,6 +191,17 @@ skip = {
     "not_enough_items",
     "applied_energistics",
 }
+if os.environ.get("REKKIT_NO_CLAIMS") != "1":
+    try:
+        sys.path.insert(0, str(root / "scripts"))
+        import mod_claim as _mc
+        _claims = _mc.fetch_claims()
+        _ident = _mc.local_identity()
+        for _cm, _info in _claims.items():
+            if not _info.get("expired") and not _mc.is_same_owner(_info, _ident):
+                skip.add(_cm)
+    except Exception:
+        pass
 queue = []
 
 def add(mod_id: str) -> None:
@@ -319,6 +333,15 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
   fi
 
   ACTIVE_MOD="${MOD_QUEUE%% *}"
+  if [ "${REKKIT_NO_CLAIMS:-0}" != "1" ]; then
+    "$PYTHON" "$ROOT/scripts/mod_claim.py" claim "$ACTIVE_MOD" >/dev/null 2>&1
+    claim_rc=$?
+    if [ "$claim_rc" -eq 2 ]; then
+      log "Mod $ACTIVE_MOD was just claimed by another contributor; skipping to next available mod."
+      sleep 2
+      continue
+    fi
+  fi
   if [ "$STOP_ON_MOD_COMPLETE" = 1 ] && [ -n "${PREV_ACTIVE_MOD:-}" ] && [ "$ACTIVE_MOD" != "$PREV_ACTIVE_MOD" ]; then
     printf '%s\n' "$PREV_ACTIVE_MOD" >"$QA_DIR/.workit-finished-mod"
     log "Mod $PREV_ACTIVE_MOD completed! Returning to make workit for rename + asset replacement."

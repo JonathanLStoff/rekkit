@@ -16,7 +16,7 @@ make workit          # any OS if GNU make is installed
 
 Preflight (`scripts/preflight.py`) runs **first** before anything can crash — it checks Python 3.11+ and Minecraft 26.4.1 upfront, auto-installs Git/Bash, C compiler/linker, Linux audio/udev/Xvfb libs, Rust 1.90+, JDK 25, Pillow, Claude Code CLI (`claude`), `make`, `rsvg-convert`, and `issuectl`, verifies Claude sign-in, and finishes `setup.py` (Horizon submodule, modpacks, Horizon build, and 26.4.1 game resources). Then it loops through porting mods (`make swam-inf`), renaming completed mods (`make rename-mod`), replacing copied textures/sounds (`make assets-inf`; pass `ASSET_TOOL=agy` to use `agy`), and capturing Horizon screenshots into `mods/<id>/screenshots/`. All that remains for a human before Horizon registry publishing is playtesting and running `python scripts/rename_mod.py <id> --approve`. When Claude hits a usage limit, it automatically waits until the reset time and resumes.
 
-For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Windows) and see [CONTRIBUTING.md](CONTRIBUTING.md) and [the board](planning/fleet-board.md).
+For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Windows) and see [CONTRIBUTING.md](CONTRIBUTING.md), [the fleet board](planning/fleet-board.md), and the [Live Mod Coordination Sheet](https://docs.google.com/spreadsheets/d/1fOWwsnaKxENr-pGv0zeisgvSMuE8RLE-OyWRuVkun_g/edit) (one contributor per mod via atomic `claims/<mod>` leases: `make claims`, `make claim MOD=<id>`, `make unclaim MOD=<id>`).
 
 ## Mod Progress
 
