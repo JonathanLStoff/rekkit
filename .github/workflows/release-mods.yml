@@ -260,24 +260,41 @@ jobs:
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
           echo "### Uploaded \`$(basename "$art")\` to \`$RELEASE_TAG\`" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Capture fresh in-game & creative inventory screenshots
+        run: |
+          python scripts/registry_bundle.py --mod "$ID" --ai none || \
+            echo "::warning::registry_bundle.py screenshot capture failed for ${ID}; falling back to mods/${ID}/screenshots if present."
+
       - name: Publish per-mod GitHub release ($ID) with .hmod and screenshots
         run: |
           art="target/release-artifacts/${ID}-${VERSION}.hmod"
-          if ! gh release view "$ID" >/dev/null 2>&1; then
-            printf '%s\n' \
-              "Per-mod release for \`$ID\` (latest: \`$VERSION\`)." \
-              "" \
-              "Contains the 26.4.1 single-package native \`.hmod\` build and verified screenshots for Horizon registry submission." \
-              > "$RUNNER_TEMP/mod-release-notes.md"
+          printf '%s\n' \
+            "Per-mod release for \`$ID\` (latest: \`$VERSION\`)." \
+            "" \
+            "Contains the latest 26.4.1 single-package native \`.hmod\` build and fresh in-game + creative inventory screenshots. Historical versions live in the \`v*\` (\`rel-*\`) repo releases." \
+            > "$RUNNER_TEMP/mod-release-notes.md"
+          if gh release view "$ID" >/dev/null 2>&1; then
+            while IFS= read -r old_asset; do
+              old_asset="${old_asset%$'\r'}"
+              [ -n "$old_asset" ] || continue
+              gh release delete-asset "$ID" "$old_asset" -y
+            done < <(gh release view "$ID" --json assets --jq '.assets[].name')
+            gh release edit "$ID" --target "$GITHUB_SHA" --title "$ID" \
+              --notes-file "$RUNNER_TEMP/mod-release-notes.md"
+          else
             gh release create "$ID" --target "$GITHUB_SHA" --title "$ID" \
               --notes-file "$RUNNER_TEMP/mod-release-notes.md"
           fi
           mod_files=("$art")
           [ -f "${art}.minisig" ] && mod_files+=("${art}.minisig")
+          shot_dir="target/registry/${ID}/screenshots"
+          if [ ! -d "$shot_dir" ] || [ -z "$(ls -A "$shot_dir" 2>/dev/null)" ]; then
+            shot_dir="mods/${ID}/screenshots"
+          fi
           shot_count=0
-          if [ -d "mods/${ID}/screenshots" ]; then
+          if [ -d "$shot_dir" ]; then
             shopt -s nullglob nocaseglob
-            for shot in "mods/${ID}/screenshots/"*.png "mods/${ID}/screenshots/"*.jpg "mods/${ID}/screenshots/"*.jpeg; do
+            for shot in "${shot_dir}/"*.png "${shot_dir}/"*.jpg "${shot_dir}/"*.jpeg; do
               [ -f "$shot" ] || continue
               mod_files+=("$shot")
               shot_count=$((shot_count + 1))
@@ -286,7 +303,7 @@ jobs:
           fi
           gh release upload "$ID" "${mod_files[@]}" --clobber
           echo "MOD_SHOTS_UPLOADED=$shot_count" >> "$GITHUB_ENV"
-          echo "### Uploaded \`$(basename "$art")\` + ${shot_count} screenshot(s) to per-mod release \`$ID\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Replaced assets on \`$ID\` with \`$(basename "$art")\` + ${shot_count} screenshot(s)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Prepare / open Horizon registry PR (1 PR per mod)
         if: false
