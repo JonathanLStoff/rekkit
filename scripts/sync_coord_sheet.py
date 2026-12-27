@@ -214,6 +214,17 @@ def push_to_sheet(sheet_id: str, tab_name: str, rows: list[list[str]], sa_json: 
         print(f"Synced {res.get('updatedRows', len(values))} rows to Google Sheet {sheet_id} ({tab_name}).")
 
 
+def push_to_webhook(webhook_url: str, token: str, tab_name: str, rows: list[list[str]]) -> None:
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    ncols = len(rows[0]) if rows else 1
+    banner = [f"Rekkit Mod Coordination Board (auto-synced {stamp} — claim via `make claim MOD=<id>` or `workit`)"] + [""] * (ncols - 1)
+    payload = json.dumps({"token": token, "tab": tab_name, "values": [banner, *rows]}).encode("utf-8")
+    req = urllib.request.Request(webhook_url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        body = resp.read().decode("utf-8", errors="replace").strip()
+        print(f"Synced {len(rows) + 1} rows via Apps Script webhook ({body[:120]}).")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Export or sync the Rekkit mod coordination sheet.")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "JonathanLStoff/rekkit"))
@@ -222,6 +233,7 @@ def main() -> int:
     ap.add_argument("--csv-out", type=Path, help="Write CSV snapshot to this path.")
     ap.add_argument("--sheet-id", default=os.environ.get("COORD_SHEET_ID", ""))
     ap.add_argument("--tab", default=os.environ.get("COORD_SHEET_TAB", "Mods"))
+    ap.add_argument("--webhook-url", default=os.environ.get("COORD_SHEET_WEBHOOK_URL", ""))
     args = ap.parse_args()
 
     rows = build_rows(args.repo, args.remote, skip_fetch=args.skip_fetch)
@@ -231,11 +243,14 @@ def main() -> int:
             csv.writer(fh).writerows(rows)
         print(f"Wrote {args.csv_out} ({len(rows) - 1} mods).")
 
+    webhook_token = os.environ.get("COORD_SHEET_WEBHOOK_TOKEN", "").strip()
     sa_json = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
-    if args.sheet_id and sa_json:
+    if args.webhook_url and webhook_token:
+        push_to_webhook(args.webhook_url, webhook_token, args.tab, rows)
+    elif args.sheet_id and sa_json:
         push_to_sheet(args.sheet_id, args.tab, rows, sa_json)
-    elif args.sheet_id:
-        print("NOTE: COORD_SHEET_ID is set but GOOGLE_SERVICE_ACCOUNT_JSON secret is empty; skipped Sheets push.")
+    elif args.sheet_id or args.webhook_url:
+        print("NOTE: Sheet sync skipped (set COORD_SHEET_WEBHOOK_URL + COORD_SHEET_WEBHOOK_TOKEN, or GOOGLE_SERVICE_ACCOUNT_JSON).")
     elif not args.csv_out:
         print(f"{'Mod':<28} {'Status':<16} {'Claimed By':<18} {'Main SHA'}")
         print("-" * 76)
