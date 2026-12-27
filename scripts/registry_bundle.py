@@ -14,12 +14,16 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
+import math
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -310,7 +314,8 @@ def make_icon(mod_dir: Path, mod_id: str, mod_name: str, out: Path, override: st
         if t.width == t.height and 8 <= t.width <= 128:
             # Skip mostly transparent sprites
             alpha = t.getchannel("A")
-            if sum(1 for a in alpha.get_flattened_data() if a > 32) > (t.width * t.height) * 0.2:
+            pixels = alpha.get_flattened_data() if hasattr(alpha, "get_flattened_data") else alpha.getdata()
+            if sum(1 for a in pixels if a > 32) > (t.width * t.height) * 0.2:
                 square_tiles.append(t)
         if len(square_tiles) >= 40:
             break
@@ -389,6 +394,440 @@ def make_showcase_sheet(mod_dir: Path, mod_id: str, mod_name: str, summary: str,
     return save_shot_fit(canvas, out)
 
 
+def _exe_suffix() -> str:
+    return ".exe" if os.name == "nt" else ""
+
+
+def _launcher_homes() -> list[Path]:
+    homes: list[Path] = []
+    if os.environ.get("HORIZON_LAUNCHER_HOME"):
+        homes.append(Path(os.environ["HORIZON_LAUNCHER_HOME"]).expanduser())
+    if sys.platform == "darwin":
+        homes.append(Path.home() / "Library" / "Application Support" / "horizon-launcher")
+    elif os.name == "nt":
+        if os.environ.get("APPDATA"):
+            homes.append(Path(os.environ["APPDATA"]) / "horizon-launcher")
+        if Path("X:/rekkit-build/launcher").is_dir():
+            homes.append(Path("X:/rekkit-build/launcher"))
+    else:
+        xdg = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share"))
+        homes.append(xdg / "horizon-launcher")
+    homes.append(ROOT / "target" / "rekkit-build" / "launcher")
+    seen: set[Path] = set()
+    out: list[Path] = []
+    for h in homes:
+        try:
+            r = h.resolve() if h.exists() else h
+        except OSError:
+            continue
+        if r not in seen:
+            seen.add(r)
+            out.append(h)
+    return out
+
+
+def _has_game_bins(d: Path) -> bool:
+    exe = _exe_suffix()
+    return (d / f"horizon-client{exe}").is_file() and (d / f"horizon-ctl{exe}").is_file()
+
+
+def _find_bins_for_mod(mod_id: str, bin_dir_override: str | None) -> Path | None:
+    if bin_dir_override:
+        p = Path(bin_dir_override).expanduser().resolve()
+        if _has_game_bins(p):
+            return p
+        raise SystemExit(f"error: --bin-dir does not contain horizon-client and horizon-ctl: {p}")
+
+    # 1. QA native build pointer (tmp/qa/bins_<mod>.txt)
+    bins_txt = ROOT / "tmp" / "qa" / f"bins_{mod_id}.txt"
+    if bins_txt.is_file():
+        cand = Path(bins_txt.read_text(encoding="utf-8").strip())
+        if _has_game_bins(cand):
+            return cand
+
+    # 2. Installed Horizon Launcher native builds that include this mod
+    native_cands: list[tuple[float, Path]] = []
+    for home in _launcher_homes():
+        vdir = home / "versions"
+        if not vdir.is_dir():
+            continue
+        for entry in vdir.iterdir():
+            if not entry.is_dir() or not _has_game_bins(entry):
+                continue
+            if (entry / "horizon-native-mods" / mod_id).is_dir():
+                native_cands.append((entry.stat().st_mtime, entry))
+    if native_cands:
+        native_cands.sort(key=lambda pair: pair[0], reverse=True)
+        return native_cands[0][1]
+
+    # 3. Build via scripts/qa/native_build.sh if the mod has a 26.4.1 hooks crate
+    native_sh = ROOT / "scripts" / "qa" / "native_build.sh"
+    if (MODS_ROOT / mod_id / "hooks" / "Cargo.toml").is_file() and native_sh.is_file() and shutil.which("bash"):
+        print(f"[{mod_id}] Building native game binary for screenshots via scripts/qa/native_build.sh...")
+        r = subprocess.run(["bash", str(native_sh), mod_id], cwd=ROOT, check=False)
+        if r.returncode == 0 and bins_txt.is_file():
+            cand = Path(bins_txt.read_text(encoding="utf-8").strip())
+            if _has_game_bins(cand):
+                return cand
+    return None
+
+
+def _find_resources(mc_version: str, bins: Path, resources_override: str | None) -> Path | None:
+    if resources_override:
+        p = Path(resources_override).expanduser().resolve()
+        if p.is_dir():
+            return p
+        raise SystemExit(f"error: --resources directory not found: {p}")
+
+    cands: list[Path] = [bins / ".local" / "horizon-client" / mc_version]
+    e2e_src = ROOT / "target" / "e2e" / "source"
+    if e2e_src.is_dir():
+        cands.extend(sorted(e2e_src.glob(f"*/.local/horizon-client/{mc_version}")))
+        cands.extend(sorted(e2e_src.glob("*/.local/horizon-client/26.*")))
+    for home in _launcher_homes():
+        vdir = home / "versions"
+        if vdir.is_dir():
+            cands.extend(sorted(vdir.glob(f"*/.local/horizon-client/{mc_version}")))
+            cands.extend(sorted(vdir.glob("*/.local/horizon-client/26.*")))
+    for c in cands:
+        if c.is_dir() and any(c.iterdir()):
+            return c
+    return None
+
+
+def _discover_mod_blocks(mod_dir: Path, mod_id: str) -> list[str]:
+    block_dir = mod_dir / "content" / "data" / mod_id / "horizon" / "block"
+    if not block_dir.is_dir():
+        return []
+    return [f"{mod_id}:{p.stem}" for p in sorted(block_dir.glob("*.json"))]
+
+
+def _camera_angles(cx: float, cy: float, cz: float, tx: float, ty: float, tz: float) -> tuple[float, float]:
+    dx = tx - cx
+    dy = ty - cy
+    dz = tz - cz
+    yaw = math.degrees(math.atan2(-dx, dz))
+    pitch = math.degrees(-math.atan2(dy, math.hypot(dx, dz)))
+    return yaw, pitch
+
+
+def _ctl_run(ctl_bin: Path, sock: Path, cwd: Path, env: dict[str, str], *words: object, timeout: int = 120) -> tuple[int, dict]:
+    cmd = [str(ctl_bin), "--socket", str(sock)] + [str(w) for w in words]
+    try:
+        res = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, {"error": f"timed out after {timeout}s"}
+    lines = res.stdout.strip().splitlines()
+    try:
+        return res.returncode, json.loads(lines[-1]) if lines else {}
+    except ValueError:
+        return res.returncode, {"raw": res.stdout.strip(), "stderr": res.stderr.strip()}
+
+
+def _fill_chunked(ctl, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, block: str) -> None:
+    """Fill a region in chunks <= 32768 blocks so Minecraft's /fill volume limit is never hit."""
+    step_x = 16
+    step_z = 16
+    for x in range(x1, x2 + 1, step_x):
+        ex = min(x + step_x - 1, x2)
+        for z in range(z1, z2 + 1, step_z):
+            ez = min(z + step_z - 1, z2)
+            ctl("command", f"fill {x} {y1} {z} {ex} {y2} {ez} {block}", timeout=60)
+
+
+def _capture_creative_inventory_shots(ctl, mod_id: str, raw_dir: Path, max_shots: int) -> list[Path]:
+    """Open the creative inventory, locate this mod's tab(s), and screenshot their items (scrolling if needed)."""
+    CREATIVE_DISPLAY = 900
+    shots: list[Path] = []
+    prefix = f"{mod_id}:"
+
+    def grid_slots() -> list[dict]:
+        _, ui = ctl("ui", timeout=30)
+        return sorted(
+            (
+                w for w in ui.get("widgets", [])
+                if w.get("kind") == "slot" and w.get("id", "")[5:].isdigit()
+                and int(w["id"][5:]) >= CREATIVE_DISPLAY
+            ),
+            key=lambda w: int(w["id"][5:]),
+        )
+
+    def visible_items(slots: list[dict]) -> list[str]:
+        out: list[str] = []
+        for w in slots:
+            stack = w.get("stack")
+            if isinstance(stack, dict) and isinstance(stack.get("item"), str):
+                out.append(stack["item"])
+        return out
+
+    ctl("close", timeout=15)
+    ctl("key", "e", "tap")
+    ctl("wait", 6)
+    _, ui = ctl("ui", timeout=30)
+    first = grid_slots()
+    if ui.get("screen") != "creative" or not first:
+        return shots
+
+    # First grid slot sits at (9, 18) inside CreativeModeInventoryScreen (same layout as e2e_harness.py)
+    ox, oy = first[0]["bounds"][0] - 9, first[0]["bounds"][1] - 18
+    tab_positions = (
+        [(ox + col * 27 + 13, oy - 28 + 16) for col in range(5)]
+        + [(ox + col * 27 + 13, oy + 132 + 16) for col in range(5)]
+    )
+    seen_tab_heads: set[tuple[str, ...]] = set()
+    shot_idx = 0
+
+    def capture_current_tab() -> None:
+        nonlocal shot_idx
+        if len(shots) >= max_shots:
+            return
+        slots = grid_slots()
+        items = visible_items(slots)
+        if not any(i.startswith(prefix) for i in items):
+            return
+        head = tuple(items)
+        if head in seen_tab_heads:
+            return
+        seen_tab_heads.add(head)
+
+        # Screenshot the top of this tab, then scroll down 5 rows at a time to capture remaining items
+        prev_view: tuple[str, ...] | None = None
+        for page_i in range(1, max_shots - len(shots) + 1):
+            cur_view = tuple(items)
+            if cur_view == prev_view or not items:
+                break
+            prev_view = cur_view
+            shot_idx += 1
+            out_png = raw_dir / f"inventory_items_{shot_idx}.png"
+            ctl("scroll-at", 2, 2, 0)  # move cursor off slots so no hover tooltip covers items
+            ctl("wait", 2)
+            scode, sreply = ctl("screenshot", out_png, timeout=60)
+            if not scode and "error" not in sreply and out_png.is_file():
+                shots.append(out_png)
+            if len(shots) >= max_shots or not slots:
+                break
+            x, y, w, h = slots[len(slots) // 2]["bounds"]
+            for _ in range(5):
+                ctl("scroll-at", x + w / 2, y + h / 2, -1)
+                ctl("wait", 1)
+            slots = grid_slots()
+            items = visible_items(slots)
+
+    prev_page: tuple[str, ...] | None = None
+    for _ in range(1, 20):
+        if len(shots) >= max_shots:
+            break
+        ctl("click-at", ox + 175 + 10, oy - 50 + 10)  # next creative tab page
+        ctl("wait", 3)
+        page_first = tuple(visible_items(grid_slots()))
+        if page_first == prev_page:
+            break
+        prev_page = page_first
+        capture_current_tab()
+        for tx, ty in tab_positions[1:]:
+            if len(shots) >= max_shots:
+                break
+            ctl("click-at", tx, ty)
+            ctl("wait", 2)
+            capture_current_tab()
+
+    ctl("close", timeout=15)
+    return shots
+
+
+def capture_in_game_screenshots(
+    mod_dir: Path,
+    mod_id: str,
+    raw_dir: Path,
+    mc_version: str,
+    bin_dir_override: str | None,
+    resources_override: str | None,
+    windowed: bool = False,
+) -> tuple[list[Path], str]:
+    """Launch Horizon with the mod, place every block on a showcase platform, and capture screenshots."""
+    blocks = _discover_mod_blocks(mod_dir, mod_id)
+    if not blocks:
+        return [], "mod declares no blocks"
+
+    bins = _find_bins_for_mod(mod_id, bin_dir_override)
+    if not bins:
+        return [], "no built Horizon binary found for this mod"
+    resources = _find_resources(mc_version, bins, resources_override)
+    if not resources:
+        return [], f"no prepared Horizon {mc_version} resources found"
+
+    exe = _exe_suffix()
+    client_bin = bins / f"horizon-client{exe}"
+    ctl_bin = bins / f"horizon-ctl{exe}"
+
+    game_home = OUT_ROOT / ".game" / mod_id
+    if game_home.exists():
+        shutil.rmtree(game_home, ignore_errors=True)
+    game_home.mkdir(parents=True, exist_ok=True)
+    (game_home / ".local" / "horizon-client").mkdir(parents=True, exist_ok=True)
+    res_link = game_home / ".local" / "horizon-client" / resources.name
+    if os.name == "nt":
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(res_link), str(resources)], check=True, capture_output=True)
+    else:
+        res_link.symlink_to(resources)
+
+    (game_home / "options.txt").write_text("onboardAccessibility:false\ntutorialStep:none\nrenderDistance:12\n", encoding="utf-8")
+    (game_home / "horizon-extras.txt").write_text("agentControl:true\n", encoding="utf-8")
+    (game_home / "horizon-mods").mkdir(exist_ok=True)
+    (game_home / "horizon-mods.txt").write_text(f"mod.{mod_id}:true\n", encoding="utf-8")
+
+    env = os.environ.copy()
+    for var in ("HORIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+        sub = game_home / var.lower()
+        sub.mkdir(exist_ok=True)
+        env[var] = str(sub)
+    env.update({
+        "HORIZON_HOME": str(game_home),
+        "HORIZON_NO_AUDIO": "1",
+        "HORIZON_TELEMETRY_URL": "off",
+        "HORIZON_LAUNCHER_NO_SELF_UPDATE": "1",
+        "HORIZON_NO_DISCORD": "1",
+    })
+
+    sock_root = Path("/tmp" if os.name == "posix" else tempfile.gettempdir())
+    sock_dir = sock_root / f"rk-shot-{hashlib.sha1(str(game_home).encode()).hexdigest()[:8]}"
+    sock_dir.mkdir(exist_ok=True)
+    sock = sock_dir / ("c.json" if os.name == "nt" else "c.sock")
+    if sock.exists():
+        sock.unlink()
+
+    def ctl(*words: object, timeout: int = 120) -> tuple[int, dict]:
+        return _ctl_run(ctl_bin, sock, game_home, env, *words, timeout=timeout)
+
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    world_name = f"Showcase_{mod_id}"
+    launch_args: list[object] = [
+        "launch", "--game", client_bin, "--world", world_name, "--creative", "--wait", "--resources", resources,
+    ]
+    if not windowed:
+        launch_args.append("--offscreen")
+
+    print(f"[{mod_id}] Launching Horizon ({bins.name}) to capture {len(blocks)} block(s)...")
+    code, reply = ctl(*launch_args, timeout=300)
+    if code or "error" in reply:
+        return [], f"failed to launch Horizon: {reply.get('error') or reply}"
+
+    captured: list[Path] = []
+    try:
+        # Clean bright midday showcase environment (no chat spam or mobs)
+        for cmd_text in (
+            "gamerule sendCommandFeedback false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule doMobSpawning false",
+            "time set 6000",
+            "weather clear",
+            "difficulty peaceful",
+            "kill @e[type=!player]",
+        ):
+            ctl("command", cmd_text, timeout=30)
+
+        # Lay out all blocks in a clean 2D grid at y=100 with 2-block spacing
+        n = len(blocks)
+        cols = min(max(4, math.ceil(math.sqrt(n * 1.4))), 12)
+        rows = math.ceil(n / cols)
+        spacing = 2
+        base_y = 100
+        max_x = (cols - 1) * spacing
+        max_z = (rows - 1) * spacing
+        pad = 2
+
+        # Teleport player near the showcase first so chunks around the platform are loaded
+        center_x = max_x / 2.0 + 0.5
+        center_z = max_z / 2.0 + 0.5
+        ctl("tp", center_x, base_y + 1, -pad - 2)
+        ctl("wait", 10)
+
+        # Clear sky space and build a clean smooth stone showcase platform
+        _fill_chunked(ctl, -pad, base_y, -pad, max_x + pad, base_y + 16, max_z + pad, "minecraft:air")
+        _fill_chunked(ctl, -pad, base_y - 1, -pad, max_x + pad, base_y - 1, max_z + pad, "minecraft:smooth_stone")
+        # Subtle border around the showcase platform
+        ctl("command", f"fill {-pad} {base_y - 1} {-pad} {max_x + pad} {base_y - 1} {-pad} minecraft:polished_andesite")
+        ctl("command", f"fill {-pad} {base_y - 1} {max_z + pad} {max_x + pad} {base_y - 1} {max_z + pad} minecraft:polished_andesite")
+        ctl("command", f"fill {-pad} {base_y - 1} {-pad} {-pad} {base_y - 1} {max_z + pad} minecraft:polished_andesite")
+        ctl("command", f"fill {max_x + pad} {base_y - 1} {-pad} {max_x + pad} {base_y - 1} {max_z + pad} minecraft:polished_andesite")
+
+        for idx, block_id in enumerate(blocks):
+            r, c = divmod(idx, cols)
+            bx = c * spacing
+            bz = r * spacing
+            ctl("command", f"setblock {bx} {base_y} {bz} {block_id} replace", timeout=30)
+
+        # Hide HUD and wait for all block meshes to finish uploading
+        ctl("key", "f1", "tap")
+        ctl("wait", 20)
+
+        span = max(max_x + 2, max_z + 2, 6)
+        dist = max(6.0, span * 0.72)
+        height = max(4.5, span * 0.42)
+
+        # Reserve up to 3 slots (of SHOT_MAX_COUNT=8) for creative inventory item shots
+        world_budget = max(2, SHOT_MAX_COUNT - 3)
+        shots_plan: list[tuple[str, tuple[float, float, float], tuple[float, float, float]]] = [
+            (
+                "01_overview_front",
+                (center_x - dist * 0.65, base_y + height, center_z - dist * 0.85),
+                (center_x, base_y + 0.5, center_z),
+            ),
+            (
+                "02_overview_back",
+                (center_x + dist * 0.65, base_y + height, center_z + dist * 0.85),
+                (center_x, base_y + 0.5, center_z),
+            ),
+        ]
+
+        # Add close-up section shots so every block is clearly visible up close
+        rows_per_section = max(3, math.ceil(rows / max(1, world_budget - len(shots_plan))))
+        sec_idx = 0
+        for r0 in range(0, rows, rows_per_section):
+            if len(shots_plan) >= world_budget:
+                break
+            r1 = min(rows - 1, r0 + rows_per_section - 1)
+            sec_idx += 1
+            sec_z = ((r0 + r1) / 2.0) * spacing + 0.5
+            sec_span = max(max_x + 2, (r1 - r0 + 1) * spacing + 2, 6)
+            sec_dist = max(5.5, sec_span * 0.68)
+            sec_h = max(3.8, sec_span * 0.38)
+            shots_plan.append((
+                f"{len(shots_plan) + 1:02d}_blocks_section_{sec_idx}",
+                (center_x - sec_dist * 0.35, base_y + sec_h, sec_z - sec_dist * 0.88),
+                (center_x, base_y + 0.5, sec_z),
+            ))
+
+        for shot_name, cam_pos, target_pos in shots_plan[:world_budget]:
+            cx, cy, cz = cam_pos
+            tx, ty, tz = target_pos
+            yaw, pitch = _camera_angles(cx, cy, cz, tx, ty, tz)
+            ctl("tp", tx, base_y + 1, max(-pad - 2, tz - 6))
+            ctl("camera", "pose", f"{cx:.2f}", f"{cy:.2f}", f"{cz:.2f}", f"{yaw:.2f}", f"{pitch:.2f}", "--fov", "65")
+            ctl("wait", 8)
+            out_png = raw_dir / f"{shot_name}.png"
+            scode, sreply = ctl("screenshot", out_png, timeout=60)
+            if not scode and "error" not in sreply and out_png.is_file():
+                captured.append(out_png)
+
+        # Capture creative inventory tab(s) showing all items of this mod
+        inv_budget = SHOT_MAX_COUNT - len(captured)
+        if inv_budget > 0:
+            # Keep the overview camera behind the open inventory and restore HUD visibility
+            ctl("key", "f1", "tap")
+            ctl("wait", 3)
+            captured.extend(_capture_creative_inventory_shots(ctl, mod_id, raw_dir, inv_budget))
+    finally:
+        ctl("close", timeout=15)
+        ctl("camera", "off", timeout=15)
+        ctl("quit", timeout=60)
+
+    if not captured:
+        return [], "Horizon launched but no screenshots were written"
+    return captured, f"captured in-game in Horizon ({len(blocks)} blocks + creative inventory across {len(captured)} shot(s))"
+
+
 def collect_screenshots(
     mod_dir: Path,
     mod_id: str,
@@ -396,6 +835,11 @@ def collect_screenshots(
     summary: str,
     shots_dir: Path,
     override_dir: str | None,
+    mc_version: str = "26.4.1",
+    capture: bool = True,
+    bin_dir_override: str | None = None,
+    resources_override: str | None = None,
+    windowed: bool = False,
 ) -> tuple[list[str], str]:
     if shots_dir.exists():
         shutil.rmtree(shots_dir)
@@ -408,6 +852,17 @@ def collect_screenshots(
         if d.is_dir():
             sources = sorted(p for p in d.iterdir() if p.suffix.lower() in (".png", ".jpg", ".jpeg"))
             source_note = f"from {d}"
+    if not sources and capture:
+        raw_dir = OUT_ROOT / ".raw-shots" / mod_id
+        if raw_dir.exists():
+            shutil.rmtree(raw_dir, ignore_errors=True)
+        sources, cap_note = capture_in_game_screenshots(
+            mod_dir, mod_id, raw_dir, mc_version, bin_dir_override, resources_override, windowed=windowed
+        )
+        if sources:
+            source_note = cap_note
+        else:
+            print(f"[{mod_id}] In-game screenshot capture skipped ({cap_note}); checking existing screenshots.", file=sys.stderr)
     if not sources and (mod_dir / "screenshots").is_dir():
         d = mod_dir / "screenshots"
         sources = sorted(p for p in d.iterdir() if p.suffix.lower() in (".png", ".jpg", ".jpeg"))
@@ -429,7 +884,8 @@ def collect_screenshots(
     for idx, src in enumerate(sources[:SHOT_MAX_COUNT], start=1):
         try:
             im = Image.open(src)
-            out_base = shots_dir / f"{idx:02d}_{re.sub(r'[^a-z0-9_-]', '_', src.stem.lower())}"
+            stem = re.sub(r"^\d+_", "", src.stem.lower())
+            out_base = shots_dir / f"{idx:02d}_{re.sub(r'[^a-z0-9_-]', '_', stem)}"
             written = save_shot_fit(im, out_base)
             saved.append(f"screenshots/{written.name}")
         except OSError:
@@ -439,7 +895,7 @@ def collect_screenshots(
         sheet = make_showcase_sheet(mod_dir, mod_id, mod_name, summary, shots_dir / "01_texture_showcase")
         if sheet:
             saved.append(f"screenshots/{sheet.name}")
-            source_note = "auto-generated texture showcase (replace with in-game screenshots if desired)"
+            source_note = "auto-generated texture showcase fallback (no in-game capture available)"
     return saved, source_note or "none"
 
 
@@ -450,6 +906,10 @@ def bundle_mod(
     mc_version: str,
     icon_override: str | None,
     shots_override: str | None,
+    capture: bool = True,
+    bin_dir_override: str | None = None,
+    resources_override: str | None = None,
+    windowed: bool = False,
 ) -> Path:
     mod_dir = MODS_ROOT / mod_id
     if not mod_dir.is_dir():
@@ -516,7 +976,11 @@ def bundle_mod(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     icon_note = make_icon(mod_dir, mid, name, out_dir / "icon.png", icon_override)
-    shots, shots_note = collect_screenshots(mod_dir, mid, name, summary, out_dir / "screenshots", shots_override)
+    shots, shots_note = collect_screenshots(
+        mod_dir, mid, name, summary, out_dir / "screenshots", shots_override,
+        mc_version=mc_version, capture=capture, bin_dir_override=bin_dir_override,
+        resources_override=resources_override, windowed=windowed,
+    )
 
     base_repo = repo_https_url()
     source_url = f"{base_repo}/tree/main/mods/{mod_id}" if base_repo else ""
@@ -608,7 +1072,11 @@ def main() -> int:
     ap.add_argument("--force-ai", action="store_true", help="Regenerate summary/description/changelog/tags with AI even if present.")
     ap.add_argument("--mc-version", default=None, help="Target Minecraft version (default: detected from package_hooks.py).")
     ap.add_argument("--icon", default=None, help="Explicit icon image path.")
-    ap.add_argument("--screenshots", default=None, help="Explicit folder of screenshots to include.")
+    ap.add_argument("--screenshots", default=None, help="Explicit folder of screenshots to include (skips in-game capture).")
+    ap.add_argument("--no-capture", action="store_true", help="Skip launching Horizon for in-game screenshots.")
+    ap.add_argument("--bin-dir", default=None, help="Prebuilt Horizon directory containing horizon-client and horizon-ctl.")
+    ap.add_argument("--resources", default=None, help="Prepared Horizon resources directory (26.4.1).")
+    ap.add_argument("--windowed", action="store_true", help="Show the Horizon game window while taking screenshots (default: offscreen).")
     args = ap.parse_args()
 
     mc_version = args.mc_version or detect_mc_version()
@@ -618,7 +1086,11 @@ def main() -> int:
         mod_ids = [m.strip() for m in args.mod.split(",") if m.strip()]
 
     for mid in mod_ids:
-        out_dir = bundle_mod(mid, args.ai, args.force_ai, mc_version, args.icon, args.screenshots)
+        out_dir = bundle_mod(
+            mid, args.ai, args.force_ai, mc_version, args.icon, args.screenshots,
+            capture=not args.no_capture, bin_dir_override=args.bin_dir,
+            resources_override=args.resources, windowed=args.windowed,
+        )
         print(f"Bundle ready: {out_dir.relative_to(ROOT).as_posix()}")
     return 0
 
