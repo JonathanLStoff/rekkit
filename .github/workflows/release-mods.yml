@@ -8,6 +8,11 @@
 #   1. Complete 26.4.1 hooks/ crate + content/horizon-mod.toml
 #   2. Human-approved Rust rename (`mods/<id>/rekkit-release.json` brand_approved=true)
 #   3. 0 copied original assets remaining (`make assets-inf`)
+#
+# Per-mod Horizon registry PR gates (enforced by scripts/publish_registry_pr.py):
+#   4. Per-mod GitHub release tagged `<id>` holding `<id>-<version>.hmod` + `mods/<id>/screenshots/*`
+#   5. Human playtest approval (`human_approved=true` via `python scripts/rename_mod.py <id> --approve`)
+#   6. At least 1 valid screenshot (<= 1 MiB PNG/JPG) in `mods/<id>/screenshots/` uploaded to `<id>`
 name: Release mods
 
 on:
@@ -247,21 +252,57 @@ jobs:
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
           echo "### Uploaded \`$(basename "$art")\` to \`$RELEASE_TAG\`" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Publish per-mod GitHub release ($ID) with .hmod and screenshots
+        run: |
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          if ! gh release view "$ID" >/dev/null 2>&1; then
+            printf '%s\n' \
+              "Per-mod release for \`$ID\` (latest: \`$VERSION\`)." \
+              "" \
+              "Contains the 26.4.1 single-package native \`.hmod\` build and verified screenshots for Horizon registry submission." \
+              > "$RUNNER_TEMP/mod-release-notes.md"
+            gh release create "$ID" --target "$GITHUB_SHA" --title "$ID" \
+              --notes-file "$RUNNER_TEMP/mod-release-notes.md"
+          fi
+          mod_files=("$art")
+          [ -f "${art}.minisig" ] && mod_files+=("${art}.minisig")
+          shot_count=0
+          if [ -d "mods/${ID}/screenshots" ]; then
+            shopt -s nullglob nocaseglob
+            for shot in "mods/${ID}/screenshots/"*.png "mods/${ID}/screenshots/"*.jpg "mods/${ID}/screenshots/"*.jpeg; do
+              [ -f "$shot" ] || continue
+              mod_files+=("$shot")
+              shot_count=$((shot_count + 1))
+            done
+            shopt -u nullglob nocaseglob
+          fi
+          gh release upload "$ID" "${mod_files[@]}" --clobber
+          echo "MOD_SHOTS_UPLOADED=$shot_count" >> "$GITHUB_ENV"
+          echo "### Uploaded \`$(basename "$art")\` + ${shot_count} screenshot(s) to per-mod release \`$ID\`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Prepare / open Horizon registry PR (1 PR per mod)
         env:
           REPO_SLUG: ${{ github.repository }}
+          PLAN_MODE: ${{ needs.plan.outputs.mode }}
           HORIZON_MODS_PR_TOKEN: ${{ secrets.HORIZON_MODS_PR_TOKEN }}
           AUTO_OPEN_REGISTRY_PR: ${{ inputs.open_registry_pr || vars.AUTO_OPEN_REGISTRY_PR }}
           REGISTRY_PR_READY: ${{ inputs.registry_pr_ready || vars.REGISTRY_PR_READY }}
         run: |
           art="target/release-artifacts/${ID}-${VERSION}.hmod"
-          args=(--mod "$ID" --artifact "$art" --release-tag "$RELEASE_TAG" --repo "$REPO_SLUG")
-          if [ "$AUTO_OPEN_REGISTRY_PR" = "true" ]; then
-            if [ -n "$HORIZON_MODS_PR_TOKEN" ]; then
+          args=(--mod "$ID" --artifact "$art" --release-tag "$ID" --repo "$REPO_SLUG")
+          should_open="false"
+          if [ "$PLAN_MODE" = "rel" ] || [ "$AUTO_OPEN_REGISTRY_PR" = "true" ]; then
+            should_open="true"
+          fi
+          if [ "$should_open" = "true" ]; then
+            if [ "${MOD_SHOTS_UPLOADED:-0}" -lt 1 ]; then
+              echo "::notice::Holding Horizon registry PR for ${ID}: no screenshots uploaded to GitHub release '${ID}'."
+              args+=(--dry-run)
+            elif [ -n "$HORIZON_MODS_PR_TOKEN" ]; then
               args+=(--open-pr)
               [ "$REGISTRY_PR_READY" = "true" ] && args+=(--ready)
             else
-              echo "::warning::AUTO_OPEN_REGISTRY_PR is enabled, but secret HORIZON_MODS_PR_TOKEN is not set. Running dry-run preview only."
+              echo "::warning::Horizon registry PR auto-open is active (${PLAN_MODE}), but secret HORIZON_MODS_PR_TOKEN is not set. Running dry-run preview only."
               args+=(--dry-run)
             fi
           else

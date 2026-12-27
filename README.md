@@ -3,14 +3,18 @@ Rust port of classic Tekkit and legacy FTB mods targeting the **[Horizon](https:
 
 ## Quick start & Contributing
 
-**Prerequisites:** [Claude Code CLI](https://claude.ai/code) (`claude`) + Minecraft: Java Edition **26.4.1** played once in the official launcher.
+**Prerequisites (Windows, macOS, Linux):**
+1. **Python 3.11+** ([python.org](https://www.python.org/downloads/))
+2. **Minecraft: Java Edition 26.4.1** launched once in the official launcher
 
 ```sh
 git clone https://github.com/JonathanLStoff/rekkit.git && cd rekkit
-make workit         # or ./workit.sh (macOS/Linux) / .\workit.cmd (Windows) without make
+./workit.sh          # macOS / Linux
+.\workit.cmd         # Windows (PowerShell / CMD)
+make workit          # any OS if GNU make is installed
 ```
 
-`make workit` bootstraps everything else automatically on a fresh clone (Rust, Python 3, Pillow, JDK 25, `issuectl`, the `horizon` submodule, modpacks, Horizon build, and Minecraft 26.4.1 resources), then loops through porting mods (`make swam-inf`), renaming completed mods (`make rename-mod`), and replacing copied textures/sounds (`make assets-inf`; pass `ASSET_TOOL=agy` or run `make assets-agy-inf` to use `agy`). When Claude hits a usage limit, it automatically waits until the reset time and resumes.
+Preflight (`scripts/preflight.py`) runs **first** before anything can crash — it checks Python 3.11+ and Minecraft 26.4.1 upfront, auto-installs Git/Bash, C compiler/linker, Linux audio/udev/Xvfb libs, Rust 1.90+, JDK 25, Pillow, Claude Code CLI (`claude`), `make`, `rsvg-convert`, and `issuectl`, verifies Claude sign-in, and finishes `setup.py` (Horizon submodule, modpacks, Horizon build, and 26.4.1 game resources). Then it loops through porting mods (`make swam-inf`), renaming completed mods (`make rename-mod`), replacing copied textures/sounds (`make assets-inf`; pass `ASSET_TOOL=agy` to use `agy`), and capturing Horizon screenshots into `mods/<id>/screenshots/`. All that remains for a human before Horizon registry publishing is playtesting and running `python scripts/rename_mod.py <id> --approve`. When Claude hits a usage limit, it automatically waits until the reset time and resumes.
 
 For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Windows) and see [CONTRIBUTING.md](CONTRIBUTING.md) and [the board](planning/fleet-board.md).
 

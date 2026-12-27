@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # make workit: End-to-end contributor workflow for Rekkit:
-#   0. Check build environment (`scripts/setup.py --check`, cargo, claude/agy, python, CARGO_TARGET_DIR)
+#   0. Cross-platform preflight + auto-bootstrap (`scripts/preflight.py` + `scripts/setup.py`)
+#      Checks Python 3.11+ & Minecraft 26.4.1 upfront; auto-installs Git, C linker, Rust, JDK 25,
+#      Claude Code, Pillow, make, rsvg-convert, issuectl, submodule, modpacks, Horizon & resources.
 #   1. Run `make swam-inf` (Opus 5.6 orchestrator + Haiku workers) until a mod completes
 #   2. Prompt for Rust-themed name switch (`scripts/rename_mod.py`)
 #   3. Run asset replacement (`scripts/qa/run-assets.sh`, default Claude; ASSET_TOOL=agy for agy)
-#   4. Repeat for the next mod until interrupted or usage limit is hit
+#   4. Capture verified screenshots into `mods/<new_mod>/screenshots/` (`scripts/registry_bundle.py`)
+#   5. Repeat for the next mod until interrupted or usage limit is hit
 set -uo pipefail
 
 MOD_ARG="${MOD:-}"
 ASSET_TOOL="${ASSET_TOOL:-claude}"
 LIMIT_WAIT_SECONDS="${LIMIT_WAIT_SECONDS:-18000}"
 DRY_RUN="${DRY_RUN:-0}"
+ALLOW_NO_MC="${ALLOW_NO_MC:-0}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -18,6 +22,7 @@ while [ $# -gt 0 ]; do
     --asset-tool) ASSET_TOOL="$2"; shift 2 ;;
     --limit-wait-seconds) LIMIT_WAIT_SECONDS="$2"; shift 2 ;;
     --no-limit-wait) LIMIT_WAIT_SECONDS=0; shift ;;
+    --allow-no-minecraft) ALLOW_NO_MC=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
   esac
@@ -26,91 +31,35 @@ done
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-# Make sure user-local Cargo / Python bins are on PATH (fresh installs on Windows/macOS/Linux).
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+# Make sure user-local Cargo / Python / Homebrew bins are on PATH.
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-IS_WIN=0
-case "$(uname -s 2>/dev/null || echo '')" in
-  MINGW*|MSYS*|CYGWIN*) IS_WIN=1 ;;
-esac
+QA_DIR="$ROOT/tmp/qa"
+mkdir -p "$QA_DIR"
 
-bootstrap_tool() {
-  local name="$1" check_cmd="$2" win_id="$3" brew_pkg="$4" apt_pkg="$5" dnf_pkg="${6:-$5}" pacman_pkg="${7:-$5}"
-  if eval "$check_cmd" >/dev/null 2>&1; then
-    return 0
-  fi
-  if [ "$DRY_RUN" = 1 ]; then
-    echo "[workit] DRY RUN: missing $name (would auto-install)."
-    return 0
-  fi
-  echo "[workit] Auto-installing missing prerequisite: $name..."
-  if [ "$IS_WIN" = 1 ] && command -v winget >/dev/null 2>&1 && [ -n "$win_id" ]; then
-    winget install --id "$win_id" -e --accept-source-agreements --accept-package-agreements || true
-  elif command -v brew >/dev/null 2>&1 && [ -n "$brew_pkg" ]; then
-    brew install $brew_pkg || true
-  elif command -v apt-get >/dev/null 2>&1 && [ -n "$apt_pkg" ]; then
-    sudo apt-get update -qq && sudo apt-get install -y $apt_pkg || true
-  elif command -v dnf >/dev/null 2>&1 && [ -n "$dnf_pkg" ]; then
-    sudo dnf install -y $dnf_pkg || true
-  elif command -v pacman >/dev/null 2>&1 && [ -n "$pacman_pkg" ]; then
-    sudo pacman -S --noconfirm --needed $pacman_pkg || true
-  fi
-}
-
-echo "=== [workit] Step 0: Bootstrapping & checking build environment ==="
-if ! command -v claude >/dev/null 2>&1; then
-  echo "ERROR: claude CLI not found on PATH. Install Claude Code first: https://claude.ai/code" >&2
-  exit 1
-fi
-if [ "$ASSET_TOOL" = "agy" ] && ! command -v agy >/dev/null 2>&1; then
-  echo "ERROR: agy CLI not found on PATH (needed for ASSET_TOOL=agy)." >&2
-  exit 1
-fi
-
-# Auto-install make, Rust, Python 3, Pillow, JDK 25, rsvg-convert, and issuectl if missing on a fresh machine.
-bootstrap_tool "make" "command -v make" "ezwinports.make" "make" "make" "make" "make"
-bootstrap_tool "rsvg-convert" "command -v rsvg-convert" "" "librsvg" "librsvg2-bin" "librsvg2-tools" "librsvg"
-
-if ! command -v cargo >/dev/null 2>&1; then
-  if [ "$DRY_RUN" = 1 ]; then
-    echo "[workit] DRY RUN: missing cargo (would auto-install via rustup)."
-  elif [ "$IS_WIN" = 1 ]; then
-    bootstrap_tool "Rust (rustup)" "command -v cargo" "Rustlang.Rustup" "" ""
-    export PATH="$USERPROFILE/.cargo/bin:$HOME/.cargo/bin:$PATH"
-  else
-    echo "[workit] Auto-installing Rust via rustup..."
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y || true
-    export PATH="$HOME/.cargo/bin:$PATH"
-  fi
-fi
-command -v cargo >/dev/null 2>&1 || { echo "ERROR: cargo still not on PATH. Restart your terminal after Rust finishes installing." >&2; exit 1; }
-
-PYTHON="$("$ROOT/scripts/fleet/python.sh" 2>/dev/null || command -v python3 || command -v python || true)"
+echo "=== [workit] Step 0: Preflight & environment bootstrap ==="
+PYTHON="$("$ROOT/scripts/fleet/python.sh" 2>/dev/null || true)"
 if [ -z "$PYTHON" ]; then
-  bootstrap_tool "Python 3" "command -v python3 || command -v python" "Python.Python.3.13" "python@3.13" "python3 python3-pip" "python3 python3-pip" "python python-pip"
-  PYTHON="$("$ROOT/scripts/fleet/python.sh" 2>/dev/null || command -v python3 || command -v python || true)"
-fi
-[ -n "$PYTHON" ] || { echo "ERROR: Python 3.11+ not found on PATH. Restart your terminal after Python installs." >&2; exit 1; }
-
-if ! "$PYTHON" -c "import PIL" >/dev/null 2>&1 && [ "$DRY_RUN" != 1 ]; then
-  echo "[workit] Installing Python Pillow (needed for texture & GUI scripts)..."
-  "$PYTHON" -m pip install --user --break-system-packages -q pillow 2>/dev/null || \
-    "$PYTHON" -m pip install --user -q pillow 2>/dev/null || \
-    "$PYTHON" -m pip install -q pillow || true
+  echo "ERROR: Python 3.11+ is required before running workit." >&2
+  echo "  Windows: winget install Python.Python.3.13" >&2
+  echo "  macOS:   brew install python@3.13  (or https://www.python.org/downloads/)" >&2
+  echo "  Linux:   sudo apt install python3.12" >&2
+  exit 1
 fi
 
-if ! command -v java >/dev/null 2>&1; then
-  bootstrap_tool "JDK 25" "command -v java" "EclipseAdoptium.Temurin.25.JDK" "--cask temurin@25" "openjdk-25-jdk" "java-25-openjdk-devel" "jdk-openjdk"
-fi
-
-if ! command -v issuectl >/dev/null 2>&1; then
+PREFLIGHT_ENV="$QA_DIR/preflight.env"
+if [ "${REKKIT_PREFLIGHT_DONE:-0}" != "1" ]; then
+  pf_args=(--asset-tool "$ASSET_TOOL" --write-env "$PREFLIGHT_ENV")
   if [ "$DRY_RUN" = 1 ]; then
-    echo "[workit] DRY RUN: missing issuectl (would install via cargo install issuectl)."
+    pf_args+=(--dry-run)
   else
-    echo "[workit] Auto-installing issuectl via cargo..."
-    cargo install issuectl || true
+    pf_args+=(--bootstrap)
   fi
+  [ "$ALLOW_NO_MC" = 1 ] && pf_args+=(--allow-no-minecraft)
+  "$PYTHON" "$ROOT/scripts/preflight.py" "${pf_args[@]}" || exit 1
 fi
+# Source refreshed PATH / JAVA_HOME / HORIZON_MINECRAFT_DIR from preflight
+[ -f "$PREFLIGHT_ENV" ] && source "$PREFLIGHT_ENV"
 
 if [ -z "${CARGO_TARGET_DIR:-}" ] && [ -f "$ROOT/.env" ]; then
   env_ctd="$(grep -E '^[[:space:]]*CARGO_TARGET_DIR=' "$ROOT/.env" | tail -n 1 | cut -d= -f2- | tr -d '\r"'"'" )"
@@ -123,17 +72,17 @@ if [ -f "$ROOT/mods/rustpower_2/native/gen_runtime.py" ]; then
     "$PYTHON" "$ROOT/mods/rustpower_2/native/gen_runtime.py" >/dev/null
 fi
 
-"$PYTHON" "$ROOT/scripts/setup.py" --check --skip-smoke
+"$PYTHON" "$ROOT/scripts/setup.py" --check --skip-smoke --skip-mod-tests
 doc_rc=$?
 case "$doc_rc" in
   0) echo "[workit] Environment check passed." ;;
-  2) echo "[workit] Environment ready for coding/building (note the '!' manual step above for live game tests)." ;;
+  2) echo "[workit] Environment ready (see any '!' note above)." ;;
   3)
     if [ "$DRY_RUN" = 1 ]; then
-      echo "[workit] DRY RUN: setup.py --check --skip-smoke returned 3 (would run setup.py --skip-smoke automatically)."
+      echo "[workit] DRY RUN: setup.py --check --skip-smoke --skip-mod-tests returned 3 (would run setup.py automatically)."
     else
-      echo "[workit] Running setup.py --skip-smoke to finish machine setup..."
-      "$PYTHON" "$ROOT/scripts/setup.py" --skip-smoke || { echo "ERROR: setup.py failed." >&2; exit 1; }
+      echo "[workit] Running setup.py --skip-smoke --skip-mod-tests to finish machine setup..."
+      "$PYTHON" "$ROOT/scripts/setup.py" --skip-smoke --skip-mod-tests || { echo "ERROR: setup.py failed." >&2; exit 1; }
     fi
     ;;
   *)
@@ -148,14 +97,14 @@ if [ "$DRY_RUN" = 1 ]; then
   echo "  1. Swarm port:      bash scripts/qa/run-swarm.sh --until-limit --limit-wait-seconds $LIMIT_WAIT_SECONDS --stop-on-mod-complete ${MOD_ARG:+--mod $MOD_ARG}"
   echo "  2. Name switch:     $PYTHON scripts/rename_mod.py <completed_mod>"
   echo "  3. Asset converter: bash scripts/qa/run-assets.sh --tool $ASSET_TOOL --limit-wait-seconds $LIMIT_WAIT_SECONDS --mod <renamed_mod> --stop-on-mod-complete"
+  echo "  4. Screenshots:     $PYTHON scripts/registry_bundle.py --mod <renamed_mod> --ai none -> mods/<renamed_mod>/screenshots/"
+  echo "  5. Human gate:      playtest <renamed_mod>, then run: $PYTHON scripts/rename_mod.py <renamed_mod> --approve"
   echo ""
   bash "$ROOT/scripts/qa/run-swarm.sh" --dry-run --limit-wait-seconds "$LIMIT_WAIT_SECONDS" ${MOD_ARG:+--mod "$MOD_ARG"}
   bash "$ROOT/scripts/qa/run-assets.sh" --tool "$ASSET_TOOL" --dry-run --limit-wait-seconds "$LIMIT_WAIT_SECONDS" ${MOD_ARG:+--mod "$MOD_ARG"}
   exit 0
 fi
 
-QA_DIR="$ROOT/tmp/qa"
-mkdir -p "$QA_DIR"
 FINISHED_FLAG="$QA_DIR/.workit-finished-mod"
 
 while true; do
@@ -206,11 +155,45 @@ PY
     exit 42
   fi
 
+  echo "=== [workit] Stage 4: Capturing Horizon screenshots for $NEW_MOD ==="
+  BIN_DIR=""
+  if [ -f "$QA_DIR/bins_${NEW_MOD}.txt" ]; then
+    cand="$(tr -d '\r\n' <"$QA_DIR/bins_${NEW_MOD}.txt")"
+    [ -d "$cand" ] && BIN_DIR="$cand"
+  fi
+  if [ -z "$BIN_DIR" ] && [ -f "$ROOT/scripts/qa/native_build.sh" ]; then
+    echo "[workit] Building Horizon native client for $NEW_MOD screenshots..."
+    if bash "$ROOT/scripts/qa/native_build.sh" --mod "$NEW_MOD" >/dev/null 2>&1; then
+      [ -f "$QA_DIR/bins_${NEW_MOD}.txt" ] && BIN_DIR="$(tr -d '\r\n' <"$QA_DIR/bins_${NEW_MOD}.txt")"
+    fi
+  fi
+  if "$PYTHON" "$ROOT/scripts/registry_bundle.py" --mod "$NEW_MOD" --ai none ${BIN_DIR:+--bin-dir "$BIN_DIR"}; then
+    mkdir -p "$ROOT/mods/$NEW_MOD/screenshots"
+    copied_shots="$("$PYTHON" - "$ROOT/target/registry/$NEW_MOD/screenshots" "$ROOT/mods/$NEW_MOD/screenshots" <<'PY'
+import pathlib, shutil, sys
+src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+n = 0
+if src.is_dir():
+    for p in sorted(src.iterdir()):
+        if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg") and p.stat().st_size <= 1024 * 1024:
+            shutil.copy2(p, dst / p.name)
+            n += 1
+print(n)
+PY
+)"
+    echo "[workit] Saved ${copied_shots:-0} verified screenshot(s) to mods/$NEW_MOD/screenshots/."
+  else
+    echo "[workit] WARNING: Automatic screenshot capture for $NEW_MOD did not finish (missing MC 26.4.1 resources or offscreen render failed). Add PNG/JPG <= 1 MiB to mods/$NEW_MOD/screenshots/ before approving."
+  fi
+
   # Record the renamed mod ID as completed so the next pass advances directly to the next mod.
   touch "$QA_DIR/swarm-completed.txt"
   if ! grep -Fxq "$NEW_MOD" "$QA_DIR/swarm-completed.txt"; then
     printf '%s\n' "$NEW_MOD" >>"$QA_DIR/swarm-completed.txt"
   fi
   "$PYTHON" "$ROOT/scripts/update_readme_progress.py" || true
-  echo "=== [workit] Finished $NEW_MOD (ported, renamed, assets converted). Advancing to next mod... ==="
+  echo "=== [workit] Finished $NEW_MOD (ported, renamed, assets + screenshots ready). ==="
+  echo "[workit] Human approval required before Horizon PR: playtest $NEW_MOD, then run:"
+  echo "         python scripts/rename_mod.py $NEW_MOD --approve"
+  echo "[workit] Advancing to next mod..."
 done

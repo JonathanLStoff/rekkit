@@ -263,12 +263,13 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     stamp_path = target_dir / "rekkit-release.json"
     stamp = {
         "brand_approved": True,
+        "human_approved": False,
         "mod_id": new_id,
         "display_name": new_display,
         "original_id": old_id,
         "original_display_name": old_display,
     }
-    print(f"  write mods/{new_id}/rekkit-release.json (brand_approved=true)")
+    print(f"  write mods/{new_id}/rekkit-release.json (brand_approved=true, human_approved=false — run --approve after playtest)")
     if not dry_run:
         stamp_path.write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
 
@@ -300,8 +301,23 @@ def main() -> int:
     ap.add_argument("--suggest", action="store_true", help="Print the suggested Rust name and exit")
     ap.add_argument("--name", help="Approved display name (e.g. 'RustPower 2')")
     ap.add_argument("--id", dest="new_id", help="Approved mod ID / namespace (default: slug of --name)")
+    ap.add_argument("--approve", action="store_true", help="Mark mod as human_approved=true for Horizon release")
     ap.add_argument("--dry-run", action="store_true", help="Preview changes without modifying files")
     args = ap.parse_args()
+
+    if args.approve:
+        import datetime
+        mod_dir = MODS_ROOT / args.mod_id
+        if not mod_dir.is_dir():
+            raise SystemExit(f"Mod folder not found: {mod_dir}")
+        sp = mod_dir / "rekkit-release.json"
+        data = json.loads(sp.read_text(encoding="utf-8")) if sp.is_file() else {"mod_id": args.mod_id}
+        data["human_approved"] = True
+        data["human_approved_at"] = datetime.date.today().isoformat()
+        if not args.dry_run:
+            sp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        print(f"Approved {args.mod_id} for Horizon release ({sp.relative_to(ROOT)}).")
+        return 0
 
     saved = load_saved_names()
     if args.mod_id in saved:

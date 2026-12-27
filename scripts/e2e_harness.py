@@ -1060,7 +1060,11 @@ def minecraft_dir(explicit: str | None = None) -> Path:
         return Path.home() / "Library" / "Application Support" / "minecraft"
     if sys.platform.startswith("win"):
         return Path(os.environ.get("APPDATA", "")) / ".minecraft"
-    return Path.home() / ".minecraft"
+    default = Path.home() / ".minecraft"
+    flatpak = Path.home() / ".var" / "app" / "com.mojang.Minecraft" / ".minecraft"
+    if not minecraft_installed(default) and minecraft_installed(flatpak):
+        return flatpak
+    return default
 
 
 def minecraft_installed(mc: Path) -> bool:

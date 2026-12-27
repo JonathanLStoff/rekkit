@@ -55,7 +55,7 @@ class Report:
         print(f"  {MARK[state]} {step}: {detail or state}", flush=True)
         return state
 
-    def print(self) -> int:
+    def print(self, *, check: bool = False) -> int:
         print("\n" + "=" * 72 + "\nRekkit setup summary\n" + "=" * 72)
         for step, state, detail in self.rows:
             print(f"{MARK[state]} {step:<22} {state:<15} {detail}")
@@ -63,6 +63,9 @@ class Report:
         if FAILED in states:
             print(f"\nA step failed. Fix the ✗ line above and run {RERUN} again.")
             return 1
+        if check and TODO in states:
+            print(f"\nNot finished: run {RERUN} to do the · lines.")
+            return 3
         if NEEDS_PERSON in states:
             print("\nThe ! lines need a person (agents: tell the user exactly what they say, then keep "
                   "working on what does not need them)." + (f" Run {RERUN} for the · lines." if TODO in states
@@ -534,6 +537,7 @@ def main() -> int:
     parser.add_argument("--skip-packs", action="store_true", help="Do not download the three modpacks")
     parser.add_argument("--skip-build", action="store_true", help="Do not build Horizon (and skip the live test)")
     parser.add_argument("--skip-smoke", action="store_true", help="Do not boot the game at the end")
+    parser.add_argument("--skip-mod-tests", action="store_true", help="Do not run cargo test across all mods during bootstrap")
     parser.add_argument("--minecraft-dir", help="Official launcher game directory, if not the default")
     parser.add_argument("--server-jar", help="A 26.4.1 server jar you already have (else it is fetched)")
     parser.add_argument("--mcp-only", action="store_true", help="Only install the MCP tools and write .mcp.json "
@@ -548,7 +552,7 @@ def main() -> int:
     r = Report()
     tools = check_tools(r)
     if not tools and not args.check:
-        return r.print()
+        return r.print(check=args.check)
     if step_submodule(r, args.check):
         step_env(r, args.check)
         step_agents(r, args.check)
@@ -557,12 +561,12 @@ def main() -> int:
         step_port_tools(r, args.check)
         step_mcp_tools(r, args.check)
         step_git_hooks(r, args.check)
-        mods_ok = step_mods(r, args.check)
+        mods_ok = True if args.skip_mod_tests else step_mods(r, args.check)
         step_packs(r, args.check, args.skip_packs)
         built = mods_ok and step_build(r, args.check, args.skip_build)
         ready = step_resources(r, args.check, args) if built or args.check else False
         step_smoke(r, args.check, args.skip_smoke or args.skip_build, ready and built)
-    return r.print()
+    return r.print(check=args.check)
 
 
 if __name__ == "__main__":

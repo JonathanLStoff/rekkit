@@ -1,10 +1,14 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-where bash >nul 2>&1
-if errorlevel 1 (
-  echo [workit] Git Bash not found on PATH. Install Git for Windows: https://git-scm.com/download/win
+set "RK_PY="
+py -3 --version >nul 2>&1 && set "RK_PY=py -3"
+if not defined RK_PY python --version >nul 2>&1 && set "RK_PY=python"
+if not defined RK_PY (
+  echo [workit] Python 3.11 or newer is required.
+  echo   Install it with: winget install Python.Python.3.13
+  echo   Or download from: https://www.python.org/downloads/
   exit /b 1
 )
-bash "%~dp0scripts\qa\run-workit.sh" %*
+%RK_PY% "%~dp0scripts\preflight.py" --launch %*
 exit /b %ERRORLEVEL%

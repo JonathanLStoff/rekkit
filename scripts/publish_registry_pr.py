@@ -176,6 +176,7 @@ def render_new_entry(
     source_url: str,
     categories: list[str],
     tags: list[str],
+    screenshots: list[str],
     pubkey: str | None,
     version_block: str,
 ) -> str:
@@ -200,6 +201,8 @@ def render_new_entry(
         f"source = {toml_str(source_url)}",
         f'icon = "icons/{mod_id}.png"',
     ])
+    if screenshots:
+        lines.append(f"screenshots = {json.dumps(screenshots, ensure_ascii=False)}")
     if pubkey:
         lines.append(f"key = {toml_str(pubkey)}")
     lines.extend([
@@ -210,6 +213,39 @@ def render_new_entry(
         "",
     ])
     return "\n".join(lines)
+
+
+def collect_mod_screenshots(mod_id: str) -> list[Path]:
+    """Return up to 8 valid PNG/JPEG screenshots (<= 1 MiB each) under mods/<id>/screenshots/."""
+    sdir = ROOT / "mods" / mod_id / "screenshots"
+    if not sdir.is_dir():
+        return []
+    out: list[Path] = []
+    for p in sorted(sdir.iterdir()):
+        if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg") and 0 < p.stat().st_size <= 1024 * 1024:
+            out.append(p)
+    return out[:8]
+
+
+def check_horizon_release_gates(mod_id: str) -> tuple[bool, list[str], list[Path]]:
+    """Verify both required gates for Horizon registry release: human_approved=true AND >=1 screenshot."""
+    reasons: list[str] = []
+    mod_dir = ROOT / "mods" / mod_id
+    stamp_path = mod_dir / "rekkit-release.json"
+    stamp = {}
+    if stamp_path.is_file():
+        try:
+            stamp = json.loads(stamp_path.read_text(encoding="utf-8"))
+        except ValueError:
+            stamp = {}
+    if not stamp.get("brand_approved"):
+        reasons.append(f"brand_approved is not true in mods/{mod_id}/rekkit-release.json (run `make rename-mod MOD={mod_id}`)")
+    if not stamp.get("human_approved"):
+        reasons.append(f"human_approved is not true in mods/{mod_id}/rekkit-release.json (playtest then run `python scripts/rename_mod.py {mod_id} --approve`)")
+    shots = collect_mod_screenshots(mod_id)
+    if not shots:
+        reasons.append(f"no screenshots (<=1 MiB PNG/JPG) found in mods/{mod_id}/screenshots/ (run `make workit` or `scripts/registry_bundle.py --mod {mod_id}`)")
+    return len(reasons) == 0, reasons, shots
 
 
 def merge_version_into_existing(existing_toml: str, version: str, sha256: str, version_block: str) -> tuple[str, bool]:
@@ -255,6 +291,10 @@ def main() -> int:
     env = dict(os.environ)
     if env.get("HORIZON_MODS_PR_TOKEN"):
         env["GH_TOKEN"] = env["HORIZON_MODS_PR_TOKEN"]
+
+    # 0. Check per-mod Horizon release gates (human_approved + screenshots)
+    gates_ok, gate_reasons, shot_files = check_horizon_release_gates(mod_id)
+    shot_rel_paths = [f"screenshots/{mod_id}/{p.name}" for p in shot_files]
 
     # 1. Inspect the built .hmod archive
     art_bytes = art.read_bytes()
@@ -326,6 +366,7 @@ def main() -> int:
             source_url=source_url,
             categories=normalize_categories(list(meta.get("categories") or ["Technology"])),
             tags=normalize_tags(list(meta.get("tags") or [])),
+            screenshots=shot_rel_paths,
             pubkey=pubkey,
             version_block=version_block,
         )
@@ -349,6 +390,8 @@ def main() -> int:
         f"- **SHA-256:** `{sha256}`\n"
         f"- **Size:** `{len(art_bytes)}` bytes\n"
         f"- **Pinned SDK:** `native-1/{horizon_pin}/{mixins_pin}`\n"
+        f"- **Screenshots:** `{len(shot_files)}` file(s) (`{', '.join(p.name for p in shot_files) or 'none'}`)\n"
+        f"- **Human approved:** `{'yes' if gates_ok else 'NO — blocked'}`\n"
         f"- **Source:** {source_url}\n"
         + (f"\n> {rev_note}\n" if rev_note else "")
     )
@@ -360,12 +403,18 @@ def main() -> int:
     (preview_dir / "pr-body.md").write_text(pr_body, encoding="utf-8")
     if icon_src.is_file():
         shutil.copy2(icon_src, preview_dir / f"{mod_id}.png")
+    if shot_files:
+        p_shots = preview_dir / "screenshots"
+        p_shots.mkdir(exist_ok=True)
+        for sf_p in shot_files:
+            shutil.copy2(sf_p, p_shots / sf_p.name)
 
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as sf:
             sf.write(
                 f"\n#### Horizon registry entry (`{UPSTREAM_REPO}` → `mods/{mod_id}.toml`)\n"
+                f"- **Horizon release gate:** {'PASS (human_approved + ' + str(len(shot_files)) + ' screenshot(s))' if gates_ok else 'HOLD — ' + '; '.join(gate_reasons)}\n"
                 f"- **Release URL (for PR body):** {download_url}\n"
                 f"- **SHA-256:** `{sha256}`\n"
                 + (f"- **SDK rev note:** {rev_note}\n" if rev_note else "")
@@ -374,9 +423,16 @@ def main() -> int:
 
     if args.dry_run or not args.open_pr:
         print(f"[DRY RUN] Generated registry PR preview in {preview_dir.relative_to(ROOT).as_posix()}")
+        print(f"  Gates:    {'PASS' if gates_ok else 'HOLD (' + '; '.join(gate_reasons) + ')'}")
         print(f"  PR Title: {pr_title}")
         print(f"  TOML:     {preview_dir / (mod_id + '.toml')}")
         print(f"  Icon:     {preview_dir / (mod_id + '.png')}")
+        print(f"  Shots:    {len(shot_files)} ({', '.join(p.name for p in shot_files)})")
+        return 0
+
+    if not gates_ok:
+        for reason in gate_reasons:
+            print(f"::notice::Holding Horizon registry PR for {mod_id}: {reason}")
         return 0
 
     if not changed:
@@ -408,11 +464,19 @@ def main() -> int:
 
         (work / "mods").mkdir(exist_ok=True)
         (work / "mods" / f"{mod_id}.toml").write_text(toml_text, encoding="utf-8")
+        add_paths = [f"mods/{mod_id}.toml"]
         if icon_src.is_file():
             (work / "icons").mkdir(exist_ok=True)
             shutil.copy2(icon_src, work / "icons" / f"{mod_id}.png")
+            add_paths.append(f"icons/{mod_id}.png")
+        if shot_files:
+            shot_dst = work / "screenshots" / mod_id
+            shot_dst.mkdir(parents=True, exist_ok=True)
+            for sf_p in shot_files:
+                shutil.copy2(sf_p, shot_dst / sf_p.name)
+                add_paths.append(f"screenshots/{mod_id}/{sf_p.name}")
 
-        run_git(["add", f"mods/{mod_id}.toml"] + ([f"icons/{mod_id}.png"] if icon_src.is_file() else []), cwd=work, env=env)
+        run_git(["add", *add_paths], cwd=work, env=env)
         status = run_git(["status", "--porcelain"], cwd=work, env=env).stdout.strip()
         if not status:
             print(f"No diff against {UPSTREAM_REPO}:main for {mod_id}; skipping PR.")
