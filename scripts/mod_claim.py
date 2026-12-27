@@ -142,6 +142,15 @@ def cmd_list(args: argparse.Namespace) -> int:
     return 0
 
 
+def claim_tree(remote: str) -> str:
+    """Reuse main's existing tree (zero extra Git objects) so GitHub Actions triggers coord-sheet.yml on claims/*."""
+    for ref in (f"{remote}/main^{{tree}}", "HEAD^{tree}"):
+        r = git("rev-parse", "--verify", ref)
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip()
+    return EMPTY_TREE
+
+
 def cmd_claim(args: argparse.Namespace) -> int:
     mod_id = args.mod.strip()
     ident = local_identity()
@@ -162,7 +171,7 @@ def cmd_claim(args: argparse.Namespace) -> int:
         "base_sha": base_sha,
     }
 
-    commit_res = git("commit-tree", EMPTY_TREE, input_text=json.dumps(payload, separators=(",", ":")) + "\n")
+    commit_res = git("commit-tree", claim_tree(args.remote), input_text=json.dumps(payload, separators=(",", ":")) + "\n")
     if commit_res.returncode != 0:
         print(f"ERROR: git commit-tree failed: {commit_res.stderr.strip()}", file=sys.stderr)
         return 1
