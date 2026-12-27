@@ -8,7 +8,7 @@
 | 6 | Thermal Expansion | Processing machines and energy systems |
 | 7 | Forestry | Automated farming and production chains |
 | 8 | RustBM (ICBM) & Voltz/Mekanism Companions | ICBM, Atomic Science, Assembly Line, Electric Expansion, Basic Components, Fluid Mechanics, MRFS (interop with `mekanism_horizon`) |
-| 9 | Blood Rust (Blood Magic) | Agrarian Skies 2 blood altar, LP soul network, sigils, rituals, bound tools/armor, and alchemy |
+| 9 | Blood Rust (Blood Magic) & Agrarian Skies 2 Suite | Blood Magic, Tinkers' Construct (+ addons), MineFactory Reloaded, Thermal Foundation/Dynamics/Arsenal, Botania, Thaumcraft/AE2/Bees connectors, Storage Drawers/JABBA/Refined Relocation, and utility/decor mods |
 
 ## Provided by Horizon Registry (Do Not Port)
 
@@ -24,6 +24,9 @@ These mods are already ported on [playhorizon.dev/mods](https://playhorizon.dev/
 | Big Reactors | `bigreactors` (Extreme Reactors) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
 | Chisel | `chisel` (Chisel Reborn) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
 | Minimap & Chunk Claiming | `chunkmap` (Chunk Map) | All 4 packs | Replaces Rei's/JourneyMap + adds FTB-style chunk claiming & force-loading (26.4.1) |
+| BiblioCraft | `bibliocraft` (Bibliocraft Legacy) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
+| WAILA | `waila` (Waila) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
+| FastLeafDecay | `accelerateddecay` (Accelerated Decay) | Agrarian, Combined | Native Horizon fast leaf decay port (26.4.1) |
 
 ## Planned for Later
 
