@@ -144,7 +144,7 @@ def cmd_list(args: argparse.Namespace) -> int:
 
 def claim_tree(remote: str) -> str:
     """Reuse main's existing tree (zero extra Git objects) so GitHub Actions triggers coord-sheet.yml on claims/*."""
-    for ref in (f"{remote}/main^{{tree}}", "HEAD^{tree}"):
+    for ref in (f"{remote}/main:", "HEAD:"):
         r = git("rev-parse", "--verify", ref)
         if r.returncode == 0 and r.stdout.strip():
             return r.stdout.strip()
