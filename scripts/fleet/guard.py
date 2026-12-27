@@ -905,24 +905,24 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
 
 
 def my_claims() -> list[str]:
-    """The mods this person holds an unexpired claim on, from the claims/* branches git last saw: no network
+    """The mods this person holds an unexpired claim on, from the claims/* refs git last saw: no network
     and no `gh`, since every session start waits for this."""
     import mod_claim  # lazy: only prime needs it (scripts/, beside version_sync)
     me = {"email": mod_claim.git("config", "user.email").stdout.strip()}
-    prefix = "refs/remotes/origin/claims/"
-    refs = mod_claim.git("for-each-ref", "--format=%(refname)%00%(contents)%1e", prefix)
-    mine = []
-    for block in refs.stdout.split("\x1e") if refs.returncode == 0 else []:
-        ref, _, body = block.strip().partition("\x00")
-        try:
-            claim = json.loads(body)
-        except ValueError:
-            continue
-        if not isinstance(claim, dict):
-            continue
-        expires = mod_claim.parse_iso(claim.get("expires_at"))
-        if mod_claim.is_same_owner(claim, me) and not (expires and expires <= mod_claim.utc_now()):
-            mine.append(ref.removeprefix(prefix))
+    mine: set[str] = set()
+    for prefix in (mod_claim.REMOTE_PREFIX, "refs/remotes/origin/claims/"):
+        refs = mod_claim.git("for-each-ref", "--format=%(refname)%00%(contents)%1e", prefix)
+        for block in refs.stdout.split("\x1e") if refs.returncode == 0 else []:
+            ref, _, body = block.strip().partition("\x00")
+            try:
+                claim = json.loads(body)
+            except ValueError:
+                continue
+            if not isinstance(claim, dict):
+                continue
+            expires = mod_claim.parse_iso(claim.get("expires_at"))
+            if mod_claim.is_same_owner(claim, me) and not (expires and expires <= mod_claim.utc_now()):
+                mine.add(ref.removeprefix(prefix))
     return sorted(mine)
 
 

@@ -192,6 +192,7 @@ def cmd_claim(args: argparse.Namespace) -> int:
     if push.returncode != 0:
         print(f"LOCKED: failed to claim {mod_id} (concurrent claim or push error): {push.stderr.strip()}", file=sys.stderr)
         return 2
+    git("update-ref", f"{REMOTE_PREFIX}{mod_id}", new_oid)
 
     action = "Renewed" if (existing and is_same_owner(existing, ident)) else "Claimed"
     print(f"{action} {mod_id} as {ident['github_user']} (expires {payload['expires_at']})")
@@ -217,6 +218,8 @@ def cmd_release(args: argparse.Namespace) -> int:
     if push.returncode != 0:
         print(f"ERROR releasing {mod_id}: {push.stderr.strip()}", file=sys.stderr)
         return 1
+    git("update-ref", "-d", f"{REMOTE_PREFIX}{mod_id}")
+    git("update-ref", "-d", f"refs/remotes/{args.remote}/claims/{mod_id}")
     print(f"Released claim on {mod_id}.")
     return 0
 
