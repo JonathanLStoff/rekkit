@@ -21,14 +21,25 @@ on:
       - "crates/**"
       - "scripts/package_hooks.py"
       - "scripts/pack_hpack.py"
+      - "scripts/publish_registry_pr.py"
       - "scripts/release_plan.py"
       - ".github/workflows/release-mods.yml"
   workflow_dispatch:
     inputs:
       horizon_rev:
-        description: "Published Horizon commit SHA (overrides HORIZON_REV repo variable; defaults to submodule HEAD)"
+        description: "Published Horizon commit SHA (or 'registry' to read horizon-rust/horizon-mods/.github/horizon-rev)"
         required: false
         type: string
+      open_registry_pr:
+        description: "Open/update 1 PR per mod on horizon-rust/horizon-mods (requires HORIZON_MODS_PR_TOKEN secret)"
+        required: false
+        default: false
+        type: boolean
+      registry_pr_ready:
+        description: "Open registry PRs as ready for review instead of draft"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -133,8 +144,12 @@ jobs:
         env:
           HORIZON_REV: ${{ inputs.horizon_rev || vars.HORIZON_REV }}
         run: |
+          if [ "$HORIZON_REV" = "registry" ]; then
+            HORIZON_REV="$(gh api repos/horizon-rust/horizon-mods/contents/.github/horizon-rev --jq '.content' | python -c 'import base64,sys; print(base64.b64decode(sys.stdin.read()).decode().strip())')"
+            echo "Resolved HORIZON_REV from horizon-rust/horizon-mods/.github/horizon-rev: $HORIZON_REV"
+          fi
           if [ -z "$HORIZON_REV" ]; then
-            echo "::warning::HORIZON_REV is not set; pinning to horizon/ submodule HEAD. Set repo variable HORIZON_REV or dispatch input horizon_rev to pin a published Horizon build."
+            echo "::warning::HORIZON_REV is not set; pinning to horizon/ submodule HEAD. Set repo variable HORIZON_REV (or 'registry') or dispatch input horizon_rev to pin a published Horizon build."
             python scripts/package_hooks.py "$ID"
           else
             echo "Pinning native mod package to Horizon revision: $HORIZON_REV"
@@ -232,59 +247,27 @@ jobs:
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
           echo "### Uploaded \`$(basename "$art")\` to \`$RELEASE_TAG\`" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Prepare Horizon registry version record
+      - name: Prepare / open Horizon registry PR (1 PR per mod)
         env:
           REPO_SLUG: ${{ github.repository }}
+          HORIZON_MODS_PR_TOKEN: ${{ secrets.HORIZON_MODS_PR_TOKEN }}
+          AUTO_OPEN_REGISTRY_PR: ${{ inputs.open_registry_pr || vars.AUTO_OPEN_REGISTRY_PR }}
+          REGISTRY_PR_READY: ${{ inputs.registry_pr_ready || vars.REGISTRY_PR_READY }}
         run: |
           art="target/release-artifacts/${ID}-${VERSION}.hmod"
-          rec="target/release-artifacts/${ID}-${VERSION}.registry.toml"
-          python - "$art" "$RELEASE_TAG" "$REPO_SLUG" "$rec" <<'PY'
-          import datetime, hashlib, os, sys, tomllib, zipfile
-          from pathlib import Path
-
-          art = Path(sys.argv[1])
-          tag, repo, out = sys.argv[2], sys.argv[3], Path(sys.argv[4])
-          data = art.read_bytes()
-          sha256 = hashlib.sha256(data).hexdigest()
-          with zipfile.ZipFile(art) as zf:
-              manifest = tomllib.loads(zf.read("horizon-mod.toml").decode("utf-8"))
-          native = manifest["native"]
-          sig_path = Path(f"{art}.minisig")
-          sig_block = ""
-          if sig_path.is_file():
-              sig_text = sig_path.read_text(encoding="utf-8").strip().replace('"""', '\\"\\"\\"')
-              sig_block = f'signature = """\n{sig_text}\n"""\n'
-          published = datetime.date.today().isoformat()
-          url = f"https://github.com/{repo}/releases/download/{tag}/{art.name}"
-          api = f"native-1/{native['horizon']}/{native['mixins']}"
-          snippet = (
-              "[[versions]]\n"
-              f'version = "{manifest["version"]}"\n'
-              f'published = "{published}"\n'
-              f'game = "{native["game"]}"\n'
-              f'api = "{api}"\n'
-              f'side = "{manifest.get("side", "both")}"\n'
-              'changelog = ""\n\n'
-              "[versions.file]\n"
-              f'name = "{art.name}"\n'
-              f'url = "{url}"\n'
-              f"size = {len(data)}\n"
-              f'sha256 = "{sha256}"\n'
-              + sig_block
-          )
-          out.write_text(snippet, encoding="utf-8")
-          print(snippet)
-          summary = os.environ.get("GITHUB_STEP_SUMMARY")
-          if summary:
-              with open(summary, "a", encoding="utf-8") as sf:
-                  sf.write(
-                      "\n#### Horizon registry record (`horizon-rust/horizon-mods` PR)\n"
-                      "> Note: `playhorizon.dev/mods` has no direct upload API for SDK `.hmod` files yet; "
-                      "submit this record in a PR to `horizon-rust/horizon-mods` (`mods/"
-                      f"{manifest['id']}.toml`).\n\n"
-                      "```toml\n" + snippet + "```\n"
-                  )
-          PY
+          args=(--mod "$ID" --artifact "$art" --release-tag "$RELEASE_TAG" --repo "$REPO_SLUG")
+          if [ "$AUTO_OPEN_REGISTRY_PR" = "true" ]; then
+            if [ -n "$HORIZON_MODS_PR_TOKEN" ]; then
+              args+=(--open-pr)
+              [ "$REGISTRY_PR_READY" = "true" ] && args+=(--ready)
+            else
+              echo "::warning::AUTO_OPEN_REGISTRY_PR is enabled, but secret HORIZON_MODS_PR_TOKEN is not set. Running dry-run preview only."
+              args+=(--dry-run)
+            fi
+          else
+            args+=(--dry-run)
+          fi
+          python scripts/publish_registry_pr.py "${args[@]}"
 
   hpack:
     needs: [plan, ensure-release, release]
