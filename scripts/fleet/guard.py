@@ -30,8 +30,10 @@ Checks a hook runs:
          a report instead of sending it straight back to look for work, and those waits do not count
          as idle. The agent may stop when the user cancels it, after `make fleet-stop`, or after
          MAX_IDLE_STOPS blocked stops in a row with no change in issues/ (a stuck agent).
-  prime  the tracker context (tracker.prime_text: the commands, the mod in progress) and, while a mod is in progress, its resume
-         page. Run at session start and after compaction (Claude Code's SessionStart covers both; agy's
+  prime  the tracker context (tracker.prime_text: the commands) and which mod is this session's: the one it
+         already conducts, with its resume page (a compacted conductor carries on); else the mods this person
+         holds a claim on (`make claim`), as information; else only what is in progress, which may be
+         another person's. Only the first tells the session it conducts. Run at session start and after compaction (Claude Code's SessionStart covers both; agy's
          SessionStart; opencode's plugin puts it in the main session's system prompt and on compaction),
          so no agent loads it itself and role subagents get none of it.
 
@@ -77,8 +79,17 @@ ISSUECTL_CMD = re.compile(r"(?<![\w./-])issuectl(?:\s|$)")
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?^\s*\2\s*$", re.S | re.M)
 # Commands only the conductor runs: a session resumed after a crash or /clear (fleet-resume) or that
 # dispatches tickets conducts the mod as surely as one that ran fleet-start.
-FLEET_START = re.compile(r"(?:make\s+fleet-(?:start|resume|dispatch)\s+(?:\w+=\S*\s+)*MOD=|guard\.py\s+claim\s+"
-                         r"|resume\.py\s+|dispatch\.py\s+)['\"]?([a-z0-9_]+)")
+# Only where a command starts, all on its line, and only a mod id: a search or a variable that names one of
+# these scripts (`grep x dispatch.py 2>/dev/null`) conducts nothing.
+_GAP = r"(?:[ \t]|\\\n)+"  # between a command's words: never a plain line end
+_VAR = r"\w+=(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s\"']*)" + _GAP
+FLEET_START = re.compile(
+    r"(?:^|[;&|(`]|\s-c\s+['\"]|\b(?:then|do|else)\s)[ \t]*"
+    rf"(?:{_VAR}|(?:time|nohup|exec|env|command){_GAP}|timeout{_GAP}\S+{_GAP})*"
+    rf"(?:(?:\w+-|g)?make{_GAP}(?:-C[ \t]*\S+{_GAP}|{_VAR})*fleet-(?:start|resume|dispatch){_GAP}(?:{_VAR})*MOD="
+    rf"|(?:['\"]?(?:[^\s'\"]*[/\\])?(?:python[^\s/\\'\"]*|py(?:\.exe)?)['\"]?(?:{_GAP}-\S+)*{_GAP})?"
+    rf"['\"]?(?:[^\s'\"]*[/\\])?(?:guard\.py['\"]?{_GAP}claim|(?:resume|dispatch)\.py['\"]?){_GAP})"
+    r"['\"]?([a-z][a-z0-9_]*)(?![\w.>/-])", re.M)
 FLEET_TASK = re.compile(r"(?:make\s+fleet-task|guard\.py\s+task)\s+(?:BEAD=)?['\"]?([A-Za-z0-9_.-]+)['\"]?"
                         r"(?:\s+(?:ROLE=|--role\s+)['\"]?([a-z-]+))?")
 DECOMPILED = "assets/decompiled"
@@ -893,24 +904,69 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
     return "\n\n".join(problems)
 
 
-def prime(fmt: str) -> int:
+def my_claims() -> list[str]:
+    """The mods this person holds an unexpired claim on, from the claims/* branches git last saw: no network
+    and no `gh`, since every session start waits for this."""
+    import mod_claim  # lazy: only prime needs it (scripts/, beside version_sync)
+    me = {"email": mod_claim.git("config", "user.email").stdout.strip()}
+    prefix = "refs/remotes/origin/claims/"
+    refs = mod_claim.git("for-each-ref", "--format=%(refname)%00%(contents)%1e", prefix)
+    mine = []
+    for block in refs.stdout.split("\x1e") if refs.returncode == 0 else []:
+        ref, _, body = block.strip().partition("\x00")
+        try:
+            claim = json.loads(body)
+        except ValueError:
+            continue
+        if not isinstance(claim, dict):
+            continue
+        expires = mod_claim.parse_iso(claim.get("expires_at"))
+        if mod_claim.is_same_owner(claim, me) and not (expires and expires <= mod_claim.utc_now()):
+            mine.append(ref.removeprefix(prefix))
+    return sorted(mine)
+
+
+def whose_mod(session: Session) -> str:
+    """What a starting or compacted session is told about the mods in progress. An epic in progress may be
+    another person's or another session's, so only a session that already conducts a mod is told to go on."""
+    if session.fleet:
+        text = (f"This session conducts {session.fleet}; carry on without waiting to be told. "
+                f"`make fleet-resume MOD={session.fleet}` (below) shows what to file and what to restart. "
+                "Leave every other mod in progress alone.")
+        try:
+            import resume  # lazy: resume imports this module
+            return f"{text}\n\n{resume.digest(session.fleet)}"
+        except Exception:  # noqa: BLE001 (best effort: the tracker may be down)
+            return text
+    epics = tracker.epics()
+    active = sorted(m for m, e in epics.items() if e["status"] == "in_progress")
+    try:
+        mine = [m for m in my_claims() if epics.get(m, {}).get("status") != "closed"]
+    except Exception:  # noqa: BLE001 (best effort: no claims is the safe answer)
+        mine = []
+    others = [m for m in active if m not in mine]
+    lines = []
+    if mine:
+        lines.append(f"This person holds the claim on: {', '.join(mine)}. Another session may already be conducting "
+                     "it, and this one is not its conductor: do what the person asks. Only when they ask you to "
+                     "conduct or continue it, run `make fleet-resume MOD=<id>`.")
+    if others:
+        lines.append(f"In progress, not claimed by this person: {', '.join(others)}. They may be someone else's work: "
+                     "do not conduct or change them unless the person asks for that mod.")
+    return "\n".join(lines)
+
+
+def prime(fmt: str, payload: dict) -> int:
     text = ""
     if tracker.available():
         try:
-            text = tracker.prime_text().strip()
-        except tracker.TrackerError:
-            text = ""
-    # A mod in progress: this is a new, cleared or compacted conductor session. Hand it the resume page
-    # so it carries on at once, without a person.
-    try:
-        mod = tracker.active_mod() if tracker.available() else None
-        if mod:
-            import resume  # lazy: resume imports this module
-            text += (f"\n\nA mod is in progress: {mod}. You are its conductor; carry on without waiting to be told. "
-                     f"`make fleet-resume MOD={mod}` (below) shows what to file and what to restart.\n\n"
-                     + resume.digest(mod))
-    except Exception:  # noqa: BLE001 (best effort: the tracker may be down)
-        pass
+            # Its "Mod in progress" line names the first epic in progress, whoever's it is; whose_mod says it better.
+            text = "\n".join(line for line in tracker.prime_text().strip().splitlines()
+                             if not line.startswith("Mod in progress:"))
+            if whose := whose_mod(Session(payload)):
+                text += f"\n\n{whose}"
+        except Exception:  # noqa: BLE001 (best effort: the tracker may be down)
+            pass
     if not text:
         return 0
     if fmt == "agy":
@@ -980,10 +1036,10 @@ def main() -> int:
         print("Fleet agents may stop at the end of their current turn; headless runs end after it. "
               "`make fleet-start MOD=<id>` clears this.")
         return 0
-    if args.check == "prime":
-        return prime(args.format)
-
     payload = read_payload() if args.format != "plain" else {}
+
+    if args.check == "prime":
+        return prime(args.format, payload)
 
     if args.check == "gate":
         units = None
