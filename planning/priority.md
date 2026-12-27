@@ -22,6 +22,7 @@ These mods are already ported on [playhorizon.dev/mods](https://playhorizon.dev/
 | Mekanism | `mekanism_horizon`, `mekanismgenerators`, `mekanismtools` | Combined (Voltz/Mekanism) | Core Mekanism + Generators + Tools (26.4.1) |
 | Big Reactors | `bigreactors` (Extreme Reactors) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
 | Chisel | `chisel` (Chisel Reborn) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
+| Minimap & Chunk Claiming | `chunkmap` (Chunk Map) | All 4 packs | Replaces Rei's/JourneyMap + adds FTB-style chunk claiming & force-loading (26.4.1) |
 
 ## Planned for Later
 

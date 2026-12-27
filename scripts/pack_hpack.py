@@ -86,6 +86,12 @@ EXTERNAL_REGISTRY_MODS: dict[str, dict[str, str]] = {
         "sha256": "78d8d461ac13f210292889430e7c2bf303930c45ff5500684216901b6e9b424f",
         "game": "26.4.1",
     },
+    "chunkmap": {
+        "id": "chunkmap",
+        "version": "0.3.0",
+        "sha256": "6742347f25ee2a6e34dfbfc1f8c9b1054f675a56ebc1a969ffad61fd52f4b4f0",
+        "game": "26.4.1",
+    },
 }
 
 TEKKIT_REKKIT_MODS: frozenset[str] = frozenset({
@@ -160,28 +166,28 @@ PACK_PROFILES: dict[str, dict] = {
     "tekkit": {
         "pack_id": "rekkit_tekkit",
         "name": "Rekkit: Tekkit Classic",
-        "description": "Tekkit Classic 1.2.5 mods ported to Horizon (RustPower 2, BuildRust, InrustrialCraft 2, Equivalent Rust 2, plus EnderStorage, CC: Tweaked, and JEI).",
+        "description": "Tekkit Classic 1.2.5 mods ported to Horizon (RustPower 2, BuildRust, InrustrialCraft 2, Equivalent Rust 2, plus EnderStorage, CC: Tweaked, JEI, and Chunk Map).",
         "rekkit_allow": TEKKIT_REKKIT_MODS,
-        "external_ids": ["enderstorage", "computercraft", "jei_horizon"],
+        "external_ids": ["enderstorage", "computercraft", "jei_horizon", "chunkmap"],
     },
     "direwolf20": {
         "pack_id": "rekkit_direwolf20",
         "name": "Rekkit: Direwolf20",
-        "description": "Direwolf20 1.4.7 mods ported to Horizon plus official Horizon registry companions (EnderStorage, CC: Tweaked, JEI, AE2).",
+        "description": "Direwolf20 1.4.7 mods ported to Horizon plus official Horizon registry companions (EnderStorage, CC: Tweaked, JEI, AE2, Chunk Map).",
         "rekkit_allow": DIREWOLF20_REKKIT_MODS,
-        "external_ids": ["enderstorage", "computercraft", "jei_horizon", "ae2_horizon"],
+        "external_ids": ["enderstorage", "computercraft", "jei_horizon", "ae2_horizon", "chunkmap"],
     },
     "agrarian": {
         "pack_id": "rekkit_agrarian",
         "name": "Rekkit: Agrarian Skies",
-        "description": "Agrarian Skies 2 skyblock mods ported to Horizon plus official Horizon registry companions (AE2, JEI, Extreme Reactors, Chisel).",
+        "description": "Agrarian Skies 2 skyblock mods ported to Horizon plus official Horizon registry companions (AE2, JEI, Extreme Reactors, Chisel, Chunk Map).",
         "rekkit_allow": AGRARIAN_REKKIT_MODS,
-        "external_ids": ["ae2_horizon", "jei_horizon", "bigreactors", "chisel"],
+        "external_ids": ["ae2_horizon", "jei_horizon", "bigreactors", "chisel", "chunkmap"],
     },
     "all": {
         "pack_id": "rekkit",
         "name": "Rekkit (Combined)",
-        "description": "Combined classic tech & magic modpack for Horizon: Tekkit Classic, Direwolf20, Agrarian Skies, and Voltz/ICBM ports plus Mekanism, EnderStorage, CC: Tweaked, JEI, AE2, Extreme Reactors, and Chisel.",
+        "description": "Combined classic tech & magic modpack for Horizon: Tekkit Classic, Direwolf20, Agrarian Skies, and Voltz/ICBM ports plus Mekanism, EnderStorage, CC: Tweaked, JEI, AE2, Extreme Reactors, Chisel, and Chunk Map.",
         "rekkit_allow": None,
         "external_ids": [
             "enderstorage",
@@ -193,6 +199,7 @@ PACK_PROFILES: dict[str, dict] = {
             "mekanismtools",
             "bigreactors",
             "chisel",
+            "chunkmap",
         ],
     },
 }
