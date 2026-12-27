@@ -31,5 +31,6 @@ These mods are already ported on [playhorizon.dev/mods](https://playhorizon.dev/
 ## Planned for Later
 
 - **Equivalent Rust 3 (EE3):** Deferred out of the active progress table (Equivalent Rust 2 already covers classic alchemy). Before starting EE3, move EMC into a shared **dynamic ProjectE-style recipe-graph solver** in `crates/rekkit_core` (propagating EMC dynamically across recipes rather than hardcoded per-item tables) shared by both Equivalent Rust 2 and Equivalent Rust 3.
+- **`horizon_ultimine` (Horizon Ultimine — Combined pack only):** Currently pinned to Horizon `26.3` (`v1.0.0`) on `playhorizon.dev/mods`. Pull into the **Combined (`rekkit`) `.hpack` only** once updated to `26.4.1+`.
 
 *(Optional future pack addition to consider later: `ironjetpacks`.)*

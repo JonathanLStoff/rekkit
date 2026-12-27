@@ -253,6 +253,8 @@ PACK_PROFILES: dict[str, dict] = {
             "bibliocraft",
             "waila",
             "accelerateddecay",
+            # Planned for Combined pack only once updated from 26.3 -> 26.4.1+:
+            # "horizon_ultimine",
         ],
     },
 }
