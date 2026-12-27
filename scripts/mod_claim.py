@@ -72,12 +72,13 @@ def local_identity() -> dict[str, str]:
 def fetch_claims(remote: str = "origin") -> dict[str, dict]:
     """Fetch all remote claims/* refs into local refs/rekkit-claims/* without touching working tree."""
     git("fetch", "--prune", "--no-tags", remote, f"+{CLAIM_PREFIX}*:{REMOTE_PREFIX}*")
-    r = git("for-each-ref", "--format=%(refname)%00%(objectname)%00%(contents)", f"{REMOTE_PREFIX}")
+    r = git("for-each-ref", "--format=%(refname)%00%(objectname)%00%(contents)%1e", f"{REMOTE_PREFIX}")
     claims: dict[str, dict] = {}
     if r.returncode != 0:
         return claims
     now = utc_now()
-    for block in r.stdout.splitlines():
+    for block in r.stdout.split("\x1e"):
+        block = block.strip("\r\n")
         if "\x00" not in block:
             continue
         parts = block.split("\x00", 2)
@@ -161,7 +162,7 @@ def cmd_claim(args: argparse.Namespace) -> int:
         "base_sha": base_sha,
     }
 
-    commit_res = git("commit-tree", EMPTY_TREE, input_text=json.dumps(payload, indent=2) + "\n")
+    commit_res = git("commit-tree", EMPTY_TREE, input_text=json.dumps(payload, separators=(",", ":")) + "\n")
     if commit_res.returncode != 0:
         print(f"ERROR: git commit-tree failed: {commit_res.stderr.strip()}", file=sys.stderr)
         return 1
