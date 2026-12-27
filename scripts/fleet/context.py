@@ -35,6 +35,8 @@ ALIASES = {
     "atomic_science": ["atomicscience", "atomic"], "atomic_rust": ["atomicscience", "atomic"],
     "assembly_line": ["assemblyline"], "rusty_assembly_line": ["assemblyline"],
     "electric_expansion": ["electricexpansion"], "electric_rustpansion": ["electricexpansion"],
+    "basic_components": ["basiccomponents"], "basic_rustponents": ["basiccomponents"],
+    "fluid_mechanics": ["fluidmechanics"], "fluid_rustchanics": ["fluidmechanics"],
 }
 
 
