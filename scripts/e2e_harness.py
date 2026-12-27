@@ -1309,6 +1309,38 @@ def render_problem(shots: Path, key: str) -> str | None:
     return None
 
 
+def gauge_problem(shots: Path, cfg: dict, w: int, h: int, after: list) -> str | None:
+    """`"gauge": [x, y, w, h]`, `"size"` (the screen's), `"fill"` (0 to 1), `"grow"` (right, up or down): against the
+    photo `diff_from` of the same screen empty, the gauge moved inside its well, from its foot, to `fill` of its length.
+    That its art has the well's shape is scripts/gui_gauges.py's to say."""
+    from art import read_png
+    name = cfg["name"]
+    try:
+        w2, h2, before = read_png(shots / f"photo_{cfg['diff_from']}.png")
+    except (KeyError, OSError, ValueError) as exc:
+        return f"gauge check ({name}): no photo of it empty to compare with (diff_from: {exc})"
+    if (w, h) != (w2, h2):
+        return f"gauge check ({name}): size mismatch ({w}x{h} vs {w2}x{h2})"
+    scale = max(1, min(w // 320, h // 240))  # the game's own auto GUI scale
+    gui_w, gui_h = cfg.get("size", [176, 166])
+    left, top = (-(-w // scale) - gui_w) // 2, (-(-h // scale) - gui_h) // 2
+    gx, gy, gw, gh = cfg["gauge"]
+    moved = []
+    for y in range(gy, gy + gh):
+        for x in range(gx, gx + gw):
+            at = int((top + y + 0.5) * scale) * w + int((left + x + 0.5) * scale)
+            if sum(abs(a - b) for a, b in zip(after[at][:3], before[at][:3])) > 30:
+                moved.append((x - gx, y - gy))
+    fill, grow = float(cfg["fill"]), cfg.get("grow", "right")
+    length = gw if grow == "right" else gh
+    reach = {"right": lambda x, y: x + 1, "down": lambda x, y: y + 1, "up": lambda x, y: gh - y}[grow]
+    got = max((reach(x, y) for x, y in moved), default=0)
+    if abs(got - fill * length) > 2:
+        return (f"gauge check ({name}): it reaches {got} of {length} pixels {grow}; at {fill:.0%} the original's reaches "
+                f"{fill * length:.0f} (photo_{name}.png)")
+    return None
+
+
 def photo_problem(shots: Path, cfg: dict) -> str | None:
     """Verify a contract scenario's `expect_photo` screenshot: checks for missing magenta textures,
     optional pixel diff against a `diff_from` baseline photo (catches invisible items/plans/slots),
@@ -1340,6 +1372,8 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
         return (f"photo check ({name}): magenta missing texture detected ({magenta} of {total} pixels in "
                 f"region {reg}, photo_{name}.png)")
     diff_from = cfg.get("diff_from")
+    if cfg.get("gauge"):
+        return gauge_problem(shots, cfg, w, h, after)
     if diff_from:
         try:
             w2, h2, before = read_png(shots / f"photo_{diff_from}.png")

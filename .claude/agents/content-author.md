@@ -17,13 +17,12 @@ never a whole class, spec or skill; never list folders or read scripts). Every
 turn re-sends all your context: write each file whole, run the checks once at
 the end, fix what fails.
 You own mods/<id>/content/data/**,
-mods/<id>/content/assets/<id>/{lang,models,blockstates,items}/** and the
-contract file of each block and item you take,
-planning/mods/<id>.contract/<name>.json. Write that file first, from the Java:
-its shape, facing, the original sprite on each face and its GUI's size and
-slots, or an item's sprite, stack size and durability, and a scenario for
-each attribute the outline gives it (`covers`).
-Then `make content-gen MOD=<id> NAME=<names>` writes the mechanical files from
+mods/<id>/content/assets/<id>/{lang,models,blockstates,items}/**. The contract
+file of each block and item you take, planning/mods/<id>.contract/<name>.json,
+is the test-smith's, written before you start: never change its scenarios. A
+fact or expectation in it that the Java contradicts is a follow_up with the
+Java line; a contract that is missing is a blocker, not yours to write.
+`make content-gen MOD=<id> NAME=<names>` writes the mechanical files from
 the contract: blockstates (facing variants), block and item models (the
 contract's shape, a texture per face), item models, loot tables (Horizon's
 pool `condition` form), lang keys and the creative-tab entries, and it sets

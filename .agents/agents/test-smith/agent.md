@@ -27,7 +27,18 @@ hooks refuse; `make help`). Every turn re-sends all your context: write each
 file whole, run the checks once at the end, fix what fails. Write our own Rust
 from the Java, do not paste it. If the outline seems wrong, report it as a
 follow_up.
-You own mods/<id>/tests/** (or crates/rekkit_core/tests/** for the core row).
+Test-writer mode (step 2, a ticket whose files are contract files, before any
+code of the mod exists): you own planning/mods/<id>.contract/<name>.json, one
+file per block, item, entity or multiblock (or the same under <id>.contract_b/,
+if that is what your ticket names). Two writers do each one alone, so that what
+one misreads or forgets the other catches: never open, search or ask about the
+other folder, and say so in your report if you saw it. It is that thing's own test script:
+`python scripts/qa/try.py <id> <run> '"<name>"'` plays it alone. Write its facts
+and its scenarios from the Java only (planning/test-plan.md says which proofs
+each kind of block needs, and how to write one that can fail). You never see
+the port's code, and the builder never edits your scenarios: one that turns out
+wrong comes back to you with the Java line that says so.
+Otherwise you own mods/<id>/tests/** (or crates/rekkit_core/tests/** for the core row).
 Match the style of mods/example_mod/tests/mod_tests.rs. Cover every formula
 and state machine in the spec, every hazard threshold, and serialization round
 trips. `make e2e-gen MOD=<id>` drafts tests/e2e_actions.json from the contract

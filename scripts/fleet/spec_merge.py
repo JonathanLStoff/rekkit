@@ -4,7 +4,8 @@
 Each spec-writer reads its part of the decompiled code once and writes, in its own files (so parallel
 writers never edit the same one):
   planning/mods/<id>.parts/<part>.md              the outline of what its part holds (### headings)
-  planning/mods/<id>.parts/<part>.features.json   {"blocks": [...], "items": [...], "features": [...]}:
+  planning/mods/<id>.parts/<part>.features.json   {"blocks": [...], "items": [...], "entities": [...],
+                                                  "features": [...], "multiblocks": [...]}:
                                                   each entry's id and attributes (and any field it found)
   planning/mods/<id>.tickets/<part>.json          its tickets
 This puts every part's outline under "## Part details" at the end of planning/mods/<id>.md (between
@@ -23,6 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+KINDS = ("blocks", "items", "entities", "features", "multiblocks")
 BEGIN, END = "<!-- parts:begin (make spec-merge writes this; edit the part files) -->", "<!-- parts:end -->"
 
 
@@ -53,15 +55,18 @@ def merge(mod: str) -> str:
         except ValueError as exc:
             notes.append(f"{f.name}: not JSON ({exc}), skipped")
             continue
-        for kind in ("blocks", "items", "features"):
-            have = {e.get("id"): e for e in outline.setdefault(kind, []) if isinstance(e, dict)}
+        for kind in KINDS:
+            key = "name" if kind == "multiblocks" else "id"
+            if part.get(kind) and kind not in outline:
+                outline[kind] = []
+            have = {e.get(key): e for e in outline.get(kind, []) if isinstance(e, dict)}
             for e in part.get(kind, []):
-                if not isinstance(e, dict) or not e.get("id"):
+                if not isinstance(e, dict) or not e.get(key):
                     continue
-                old = have.get(e["id"])
+                old = have.get(e[key])
                 if old is None:
                     outline[kind].append(e)
-                    have[e["id"]] = e
+                    have[e[key]] = e
                     added += 1
                     continue
                 attrs = list(old.get("attributes", []))

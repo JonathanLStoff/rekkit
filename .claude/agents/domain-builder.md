@@ -31,7 +31,9 @@ A block whose contract (planning/mods/<id>.contract/<name>.json, merged over
 the outline planning/mods/<id>.features.json) has a `gui` gets that
 GUI: its own slots at the contract's positions in a screen of the contract's
 size, drawn by the mod (native_screen), never a stock generic_9x3/generic_3x3
-grid; the harness compares every slot's position. Each contract scenario is
+grid; the harness compares every slot's position. Never edit a contract file to make
+a check pass: its scenarios are the test-smith's, and a wrong one is a
+follow_up with the Java line that says so. Each contract scenario is
 behaviour to make work in the game end to end, not only in unit tests (a
 solar panel's charge must reach what the voltmeter reads); the harness plays
 them and fails on any difference.

@@ -12,10 +12,12 @@ Take the mod: the epic in progress (`make fleet-status`), else the first ready e
 
 The spec, in two rounds, each Java method read once:
 (a) One `spec-writer` in map mode: planning/mods/<id>.md's Overview, Systems list, registry, recipes, hazards and hooks, and <id>.features.json with every block, item and subsystem (no attributes yet), from the class outline and the registry classes only.
-(b) `make fleet-parts MOD=<id>` splits the decompiled code into parts; start one `spec-writer` in part mode per part (each prompt: the mod, the part's list file, "part mode"), at most 2 at a time. Each reads its part once and writes its outline, its blocks' and items' attributes and its tickets.
+(b) `make fleet-parts MOD=<id>` splits the decompiled code into passes, one kind of thing each: entities, block entities, structure gen, biome gen, ore gen, mobs, items, blocks, multiblocks, and last `other`. Start one `spec-writer` in part mode per part (each prompt: the mod, the part's list file, "part mode"), in that order, at most 2 at a time; `other` only after `make spec-merge MOD=<id>` has merged the rest, because it looks for what they missed. Its report gives both counts (registered, outlined) for every kind; a difference goes back to a spec-writer. Each reads its part once and writes its outline, its blocks' and items' attributes and its tickets.
 (c) When every report is in: `make fleet-tickets MOD=<id> CHECK=1` (it merges the parts into the spec and outline first). Read its problems and the order yourself: a ticket that uses another's work must be after it, two tickets editing one file must be ordered, nothing may be uncovered, no ticket over 6 files or 8 reads. Send problems back to a spec-writer (part mode, the problem lines in its prompt) until it is clean, then `make fleet-features MOD=<id>` and `make fleet-tickets MOD=<id>`, which files them with their order.
 
 ## Step 2 Scaffold
+
+The tests come before the code: the `test-smith` tickets of this step (test-writer mode) write every contract file, facts and scenarios, from the Java, twice: two fresh agents per block, one into <id>.contract/, one into <id>.contract_b/, neither told of the other's work. Then `make contract-compare MOD=<id>`: each difference goes to a third fresh `test-smith` with the Java member that settles it, who corrects both files; when none is left, `make contract-compare MOD=<id> ARGS=--merge` keeps every scenario of both. Close the story only when `make test-gaps MOD=<id>` finds no block without its proofs (planning/test-plan.md). No step 3 ticket starts on a block whose contract file is not written.
 
 `scaffolder` (Scaffold), and in the same round `asset-smith` for Step 5 (Extract assets: the original art and sound, tagged origin original).
 

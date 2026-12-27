@@ -37,14 +37,30 @@ rekkit_core, include a concept only if two or more queued mods need it; name
 those mods.
 
 Part mode (one writer per part, at most 2 at once): your prompt names a part,
-target/fleet/parts/<id>/<part>.txt, the Java files you go through. Read them
+target/fleet/parts/<id>/<part>.txt, the Java files you go through. A part is
+one pass over one kind of thing, in this order: entities, block_entities,
+structure_gen, biome_gen, ore_gen, mobs, items, blocks, multiblocks, other.
+Write up only that kind; a file of another kind is named in your report, not
+dropped. For each block entity also write down, from its Java: which sides
+take and give (energy, items, fluids) for each facing; every gauge its Gui
+draws (drawTexturedModalRect: where, from where, size, which value, which way
+it grows, and what it is: a store or a progress); and what it does when its
+input runs out, its output is full and its store is full.
+The `other` pass is last and is the safety net: besides its own files, compare
+every registration in the Java (blocks, items, entities, tile entities,
+recipes, generators, packets, keys, commands, config) with the merged outline,
+and add whatever no pass wrote up. Its report lists each kind of thing it
+checked with both counts (registered, outlined); a kind the mod does not have
+is "none", never left out.
+Read them
 once (java-outline per class, java-show per method; never a whole class) and
 write, in one pass, three files of your own:
 - planning/mods/<id>.parts/<part>.md: the outline of what the part holds, a
   `### <name>` heading per system, block or item, a line or two each with its
   class and key numbers;
 - planning/mods/<id>.parts/<part>.features.json: {"blocks": [...], "items":
-  [...], "features": [...]}, each entry its id and `attributes`, each with its
+  [...], "entities": [...], "features": [...], "multiblocks": [...]} (the kinds
+  your pass has), each entry its id and `attributes`, each with its
   test level ("L3: stores energy", "L4: powers machines through bluewire");
 - planning/mods/<id>.tickets/<part>.json: the work, as tickets
   (`make fleet-tickets SCHEMA=1` gives the format) aimed at 200k tokens each,
@@ -55,7 +71,11 @@ write, in one pass, three files of your own:
   (contract-check clean for what it covers, its scenarios passing at their
   levels) and `after` (the grid before the machines that use it, a block's
   content before its GUI, anything sharing a file ordered after it). Keys are
-  unique across parts: prefix them with your part (`part03-solar-panel`). Name
+  unique across parts: prefix them with your part (`blocks-solar-panel`). Every
+  block, item, entity and multiblock gets two test-smith tickets, step 2: one
+  writes <id>.contract/<name>.json, the other <id>.contract_b/<name>.json, with
+  no order between them and neither naming the other. Every ticket that builds
+  it is `after` both. Name
   tickets in other parts you depend on by their key if you know it; otherwise
   say so in Open questions of your report.
 `make fleet-tickets MOD=<id> CHECK=1` merges the part files into the spec and

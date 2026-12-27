@@ -85,10 +85,16 @@ def parse(path: Path) -> list[JavaClass]:
     stack: list[tuple[JavaClass, int]] = []  # class, depth of its body
     open_member: tuple[Member, int] | None = None  # member whose body is open, depth to return to
     depth, in_block = 0, False
+    header_open = False  # a class line whose `{` is on a later line (a long `implements`)
     for no, raw in enumerate(lines, 1):
         code, in_block = code_only(raw, in_block)
         text = raw.strip()
         body = stack[-1][1] if stack else None
+        if header_open:
+            stack[-1][0].header = " ".join(f"{stack[-1][0].header} {code.split('{')[0]}".split())
+            header_open = "{" not in code
+            depth += code.count("{") - code.count("}")
+            continue
         if open_member is None and code.strip():
             if (m := CLASS.match(code)) and (body is None or depth == body):
                 cls = JavaClass(m.group(2), path, " ".join(f"{m.group(1)} {m.group(2)}{m.group(3)}".split()), no)
@@ -96,6 +102,7 @@ def parse(path: Path) -> list[JavaClass]:
                 if stack:
                     stack[-1][0].members.append(Member("class", cls.header, no, no))
                 stack.append((cls, depth + 1))
+                header_open = "{" not in code
             elif body is not None and depth == body:
                 cls = stack[-1][0]
                 head = code.split("{")[0].strip()
@@ -118,7 +125,7 @@ def parse(path: Path) -> list[JavaClass]:
         if open_member and depth <= open_member[1]:
             open_member[0].end = no
             open_member = None
-        while stack and depth < stack[-1][1]:
+        while stack and depth < stack[-1][1] and not header_open:
             stack.pop()[0].end = no
     for cls in classes:
         cls.end = cls.end or len(lines)
