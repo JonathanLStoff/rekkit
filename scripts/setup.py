@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import e2e_harness as harness  # noqa: E402
 
-PACKS = ("tekkit", "direwolf20", "agrarian")
+PACKS = ("tekkit", "direwolf20", "agrarian", "voltz")
 MIN_RUST = (1, 90)
 OK, NEEDS_PERSON, FAILED, SKIPPED, TODO = "ok", "needs a person", "failed", "skipped", "to do"
 MARK = {OK: "✓", NEEDS_PERSON: "!", FAILED: "✗", SKIPPED: "–", TODO: "·"}
@@ -534,7 +534,8 @@ def step_smoke(r: Report, check: bool, skip: bool, ready: bool) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="Report what is ready; change nothing")
-    parser.add_argument("--skip-packs", action="store_true", help="Do not download the three modpacks")
+    parser.add_argument("--skip-packs", action="store_true", help="Do not download the legacy modpacks")
+    parser.add_argument("--packs-only", action="store_true", help="Only download any missing modpacks (skips other steps)")
     parser.add_argument("--skip-build", action="store_true", help="Do not build Horizon (and skip the live test)")
     parser.add_argument("--skip-smoke", action="store_true", help="Do not boot the game at the end")
     parser.add_argument("--skip-mod-tests", action="store_true", help="Do not run cargo test across all mods during bootstrap")
@@ -547,6 +548,10 @@ def main() -> int:
     if args.mcp_only:
         r = Report()
         step_mcp_tools(r, args.check)
+        return 0 if all(state != FAILED for _, state, _ in r.rows) else 1
+    if args.packs_only:
+        r = Report()
+        step_packs(r, args.check, skip=False)
         return 0 if all(state != FAILED for _, state, _ in r.rows) else 1
     print(f"Rekkit setup in {ROOT}" + (" (check only)" if args.check else ""))
     r = Report()

@@ -75,6 +75,16 @@ PACKS = {
         "fallback_archive": "Agrarian-Skies-2-2.0.6.zip",
         "site_api_url": "https://www.curseforge.com/api/v1",
     },
+    "voltz": {
+        "display": "Voltz",
+        "minecraft": "1.4.7",
+        "version": "1.1.4",
+        "kind": "solder",
+        "api_url": "https://solder.technicpack.net/api/modpack/voltz/1.1.4",
+        "notes": [
+            "Downloaded from Technic's Solder API (Voltz 1.1.4 for MC 1.4.7): includes ICBM, Atomic Science, Assembly Line, Electric Expansion, MFFS, and Mekanism.",
+        ],
+    },
 }
 
 
@@ -551,6 +561,46 @@ def fetch_agrarian(pack_root: Path, cache_root: Path, force: bool) -> tuple[list
     return fetch_agrarian_without_key(pack_root, cache_root, force), spec["fallback_version"]
 
 
+def fetch_voltz(pack_root: Path, cache_root: Path, force: bool) -> list[dict[str, Any]]:
+    """Fetch Voltz mod archives from Technic's Solder API (ICBM, Atomic Science, Assembly Line, Electric Expansion, MFFS, Mekanism)."""
+    spec = PACKS["voltz"]
+    build = json_request(spec["api_url"])
+    cache_root.mkdir(parents=True, exist_ok=True)
+    (cache_root / f"voltz-{spec['version']}-solder.json").write_text(json.dumps(build, indent=2), encoding="utf-8")
+    mods = build.get("mods")
+    if not isinstance(mods, list) or not mods:
+        raise RuntimeError("Solder did not list any mods for Voltz")
+    log(f"Downloading {spec['display']} {spec['version']} ({len(mods)} zips)...")
+    records: list[dict[str, Any]] = []
+    for mod in mods:
+        url = mod.get("url")
+        if not isinstance(url, str) or not url.startswith("https://"):
+            log(f"  WARNING: no download URL for {mod.get('name')}; skipped")
+            continue
+        md5 = mod.get("md5") if isinstance(mod.get("md5"), str) else None
+        archive = download(
+            url,
+            cache_root / "voltz" / Path(urllib.parse.urlsplit(url).path).name,
+            force=force,
+            expected_md5=md5,
+        )
+        with zipfile.ZipFile(archive) as zf:
+            for member in zf.infolist():
+                if member.is_dir():
+                    continue
+                rel = safe_relative_path(member.filename)
+                if not is_mod_archive_path(rel.as_posix()) or rel.suffix.lower() not in {".jar", ".zip"}:
+                    continue
+                target = pack_root / normalize_mod_folder(rel.as_posix())
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if not target.exists() or force:
+                    with zf.open(member) as src, target.open("wb") as dst:
+                        shutil.copyfileobj(src, dst)
+                register_jar(target, pack_root, records)
+                records[-1]["side"] = "client"
+    return records
+
+
 def write_metadata(pack_key: str, pack_root: Path, records: list[dict[str, Any]],
                    pack_version: str | None = None) -> None:
     spec = PACKS[pack_key]
@@ -587,6 +637,8 @@ def run_pack(pack_key: str, output: Path, cache: Path, force: bool) -> None:
         records = fetch_direwolf20(pack_root, cache, force)
     elif pack_key == "agrarian":
         records, pack_version = fetch_agrarian(pack_root, cache, force)
+    elif pack_key == "voltz":
+        records = fetch_voltz(pack_root, cache, force)
     else:
         raise ValueError(pack_key)
 
@@ -600,7 +652,7 @@ def run_pack(pack_key: str, output: Path, cache: Path, force: bool) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pack", choices=["tekkit", "direwolf20", "agrarian", "list"])
+    parser.add_argument("pack", choices=["tekkit", "direwolf20", "agrarian", "voltz", "list"])
     parser.add_argument("--output", type=Path, default=Path("./assets"))
     parser.add_argument("--cache", type=Path, default=Path("./.cache/modpacks"))
     parser.add_argument("--force", action="store_true", help="redownload cached source files")

@@ -91,6 +91,11 @@ case "$doc_rc" in
     ;;
 esac
 
+if [ "$DRY_RUN" != 1 ]; then
+  # Always ensure every pinned legacy modpack (tekkit, direwolf20, agrarian, voltz) is downloaded for contributors.
+  "$PYTHON" "$ROOT/scripts/setup.py" --packs-only || echo "[workit] WARNING: some modpack downloads failed; continuing with available packs." >&2
+fi
+
 if [ "$DRY_RUN" = 1 ]; then
   echo ""
   echo "=== [workit] DRY RUN Pipeline (limit_wait=${LIMIT_WAIT_SECONDS}s) ==="

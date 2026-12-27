@@ -26,11 +26,11 @@ COMPLETE ?= 0
 
 export CURSEFORGE_API_KEY
 
-.PHONY: contract-compare gui-gauges test-gaps fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
+.PHONY: contract-compare gui-gauges test-gaps fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
 	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find art play horizon-baseline horizon-status horizon-pull pull \
 	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit registry-bundle
 
-all: tekkit direwolf20 agrarian
+all: tekkit direwolf20 agrarian voltz
 
 setup:
 	$(PYTHON) scripts/setup.py $(ARGS)
@@ -46,6 +46,9 @@ direwolf20:
 
 agrarian:
 	$(PYTHON) scripts/fetch_modpacks.py agrarian --output "$(OUT)" --cache "$(CACHE)" $(if $(filter 1,$(FORCE)),--force,)
+
+voltz:
+	$(PYTHON) scripts/fetch_modpacks.py voltz --output "$(OUT)" --cache "$(CACHE)" $(if $(filter 1,$(FORCE)),--force,)
 
 list:
 	$(PYTHON) scripts/fetch_modpacks.py list
@@ -324,10 +327,11 @@ define HELP
 make setup [ARGS="--skip-packs --skip-build"]
                       Set up everything a machine can (same as ./setup.sh or setup.cmd); names what needs a person
 make doctor           Report what is set up and what is missing; changes nothing
-make all              Download and collect all three modpacks
+make all              Download and collect all four modpacks
 make tekkit           Tekkit Classic 1.2.5 (Technic 3.1.2): server pack and client build (the art)
 make direwolf20       Direwolf20 1.4.7 (FTB 5.3.2)
 make agrarian         Agrarian Skies 2 1.7.10 (CurseForge 2.0.6a)
+make voltz            Voltz 1.4.7 (Technic 1.1.4: ICBM, Atomic Science, Assembly Line, Electric Expansion, MFFS, Mekanism)
 make list             Show pinned sources and versions
 make clean            Remove ./assets and the download cache
 make all FORCE=1      Redownload instead of using cached archives/mods

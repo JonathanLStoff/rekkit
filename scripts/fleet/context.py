@@ -20,7 +20,7 @@ from pathlib import Path
 import tracker
 
 ROOT = tracker.main_checkout()
-PACKS = ("tekkit", "direwolf20", "agrarian")
+PACKS = ("tekkit", "direwolf20", "agrarian", "voltz")
 # Archive names that do not contain the mod id: regexes on the name lowercased without punctuation.
 ALIASES = {
     "inrustrialcraft_2": ["^ic2(?!nuclear)", "industrialcraft"], "ic2_nuclear_control": ["nuclearcontrol"],
@@ -31,6 +31,10 @@ ALIASES = {
     "compact_solars": ["compactsolar"], "mffs": ["mffs", "modularforcefield"], "steves_carts_2": ["stevescarts"],
     "thaumcraft_3": ["thaumcraft"], "extrabiomes_xl": ["extrabiomes"], "charge_pads": ["chargepad"],
     "nether_ores": ["netherores"], "soul_shards": ["soulshards"], "misc_peripherals": ["miscperipherals"],
+    "icbm": ["^icbm", "ueicbm"], "rustbm": ["^icbm", "ueicbm"],
+    "atomic_science": ["atomicscience", "atomic"], "atomic_rust": ["atomicscience", "atomic"],
+    "assembly_line": ["assemblyline"], "rusty_assembly_line": ["assemblyline"],
+    "electric_expansion": ["electricexpansion"], "electric_rustpansion": ["electricexpansion"],
 }
 
 
