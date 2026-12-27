@@ -108,6 +108,21 @@ def fetch_claims(remote: str = "origin") -> dict[str, dict]:
     return claims
 
 
+def mod_aliases(mod_id: str) -> set[str]:
+    """Return {mod_id} plus its original/Rustified counterpart from planning/mod-names.json."""
+    out = {mod_id}
+    names_path = ROOT / "planning" / "mod-names.json"
+    if names_path.is_file():
+        try:
+            for orig_id, info in json.loads(names_path.read_text(encoding="utf-8")).items():
+                new_id = info.get("id", orig_id)
+                if mod_id in (orig_id, new_id):
+                    out.update((orig_id, new_id))
+        except (OSError, ValueError):
+            pass
+    return out
+
+
 def is_same_owner(claim: dict, ident: dict[str, str]) -> bool:
     if claim.get("email") and ident.get("email") and claim["email"].lower() == ident["email"].lower():
         return True
@@ -156,6 +171,14 @@ def cmd_claim(args: argparse.Namespace) -> int:
     ident = local_identity()
     claims = fetch_claims(args.remote)
     existing = claims.get(mod_id)
+    for alias in mod_aliases(mod_id) - {mod_id}:
+        other = claims.get(alias)
+        if other and not other["expired"] and not is_same_owner(other, ident) and not args.force:
+            print(
+                f"LOCKED: {mod_id} (as {alias}) is already claimed by {other['claimer']} until {other['expires_at']}",
+                file=sys.stderr,
+            )
+            return 2
     now = utc_now()
     expires = now + dt.timedelta(hours=args.ttl_hours)
     base_sha = git("rev-parse", "--short", "HEAD").stdout.strip()

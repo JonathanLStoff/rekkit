@@ -64,11 +64,53 @@ CLAUDE_ALLOWED = [
 ]
 
 
+def _claims_by_others() -> tuple[list[str], set[str]]:
+    """Return (my claimed epic keys, all mod IDs/aliases claimed by other people)."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import mod_claim
+        claims = mod_claim.fetch_claims()
+        ident = mod_claim.local_identity()
+        epics = tracker.epics()
+        mine: list[str] = []
+        others: set[str] = set()
+        for mod_id, c in claims.items():
+            if c.get("expired"):
+                continue
+            aliases = mod_claim.mod_aliases(mod_id)
+            if mod_claim.is_same_owner(c, ident):
+                key = next((a for a in aliases if a in epics), mod_id)
+                if key not in mine:
+                    mine.append(key)
+            else:
+                others.update(aliases)
+        return sorted(mine), others
+    except Exception:  # noqa: BLE001 (offline / no claims)
+        return [], set()
+
+
 def pick(wanted: str | None) -> str | None:
-    active = tracker.active_mod()
-    if active and wanted and wanted != active:
-        sys.exit(f"{active} is still in progress. Finish it (or block its epic) before starting {wanted}.")
-    return wanted or active or tracker.next_mod()
+    mine, others = _claims_by_others()
+    epics = tracker.epics()
+    if wanted:
+        if wanted in others:
+            sys.exit(f"{wanted} is currently claimed by another contributor (`make claims`). Pick another mod.")
+        return wanted
+    # Prefer an in-progress mod this person claimed, else any open mod they claimed.
+    for m in mine:
+        if epics.get(m, {}).get("status") == "in_progress":
+            return m
+    for m in mine:
+        if epics.get(m, {}).get("status") not in ("closed", "blocked", None):
+            return m
+    # Otherwise pick the first ready unclaimed epic (skipping other people's claims).
+    tracker.core_sync()
+    ready_ids = {i["id"] for i in tracker.ready_list() if i["issue_type"] == "epic"}
+    canonical = sorted(epics.items(), key=lambda kv: (kv[1]["priority"], kv[1]["created_at"], kv[0]))
+    for mod, e in canonical:
+        if e["id"] in ready_ids and mod != tracker.CORE and mod not in others:
+            return mod
+    return None
 
 
 def agent_command(c: models.Candidate, chain: list[models.Candidate], prompt: str, tool_log: Path) -> list[str]:
@@ -170,8 +212,6 @@ def main() -> int:
                     continue
                 run += 1
                 launches += 1
-                # Follow the mod in progress: a rekkit_core bump the conductor started runs first.
-                mod = tracker.active_mod() or mod
                 step = tracker.mod_status(mod)["next"] if tracker.epic(mod)["status"] != "open" else "step 1 Spec"
                 prompt = (
                     f"Follow AGENTS.md. Act as the conductor (.agents/agents/conductor/agent.md) for the mod "

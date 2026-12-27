@@ -941,10 +941,19 @@ def whose_mod(session: Session) -> str:
     epics = tracker.epics()
     active = sorted(m for m, e in epics.items() if e["status"] == "in_progress")
     try:
-        mine = [m for m in my_claims() if epics.get(m, {}).get("status") != "closed"]
+        import mod_claim
+        raw_mine = my_claims()
+        mine_all: set[str] = set()
+        for m in raw_mine:
+            mine_all.update(mod_claim.mod_aliases(m))
+        mine = sorted({
+            next((a for a in mod_claim.mod_aliases(m) if a in epics), m)
+            for m in raw_mine
+            if epics.get(next((a for a in mod_claim.mod_aliases(m) if a in epics), m), {}).get("status") != "closed"
+        })
     except Exception:  # noqa: BLE001 (best effort: no claims is the safe answer)
-        mine = []
-    others = [m for m in active if m not in mine]
+        mine, mine_all = [], set()
+    others = [m for m in active if m not in mine_all]
     lines = []
     if mine:
         lines.append(f"This person holds the claim on: {', '.join(mine)}. Another session may already be conducting "
