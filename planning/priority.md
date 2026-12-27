@@ -8,6 +8,7 @@
 | 6 | Thermal Expansion | Processing machines and energy systems |
 | 7 | Forestry | Automated farming and production chains |
 | 8 | RustBM (ICBM) & Voltz/Mekanism Companions | ICBM, Atomic Science, Assembly Line, Electric Expansion, Basic Components, Fluid Mechanics, MRFS (interop with `mekanism_horizon`) |
+| 9 | Blood Rust (Blood Magic) | Agrarian Skies 2 blood altar, LP soul network, sigils, rituals, bound tools/armor, and alchemy |
 
 ## Provided by Horizon Registry (Do Not Port)
 

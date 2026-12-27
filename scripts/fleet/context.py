@@ -37,6 +37,7 @@ ALIASES = {
     "electric_expansion": ["electricexpansion"], "electric_rustpansion": ["electricexpansion"],
     "basic_components": ["basiccomponents"], "basic_rustponents": ["basiccomponents"],
     "fluid_mechanics": ["fluidmechanics"], "fluid_rustchanics": ["fluidmechanics"],
+    "blood_magic": ["^bloodmagic"], "blood_rust": ["^bloodmagic"],
 }
 
 

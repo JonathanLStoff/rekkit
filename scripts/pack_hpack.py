@@ -158,7 +158,7 @@ AGRARIAN_REKKIT_MODS: frozenset[str] = frozenset({
     "ferris_bees", "extra_bees",
     "thaumrust_bees", "thaumic_bees",
     "ex_nihilo", "ex_astris", "jabba", "extra_utilities",
-    "blood_magic", "botania", "tconstruct", "hqm",
+    "blood_rust", "blood_magic", "botania", "tconstruct", "hqm",
     "pams_harvestcraft", "natura", "mariculture", "magical_crops",
 })
 

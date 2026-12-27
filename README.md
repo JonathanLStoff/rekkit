@@ -70,6 +70,7 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Electric Rustpansion | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Basic Rustponents | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Fluid Rustchanics | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Blood Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ### Planned for Later
 
