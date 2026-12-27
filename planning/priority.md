@@ -7,16 +7,24 @@
 | 5 | Railcraft | Rail transport and industrial logistics |
 | 6 | Thermal Expansion | Processing machines and energy systems |
 | 7 | Forestry | Automated farming and production chains |
+| 8 | RustBM (ICBM) & Voltz/Mekanism Companions | ICBM, Atomic Science, Assembly Line, Electric Expansion, MRFS (interop with `mekanism_horizon`) |
 
 ## Provided by Horizon Registry (Do Not Port)
 
-These mods are already ported on [playhorizon.dev/mods](https://playhorizon.dev/mods) and are excluded from the Rekkit porting queue:
+These mods are already ported on [playhorizon.dev/mods](https://playhorizon.dev/mods) for `26.4.1`, excluded from the Rekkit porting queue, and pulled directly into the `.hpack` modpacks:
 
-| Rekkit Slot | Horizon Registry Replacement | Notes |
-|---|---|---|
-| EnderStorage | `enderstorage` | Direct native Horizon port |
-| ComputerCraft | `computercraft` (CC: Tweaked) | Direct native Horizon port |
-| Not Enough Items | `jei_horizon` / `jei_hzn` | Recipe & usage viewer + crafting fill |
-| Applied Energistics | `ae2_horizon` / `refined_storage_horizon` | ME / RS networked storage & autocrafting |
+| Rekkit Slot | Horizon Registry Replacement | Packs | Notes |
+|---|---|---|---|
+| EnderStorage | `enderstorage` | Tekkit, Direwolf20, Combined | Direct native Horizon port |
+| ComputerCraft | `computercraft` (CC: Tweaked) | Tekkit, Direwolf20, Combined | Direct native Horizon port |
+| Not Enough Items | `jei_horizon` | Tekkit, Direwolf20, Agrarian, Combined | Recipe & usage viewer + crafting fill |
+| Applied Energistics | `ae2_horizon` | Direwolf20, Agrarian, Combined | ME networked storage & autocrafting |
+| Mekanism | `mekanism_horizon`, `mekanismgenerators`, `mekanismtools` | Combined (Voltz/Mekanism) | Core Mekanism + Generators + Tools (26.4.1) |
+| Big Reactors | `bigreactors` (Extreme Reactors) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
+| Chisel | `chisel` (Chisel Reborn) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
+
+## Planned for Later
+
+- **Equivalent Rust 3 (EE3):** Deferred out of the active progress table (Equivalent Rust 2 already covers classic alchemy). Before starting EE3, move EMC into a shared **dynamic ProjectE-style recipe-graph solver** in `crates/rekkit_core` (propagating EMC dynamically across recipes rather than hardcoded per-item tables) shared by both Equivalent Rust 2 and Equivalent Rust 3.
 
 *(Optional future pack addition to consider later: `ironjetpacks`.)*

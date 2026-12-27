@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Build a Horizon modpack (.hpack) combining all Rekkit release .hmod files with
-the skipped official Horizon registry mods (EnderStorage, ComputerCraft, JEI, AE2).
+"""Build Horizon modpack (.hpack) archives for Rekkit:
+  - tekkit      (rekkit-tekkit-<ver>.hpack)      Tekkit Classic 1.2.5 mods only
+  - direwolf20  (rekkit-direwolf20-<ver>.hpack)  Direwolf20 1.4.7 mods only
+  - agrarian    (rekkit-agrarian-<ver>.hpack)    Agrarian Skies 2 mods only
+  - all         (rekkit-<ver>.hpack)             Combined all-in-one (including Voltz/Mekanism)
 
 Format follows horizon/crates/horizon-mod-package/src/modpack.rs (format = 1):
 a zip containing `horizon-modpack.toml` with `[[mods]]` entries pinned by id,
@@ -25,35 +28,174 @@ ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 VERSION_RE = re.compile(r"^(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
 
-# Skipped mods already hosted on Horizon's official registry (planning/priority.md).
+# Official Horizon 26.4.1 registry mods pulled into Rekkit modpacks (planning/priority.md).
 # Live lookup against REGISTRY_INDEX_URL is attempted first for the target game
 # version; these verified 26.4.1 pins are used only as an offline fallback.
-EXTERNAL_REGISTRY_MODS: list[dict[str, str]] = [
-    {
+EXTERNAL_REGISTRY_MODS: dict[str, dict[str, str]] = {
+    "enderstorage": {
         "id": "enderstorage",
         "version": "0.2.26",
         "sha256": "e49b36ca5728fd5da047ef7747ec97c12d76d0c86f6382c1d6b6c4f4aedfa193",
         "game": "26.4.1",
     },
-    {
+    "computercraft": {
         "id": "computercraft",
         "version": "0.2.88",
         "sha256": "71124d48afc2f5f7b247ac9549f33f2ba4efe487d7451957113b0460f345bbd2",
         "game": "26.4.1",
     },
-    {
+    "jei_horizon": {
         "id": "jei_horizon",
         "version": "0.5.0",
         "sha256": "588612bdddc31559874a7185d1e8307321382437adbe104dd18fa4c557dd306b",
         "game": "26.4.1",
     },
-    {
+    "ae2_horizon": {
         "id": "ae2_horizon",
         "version": "0.8.7-preview.12.1",
         "sha256": "4f4b10fa6c335d0215e5762290925ea1a586043296df9eb23e2126560e7ff952",
         "game": "26.4.1",
     },
-]
+    "mekanism_horizon": {
+        "id": "mekanism_horizon",
+        "version": "0.3.0",
+        "sha256": "bb41a8b664d75669130444e216c32100d474ca75f8cd3df58d637324028fd865",
+        "game": "26.4.1",
+    },
+    "mekanismgenerators": {
+        "id": "mekanismgenerators",
+        "version": "0.2.28",
+        "sha256": "ed2ac99ef77e57a1bff73354655f4e1ce0424dcc91a9d0094ba202995e262e67",
+        "game": "26.4.1",
+    },
+    "mekanismtools": {
+        "id": "mekanismtools",
+        "version": "0.2.9",
+        "sha256": "12a80b8dc18d25d2009f5cee1a051fe274aa84ba085918d96ecb61c188cc8365",
+        "game": "26.4.1",
+    },
+    "bigreactors": {
+        "id": "bigreactors",
+        "version": "0.2.38",
+        "sha256": "30fd9d67669f82834bde84677ad8b91c501cd971665b92aa1dc49ad02af125e5",
+        "game": "26.4.1",
+    },
+    "chisel": {
+        "id": "chisel",
+        "version": "0.2.72",
+        "sha256": "78d8d461ac13f210292889430e7c2bf303930c45ff5500684216901b6e9b424f",
+        "game": "26.4.1",
+    },
+}
+
+TEKKIT_REKKIT_MODS: frozenset[str] = frozenset({
+    "rustpower_2", "redpower_2",
+    "buildrust", "buildcraft",
+    "inrustrialcraft_2", "industrialcraft_2",
+    "equivalent_rust_2", "equivalent_exchange_2",
+    "rustyrails", "railcraft",
+    "oxidized_chests", "iron_chests",
+    "compact_solrust", "compact_solars",
+    "extra_rustpipes", "additional_pipes",
+    "advanced_rustchines", "advanced_machines",
+    "power_conrustors", "power_converters",
+    "rusty_nether_ores", "nether_ores",
+    "wireless_ruststone", "wireless_redstone_cbe",
+    "ferris_weaponry", "balkons_weaponmod",
+    "ccrustsensors", "ccsensors",
+    "charging_rustbench", "charging_bench",
+    "dimensional_rustanchors", "dimensional_anchors",
+    "inrustrial_nuclear_control", "ic2_nuclear_control",
+    "mrfs", "mffs",
+    "rusttubes", "tubestuff",
+})
+
+DIREWOLF20_REKKIT_MODS: frozenset[str] = frozenset({
+    "rustpower_2", "redpower_2",
+    "buildrust", "buildcraft",
+    "inrustrialcraft_2", "industrialcraft_2",
+    "rustyrails", "railcraft",
+    "thermal_rustpansion", "thermal_expansion",
+    "forustry", "forestry",
+    "oxidized_chests", "iron_chests",
+    "compact_solrust", "compact_solars",
+    "wireless_ruststone", "wireless_redstone_cbe",
+    "thaumrust_3", "thaumcraft_3",
+    "twilight_forust", "twilight_forest",
+    "mystic_rust", "mystcraft",
+    "portal_rust", "portal_gun",
+    "gravrust_gun", "gravity_gun",
+    "ferris_carts_2", "steves_carts_2",
+    "modular_rustsuits", "modular_powersuits",
+    "rustorization", "factorization",
+    "xyrust", "xycraft",
+    "oxidized_shards", "soul_shards",
+    "ferris_bees", "extra_bees",
+    "rustybiomes_xl", "extrabiomes_xl",
+    "rustitation_suite", "gravitation_suite",
+    "chargerust_pads", "charge_pads",
+    "chickenchunksofrust", "chickenchunks",
+    "inrustrial_nuclear_control", "ic2_nuclear_control",
+    "mrfs", "mffs",
+    "ferrisperipherals", "misc_peripherals",
+    "oxidized_pressure_plates", "obsidian_pressure_plates",
+    "omnirust", "omnitools",
+    "thaumrust_bees", "thaumic_bees",
+    "oxidized_reliquary", "xenos_reliquary",
+})
+
+AGRARIAN_REKKIT_MODS: frozenset[str] = frozenset({
+    "thermal_rustpansion", "thermal_expansion",
+    "forustry", "forestry",
+    "oxidized_chests", "iron_chests",
+    "oxidized_reliquary", "xenos_reliquary",
+    "ferris_bees", "extra_bees",
+    "thaumrust_bees", "thaumic_bees",
+    "ex_nihilo", "ex_astris", "jabba", "extra_utilities",
+    "blood_magic", "botania", "tconstruct", "hqm",
+    "pams_harvestcraft", "natura", "mariculture", "magical_crops",
+})
+
+PACK_PROFILES: dict[str, dict] = {
+    "tekkit": {
+        "pack_id": "rekkit_tekkit",
+        "name": "Rekkit: Tekkit Classic",
+        "description": "Tekkit Classic 1.2.5 mods ported to Horizon (RustPower 2, BuildRust, InrustrialCraft 2, Equivalent Rust 2, plus EnderStorage, CC: Tweaked, and JEI).",
+        "rekkit_allow": TEKKIT_REKKIT_MODS,
+        "external_ids": ["enderstorage", "computercraft", "jei_horizon"],
+    },
+    "direwolf20": {
+        "pack_id": "rekkit_direwolf20",
+        "name": "Rekkit: Direwolf20",
+        "description": "Direwolf20 1.4.7 mods ported to Horizon plus official Horizon registry companions (EnderStorage, CC: Tweaked, JEI, AE2).",
+        "rekkit_allow": DIREWOLF20_REKKIT_MODS,
+        "external_ids": ["enderstorage", "computercraft", "jei_horizon", "ae2_horizon"],
+    },
+    "agrarian": {
+        "pack_id": "rekkit_agrarian",
+        "name": "Rekkit: Agrarian Skies",
+        "description": "Agrarian Skies 2 skyblock mods ported to Horizon plus official Horizon registry companions (AE2, JEI, Extreme Reactors, Chisel).",
+        "rekkit_allow": AGRARIAN_REKKIT_MODS,
+        "external_ids": ["ae2_horizon", "jei_horizon", "bigreactors", "chisel"],
+    },
+    "all": {
+        "pack_id": "rekkit",
+        "name": "Rekkit (Combined)",
+        "description": "Combined classic tech & magic modpack for Horizon: Tekkit Classic, Direwolf20, Agrarian Skies, and Voltz/ICBM ports plus Mekanism, EnderStorage, CC: Tweaked, JEI, AE2, Extreme Reactors, and Chisel.",
+        "rekkit_allow": None,
+        "external_ids": [
+            "enderstorage",
+            "computercraft",
+            "jei_horizon",
+            "ae2_horizon",
+            "mekanism_horizon",
+            "mekanismgenerators",
+            "mekanismtools",
+            "bigreactors",
+            "chisel",
+        ],
+    },
+}
 
 
 def version_key(version: str) -> tuple:
@@ -68,15 +210,19 @@ def version_key(version: str) -> tuple:
     return core, 0, tuple((0, int(p), "") if p.isdigit() else (1, 0, p) for p in pre.split("."))
 
 
-def read_hmods(hmods_dir: Path) -> list[dict[str, str]]:
+def read_hmods(hmods_dir: Path, allow: frozenset[str] | None = None) -> list[dict[str, str]]:
     """Read every .hmod in hmods_dir, keeping the newest version per mod id."""
     best: dict[str, dict[str, str]] = {}
+    if not hmods_dir.is_dir():
+        return []
     for path in sorted(hmods_dir.glob("*.hmod")):
         data = path.read_bytes()
         sha256 = hashlib.sha256(data).hexdigest()
         with zipfile.ZipFile(path) as zf:
             manifest = tomllib.loads(zf.read("horizon-mod.toml").decode("utf-8"))
         mod_id = str(manifest["id"])
+        if allow is not None and mod_id not in allow:
+            continue
         ver = str(manifest["version"])
         prev = best.get(mod_id)
         if prev is None or version_key(ver) > version_key(prev["version"]):
@@ -94,7 +240,7 @@ def fetch_registry_index(url: str) -> dict | None:
         return None
 
 
-def resolve_external_mods(game: str, index_url: str | None) -> list[dict[str, str]]:
+def resolve_external_mods(external_ids: list[str], game: str, index_url: str | None) -> list[dict[str, str]]:
     index = fetch_registry_index(index_url) if index_url else None
     by_id: dict[str, dict] = {}
     if index:
@@ -104,8 +250,8 @@ def resolve_external_mods(game: str, index_url: str | None) -> list[dict[str, st
                 by_id[pid] = proj
 
     resolved: list[dict[str, str]] = []
-    for fallback in EXTERNAL_REGISTRY_MODS:
-        pid = fallback["id"]
+    for pid in external_ids:
+        fallback = EXTERNAL_REGISTRY_MODS[pid]
         chosen = None
         proj = by_id.get(pid)
         if proj:
@@ -185,30 +331,37 @@ def validate_manifest(text: str) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build a Rekkit .hpack modpack archive.")
-    ap.add_argument("--version", required=True, help="Modpack version (e.g. 0.1.0).")
+    ap.add_argument("--pack", choices=tuple(PACK_PROFILES.keys()), default="all", help="Modpack profile to build (default: all).")
+    ap.add_argument("--version", required=True, help="Modpack version (e.g. 0.1.1).")
     ap.add_argument("--hmods-dir", type=Path, required=True, help="Directory of Rekkit .hmod release artifacts.")
     ap.add_argument("--out", type=Path, required=True, help="Output .hpack path.")
-    ap.add_argument("--id", dest="pack_id", default="rekkit", help="Modpack id ([a-z0-9_]{1,64}).")
-    ap.add_argument("--name", default="Rekkit", help="Modpack display name.")
+    ap.add_argument("--id", dest="pack_id", default="", help="Override modpack id ([a-z0-9_]{1,64}).")
+    ap.add_argument("--name", default="", help="Override modpack display name.")
     ap.add_argument("--game", default="26.4.1", help="Target Minecraft version.")
     ap.add_argument("--registry-index-url", default=REGISTRY_INDEX_URL, help="Horizon registry index.json URL (empty to skip live fetch).")
     args = ap.parse_args()
 
-    rekkit_mods = read_hmods(args.hmods_dir)
-    if not rekkit_mods:
-        raise SystemExit(f"ERROR: no .hmod files found in {args.hmods_dir}")
+    profile = PACK_PROFILES[args.pack]
+    pack_id = args.pack_id or profile["pack_id"]
+    name = args.name or profile["name"]
+    description = profile["description"]
+
+    print(f"=== Building pack '{args.pack}' ({pack_id}) ===")
+    rekkit_mods = read_hmods(args.hmods_dir, allow=profile["rekkit_allow"])
     for m in rekkit_mods:
         print(f"  rekkit   {m['id']}: {m['version']} ({m['sha256'][:12]})")
 
-    external_mods = resolve_external_mods(args.game, args.registry_index_url or None)
+    external_mods = resolve_external_mods(profile["external_ids"], args.game, args.registry_index_url or None)
     rekkit_ids = {m["id"] for m in rekkit_mods}
     combined = rekkit_mods + [m for m in external_mods if m["id"] not in rekkit_ids]
+    if not combined:
+        raise SystemExit(f"ERROR: pack '{args.pack}' resolved to 0 mods")
 
     manifest_text = render_manifest(
-        pack_id=args.pack_id,
-        name=args.name,
+        pack_id=pack_id,
+        name=name,
         version=args.version,
-        description="Classic tech & magic modpack for Horizon: Rekkit ports plus official Horizon registry companions (EnderStorage, CC: Tweaked, JEI, Applied Energistics 2).",
+        description=description,
         authors=["Rekkit Contributors"],
         game=args.game,
         mods=combined,

@@ -39,8 +39,14 @@ def main() -> int:
         "| Mod | Planning | Code Finished | Parity Tested | Assets Created | Done |",
         "|---|:---:|:---:|:---:|:---:|:---:|",
     ]
+    planned_later: list[tuple[str, str]] = []
+    active_count = 0
     for orig_id, info in names.items():
         disp = info["display_name"]
+        if info.get("planned_for_later"):
+            planned_later.append((disp, info.get("planned_note", "")))
+            continue
+        active_count += 1
         new_id = info["id"]
         mod_dir = (
             MODS_ROOT / new_id if (MODS_ROOT / new_id).is_dir()
@@ -54,6 +60,10 @@ def main() -> int:
         lines.append(
             f"| {disp} | {mark(planned)} | {mark(code_done)} | {mark(parity)} | {mark(assets_done)} | {mark(done)} |"
         )
+    if planned_later:
+        lines.extend(["", "### Planned for Later", ""])
+        for disp, note in planned_later:
+            lines.append(f"- **{disp}**" + (f" — {note}" if note else ""))
     lines.append(END)
 
     readme = README_PATH.read_text(encoding="utf-8")
@@ -62,7 +72,7 @@ def main() -> int:
         return 1
     updated = re.sub(rf"{re.escape(START)}.*?{re.escape(END)}", "\n".join(lines), readme, flags=re.S)
     README_PATH.write_text(updated, encoding="utf-8")
-    print(f"Updated README.md mod progress table ({len(names)} mods).")
+    print(f"Updated README.md mod progress table ({active_count} active, {len(planned_later)} planned for later).")
     return 0
 
 

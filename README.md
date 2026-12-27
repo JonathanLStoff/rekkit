@@ -56,7 +56,6 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Charging RustBench | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Chickenchunksofrust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Dimensional RustAnchors | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Equivalent Rust 3 | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Inrustrial Nuclear Control | ❌ | ❌ | ❌ | ❌ | ❌ |
 | MRFS (Modular Rust Forcefield) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | FerrisPeripherals | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -65,6 +64,14 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | ThaumRust Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
 | RustTubes | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Oxidized Reliquary | ❌ | ❌ | ❌ | ❌ | ❌ |
+| RustBM | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Atomic Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rusty Assembly Line | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Electric Rustpansion | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+### Planned for Later
+
+- **Equivalent Rust 3** — Move EMC into a shared dynamic ProjectE-style recipe-graph engine in `crates/rekkit_core` (shared with Equivalent Rust 2) rather than hardcoded per-item tables.
 <!-- MOD-PROGRESS:END -->
 
 ## Architecture: Horizon Dual-Artifact Mod System

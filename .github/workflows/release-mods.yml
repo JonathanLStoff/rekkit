@@ -363,22 +363,27 @@ jobs:
           gh release download "$RELEASE_TAG" -p "*.hmod" -D "$RUNNER_TEMP/hmods" --clobber
           ls -la "$RUNNER_TEMP/hmods"
 
-      - name: Build rekkit .hpack modpack
+      - name: Build 4 rekkit .hpack modpacks (tekkit, direwolf20, agrarian, combined)
         run: |
           ver="${RELEASE_TAG#v}"
           mkdir -p target/release-artifacts
-          python scripts/pack_hpack.py \
-            --version "$ver" \
-            --hmods-dir "$RUNNER_TEMP/hmods" \
-            --out "target/release-artifacts/rekkit-${ver}.hpack"
+          python scripts/pack_hpack.py --pack tekkit --version "$ver" --hmods-dir "$RUNNER_TEMP/hmods" --out "target/release-artifacts/rekkit-tekkit-${ver}.hpack"
+          python scripts/pack_hpack.py --pack direwolf20 --version "$ver" --hmods-dir "$RUNNER_TEMP/hmods" --out "target/release-artifacts/rekkit-direwolf20-${ver}.hpack"
+          python scripts/pack_hpack.py --pack agrarian --version "$ver" --hmods-dir "$RUNNER_TEMP/hmods" --out "target/release-artifacts/rekkit-agrarian-${ver}.hpack"
+          python scripts/pack_hpack.py --pack all --version "$ver" --hmods-dir "$RUNNER_TEMP/hmods" --out "target/release-artifacts/rekkit-${ver}.hpack"
 
-      - name: Sign .hpack with minisign (when key & secret are configured)
+      - name: Sign all 4 .hpack archives with minisign (when key & secret are configured)
         env:
           MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
           MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
         run: |
           ver="${RELEASE_TAG#v}"
-          art="target/release-artifacts/rekkit-${ver}.hpack"
+          packs=(
+            "target/release-artifacts/rekkit-tekkit-${ver}.hpack"
+            "target/release-artifacts/rekkit-direwolf20-${ver}.hpack"
+            "target/release-artifacts/rekkit-agrarian-${ver}.hpack"
+            "target/release-artifacts/rekkit-${ver}.hpack"
+          )
           if [ -f minisign.pub ] && [ -n "$MINISIGN_SECRET_KEY" ]; then
             minisign_bin="$(command -v minisign 2>/dev/null || true)"
             if [ -z "$minisign_bin" ]; then
@@ -407,20 +412,31 @@ jobs:
             key="$RUNNER_TEMP/minisign.key"
             (umask 077; printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key")
             trap 'rm -f "$key"' EXIT
-            printf '%s\n' "$MINISIGN_PASSWORD" | "$minisign_bin" -S -s "$key" -m "$art" -t "rekkit $ver $(basename "$art")"
-            "$minisign_bin" -V -p minisign.pub -m "$art"
+            for art in "${packs[@]}"; do
+              printf '%s\n' "$MINISIGN_PASSWORD" | "$minisign_bin" -S -s "$key" -m "$art" -t "rekkit $ver $(basename "$art")"
+              "$minisign_bin" -V -p minisign.pub -m "$art"
+            done
           else
-            echo "::notice::Skipping minisign signature for .hpack (configure minisign.pub + MINISIGN_SECRET_KEY to enable)."
+            echo "::notice::Skipping minisign signature for .hpack archives (configure minisign.pub + MINISIGN_SECRET_KEY to enable)."
           fi
 
-      - name: Upload .hpack to repo release
+      - name: Upload all 4 .hpack archives to repo release
         run: |
           ver="${RELEASE_TAG#v}"
-          art="target/release-artifacts/rekkit-${ver}.hpack"
-          files=("$art")
-          [ -f "${art}.minisig" ] && files+=("${art}.minisig")
+          packs=(
+            "target/release-artifacts/rekkit-tekkit-${ver}.hpack"
+            "target/release-artifacts/rekkit-direwolf20-${ver}.hpack"
+            "target/release-artifacts/rekkit-agrarian-${ver}.hpack"
+            "target/release-artifacts/rekkit-${ver}.hpack"
+          )
+          files=()
+          for art in "${packs[@]}"; do
+            files+=("$art")
+            [ -f "${art}.minisig" ] && files+=("${art}.minisig")
+          done
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
-          python - "$art" "$RELEASE_TAG" "$REPO_SLUG" <<'PY'
+          for art in "${packs[@]}"; do
+            python - "$art" "$RELEASE_TAG" "$REPO_SLUG" <<'PY'
           import datetime, hashlib, os, sys, tomllib, zipfile
           from pathlib import Path
 
@@ -458,3 +474,4 @@ jobs:
                       "```toml\n" + snippet + "```\n"
                   )
           PY
+          done
