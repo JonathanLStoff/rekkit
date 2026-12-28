@@ -265,8 +265,9 @@ def set_status(slug: str, status: str) -> None:
 def close_issue(slug: str, reason: str = "") -> None:
     """Close with issuectl's status for the type (done, or fixed for a bug), the reason kept as a note."""
     args = ["close", slug, "--as", "conductor"]
+    reason = reason[:2000].strip()  # issuectl refuses text that ends in a space, as a cut summary can
     if reason:
-        args += ["--comment", reason[:2000]]
+        args += ["--comment", reason]
     _run(*args)
     _written()
 
@@ -279,7 +280,7 @@ def reopen(slug: str, reason: str = "") -> None:
 
 
 def comment(slug: str, text: str, author: str = "conductor") -> None:
-    _run("note", slug, "--as", re.sub(r"\s+", "-", author.strip()) or "conductor", "--message", text)
+    _run("note", slug, "--as", re.sub(r"\s+", "-", author.strip()) or "conductor", "--message", text.strip())
     _written()
 
 
