@@ -92,6 +92,16 @@ A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row 
 | `{"expect_item": [item, ">=1"]}`, `{"expect_entity": [type, "==0"], "radius": r}`, `{"expect_container": [dx,dy,dz,item,">=1"]}`, `{"expect_slot": [slot, item_regex, "==1"]}`, `{"expect_blocks": [x1,y1,z1,x2,y2,z2,block,">=3"]}`, `{"expect_effect": regex}` | counts (`5`, `">=3"`, `"<$before"`, `"~2.5"` within 5%) |
 | `{"expect_message": regex}`, `{"expect_block": [dx,dy,dz,regex]}`, `{"expect_data": [dx,dy,dz,regex]}`, `{"ctl": [words], "at": [..], "expect": regex}` | chat, a block's state, its data, any horizon-ctl reply |
 
+### Steps that do not play as they read
+
+A scenario with one of these fails, or passes by chance, though the mod is right. `make contract-check` refuses the first and notes the others.
+
+- `expect_blocks` never counts `minecraft:air` (Horizon's block census leaves it out). Use `expect_block`.
+- `tp` and `summon` add 0.5 to x and z themselves: `[2, 1, 2]` is the middle of the block, `[2.5, 1, 2.5]` its edge.
+- `area` ([width, depth], default [6, 6]) decides the floor: x from -2 to width-3, z from -2 to max(3, depth-3). A block or mob beyond it stands over a hole, and its drops fall out of the plot.
+- `execute if items entity @e[...]` answers "No entity was found" when no entity matches, and "Test failed" only when one matches without the item. Expect `"Test failed|No entity was found"`.
+- Many vanilla sound events carry their own volume and pitch in sounds.json; playing one with the original's raw numbers applies them twice. The harness runs without audio, so a person checks sounds.
+
 ### What makes a scenario fail by itself
 
 Rusty Nether Ores' scenarios failed for these reasons while the port was right. Rule them out before touching the port, and never loosen a check the Java supports.
