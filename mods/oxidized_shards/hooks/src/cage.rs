@@ -544,14 +544,13 @@ impl BlockEntityPart for SoulCage {
     }
 }
 
-/// Attaches this module's parts.
+/// Attaches this module's parts. A block entity type's part is its blocks' `BlockPart` too:
+/// attaching it to the block as well is refused, and the game does not start.
 pub fn register(r: &mut dyn Registrar) {
     let entity = r.block_entity_type(NAME).blocks(&[NAME]).build();
     if let Err(error) = r.block_entity_part(&entity, SoulCage) {
         log::error!("{ID}: {error:?}");
     }
-    let block = r.block_key(ID);
-    r.block_part(block, SoulCage);
 }
 
 #[cfg(test)]

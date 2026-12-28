@@ -79,3 +79,18 @@ impl mod_api::Hooks for SoulShards {
         settings::config_reloading(host, event);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mod_api::__private::part_tests::install_parts_fixture;
+    use mod_api::testing::with_mods;
+
+    /// One refusal at registration stops the game.
+    #[test]
+    fn nothing_the_mod_registers_is_refused() {
+        let mods = || vec![ModEntry::new("oxidized_shards", Box::new(SoulShards))];
+        let installed = with_mods(mods().into(), || install_parts_fixture(&mods()));
+        assert_eq!(installed, Ok(()));
+    }
+}
