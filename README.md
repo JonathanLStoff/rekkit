@@ -70,6 +70,39 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Electric Rustpansion | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Basic Rustponents | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Fluid Rustchanics | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Blood Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Tinkers' Ruststruct | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ExtraRustTiC | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Iguana Rust Tweaks | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Thermal Rusting | ❌ | ❌ | ❌ | ❌ | ❌ |
+| MineRustory Reloaded | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Thermal Rustdation | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Thermal Rustnamics | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Ruststone Arsenal | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rustania | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ThaumRust Tinkerer | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Forbidden Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| AutoRusty | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ThaumRust Horizons | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ThaumRust Energistics | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rusting Gadgets | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rustic Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
+| GenRustry | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rust Drawers | ❌ | ❌ | ❌ | ❌ | ❌ |
+| JARRA | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Refined Rustlocation | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Compact Rustorage | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rustinses | ❌ | ❌ | ❌ | ❌ | ❌ |
+| AE2 Rustuff | ❌ | ❌ | ❌ | ❌ | ❌ |
+| AutoRustager | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Simply Rustpacks | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Solar Rustflux | ❌ | ❌ | ❌ | ❌ | ❌ |
+| RF Rustmill | ❌ | ❌ | ❌ | ❌ | ❌ |
+| EnderRustech | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Recall Rustones | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rusteller's Gear | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rustenter's Blocks | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Special RustAI | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ### Planned for Later
 

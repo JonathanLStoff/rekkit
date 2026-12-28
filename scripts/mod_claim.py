@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import os
 import shutil
@@ -28,10 +29,26 @@ CLAIM_PREFIX = "refs/heads/claims/"
 REMOTE_PREFIX = "refs/rekkit-claims/"
 
 
+@functools.cache
+def gh_auth() -> tuple[str, ...]:
+    """Git options that sign in to github.com with the gh login; none when gh is not signed in."""
+    try:
+        r = subprocess.run(["gh", "auth", "token", "--hostname", "github.com"], capture_output=True)
+    except OSError:
+        return ()
+    if r.returncode != 0:
+        return ()
+    key = "credential.https://github.com.helper"
+    # The empty value drops the machine's other helpers, which can hold a stale login.
+    return ("-c", f"{key}=", "-c", f"{key}=!gh auth git-credential")
+
+
 def git(*args: str, input_text: str | None = None, check: bool = False) -> subprocess.CompletedProcess[str]:
+    auth = gh_auth() if args[0] in ("fetch", "push") else ()
     return subprocess.run(
-        ["git", *args],
+        ["git", *auth, *args],
         cwd=ROOT,
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
         input=input_text,
         capture_output=True,
         text=True,
@@ -109,6 +126,21 @@ def fetch_claims(remote: str = "origin") -> dict[str, dict]:
     return claims
 
 
+def mod_aliases(mod_id: str) -> set[str]:
+    """Return {mod_id} plus its original/Rustified counterpart from planning/mod-names.json."""
+    out = {mod_id}
+    names_path = ROOT / "planning" / "mod-names.json"
+    if names_path.is_file():
+        try:
+            for orig_id, info in json.loads(names_path.read_text(encoding="utf-8")).items():
+                new_id = info.get("id", orig_id)
+                if mod_id in (orig_id, new_id):
+                    out.update((orig_id, new_id))
+        except (OSError, ValueError):
+            pass
+    return out
+
+
 def is_same_owner(claim: dict, ident: dict[str, str]) -> bool:
     if claim.get("email") and ident.get("email") and claim["email"].lower() == ident["email"].lower():
         return True
@@ -157,6 +189,14 @@ def cmd_claim(args: argparse.Namespace) -> int:
     ident = local_identity()
     claims = fetch_claims(args.remote)
     existing = claims.get(mod_id)
+    for alias in mod_aliases(mod_id) - {mod_id}:
+        other = claims.get(alias)
+        if other and not other["expired"] and not is_same_owner(other, ident) and not args.force:
+            print(
+                f"LOCKED: {mod_id} (as {alias}) is already claimed by {other['claimer']} until {other['expires_at']}",
+                file=sys.stderr,
+            )
+            return 2
     now = utc_now()
     expires = now + dt.timedelta(hours=args.ttl_hours)
     base_sha = git("rev-parse", "--short", "HEAD").stdout.strip()
@@ -191,8 +231,12 @@ def cmd_claim(args: argparse.Namespace) -> int:
         push = git("push", args.remote, f"{new_oid}:{ref}")
 
     if push.returncode != 0:
-        print(f"LOCKED: failed to claim {mod_id} (concurrent claim or push error): {push.stderr.strip()}", file=sys.stderr)
-        return 2
+        if "[rejected]" in push.stderr or "[remote rejected]" in push.stderr:
+            print(f"LOCKED: {mod_id} was claimed by someone else first: {push.stderr.strip()}", file=sys.stderr)
+            return 2
+        print(f"ERROR: could not push the claim on {mod_id} (try `gh auth login`): {push.stderr.strip()}", file=sys.stderr)
+        return 1
+    git("update-ref", f"{REMOTE_PREFIX}{mod_id}", new_oid)
 
     action = "Renewed" if (existing and is_same_owner(existing, ident)) else "Claimed"
     print(f"{action} {mod_id} as {ident['github_user']} (expires {payload['expires_at']})")
@@ -218,6 +262,8 @@ def cmd_release(args: argparse.Namespace) -> int:
     if push.returncode != 0:
         print(f"ERROR releasing {mod_id}: {push.stderr.strip()}", file=sys.stderr)
         return 1
+    git("update-ref", "-d", f"{REMOTE_PREFIX}{mod_id}")
+    git("update-ref", "-d", f"refs/remotes/{args.remote}/claims/{mod_id}")
     print(f"Released claim on {mod_id}.")
     return 0
 

@@ -1,6 +1,6 @@
 # Rekkit agent rules
 
-Rekkit ports Java Minecraft mods (Tekkit Classic 1.2.5, Direwolf20 1.4.7, Agrarian Skies 2) to Rust mods for the Horizon engine. Every agent, in any tool, follows this file; `CLAUDE.md` and `GEMINI.md` only point here.
+Rekkit ports Java Minecraft mods (Tekkit Classic 1.2.5, Direwolf20 1.4.7, Voltz 1.1.4, Agrarian Skies 2) to Rust mods for the Horizon engine. Every agent, in any tool, follows this file; `CLAUDE.md` and `GEMINI.md` only point here.
 
 - **A role subagent** (started on a bead): your prompt, your role file and `make fleet-task BEAD=<id> ROLE=<role>` (your brief) are all you need. Do not read `.agents/start.md`, the fleet plan or the board.
 - **The main session** (a person started you): do `.agents/start.md` now, without waiting to be told. Its rules for the main session and the conductor are part of these.
@@ -15,7 +15,11 @@ Rekkit ports Java Minecraft mods (Tekkit Classic 1.2.5, Direwolf20 1.4.7, Agrari
 - Shared code lives in `crates/rekkit_core`: use it instead of redefining energy, stacks, tanks, grids, side config, multiblocks or frequency keys. Copy `mods/example_mod`'s shapes; do not invent layouts.
 - Never put `Cargo.toml` or `.rs` files under `mods/<id>/content/`. Never edit `horizon/` (a gap is a follow_up `horizon: ...`). Every native hook checks its own namespace (`<id>:`) before acting.
 - **The port is the original.** Each block's and item's contract (`planning/mods/<id>.contract/<name>.json`, from the Java) gives its shape, facing, face sprites, GUI slots, sprite, stack size, durability and a scenario per attribute; a vanilla or swapped texture, one texture on every side, a cube where the original is thin, a stock grid GUI or a machine that does nothing is a bug, never done.
-- Never `git push`, `gh release`, `minisign`, change the submodule, `git reset --hard`, `--force` or `rm -rf`, and never edit a version by hand (`make version-sync` does it). A human does those.
-- **Branch rule:** Never commit directly on `rel-*` branches. Always commit only on `main`, then copy/fast-forward `main` onto the `rel-*` branch.
+- Never `git push` code branches, `gh release`, `minisign`, change the submodule, `git reset --hard`, `--force` or `rm -rf`, and never edit a version by hand (`make version-sync` does it). A human does those (only `make claim` / `make unclaim` pushes/deletes its own `claims/<mod>` lease ref).
+- **Contributing & branching workflow:**
+  1. **Claim before coding:** Check `make claims` (or the live coordination Sheet) and lock your mod with `make claim MOD=<id>` (atomic 24h `claims/<mod>` lease; renew with `make claim MOD=<id>`, or release with `make unclaim MOD=<id>` if stepping away). Never edit a mod claimed by someone else.
+  2. **Work on a branch, merge via PR:** Never commit directly to `main` or `rel-*`. Branch off up-to-date `origin/main` using `feat/<mod>` (mod ports), `fix/<topic>` (bugfixes), or `chore/<topic>` (tooling/docs) — one mod or concern per PR.
+  3. **Gate & open PR:** Pass `make agent-gate MOD=<id>` (plus `make check-mods MOD=<id>`) locally, push your branch, and open a PR into `main`. Merging to `main` automatically releases `claims/<mod>` and records the commit hash on the coordination Sheet.
+  4. **Release branches (`rel-*`):** Maintainers only. Never commit directly on `rel-*`; always fast-forward/merge tested `main` onto `rel-*`.
 - Never add `Co-Authored-By` trailers or AI attribution footers to git commits or pull requests.
 - Role subagents never run `issuectl` or edit `issues/`: put everything for the issue tracker in your report, `target/fleet/inbox/<bead>.json`.

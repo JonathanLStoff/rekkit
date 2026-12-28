@@ -55,7 +55,8 @@ def clock(ts: float) -> str:
 def digest(mod: str) -> str:
     st = tracker.mod_status(mod)
     epic = st["epic"]
-    prefix = epic["id"] + "."
+    # By label, not by the id's spelling: a mod's issues have ids like thaumcraft-3-1 and tc3-spec-items.
+    ids = {i["id"] for i in tracker.issues("--label", f"mod:{mod}")}
     out = [f"RESUME {mod}: epic {epic['id']} {epic['status']}; next: {st['next']}"]
     steps = []
     for n, story in sorted(st["stories"].items()):
@@ -68,7 +69,7 @@ def digest(mod: str) -> str:
     running, interrupted = [], []
     for s in sessions():
         for bead in s.get("tasks") or []:
-            if not bead.startswith(prefix) or guard.reported(bead):
+            if bead not in ids or guard.reported(bead):
                 continue
             wrote = sorted({e["text"] for e in entries if e.get("s") == s["id"] and e.get("kind") == "write"})
             row = (bead, s.get("role") or "subagent", s["last_seen"], wrote)
