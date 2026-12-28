@@ -110,7 +110,7 @@ def find(words: list[str], limit: int) -> int:
         print(f"... {len(ranked) - limit} more: add a word, or ARGS=--limit={min(len(ranked), 100)}")
     if not ranked:
         print("Nothing matches: try fewer or other words. If the engine lacks it, report a follow_up \"horizon: ...\".")
-    return 0 if ranked else 1
+    return 0  # an answer, not a failure
 
 
 def show(name: str) -> int:
