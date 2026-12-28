@@ -8,6 +8,9 @@ use crate::{shard, spawned_mobs};
 const BLANK: &str = "oxidized_shards:blank_soul_shard";
 const SOUL_STEALER: &str = "oxidized_shards:soul_stealer";
 
+/// What a blast hurts with; the engine names a player for the ones they lit.
+const EXPLOSIONS: [&str; 2] = ["minecraft:explosion", "minecraft:player_explosion"];
+
 /// Attaches this module's parts.
 pub fn register(_: &mut dyn Registrar) {}
 
@@ -20,10 +23,7 @@ pub fn living_death(host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>)
 }
 
 fn collect(host: &mut dyn ServerHost, event: &LivingDeathEvent<'_>) -> Option<()> {
-    // 0 is a death nobody caused.
-    let killer = u32::try_from(event.source.causing)
-        .ok()
-        .filter(|id| *id != 0)?;
+    let killer = killer(event.source.damage_type, event.source.causing)?;
     let living = host.living(host.entity(killer)?)?;
     let player = living.player(&*host)?;
     if spawned_mobs::is_cage_made(host, event.entity) {
@@ -70,6 +70,15 @@ fn collect(host: &mut dyn ServerHost, event: &LivingDeathEvent<'_>) -> Option<()
     Some(())
 }
 
+/// The entity a kill counts for: none if nobody caused it (0), and none for an explosion, whose
+/// damage named nobody in 1.4.7.
+fn killer(damage_type: &str, causing: i32) -> Option<u32> {
+    if EXPLOSIONS.contains(&damage_type) {
+        return None;
+    }
+    u32::try_from(causing).ok().filter(|id| *id != 0)
+}
+
 /// Drops the new shard at the player's feet, to be picked up at once.
 fn throw(host: &mut dyn ServerHost, player: EntityRef, stack: ItemStack) -> Option<()> {
     let level = player.level(&*host)?;
@@ -105,6 +114,15 @@ fn searched(held: impl Iterator<Item = (u32, Slot)>) -> Vec<Slot> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_explosion_s_kill_is_nobody_s() {
+        assert_eq!(killer("minecraft:player_explosion", 7), None);
+        assert_eq!(killer("minecraft:explosion", 7), None);
+        assert_eq!(killer("minecraft:player_attack", 7), Some(7));
+        assert_eq!(killer("minecraft:arrow", 7), Some(7));
+        assert_eq!(killer("minecraft:fall", 0), None);
+    }
 
     #[test]
     fn empty_slots_keep_their_place() {

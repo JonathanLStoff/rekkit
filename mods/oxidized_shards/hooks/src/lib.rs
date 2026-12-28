@@ -35,10 +35,6 @@ impl mod_api::Hooks for SoulShards {
         collection::living_death(host, event)
     }
 
-    fn anvil_update(&self, host: HostSide, event: &mut AnvilUpdateEvent<'_>) -> Flow {
-        shard::anvil_update(host, event)
-    }
-
     fn finalize_spawn(&self, host: &dyn Host, event: &mut FinalizeSpawnEvent<'_>) -> Flow {
         spawned_mobs::finalize_spawn(host, event)
     }

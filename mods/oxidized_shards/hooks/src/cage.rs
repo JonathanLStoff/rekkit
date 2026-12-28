@@ -5,6 +5,7 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use chrono::Datelike;
 use mod_api::*;
 use rekkit_core::grid::BlockPos as CagePos;
 use rekkit_core::util::XorShift64;
@@ -19,8 +20,9 @@ const NAME: &str = "soul_cage";
 /// The block and its block entity.
 pub const ID: &str = "oxidized_shards:soul_cage";
 
-/// What the client needs to draw the mob inside, under the names it is saved by.
-const SHOWN: [&str; 3] = ["mobType", "special", "tier"];
+/// What the client needs to draw the mob inside, under the names it is saved by. The special form
+/// is not drawn.
+const SHOWN: [&str; 2] = ["mobType", "tier"];
 
 /// The spawner's flames, around the cage.
 const FLAMES: i32 = 2004;
@@ -153,6 +155,27 @@ fn crowd(game: &Game, pos: [i32; 3], kinds: &[&str]) -> u32 {
     found.into_iter().filter(counts).count() as u32
 }
 
+/// How many living cage-made mobs are near enough to count for the cap. A level that cannot be read
+/// is a full one.
+fn cage_mobs(game: &mut Game, cage: CagePos) -> u32 {
+    let Some(all) = game.level.all_entities(&*game.host) else {
+        return u32::MAX;
+    };
+    let mut count = 0;
+    for entity in all {
+        let near = entity
+            .position(&*game.host)
+            .is_some_and(|[x, _, z]| rules::in_cap_range(cage, x, z));
+        if near
+            && entity.is_alive(&*game.host) == Some(true)
+            && spawned_mobs::is_cage_made(game.host, entity.id())
+        {
+            count += 1;
+        }
+    }
+    count
+}
+
 /// A wave's own random, drawn from the level's.
 fn random(game: &mut Game) -> XorShift64 {
     let level = game.level;
@@ -167,30 +190,35 @@ fn random(game: &mut Game) -> XorShift64 {
 }
 
 /// Makes the mobs of a wave.
-fn run_wave(game: &mut Game, pos: [i32; 3], soul: &Soul, tier: u32, mut wave: Wave) {
+fn run_wave(game: &mut Game, pos: [i32; 3], soul: &Soul, tier: u32, wave: &mut Wave) {
     let kind = spawned_mobs::kind_for(&soul.mob, soul.special);
-    let Some(size) = game.host.entity_type_dimensions(kind) else {
-        log::warn!("{ID}: there is no mob {kind}");
-        return;
-    };
-    let kinds = crowd_kinds(kind);
     let cage = CagePos(pos[0], pos[1], pos[2]);
     let mut rng = random(game);
+    let Some(size) = game.host.entity_type_dimensions(kind) else {
+        log::warn!("{ID}: there is no mob {kind}");
+        // Lost like a wave with a full crowd: its tick is not counted either.
+        wave.next_try(cage, u32::MAX, &mut rng);
+        return;
+    };
+    wave.check_cap(|| cage_mobs(game, cage));
+    let kinds = crowd_kinds(kind);
     while let Some(at) = wave.next_try(cage, crowd(game, pos, &kinds), &mut rng) {
         let feet = [at.x, at.y, at.z];
         let (width, height) = spawn_rules::box_of(kind, size.width, size.height, &mut rng);
+        let slime_size = spawn_rules::slime_size(kind, width);
         let spot = Spot {
             host: &*game.host,
             level: game.level,
             feet,
             width: f64::from(width),
             height: f64::from(height),
+            slime_size: slime_size.unwrap_or(1),
         };
         if !spawn_rules::may_spawn(kind, tier, &spot, &mut rng) {
             continue;
         }
         let level = game.level;
-        let made = spawned_mobs::spawn(game.host, level, kind, feet, wave.persistent());
+        let made = spawned_mobs::spawn(game.host, level, kind, &at, slime_size, wave.persistent());
         if let Some(mob) = made {
             level.level_event(game.host, FLAMES, pos, 0);
             mob.broadcast_event(game.host, PUFF);
@@ -205,6 +233,8 @@ struct Spot<'a> {
     feet: [f64; 3],
     width: f64,
     height: f64,
+    /// The size of the slime or magma cube tried; 1 for any other mob.
+    slime_size: u32,
 }
 
 impl Spot<'_> {
@@ -241,8 +271,11 @@ fn cells([min, max]: [[f64; 3]; 2]) -> impl Iterator<Item = [i32; 3]> {
 }
 
 /// Whether a kind that is no living thing is in a mob's way.
-fn is_vehicle(kind: &str) -> bool {
-    kind.ends_with("minecart") || kind.ends_with("_boat") || kind.ends_with("_raft")
+fn is_obstacle(kind: &str) -> bool {
+    matches!(kind, "minecraft:tnt" | "minecraft:falling_block")
+        || kind.ends_with("minecart")
+        || kind.ends_with("_boat")
+        || kind.ends_with("_raft")
 }
 
 impl Place for Spot<'_> {
@@ -267,7 +300,7 @@ impl Place for Spot<'_> {
         };
         found.into_iter().any(|entity| {
             self.host.living(entity).is_some()
-                || kind_of(self.host, entity).is_some_and(|kind| is_vehicle(&kind))
+                || kind_of(self.host, entity).is_some_and(|kind| is_obstacle(&kind))
         })
     }
 
@@ -289,6 +322,20 @@ impl Place for Spot<'_> {
 
     fn is_peaceful(&self) -> bool {
         self.level.difficulty(self.host) == Some("peaceful")
+    }
+
+    fn is_flat(&self) -> bool {
+        let generator = self.level.generator_type(self.host);
+        generator.is_some_and(|id| id.to_string() == "minecraft:flat")
+    }
+
+    fn is_bat_season(&self) -> bool {
+        let today = chrono::Local::now();
+        spawn_rules::is_bat_season(today.month(), today.day())
+    }
+
+    fn slime_size(&self) -> u32 {
+        self.slime_size
     }
 
     fn is_nether(&self) -> bool {
@@ -407,8 +454,9 @@ impl BlockEntityPart for SoulCage {
 
         let near = cage.filling.is_some() && player_near(&game, pos);
         let wave = cage.tick(near);
-        if let (Some(wave), Some(filling)) = (wave, &cage.filling) {
-            run_wave(&mut game, pos, &filling.soul, filling.tier, wave);
+        if let (Some(mut wave), Some(filling)) = (wave, &cage.filling) {
+            run_wave(&mut game, pos, &filling.soul, filling.tier, &mut wave);
+            cage.end_wave(&wave);
         }
 
         if cage.signal == old_signal {
@@ -551,10 +599,19 @@ mod tests {
     }
 
     #[test]
-    fn boats_and_carts_are_in_the_way() {
-        for kind in ["minecart", "chest_minecart", "oak_boat", "bamboo_raft"] {
-            assert!(is_vehicle(&format!("minecraft:{kind}")));
+    fn vehicles_lit_tnt_and_falling_blocks_are_in_the_way() {
+        for kind in [
+            "minecart",
+            "chest_minecart",
+            "oak_boat",
+            "bamboo_raft",
+            "tnt",
+            "falling_block",
+        ] {
+            assert!(is_obstacle(&format!("minecraft:{kind}")), "{kind}");
         }
-        assert!(!is_vehicle("minecraft:item"));
+        for kind in ["item", "arrow", "experience_orb"] {
+            assert!(!is_obstacle(&format!("minecraft:{kind}")), "{kind}");
+        }
     }
 }

@@ -267,6 +267,13 @@ fn clicks_at(game: &Game, pos: [i32; 3]) -> Vec<Click> {
     mine
 }
 
+/// Runs one tick: the block's `lit` after it. That is the forge's own rule, not whether fuel is
+/// left, so the front stays lit between two essences.
+fn advance(forge: &mut Forge, smelt: Option<&Smelt>) -> &'static str {
+    forge.tick(smelt);
+    if forge.is_lit() { "true" } else { "false" }
+}
+
 /// The forge's block entity.
 struct SoulForge;
 
@@ -311,9 +318,7 @@ impl BlockEntityPart for SoulForge {
             let takes = |recipe: &&Recipe| recipe.inputs.contains(input.item_id.as_str());
             recipes.iter().find(takes).map(|recipe| &recipe.smelt)
         });
-        forge.tick(smelt);
-
-        let lit = if forge.is_lit() { "true" } else { "false" };
+        let lit = advance(&mut forge, smelt);
         game.native_set_block_property(pos, "lit", lit);
 
         let mut after = before.clone();
@@ -408,6 +413,38 @@ mod tests {
     fn the_menu_s_slots_are_the_player_s() {
         let slots = [3, 29, 30, 38].map(player_slot);
         assert_eq!(slots, [9, 35, 0, 8]);
+    }
+
+    /// The block's `lit` on each tick of 9 ore over this much essence, saved and loaded between
+    /// ticks as the block entity is.
+    fn fronts(essence: u32) -> Vec<&'static str> {
+        use rekkit_core::inventory::ItemStack;
+
+        let smelt = Smelt {
+            output: ItemStack::new("oxidized_shards:corrupted_fragment", 3),
+            ticks: 200,
+        };
+        let mut forge = Forge::default();
+        forge.inventory.slots[INPUT] = Some(ItemStack::new("minecraft:iron_ore", 9));
+        forge.inventory.slots[FUEL] = Some(ItemStack::new(souls::forge::FUEL_ITEM, essence));
+        let mut saved = Default::default();
+        (0..1700)
+            .map(|_| {
+                let lit = advance(&mut forge, Some(&smelt));
+                forge.save(&mut saved);
+                forge = Forge::load(&saved);
+                lit
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_front_stays_lit_between_two_essences() {
+        assert!(fronts(2).iter().all(|lit| *lit == "true"));
+        // The last essence ends in tick 1601 as it finishes a smelt; dark from the next.
+        let last = fronts(1);
+        assert!(last[..1601].iter().all(|lit| *lit == "true"));
+        assert!(last[1601..].iter().all(|lit| *lit == "false"));
     }
 
     #[test]

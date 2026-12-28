@@ -124,6 +124,9 @@ struct Shard;
 
 #[mod_api::horizon_part]
 impl ItemPart for Shard {
+    // The two refusals below are for the crafting grid and the grindstone. An anvil asks neither:
+    // it combines two shards by vanilla's rule, as the original's did.
+
     fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
         if let Some(soul) = read(event.stack) {
             let name = Text::translate(name_key(soul.kind()), Vec::new());
@@ -227,19 +230,15 @@ fn absorb(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<()> {
     if host.player(event.player)?.is_creative(&*host) == Some(true) {
         return None;
     }
-    let gained = u32::try_from(settings::between_tiers()).unwrap_or(0);
     let mut stack = event.stack.clone();
-    stack.set_damage(rules::add(damage(event.stack), gained).unsigned_abs());
+    stack.set_damage(absorbed(damage(event.stack)).unsigned_abs());
     set_hand(host, event, Some(stack))
 }
 
-/// Vanilla's anvil merges two of a damageable item without asking the item: no result for a shard
-/// with anything beside it. Alone it can be renamed.
-pub fn anvil_update(_: HostSide, event: &mut AnvilUpdateEvent<'_>) -> Flow {
-    if event.update.right.is_some() && ITEM.get() == Some(&event.update.left.item()) {
-        return Flow::Cancel;
-    }
-    Flow::Continue
+/// The damage value of a shard that took a spawner: the config says how many souls that gives.
+fn absorbed(damage_now: i32) -> i32 {
+    let gained = u32::try_from(settings::between_tiers()).unwrap_or(0);
+    rules::add(damage_now, gained)
 }
 
 #[cfg(test)]
@@ -271,6 +270,21 @@ mod tests {
             let soul = Soul::of_kill(kind);
             assert_eq!(soul_in(&bridge::nbt(&data_of(&soul))), Some(soul));
         }
+    }
+
+    /// The one test that changes the setting, as all of them share it.
+    #[test]
+    fn a_spawner_gives_the_souls_the_config_says() {
+        let after = |souls| rules::souls(absorbed(rules::damage(souls)));
+        settings::load("oxidized_shards", "[general]\nbetween_Tiers = 37\n");
+        assert_eq!(after(10), 47);
+        assert_eq!(after(1000), 1024);
+        settings::load("another_mod", "[general]\nbetween_Tiers = 5\n");
+        assert_eq!(after(10), 47);
+        settings::load("oxidized_shards", "[general]\nbetween_Tiers = 0\n");
+        assert_eq!(after(10), 10);
+        settings::load("oxidized_shards", "[general]\nbetween_Tiers = many\n");
+        assert_eq!(after(10), 210);
     }
 
     #[test]

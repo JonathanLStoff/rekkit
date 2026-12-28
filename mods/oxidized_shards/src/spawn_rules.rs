@@ -28,7 +28,7 @@ pub trait Place {
     fn has_collision(&self) -> bool;
     /// Whether any cell of the box holds a liquid.
     fn has_liquid(&self) -> bool;
-    /// Whether a mob, player, boat or minecart is in the box.
+    /// Whether a mob, player, boat, minecart, lit TNT or falling block is in the box.
     fn has_entity(&self) -> bool;
     /// The sky's light at the feet, 0 to 15, as under a clear noon sky: neither the hour nor the
     /// weather is taken off. Animals go by this and [`Place::block_light`] alone.
@@ -42,18 +42,12 @@ pub trait Place {
     fn is_thundering(&self) -> bool;
     /// Whether the level's difficulty is peaceful.
     fn is_peaceful(&self) -> bool;
-    /// Whether the level is a superflat world. `false` where the caller does not say.
-    fn is_flat(&self) -> bool {
-        false
-    }
-    /// What [`is_bat_season`] says of the computer's date. `false` where the caller does not say.
-    fn is_bat_season(&self) -> bool {
-        false
-    }
-    /// The [`slime_size`] of the box, asked for slimes only. 1 where the caller does not say.
-    fn slime_size(&self) -> u32 {
-        1
-    }
+    /// Whether the level is a superflat world.
+    fn is_flat(&self) -> bool;
+    /// What [`is_bat_season`] says of the computer's date.
+    fn is_bat_season(&self) -> bool;
+    /// The [`slime_size`] of the box, asked for slimes only.
+    fn slime_size(&self) -> u32;
     fn is_nether(&self) -> bool;
     /// The biome's id.
     fn biome(&self) -> String;

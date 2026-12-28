@@ -1,12 +1,17 @@
 //! The mobs a soul cage spawns: which type stands for a shard's mob, the mark they carry, and no babies.
 
+use std::cell::Cell;
+
 use mod_api::*;
+use souls::cage::Try;
 
 const BLAZE: &str = "oxidized_shards:spawned_blaze";
 const SKELETON: &str = "oxidized_shards:spawned_skeleton";
 const WITHER_SKELETON: &str = "oxidized_shards:spawned_wither_skeleton";
 const ZOMBIE: &str = "oxidized_shards:spawned_zombie";
 const ZOMBIE_VILLAGER: &str = "oxidized_shards:spawned_zombie_villager";
+
+const PIGLIN: &str = "minecraft:zombified_piglin";
 
 const MARK: &str = "marked";
 
@@ -61,15 +66,32 @@ pub fn counts_as(kind: &str) -> Vec<&str> {
     }
 }
 
-/// Spawns a marked mob; with `keep` it never despawns. None if the game or a mod kept it out.
+thread_local! {
+    /// Whether a cage's own mob is being made: its finalization runs inside [`spawn`].
+    static SPAWNING: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Spawns a marked mob, a slime or magma cube of `slime_size`; with `keep` it never despawns. None
+/// if the game or a mod kept it out.
 pub fn spawn(
     host: &mut dyn ServerHost,
     level: LevelRef,
     kind: &str,
-    pos: [f64; 3],
+    at: &Try,
+    slime_size: Option<u32>,
     keep: bool,
 ) -> Option<EntityRef> {
-    let entity = level.spawn_mob(host, kind, pos, SpawnReason::Spawner)?;
+    let pos = [at.x, at.y, at.z];
+    let entity = if let Some(size) = slime_size {
+        // Finalizing would draw another size, so it joins from its data, which skips that.
+        let id = host.summon(level.dimension_id(), kind, pos, slime_data(size, at.yaw))?;
+        host.entity(id)?
+    } else {
+        SPAWNING.set(true);
+        let made = level.spawn_mob(host, kind, pos, SpawnReason::Spawner);
+        SPAWNING.set(false);
+        made?
+    };
     if let Err(error) = CAGE_MADE.set(host, Holder::Entity(entity.id()), true) {
         log::error!("a cage's {kind} was not marked: {error:?}");
     }
@@ -88,9 +110,23 @@ pub fn is_cage_made(host: &mut dyn ServerHost, entity: u32) -> bool {
     CAGE_MADE.has(host, Holder::Entity(entity)).unwrap_or(false)
 }
 
-/// What a cage's zombies are finalized with: adults, on no chicken.
-fn group_for(kind: &str) -> Option<SpawnGroup> {
-    matches!(kind, ZOMBIE | ZOMBIE_VILLAGER).then_some(SpawnGroup::Zombie {
+/// A new slime or magma cube of this size, with the full health of its size.
+fn slime_data(size: u32, yaw: f32) -> Compound {
+    let mut nbt = Compound::default();
+    // The game saves one less than the size.
+    nbt.insert("Size".into(), Tag::Int(size as i32 - 1));
+    let health = (size * size) as f32;
+    nbt.insert("Health".into(), Tag::Float(health.to_bits()));
+    let rotation = [yaw, 0.0].map(|angle| Tag::Float(angle.to_bits()));
+    nbt.insert("Rotation".into(), Tag::List(rotation.into()));
+    nbt
+}
+
+/// What a cage's zombies are finalized with: adults, on no chicken. A zombified piglin is the
+/// game's own type, so it is one of a cage's only while a cage is `spawning`.
+fn group_for(kind: &str, spawning: bool) -> Option<SpawnGroup> {
+    let ours = matches!(kind, ZOMBIE | ZOMBIE_VILLAGER) || (spawning && kind == PIGLIN);
+    ours.then_some(SpawnGroup::Zombie {
         baby: false,
         jockey: false,
         tried_camel: None,
@@ -99,7 +135,7 @@ fn group_for(kind: &str) -> Option<SpawnGroup> {
 
 /// A new mob is about to be finalized.
 pub fn finalize_spawn(_: &dyn Host, event: &mut FinalizeSpawnEvent<'_>) -> Flow {
-    if let Some(group) = group_for(event.kind) {
+    if let Some(group) = group_for(event.kind, SPAWNING.get()) {
         *event.group = Some(group);
     }
     Flow::Continue
@@ -157,10 +193,25 @@ mod tests {
             jockey: false,
             tried_camel: None,
         };
-        assert_eq!(group_for(ZOMBIE), Some(adult.clone()));
-        assert_eq!(group_for(ZOMBIE_VILLAGER), Some(adult));
-        for kind in [BLAZE, SKELETON, WITHER_SKELETON, "minecraft:zombie"] {
-            assert_eq!(group_for(kind), None);
+        for spawning in [true, false] {
+            for kind in [ZOMBIE, ZOMBIE_VILLAGER] {
+                assert_eq!(group_for(kind, spawning), Some(adult.clone()));
+            }
+            for kind in [BLAZE, SKELETON, WITHER_SKELETON, "minecraft:zombie"] {
+                assert_eq!(group_for(kind, spawning), None);
+            }
+        }
+        assert_eq!(group_for(PIGLIN, true), Some(adult));
+        assert_eq!(group_for(PIGLIN, false), None);
+    }
+
+    #[test]
+    fn a_slime_joins_with_its_size_and_health() {
+        for (size, saved, health) in [(1, 0, 1.0_f32), (2, 1, 4.0), (4, 3, 16.0)] {
+            let nbt = slime_data(size, 90.0);
+            assert_eq!(nbt.get(&"Size".into()), Some(&Tag::Int(saved)));
+            let health = Tag::Float(health.to_bits());
+            assert_eq!(nbt.get(&"Health".into()), Some(&health));
         }
     }
 }
