@@ -2,9 +2,11 @@
 //!
 //! The holder goes first. The thing is sent after them from the tick of the level it is still
 //! in, for the engine moves an entity only while its level is the one in place: when it tells
-//! that the holder has arrived, the old level no longer is.
+//! that the holder has arrived, the old level no longer is. A block in flight goes as a copy:
+//! `crossing` does that.
 
-use crate::flying_block::{feet_below, is_flying_block};
+use crate::crossing::{self, Outcome};
+use crate::flying_block::is_flying_block;
 use crate::gun::is_player;
 use crate::held::{self, holding};
 use crate::hold::{is_dead_player, let_go, lose};
@@ -25,7 +27,7 @@ enum Stage {
     Leaving,
     /// The holder is there: the thing is to be sent.
     Arrived,
-    /// A held player was sent. They only get there after the tick.
+    /// It is on its way: a held player gets there after the tick, a block's copy takes a few.
     Sent,
 }
 
@@ -125,7 +127,7 @@ pub fn entity_travel_to_dimension(
     if let Some(holder) = traveller.uuid(host)
         && holding().held_by(holder).is_some()
     {
-        log::debug!("{holder:x} leaves for {}", event.dimension);
+        log::info!("{holder:x} leaves for {}", event.dimension);
         let holds_chunk = trips().reach(holder, Stage::Leaving).chunk.is_some();
         if !holds_chunk {
             stay_behind(host, holder, traveller);
@@ -141,7 +143,7 @@ fn stay_behind(host: &mut dyn ServerHost, holder: u128, player: EntityRef) -> Op
     if hold_chunk(host, chunk, holder, true) {
         trips().reach(holder, Stage::Leaving).chunk = Some(chunk);
     } else {
-        log::debug!("the chunk {holder:x} leaves is not held loaded");
+        log::info!("the chunk {holder:x} leaves is not held loaded");
     }
     Some(())
 }
@@ -163,7 +165,7 @@ pub fn player_changed_dimension(event: &PlayerChangedDimensionEvent<'_>) {
     let holder = event.player;
     let holds = holding().held_by(holder).is_some();
     if holds {
-        log::debug!("{holder:x} has arrived: what they hold is sent after them");
+        log::info!("{holder:x} has arrived: what they hold is sent after them");
         trips().reach(holder, Stage::Arrived);
     }
 }
@@ -173,7 +175,10 @@ pub fn together(host: &mut dyn ServerHost, holder: u128) {
     let stage = trips().stage(holder);
     // Before the arrival, the holder has only not left yet.
     if matches!(stage, Some(Stage::Arrived | Stage::Sent)) {
-        log::debug!("{holder:x} and what they hold are in the same level again");
+        crossing::cancel_waiting(holder, None);
+    }
+    if matches!(stage, Some(Stage::Arrived | Stage::Sent)) && !crossing::of_holder(holder) {
+        log::info!("{holder:x} and what they hold are in the same level again");
         end(host, holder);
     }
 }
@@ -186,57 +191,110 @@ pub fn follow(
     (entity, here): (EntityRef, LevelRef),
 ) {
     if is_dead_player(&*host, entity) || is_dead_player(&*host, player) {
-        log::debug!("what {holder:x} holds is let go: one of the two died on the way");
+        log::info!("what {holder:x} holds is let go: one of the two died on the way");
         let_go(host, holder);
         return;
     }
+    // They may have moved on since the crossing was asked for.
+    crossing::cancel_waiting(holder, Some(there.dimension()));
     let stage = trips().stage(holder);
+    let sent =
+        crossing::of_holder(holder) || (stage == Some(Stage::Sent) && is_player(&*host, entity));
     // Without a trip nothing told of one, and nothing will.
-    if matches!(stage, Some(Stage::Leaving | Stage::Sent)) {
-        return;
-    }
-    if let Err(why) = send(host, player, there, entity) {
-        log::debug!("what {holder:x} holds stays behind: {why}");
-        lose(host, player);
+    if sent || stage == Some(Stage::Leaving) {
         return;
     }
     // Its own statement: the lock must be free again before the game is asked anything.
     let thing = holding().held_by(holder);
+    if let Some(thing) = thing
+        && is_flying_block(&*host, entity)
+    {
+        if crossing::start(host, holder, (thing, entity), there) {
+            log::info!("the block {thing:x} held by {holder:x} is sent after them");
+            trips().reach(holder, Stage::Sent);
+        } else {
+            log::warn!("the block {thing:x} stays behind: what it carries cannot be read");
+            lose(host, player);
+        }
+        return;
+    }
+    if let Err(why) = send(host, player, there, entity) {
+        log::info!("what {holder:x} holds stays behind: {why}");
+        lose(host, player);
+        return;
+    }
     let still_here =
         thing.is_some_and(|thing| here.entity_by_uuid(&*host, EntityUuid(thing)).is_some());
     if !still_here {
-        log::debug!("what {holder:x} holds was sent after them");
+        log::info!("what {holder:x} holds was sent after them");
         // The next level tick that finds it with its holder ends the trip.
         trips().reach(holder, Stage::Arrived);
     } else if is_player(&*host, entity) {
-        log::debug!("the player held by {holder:x} leaves after this tick");
+        log::info!("the player held by {holder:x} leaves after this tick");
         trips().reach(holder, Stage::Sent);
     } else {
-        log::debug!("what {holder:x} holds stays behind: its travel was cancelled");
+        log::info!("what {holder:x} holds stays behind: its travel was cancelled");
         lose(host, player);
     }
 }
 
+/// The crossings' next steps in `level`, which is in place.
+pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
+    let ended = crossing::level_tick(host, level, |host, level, holder| {
+        let player = host.player(holder)?.entity();
+        let there = player.level(&*host)?;
+        (there.dimension() == level.dimension()).then_some(())?;
+        Some(arrival(host, player, there))
+    });
+    for (holder, outcome) in ended {
+        match outcome {
+            Outcome::Done => {
+                // Not one that has begun since.
+                let stage = trips().stage(holder);
+                if stage == Some(Stage::Sent) {
+                    end(host, holder);
+                }
+            }
+            Outcome::Again => {
+                trips().reach(holder, Stage::Arrived);
+            }
+            Outcome::Failed(why) => {
+                log::warn!("the block held by {holder:x} stays behind: {why}");
+                end(host, holder);
+                lose_by(host, holder);
+            }
+        }
+    }
+}
+
+/// The hold point of `player` in `there`, its chunk loaded.
+fn arrival(
+    host: &mut dyn ServerHost,
+    player: EntityRef,
+    there: LevelRef,
+) -> Result<[f64; 3], &'static str> {
+    let (Some(eyes), Some([yaw, pitch])) = (player.eye_position(&*host), player.rotation(&*host))
+    else {
+        return Err("its holder has no place");
+    };
+    let point = hold_point(eyes, yaw.into(), pitch.into());
+    // The holder's surroundings may still be loading, and nothing can be put there till then.
+    if there.load_chunk(host, chunk_of(point)) {
+        Ok(point)
+    } else {
+        Err("the chunk it would come to does not load")
+    }
+}
+
 /// Sends `entity` to the hold point of `player` in the level `there`. On an error it is where it
-/// was, as it was: the engine moves it whole, its UUID and all it carries, or not at all.
+/// was, as it was.
 fn send(
     host: &mut dyn ServerHost,
     player: EntityRef,
     there: LevelRef,
     entity: EntityRef,
 ) -> Result<(), &'static str> {
-    let (Some(eyes), Some([yaw, pitch])) = (player.eye_position(&*host), player.rotation(&*host))
-    else {
-        return Err("its holder has no place");
-    };
-    let mut point = hold_point(eyes, yaw.into(), pitch.into());
-    if is_flying_block(&*host, entity) {
-        point = feet_below(point);
-    }
-    // The holder's surroundings may still be loading, and nothing can be put there till then.
-    if !there.load_chunk(host, chunk_of(point)) {
-        return Err("the chunk it would come to does not load");
-    }
+    let point = arrival(host, player, there)?;
     let Some(dimension) = there.dimension().id(&*host) else {
         return Err("the level it would come to has no name");
     };
@@ -248,24 +306,31 @@ fn send(
     }
 }
 
+/// Lets go of what `holder` holds, with the sound if they are a player who is still here.
+fn lose_by(host: &mut dyn ServerHost, holder: u128) {
+    let player = host.player(holder);
+    match player {
+        Some(player) => lose(host, player.entity()),
+        None => {
+            let_go(host, holder);
+        }
+    }
+}
+
 /// Once a server tick: ends the trips that lead nowhere.
 pub fn tick(host: &mut dyn ServerHost) {
     let late = trips().tick();
     for holder in late {
-        log::debug!("what {holder:x} holds is let go: it did not get to them in time");
+        log::info!("what {holder:x} holds is let go: it did not get to them in time");
+        crossing::abort(holder);
         end(host, holder);
-        let player = host.player(holder);
-        match player {
-            Some(player) => lose(host, player.entity()),
-            None => {
-                let_go(host, holder);
-            }
-        }
+        lose_by(host, holder);
     }
     let on_the_way: Vec<u128> = trips().0.keys().copied().collect();
     for holder in on_the_way {
         let holds = holding().held_by(holder).is_some();
-        if !holds {
+        // The one left behind has to go first.
+        if !holds && !crossing::of_holder(holder) {
             end(host, holder);
         }
     }
@@ -273,13 +338,18 @@ pub fn tick(host: &mut dyn ServerHost) {
 
 pub fn player_logged_out(host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
     let player = event.player;
-    end(host, player);
+    crossing::cancel_waiting(player, None);
+    // The one left behind still has to go.
+    if !crossing::of_holder(player) {
+        end(host, player);
+    }
     holding().pulling.remove(&player);
     let_go(host, player);
 }
 
 /// Nothing is held after a restart. A block saved in flight comes down by itself.
-pub fn server_stopping() {
+pub fn server_stopping(host: &mut dyn ServerHost) {
+    crossing::server_stopping(host);
     *trips() = Trips::default();
     held::server_stopped();
 }

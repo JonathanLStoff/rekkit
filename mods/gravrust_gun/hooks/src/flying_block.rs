@@ -4,6 +4,7 @@
 //! it, and its block entity's data stays on the server. `take_block` makes one, its tick
 //! moves it and sets it down again.
 
+use crate::crossing;
 use crate::held::holding;
 use crate::settings::{BlockMode, settings};
 use mod_api::*;
@@ -38,6 +39,15 @@ struct Flying {
     stopped: bool,
     /// The data of its block entity, for as long as it is not back in the world.
     block_entity: Option<Compound>,
+    /// A copy made in another level, while the one it was made from is still there too.
+    copy: bool,
+}
+
+/// All that a block in flight takes along to another level.
+#[derive(Clone, Debug, Default)]
+pub struct Cargo {
+    state: Compound,
+    flying: Flying,
 }
 
 static FLYING: AttachmentType<Flying> = AttachmentType {
@@ -50,6 +60,9 @@ static FLYING: AttachmentType<Flying> = AttachmentType {
             if let Some(data) = &flying.block_entity {
                 saved.insert("tileEntity".into(), Tag::Compound(data.clone()));
             }
+            if flying.copy {
+                saved.insert("copy".into(), Tag::Byte(1));
+            }
             Ok(saved)
         },
         decode: |saved| {
@@ -60,6 +73,7 @@ static FLYING: AttachmentType<Flying> = AttachmentType {
             };
             Ok(Flying {
                 block_entity,
+                copy: saved.contains_key(&"copy".into()),
                 ..Flying::default()
             })
         },
@@ -184,9 +198,69 @@ pub fn take_block(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> 
     None
 }
 
-/// Where its feet are when its middle is at `at`.
-pub fn feet_below([x, y, z]: [f64; 3]) -> [f64; 3] {
-    [x, y - MIDDLE, z]
+/// What the block in flight `entity` carries; None when it cannot be read.
+pub fn cargo(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Cargo> {
+    let holder = Holder::Entity(entity.id());
+    let state = BLOCK_STATE.get(host, holder).ok()?;
+    let flying = FLYING.get(host, holder).ok()?;
+    // Without a state it is nothing: such a copy would only remove itself.
+    name(&state).is_some().then_some(Cargo { state, flying })
+}
+
+/// Makes a copy of a block in flight in `level`, the one in place, its middle at `at`. It is
+/// marked as one until `confirm`.
+pub fn spawn_copy(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    [x, y, z]: [f64; 3],
+    cargo: Cargo,
+) -> Option<EntityRef> {
+    let flying = Flying {
+        copy: true,
+        ..cargo.flying
+    };
+    let copy = host.transaction(|host, _| {
+        let spawn = EntitySpawn::new(SpawnBody::General);
+        let copy = level
+            .spawn_entity(host, KIND, [x, y - MIDDLE, z], &spawn)
+            .ok_or(())?;
+        let holder = Holder::Entity(copy.id());
+        if BLOCK_STATE.set(host, holder, cargo.state).is_ok()
+            && FLYING.set(host, holder, flying).is_ok()
+        {
+            Ok(copy)
+        } else {
+            copy.discard(host);
+            Err(())
+        }
+    });
+    // Another mod may have kept it out of the world, which only shows now.
+    copy.ok().filter(|copy| copy.position(&*host).is_some())
+}
+
+/// Replaces the block in flight `entity` by one like it in the same `level`, the one in place, its
+/// middle at `at`. All or nothing: with None it is where it was.
+///
+/// The engine says it teleports a declared entity within its level, but leaves it where it is.
+pub fn bring(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    entity: EntityRef,
+    at: [f64; 3],
+) -> Option<EntityRef> {
+    let cargo = cargo(host, entity)?;
+    let copy = spawn_copy(host, level, at, cargo)?;
+    if confirm(host, copy) && entity.discard(host) {
+        return Some(copy);
+    }
+    copy.discard(host);
+    None
+}
+
+/// Makes the copy `entity` a block in flight like any other. False when it carries nothing.
+pub fn confirm(host: &mut dyn ServerHost, entity: EntityRef) -> bool {
+    cargo(host, entity).is_some()
+        && FlyingBlock::edit_state(host, entity, |_, flying| flying.copy = false).is_ok()
 }
 
 /// Sets how old a block in flight is: from below 0 it does not fall or land until it is past
@@ -323,6 +397,10 @@ fn middle(feet: [f64; 3]) -> [f64; 3] {
 }
 
 fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
+    let uuid = entity.uuid(host);
+    if uuid.is_some_and(crossing::frozen) {
+        return;
+    }
     let (Some(level), Some(feet)) = (entity.level(&*host), entity.position(&*host)) else {
         return;
     };
@@ -335,7 +413,17 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
         entity.discard(host);
         return;
     };
+    let stray = FLYING
+        .get(host, Holder::Entity(entity.id()))
+        .is_ok_and(|flying| flying.copy)
+        && !uuid.is_some_and(crossing::involves);
+    if stray {
+        log::info!("{KIND} at {feet:?} removed: a copy, and the one it was made from stayed");
+        entity.discard(host);
+        return;
+    }
     if middle(feet)[1] < LOWEST {
+        log::info!("{KIND} at {feet:?} removed: it fell out of the world");
         entity.discard(host);
         return;
     }
@@ -357,9 +445,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     let moved = entity
         .displace(host, asked, MoveCause::SelfMovement)
         .unwrap_or(asked);
-    let held = entity
-        .uuid(host)
-        .is_some_and(|uuid| holding().is_held(uuid));
+    let held = uuid.is_some_and(|uuid| holding().is_held(uuid));
     let step = step(asked, moved, !held && age > 0, settings().block_mode);
     entity.set_velocity(host, step.velocity);
     if step.stopped != was_stopped
@@ -405,7 +491,9 @@ fn land(
     entity.discard(host);
     let placed =
         landing == Landing::Place && level.set_block(host, pos, state, update()) == Ok(true);
+    log::debug!("{block} came down at {pos:?}, set down: {placed}");
     if !placed {
+        log::info!("{block} could not be set down at {pos:?}: it is dropped");
         drop_item(host, level, &block, at);
     }
     if let Some(data) = data
@@ -739,6 +827,7 @@ mod tests {
                 age: 40,
                 stopped: true,
                 block_entity: block_entity.clone(),
+                copy: true,
             };
             let saved = (codec.encode)(&flying).unwrap();
             let loaded = (codec.decode)(&saved).unwrap();
@@ -746,6 +835,7 @@ mod tests {
                 loaded,
                 Flying {
                     block_entity,
+                    copy: true,
                     ..Flying::default()
                 }
             );

@@ -5,8 +5,10 @@
 //! the tick of the level it is in; at the end of the server's tick only one of the levels is in
 //! place, whoever is in the others.
 
+use crate::crossing;
+use crate::flying_block;
 use crate::gun::{is_player, play_at};
-use crate::held::{holding, move_to_hold_point};
+use crate::held::{holding, left_behind, move_to_hold_point};
 use crate::held_gun::is_gun;
 use crate::pull;
 use crate::spiders;
@@ -56,6 +58,7 @@ impl Grip {
 /// Holds everything held in `level`, which has just ticked, for one more tick. Then come the
 /// thrown things, the pull and the spiders there.
 pub fn level_tick_post(host: &mut dyn ServerHost, level: LevelRef) {
+    travel::level_tick(host, level);
     // Its own statement: the lock must be free again before the game is asked anything.
     let pairs = holding().pairs();
     for (holder, thing) in pairs {
@@ -78,7 +81,7 @@ pub fn level_tick_post(host: &mut dyn ServerHost, level: LevelRef) {
             }
             Some((there, who)) => travel::follow(host, (holder, who, there), (entity, level)),
             None => {
-                log::debug!("{thing:x} let go: its holder {holder:x} is in no level");
+                log::info!("{thing:x} let go: its holder {holder:x} is in no level");
                 let_go(host, holder);
             }
         }
@@ -113,7 +116,7 @@ pub fn server_tick(host: &mut dyn ServerHost, event: &ServerTickEvent<'_>) {
     for (holder, thing) in pairs {
         // On the way to another level it may be in none for a while.
         if gone.contains(&thing) && !travel::on_the_way(holder) {
-            log::debug!("{thing:x} let go: it is in no level that ticks");
+            log::info!("{thing:x} let go: it is in no level that ticks");
             let_go(host, holder);
         }
     }
@@ -214,13 +217,45 @@ pub fn is_one_of(host: &dyn ServerHost, entity: EntityRef, kinds: &[&str]) -> bo
 fn hold(host: &mut dyn ServerHost, holder: EntityRef, entity: EntityRef) -> bool {
     let grip = grip(&*host, holder, entity);
     if !grip.holds() {
-        log::debug!("let go: {grip:?}");
+        log::info!("let go: {grip:?}");
         return false;
     }
+    let entity = brought_along(host, holder, entity).unwrap_or(entity);
     // Refused for a kind the engine does not move: it stays held where it is.
     move_to_hold_point(host, holder, entity);
     entity.set_portal_cooldown(host, PORTAL_COOLDOWN);
     true
+}
+
+/// Brings a block in flight that `holder` was teleported away from to them, as the entity that
+/// takes its place.
+fn brought_along(
+    host: &mut dyn ServerHost,
+    holder: EntityRef,
+    entity: EntityRef,
+) -> Option<EntityRef> {
+    if !flying_block::is_flying_block(&*host, entity) {
+        return None;
+    }
+    let [yaw, pitch] = holder.rotation(&*host)?;
+    let eyes = holder.eye_position(&*host)?;
+    let point = hold_point(eyes, yaw.into(), pitch.into());
+    let (who, old) = (holder.uuid(host)?, entity.uuid(host)?);
+    // One on its way to another level is replaced already.
+    if !left_behind(entity.position(&*host)?, point) || crossing::involves(old) {
+        return None;
+    }
+    let level = entity.level(&*host)?;
+    let feet = holder.position(&*host)?;
+    let brought = flying_block::bring(host, level, entity, feet);
+    let new = brought.and_then(|brought| brought.uuid(host));
+    let Some(new) = new else {
+        log::warn!("the block {old:x} held by {who:x} could not be brought to them");
+        return None;
+    };
+    log::info!("the block {old:x} held by {who:x} was brought to them as {new:x}");
+    holding().set_held(who, Some(new));
+    brought
 }
 
 /// Whether `entity` is a player who died: once back they have the same UUID.

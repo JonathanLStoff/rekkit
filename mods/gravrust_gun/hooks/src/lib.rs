@@ -3,6 +3,7 @@
 //! Each hook only forwards to the module that owns it; the behaviour goes there.
 
 mod block_look;
+mod crossing;
 mod flying_block;
 mod gun;
 mod held;
@@ -187,8 +188,8 @@ impl mod_api::Hooks for GravityGun {
         spiders::server_started();
     }
 
-    fn server_stopping(&self, _: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
-        travel::server_stopping();
+    fn server_stopping(&self, host: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
+        travel::server_stopping(host);
     }
 
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {

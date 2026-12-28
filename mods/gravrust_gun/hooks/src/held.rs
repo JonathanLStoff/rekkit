@@ -158,6 +158,13 @@ fn measured_from(kind: &str, [x, y, z]: [f64; 3]) -> [f64; 3] {
     }
 }
 
+/// Whether a thing at `position` is further from the hold point than any turn of its holder makes
+/// it: they were moved. Nothing gets there by its velocity, the engine moves it 64 blocks at most.
+pub fn left_behind(position: [f64; 3], point: [f64; 3]) -> bool {
+    let squared: f64 = (0..3).map(|i| (position[i] - point[i]).powi(2)).sum();
+    squared > (3.0 * HOLD_DISTANCE).powi(2)
+}
+
 fn too_far(position: [f64; 3], point: [f64; 3]) -> bool {
     let squared: f64 = (0..3).map(|i| (position[i] - point[i]).powi(2)).sum();
     squared > HOLD_DISTANCE * HOLD_DISTANCE
@@ -194,6 +201,11 @@ pub fn move_to_hold_point(host: &mut dyn ServerHost, holder: EntityRef, entity: 
     else {
         return false;
     };
+    // The engine may say it moved a thing that it did not. With such a velocity it would be flung
+    // away for good once let go.
+    if left_behind(position, point) {
+        return false;
+    }
     let velocity = way_to(point, position, bounds);
     // A player's own client moves them, so it has to be told.
     let player = host.living(entity).and_then(|living| living.player(&*host));
@@ -213,6 +225,13 @@ mod tests {
     const BOB: u128 = 2;
     const PIG: u128 = 10;
     const COW: u128 = 11;
+
+    #[test]
+    fn a_turn_leaves_nothing_behind_but_a_teleport_does() {
+        let point = [0.0, 0.0, HOLD_DISTANCE];
+        assert!(!left_behind([0.0, 0.0, -HOLD_DISTANCE], point));
+        assert!(left_behind([4000.0, 0.0, 0.0], point));
+    }
 
     #[test]
     fn holds_and_lets_go() {
