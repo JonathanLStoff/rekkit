@@ -1,9 +1,5 @@
 //! Soul Shards on the engine, run by the `souls` crate's rules.
 
-// Modules land one ticket at a time, and the functions that later tickets call
-// have no caller yet. A step 4 ticket takes this line out.
-#![allow(dead_code)]
-
 mod cage;
 mod cage_look;
 mod collection;

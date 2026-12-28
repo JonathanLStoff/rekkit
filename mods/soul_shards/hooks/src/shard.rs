@@ -7,13 +7,13 @@ use mod_api::*;
 use rekkit_hooks::bridge;
 use souls::shard::{self as rules, Home, Soul};
 
-use crate::settings;
+use crate::{cage, settings};
 
 const ID: &str = "soul_shards:soul_shard";
 const SPAWNER: &str = "minecraft:spawner";
 const HOME_NETHER: &str = "soul_shards:home_nether";
 const HOME_END: &str = "soul_shards:home_end";
-const GIVES_SOULS: &str = "soul_shards:gives_souls";
+pub const GIVES_SOULS: &str = "soul_shards:gives_souls";
 const CUSTOM_DATA: &str = "minecraft:custom_data";
 const MOB: &str = "mobtype";
 const SPECIAL: &str = "specialmob";
@@ -26,6 +26,11 @@ pub fn register(r: &mut dyn Registrar) {
     let item = r.item_key(ID);
     ITEM.get_or_init(|| item);
     r.item_part(item, Shard);
+}
+
+/// Whether the stack is a soul shard.
+pub fn is_shard(stack: &ItemStack) -> bool {
+    ITEM.get() == Some(&stack.item())
 }
 
 /// The mob a shard holds, `None` while it is untyped.
@@ -45,14 +50,22 @@ fn soul_in(data: &HashMap<String, String>) -> Option<Soul> {
 /// A shard of `soul` with this many souls.
 pub fn stack_of(soul: &Soul, souls: u32) -> Option<ItemStack> {
     let mut stack = ItemStack::new(*ITEM.get()?, 1)?;
-    let mut patch = Compound::default();
-    patch.insert(CUSTOM_DATA.into(), Tag::Compound(data_of(soul)));
-    if let Err(error) = stack.apply_components(&patch) {
-        log::error!("{ID}: its mob was not written: {error:?}");
+    if !set_soul(&mut stack, soul) {
         return None;
     }
     stack.set_damage(rules::damage(souls).unsigned_abs());
     Some(stack)
+}
+
+/// Types the shard and keeps the rest of it (its name, its souls). False if it was not written.
+pub fn set_soul(stack: &mut ItemStack, soul: &Soul) -> bool {
+    let mut patch = Compound::default();
+    patch.insert(CUSTOM_DATA.into(), Tag::Compound(data_of(soul)));
+    if let Err(error) = stack.apply_components(&patch) {
+        log::error!("{ID}: its mob was not written: {error:?}");
+        return false;
+    }
+    true
 }
 
 fn data_of(soul: &Soul) -> Compound {
@@ -79,7 +92,7 @@ pub fn home(host: &dyn Host, soul: &Soul) -> Home {
 }
 
 /// The stack's damage as the rules take it.
-fn damage(stack: &ItemStack) -> i32 {
+pub fn damage(stack: &ItemStack) -> i32 {
     i32::try_from(stack.damage()).unwrap_or(i32::MAX)
 }
 
@@ -129,13 +142,66 @@ impl ItemPart for Shard {
         event.can_repair = false;
     }
 
-    /// The click always counts as not handled, as the original's does.
+    /// A click that fills a cage is used; any other, on a spawner too, counts as not handled, as in
+    /// the original.
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
-        if let HostSide::Server(host) = host {
-            absorb(host, event);
+        match host {
+            HostSide::Server(host) => {
+                if let Some((soul, tier)) = filling(&*host, event) {
+                    return fill_cage(host, event, &soul, tier)
+                        .then_some(InteractionResult::Consume);
+                }
+                absorb(host, event);
+                None
+            }
+            HostSide::Client(host) => filling(&*host, event).map(|_| InteractionResult::Consume),
         }
-        None
     }
+}
+
+/// The mob and tier the clicked cage takes from this shard, `None` if it is no cage or refuses.
+fn filling(host: &dyn Host, event: &UseOnEvent<'_>) -> Option<(Soul, u32)> {
+    let soul = read(event.stack)?;
+    let dimension = host.dimension();
+    if host.level(dimension)?.block(host, event.pos)?.id(host) != cage::ID {
+        return None;
+    }
+    let tier = rules::tier(rules::souls(damage(event.stack)));
+    rules::may_fill(tier, home(host, &soul), dimension).then_some((soul, tier))
+}
+
+/// Fills the cage and uses up the shard, which a creative player keeps. False if nothing was filled.
+fn fill_cage(host: &mut dyn ServerHost, event: &UseOnEvent<'_>, soul: &Soul, tier: u32) -> bool {
+    if !cage::fill(host, event.pos, &soul.mob, soul.special, tier) {
+        return false;
+    }
+    let creative = host
+        .player(event.player)
+        .and_then(|player| player.is_creative(&*host));
+    if creative != Some(true) && set_hand(host, event, None).is_none() {
+        log::error!("{ID}: the shard was not taken from the hand");
+    }
+    true
+}
+
+/// Puts `stack` in the hand that clicked, `None` to empty it.
+fn set_hand(
+    host: &mut dyn ServerHost,
+    event: &UseOnEvent<'_>,
+    stack: Option<ItemStack>,
+) -> Option<()> {
+    let slot = match event.hand {
+        Hand::Main => EquipmentSlot::MainHand,
+        Hand::Off => EquipmentSlot::OffHand,
+    };
+    let level = host.level(host.dimension())?;
+    let entity = level.entity_by_uuid(&*host, EntityUuid(event.player))?;
+    let living = host.living(entity)?;
+    if let Err(error) = living.set_equipment(host, slot, stack) {
+        log::error!("{ID}: the hand was not changed: {error:?}");
+        return None;
+    }
+    Some(())
 }
 
 /// A typed shard on a spawner of its mob: the spawner goes and the shard gains souls.
@@ -164,16 +230,7 @@ fn absorb(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<()> {
     let gained = u32::try_from(settings::between_tiers()).unwrap_or(0);
     let mut stack = event.stack.clone();
     stack.set_damage(rules::add(damage(event.stack), gained).unsigned_abs());
-    let slot = match event.hand {
-        Hand::Main => EquipmentSlot::MainHand,
-        Hand::Off => EquipmentSlot::OffHand,
-    };
-    let entity = level.entity_by_uuid(&*host, EntityUuid(event.player))?;
-    let living = host.living(entity)?;
-    if let Err(error) = living.set_equipment(host, slot, Some(stack)) {
-        log::error!("{ID}: the souls were not added: {error:?}");
-    }
-    Some(())
+    set_hand(host, event, Some(stack))
 }
 
 /// Vanilla's anvil merges two of a damageable item without asking the item: no result for a shard
