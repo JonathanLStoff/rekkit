@@ -281,6 +281,7 @@ None open. Decided by the conductor:
 - The Christmas spiders go by the server's date.
 - The packets telling clients who holds what are not ported.
 - A bad setting falls back to its default.
+- Lightning and zombies are both ported as intended. The original looks for both in one list of the world, so one of the two may never have run in 1.4.7; not confirmed, no mappings here.
 
 <!-- parts:begin (make spec-merge writes this; edit the part files) -->
 ## Part details
@@ -507,7 +508,7 @@ The `display` entries that put the gun where 1.4.7 did. They are 1.4.7's own han
 2. The one hit takes the whole part of `floor(2.5 * speed) * (V / Vhit / 0.925)`, `V = (height * width * width)^0.33333`, when above 0. It is done again each tick the way still crosses it; only the usual pause after a hit limits it.
 3. A creeper that hit something, or that collides now, explodes if `creeperExplosion` is 1, or 2 and the supercharged gun threw it: radius its own (3), twice that when charged, blocks broken only with `mobGriefing`, no fire. It is removed. The note of which gun threw it goes at the first hit, exploding or not.
 4. Touching something (on the ground, a wall, a ceiling) or dead: it takes `floor(2.5 * speed)` itself, when above 0, and leaves the list. Otherwise its speed now is noted.
-- Damage type `minecraft:arrow`, directly from the thrown thing (the original made an arrow for it), caused by the thrower.
+- Damage type `minecraft:arrow`, with the thrower as both its direct and its causing entity: the original made a new arrow for it, and the knockback went away from the thrower.
 - A thing touching something when launched never joins the list (decided, as the original): a creeper standing on the ground does not explode, one held in the air does.
 - **Horizon**: `entity_hurt`, `level_explode` with the creeper as source and interaction `Mob`, power and radius from `entity_nbt`, `entity_discard`.
 

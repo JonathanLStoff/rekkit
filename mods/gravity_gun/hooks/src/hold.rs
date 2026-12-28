@@ -1,10 +1,12 @@
 //! What happens to held things each tick, and letting them go.
 
-use crate::gun::play_at;
+use crate::gun::{is_player, play_at};
 use crate::held::{holding, move_to_hold_point};
 use crate::held_gun::is_gun;
 use crate::pull;
+use crate::spiders;
 use crate::thrown;
+use crate::travel::stays_held;
 use gravity::rules::{fireball_acceleration, hold_point};
 use mod_api::*;
 
@@ -23,13 +25,15 @@ const FIREBALLS: [&str; 4] = [
 ];
 
 /// What decides whether a holder keeps what they hold, when both are in the same level.
-/// The held thing's health does not: a dying mob hangs until it is removed.
+/// The health of a held mob does not: it hangs until it is removed.
 #[derive(Clone, Copy, Debug)]
 struct Grip {
     holder_alive: bool,
     gun_in_hand: bool,
     /// The holder rides the held thing.
     ridden: bool,
+    /// The held thing is a player who died: once back they have the same UUID.
+    dead_player: bool,
     /// How far a held enderman is from the hold point; None for anything else.
     enderman_off: Option<f64>,
 }
@@ -39,6 +43,7 @@ impl Grip {
         self.holder_alive
             && self.gun_in_hand
             && !self.ridden
+            && !self.dead_player
             && self.enderman_off.is_none_or(|off| off <= ENDERMAN_ESCAPE)
     }
 }
@@ -52,18 +57,24 @@ pub fn server_tick(host: &mut dyn ServerHost, event: &ServerTickEvent<'_>) {
     for (holder, thing) in pairs {
         // An earlier pair's move may have ended this one.
         let still = holding().held_by(holder) == Some(thing);
-        if still && !hold(host, holder, thing) {
+        if !still {
+            continue;
+        }
+        let together = hold(host, holder, thing);
+        // A holder on the way to another level is not let go of for being apart.
+        if !stays_held(holder, together) {
             let_go(host, holder);
         }
     }
     after_holding(host);
 }
 
-/// Runs once a tick when everything held has been moved: the pull and the thrown things
-/// are done from here.
+/// Runs once a tick when everything held has been moved: the thrown things, the pull and then
+/// the spiders are done from here.
 fn after_holding(host: &mut dyn ServerHost) {
-    pull::tick(host);
     thrown::tick(host);
+    pull::tick(host);
+    spiders::tick(host);
 }
 
 /// Asks for each entity's tick only while something is held.
@@ -99,15 +110,24 @@ pub fn drop(host: &mut dyn ServerHost, holder: EntityRef, with_sound: bool) {
         return;
     };
     send_off_fireball(host, uuid);
-    if let_go(host, uuid)
-        && with_sound
+    if with_sound {
+        lose(host, holder);
+    } else {
+        let_go(host, uuid);
+    }
+}
+
+/// Lets go of what `holder` holds, as it is, with the drop sound.
+pub fn lose(host: &mut dyn ServerHost, holder: EntityRef) {
+    if let Some(uuid) = holder.uuid(host)
+        && let_go(host, uuid)
         && let Some(level) = holder.level(&*host)
     {
         play_at(host, holder, level, DROP_SOUND);
     }
 }
 
-/// Speeds up the fireball `holder` holds, if it is one. Only a drop does: one let go for
+/// Speeds up the fireball `holder` holds, if it is one. Only a player's drop does: one let go for
 /// another reason just keeps its velocity.
 fn send_off_fireball(host: &mut dyn ServerHost, holder: u128) {
     let held = holding().held_by(holder);
@@ -122,7 +142,7 @@ fn send_off_fireball(host: &mut dyn ServerHost, holder: u128) {
 }
 
 /// True when `holder` held something.
-fn let_go(host: &mut dyn ServerHost, holder: u128) -> bool {
+pub fn let_go(host: &mut dyn ServerHost, holder: u128) -> bool {
     let thing = holding().set_held(holder, None);
     let Some(thing) = thing else {
         return false;
@@ -141,7 +161,7 @@ pub fn find(host: &dyn ServerHost, uuid: u128) -> Option<(LevelRef, EntityRef)> 
     })
 }
 
-fn is_one_of(host: &dyn ServerHost, entity: EntityRef, kinds: &[&str]) -> bool {
+pub fn is_one_of(host: &dyn ServerHost, entity: EntityRef, kinds: &[&str]) -> bool {
     entity
         .kind(host)
         .is_some_and(|kind| kinds.contains(&&*kind.id(host)))
@@ -177,6 +197,7 @@ fn grip(host: &dyn ServerHost, holder: EntityRef, entity: EntityRef) -> Grip {
         holder_alive: holder.is_alive(host) == Some(true),
         gun_in_hand,
         ridden: holder.vehicle(host) == Some(entity),
+        dead_player: is_player(host, entity) && entity.is_alive(host) != Some(true),
         enderman_off,
     }
 }
@@ -199,6 +220,7 @@ mod tests {
         holder_alive: true,
         gun_in_hand: true,
         ridden: false,
+        dead_player: false,
         enderman_off: None,
     };
 
@@ -220,6 +242,10 @@ mod tests {
             },
             Grip {
                 ridden: true,
+                ..HELD
+            },
+            Grip {
+                dead_player: true,
                 ..HELD
             },
         ];

@@ -15,8 +15,11 @@ mod kick;
 mod lightning;
 mod pull;
 mod settings;
+mod spiders;
 mod targeting;
 mod thrown;
+mod travel;
+mod zombies;
 
 use mod_api::*;
 
@@ -146,6 +149,7 @@ impl mod_api::Hooks for GravityGun {
 
     fn entity_tick_listened(&self, _: &mut dyn ServerHost, event: &mut EntityTickListenedEvent) {
         hold::entity_tick_listened(event);
+        zombies::entity_tick_listened(event);
     }
 
     fn entity_tick_pre(
@@ -153,6 +157,7 @@ impl mod_api::Hooks for GravityGun {
         host: &mut dyn ServerHost,
         event: &mut EntityTickPreEvent<'_>,
     ) -> Flow {
+        zombies::entity_tick_pre(host, event);
         hold::entity_tick_pre(host, event)
     }
 
@@ -165,7 +170,36 @@ impl mod_api::Hooks for GravityGun {
         Flow::Continue
     }
 
+    fn entity_travel_to_dimension(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityTravelToDimensionEvent<'_>,
+    ) -> Flow {
+        travel::entity_travel_to_dimension(host, event)
+    }
+
+    fn player_changed_dimension(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerChangedDimensionEvent<'_>,
+    ) {
+        travel::player_changed_dimension(host, event);
+    }
+
+    fn player_logged_out(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+        travel::player_logged_out(host, event);
+    }
+
+    fn server_started(&self, _: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
+        spiders::server_started();
+    }
+
+    fn server_stopping(&self, _: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
+        travel::server_stopping();
+    }
+
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         held::server_stopped();
+        spiders::server_stopped();
     }
 }

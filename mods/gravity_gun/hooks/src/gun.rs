@@ -1,6 +1,6 @@
 //! The two guns: which blocks they take, picking up and launching.
 
-use crate::flying_block::take_block;
+use crate::flying_block::{ran_into_something, take_block};
 use crate::held::{Thrown, holding, measured_position};
 use crate::settings::settings;
 use crate::targeting::{Target, can_grab, look_target};
@@ -29,7 +29,7 @@ pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 /// What a payment leaves in the slots it takes from.
 type Bill = Vec<(u32, Option<ItemStack>)>;
 
-fn is_player(host: &dyn ServerHost, holder: EntityRef) -> bool {
+pub fn is_player(host: &dyn ServerHost, holder: EntityRef) -> bool {
     holder
         .kind(host)
         .is_some_and(|kind| kind.id(host) == "minecraft:player")
@@ -293,7 +293,7 @@ fn launch(
     let before = target.velocity(&*host)?;
     let velocity: [f64; 3] = std::array::from_fn(|i| before[i] + push[i]);
     let thing = target.uuid(host)?;
-    let touching = touches(&*host, target);
+    let touching = touches(host, target);
 
     // A player's own client moves them, so it has to be told. A fireball only gets the
     // velocity: the engine has no call for its acceleration.
@@ -328,14 +328,15 @@ fn launch(
 }
 
 /// Whether `entity` stands on something or ran into something on its last move. Only living
-/// things tell the latter.
-pub fn touches(host: &dyn ServerHost, entity: EntityRef) -> bool {
+/// things and blocks in flight tell the latter.
+pub fn touches(host: &mut dyn ServerHost, entity: EntityRef) -> bool {
     [
-        entity.on_ground(host),
-        entity.horizontal_collision(host),
-        entity.vertical_collision(host),
+        entity.on_ground(&*host),
+        entity.horizontal_collision(&*host),
+        entity.vertical_collision(&*host),
     ]
     .contains(&Some(true))
+        || ran_into_something(host, entity)
 }
 
 /// What is held when `living` aims at `entity`: what it rides, if anything. That one is not

@@ -34,6 +34,8 @@ const TOUCH: f64 = 1.0e-5;
 struct Flying {
     /// Not saved: after a reload it starts at 0 again.
     age: i32,
+    /// Whether something stopped it on its last move. Not saved either.
+    stopped: bool,
     /// The data of its block entity, for as long as it is not back in the world.
     block_entity: Option<Compound>,
 }
@@ -57,8 +59,8 @@ static FLYING: AttachmentType<Flying> = AttachmentType {
                 _ => return Err(AttachmentError::Decode),
             };
             Ok(Flying {
-                age: 0,
                 block_entity,
+                ..Flying::default()
             })
         },
     }),
@@ -153,8 +155,8 @@ pub fn take_block(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> 
         let holder = Holder::Entity(entity.id());
         let had_data = block_entity.is_some();
         let flying = Flying {
-            age: 0,
             block_entity,
+            ..Flying::default()
         };
         let taken = BLOCK_STATE.set(host, holder, as_taken(saved)).is_ok()
             && FLYING.set(host, holder, flying).is_ok()
@@ -182,11 +184,57 @@ pub fn take_block(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> 
     None
 }
 
+/// Moves a block in flight to another level, its middle at `at`: the engine cannot, so it
+/// goes on there as a new entity with all it carried, and the old one is gone.
+///
+/// All or nothing: with None the old one is where it was, as it was.
+pub fn move_to_level(
+    host: &mut dyn ServerHost,
+    entity: EntityRef,
+    level: LevelRef,
+    at: [f64; 3],
+) -> Option<EntityRef> {
+    let old = Holder::Entity(entity.id());
+    // What cannot be read must not be lost: then it stays.
+    let carried = BLOCK_STATE.get(host, old).ok()?;
+    let flying = FLYING.get(host, old).ok()?;
+    let feet = [at[0], at[1] - MIDDLE, at[2]];
+    let moved = host.transaction(|host, _| {
+        let spawn = EntitySpawn::new(SpawnBody::General);
+        let moved = level.spawn_entity(host, KIND, feet, &spawn).ok_or(())?;
+        let new = Holder::Entity(moved.id());
+        if BLOCK_STATE.set(host, new, carried).is_ok() && FLYING.set(host, new, flying).is_ok() {
+            Ok(moved)
+        } else {
+            moved.discard(host);
+            Err(())
+        }
+    });
+    let moved = moved.ok()?;
+    // Only now does it show whether another mod kept it out. Nothing ticks before the old
+    // one goes, so there are never two of them in play.
+    if moved.position(&*host).is_some() && entity.discard(host) {
+        return Some(moved);
+    }
+    log::warn!("{KIND} could not change level: it stays where it was");
+    moved.discard(host);
+    None
+}
+
 /// Sets how old a block in flight is: from below 0 it does not fall or land until it is past
 /// 0 again. False when `entity` is not one.
 pub fn set_age(host: &mut dyn ServerHost, entity: EntityRef, age: i32) -> bool {
     is_flying_block(&*host, entity)
         && FlyingBlock::edit_state(host, entity, |_, flying| flying.age = age).is_ok()
+}
+
+/// Whether `entity` is a block in flight that the ground, a wall or a ceiling stopped on its
+/// last move. The engine does not tell this of things that are not living.
+pub fn ran_into_something(host: &mut dyn ServerHost, entity: EntityRef) -> bool {
+    is_flying_block(&*host, entity)
+        && FLYING
+            .get(host, Holder::Entity(entity.id()))
+            .is_ok_and(|flying| flying.stopped)
 }
 
 /// Whether `entity` is a block in flight.
@@ -254,6 +302,8 @@ fn as_taken(mut state: Compound) -> Compound {
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Step {
     velocity: [f64; 3],
+    /// Something was in its way.
+    stopped: bool,
     lands: bool,
 }
 
@@ -277,6 +327,7 @@ fn step(asked: [f64; 3], moved: [f64; 3], free: bool, mode: BlockMode) -> Step {
     }
     Step {
         velocity: velocity.map(|v| v * DRAG),
+        stopped: stopped.contains(&true),
         lands,
     }
 }
@@ -322,10 +373,10 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     }
     let aged = FlyingBlock::edit_state(host, entity, |_, flying| {
         flying.age = flying.age.saturating_add(1);
-        flying.age
+        (flying.age, flying.stopped)
     });
-    let age = match aged {
-        Ok(age) => age,
+    let (age, was_stopped) = match aged {
+        Ok(before) => before,
         Err(error) => {
             log::error!("{KIND} at {feet:?} removed, its state is lost: {error}");
             entity.discard(host);
@@ -343,6 +394,12 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
         .is_some_and(|uuid| holding().is_held(uuid));
     let step = step(asked, moved, !held && age > 0, settings().block_mode);
     entity.set_velocity(host, step.velocity);
+    if step.stopped != was_stopped
+        && let Err(error) =
+            FlyingBlock::edit_state(host, entity, |_, flying| flying.stopped = step.stopped)
+    {
+        log::error!("{KIND} at {feet:?} does not know what it hit: {error}");
+    }
     if step.lands
         && let Some(feet) = entity.position(&*host)
     {
@@ -598,6 +655,17 @@ mod tests {
     }
 
     #[test]
+    fn any_side_stops_it_held_or_not() {
+        for free in [true, false] {
+            let stopped = |asked, moved| step(asked, moved, free, BlockMode::Falls).stopped;
+            assert!(stopped([0.5, 0.0, 0.0], [0.1, 0.0, 0.0]));
+            assert!(stopped([0.0, 0.5, 0.0], [0.0, 0.1, 0.0]));
+            assert!(stopped([0.0, -0.5, 0.0], [0.0, -0.2, 0.0]));
+            assert!(!stopped([0.5; 3], [0.5; 3]));
+        }
+    }
+
+    #[test]
     fn landing_slows_it_and_a_collision_stops_its_axis() {
         let ground = step([1.0, -0.5, -1.0], [1.0, 0.0, -1.0], true, BlockMode::Falls);
         close(ground.velocity, [0.686, -0.0392, -0.686]);
@@ -695,12 +763,13 @@ mod tests {
     }
 
     #[test]
-    fn saves_its_contents_but_not_its_age() {
+    fn saves_its_contents_but_not_its_flight() {
         let codec = FLYING.codec.as_ref().unwrap();
         let data = compound([("LootTableSeed", Tag::Long(7))]);
         for block_entity in [Some(data), None] {
             let flying = Flying {
                 age: 40,
+                stopped: true,
                 block_entity: block_entity.clone(),
             };
             let saved = (codec.encode)(&flying).unwrap();
@@ -708,8 +777,8 @@ mod tests {
             assert_eq!(
                 loaded,
                 Flying {
-                    age: 0,
-                    block_entity
+                    block_entity,
+                    ..Flying::default()
                 }
             );
         }

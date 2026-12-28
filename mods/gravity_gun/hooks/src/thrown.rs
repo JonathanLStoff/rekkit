@@ -111,7 +111,7 @@ fn fly(host: &mut dyn ServerHost, thing: u128, entry: Thrown) -> Option<f64> {
         find(&*host, thing)?;
     }
 
-    if !touches(&*host, entity) {
+    if !touches(host, entity) {
         let velocity = entity.velocity(&*host)?;
         return Some(velocity.iter().map(|v| v * v).sum::<f64>().sqrt());
     }
