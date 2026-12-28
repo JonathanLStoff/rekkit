@@ -20,7 +20,10 @@ static BETWEEN_TIERS: AtomicI32 = AtomicI32::new(DEFAULT);
 pub fn register(_: &mut dyn Registrar) {}
 
 /// The souls a shard gains from a spawner.
-#[expect(dead_code, reason = "shard.rs calls it once the shard's spawner use is written")]
+#[expect(
+    dead_code,
+    reason = "shard.rs calls it once the shard's spawner use is written"
+)]
 pub fn between_tiers() -> i32 {
     BETWEEN_TIERS.load(Ordering::Relaxed)
 }
@@ -65,7 +68,9 @@ fn parse(text: &str) -> Result<i32, String> {
     for line in text.lines() {
         let line = line.split('#').next().unwrap_or_default().trim();
         if let Some(table) = line.strip_prefix('[') {
-            in_general = table.strip_suffix(']').is_some_and(|name| name.trim() == "general");
+            in_general = table
+                .strip_suffix(']')
+                .is_some_and(|name| name.trim() == "general");
             continue;
         }
         let Some((key, value)) = line.split_once('=') else {
@@ -110,7 +115,10 @@ mod tests {
 
     #[test]
     fn a_comment_behind_the_value_is_skipped() {
-        assert_eq!(parse("[general] # all\nbetween_Tiers = 50 # was 200\n"), Ok(50));
+        assert_eq!(
+            parse("[general] # all\nbetween_Tiers = 50 # was 200\n"),
+            Ok(50)
+        );
     }
 
     #[test]

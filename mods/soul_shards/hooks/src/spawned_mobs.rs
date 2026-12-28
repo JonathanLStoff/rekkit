@@ -85,9 +85,7 @@ pub fn spawn(
 
 /// Whether a cage made this mob. Stores nothing on one it did not.
 pub fn is_cage_made(host: &mut dyn ServerHost, entity: u32) -> bool {
-    CAGE_MADE
-        .has(host, Holder::Entity(entity))
-        .unwrap_or(false)
+    CAGE_MADE.has(host, Holder::Entity(entity)).unwrap_or(false)
 }
 
 /// What a cage's zombies are finalized with: adults, on no chicken.
