@@ -157,7 +157,7 @@ None: no explosions, fire or griefing. The original's behaviour is kept (`planni
 None, and nothing is missing from it.
 
 ## 11. Open questions
-- **Q1 Licence**: BY-NC-ND allows no derivatives. The port is our own code with no asset of theirs; a person decides before release.
+- **Q1 Licence** (settled by the user, 2026-12-28: "License for the port is MIT."): the port is our own code with no asset of theirs, under MIT. The original stays BY-NC-ND 3.0; the README credits Myrathi and says so.
 - **Q2 Names** (settled): both kinds keep the original's identical names. "Pressure Plate" is 1.7.10's vanilla string, taken from the README, not checked in a 1.7.10 language file.
 - **Q3 Shroud alpha** (settled): the shrouded plates use derived textures, vanilla's exact colours at alpha 28 of 255 for the block in the world and 128 of 255 for the item (step 5, asset-smith). An atlas palette cannot do it, because Horizon loads terrain textures from files. No `shroudAlpha` setting. Every other face names `minecraft:block/obsidian`, `minecraft:block/mossy_cobblestone` or `minecraft:block/white_wool` directly; those are not copied.
 - **Q4 Template** (settled): `minecraft:moss_carpet` with a `powered` property, our own shapes and no collision. It brings no plate trigger, box or click. `entity_inside` notes the plate, and the end of the server tick looks and changes it.
