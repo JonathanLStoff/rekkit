@@ -77,15 +77,34 @@ def locked_with(packages: list[dict], roots: tuple[str, ...]) -> list[dict]:
     return [pkg for _, pkg in sorted(seen.items())]
 
 
-def own_crates(manifest: Path, packages: list[dict]) -> dict[str, list[str]]:
-    """The crates.io crates a mod's own crate names beside serde, with their features. The game must have them."""
-    found: dict[str, list[str]] = {}
+def fits(wanted: str, version: str) -> bool:
+    """Whether cargo would take `version` for a dependency on `wanted` ("1", "0.18", "=1.2.3")."""
+    got = re.fullmatch(r"([=^]?)(\d+(?:\.\d+){0,2})(?:\+.*)?", wanted.strip())
+    if not got:
+        return False
+    want, have = ([int(n) for n in v.split(".")] for v in (got[2], re.match(r"\d+\.\d+\.\d+", version)[0]))
+    if got[1] == "=":
+        return have[: len(want)] == want
+    keep = next((i for i, n in enumerate(want) if n), len(want) - 1) + 1  # up to the first number that is not 0
+    return have[:keep] == want[:keep] and have >= want
+
+
+def own_crates(manifest: Path, pin: dict[str, str], known: tuple[str, ...]) -> dict[str, str]:
+    """The crates.io crates a manifest names beside `known`, each with its line for the package. The game must have
+    them: a mod is built with the game's own version of each."""
+    found: dict[str, str] = {}
     for name, spec in tomllib.loads(manifest.read_text(encoding="utf-8")).get("dependencies", {}).items():
-        if name in ("serde", "serde_json") or (isinstance(spec, dict) and "path" in spec):
+        spec = spec if isinstance(spec, dict) else {"version": spec}
+        if name in known or "path" in spec:
             continue
-        if not any(package["name"] == name for package in packages):
+        if name not in pin:
             raise SystemExit(f"{manifest}: the game has no crate {name}, and a mod may only use the ones it has")
-        found[name] = spec.get("features", []) if isinstance(spec, dict) else []
+        if other := set(spec) - {"version", "features", "default-features"}:
+            raise SystemExit(f"{manifest}: {name}: a package cannot carry {', '.join(sorted(other))}")
+        if not fits(str(spec.get("version", "")), pin[name]):
+            raise SystemExit(f"{manifest}: {name}: the game has {pin[name]}, not {spec.get('version')}; ask for that one")
+        extra = "".join(f", {key} = {json.dumps(spec[key])}" for key in ("features", "default-features") if key in spec)
+        found[name] = f'{name} = {{ version = "={pin[name]}"{extra} }}\n'
     return found
 
 
@@ -183,13 +202,14 @@ def main() -> None:
     api = f'mod_api = {{ package = "horizon-mod-api", path = "../../{API}" }}\n'
     core = shared("rekkit_core", "..")
     local_crate("rekkit_hooks", REPO / "crates" / "rekkit_hooks", f'{api}{core}{serde}log = "={pin["log"]}"\n')
-    own = own_crates(MOD / "Cargo.toml", packages)
-    crates_io = "".join(f'{name} = {{ version = "={pin[name]}", features = {json.dumps(features)} }}\n'
-                        for name, features in own.items())
-    local_crate(ID, MOD, core + serde + crates_io)
+    known = ("serde", "serde_json")
+    own = own_crates(MOD / "Cargo.toml", pin, known)
+    local_crate(ID, MOD, core + serde + "".join(own.values()))
+    hooks_own = own_crates(HOOKS / "Cargo.toml", pin, known + SHARED)
+    roots = tuple({**own, **hooks_own})
     # What those bring in is pinned like what serde brings in.
-    brought = {pkg["name"]: pkg["version"] for pkg in locked_with(packages, tuple(own))}
-    brought = {name: version for name, version in brought.items() if name not in ("serde", "serde_json", *SHARED)}
+    brought = {pkg["name"]: pkg["version"] for pkg in locked_with(packages, roots)}
+    brought = {name: version for name, version in brought.items() if name not in (*known, *SHARED, *hooks_own)}
     copy_code(HOOKS / "src", OUT / "src")
     # The name the hooks crate calls the mod's own crate by.
     crates = tomllib.loads((HOOKS / "Cargo.toml").read_text(encoding="utf-8"))["dependencies"]
@@ -203,10 +223,11 @@ def main() -> None:
         + (shared("rekkit_core", "src") if "rekkit_core" in crates else "")
         + serde
         + "".join(f'{name} = "={pin[name]}"\n' for name in SHARED)
+        + "".join(hooks_own.values())
         + "".join(f'{name} = "={version}"\n' for name, version in brought.items()),
         encoding="utf-8",
     )
-    write_cargo_lock(packages, ("serde", "serde_json") + SHARED + tuple(own))
+    write_cargo_lock(packages, known + SHARED + roots)
     print(OUT)
 
 
