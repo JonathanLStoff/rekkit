@@ -9,7 +9,7 @@
 - The cage counts by class: only cage-made blazes, skeletons and zombies count towards its limit, special and normal together. A mob of any other kind counts wild ones too.
 
 ### Spawned mobs on Horizon
-Five content entity types, `data/oxidized_shards/horizon/entity_type/<name>.json`, each just `{"template": ...}`: size, model, texture, sounds, goals and attributes come from the template.
+Five content entity types, `data/oxidized_shards/horizon/entity_type/<name>.json`, each `{"template": ..., "attributes": {}}`: size, model, texture, sounds, goals and attributes come from the template. Without the empty `attributes` the engine gives the type no attribute row.
 
 | Type | Template | Stands for | Name |
 |---|---|---|---|
