@@ -5,10 +5,10 @@ mod plate;
 use mod_api::*;
 
 #[derive(Default)]
-pub struct ObsidianPressurePlates;
+pub struct OxidizedPressurePlates;
 
 #[mod_api::horizon_mod]
-impl mod_api::Hooks for ObsidianPressurePlates {
+impl mod_api::Hooks for OxidizedPressurePlates {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         plate::register(r);
     }

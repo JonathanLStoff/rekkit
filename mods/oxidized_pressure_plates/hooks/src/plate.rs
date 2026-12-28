@@ -4,11 +4,11 @@
 //! the same server tick looks at it.
 
 use mod_api::*;
+use plates::MOD_ID;
 use rekkit_hooks::Game;
 use std::collections::BTreeSet;
 use std::sync::Mutex;
 
-const NAMESPACE: &str = "oxidized_pressure_plates:";
 const PRESSED: &str = "powered";
 /// Ticks between two looks at a pressed plate (`tickRate`).
 const LOOK_EVERY: i32 = 20;
@@ -63,7 +63,7 @@ const PLATES: [Plate; 8] = [
 
 /// The plate with this block id; none for any other block.
 fn plate_of(id: &str) -> Option<&'static Plate> {
-    let name = id.strip_prefix(NAMESPACE)?;
+    let name = id.strip_prefix(MOD_ID)?.strip_prefix(':')?;
     PLATES.iter().find(|plate| plate.name == name)
 }
 
@@ -219,7 +219,7 @@ struct Part;
 
 pub fn register(r: &mut dyn Registrar) {
     for plate in PLATES {
-        let key = r.block_key(&format!("{NAMESPACE}{}", plate.name));
+        let key = r.block_key(&format!("{MOD_ID}:{}", plate.name));
         r.block_part(key, Part);
     }
 }
@@ -242,7 +242,7 @@ pub fn edit_creative_mode_tab_contents(
 fn creative_items(tab: &str) -> Vec<String> {
     let plates = PLATES.iter().filter(|_| tab == TAB);
     plates
-        .map(|plate| format!("{NAMESPACE}{}", plate.name))
+        .map(|plate| format!("{MOD_ID}:{}", plate.name))
         .collect()
 }
 
@@ -307,7 +307,7 @@ mod tests {
     #[test]
     fn only_our_plates_are_plates() {
         for plate in &PLATES {
-            let id = format!("{NAMESPACE}{}", plate.name);
+            let id = format!("{MOD_ID}:{}", plate.name);
             assert_eq!(plate_of(&id), Some(plate));
             assert_eq!(plate.silent, plate.name.contains("silent"));
             assert_eq!(plate.kind == Kind::Mossy, plate.name.contains("mossy"));
