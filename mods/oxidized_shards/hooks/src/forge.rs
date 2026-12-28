@@ -375,6 +375,9 @@ impl BlockEntityPart for SoulForge {
 
 /// Attaches this module's parts.
 pub fn register(r: &mut dyn Registrar) {
+    // Without its type and serializer the game skips every recipe file of the forge.
+    r.register_recipe_type(ID);
+    r.register_raw_recipe_serializer(ID, ID);
     let entity = r.block_entity_type(NAME).blocks(&[NAME]).build();
     if let Err(error) = r.block_entity_part(&entity, SoulForge) {
         log::error!("{ID}: {error:?}");
