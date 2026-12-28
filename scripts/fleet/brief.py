@@ -238,6 +238,30 @@ def skill_sections(skill: str, headings: list[str]) -> str:
     return "\n\n".join(parts)
 
 
+def policy(mod: str) -> str:
+    """The user's decisions on the originals' bugs (planning/classic-bug-policy.md): the rules for every mod and
+    this mod's own entry, found by its original or its new id."""
+    path = WORK / "planning" / "classic-bug-policy.md"
+    if not path.is_file():
+        return ""
+    import mod_claim  # scripts/ is on the path (tracker)
+    ids = mod_claim.mod_aliases(mod)
+    rules, own = "", []
+    for part in re.split(r"(?m)^(?=#{2,3} )", path.read_text(encoding="utf-8")):
+        part = re.sub(r"\n---\s*$", "", part.strip()).strip()
+        title, _, body = part.partition("\n")
+        named = title + "".join(re.findall(r"(?m)^Applies to:.*$", body))
+        if title.startswith("## Universal Rules"):
+            rules = body.strip()
+        elif title.startswith("### ") and ids & set(re.findall(r"`([a-z0-9_]+)`", named)):
+            own.append(f"**{title.lstrip('# ')}**\n{body.strip()}")
+    return ("The user decided these (`planning/classic-bug-policy.md`); they win over the outline and the Java. A spec "
+            "or contract that says otherwise is wrong: report it.\n\n"
+            + ("\n\n".join(own) or f"The file has no entry of its own for {mod}: the rules for all mods hold, and "
+                                     "otherwise the port does as the original.")
+            + (f"\n\n**For all mods**\n{rules}" if rules else ""))
+
+
 def checks(mod: str, role: str | None, covers: list[str]) -> list[str]:
     crate = "crates/rekkit_core" if mod == tracker.CORE else f"mods/{mod}"
     names = f" NAME={','.join(covers)}" if covers else ""
@@ -273,7 +297,8 @@ def brief_for(mod: str, ticket: dict | None, role: str | None, title: str = "", 
         ticket_text.append("Covers: " + ", ".join(covers))
     if t.get("after"):
         ticket_text.append("After (already done): " + ", ".join(t["after"]))
-    parts: list[tuple[str, list[str] | str]] = [("The ticket", "\n".join(x for x in ticket_text if x))]
+    parts: list[tuple[str, list[str] | str]] = [("The ticket", "\n".join(x for x in ticket_text if x)),
+                                                 ("The user's decisions on the original's bugs", policy(mod))]
     entries = covered_entries(mod, covers, outline_only=second_writer(files))
     if entries:
         parts.append(("What the outline and contract say about it", entries))

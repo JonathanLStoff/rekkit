@@ -129,7 +129,55 @@ def undouble(text: str, old_id: str, new_id: str) -> str:
     return text.replace(prefix + new_id, new_id) if prefix else text
 
 
-def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_display: str, dry_run: bool) -> int:
+def keep_own_name(text: str, old_id: str, new_id: str) -> str:
+    """An item, block or tab with the mod's own name keeps it, as its files do: `gravity_gun:gravity_gun` becomes
+    `gravrust_gun:gravity_gun`. The replacements before this made it `gravrust_gun:gravrust_gun`."""
+    new = re.escape(new_id)
+    for place in (rf"(?<![\w.-])#?{new}:(?:[\w.-]+/)*",  # an id or a path: ns:name, ns:item/name
+                  rf"(?<![\w.])\w+\.{new}\.",  # a language key: item.ns.name
+                  rf"(?<![\w-])(?:assets|data)/{new}/(?:[\w.-]+/)+"):  # a file under the namespace
+        text = re.sub(rf"({place}){new}(?![\w-])", lambda m: m[1] + old_id, text)
+    return text
+
+
+def keep_own_entries(new_id: str, old_id: str) -> None:
+    """The outline, tickets and contracts list that item by its name alone: `"id"` and the lists that name items."""
+    files = [PLANNING_MODS / f"{new_id}.features.json"]
+    for part in ("contract", "contract_b", "tickets"):
+        files += sorted((PLANNING_MODS / f"{new_id}.{part}").glob("*.json"))
+    for p in files:
+        if p.is_file():
+            text = read_exact(p)
+            kept = re.sub(rf'(?m)^(\s*(?:"id": )?"){re.escape(new_id)}(",?\s*)$', lambda m: m[1] + old_id + m[2], text)
+            if kept != text:
+                write_exact(p, kept)
+
+
+def original_authors(old_display: str, files: list[Path]) -> set[str]:
+    """Who made the original, as its asset map ("X by Author") and spec ("**Author** ...: Author") say."""
+    found: set[str] = set()
+    for p in files:
+        if p.is_file():
+            text = read_exact(p)
+            found |= set(re.findall(rf"{re.escape(old_display)}\s+by\s+([\w.]+)", text))
+            found |= set(re.findall(r"\bAuthors?\b\*{0,2}[^:\n]*:\*{0,2}\s*([\w.]+)", text))
+    return {a.rstrip(".") for a in found} - {""}
+
+
+def new_display_name(text: str, old_display: str, new_display: str, authors: set[str]) -> str:
+    """`text` with the port's name for the original's, except where the original itself is meant: credited to
+    its author, or as what this is a port of."""
+    if not old_display or old_display == new_display:
+        return text
+    who = "|".join(re.escape(a) for a in sorted(authors))
+    before = r"\bport of |\boriginal " + (rf"|\b(?:{who})'s " if who else "")
+    after = rf"(?!\*{{0,2}}\s+by\s+(?:{who})\b)" if who else ""
+    return re.sub(rf"(?i:({before})(\*{{0,2}}))?{re.escape(old_display)}{after}",
+                  lambda m: m[0] if m[1] else new_display, text)
+
+
+def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_display: str, dry_run: bool,
+                    authors: set[str] = frozenset()) -> int:
     changed = 0
     for p in sorted(root.rglob("*")):
         if not p.is_file() or "target" in p.parts or ".horizon" in p.parts:
@@ -145,9 +193,8 @@ def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_
         updated = updated.replace(f"{old_id}:", f"{new_id}:")
         updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
         updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
-        updated = undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated), old_id, new_id)
-        if old_display and old_display != new_display:
-            updated = updated.replace(old_display, new_display)
+        updated = keep_own_name(undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated), old_id, new_id), old_id, new_id)
+        updated = new_display_name(updated, old_display, new_display, authors)
         if updated != orig:
             changed += 1
             if not dry_run:
@@ -169,6 +216,10 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
 
     old_display = current_display_name(new_dir if already_moved else old_dir, old_id)
     print(f"{'[DRY RUN] ' if dry_run else ''}Renaming {old_id} ({old_display}) -> {new_id} ({new_display})")
+
+    source = new_dir if already_moved else old_dir
+    authors = original_authors(old_display, [source / "asset-map.json", PLANNING_MODS / f"{old_id}.md", PLANNING_MODS / f"{new_id}.md"])
+    print(f"  the original's author: {', '.join(sorted(authors)) or 'not found, so check the credits by hand'}")
 
     # 1. Rename nested content namespace folders (assets/<old_id>, data/<old_id>)
     base_for_sub = new_dir if already_moved else old_dir
@@ -201,7 +252,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             pass
 
     # 3. Update text/code/manifest/lang references inside the mod folder
-    n_mod = replace_in_tree(target_dir, old_id, new_id, old_display, new_display, dry_run)
+    n_mod = replace_in_tree(target_dir, old_id, new_id, old_display, new_display, dry_run, authors)
     print(f"  updated {n_mod} file(s) under mods/{new_id}/")
 
     # 4. Rename planning spec & contracts if present
@@ -220,11 +271,11 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             if p.is_file():
                 txt = read_exact(p)
                 txt = txt.replace(f"{old_id}:", f"{new_id}:")
-                txt = undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, txt), old_id, new_id)
+                txt = keep_own_name(undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, txt), old_id, new_id), old_id, new_id)
                 write_exact(p, txt)
         cdir = PLANNING_MODS / f"{new_id}.contract"
         if cdir.is_dir():
-            replace_in_tree(cdir, old_id, new_id, old_display, new_display, dry_run=False)
+            replace_in_tree(cdir, old_id, new_id, old_display, new_display, False, authors)
 
     # 5. Find and replace references across the rest of the codebase (crates/, other mods/, scripts/,
     #    planning/, issues/, README.md, Makefile), skipping horizon/, target/, tmp/, assets/, and rename_mod.py.
@@ -274,14 +325,21 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
                 orig = read_exact(p)
             except (OSError, UnicodeDecodeError):
                 continue
-            updated = orig.replace(f"{old_id}:", f"{new_id}:")
-            updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
-            updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
+            rel = p.relative_to(base).parts
             # Avoid rewriting hyphenated issue slugs (e.g. buildcraft-1-spec) inside issues/
-            pat = rf"\b{re.escape(old_id)}\b(?!-)" if "issues" in p.relative_to(base).parts else rf"\b{re.escape(old_id)}\b"
-            updated = undouble(re.sub(pat, new_id, updated), old_id, new_id)
-            if old_display and old_display != new_display:
-                updated = updated.replace(old_display, new_display)
+            pat = rf"\b{re.escape(old_id)}\b(?!-)" if "issues" in rel else rf"\b{re.escape(old_id)}\b"
+            # planning/*.md (the packs' mod lists, the bug policy) and the scripts name the original mod.
+            of_original = rel[0] == "scripts" or (rel[0] == "planning" and len(rel) == 2)
+
+            def line(text: str) -> str:
+                # A line with both names says which became which (pack_hpack.py's pairs): it stays.
+                if re.search(rf"\b{re.escape(old_id)}\b", text) and re.search(rf"\b{re.escape(new_id)}\b|{re.escape(new_display)}", text):
+                    return text
+                text = text.replace(f"{old_id}:", f"{new_id}:")
+                text = text.replace(f"{old_id}_hooks", f"{new_id}_hooks").replace(f"{old_id}_native", f"{new_id}_native")
+                text = keep_own_name(undouble(re.sub(pat, new_id, text), old_id, new_id), old_id, new_id)
+                return text if of_original else new_display_name(text, old_display, new_display, authors)
+            updated = "".join(line(part) for part in orig.splitlines(keepends=True))
             if updated != orig:
                 repo_changed += 1
                 if not dry_run:
@@ -293,6 +351,9 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     with checkout.machine_lock("inbox"):
         rewrite(own, checkout.MAIN)
     print(f"  updated {repo_changed} cross-repo file(s) (crates/, mods/, scripts/, planning/, issues/, README.md, Makefile)")
+
+    if not dry_run:
+        keep_own_entries(new_id, old_id)
 
     # 6. Stamp release brand approval (required by scripts/release_plan.py)
     stamp_path = target_dir / "rekkit-release.json"
@@ -321,10 +382,10 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
 
     # 8. Refresh replaced-assets ledger, README progress table, and issuectl tracker consistency
     if not dry_run:
-        for script_rel in ("scripts/update_asset_ledger.py", "scripts/update_readme_progress.py"):
+        for script_rel, words in (("scripts/update_asset_ledger.py", ["--mod", new_id]), ("scripts/update_readme_progress.py", [])):
             sp = ROOT / script_rel
             if sp.is_file():
-                subprocess.run([sys.executable, str(sp)], cwd=ROOT, check=False)
+                subprocess.run([sys.executable, str(sp), *words], cwd=ROOT, check=False)
         if shutil.which("issuectl") and not in_worktree:  # it repairs every issue, also other conductors'
             subprocess.run(["issuectl", "doctor", "--fix"], cwd=ROOT, check=False)
         print(f"Done! File future tickets/fixes against MOD={new_id} (all existing mod:{old_id} / for:{old_id} labels updated).")
