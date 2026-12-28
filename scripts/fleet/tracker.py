@@ -737,6 +737,11 @@ def ready(mod: str) -> list[dict]:
     return [i for i in ready_list("ticket", f"mod:{mod}") if SPLIT not in (i.get("labels") or [])]
 
 
+def to_split(mod: str) -> list[dict]:
+    """The mod's tickets that wait for a spec-writer to split them (ready but for the needs-split label)."""
+    return [i for i in ready_list("ticket", f"mod:{mod}") if SPLIT in (i.get("labels") or [])]
+
+
 def partials_before(bead: str) -> int:
     """Partial reports already filed for a bead."""
     n = 0

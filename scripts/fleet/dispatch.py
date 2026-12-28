@@ -222,6 +222,13 @@ def proven_roles(mod: str) -> set[str]:
     return {r for i in done if (r := tracker.label_value(i, "role"))}
 
 
+def own_splits(mod: str, filed: str) -> list[str]:
+    """This mod's needs-split notes in what `tracker.inbox()` filed. The inbox is shared by every conductor on
+    the machine, so another mod's note is not this run's to stop for."""
+    notes = [ln.split("Note: ", 1)[1] for ln in filed.splitlines() if "Note: " in ln and tracker.SPLIT in ln]
+    return [n for n in notes if f"mod:{mod}" in (tracker.show(n.split(":", 1)[0]).get("labels") or [])]
+
+
 def conductor_run(mod: str, tool: str, model: str | None, needs: list[str]) -> None:
     """One fresh headless conductor run on just what the dispatcher could not decide."""
     import run_next
@@ -309,7 +316,7 @@ def main() -> int:
             with checkout.machine_lock("inbox"):
                 filed = tracker.inbox()
             print("[dispatch] " + filed.replace("\n", "\n[dispatch] "), flush=True)
-            needs += [ln.split("Note: ", 1)[1] for ln in filed.splitlines() if "Note: " in ln and tracker.SPLIT in ln]
+            needs += own_splits(args.mod, filed)
         stopping = bool(needs or person) or STOP_FILE.is_file() or billed_total >= args.budget
         if billed_total >= args.budget and not any("budget" in p for p in person):
             person.append(f"the agents of this run billed {billed_total:,} tokens, past BUDGET={args.budget:,}")
@@ -329,6 +336,10 @@ def main() -> int:
             person.append(f"tracker: {exc}")
             break
         if not ready and not running:
+            split = tracker.to_split(args.mod)  # also those another mod's conductor or dispatcher filed
+            if split:
+                needs += [f"{i['id']}: labelled {tracker.SPLIT}, waiting to be split" for i in split]
+                continue
             print(f"[dispatch] No ticket of {args.mod} is ready; the conductor's next step.", flush=True)
             return 0
         solo_running = any(w.solo for w in running.values())
