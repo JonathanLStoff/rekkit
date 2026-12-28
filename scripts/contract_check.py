@@ -341,7 +341,7 @@ def turns(blockstate: dict) -> bool:
 ACTING = ("interact", "use", "command", "wait", "ctl", "reload_chunk", "give", "equip", "hold", "use_item",
           "key", "tp", "look", "summon", "attack", "interact_entity", "damage", "fall", "jump_height",
           "walk_speed", "insert", "click_slot", "click_at", "place", "craft", "smelt", "state", "attribute", "blocks",
-          "build", "break", "remove", "data", "photo")
+          "build", "break", "remove", "data", "photo", "relog", "settings", "block_tag")
 OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_item", "expect_entity",
              "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo")
 
