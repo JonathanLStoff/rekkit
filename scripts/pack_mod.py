@@ -80,8 +80,17 @@ BLOCK_PROP_KEYS = {
     "dynamic_light",
     "friction",
     "map_color",
-    "instrument",
     "sounds",
+    # The rest of BlockProperties in the pinned engine (crates/horizon-mod-package/src/content.rs).
+    "destroy_overlay",
+    "ignited_by_lava",
+    "instrument",
+    "occludes",
+    "push_reaction",
+    "redstone_conductor",
+    "render_shape",
+    "replaceable",
+    "skip_same_block_faces",
 }
 # Vanilla's NoteBlockInstrument constants, as Horizon's content.rs names them.
 NOTE_INSTRUMENTS = set((
