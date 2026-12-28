@@ -1,0 +1,5182 @@
+{
+ "java": "BlockCage, TESoulCage",
+ "shape": "full",
+ "facing": "none",
+ "faces": {
+  "all": "soulshards-b.png#0"
+ },
+ "gui": null,
+ "energy": null,
+ "scenarios": [
+  {
+   "name": "an empty cage makes nothing in 450 ticks, then a zombie shard gives the mod's own zombies in 2",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 3,
+   "covers": [
+    "does nothing until a shard fills it",
+    "spawns its first wave at once when filled"
+   ],
+   "area": [
+    13,
+    13,
+    9
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "tick step 450"
+    },
+    {
+     "wait": 460
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=!minecraft:player,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "setblock": [
+      6,
+      3,
+      6,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "command": "tick step 50"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=!minecraft:player,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "setblock": [
+      6,
+      3,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_data": [
+      6,
+      2,
+      6,
+      "(?is)^(?!.*tier\\W{0,4}[1-5])"
+     ]
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:zombie\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:zombie\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=soul_shards:spawned_zombie,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:zombie,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  },
+  {
+   "name": "each tier's first wave comes within 2 ticks of the filling",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 3,
+   "covers": [
+    "spawns its first wave at once when filled"
+   ],
+   "area": [
+    13,
+    13,
+    9
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "a1",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "a2",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "a3",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$a1 + $a2 + $a3 >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  },
+  {
+   "name": "a tier 1 cage reloaded 365 ticks into its wait waits all 400 again",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 5,
+   "covers": [
+    "keeps its mob, special flag and tier when its chunk reloads, and spawns again after a full delay"
+   ],
+   "area": [
+    13,
+    13,
+    9
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 340"
+    },
+    {
+     "wait": 350
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "command": "tick step 25"
+    },
+    {
+     "wait": 35
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "reload_chunk": true
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "expect_data": [
+      6,
+      2,
+      6,
+      "minecraft:cave_spider(?!\\w)"
+     ]
+    },
+    {
+     "expect_data": [
+      6,
+      2,
+      6,
+      "(?i)tier\\W{0,4}1(?!\\d)"
+     ]
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "command": "tick step 180"
+    },
+    {
+     "wait": 190
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "command": "tick step 230"
+    },
+    {
+     "wait": 240
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  },
+  {
+   "name": "a tier 4 wither skeleton cage still makes wither skeletons after a reload",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 5,
+   "covers": [
+    "keeps its mob, special flag and tier when its chunk reloads, and spawns again after a full delay"
+   ],
+   "area": [
+    13,
+    13,
+    9
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=soul_shards:spawned_wither_skeleton,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "reload_chunk": true
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "expect_data": [
+      6,
+      2,
+      6,
+      "minecraft:skeleton(?!\\w)"
+     ]
+    },
+    {
+     "expect_data": [
+      6,
+      2,
+      6,
+      "(?i)tier\\W{0,4}4(?!\\d)"
+     ]
+    },
+    {
+     "expect_data": [
+      6,
+      2,
+      6,
+      "(?i)special\\w*\\W{0,4}(1|true)"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 230
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=soul_shards:spawned_wither_skeleton,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=soul_shards:spawned_skeleton,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:wither_skeleton,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  },
+  {
+   "name": "an empty cage gives itself to a pickaxe and nothing to the hand, never experience",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 2,
+   "covers": [
+    "drops itself when mined with a pickaxe, nothing by hand, and no experience"
+   ],
+   "area": [
+    3,
+    3,
+    5
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "effect give @s minecraft:resistance 600 4 true"
+    },
+    {
+     "command": "effect give @s minecraft:haste 600 60 true"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "command": "experience set @s 0 levels"
+    },
+    {
+     "command": "experience set @s 0 points"
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "experience query @s points"
+     ],
+     "expect": "has 0 experience"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "command": "experience set @s 0 levels"
+    },
+    {
+     "command": "experience set @s 0 points"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==0"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "experience query @s points"
+     ],
+     "expect": "has 0 experience"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  },
+  {
+   "name": "a filled cage mined at each tier gives itself and a shard with the tier's first souls, the surplus lost",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 2,
+   "covers": [
+    "a filled cage also drops a soul shard of its mob with the first soul count of its tier, whatever breaks it",
+    "drops itself when mined with a pickaxe, nothing by hand, and no experience"
+   ],
+   "area": [
+    3,
+    3,
+    5
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "effect give @s minecraft:resistance 600 4 true"
+    },
+    {
+     "command": "effect give @s minecraft:haste 600 60 true"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "experience set @s 0 levels"
+    },
+    {
+     "command": "experience set @s 0 points"
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=960,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "experience query @s points"
+     ],
+     "expect": "has 0 experience"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=897,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=897,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "experience set @s 0 levels"
+    },
+    {
+     "command": "experience set @s 0 points"
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=960,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "experience query @s points"
+     ],
+     "expect": "has 0 experience"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "experience set @s 0 levels"
+    },
+    {
+     "command": "experience set @s 0 points"
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=896,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "experience query @s points"
+     ],
+     "expect": "has 0 experience"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "experience set @s 0 levels"
+    },
+    {
+     "command": "experience set @s 0 points"
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "experience query @s points"
+     ],
+     "expect": "has 0 experience"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "experience set @s 0 levels"
+    },
+    {
+     "command": "experience set @s 0 points"
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=512,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "experience query @s points"
+     ],
+     "expect": "has 0 experience"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=1,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=1,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "experience set @s 0 levels"
+    },
+    {
+     "command": "experience set @s 0 points"
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=512,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "experience query @s points"
+     ],
+     "expect": "has 0 experience"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "experience set @s 0 levels"
+    },
+    {
+     "command": "experience set @s 0 points"
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=0,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "experience query @s points"
+     ],
+     "expect": "has 0 experience"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  },
+  {
+   "name": "a filled cage gives its shard also to the hand, to setblock and to a creative player",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 2,
+   "covers": [
+    "a filled cage also drops a soul shard of its mob with the first soul count of its tier, whatever breaks it"
+   ],
+   "area": [
+    3,
+    3,
+    5
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "effect give @s minecraft:resistance 600 4 true"
+    },
+    {
+     "command": "effect give @s minecraft:haste 600 60 true"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==0"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==0"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_cage",
+      "==0"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  },
+  {
+   "name": "an explosion that takes a filled cage leaves its shard",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 2,
+   "covers": [
+    "a filled cage also drops a soul shard of its mob with the first soul count of its tier, whatever breaks it"
+   ],
+   "area": [
+    5,
+    5,
+    6
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~4 ~4 minecraft:obsidian hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      1,
+      2,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      2,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      2,
+      1,
+      2
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      2,
+      1,
+      0,
+      "minecraft:obsidian"
+     ]
+    },
+    {
+     "tp": [
+      2,
+      5,
+      2
+     ]
+    },
+    {
+     "summon": "minecraft:tnt",
+     "at": [
+      2,
+      2,
+      2
+     ],
+     "nbt": "{fuse:2}"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_block": [
+      2,
+      1,
+      2,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={Item:{id:\"soul_shards:soul_shard\",components:{\"minecraft:damage\":768}}}]"
+     ],
+     "at": [
+      2,
+      1,
+      2
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~4 ~4 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  },
+  {
+   "name": "a wither skeleton cage gives a skeleton shard and a zombie villager cage a zombie shard",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 2,
+   "covers": [
+    "a special cage drops an ordinary shard: a wither skeleton cage gives a skeleton shard"
+   ],
+   "area": [
+    3,
+    3,
+    5
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "effect give @s minecraft:resistance 600 4 true"
+    },
+    {
+     "command": "effect give @s minecraft:haste 600 60 true"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "expect_data": [
+      1,
+      1,
+      1,
+      "(?i)special\\w*\\W{0,4}(1|true)"
+     ]
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=512,custom_data~{mobtype:\"minecraft:skeleton\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:zombie\",specialmob:1b}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:zombie\",specialmob:1b}]",
+     "on": [
+      1,
+      1,
+      1
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "expect_data": [
+      1,
+      1,
+      1,
+      "(?i)special\\w*\\W{0,4}(1|true)"
+     ]
+    },
+    {
+     "hold": "minecraft:iron_pickaxe"
+    },
+    {
+     "break": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_item": [
+      "soul_shards:soul_shard",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s container.* soul_shards:soul_shard[damage=960,custom_data~{mobtype:\"minecraft:zombie\"},!custom_data~{specialmob:1b}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  },
+  {
+   "name": "a tier 5 cage filled beside a redstone block (above, below, east) makes no wave until it goes",
+   "for": [
+    "soul_cage"
+   ],
+   "level": 4,
+   "covers": [
+    "a tier 5 cage filled while it has a redstone signal spawns no first wave"
+   ],
+   "area": [
+    13,
+    13,
+    9
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative @s"
+    },
+    {
+     "command": "difficulty normal"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ssb dummy"
+     ],
+     "expect": "(?i)created|already exists"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      6,
+      3,
+      6,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "command": "tick step 130"
+    },
+    {
+     "wait": 140
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "setblock": [
+      6,
+      3,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "tick step 45"
+    },
+    {
+     "wait": 55
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      6,
+      1,
+      6,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "command": "tick step 130"
+    },
+    {
+     "wait": 140
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "setblock": [
+      6,
+      1,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "tick step 45"
+    },
+    {
+     "wait": 55
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      7,
+      2,
+      6,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "command": "tick step 130"
+    },
+    {
+     "wait": 140
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n == 0"
+    },
+    {
+     "setblock": [
+      7,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "tick step 45"
+    },
+    {
+     "wait": 55
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:stone hollow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~0 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "tp": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "hold": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]"
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:cave_spider\"}]",
+     "on": [
+      6,
+      2,
+      6
+     ],
+     "keep": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 2"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "command": "scoreboard players set n ssb 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} store result score n ssb if entity @e[type=minecraft:cave_spider,dx=10,dy=4,dz=10]"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "expect": "Test (passed|failed)"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get n ssb"
+     ],
+     "save": {
+      "name": "n",
+      "regex": "has (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$n >= 1"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      6,
+      "minecraft:air"
+     ]
+    },
+    {
+     "tp": [
+      6,
+      7,
+      6
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=!minecraft:player,distance=..40]"
+    },
+    {
+     "command": "clear @s"
+    }
+   ]
+  }
+ ]
+}

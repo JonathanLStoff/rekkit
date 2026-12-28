@@ -1,0 +1,1813 @@
+{
+ "id": "spawned_blaze",
+ "attributes_values": {
+  "minecraft:max_health": 20
+ },
+ "scenarios": [
+  {
+   "name": "32 blazes killed by /kill drop at most one rod each, and some do",
+   "level": 2,
+   "covers": [
+    "drops 0 or 1 blaze rod though no player killed it"
+   ],
+   "area": [
+    9,
+    14,
+    8
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "ctl": [
+      "command",
+      "gamerule spawn_mobs false"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ss_count dummy"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "summon soul_shards:spawned_blaze {x}.5 {y} {z}.5 {NoAI:1b,Tags:[\"ss_v\"]}"
+     ],
+     "at": [
+      1,
+      0,
+      2
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} at @e[type=soul_shards:spawned_blaze,tag=ss_v,distance=..32] run summon soul_shards:spawned_blaze ~2 ~ ~ {NoAI:1b,Tags:[\"ss_v\"]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} at @e[type=soul_shards:spawned_blaze,tag=ss_v,distance=..32] run summon soul_shards:spawned_blaze ~4 ~ ~ {NoAI:1b,Tags:[\"ss_v\"]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} at @e[type=soul_shards:spawned_blaze,tag=ss_v,distance=..32] run summon soul_shards:spawned_blaze ~ ~ ~2 {NoAI:1b,Tags:[\"ss_v\"]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} at @e[type=soul_shards:spawned_blaze,tag=ss_v,distance=..32] run summon soul_shards:spawned_blaze ~ ~ ~4 {NoAI:1b,Tags:[\"ss_v\"]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} at @e[type=soul_shards:spawned_blaze,tag=ss_v,distance=..32] run summon soul_shards:spawned_blaze ~ ~3 ~ {NoAI:1b,Tags:[\"ss_v\"]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "mobs",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$mobs == 32"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run kill @e[type=soul_shards:spawned_blaze,tag=ss_v,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "all",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "blaze_rod",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$blaze_rod >= 1"
+    },
+    {
+     "expect_value": "$blaze_rod <= 32"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] at @s run tag @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..0.9,sort=nearest,limit=1] add ss_one"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},tag=!ss_one,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "second",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$second == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\",count:2}},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "over",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$over == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\",count:3}},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "over",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$over == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\",count:4}},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "over",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$over == 0"
+    },
+    {
+     "expect_value": "$all == $blaze_rod"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "difficulty peaceful"
+    },
+    {
+     "wait": 5
+    }
+   ]
+  },
+  {
+   "name": "a Looting III sword gets up to 4 rods from a blaze, and more than 1 from some",
+   "level": 2,
+   "covers": [
+    "drops up to 1 more blaze rod per level of Looting"
+   ],
+   "area": [
+    9,
+    14,
+    8
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "ctl": [
+      "command",
+      "gamerule spawn_mobs false"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ss_count dummy"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace entity @s weapon.mainhand with minecraft:diamond_sword[enchantments={\"minecraft:looting\":3}]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Rr]eplaced"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r0",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r0 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r1",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r1 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r2",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r2 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r3",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r3 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r4",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r4 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r5",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r5 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r6",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r6 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r7",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r7 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r8",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r8 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r9",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r9 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r10",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r10 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "summon": "soul_shards:spawned_blaze",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_v\"],Health:0.1f}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "attack": "soul_shards:spawned_blaze"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set ss_n ss_count 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] store result score @s ss_count run data get entity @s Item.count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run scoreboard players operation ss_n ss_count += @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] ss_count"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "r11",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$r11 <= 4"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_blaze,tag=ss_v,nbt=!{Health:0.0f},distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "alive",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$alive == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 12
+    },
+    {
+     "expect_value": "max(max(max(max(max(max(max(max(max(max(max($r0, $r1), $r2), $r3), $r4), $r5), $r6), $r7), $r8), $r9), $r10), $r11) >= 2"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "difficulty peaceful"
+    },
+    {
+     "wait": 5
+    }
+   ]
+  }
+ ]
+}

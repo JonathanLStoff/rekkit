@@ -1,0 +1,1833 @@
+{
+ "id": "cage_mark",
+ "scenarios": [
+  {
+   "name": "a cage-made pig gives no soul, a wild pig gives one",
+   "level": 4,
+   "covers": [
+    "a mob a soul cage made gives no souls when a player kills it, a wild one does"
+   ],
+   "area": [
+    13,
+    22,
+    10
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "ctl": [
+      "command",
+      "gamerule spawn_mobs false"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ss_count dummy"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:obsidian hollow"
+     ],
+     "at": [
+      0,
+      0,
+      8
+     ],
+     "expect": "[Ff]illed"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      14,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      6.5,
+      1,
+      11.5
+     ]
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      6,
+      2,
+      14
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 121"
+    },
+    {
+     "wait": 131
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run tag @e[type=minecraft:pig,dx=12,dy=5,dz=12,limit=1] add ss_cage"
+     ],
+     "at": [
+      0,
+      1,
+      8
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "remove": [
+      6,
+      2,
+      14
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,tag=!ss_cage,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:pig,tag=ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "made",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$made == 1"
+    },
+    {
+     "ctl": [
+      "command",
+      "effect give @e[tag=ss_cage] minecraft:slowness 1000 255 true"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_cage,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "command": "effect give @s minecraft:resistance 1000 255 true"
+    },
+    {
+     "command": "effect give @s minecraft:strength 1000 100 true"
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace entity @s hotbar.5 with soul_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Rr]eplaced"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_cage,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "attack": "minecraft:pig"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:pig,tag=ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "left",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$left == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s hotbar.5 soul_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:pig\"}]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Tt]est passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "summon": "minecraft:pig",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_wild\"]}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_wild,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "attack": "minecraft:pig"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:pig,tag=ss_wild,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "left",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$left == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s hotbar.5 soul_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:pig\"}]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Tt]est passed"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "difficulty peaceful"
+    },
+    {
+     "wait": 5
+    }
+   ]
+  },
+  {
+   "name": "a cage-made zombie gives no soul, a wild zombie gives one",
+   "level": 4,
+   "covers": [
+    "a mob a soul cage made gives no souls when a player kills it, a wild one does"
+   ],
+   "area": [
+    13,
+    22,
+    10
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "ctl": [
+      "command",
+      "gamerule spawn_mobs false"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ss_count dummy"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:obsidian hollow"
+     ],
+     "at": [
+      0,
+      0,
+      8
+     ],
+     "expect": "[Ff]illed"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      14,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      6.5,
+      1,
+      11.5
+     ]
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:zombie\"}]",
+     "on": [
+      6,
+      2,
+      14
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 121"
+    },
+    {
+     "wait": 131
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run tag @e[type=soul_shards:spawned_zombie,dx=12,dy=5,dz=12,limit=1] add ss_cage"
+     ],
+     "at": [
+      0,
+      1,
+      8
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "remove": [
+      6,
+      2,
+      14
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,tag=!ss_cage,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_zombie,tag=ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "made",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$made == 1"
+    },
+    {
+     "ctl": [
+      "command",
+      "effect give @e[tag=ss_cage] minecraft:slowness 1000 255 true"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_cage,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "command": "effect give @s minecraft:resistance 1000 255 true"
+    },
+    {
+     "command": "effect give @s minecraft:strength 1000 100 true"
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace entity @s hotbar.5 with soul_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:zombie\"}] 1"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Rr]eplaced"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_cage,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "attack": "soul_shards:spawned_zombie"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=soul_shards:spawned_zombie,tag=ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "left",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$left == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s hotbar.5 soul_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:zombie\"}]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Tt]est passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "summon": "minecraft:zombie",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_wild\"]}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_wild,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "attack": "minecraft:zombie"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:zombie,tag=ss_wild,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "left",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$left == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s hotbar.5 soul_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:zombie\"}]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Tt]est passed"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "difficulty peaceful"
+    },
+    {
+     "wait": 5
+    }
+   ]
+  },
+  {
+   "name": "a cage-made slime gives no soul, a small one it splits into gives one",
+   "level": 4,
+   "covers": [
+    "the small slimes of a cage-made slime give souls"
+   ],
+   "area": [
+    13,
+    22,
+    10
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "ctl": [
+      "command",
+      "gamerule spawn_mobs false"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ss_count dummy"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:obsidian hollow"
+     ],
+     "at": [
+      0,
+      0,
+      8
+     ],
+     "expect": "[Ff]illed"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      14,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      6.5,
+      1,
+      11.5
+     ]
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:slime\"}]",
+     "on": [
+      6,
+      2,
+      14
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 121"
+    },
+    {
+     "wait": 131
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run tag @e[type=minecraft:slime,dx=12,dy=5,dz=12,limit=1,nbt=!{Size:0}] add ss_cage"
+     ],
+     "at": [
+      0,
+      1,
+      8
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "remove": [
+      6,
+      2,
+      14
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,tag=!ss_cage,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:slime,tag=ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "made",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$made == 1"
+    },
+    {
+     "ctl": [
+      "command",
+      "effect give @e[tag=ss_cage] minecraft:slowness 1000 255 true"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_cage,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "command": "effect give @s minecraft:resistance 1000 255 true"
+    },
+    {
+     "command": "effect give @s minecraft:strength 1000 100 true"
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace entity @s hotbar.5 with soul_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:slime\"}] 1"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Rr]eplaced"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_cage,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "attack": "minecraft:slime"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:slime,tag=ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "left",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$left == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s hotbar.5 soul_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:slime\"}]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Tt]est passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:slime,tag=!ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "small",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$small >= 2"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run tag @e[type=minecraft:slime,distance=..32,limit=1] add ss_small"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,tag=!ss_small,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "effect give @e[tag=ss_small] minecraft:slowness 1000 255 true"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_small,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "attack": "minecraft:slime"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:slime,tag=ss_small,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "left",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$left == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s hotbar.5 soul_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:slime\"}]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Tt]est passed"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "difficulty peaceful"
+    },
+    {
+     "wait": 5
+    }
+   ]
+  },
+  {
+   "name": "a cage-made pig gives no soul after its chunk reloads, a wild pig gives one",
+   "level": 5,
+   "covers": [
+    "a cage-made mob still gives no souls after its chunk reloads"
+   ],
+   "area": [
+    13,
+    22,
+    10
+   ],
+   "steps": [
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "ctl": [
+      "command",
+      "gamerule spawn_mobs false"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ss_count dummy"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~6 ~12 minecraft:obsidian hollow"
+     ],
+     "at": [
+      0,
+      0,
+      8
+     ],
+     "expect": "[Ff]illed"
+    },
+    {
+     "setblock": [
+      6,
+      2,
+      14,
+      "soul_shards:soul_cage"
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      6.5,
+      1,
+      11.5
+     ]
+    },
+    {
+     "use": "soul_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:pig\"}]",
+     "on": [
+      6,
+      2,
+      14
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "tick step 121"
+    },
+    {
+     "wait": 131
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run tag @e[type=minecraft:pig,dx=12,dy=5,dz=12,limit=1] add ss_cage"
+     ],
+     "at": [
+      0,
+      1,
+      8
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "remove": [
+      6,
+      2,
+      14
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,tag=!ss_cage,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:pig,tag=ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "made",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$made == 1"
+    },
+    {
+     "ctl": [
+      "command",
+      "effect give @e[tag=ss_cage] minecraft:slowness 1000 255 true"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_cage,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "reload_chunk": true
+    },
+    {
+     "wait": 40
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:pig,tag=ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "back",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$back == 1"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "command": "effect give @s minecraft:resistance 1000 255 true"
+    },
+    {
+     "command": "effect give @s minecraft:strength 1000 100 true"
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace entity @s hotbar.5 with soul_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Rr]eplaced"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_cage,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "attack": "minecraft:pig"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:pig,tag=ss_cage,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "left",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$left == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s hotbar.5 soul_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:pig\"}]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Tt]est passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "summon": "minecraft:pig",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{NoAI:1b,Tags:[\"ss_wild\"]}"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      0.5,
+      0,
+      -1.5
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[tag=ss_wild,limit=1] {x}.5 {y} {z}.5"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "wait": 15
+    },
+    {
+     "attack": "minecraft:pig"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:pig,tag=ss_wild,distance=..32]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players get ss_n ss_count"
+     ],
+     "save": {
+      "name": "left",
+      "regex": "has (-?\\d+)"
+     }
+    },
+    {
+     "expect_value": "$left == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if items entity @s hotbar.5 soul_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:pig\"}]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[Tt]est passed"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "effect clear @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..32] run tp @s ~ -300 ~"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "[\\s\\S]*"
+    },
+    {
+     "command": "difficulty peaceful"
+    },
+    {
+     "wait": 5
+    }
+   ]
+  }
+ ]
+}

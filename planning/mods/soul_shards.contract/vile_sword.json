@@ -1,0 +1,400 @@
+{
+  "id": "vile_sword",
+  "type": "item",
+  "sprite": "soulshards-i.png#50",
+  "max_stack": 1,
+  "durability": 250,
+  "held": {
+    "minecraft:attack_damage": 6
+  },
+  "use": "nothing",
+  "scenarios": [
+    {
+      "for": [
+        "vile_sword"
+      ],
+      "name": "vile_sword: 6 attack damage in the hand, and a cow loses 6 (2)",
+      "level": 2,
+      "covers": [
+        "deals 6 attack damage"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "save": "bare"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with soul_shards:vile_sword 1"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "save": "held"
+        },
+        {
+          "expect_value": "$bare == 1"
+        },
+        {
+          "expect_value": "$held == 6"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:10f}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:cow",
+          "save": "hit"
+        },
+        {
+          "expect_value": "abs($hit - 6) < 0.01"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "vile_sword"
+      ],
+      "name": "vile_sword: a hit wears it by 1, the 250th breaks it (2)",
+      "level": 2,
+      "covers": [
+        "lasts 250 uses, one a hit"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with soul_shards:vile_sword 1"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:10f}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"damage\":\\s*1\\b)(?=(?:(?!\"slot\":).)*\"max_damage\":\\s*250\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"soul_shards:vile_sword\"(?:(?!\"slot\":).)*\"slot\":\\s*0\\b"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with soul_shards:vile_sword[damage=248] 1"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:10f}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "soul_shards:vile_sword",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"damage\":\\s*249\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"soul_shards:vile_sword\"(?:(?!\"slot\":).)*\"slot\":\\s*0\\b"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:10f}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "soul_shards:vile_sword",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "vile_sword"
+      ],
+      "name": "vile_sword: an anvil mends a quarter with a corrupted ingot, nothing with an iron ingot (2)",
+      "level": 2,
+      "covers": [
+        "an anvil repairs it with corrupted ingots, not with iron ingots"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "experience set @s 30 levels"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with soul_shards:vile_sword[damage=200] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with soul_shards:corrupted_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"damage\":\\s*138\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"soul_shards:vile_sword\"(?:(?!\"slot\":).)*\"slot\":\\s*650\\b"
+        },
+        {
+          "click_slot": 650
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"damage\":\\s*138\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"soul_shards:vile_sword\"(?:(?!\"slot\":).)*\"slot\":\\s*5\\b"
+        },
+        {
+          "expect_item": [
+            "soul_shards:corrupted_ingot",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with soul_shards:vile_sword[damage=200] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "(?s)\\{(?:(?!\"slot\":).)*\"item\":\\s*\"minecraft:iron_ingot\"(?:(?!\"slot\":).)*\"slot\":\\s*601\\b"
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "(?s)\"item\":\\s*null,\\s*\"slot\":\\s*650\\b|\"slot\":\\s*650,\\s*\"item\":\\s*null"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    }
+  ]
+}
