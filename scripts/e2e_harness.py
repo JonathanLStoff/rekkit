@@ -63,6 +63,8 @@ import package_hooks
 ROOT = Path(__file__).resolve().parents[1]
 
 TARGET_ROOT = pack_mod.TARGET_ROOT
+# What a test game's options.txt says. Nobody watches it, and the game draws 120 frames a second unless told otherwise.
+GAME_OPTIONS = f"onboardAccessibility:false\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\n"
 HORIZON_ROOT = checkout.shared("horizon")  # a worktree reads the main checkout's
 MODS_ROOT = ROOT / "mods"
 REPORT_DIR = TARGET_ROOT / "e2e-report"
@@ -1023,7 +1025,7 @@ def build_game(stage: Path, rev: str, key: str) -> Path:
         cmd += ["-p", bin_package(stage, name), "--bin", name]
     if "mods" in client_toml.get("features", {}):
         cmd += ["--features", "horizon-client/mods"]
-    env = dict(os.environ, HORIZON_GAME_BUILD_ID=rev, CARGO_TARGET_DIR=str(target))
+    env = dict(os.environ, HORIZON_GAME_BUILD_ID=rev, CARGO_TARGET_DIR=str(target), CARGO_BUILD_JOBS=checkout.build_jobs(2))
     for var in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_INCREMENTAL"):
         env.pop(var, None)
     print(f"[setup] Building horizon-client + horizon-ctl ({profile}); the first build takes a while. "
@@ -1619,7 +1621,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         # A scratch game home, laid out as Horizon's own harnesses do (tools/agent_control_e2e.py).
         (work / ".local" / "horizon-client").mkdir(parents=True)
         link_dir(resources, work / ".local" / "horizon-client" / GAME_VERSION)
-        (work / "options.txt").write_text("onboardAccessibility:false\n", encoding="utf-8")
+        (work / "options.txt").write_text(GAME_OPTIONS, encoding="utf-8")
         (work / "horizon-extras.txt").write_text("agentControl:true\n", encoding="utf-8")
         (work / "horizon-mods").mkdir()
         for spec in specs:

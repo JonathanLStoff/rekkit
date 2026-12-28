@@ -816,10 +816,12 @@ def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> t
                       (unit, [py, "scripts/e2e_harness.py", "--phase", "isolated", "--mod", name, "--dry-run"])]
     failed: list[str] = []
     log: list[str] = []
+    import checkout
+    env = {**os.environ, "CARGO_BUILD_JOBS": checkout.build_jobs(3)}
     for unit, cmd in [*steps, *extra]:
         if unit in failed:
             continue
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
         if r.returncode:
             failed.append(unit)
             log += [f"$ {' '.join(map(str, cmd))}", *(r.stdout + r.stderr).strip().splitlines()[-40:]]
