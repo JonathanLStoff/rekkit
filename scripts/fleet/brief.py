@@ -299,6 +299,7 @@ def main() -> int:
     parser.add_argument("--key")
     parser.add_argument("--role")
     args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")  # a Windows console's code page lacks some of a brief's signs
     if args.mod and args.key:
         ticket = find_ticket(args.mod, args.key)
         if not ticket:
