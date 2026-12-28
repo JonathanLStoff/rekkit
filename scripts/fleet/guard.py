@@ -541,15 +541,13 @@ def tracker_text_removed(text: str) -> str:
     return "".join(out)
 
 
-def is_mod(name: str) -> bool:
-    """Whether the tracker has this mod; a tracker that cannot answer does not free a conductor."""
+def mod_named(name: str) -> str | None:
+    """The mod's id now (a rename moves it), None when there is no such mod. A tracker that cannot answer does
+    not free a conductor."""
     try:
-        tracker.epic(name)
-    except tracker.NoEpic:
-        return False
+        return tracker.current_name(name)
     except tracker.TrackerError:
-        pass
-    return True
+        return name
 
 
 def check_shell(payload: dict) -> str | None:
@@ -560,9 +558,9 @@ def check_shell(payload: dict) -> str | None:
         return ("Blocked by the Rekkit fleet guard: pushing, releasing, signing, submodule changes, "
                 "history rewrites and recursive deletes are for the human. Ask them to run it.")
     session = Session(payload)
-    if (m := FLEET_START.search(text)) and is_mod(m.group(1)):
-        if session.fleet != m.group(1):
-            session.fleet, session.idle_stops, session.progress = m.group(1), 0, ""
+    if (m := FLEET_START.search(text)) and (mod := mod_named(m.group(1))):
+        if session.fleet != mod:
+            session.fleet, session.idle_stops, session.progress = mod, 0, ""
         # A conductor is never a role subagent: drop a bead it took by looking at a brief.
         session.tasks, session.role = [], None
         session.save()
@@ -854,8 +852,8 @@ def wait_for_reports(mod: str, fully_idle: object) -> list[str]:
 def gate(payload: dict, units: set[str] | None) -> str | None:
     """Why the agent must keep working, or None when it may stop."""
     session = Session(payload)
-    if session.fleet and not is_mod(session.fleet):  # a command misread as conducting a mod there is none of
-        session.fleet = None
+    if session.fleet and (mod := mod_named(session.fleet)) != session.fleet:
+        session.fleet = mod  # renamed; or None: a command misread as conducting a mod there is none of
         session.save()
     if session.touched:  # whatever ends this turn, what it changed is one version ahead of the last commit
         version_sync.sync_units(sorted(u.split("/", 1)[1] for u in session.touched))
