@@ -129,6 +129,30 @@ def undouble(text: str, old_id: str, new_id: str) -> str:
     return text.replace(prefix + new_id, new_id) if prefix else text
 
 
+def keep_own_name(text: str, old_id: str, new_id: str) -> str:
+    """An item, block or tab with the mod's own name keeps it, as its files do: `gravity_gun:gravity_gun` becomes
+    `gravrust_gun:gravity_gun`. The replacements before this made it `gravrust_gun:gravrust_gun`."""
+    new = re.escape(new_id)
+    for place in (rf"(?<![\w.-])#?{new}:(?:[\w.-]+/)*",  # an id or a path: ns:name, ns:item/name
+                  rf"(?<![\w.])\w+\.{new}\.",  # a language key: item.ns.name
+                  rf"(?<![\w-])(?:assets|data)/{new}/(?:[\w.-]+/)+"):  # a file under the namespace
+        text = re.sub(rf"({place}){new}(?![\w-])", lambda m: m[1] + old_id, text)
+    return text
+
+
+def keep_own_entries(new_id: str, old_id: str) -> None:
+    """The outline, tickets and contracts list that item by its name alone: `"id"` and the lists that name items."""
+    files = [PLANNING_MODS / f"{new_id}.features.json"]
+    for part in ("contract", "contract_b", "tickets"):
+        files += sorted((PLANNING_MODS / f"{new_id}.{part}").glob("*.json"))
+    for p in files:
+        if p.is_file():
+            text = read_exact(p)
+            kept = re.sub(rf'(?m)^(\s*(?:"id": )?"){re.escape(new_id)}(",?\s*)$', lambda m: m[1] + old_id + m[2], text)
+            if kept != text:
+                write_exact(p, kept)
+
+
 def original_authors(old_display: str, files: list[Path]) -> set[str]:
     """Who made the original, as its asset map ("X by Author") and spec ("**Author** ...: Author") say."""
     found: set[str] = set()
@@ -169,7 +193,7 @@ def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_
         updated = updated.replace(f"{old_id}:", f"{new_id}:")
         updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
         updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
-        updated = undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated), old_id, new_id)
+        updated = keep_own_name(undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated), old_id, new_id), old_id, new_id)
         updated = new_display_name(updated, old_display, new_display, authors)
         if updated != orig:
             changed += 1
@@ -247,7 +271,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             if p.is_file():
                 txt = read_exact(p)
                 txt = txt.replace(f"{old_id}:", f"{new_id}:")
-                txt = undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, txt), old_id, new_id)
+                txt = keep_own_name(undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, txt), old_id, new_id), old_id, new_id)
                 write_exact(p, txt)
         cdir = PLANNING_MODS / f"{new_id}.contract"
         if cdir.is_dir():
@@ -313,7 +337,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
                     return text
                 text = text.replace(f"{old_id}:", f"{new_id}:")
                 text = text.replace(f"{old_id}_hooks", f"{new_id}_hooks").replace(f"{old_id}_native", f"{new_id}_native")
-                text = undouble(re.sub(pat, new_id, text), old_id, new_id)
+                text = keep_own_name(undouble(re.sub(pat, new_id, text), old_id, new_id), old_id, new_id)
                 return text if of_original else new_display_name(text, old_display, new_display, authors)
             updated = "".join(line(part) for part in orig.splitlines(keepends=True))
             if updated != orig:
@@ -327,6 +351,9 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     with checkout.machine_lock("inbox"):
         rewrite(own, checkout.MAIN)
     print(f"  updated {repo_changed} cross-repo file(s) (crates/, mods/, scripts/, planning/, issues/, README.md, Makefile)")
+
+    if not dry_run:
+        keep_own_entries(new_id, old_id)
 
     # 6. Stamp release brand approval (required by scripts/release_plan.py)
     stamp_path = target_dir / "rekkit-release.json"
