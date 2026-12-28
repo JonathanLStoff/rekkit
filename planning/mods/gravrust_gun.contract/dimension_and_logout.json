@@ -1,0 +1,1970 @@
+{
+  "id": "dimension_and_logout",
+  "scenarios": [
+    {
+      "name": "a held pig goes to the Nether and follows the look there",
+      "level": 2,
+      "covers": [
+        "a held mob goes through to another dimension with its holder and is still held"
+      ],
+      "area": [
+        9,
+        9,
+        6
+      ],
+      "text": "ConnectionHandler#onPlayerChangedDimension lines 64-85 and EventHandler#onEntitySpawned: to the hold point and held again. Held: it hangs 3.5 along the look, south and then east, and use lets it fall. Both sides are kept loaded, so a pig left behind is counted. The room in the Nether is bedrock, its floor at y 100.",
+      "steps": [
+        {
+          "command": "kill @e[tag=gg_dpig]"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives remove gg_dim"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard objectives add gg_dim dummy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload add ~-5 ~-5 ~5 ~5"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run forceload add ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run fill ~-7 ~-1 ~-7 ~7 ~6 ~7 minecraft:bedrock hollow"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~ ~ ~ {{Tags:[\"gg_dpig\"],Invulnerable:1b,Silent:1b,PersistenceRequired:1b,attributes:[{{id:\"minecraft:movement_speed\",base:0.0}}]}}"
+          ],
+          "at": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z} 0 35"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -20
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #before_ow gg_dim in minecraft:overworld positioned {x} {y} {z} if entity @e[tag=gg_dpig,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #before_ow gg_dim",
+          "save": {
+            "name": "before_ow",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #before_ne gg_dim in minecraft:the_nether positioned {x} 100 {z} if entity @e[tag=gg_dpig,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #before_ne gg_dim",
+          "save": {
+            "name": "before_ne",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before_ow == 1"
+        },
+        {
+          "expect_value": "$before_ne == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s {x} 100 {z} 0 -20"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #after_ow gg_dim in minecraft:overworld positioned {x} {y} {z} if entity @e[tag=gg_dpig,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #after_ow gg_dim",
+          "save": {
+            "name": "after_ow",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #after_ne gg_dim in minecraft:the_nether positioned {x} 100 {z} if entity @e[tag=gg_dpig,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #after_ne gg_dim",
+          "save": {
+            "name": "after_ne",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after_ow == 0"
+        },
+        {
+          "expect_value": "$after_ne == 1"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_dpig,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_dpig,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($y1 - $py - 1.17) <= 0.4"
+        },
+        {
+          "expect_value": "abs($z1 - $pz - 3.5) <= 0.4"
+        },
+        {
+          "look": [
+            -90,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_dpig,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "x2"
+        },
+        {
+          "expect_value": "abs($x2 - $px - 3.5) <= 0.4"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_dpig,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y3"
+        },
+        {
+          "expect_value": "$y3 <= 100.1"
+        },
+        {
+          "command": "kill @e[tag=gg_dpig]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z} 0 0"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run forceload remove ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload remove ~-5 ~-5 ~5 ~5"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard objectives remove gg_dim"
+        }
+      ]
+    },
+    {
+      "name": "a held chest goes to the Nether once with its 5 diamonds and 3 apples",
+      "level": 2,
+      "covers": [
+        "a held block goes through to another dimension once, with its contents"
+      ],
+      "area": [
+        9,
+        9,
+        6
+      ],
+      "text": "The same code; the entity takes its tile entity along. One chest in all: none and no loose item in the overworld, one in the Nether. After 40 more ticks it is still an entity, so it is held and not let go. Let go it lands 3 blocks in front of the player, as in pick_up.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives remove gg_dim"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard objectives add gg_dim dummy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload add ~-5 ~-5 ~5 ~5"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run forceload add ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run fill ~-7 ~-1 ~-7 ~7 ~6 ~7 minecraft:bedrock hollow"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            4,
+            0,
+            3,
+            "minecraft:diamond",
+            5
+          ]
+        },
+        {
+          "insert": [
+            4,
+            0,
+            3,
+            "minecraft:apple",
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z} 0 35"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            3,
+            "air"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -20
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #before_ow gg_dim in minecraft:overworld positioned {x} {y} {z} if entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #before_ow gg_dim",
+          "save": {
+            "name": "before_ow",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #before_ne gg_dim in minecraft:the_nether positioned {x} 100 {z} if entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #before_ne gg_dim",
+          "save": {
+            "name": "before_ne",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before_ow == 1"
+        },
+        {
+          "expect_value": "$before_ne == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s {x} 100 {z} 0 -20"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #after_ow gg_dim in minecraft:overworld positioned {x} {y} {z} if entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #after_ow gg_dim",
+          "save": {
+            "name": "after_ow",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #after_ne gg_dim in minecraft:the_nether positioned {x} 100 {z} if entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #after_ne gg_dim",
+          "save": {
+            "name": "after_ne",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after_ow == 0"
+        },
+        {
+          "expect_value": "$after_ne == 1"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #still_ow gg_dim in minecraft:overworld positioned {x} {y} {z} if entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #still_ow gg_dim",
+          "save": {
+            "name": "still_ow",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #still_ne gg_dim in minecraft:the_nether positioned {x} 100 {z} if entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #still_ne gg_dim",
+          "save": {
+            "name": "still_ne",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$still_ow == 0"
+        },
+        {
+          "expect_value": "$still_ne == 1"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #landed_ow gg_dim in minecraft:overworld positioned {x} {y} {z} if entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #landed_ow gg_dim",
+          "save": {
+            "name": "landed_ow",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #landed_ne gg_dim in minecraft:the_nether positioned {x} 100 {z} if entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #landed_ne gg_dim",
+          "save": {
+            "name": "landed_ne",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$landed_ow == 0"
+        },
+        {
+          "expect_value": "$landed_ne == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #diamonds gg_dim in minecraft:the_nether positioned {x} 100 {z} if items block ~ ~ ~ container.* minecraft:diamond"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #diamonds gg_dim",
+          "save": {
+            "name": "diamonds",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #apples gg_dim in minecraft:the_nether positioned {x} 100 {z} if items block ~ ~ ~ container.* minecraft:apple"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #apples gg_dim",
+          "save": {
+            "name": "apples",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #loose_ne gg_dim in minecraft:the_nether positioned {x} 100 {z} if entity @e[type=minecraft:item,distance=..12]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #loose_ne gg_dim",
+          "save": {
+            "name": "loose_ne",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #loose_ow gg_dim in minecraft:overworld positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..12]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard players get #loose_ow gg_dim",
+          "save": {
+            "name": "loose_ow",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$diamonds == 5"
+        },
+        {
+          "expect_value": "$apples == 3"
+        },
+        {
+          "expect_value": "$loose_ne == 0"
+        },
+        {
+          "expect_value": "$loose_ow == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run fill ~-6 ~ ~-6 ~6 ~5 ~6 minecraft:air replace minecraft:chest"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "filled 1 block"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run kill @e[type=minecraft:item,distance=..12]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z} 0 0"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            8,
+            5,
+            8,
+            "minecraft:chest",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run forceload remove ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload remove ~-5 ~-5 ~5 ~5"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "scoreboard objectives remove gg_dim"
+        }
+      ]
+    },
+    {
+      "name": "a chest held on leaving comes down once, with its diamonds",
+      "level": 5,
+      "covers": [
+        "what a player held is free after they leave"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "text": "The same; the block in flight is saved with its tile entity and, held by no one, falls and becomes a block again (EntityBlock#j_ lines 94-119).",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            4,
+            0,
+            3,
+            "minecraft:diamond",
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z} 0 35"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -20
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            8,
+            5,
+            8,
+            "minecraft:chest",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            4,
+            "minecraft:diamond",
+            "==5"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~6 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "dimension B: a held pig goes to the Nether and back, one pig in all, and still follows the look (2) [b]",
+      "level": 2,
+      "covers": [
+        "a held mob goes through to another dimension with its holder and is still held"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload add ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload add 0 0 16 16"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "execute in minecraft:the_nether run fill 0 98 0 16 107 16 minecraft:obsidian hollow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"gg_dim\"],PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_dim,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=gg_dim]"
+          ],
+          "expect": "count: 1\\b"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 8 99 4 0 15"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=gg_dim]"
+          ],
+          "expect": "count: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[tag=gg_dim,distance=..6]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned 0 0 0 unless entity @e[tag=gg_dim,distance=0..]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_dim,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "low"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_dim,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "high"
+        },
+        {
+          "expect_value": "$high > $low + 2"
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z} 0 15"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=gg_dim]"
+          ],
+          "expect": "count: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[tag=gg_dim,distance=..6]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned 0 0 0 unless entity @e[tag=gg_dim,distance=0..]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_dim,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "home"
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_dim,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "free"
+        },
+        {
+          "expect_value": "$home > $free + 2"
+        },
+        {
+          "command": "kill @e[tag=gg_dim]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "execute in minecraft:the_nether run fill 1 99 1 15 106 15 minecraft:air"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload remove 0 0 16 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload remove ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "for": [
+        "dimension_and_logout"
+      ]
+    },
+    {
+      "name": "dimension B: a held chest with 5 diamonds and 3 gold goes to the Nether and back, once in all (2) [b]",
+      "level": 2,
+      "covers": [
+        "a held block goes through to another dimension once, with its contents"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload add ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload add 0 0 16 16"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "execute in minecraft:the_nether run fill 0 98 0 16 107 16 minecraft:obsidian hollow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "insert": [
+            0,
+            1,
+            1,
+            "minecraft:diamond",
+            5
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            1,
+            "minecraft:gold_ingot",
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.5",
+            "{z}.5"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=gravrust_gun:block]"
+          ],
+          "expect": "count: 1\\b"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 8 99 4 0 15"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=gravrust_gun:block]"
+          ],
+          "expect": "count: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=gravrust_gun:block,distance=..6]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned 0 0 0 unless entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld unless block {x} {y} {z} minecraft:chest"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=gravrust_gun:block]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether if block 8 99 7 minecraft:chest"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether if items block 8 99 7 container.* minecraft:diamond"
+          ],
+          "expect": "count: 5\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether if items block 8 99 7 container.* minecraft:gold_ingot"
+          ],
+          "expect": "count: 3\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:item]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "look-at",
+            "8.5",
+            "99.5",
+            "7.5"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=gravrust_gun:block]"
+          ],
+          "expect": "count: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether unless block 8 99 7 minecraft:chest"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z} 0 15"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=gravrust_gun:block]"
+          ],
+          "expect": "count: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=gravrust_gun:block,distance=..6]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned 0 0 0 unless entity @e[type=gravrust_gun:block,distance=0..]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==0"
+          ],
+          "radius": 24
+        },
+        {
+          "expect_blocks": [
+            -4,
+            0,
+            0,
+            4,
+            5,
+            9,
+            "minecraft:chest",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:diamond",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:gold_ingot",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:item]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "execute in minecraft:the_nether run fill 1 99 1 15 106 15 minecraft:air"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload remove 0 0 16 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload remove ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "for": [
+        "dimension_and_logout"
+      ]
+    },
+    {
+      "name": "logout B: after leaving and joining again the pig no longer follows, and can be lifted again (5) [b]",
+      "level": 5,
+      "covers": [
+        "what a player held is free after they leave"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"gg_out\"],PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_out,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_out,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ground"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_out,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "held"
+        },
+        {
+          "expect_value": "$held > $ground + 2"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=gg_out]"
+          ],
+          "expect": "count: 1\\b"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_out,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "abs($after - $ground) < 0.6"
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_out,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_out,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "again"
+        },
+        {
+          "expect_value": "$again > $ground + 2"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=gg_out]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "for": [
+        "dimension_and_logout"
+      ]
+    },
+    {
+      "name": "logout B: a held stone comes down as one block after its holder leaves (5) [b]",
+      "level": 5,
+      "covers": [
+        "what a player held is free after they leave"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.5",
+            "{z}.5"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==0"
+          ],
+          "radius": 24
+        },
+        {
+          "expect_blocks": [
+            -4,
+            0,
+            0,
+            4,
+            5,
+            9,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~ ~ ~4 ~7 ~9 minecraft:air replace minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "for": [
+        "dimension_and_logout"
+      ]
+    }
+  ]
+}

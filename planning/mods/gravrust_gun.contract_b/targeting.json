@@ -1,0 +1,1151 @@
+{
+  "id": "targeting",
+  "name": "What the gun can aim at and grab",
+  "java": "EntityHelper#getEntityLook, EntityHelper#canGrab",
+  "scenarios": [
+    {
+      "name": "targeting B: a pig behind bedrock is neither lifted nor launched, without the bedrock it is (2)",
+      "level": 2,
+      "covers": [
+        "an entity behind a block is not reached"
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "text": "EntityHelper#getEntityLook: the range shrinks to the block hit. Bedrock, because the gun would lift any other full block.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{Tags:[\"gg_wall\"],PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~0 ~0 ~2 ~3 ~0 minecraft:bedrock"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_wall,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_wall,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_wall,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_wall,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "expect_value": "abs($y1 - $y0) < 0.2"
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_wall,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_wall,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($z1 - $z0) < 0.2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-4 ~ ~ ~4 ~7 ~9 minecraft:air replace minecraft:bedrock"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_wall,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_wall,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y2"
+        },
+        {
+          "expect_value": "$y2 > $y0 + 2"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=gg_wall]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "targeting B: an item hanging 2 blocks away is neither lifted nor launched, a minecart there is (2)",
+      "level": 2,
+      "covers": [
+        "dropped items, experience orbs and arrows are never targets"
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "text": "EntityHelper#getEntityLook counts only entities whose L() (canBeCollidedWith) is true; items and arrows say false.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "nbt": "{Tags:[\"gg_small\"],NoGravity:1b,PickupDelay:32767s,Item:{id:\"minecraft:diamond\",count:1}}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_small,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_small,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_small,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_small,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "expect_value": "abs($y1 - $y0) < 0.5"
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_small,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_small,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($z1 - $z0) < 0.5"
+        },
+        {
+          "command": "kill @e[tag=gg_small]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "summon": "minecraft:minecart",
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "nbt": "{Tags:[\"gg_cart\"],NoGravity:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_cart,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_cart,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "c0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_cart,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "c1"
+        },
+        {
+          "expect_value": "$c1 > $c0 + 2"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=gg_cart]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "targeting B: an arrow hanging 2 blocks away is neither lifted nor launched, a minecart there is (2)",
+      "level": 2,
+      "covers": [
+        "dropped items, experience orbs and arrows are never targets"
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "text": "EntityHelper#getEntityLook counts only entities whose L() (canBeCollidedWith) is true; items and arrows say false.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "nbt": "{Tags:[\"gg_small\"],NoGravity:1b,pickup:0b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_small,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_small,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_small,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_small,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "expect_value": "abs($y1 - $y0) < 0.5"
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_small,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_small,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($z1 - $z0) < 0.5"
+        },
+        {
+          "command": "kill @e[tag=gg_small]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "summon": "minecraft:minecart",
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "nbt": "{Tags:[\"gg_cart\"],NoGravity:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_cart,limit=1] eyes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_cart,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "c0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_cart,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "c1"
+        },
+        {
+          "expect_value": "$c1 > $c0 + 2"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=gg_cart]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "targeting B: an experience orb is not held: it still flies to the player and is taken (2)",
+      "level": 2,
+      "covers": [
+        "dropped items, experience orbs and arrows are never targets"
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "text": "EntityHelper#getEntityLook, L() false for an orb. A held orb would hang 3.5 blocks over the player's eyes and never be taken.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "nbt": "{Tags:[\"gg_orb\"],Value:5s}"
+        },
+        {
+          "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_orb,limit=1] eyes"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -80
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 24
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "targeting B: a painting is not grabbed: the next click lifts a stone at once (2)",
+      "level": 2,
+      "covers": [
+        "paintings and the ender dragon cannot be grabbed"
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "text": "EntityHelper#canGrab refuses a painting (pn). Were it held, the second click would only let it go and the stone would stay.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:bedrock"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:painting",
+          "on": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:painting",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            -4,
+            0,
+            0,
+            4,
+            6,
+            9,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "look": [
+            -0.0,
+            2.34
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "look": [
+            -21.8,
+            2.55
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:painting",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=minecraft:painting]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "targeting B: the ender dragon is not grabbed: moved away it stays away, and the next click lifts a stone (2)",
+      "level": 2,
+      "covers": [
+        "paintings and the ender dragon cannot be grabbed"
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "text": "EntityHelper#canGrab refuses the dragon and its parts. A held thing more than 3.5 from the hold point is moved to its holder (TickHandlerServer#updateGrabbing), so a held dragon would come back. Phase 10 hovers; its body's front is 3 blocks from the eyes.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "gravrust_gun:gravity_gun"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamerule mob_griefing false"
+        },
+        {
+          "summon": "minecraft:ender_dragon",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{Tags:[\"gg_dragon\"],DragonPhase:10}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[tag=gg_dragon] ~ ~40 ~40"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gg_dragon,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z"
+        },
+        {
+          "state": "position.2",
+          "save": "me"
+        },
+        {
+          "expect_value": "$z - $me > 25"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "look": [
+            -0.0,
+            2.75
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[tag=gg_dragon]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "gravrust_gun:block",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    }
+  ]
+}

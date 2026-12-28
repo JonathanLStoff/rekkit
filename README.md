@@ -41,7 +41,7 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Twilight Forust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Mystic Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Portal Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
-| GravRust Gun | ❌ | ❌ | ❌ | ❌ | ❌ |
+| GravRust Gun | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Ferris Carts 2 | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Modular RustSuits | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rustorization | ❌ | ❌ | ❌ | ❌ | ❌ |
