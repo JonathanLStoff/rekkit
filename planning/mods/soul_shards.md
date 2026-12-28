@@ -86,7 +86,7 @@ The stack keeps `mobtype`, `mobname` and `specialmob`. The tooltip shows the mob
 `BlockSoulForge`, `TESoulForge`, `ContainerSoulForge`, `GUISoulForge`. The furnace of 2.8; turns to the player, has a lit look. Hardness 5. The only GUI of the mod.
 
 ### 3.3 Soul crystal
-`BlockSoulTower`, `TESoulTower`, `BRSoulTower`, `TESRSoulTower`, `ModelSoulTower`. Decoration only: a crystal drawn by code (`crystal.png`), in a box 0.2 to 0.8 wide and from 0.2 to 2 high, light level 15, hardness 5. It has no recipe (creative only) and its block entity does nothing: only the unregistered infuser refers to it (section 6.1).
+`BlockSoulTower`, `TESoulTower`, `BRSoulTower`, `TESRSoulTower`, `ModelSoulTower`. Decoration, with one effect: a soul forge draws enchanting glyphs from crystals two blocks away (`BlockSoulForge:107-137`, section "Soul forge glyphs"). A crystal drawn by code (`crystal.png`), in a box 0.2 to 0.8 wide and from 0.2 to 2 high, light level 15, hardness 5. It has no recipe (creative only) and its block entity does nothing: besides the forge's glyphs, only the unregistered infuser refers to it (section 6.1).
 
 ### 3.4 Spawned mobs
 `EntitySpawnedBlaze`, `EntitySpawnedSkeleton`, `EntitySpawnedZombie`: the vanilla mob with one change each, for the cage.
