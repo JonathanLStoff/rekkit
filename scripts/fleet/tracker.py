@@ -265,8 +265,8 @@ def set_status(slug: str, status: str) -> None:
 def close_issue(slug: str, reason: str = "") -> None:
     """Close with issuectl's status for the type (done, or fixed for a bug), the reason kept as a note."""
     args = ["close", slug, "--as", "conductor"]
-    if reason:
-        args += ["--comment", reason[:2000]]
+    if reason := reason[:2000].strip():  # issuectl refuses a value with space at either end (a cut summary)
+        args.append(f"--comment={reason}")  # one argument: a reason may start with a dash
     _run(*args)
     _written()
 
