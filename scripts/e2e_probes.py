@@ -1316,6 +1316,8 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
             return code, reply
         code, reply = ctl("attack", ent["id"])
         before, after = _number_near(reply, "before"), _number_near(reply, "after")
+        if after is None:
+            after = reply.get("health")  # {"health": 4.0, "health_before": 10.0}
         if before is not None and after is not None:
             reply = {**reply, "value": before - after}
         return code, reply
