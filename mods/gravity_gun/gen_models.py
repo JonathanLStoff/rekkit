@@ -8,16 +8,22 @@ Spec: "Held gun model files" and "Held gun poses" in planning/mods/gravity_gun.m
 
 import json
 import math
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PARTS = HERE / "art" / "models"
-OUT = HERE / "content" / "assets" / "gravity_gun" / "models" / "item"
+ASSETS = HERE / "content" / "assets" / "gravity_gun"
+OUT = ASSETS / "models" / "item"
 
 VIEWS = ("first", "third")
 
-# Per gun model: its textures, and per view the pose (rotation in degrees,
+# How far the glow's boxes stand off the gun's, in pixels, so they do not flicker.
+GLOW_GROWTH = 0.01
+
+# Per gun model: its textures (`_glow`: drawn over it at full light), and per view the pose (rotation in degrees,
 # scale, translation of the model's own origin in blocks).
 MODELS = {
     "simple": {
@@ -26,6 +32,16 @@ MODELS = {
         "poses": {
             "first": ((159.23, 86.85, 25.79), (0.6, 0.6, 0.6), (0.0255, 0.9176, 0.1025)),
             "third": ((92.39, -82.58, -92.29), (-0.9375, 0.9375, 0.9375), (-0.1942, 1.3437, -0.0910)),
+        },
+    },
+    "fancy": {
+        "normal": "gravity_gun:item/gg_grav",
+        "supercharged": "gravity_gun:item/gg_supergrav",
+        "normal_glow": "gravity_gun:item/gg_grav_glow",
+        "supercharged_glow": "gravity_gun:item/gg_supergrav_glow",
+        "poses": {
+            "first": ((-48.34, 86.57, -127.22), (0.42, 0.42, 0.42), (-0.1648, 0.1646, 0.4380)),
+            "third": ((84.62, -80.92, -99.98), (-0.6563, 0.6563, 0.6563), (-0.0088, 0.0286, -0.0461)),
         },
     },
 }
@@ -100,6 +116,69 @@ def element(box, offset, texture_size):
     return result
 
 
+def opaque_pixels(texture, size):
+    """The (x, y) of every pixel that is not clear, of an 8-bit RGBA PNG."""
+    path = ASSETS / "textures" / f"{texture.split(':')[1]}.png"
+    data = path.read_bytes()
+    width, height, depth, colour, _, _, interlace = struct.unpack(">IIBBBBB", data[16:29])
+    if [width, height] != size or (depth, colour, interlace) != (8, 6, 0):
+        sys.exit(f"{path.name}: must be a {size[0]}x{size[1]} 8-bit RGBA PNG, not interlaced")
+    packed, at = b"", 8
+    while at < len(data):
+        length = struct.unpack(">I", data[at : at + 4])[0]
+        if data[at + 4 : at + 8] == b"IDAT":
+            packed += data[at + 8 : at + 8 + length]
+        at += length + 12
+    raw, stride = zlib.decompress(packed), width * 4
+    above, pixels = bytearray(stride), set()
+    for y in range(height):
+        start = y * (stride + 1)
+        kind, row = raw[start], bytearray(raw[start + 1 : start + 1 + stride])
+        for i in range(stride):
+            left = row[i - 4] if i >= 4 else 0
+            corner = above[i - 4] if i >= 4 else 0
+            up = above[i]
+            guess = left + up - corner
+            paeth = min((left, up, corner), key=lambda n: abs(guess - n))
+            row[i] = (row[i] + (0, left, up, (left + up) // 2, paeth)[kind]) & 255
+        pixels.update((x, y) for x in range(width) if row[x * 4 + 3])
+        above = row
+    return pixels
+
+
+def glow_element(gun, opaque, texture_size):
+    """The element again in the glow texture; None when no face has a glow pixel."""
+    lit = {}
+    for side, face in gun["faces"].items():
+        u1, v1, u2, v2 = (
+            round(n * size / 16) for n, size in zip(face["uv"], texture_size * 2)
+        )
+        if any(
+            (x, y) in opaque
+            for x in range(min(u1, u2), max(u1, u2))
+            for y in range(min(v1, v2), max(v1, v2))
+        ):
+            lit[side] = {"uv": face["uv"], "texture": "#glow"}
+    if not lit:
+        return None
+    return {
+        **gun,
+        "name": f"{gun['name']}_glow",
+        "from": [num(n - GLOW_GROWTH) for n in gun["from"]],
+        "to": [num(n + GLOW_GROWTH) for n in gun["to"]],
+        "shade": False,
+        "light_emission": 15,
+        "faces": lit,
+    }
+
+
+def textures(model, variant):
+    result = {"gun": model[variant], "particle": model[variant]}
+    if f"{variant}_glow" in model:
+        result["glow"] = model[f"{variant}_glow"]
+    return result
+
+
 def display(poses, offset):
     """Both hands get the same entry: the engine mirrors the left one."""
     entries = {}
@@ -123,21 +202,29 @@ def generate():
     files = {}
     for name, model in MODELS.items():
         data = json.loads((PARTS / f"{name}.json").read_text(encoding="utf-8"))
+        size = data["texture_size"]
         offset = centre_offset(data["boxes"])
+        # The supercharged file shares the elements, so a face stays if either glows.
+        opaque = set()
+        for variant in ("normal_glow", "supercharged_glow"):
+            if variant in model:
+                opaque |= opaque_pixels(model[variant], size)
         for view in VIEWS:
             file = f"held_{name}_{view}"
+            elements = [
+                element(box, offset, size)
+                for box in data["boxes"]
+                if box["view"] in ("both", view)
+            ]
+            glow = [glow_element(gun, opaque, size) for gun in elements]
             files[f"{file}.json"] = {
-                "textures": {"gun": model["normal"], "particle": model["normal"]},
-                "elements": [
-                    element(box, offset, data["texture_size"])
-                    for box in data["boxes"]
-                    if box["view"] in ("both", view)
-                ],
+                "textures": textures(model, "normal"),
+                "elements": elements + [lit for lit in glow if lit],
                 "display": display(model["poses"], offset),
             }
             files[f"supercharged_{file}.json"] = {
                 "parent": f"gravity_gun:item/{file}",
-                "textures": {"gun": model["supercharged"], "particle": model["supercharged"]},
+                "textures": textures(model, "supercharged"),
             }
     return files
 

@@ -1,0 +1,187 @@
+//! Who holds what, who is pulling, and what was thrown.
+//!
+//! Everything is keyed by UUID: an entity's handle goes stale when it changes level.
+
+use gravity::rules::{HOLD_DISTANCE, hold_point};
+use mod_api::*;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
+
+/// A thing in flight after a launch.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Thrown {
+    /// Its speed on the tick before, in blocks a tick.
+    pub speed: f64,
+    /// The UUID of who launched it.
+    pub thrower: u128,
+}
+
+/// All keys and values are UUIDs.
+#[derive(Default)]
+pub struct Holding {
+    /// Holder to held thing. No thing is in it twice.
+    held: HashMap<u128, u128>,
+    /// The players pulling something towards them.
+    pub pulling: HashSet<u128>,
+    /// The launched things that still hurt what they hit.
+    pub thrown: HashMap<u128, Thrown>,
+    /// Launched creepers, and whether the supercharged gun did it.
+    pub creepers: HashMap<u128, bool>,
+}
+
+impl Holding {
+    /// Gives `holder` the thing `entity`, or nothing. Returns what they held before,
+    /// when that is now let go.
+    ///
+    /// Another holder of `entity` loses it, and it is no longer a thrown thing.
+    pub fn set_held(&mut self, holder: u128, entity: Option<u128>) -> Option<u128> {
+        let before = match entity {
+            Some(entity) => {
+                self.held
+                    .retain(|&other, &mut thing| other == holder || thing != entity);
+                self.thrown.remove(&entity);
+                self.held.insert(holder, entity)
+            }
+            None => self.held.remove(&holder),
+        };
+        before.filter(|&thing| Some(thing) != entity)
+    }
+
+    /// What `holder` holds.
+    pub fn held_by(&self, holder: u128) -> Option<u128> {
+        self.held.get(&holder).copied()
+    }
+
+    /// Whether anyone holds `entity`.
+    pub fn is_held(&self, entity: u128) -> bool {
+        self.held.values().any(|&thing| thing == entity)
+    }
+}
+
+/// The server's holders. Do not keep it locked across a call into the game: a hook may
+/// run inside that call and ask for it too.
+pub fn holding() -> MutexGuard<'static, Holding> {
+    static HOLDING: OnceLock<Mutex<Holding>> = OnceLock::new();
+    HOLDING
+        .get_or_init(Mutex::default)
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Forgets everything, so nothing leaks into the next world.
+pub fn server_stopped() {
+    *holding() = Holding::default();
+}
+
+fn too_far(position: [f64; 3], point: [f64; 3]) -> bool {
+    let squared: f64 = (0..3).map(|i| (position[i] - point[i]).powi(2)).sum();
+    squared > HOLD_DISTANCE * HOLD_DISTANCE
+}
+
+/// The whole way from a thing to `point`: from its position, for y from its box's middle.
+fn way_to(point: [f64; 3], position: [f64; 3], [low, high]: [[f64; 3]; 2]) -> [f64; 3] {
+    [
+        point[0] - position[0],
+        point[1] - (low[1] + high[1]) / 2.0,
+        point[2] - position[2],
+    ]
+}
+
+/// Sends `entity` to the point `holder` holds things at, colliding on the way. Further off
+/// than the hold distance, it first goes to the holder.
+///
+/// False when either is gone or the engine does not move this kind of entity.
+pub fn move_to_hold_point(host: &mut dyn ServerHost, holder: EntityRef, entity: EntityRef) -> bool {
+    let (Some(feet), Some(eyes), Some([yaw, pitch]), Some(position)) = (
+        holder.position(&*host),
+        holder.eye_position(&*host),
+        holder.rotation(&*host),
+        entity.position(&*host),
+    ) else {
+        return false;
+    };
+    let point = hold_point(eyes, yaw.into(), pitch.into());
+    if too_far(position, point) && !entity.teleport_to(host, feet, None) {
+        return false;
+    }
+    // Read again: the thing may just have moved.
+    let (Some(position), Some(bounds)) = (entity.position(&*host), entity.bounding_box(&*host))
+    else {
+        return false;
+    };
+    let moved = entity.set_velocity(host, way_to(point, position, bounds));
+    entity.reset_fall_distance(host);
+    moved
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ANN: u128 = 1;
+    const BOB: u128 = 2;
+    const PIG: u128 = 10;
+    const COW: u128 = 11;
+
+    #[test]
+    fn holds_and_lets_go() {
+        let mut holding = Holding::default();
+        assert_eq!(holding.set_held(ANN, Some(PIG)), None);
+        assert_eq!(holding.held_by(ANN), Some(PIG));
+        assert!(holding.is_held(PIG));
+        assert_eq!(holding.held_by(BOB), None);
+
+        assert_eq!(holding.set_held(ANN, None), Some(PIG));
+        assert_eq!(holding.held_by(ANN), None);
+        assert!(!holding.is_held(PIG));
+        assert_eq!(holding.set_held(ANN, None), None);
+    }
+
+    #[test]
+    fn a_second_holder_takes_it_from_the_first() {
+        let mut holding = Holding::default();
+        holding.set_held(ANN, Some(PIG));
+        assert_eq!(holding.set_held(BOB, Some(PIG)), None);
+        assert_eq!(holding.held_by(ANN), None);
+        assert_eq!(holding.held_by(BOB), Some(PIG));
+    }
+
+    #[test]
+    fn holding_another_thing_lets_the_first_go() {
+        let mut holding = Holding::default();
+        holding.set_held(ANN, Some(PIG));
+        assert_eq!(holding.set_held(ANN, Some(PIG)), None);
+        assert_eq!(holding.set_held(ANN, Some(COW)), Some(PIG));
+        assert!(!holding.is_held(PIG));
+        assert!(holding.is_held(COW));
+    }
+
+    #[test]
+    fn a_grab_takes_only_that_thing_off_the_thrown_list() {
+        let mut holding = Holding::default();
+        let thrown = Thrown {
+            speed: 1.5,
+            thrower: BOB,
+        };
+        holding.thrown.insert(PIG, thrown);
+        holding.thrown.insert(COW, thrown);
+        holding.set_held(ANN, Some(PIG));
+        assert!(!holding.thrown.contains_key(&PIG));
+        assert_eq!(holding.thrown.get(&COW), Some(&thrown));
+    }
+
+    #[test]
+    fn goes_the_whole_way_by_its_middle() {
+        let bounds = [[-0.45, 64.0, -0.45], [0.45, 65.0, 0.45]];
+        assert_eq!(
+            way_to([3.0, 66.0, -1.0], [0.0, 64.0, 0.0], bounds),
+            [3.0, 1.5, -1.0]
+        );
+    }
+
+    #[test]
+    fn too_far_starts_past_the_hold_distance() {
+        assert!(!too_far([0.0, 0.0, 3.5], [0.0; 3]));
+        assert!(too_far([0.0, 0.0, 3.51], [0.0; 3]));
+    }
+}
