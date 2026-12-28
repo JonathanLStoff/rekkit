@@ -345,7 +345,7 @@ others = [{**h.discover_mod_spec(ROOT / "mods" / o), "blocks": [], "scenarios": 
 if a.dry:
     part(spec)
     raise SystemExit(0)
-res = a.resources or next((ROOT / "target/e2e/source").glob("*/.local/horizon-client/26.*"))
+res = a.resources or next(h.checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"))
 class Args:
     keep_home = False
 out = h.run_live_session(f"part_{a.name or k}", [spec, *others], a.bins.resolve(), res, Args)

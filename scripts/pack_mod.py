@@ -24,6 +24,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import checkout  # noqa: E402
 import contract_check  # noqa: E402
 
 import os, sys
@@ -90,7 +91,7 @@ MOB_EFFECT_KEYS = {"category", "color"}
 CREATIVE_TAB_KEYS = {"title", "icon", "items"}
 # Content mods' own creative tabs (data/<id>/horizon/creative_tab/) arrived in this Horizon commit.
 CREATIVE_TABS_SINCE = "74ff545e60fbda2377255effa9c52fc0c346ec5d"
-HORIZON_GIT = Path(__file__).resolve().parents[1] / "horizon"
+HORIZON_GIT = checkout.shared("horizon")
 EFFECT_CATEGORIES = {"beneficial", "harmful", "neutral"}
 RARITIES = {"common", "uncommon", "rare", "epic"}
 ITEM_ID_RE = re.compile(r"^[a-z0-9_.-]+:[a-z0-9_./-]+$")

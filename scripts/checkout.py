@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""What every checkout of this repository shares, so several mods can be ported at once, each in a git worktree.
+
+A worktree has the tracked files only. What is large, slow to make or the player's own stays in the main
+checkout, and a worktree reads it there: horizon/ (the engine's source), assets/ (the original mods and
+their Java), the prepared game resources and the launcher's builds. Nothing here writes to horizon/.
+
+  shared(rel)        this checkout's own copy when it has one, else the main checkout's
+  machine_lock(name) one holder at a time on this machine, whichever checkout asks
+
+Usage:
+  python3 scripts/checkout.py path horizon              # where this checkout finds it
+  python3 scripts/checkout.py lock horizon -- CMD...    # run CMD while no other checkout builds or runs the game
+"""
+
+from __future__ import annotations
+
+import contextlib
+import functools
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HELD = "REKKIT_LOCKS_HELD"  # locks a parent process holds for its children: never wait for one's own
+
+
+def _main_checkout() -> Path:
+    r = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                       capture_output=True, text=True)
+    common = r.stdout.strip()
+    if r.returncode != 0 or not common:
+        return ROOT
+    if sys.platform.startswith("win"):
+        common = re.sub(r"^/([A-Za-z])/", r"\1:/", common)  # Git Bash-style /c/... paths
+    return Path(common).parent
+
+
+MAIN = _main_checkout()
+
+
+def filled(path: Path) -> bool:
+    """A worktree has horizon/ as an empty folder, which is no copy of it."""
+    return path.is_file() or (path.is_dir() and next(path.iterdir(), None) is not None)
+
+
+def shared(rel: str) -> Path:
+    own = ROOT / rel
+    return own if ROOT == MAIN or filled(own) or not filled(MAIN / rel) else MAIN / rel
+
+
+@contextlib.contextmanager
+def machine_lock(name: str):
+    """Hold target/locks/<name>.lock of the main checkout. The system drops it when the process ends, however
+    it ends, so a crashed holder never blocks the next one."""
+    held = [h for h in os.environ.get(HELD, "").split(",") if h]
+    if name in held:
+        yield
+        return
+    path = MAIN / "target" / "locks" / f"{name}.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b") as f:
+        said = 0.0
+        while not _try_lock(f):
+            if time.time() - said > 300:
+                print(f"[lock] waiting: another checkout is using {name}", file=sys.stderr, flush=True)
+                said = time.time()
+            time.sleep(2)
+        os.environ[HELD] = ",".join([*held, name])
+        try:
+            yield
+        finally:
+            os.environ[HELD] = ",".join(held)
+            _unlock(f)
+
+
+def _try_lock(f) -> bool:
+    try:
+        if os.name == "nt":
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
+def _unlock(f) -> None:
+    if os.name == "nt":
+        import msvcrt
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def locked(name: str):
+    """Decorator: the function runs with machine_lock(name)."""
+    def wrap(fn):
+        @functools.wraps(fn)
+        def run(*args, **kwargs):
+            with machine_lock(name):
+                return fn(*args, **kwargs)
+        return run
+    return wrap
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "path":
+        print(shared(args[1]).as_posix())
+        return 0
+    if len(args) > 3 and args[0] == "lock" and args[2] == "--":
+        with machine_lock(args[1]):
+            # which: Windows would otherwise find System32's bash (WSL) before Git's
+            return subprocess.run([shutil.which(args[3]) or args[3], *args[4:]]).returncode
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

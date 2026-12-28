@@ -40,6 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import checkout  # noqa: E402
 from art import read_png  # noqa: E402
 
 DIRS = ("north", "east", "south", "west", "up", "down")
@@ -74,7 +75,7 @@ class Sheets:
     """The original's sprite sheets, read from its archives (asset-map.json's source_archives)."""
 
     def __init__(self, mod_dir: Path, amap: dict):
-        self.archives = [ROOT / a for a in amap.get("source_archives", [])]
+        self.archives = [checkout.shared(a) for a in amap.get("source_archives", [])]
         self.size = int(amap.get("resolution", 16))
 
     @lru_cache(maxsize=None)
@@ -322,10 +323,9 @@ def vanilla_registry() -> dict:
 @lru_cache(maxsize=1)
 def _vanilla_registry() -> dict:
     roots = [
-        ROOT / "horizon" / ".local" / "horizon-client" / "26.4.1",
-        ROOT / "horizon" / ".local" / "horizon-client" / "26.4.1",
+        checkout.shared("horizon") / ".local" / "horizon-client" / "26.4.1",
     ]
-    roots += sorted((ROOT / "target" / "e2e" / "source").glob("*/.local/horizon-client/26.*"),
+    roots += sorted(checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"),
                     key=lambda p: p.stat().st_mtime, reverse=True)
     for root in roots:
         reg = root / "command-registries.json"

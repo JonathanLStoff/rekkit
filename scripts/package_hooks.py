@@ -16,12 +16,14 @@ import sys
 import tomllib
 from pathlib import Path
 
+import checkout
+
 REPO = Path(__file__).resolve().parent.parent
 ID = sys.argv[1] if __name__ == "__main__" else ""  # imported (e2e_harness.py): only the helpers are used
 MOD = REPO / "mods" / ID
 HOOKS = MOD / "hooks"
 OUT = REPO / "target" / "package" / ID
-SDK = REPO / "horizon"
+SDK = checkout.shared("horizon")
 MIXINS = "4b21053b491513f3991272cca1898e39889de06c"
 API = ".horizon/sdk/api/crates/horizon-mod-api"
 

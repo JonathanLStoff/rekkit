@@ -430,7 +430,7 @@ def features(mod: str) -> str:
                                   for k, names in (("block", blocks), ("item", items)) for n in names])
     made += add_children(mod, 8, [(f"{mod}: harness {b}", "feature", ["harness"]) for b in blocks])
     # Every item and block item must be findable in the creative menu, in one of the mod's tabs.
-    block_dir = MAIN / "mods" / mod / "content" / "data" / mod / "horizon" / "block"
+    block_dir = WORK / "mods" / mod / "content" / "data" / mod / "horizon" / "block"
 
     def has_item(name: str) -> bool:
         try:
@@ -444,7 +444,7 @@ def features(mod: str) -> str:
 
 def gaps(mod: str) -> str:
     """New-assets features from scripts/pack_mod.py's completeness check."""
-    r = subprocess.run([sys.executable, str(MAIN / "scripts" / "pack_mod.py"), "--gaps", "--mod", mod],
+    r = subprocess.run([sys.executable, str(WORK / "scripts" / "pack_mod.py"), "--gaps", "--mod", mod],
                        cwd=MAIN, capture_output=True, text=True)
     if r.returncode not in (0, 1):
         raise TrackerError(r.stderr.strip()[-800:])
@@ -467,10 +467,10 @@ def contract(mod: str) -> str:
     live harness's screen, shape and scenario checks in the last target/e2e-report/summary.json),
     under the step that fixes it. A closed one whose difference is back is reopened; one whose
     difference is gone is closed."""
-    sys.path.insert(0, str(MAIN / "scripts"))
+    sys.path.insert(0, str(WORK / "scripts"))
     import contract_check
     found = contract_check.check(mod)
-    summary = MAIN / "target" / "e2e-report" / "summary.json"
+    summary = WORK / "target" / "e2e-report" / "summary.json"
     try:
         sessions = json.loads(summary.read_text(encoding="utf-8")).get("phases", {}).get("isolated", [])
     except (OSError, ValueError):
@@ -835,7 +835,7 @@ def inbox() -> str:
         filed.append(f"{bead} ({status}, {len(report.get('follow_ups', []))} follow-up(s))")
     sync = core_sync() if filed else ""
     if filed:  # the reported work is one version ahead of the last commit (bundled until committed)
-        sys.path.insert(0, str(MAIN / "scripts"))
+        sys.path.insert(0, str(WORK / "scripts"))
         import version_sync
         bumped = version_sync.sync_units()
         sync = "\n".join(x for x in [sync, *bumped] if x)
@@ -991,7 +991,10 @@ def main() -> int:
                   "(or one subagent each, its role, `make fleet-task BEAD=<id> ROLE=<role>` first)."
                   if rows else f"No ticket of {args.mod} is ready.")
         elif args.command == "inbox":
-            print(inbox())
+            sys.path.insert(0, str(WORK / "scripts"))
+            import checkout  # conductors in other worktrees file from the same inbox
+            with checkout.machine_lock("inbox"):
+                print(inbox())
         elif args.command == "board":
             print(board())
         elif args.command == "core-need":

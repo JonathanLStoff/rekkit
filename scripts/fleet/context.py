@@ -19,7 +19,8 @@ from pathlib import Path
 
 import tracker
 
-ROOT = tracker.main_checkout()
+ROOT = tracker.MAIN  # assets/: the main checkout's
+WORK = tracker.WORK  # specs and mods: this checkout's, also in a worktree
 PACKS = ("tekkit", "direwolf20", "agrarian", "voltz")
 # Archive names that do not contain the mod id: regexes on the name lowercased without punctuation.
 ALIASES = {
@@ -126,7 +127,7 @@ def main() -> int:
         print(__doc__.strip().splitlines()[-2].strip(), file=sys.stderr)
         return 1
     mod = sys.argv[1]
-    spec_path = ROOT / "planning" / "mods" / f"{mod}.md"
+    spec_path = WORK / "planning" / "mods" / f"{mod}.md"
     spec = spec_path.read_text(encoding="utf-8", errors="replace") if spec_path.is_file() else ""
 
     try:
@@ -140,8 +141,8 @@ def main() -> int:
     except tracker.TrackerError as exc:
         print(f"{mod}: not in the tracker ({exc})")
 
-    feats = ROOT / "planning" / "mods" / f"{mod}.features.json"
-    print(f"Spec: {spec_path.relative_to(ROOT)} ({lines(spec_path)}); features: {feats.relative_to(ROOT)} "
+    feats = WORK / "planning" / "mods" / f"{mod}.features.json"
+    print(f"Spec: {spec_path.relative_to(WORK)} ({lines(spec_path)}); features: {feats.relative_to(WORK)} "
           f"({'%d entries' % len(json.loads(feats.read_text(encoding='utf-8'))) if feats.is_file() else 'missing'})")
 
     found = archives(mod, spec)
@@ -153,18 +154,18 @@ def main() -> int:
         print(f"  {pack:10} {side:6} {art:4} art  {path}"
               + (f"\n{'':25}decompiled: {dec.relative_to(ROOT)} ({java} classes)" if java else ""))
 
-    mod_dir = ROOT / ("crates" if mod == "rekkit_core" else "mods") / mod
+    mod_dir = WORK / ("crates" if mod == "rekkit_core" else "mods") / mod
     if mod_dir.is_dir():
         content = mod_dir / "content" / "data" / mod / "horizon"
         textures = mod_dir / "content" / "assets" / mod / "textures"
         amap = mod_dir / "asset-map.json"
-        print(f"Mod folder: {mod_dir.relative_to(ROOT)}: src {count(mod_dir / 'src', '*.rs')} .rs, "
+        print(f"Mod folder: {mod_dir.relative_to(WORK)}: src {count(mod_dir / 'src', '*.rs')} .rs, "
               f"tests {count(mod_dir / 'tests', '*.rs')}, blocks {count(content / 'block', '*.json')}, "
               f"items {count(content / 'item', '*.json')}, recipes {count(mod_dir / 'content' / 'data' / mod / 'recipe', '*.json')}, "
               f"textures {count(textures, '*.png')}, mixin .rs {count(mod_dir / 'native', '*.rs')}, "
               f"asset-map {'yes' if amap.is_file() else 'missing'}, art/ {count(mod_dir / 'art', '*.*')} files")
     else:
-        print(f"Mod folder: {mod_dir.relative_to(ROOT)} does not exist yet (step 2 Scaffold).")
+        print(f"Mod folder: {mod_dir.relative_to(WORK)} does not exist yet (step 2 Scaffold).")
     print("Read Java in pieces: make java-outline DIR=<decompiled> [GREP=<name>], then make java-show "
           "DIR=<decompiled> MEMBER=<Class#method>.")
     return 0

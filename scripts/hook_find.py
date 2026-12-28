@@ -25,8 +25,10 @@ import re
 import sys
 from pathlib import Path
 
+import checkout
+
 ROOT = Path(__file__).resolve().parents[1]
-VOCAB = ROOT / "horizon" / "crates" / "horizon-mod-vocab" / "src"
+VOCAB = checkout.shared("horizon") / "crates" / "horizon-mod-vocab" / "src"
 FN = re.compile(r"^\s*(?:pub(?:\([a-z]+\))?\s+)?fn\s+([a-z_][a-z0-9_]*)")
 OWNER = re.compile(r"^(?:pub(?:\([a-z]+\))?\s+)?(?:trait|impl)\b(?:<[^>]*>)?\s*([A-Za-z]\w*)")
 
@@ -61,7 +63,7 @@ def declarations():
                     hook = next((a for a in attrs if a.startswith("#[hook(")), "")
                     if area == "host" or hook:
                         yield {"name": m[1], "kind": kind(hook, owner), "doc": doc, "sig": sig,
-                               "hook": hook, "file": path.relative_to(ROOT).as_posix(), "line": start + 1}
+                               "hook": hook, "file": path.relative_to(VOCAB.parents[3]).as_posix(), "line": start + 1}
                     doc, attrs = [], []
                 elif not text:
                     doc, attrs = [], []

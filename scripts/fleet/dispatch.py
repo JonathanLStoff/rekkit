@@ -42,6 +42,9 @@ from pathlib import Path
 
 import agy
 import tracker
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import checkout  # noqa: E402
 import models
 from guard import STOP_FILE, TASK_BILLED, billed_tokens
 
@@ -106,7 +109,7 @@ def local_opencode() -> bool:
 def prompt_for(mod: str, bead: str, role: str, title: str, tool: str) -> str:
     text = (f"You are the {role} subagent for the mod {mod}. Your bead: {bead} ({title}). Your first command is "
             f"`make fleet-task BEAD={bead} ROLE={role}`: it prints your whole brief. Do the ticket, then write your "
-            f"report to target/fleet/inbox/{bead}.json and stop. Never run issuectl, git push or anything a person does.")
+            f"report to {tracker.INBOX.as_posix()}/{bead}.json and stop. Never run issuectl, git push or anything a person does.")
     if tool in ("codex", "omp"):  # no roles of its own: the role file is its instructions
         text += f" Your instructions are .agents/agents/{role}/agent.md (read it once, first)."
     return text
@@ -303,7 +306,8 @@ def main() -> int:
                 started.discard(bead)  # a fresh agent goes on from its notes (fleet-inbox labels it needs-split
                 # instead when two could not finish it, and then it is not ready)
         if tracker.INBOX.is_dir() and any(tracker.INBOX.glob("*.json")):
-            filed = tracker.inbox()
+            with checkout.machine_lock("inbox"):
+                filed = tracker.inbox()
             print("[dispatch] " + filed.replace("\n", "\n[dispatch] "), flush=True)
             needs += [ln.split("Note: ", 1)[1] for ln in filed.splitlines() if "Note: " in ln and tracker.SPLIT in ln]
         stopping = bool(needs or person) or STOP_FILE.is_file() or billed_total >= args.budget

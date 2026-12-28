@@ -69,7 +69,7 @@ def parts(mod: str) -> list[dict]:
     spec = spec_path.read_text(encoding="utf-8", errors="replace") if spec_path.is_file() else ""
     out: list[dict] = []
     for _, _, _, archive in context.archives(mod, spec):
-        dec = ROOT / "assets" / "decompiled" / Path(archive).stem
+        dec = context.ROOT / "assets" / "decompiled" / Path(archive).stem
         if not dec.is_dir():
             continue
         current: dict | None = None
@@ -78,7 +78,7 @@ def parts(mod: str) -> list[dict]:
             size = java_lines(java)
             kind = PASSES[index]
             if current is None or current["pass"] != kind or current["lines"] + size > PART_LINES:
-                current = {"archive": dec.relative_to(ROOT).as_posix(), "pass": kind, "files": [], "lines": 0}
+                current = {"archive": dec.relative_to(context.ROOT).as_posix(), "pass": kind, "files": [], "lines": 0}
                 out.append(current)
             current["files"].append(java.relative_to(dec).as_posix())
             current["lines"] += size

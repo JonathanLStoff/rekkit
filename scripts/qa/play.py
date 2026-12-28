@@ -28,7 +28,7 @@ if sys.argv[1] == "start":
     work = Path(tempfile.mkdtemp(prefix="rekkit-play-", dir=big if big.is_dir() else None)).resolve()
     sock_dir = Path("/tmp") if Path("/tmp").is_dir() else Path(tempfile.gettempdir())
     sock = Path(tempfile.mkdtemp(prefix="rk-", dir=str(sock_dir))) / ("c.json" if os.name == "nt" else "c.sock")
-    res = next((ROOT / "target/e2e/source").glob("*/.local/horizon-client/26.*"))
+    res = next(h.checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"))
     (work / ".local/horizon-client").mkdir(parents=True)
     h.link_dir(res, work / ".local/horizon-client" / res.name)
     (work / "options.txt").write_text("onboardAccessibility:false\n", encoding="utf-8")

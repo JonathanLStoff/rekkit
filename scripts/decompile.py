@@ -27,13 +27,15 @@ import sys
 import urllib.request
 from pathlib import Path
 
+import checkout
+
 ROOT = Path(__file__).resolve().parents[1]
 VINEFLOWER_VERSION = "1.12.0"
 VINEFLOWER_SHA256 = "1dfcfe974395734fa467ce620661c7623d05ba83670de0529b1fbd63ff548b9d"
 VINEFLOWER_URL = (f"https://repo1.maven.org/maven2/org/vineflower/vineflower/{VINEFLOWER_VERSION}/"
                   f"vineflower-{VINEFLOWER_VERSION}.jar")
 TOOL = ROOT / ".cache" / "tools" / f"vineflower-{VINEFLOWER_VERSION}.jar"
-OUT = ROOT / "assets" / "decompiled"
+OUT = checkout.shared("assets") / "decompiled"
 
 
 def sha256(path: Path) -> str:
@@ -115,7 +117,7 @@ def decompile(archive: Path, out_root: Path, force: bool) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--jar", action="append", required=True, help="Mod archive (.jar or .zip) or unpacked mod folder; repeatable")
-    parser.add_argument("--out", type=Path, default=OUT, help=f"Output root (default: {OUT.relative_to(ROOT)})")
+    parser.add_argument("--out", type=Path, default=OUT, help=f"Output root (default: {OUT})")
     parser.add_argument("--force", action="store_true", help="Decompile again even if the output exists")
     args = parser.parse_args()
     for jar in args.jar:

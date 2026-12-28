@@ -54,6 +54,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import checkout
 import contract_check  # noqa: E402
 import e2e_probes as probes
 import pack_mod
@@ -62,11 +63,19 @@ import package_hooks
 ROOT = Path(__file__).resolve().parents[1]
 
 TARGET_ROOT = pack_mod.TARGET_ROOT
-HORIZON_ROOT = ROOT / "horizon"
+HORIZON_ROOT = checkout.shared("horizon")  # a worktree reads the main checkout's
 MODS_ROOT = ROOT / "mods"
 REPORT_DIR = TARGET_ROOT / "e2e-report"
 FAILURES_SHOWN = 25  # failures a live run prints (the rest are in summary.json)
 E2E_ROOT = TARGET_ROOT / "e2e"
+
+
+def shared_target(rel: str) -> Path:
+    """target/<rel>; in a worktree that has none, the main checkout's when that one has it."""
+    own = TARGET_ROOT / rel
+    return own if own.exists() or TARGET_ROOT != ROOT / "target" else checkout.shared(f"target/{rel}")
+
+
 MIXINS_GIT = "https://github.com/horizon-rust/horizon-mixins"
 GAME_VERSION = "26.4.1"
 EXE = ".exe" if os.name == "nt" else ""
@@ -81,7 +90,7 @@ LOG_ERROR = re.compile(
 ALLOWED_WARNINGS = ROOT / "planning" / "harness-allowed-warnings.txt"
 # What Horizon itself does at a revision, with no mods (--baseline): decides whether a failure is
 # Horizon's or the mod's.
-HORIZON_STATUS = TARGET_ROOT / "horizon-status.json"
+HORIZON_STATUS = shared_target("horizon-status.json")  # Horizon alone: the same for every checkout
 # Blockstate variants placed per block, at most (a multipart block can have thousands).
 MAX_VARIANTS = 32
 
@@ -876,7 +885,7 @@ def build_revision(choice: str, specs: list[dict], sub: dict) -> str:
 def unpack_source(rev: str) -> Path:
     """Horizon's tree at `rev`, unpacked once into target/e2e/source/<rev12>. Links are dropped:
     horizon-mixins refuses them and the build needs none (as the launcher does)."""
-    dest = E2E_ROOT / "source" / rev[:12]
+    dest = shared_target(f"e2e/source/{rev[:12]}")
     if (dest / ".horizon-revision").is_file():
         return dest
     print(f"[setup] Unpacking Horizon {rev[:12]} into {dest}")
@@ -994,9 +1003,10 @@ def stage_source(source: Path, rev: str, specs: list[dict], mixins_rev: str) -> 
 
 # ---------------------------------------------------------------- 4. build
 
+@checkout.locked("horizon")
 def build_game(stage: Path, rev: str, key: str) -> Path:
     """horizon-client and horizon-ctl from `stage`, copied to target/e2e/bin/<key>."""
-    bins = E2E_ROOT / "bin" / key
+    bins = shared_target(f"e2e/bin/{key}")
     if have_bins(bins):
         print(f"[setup] Using the cached build {bins}")
         return bins
@@ -1584,6 +1594,7 @@ def link_dir(target: Path, link: Path) -> None:
         _winapi.CreateJunction(str(target.resolve()), str(link))
 
 
+@checkout.locked("horizon")  # one game or build at a time: two would share the mouse and the cores
 def run_live_session(session_name: str, specs: list[dict], bins: Path, resources: Path, args) -> dict:
     """Boot horizon-client with exactly `specs` enabled, run their action plans, collect every error."""
     client_bin, ctl_bin = bins / f"horizon-client{EXE}", bins / f"horizon-ctl{EXE}"
@@ -1964,7 +1975,11 @@ def main() -> int:
                     for d in dirs if (d / "native" / "horizon-native.json").is_file()]
             sub = ensure_submodule(fetch=not args.no_fetch)
             rev = build_revision(args.horizon_rev, pins, sub)
-            st = run_baseline(rev, args, sub)
+            st = horizon_status()
+            if st.get("rev") == rev and st.get("built") and st.get("run") != "no-resources" and not args.rebuild:
+                print(f"[baseline] Horizon {rev[:12]} was checked {st.get('checked')}; --rebuild checks it again")
+            else:
+                st = run_baseline(rev, args, sub)
             return 0 if st["built"] and st["run"] == "ok" else 3
         except HarnessError as exc:
             print(f"[ERROR] {exc}", file=sys.stderr)

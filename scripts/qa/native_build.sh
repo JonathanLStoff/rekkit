@@ -2,18 +2,23 @@
 # native_build.sh MOD [TAG]: build MOD's 26.4.1 package with the launcher, in a launcher home of its own
 # MOD may be several joined with + (rustpower_2+buildrust): one game with all of them.
 # (X:/rekkit-build/launcher), so the player's Horizon and its instances are never touched.
+# A worktree uses the main checkout's launcher home, and one build or game runs at a time on the machine
+# (scripts/checkout.py). REKKIT_BUILD_ROOT overrides the home.
 set -u; cd "$(dirname "$0")/../.."
+PY=$(scripts/fleet/python.sh) || { echo "Python 3.11+ is needed (scripts/fleet/python.sh)"; exit 1; }  # plain `python` can be older
+case ",${REKKIT_LOCKS_HELD:-}," in *,horizon,*) ;; *) exec "$PY" scripts/checkout.py lock horizon -- bash scripts/qa/native_build.sh "$@" ;; esac
 t(){ s=$SECONDS; echo "## $*"; "$@"; r=$?; echo "## exit=$r $((SECONDS-s))s"; return $r; }
 MOD=${1:?Usage: scripts/qa/native_build.sh MOD [TAG]}
-TAG=${2:-nightly-2026-12-25-0342a42}
-BUILD_ROOT="${REKKIT_BUILD_ROOT:-$([ -d /x/rekkit-build ] && echo "X:/rekkit-build" || echo "$PWD/target/rekkit-build")}"
+BUILD_ROOT="${REKKIT_BUILD_ROOT:-$([ -d /x/rekkit-build ] && echo "X:/rekkit-build" || "$PY" scripts/checkout.py path target/rekkit-build)}"
+# The newest nightly this home has ready, so a build starts at once; the first one is this script's own.
+TAG=${2:-$(ls "$BUILD_ROOT/launcher" 2>/dev/null | sed -n 's/^prepared-\(nightly-.*\)$/\1/p' | sort | tail -n 1)}
+TAG=${TAG:-nightly-2026-12-27-050b304}
 export HORIZON_LAUNCHER_HOME="$BUILD_ROOT/launcher" HORIZON_HOME="$BUILD_ROOT/launcher-game"
 export HORIZON_TELEMETRY_URL=off HORIZON_LAUNCHER_NO_SELF_UPDATE=1 HORIZON_NO_DISCORD=1; unset CARGO_TARGET_DIR
 EXE=""; case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) EXE=".exe" ;; esac
 L="$BUILD_ROOT/horizon-target/debug/horizon-launcher$EXE"
 # The launcher is a workspace of its own (horizon/launcher); its build goes outside horizon/, which stays untouched.
-[ -x "$L" ] || t cargo build --locked --manifest-path horizon/launcher/Cargo.toml -p horizon-launcher --target-dir "$BUILD_ROOT/horizon-target" || exit 1
-PY=$(scripts/fleet/python.sh) || { echo "Python 3.11+ is needed (scripts/fleet/python.sh)"; exit 1; }  # plain `python` can be older
+[ -x "$L" ] || t cargo build --locked --manifest-path "$("$PY" scripts/checkout.py path horizon)/launcher/Cargo.toml" -p horizon-launcher --target-dir "$BUILD_ROOT/horizon-target" || exit 1
 mkdir -p $HORIZON_LAUNCHER_HOME $HORIZON_HOME tmp/qa
 "$L" versions --installed | grep -q "$TAG" || t "$L" install "$TAG" || exit 1
 [ -f $HORIZON_LAUNCHER_HOME/prepared-$TAG ] || { t "$L" prepare --version "$TAG" && touch $HORIZON_LAUNCHER_HOME/prepared-$TAG; } || exit 1
