@@ -578,6 +578,23 @@ def open_sky(x0: int, y0: int, z0: int, x1: int, z1: int, top: int = 255) -> lis
 TAG_PROBES = 30  # blocks one `block_tag` step can try, two high each, between the cleared sky and the build limit
 
 
+def selectors_apart(command: str) -> list[str]:
+    """The command cut into its target selectors (`@e[...]`, brackets inside included) and the text between them."""
+    parts, start = [], 0
+    for m in re.finditer(r"@[a-z]\[", command):
+        if m.start() < start:
+            continue  # inside the selector before
+        depth, end = 0, len(command)
+        for i in range(m.end() - 1, len(command)):
+            depth += {"[": 1, "]": -1}.get(command[i], 0)
+            if depth == 0:
+                end = i + 1
+                break
+        parts += [command[start:m.start()], command[m.start():end]]
+        start = end
+    return parts + [command[start:]]
+
+
 def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mod_id: str = "") -> list[dict]:
     """A contract scenario's steps at origin (ox, oy, oz), on a cleared stone patch. Its steps:
     {"setblock": [dx, dy, dz, block]}, {"command": text}, {"wait": ticks},
@@ -756,8 +773,7 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
     def near(v):
         if isinstance(v, str):
             # A selector with a distance of its own says where it looks; a second one is refused by the game.
-            return re.sub(r"@[a-z]\[(?:[^\[\]]|\[[^\[\]]*\])*\]",
-                          lambda m: m[0] if "distance=" in m[0] else m[0].replace("sort=nearest", here), v)
+            return "".join(s if "distance=" in s else s.replace("sort=nearest", here) for s in selectors_apart(v))
         if isinstance(v, list):
             return [near(e) for e in v]
         return {k: near(e) for k, e in v.items()} if isinstance(v, dict) else v
