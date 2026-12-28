@@ -28,11 +28,11 @@ file whole, run the checks once at the end, fix what fails. Write our own Rust
 from the Java, do not paste it. If the outline seems wrong, report it as a
 follow_up.
 For a mod you own: mods/<id>/Cargo.toml, horizon-registry.toml,
-content/horizon-mod.toml, native/horizon-native.json and
-native/mixins/<id>/horizon-mixin.toml, plus empty src/lib.rs and tests/
-placeholders that compile. Copy the shape of mods/example_mod exactly. Use
-version 0.1.0 everywhere, the same horizon and mixins revisions as
-mods/example_mod/native/horizon-native.json, and the path dependency
+content/horizon-mod.toml, hooks/Cargo.toml and hooks/src/lib.rs (an empty
+`impl mod_api::Hooks`), plus empty src/lib.rs and tests/ placeholders that
+compile. Copy the shape of mods/example_mod exactly, but not its native/
+folder: that is the old format, and a new mod has none. Use version 0.1.0
+everywhere and the path dependency
 rekkit_core = { path = "../../crates/rekkit_core" }.
 
 For rekkit_core you own crates/rekkit_core/Cargo.toml (crate-type rlib, no

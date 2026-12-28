@@ -1,0 +1,19 @@
+---
+created: 2026-12-27
+updated: 2026-12-27
+type: feature
+status: done
+priority: normal
+epic: nether-ores-3-2
+labels:
+- block
+- mod:rusty_nether_ores
+- step:3
+closed: 2026-12-27
+closed_by: conductor
+---
+
+# rusty_nether_ores: block nether_tin_ore
+
+## Description
+

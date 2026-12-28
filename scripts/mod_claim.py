@@ -16,6 +16,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -57,7 +58,7 @@ def local_identity() -> dict[str, str]:
     name = git("config", "user.name").stdout.strip() or os.environ.get("USERNAME") or os.environ.get("USER") or "unknown"
     email = git("config", "user.email").stdout.strip() or ""
     gh_user = os.environ.get("GITHUB_ACTOR") or ""
-    if not gh_user:
+    if not gh_user and shutil.which("gh"):
         r = subprocess.run(["gh", "api", "user", "--jq", ".login"], capture_output=True, text=True)
         if r.returncode == 0:
             gh_user = r.stdout.strip()

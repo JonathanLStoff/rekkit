@@ -6,15 +6,15 @@ status: open
 priority: normal
 labels:
 - mod
-- mod:nether_ores
+- mod:rusty_nether_ores
 - needs:rekkit_core
-- path:mods/nether_ores
+- path:mods/rusty_nether_ores
 - tier:Std
 - wave:2
 beads_id: rk-goyi
 ---
 
-# nether_ores
+# rusty_nether_ores
 
 rk-aol
 

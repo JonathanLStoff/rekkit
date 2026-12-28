@@ -82,6 +82,10 @@ BLOCK_PROP_KEYS = {
     "sounds",
 }
 ITEM_FILE_KEYS = {"template", "max_stack_size", "rarity", "crafting_remainder", "components"}
+RESOURCE_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
+ENTITY_TYPE_KEYS = {"template", "shadow_radius", "shadow_strength", "item", "damage", "attributes",
+                    "passenger_attachments", "sounds", "width", "height", "allowed_in_peaceful", "baby",
+                    "experience_multiplier"}
 MOB_EFFECT_KEYS = {"category", "color"}
 CREATIVE_TAB_KEYS = {"title", "icon", "items"}
 # Content mods' own creative tabs (data/<id>/horizon/creative_tab/) arrived in this Horizon commit.
@@ -242,6 +246,21 @@ def validate_mob_effect_json(rel_path: str, data: dict) -> None:
         raise ValidationError(f"{rel_path}: color must be 0..=16777215 (0xFFFFFF)")
 
 
+def validate_entity_type_json(rel_path: str, data: dict) -> None:
+    """The rules of Horizon's reader (horizon-mod-package, content/entity_type.rs), so a typo fails here."""
+    unknown = set(data) - ENTITY_TYPE_KEYS
+    if unknown:
+        raise ValidationError(f"{rel_path}: unknown keys {sorted(unknown)}")
+    if not isinstance(data.get("template"), str) or not RESOURCE_ID.fullmatch(data["template"]):
+        raise ValidationError(f"{rel_path}: \"template\" names the vanilla entity it is made from")
+    if ("width" in data) != ("height" in data):
+        raise ValidationError(f"{rel_path}: width and height are given together")
+    attributes = data.get("attributes", {})
+    if not isinstance(attributes, dict) or any(
+            not RESOURCE_ID.fullmatch(k) or type(v) not in (int, float) for k, v in attributes.items()):
+        raise ValidationError(f"{rel_path}: attributes maps attribute ids to numbers")
+
+
 def validate_content_dir(mod_id: str, content_dir: Path,
                          horizon_pin: str | None = None) -> tuple[str, dict, list[tuple[str, bytes]]]:
     if (content_dir / "Cargo.toml").exists():
@@ -337,6 +356,10 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                 effect_id = f"{mod_id}:{name}"
                 validate_mob_effect_json(rel, json.loads(raw.decode("utf-8")))
                 declared_effects.add(effect_id)
+            elif sub.startswith("entity_type/") and sub.endswith(".json"):
+                if "/" in sub.removeprefix("entity_type/"):
+                    raise ValidationError(f"{rel}: nested entity types are not allowed")
+                validate_entity_type_json(rel, json.loads(raw.decode("utf-8")))
             elif sub.startswith("creative_tab/") and sub.endswith(".json"):
                 if "/" in sub.removeprefix("creative_tab/"):
                     raise ValidationError(f"{rel}: nested creative tabs are not allowed")
@@ -366,7 +389,7 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                         declared_ids.add(fluid.get("bucket_item", f"{fluid_id}_bucket"))
             else:
                 raise ValidationError(f"{rel}: data/{mod_id}/horizon/ holds block/, item/, mob_effect/, "
-                                      "creative_tab/, menu/ and fluid/*.json only")
+                                      "entity_type/, creative_tab/, menu/ and fluid/*.json only")
 
     for rel, item in tab_items:
         # Horizon silently leaves out items nobody registers: a typo would just vanish from the tab.
@@ -593,6 +616,14 @@ def asset_gaps(mod_dir: Path) -> list[dict]:
         key = f"itemGroup.{mod_id}.{tab.stem}"
         if key not in lang and (not isinstance(title, str) or "." in title and title not in lang):
             gap(f"assets/{mod_id}/lang/en_us.json#{key}", f"{mod_id}:{tab.stem}", "creative tab title")
+    # A few originals put an item in one of vanilla's tabs: the outline entry names it ("vanilla_tab"), and the hooks add it.
+    outline = _ROOT / "planning" / "mods" / f"{mod_id}.features.json"
+    hooks = _ROOT / "mods" / mod_id / "hooks" / "src"
+    if outline.is_file() and any("fn edit_creative_mode_tab_contents" in f.read_text(encoding="utf-8")
+                                 for f in hooks.rglob("*.rs")):
+        entries = load(outline)
+        in_tabs |= {f"{mod_id}:{e['id']}" for kind in ("blocks", "items") for e in entries.get(kind, [])
+                    if str(e.get("vanilla_tab", "")).startswith("minecraft:")}
     tab_file = f"data/{mod_id}/horizon/creative_tab/{mod_id}.json"
     for kind in ("block", "item"):
         for f in sorted((data / kind).glob("*.json")) if (data / kind).is_dir() else []:

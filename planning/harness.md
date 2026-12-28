@@ -44,7 +44,7 @@ A live run (`make e2e-mod`, `make e2e-all-mods`, `make integration-test`) does e
 
 ## 3. Seven-Stage Exhaustive Action Matrix (Per Mod)
 
-For every mod under `./mods/<id>/`, the harness inspects `content/data/<id>/horizon/{block,item}/*.json`, `content/data/<id>/recipe/*.json`, `content/data/<id>/loot_table/blocks/*.json`, and optional mod-specific action descriptors in `tests/e2e_actions.json`, then executes all 7 stages via `horizon-ctl`:
+For every mod under `./mods/<id>/`, the harness inspects `content/data/<id>/horizon/{block,item}/*.json`, `content/data/<id>/recipe/*.json`, `content/data/<id>/loot_table/blocks/*.json`, and optional mod-specific action descriptors in `tests/e2e_actions.json` (what the data files cannot tell: `"drops": {"<block>": [items, any of which it may drop; none for nothing]}` for drops a hook decides, `"features": {"<id>": {"ground": block, "places": [blocks]}}` for a feature type of the mod's own), then executes all 7 stages via `horizon-ctl`:
 
 | Stage | Action Performed in Live World | `horizon-ctl` Commands | Native Hooks / Engine Systems Verified |
 | :--- | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ For every mod under `./mods/<id>/`, the harness inspects `content/data/<id>/hori
 | **4. Container & Custom GUI** | Open every container block's menu (a block on a menu template such as furnace, chest or dispenser fails if right-clicking opens no screen: Horizon would show "... is not available yet"), verify custom screen layout, click every custom menu button, insert/shift-click items across all slots, and capture a screenshot. | `click_slot <slot>`, `click <button>`, `screenshot` | `native_block_entity_container` (API 16/17), `native_screen` & `native_screen_draw` (API 19), `native_screen_click`, `native_screen_tooltip`, `native_menu_button` (API 20), `horizon:mod_net` (API 40). |
 | **5. Server Ticks, Redstone & Neighbor I/O** | Place adjacent hoppers/chests and neighboring mod blocks (cables/pipes/generators), advance server ticks, and verify item transfers, redstone signals, energy flow, and `ContainerSetData` sync. | `wait <ticks>`, `block x y z` | `native_block_entity_tick` (API 17), `native_with_mod_block_entity` & `native_set_block_property` (API 18), `native_insert_item` (API 20), `native_block_signal` (API 38). |
 | **6. Recipe & Custom Machine Crafting** | Load every recipe in `content/data/<id>/recipe/*.json` (both vanilla crafting/smelting and custom machine recipe types), supply ingredients, and verify output. | `give <ingredient>`, `click_slot`, `native_recipes_of_type` | Recipe book & crafting registry parity, `native_recipes_of_type` (API 36), `crafting_remainder`. |
-| **Creative menu** | Open the creative inventory, find each of the mod's tabs by its title, go through every page of it, and check that every item and block item of the mod is in one of them (an item in no tab is only in the search). | `key e`, `ui`, `click <tab>`, `scroll-at` | Content creative tabs (`creative_tab/`, Horizon 74ff545e6+), item registration, lang titles. |
+| **Creative menu** | Open the creative inventory, go through every page of the mods' tabs, then vanilla's tabs if an item is still missing, and check that every item and block item of the mod is in one of them (an item in no tab is only in the search). | `key e`, `ui`, `click <tab>`, `scroll-at` | Content creative tabs (`creative_tab/`, Horizon 74ff545e6+), item registration, lang titles. |
 | **7. Survival Break & Loot Drops** | Switch to survival mode, equip the required tool from `data/minecraft/tags/block/mineable/*.json`, break each block, and verify dropped item entities match the loot table. | `command "gamemode survival"`, `break x y z`, `entities` | `native_destroy_block` (API 14), block hardness/tool tags, loot table evaluation. |
 
 With a contract (`planning/mods/<id>.features.json`, see the mod-spec skill) the harness also checks, per block: **2_shape** (the crosshair meets a full block near its top, and passes over a thin one just above the original's outline); **2_render** (a screenshot of it in the world, `<id>_<block>_world.png`, for the parity-critic's look); **4_gui_layout** (its screen has the original's slots where the original's Container puts them, relative to a screen of the original's size; a stock grid fails) or **4_gui_none** (a block the original gives no GUI opens none); and per mod **10_scenario** (each behaviour scenario on a patch behind the plot: a generator charging, a tool's reading). `make fleet-contract MOD=<id>` files these failures as bugs.
@@ -64,15 +64,15 @@ Beyond blocks (scripts/e2e_probes.py), every live run also tests:
 | Stage | What | Fails when |
 | :--- | :--- | :--- |
 | **1_item** | every item given one past its stack size; armor equipped (`item replace`) and `/attribute` read; contract `worn`/`held` attributes read while worn or held | the fullest stack is not the original's `max_stack`; worn armor gives no armor (or not the contract's `armor`, `toughness`, `worn`); held values differ |
-| **6_craft** | every `crafting_shaped`, `crafting_shapeless`, `smelting`, `blasting`, `smoking` and `smithing_transform` recipe made in its station (ingredients clicked into the grid, tags resolved through the mods' and vanilla's tags), the result slot read | no menu opens, the result is missing or wrong; other recipe types are listed as skipped until a scenario makes them in their machine |
-| **11_entity** | every `horizon/entity_type`: summoned (mobs without AI), found, screenshot against the empty spot, each attribute of its file or contract (`attributes_values`) read, killed | it does not exist, is invisible or magenta, an attribute differs, a drop its loot table always gives is missing |
+| **6_craft** | every `crafting_shaped`, `crafting_shapeless`, `smelting`, `blasting`, `smoking` and `smithing_transform` recipe whose `neoforge:conditions` hold for the mods in the session, made in its station (ingredients clicked into the grid, tags resolved through the mods' and vanilla's tags), the result slot read | no menu opens, the result is missing or wrong; other recipe types are listed as skipped until a scenario makes them in their machine |
+| **11_entity** | every `horizon/entity_type`: summoned (mobs without AI), found, screenshot against the empty spot, each attribute of its file or contract (`attributes_values`: a number, `[lowest, highest]` for one each mob rolls, null for one `/attribute` does not list) read, killed | it does not exist, is invisible or magenta, an attribute differs, a drop its loot table always gives is missing |
 | **12_worldgen** | every feature (placed features through their configured feature; ores buried in a stone patch), structure (`/place structure`) and template (`/place template`, its NBT palette read) | `/place` fails; a mod block it names (or its templates hold) is not found nearby; a feature naming none changes nothing |
 
 The summary lists `items`, `entities`, `worldgen` and `recipes` beside `blocks`, each ok, failed or skipped.
 
 ### Scenario steps
 
-A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row (`"area": [w, d]` for a bigger one; a `walk_speed` gets a 48-block runway), starting in creative with an empty inventory and no effects. Positions are `[dx, dy, dz]` from the patch's origin; the player stands at `[0, 0, -1.5]` facing it. One that needs another mod says so (`"with": ["buildrust"]`): it is skipped, and named, in a session without it.
+A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row (`"area": [w, d]` for a bigger one; a `walk_speed` gets a 48-block runway), starting in creative with an empty inventory and no effects. Positions are `[dx, dy, dz]` from the patch's origin; the player stands at `[0, 0, -1.5]` facing it. One that needs another mod says so (`"with": ["buildrust"]`): it is skipped, and named, in a session without it. One that another mod changes the outcome of says `"without": ["buildrust"]`, and is skipped where that mod is loaded. Play it in a build made without that mod: hooks compiled into the game still count as installed when `--with` leaves the mod out.
 
 | Step | Does |
 | :--- | :--- |
@@ -90,6 +90,22 @@ A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row 
 | `{"expect_value": "$boots >= $bare * 2"}` | arithmetic and comparisons over saved names (`abs`, `min`, `max`, `sqrt`) |
 | `{"expect_item": [item, ">=1"]}`, `{"expect_entity": [type, "==0"], "radius": r}`, `{"expect_container": [dx,dy,dz,item,">=1"]}`, `{"expect_slot": [slot, item_regex, "==1"]}`, `{"expect_blocks": [x1,y1,z1,x2,y2,z2,block,">=3"]}`, `{"expect_effect": regex}` | counts (`5`, `">=3"`, `"<$before"`, `"~2.5"` within 5%) |
 | `{"expect_message": regex}`, `{"expect_block": [dx,dy,dz,regex]}`, `{"expect_data": [dx,dy,dz,regex]}`, `{"ctl": [words], "at": [..], "expect": regex}` | chat, a block's state, its data, any horizon-ctl reply |
+
+### What makes a scenario fail by itself
+
+Rusty Nether Ores' scenarios failed for these reasons while the port was right. Rule them out before touching the port, and never loosen a check the Java supports.
+
+- **Leftovers from the scenario before.** A patch is cleared, not what lies around it: an effect that reaches 10 blocks finds the neighbour's blocks. Clear the effect's whole reach at the start (`fill ... replace <block>`, with a block nothing can hide in or react to), wait, then kill what that freed. Such a failure shows only when the scenarios play in order, so replay the pair (`--only "first name|second name"`), not the failing one alone. An explosion or fuse still running counts too: wait for it to end.
+- **Speed.** `make e2e-mod` runs at 20 ticks a second, `scripts/qa/suite.sh` at 60. A scenario that counts ticks sets `tick rate 20` itself.
+- **`wait` overruns.** The game runs on while the next command is sent. To look at one exact moment: `tick freeze`, act, `tick step <n>`, a `wait` long enough for the steps to play, measure, `tick unfreeze`.
+- **Commands with side effects.** `/setblock` and `/fill` over a block count as removing it, so its removal behaviour runs (an ore arms, an infested block frees its mob).
+- **Commands without effect.** `/kill` and `/tp` do nothing to a mod's own entity that is not living (ticket `horizon-kill-general`): wait for it to finish instead.
+- **Mobs move and hide.** Summon them with slowness or between walls, on a floor they cannot enter (obsidian, not stone or netherrack), and measure before they wander off.
+- **The player dies or is pushed.** Resistance level 4 where the scenario hurts them; creative where it does not matter.
+- **Other mods.** Say `with` or `without`, and build the game with exactly those mods.
+- **Too small a patch.** Declare `area` (`[w, d]`, or `[w, d, height]`) for everything the scenario places.
+- **Experience.** At a low level a few points roll over into the next one and the count of points drops: start at `experience set @s 46 levels` and `0 points`, where a level takes 256.
+- **A random world.** A new Nether chunk may have no netherrack at y 32 to 63: count what is there first, or look at several chunks.
 
 ### Multiblocks, rituals and networks
 
@@ -170,7 +186,7 @@ Measure against the same thing without the item, so the test holds whatever the 
 | `... DRY_RUN=1` | Package, audit and print the action plans; no submodule, build or game. |
 | `ARGS="--keep-home --allow-log 'pattern' --prepare --server-jar PATH --bin-dir DIR --no-fetch --rebuild"` | Extra harness flags. |
 
-Stage 6 (recipes) has no `horizon-ctl` command yet; those steps are listed as skipped in the report.
+Stage 6 skips the recipes of a mod's own machines (a contract scenario must make them) and lists them as skipped in the report; it leaves out recipes whose conditions do not hold, and names them in the log.
 
 ## Test levels
 
