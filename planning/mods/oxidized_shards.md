@@ -206,7 +206,8 @@ Machine recipe type `oxidized_shards:soul_forge`, one input:
 | `register_special_model_renderer` | 3.3: the crystal as an item |
 | `finalize_spawn` | 3.4: no baby zombies |
 | `register_configs`, `config_loading`, `config_reloading` | 2.9 |
-| `block_entity_on_load` (block entity part) | 2.6: a cage read from disk takes up its wait again |
+| `block_entity_on_load` (block entity part) | 2.6: a cage read from disk forgets its old wait; the whole delay runs anew |
+| `block_changed`, `chunk_unload`, `level_unload` | 2.6: a cage that is gone or unloaded is forgotten |
 | `tags_updated` | 2.8: the forge forgets the recipes it has looked up |
 | `block_entity_submit` (block entity part) | the mob in the cage; the soul crystal |
 | content `entity_type` with a vanilla `template`, `EntityPart` | 3.4 |
@@ -267,7 +268,7 @@ What the original asks. `TESoulCage#g`: tiers 1 to 4 `mob.getCanSpawnHere()`, th
 | zombified piglin, magma cube | room, not peaceful; always a grown piglin without a chicken |
 | ghast | room, not peaceful, 1 in 20 |
 | slime | room, and either: swamp, y 51 to 69, 1 in 2, by the moon's fullness, light not above `nextInt(8)`; or: slime chunk, y below 40, 1 in 10. On peaceful only size 1. On a superflat world only 1 try in 4, before all this |
-| bat | room, y below 63, 1 in 2, light not above `nextInt(4)`; from 20 October to 3 November no 1 in 2, and light not above `nextInt(7)` |
+| bat | room, y below 63, 1 in 2, light not above `nextInt(4)`; from 20 October to 3 November no 1 in 2, and light not above `nextInt(7)` (the original by the computer's local date, the port by the UTC date: a mod gets no time zone; a few hours at each end) |
 | sheep, cow, mooshroom, chicken, pig, wolf | room, grass block below, full light above 8 |
 | ocelot | room, 2 in 3, y 63 or higher, grass block or leaves below |
 | any other | room; dark if `entity_type_is_enemy`; grass and full light above 8 if `entity_type_is_animal` |
@@ -320,7 +321,7 @@ A pipe therefore fills the input first (essence too, if the input is empty), and
 - All three slots take any item by hand, also the output.
 - **Shift-click** (`ContainerSoulForge#b`): out of the forge to the player's inventory, from the output into the hotbar first. Into it: what a vanilla **furnace** smelts goes to the input, what is vanilla **fuel** to the fuel slot, all else swaps between hotbar and the rest. So diamonds, ingots, stone bricks and essence are not moved in, and coal goes to the fuel slot, where it does nothing.
 - Usable within 8 blocks of the centre.
-- Port: a mod menu and `screen_draw` with vanilla's furnace sprites; data slots for the four counters; `menu_quick_move`. Vanilla's `minecraft:furnace` menu would refuse items in the output slot.
+- Port: a mod menu and `screen_draw_v2` with vanilla's furnace sprites; data slots for the four counters; `menu_quick_move`. Vanilla's `minecraft:furnace` menu would refuse items in the output slot.
 
 ### Soul crystal block entity
 `TESoulTower`. Does nothing: on the client it counts ticks and would print its `charge` when that changes, which nothing ever does. Saves nothing, has no inventory, GUI or sides. The print is not ported.
@@ -408,7 +409,7 @@ The signal only matters at tier 5. The cage gives no signal, has no comparator o
 For the two scaffold tickets; the files are the ones the tickets of all parts name.
 - `mods/oxidized_shards/src/lib.rs`: `pub mod cage; pub mod forge; pub mod shard; pub mod spawn_rules;`, each an empty file with a one-line doc comment.
 - `mods/oxidized_shards/hooks/src/lib.rs`: `mod cage; mod cage_look; mod collection; mod crystal; mod forge; mod forge_glyphs; mod forge_screen; mod settings; mod shard; mod spawned_mobs;`. Each has `pub fn register(r: &mut dyn Registrar)`, empty at first, where it attaches its parts; `Hooks::register` calls all ten.
-- The game-wide hooks `lib.rs` hands on, each to an empty function of the same name: `living_death` to `collection`, `finalize_spawn` to `spawned_mobs`, `block_animate_tick` to `forge_glyphs`, `register_special_model_renderer` to `crystal`, `register_configs`, `config_loading` and `config_reloading` to `settings`. (`screen_draw` belongs to a block entity part: `forge_screen` attaches it in its `register`.)
+- The game-wide hooks `lib.rs` hands on, each to an empty function of the same name: `living_death` to `collection`, `block_changed`, `chunk_unload` and `level_unload` to `cage`, `tags_updated` to `forge`, `finalize_spawn` to `spawned_mobs`, `block_animate_tick` to `forge_glyphs`, `register_special_model_renderer` to `crystal`, `register_configs`, `config_loading` and `config_reloading` to `settings`. (`screen_draw_v2` belongs to a block entity part: `forge_screen` attaches it in its `register`.)
 - After that only the module's own ticket edits a module, and none has to edit `lib.rs`.
 
 ### entities

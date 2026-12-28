@@ -32,7 +32,7 @@ What the original asks. `TESoulCage#g`: tiers 1 to 4 `mob.getCanSpawnHere()`, th
 | zombified piglin, magma cube | room, not peaceful; always a grown piglin without a chicken |
 | ghast | room, not peaceful, 1 in 20 |
 | slime | room, and either: swamp, y 51 to 69, 1 in 2, by the moon's fullness, light not above `nextInt(8)`; or: slime chunk, y below 40, 1 in 10. On peaceful only size 1. On a superflat world only 1 try in 4, before all this |
-| bat | room, y below 63, 1 in 2, light not above `nextInt(4)`; from 20 October to 3 November no 1 in 2, and light not above `nextInt(7)` |
+| bat | room, y below 63, 1 in 2, light not above `nextInt(4)`; from 20 October to 3 November no 1 in 2, and light not above `nextInt(7)` (the original by the computer's local date, the port by the UTC date: a mod gets no time zone; a few hours at each end) |
 | sheep, cow, mooshroom, chicken, pig, wolf | room, grass block below, full light above 8 |
 | ocelot | room, 2 in 3, y 63 or higher, grass block or leaves below |
 | any other | room; dark if `entity_type_is_enemy`; grass and full light above 8 if `entity_type_is_animal` |
@@ -85,7 +85,7 @@ A pipe therefore fills the input first (essence too, if the input is empty), and
 - All three slots take any item by hand, also the output.
 - **Shift-click** (`ContainerSoulForge#b`): out of the forge to the player's inventory, from the output into the hotbar first. Into it: what a vanilla **furnace** smelts goes to the input, what is vanilla **fuel** to the fuel slot, all else swaps between hotbar and the rest. So diamonds, ingots, stone bricks and essence are not moved in, and coal goes to the fuel slot, where it does nothing.
 - Usable within 8 blocks of the centre.
-- Port: a mod menu and `screen_draw` with vanilla's furnace sprites; data slots for the four counters; `menu_quick_move`. Vanilla's `minecraft:furnace` menu would refuse items in the output slot.
+- Port: a mod menu and `screen_draw_v2` with vanilla's furnace sprites; data slots for the four counters; `menu_quick_move`. Vanilla's `minecraft:furnace` menu would refuse items in the output slot.
 
 ### Soul crystal block entity
 `TESoulTower`. Does nothing: on the client it counts ticks and would print its `charge` when that changes, which nothing ever does. Saves nothing, has no inventory, GUI or sides. The print is not ported.
