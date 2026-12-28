@@ -296,7 +296,7 @@ None open. Decided by the conductor:
 ### Block in flight look on Horizon
 Module `mods/gravity_gun/hooks/src/block_look.rs`, client only, two registrations for `gravity_gun:block`:
 - `register_entity_render_state_modifiers`: an `EntityRenderStateModifier`. A renderer gets no host, so this is what reads the entity's synced block state and puts it in `values` under `gravity_gun:block` (a `Tag`: name and properties). It has `&dyn ClientHost`, and `attachments()` needs `&mut`: read with `attachment_query("gravity_gun", <name>)`, then the row of the entity.
-- `register_entity_renderers`: an `EntityRenderer`. The pose starts at the entity's feet, already interpolated and not turned, and `BlockEntityDrawContext::block` draws from the block's lower north-west corner: `translate([-0.5, -0.0375, -0.5])` (y: 0.4625 - 0.5), then `block(name, properties)`. Do not turn by `yaw`. Leave the light alone: the game sets it from where the entity is.
+- `register_entity_renderers`: an `EntityRenderer`. The pose starts at the entity's feet, already interpolated and not turned, and `BlockEntityDrawContext::block` draws from the block's lower north-west corner: `translate([-0.5, -0.0375, -0.5])` (y: 0.4625 - 0.5), then `block(key, properties)`. The renderer has no host to turn a name into a `BlockKey`, so the modifier resolves it (`host.block_key`) and leaves it for the renderer. Do not turn by `yaw`. Leave the light alone: the game sets it from where the entity is.
 - `block` draws chests and other special models too, with default tints (grass is the default green, as the original's item form).
 - The state is drawn as it will be set down (decided: a chest or furnace keeps its facing, where the original's item form showed a fixed side).
 - No value yet (the first frames, before the sync arrives): draw nothing, return `Ok`. `block` false: return `Err` with the block's name. The game logs that once and stops asking until the next resource load, and an error in the log fails the harness.
@@ -310,7 +310,7 @@ Module `mods/gravity_gun/hooks/src/block_look.rs`, client only, two registration
 - **Each tick** (`#j_`): age + 1; move by its velocity, with collision; if not held and age above 0: y velocity - 0.04, then the landing check; last, all velocity times 0.98, held or not.
 - **Landing check** by `grabBlockMode`: 1 on the ground; 2 touching anything; 3 always. x and z velocity times 0.7. The cell is the floor of its middle. A moving piston there: wait. Else the entity goes, and:
   - the cell can take the block (its content is replaceable and the block may stand there) and does not hold the same block: placed with its state and block entity;
-  - else one item of the block drops, and an inventory's contents spill: stacks in lots of 10 to 30, each 0.1 to 0.9 into the cell, velocity gaussian times 0.05, y + 0.2, components kept.
+  - else one item of the block drops, and an inventory's contents spill: stacks in lots of 10 to 30, each 0.1 to 0.9 from the entity's position (its middle, not the cell's corner; `EntityBlock.java:160`), velocity gaussian times 0.05, y + 0.2, components kept.
 - It goes without a drop below y -500 or if its block no longer exists.
 - Saves `block`, `meta`, `tileEntity`; not its age, so after a reload it starts at 0 and is held by no one.
 
@@ -346,8 +346,8 @@ Tags (ours, a pack may extend them):
 | Tag | Holds |
 |---|---|
 | `gravity_gun:chest_type` | chest, trapped chest, ender chest (decided) |
-| `gravity_gun:grabable_shapes` | glass (plain only, decided), glowstone, cake, TNT, ice, `#minecraft:slabs`, `#minecraft:anvil` |
-| `gravity_gun:pullable_shapes` | glass, glowstone, cake, TNT: the distance pull's shorter list |
+| `gravity_gun:grabable_shapes` | glass (plain only, decided), glowstone, cake, TNT, ice, the spawner (a normal cube in 1.4.7, not solid render today), `#minecraft:slabs`, `#minecraft:anvil` |
+| `gravity_gun:pullable_shapes` | glass, glowstone, cake, TNT, the spawner: the distance pull's shorter list |
 | `gravity_gun:cannot_grab` | empty, for other mods |
 
 ### Picking up

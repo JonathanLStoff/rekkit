@@ -5,9 +5,15 @@
 // The modules are laid out before the hooks that call them: drop this with the last of those.
 #![allow(dead_code)]
 
+mod block_look;
 mod flying_block;
 mod gun;
 mod held;
+mod held_gun;
+mod held_model;
+mod held_pose;
+mod hold;
+mod keys;
 mod settings;
 mod targeting;
 
@@ -19,11 +25,131 @@ pub struct GravityGun;
 #[mod_api::horizon_mod]
 impl mod_api::Hooks for GravityGun {
     fn register(&self, r: &mut dyn Registrar, ctx: &RegistrationContext) {
-        // Settings first: the other modules read them.
-        settings::register(r, ctx);
         targeting::register(r, ctx);
         flying_block::register(r, ctx);
         gun::register(r, ctx);
+        keys::register(r, ctx);
+    }
+
+    fn register_entity_render_state_modifiers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterEntityRenderStateModifiersEvent<'_>,
+    ) {
+        block_look::register_entity_render_state_modifiers(event);
+    }
+
+    fn register_entity_renderers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterEntityRenderersEvent<'_>,
+    ) {
+        block_look::register_entity_renderers(event);
+    }
+
+    fn register_configs(&self, _: HostSide<'_>, event: &mut RegisterConfigsEvent<'_>) {
+        settings::register_configs(event);
+    }
+
+    fn config_loading(&self, _: HostSide<'_>, event: &mut ConfigLoadingEvent<'_>) {
+        settings::read(event.config);
+    }
+
+    fn config_reloading(&self, _: HostSide<'_>, event: &mut ConfigReloadingEvent<'_>) {
+        settings::read(event.config);
+    }
+
+    fn play_sound(&self, _: &dyn LoopContext, event: &mut PlaySoundEvent<'_>) {
+        settings::play_sound(event);
+    }
+
+    fn client_click_input(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ClientClickInputEvent,
+    ) -> Option<ClickInput> {
+        held_gun::client_click_input(host, event)
+    }
+
+    fn left_click_block(&self, host: &mut dyn ServerHost, event: &mut LeftClickBlockEvent) -> Flow {
+        held_gun::left_click_block(host, event)
+    }
+
+    fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
+        held_gun::attack_entity(host, event)
+    }
+
+    fn right_click_block(&self, host: HostSide, event: &mut RightClickBlockEvent<'_>) -> Flow {
+        held_gun::right_click_block(host, event)
+    }
+
+    fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
+        held_gun::right_click_item(host, event)
+    }
+
+    fn entity_interact(
+        &self,
+        host: HostSide,
+        _: &mut EntityInteractEvent<'_>,
+    ) -> Option<InteractionResult> {
+        held_gun::entity_interact(host)
+    }
+
+    fn get_arm_pose(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut GetArmPoseEvent<'_>,
+    ) -> Option<ArmPose> {
+        held_pose::get_arm_pose(host, event)
+    }
+
+    fn should_cause_reequip_animation_in_slot(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ShouldCauseReequipAnimationInSlotEvent<'_>,
+    ) {
+        held_pose::reequip(host, event);
+    }
+
+    fn render_hand(&self, host: &dyn ClientHost, event: &mut RenderHandEvent<'_, '_>) -> Flow {
+        held_pose::render_hand(host, event)
+    }
+
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
+        keys::client_tick(host);
+        held_pose::client_tick(host);
+    }
+
+    fn key_mapping_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut KeyMappingPreEvent<'_>,
+    ) -> Flow {
+        keys::key_mapping_pre(host, event)
+    }
+
+    fn item_model_property(&self, _: &dyn ClientHost, event: &mut ItemModelPropertyEvent<'_>) {
+        held_model::item_model_property(event);
+    }
+
+    fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
+        held_gun::item_tooltip(host, event);
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
+        hold::server_tick(host, event);
+    }
+
+    fn entity_tick_listened(&self, _: &mut dyn ServerHost, event: &mut EntityTickListenedEvent) {
+        hold::entity_tick_listened(event);
+    }
+
+    fn entity_tick_pre(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityTickPreEvent<'_>,
+    ) -> Flow {
+        hold::entity_tick_pre(host, event)
     }
 
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {

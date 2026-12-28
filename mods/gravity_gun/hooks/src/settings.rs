@@ -1,82 +1,75 @@
-//! The grab and fuel options, with the original's defaults.
+//! The two settings files, read when the game starts and again when one is saved.
+//!
+//! What they hold and how a text is read is `gravity::settings`.
 
-use gravity::rules::FuelSettings;
-use mod_api::{Registrar, RegistrationContext};
-use std::sync::OnceLock;
+use gravity::MOD_ID;
+pub use gravity::settings::{BlockMode, EntityMode, Settings};
+use gravity::settings::{CLIENT_TEXT, COMMON_TEXT};
+use mod_api::*;
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-/// `grabBlockMode`: when a block that was let go becomes a block again.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum BlockMode {
-    /// 1: on the ground.
-    Falls,
-    /// 2: as soon as it touches anything.
-    Snaps,
-    /// 3: at once, in the air too.
-    Floats,
+static SETTINGS: LazyLock<RwLock<Arc<Settings>>> = LazyLock::new(RwLock::default);
+
+/// The settings in force; every module reads them here, each time it needs one.
+pub fn settings() -> Arc<Settings> {
+    SETTINGS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
 }
 
-/// `grabEntityMode`: which entities the guns take.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum EntityMode {
-    /// 1: most of them.
-    Most,
-    /// 2: living ones only.
-    Living,
+/// The files are `config/gravity_gun-common.toml` and `config/gravity_gun-client.toml`.
+pub fn register_configs(event: &mut RegisterConfigsEvent<'_>) {
+    event.configs.extend([
+        Config::new(MOD_ID, ConfigKind::Common, COMMON_TEXT),
+        Config::new(MOD_ID, ConfigKind::Client, CLIENT_TEXT),
+    ]);
 }
 
-/// `creeperExplosion`: whose thrown creepers explode.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum CreeperExplosion {
-    /// 0
-    Never,
-    /// 1
-    BothGuns,
-    /// 2
-    SuperchargedOnly,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Settings {
-    /// `grabablePlayers`
-    pub grab_players: bool,
-    pub block_mode: BlockMode,
-    pub entity_mode: EntityMode,
-    /// `grabBlockWhitelist`: `block_list` names the blocks allowed, not those refused.
-    pub block_whitelist: bool,
-    /// `grabBlockListIDs`: block names, or tags with a leading `#`.
-    pub block_list: Vec<String>,
-    /// `grabChestTypeAllowed`
-    pub grab_chests: bool,
-    /// `enableChargedGrabbing`: the supercharged gun pulls blocks from a distance.
-    pub charged_grabbing: bool,
-    pub creeper_explosion: CreeperExplosion,
-    pub fuel: FuelSettings,
-    /// `customFuelId`: the item used when `fuel.custom` is set.
-    pub custom_fuel_item: String,
-}
-
-impl Default for Settings {
-    fn default() -> Self {
-        Self {
-            grab_players: true,
-            block_mode: BlockMode::Falls,
-            entity_mode: EntityMode::Most,
-            block_whitelist: false,
-            block_list: Vec::new(),
-            grab_chests: true,
-            charged_grabbing: true,
-            creeper_explosion: CreeperExplosion::SuperchargedOnly,
-            fuel: FuelSettings::default(),
-            custom_fuel_item: "minecraft:redstone".to_owned(),
-        }
+/// A file was read, for the first time or because it was saved.
+pub fn read(config: &ConfigFile) {
+    if config.mod_id != MOD_ID {
+        return;
+    }
+    let mut in_force = SETTINGS.write().unwrap_or_else(PoisonError::into_inner);
+    let mut settings = Settings::clone(&in_force);
+    let problems = match config.kind {
+        ConfigKind::Common => settings.read_common(&config.text),
+        ConfigKind::Client => settings.read_client(&config.text),
+        _ => return,
+    };
+    *in_force = Arc::new(settings);
+    drop(in_force);
+    for problem in problems {
+        log::warn!("{MOD_ID}: {}: {problem}", config.file);
     }
 }
 
-static SETTINGS: OnceLock<Settings> = OnceLock::new();
+/// `enableSounds` 0: this player hears none of the mod's sounds.
+pub fn play_sound(event: &mut PlaySoundEvent<'_>) {
+    let ours = event
+        .sound
+        .as_ref()
+        .is_some_and(|sound| is_ours(&sound.identifier));
+    if ours && !settings().client.sounds {
+        *event.sound = None;
+    }
+}
 
-pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
+fn is_ours(sound: &str) -> bool {
+    sound
+        .strip_prefix(MOD_ID)
+        .is_some_and(|rest| rest.starts_with(':'))
+}
 
-/// The options in force; every module reads them here.
-pub fn settings() -> &'static Settings {
-    SETTINGS.get_or_init(Settings::default)
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_mods_own_sounds_are_dropped() {
+        assert!(is_ours("gravity_gun:pickup"));
+        assert!(!is_ours("minecraft:block.stone.place"));
+        assert!(!is_ours("gravity_gun_2:pickup"));
+    }
 }

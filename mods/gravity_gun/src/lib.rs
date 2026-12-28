@@ -5,3 +5,4 @@
 pub const MOD_ID: &str = "gravity_gun";
 
 pub mod rules;
+pub mod settings;

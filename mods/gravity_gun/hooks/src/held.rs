@@ -52,6 +52,19 @@ impl Holding {
         self.held.get(&holder).copied()
     }
 
+    /// Every holder with what they hold.
+    pub fn pairs(&self) -> Vec<(u128, u128)> {
+        self.held
+            .iter()
+            .map(|(&who, &thing)| (who, thing))
+            .collect()
+    }
+
+    /// Whether anything is held.
+    pub fn holds_any(&self) -> bool {
+        !self.held.is_empty()
+    }
+
     /// Whether anyone holds `entity`.
     pub fn is_held(&self, entity: u128) -> bool {
         self.held.values().any(|&thing| thing == entity)
@@ -109,7 +122,13 @@ pub fn move_to_hold_point(host: &mut dyn ServerHost, holder: EntityRef, entity: 
     else {
         return false;
     };
-    let moved = entity.set_velocity(host, way_to(point, position, bounds));
+    let velocity = way_to(point, position, bounds);
+    // A player's own client moves them, so it has to be told.
+    let player = host.living(entity).and_then(|living| living.player(&*host));
+    let moved = match player {
+        Some(player) => player.set_velocity(host, velocity),
+        None => entity.set_velocity(host, velocity),
+    };
     entity.reset_fall_distance(host);
     moved
 }

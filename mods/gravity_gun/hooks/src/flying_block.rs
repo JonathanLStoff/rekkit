@@ -1,5 +1,717 @@
 //! A block in flight: the `gravity_gun:block` entity.
+//!
+//! It is the block while it is out of the world: its state is synced, for the client draws
+//! it, and its block entity's data stays on the server. `take_block` makes one, its tick
+//! moves it and sets it down again.
 
-use mod_api::{Registrar, RegistrationContext};
+use crate::held::holding;
+use crate::settings::{BlockMode, settings};
+use mod_api::*;
 
-pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
+const PATH: &str = "block";
+pub const KIND: &str = "gravity_gun:block";
+
+const SIZE: f64 = 0.925;
+/// From its feet to its middle, by which it chooses its cell.
+const MIDDLE: f64 = 0.4625;
+/// The original's tracking range of 160 blocks.
+const TRACKING_CHUNKS: i32 = 10;
+const UPDATE_INTERVAL: i32 = 5;
+
+const GRAVITY: f64 = 0.04;
+const DRAG: f64 = 0.98;
+/// What is left of its way across when it tries to land.
+const LANDING_SLOWDOWN: f64 = 0.7;
+/// Below this it is gone for good.
+const LOWEST: f64 = -500.0;
+/// The age a block pulled from a distance is kept at, so that it neither falls nor lands.
+pub const PULLED_AGE: i32 = -2;
+/// Less than this off the way asked for is rounding, not a collision.
+const TOUCH: f64 = 1.0e-5;
+
+/// What only the server knows of it.
+#[derive(Clone, Debug, Default, PartialEq, Wire)]
+struct Flying {
+    /// Not saved: after a reload it starts at 0 again.
+    age: i32,
+    /// The data of its block entity, for as long as it is not back in the world.
+    block_entity: Option<Compound>,
+}
+
+static FLYING: AttachmentType<Flying> = AttachmentType {
+    namespace: "gravity_gun",
+    name: "flying_block",
+    default: Flying::default,
+    codec: Some(AttachmentCodec {
+        encode: |flying| {
+            let mut saved = Compound::new();
+            if let Some(data) = &flying.block_entity {
+                saved.insert("tileEntity".into(), Tag::Compound(data.clone()));
+            }
+            Ok(saved)
+        },
+        decode: |saved| {
+            let block_entity = match saved.get(&"tileEntity".into()) {
+                Some(Tag::Compound(data)) => Some(data.clone()),
+                None => None,
+                _ => return Err(AttachmentError::Decode),
+            };
+            Ok(Flying {
+                age: 0,
+                block_entity,
+            })
+        },
+    }),
+    copy_on_death: false,
+    sync: false,
+};
+
+/// The block state it carries, as a structure file has it: `Name`, and `Properties` if the
+/// block has any. Empty until it is set. The client has it too: its renderer reads it here.
+pub static BLOCK_STATE: AttachmentType<Compound> = AttachmentType {
+    namespace: "gravity_gun",
+    name: "block_state",
+    default: Compound::new,
+    codec: Some(AttachmentCodec {
+        encode: |state| Ok(state.clone()),
+        decode: |saved| Ok(saved.clone()),
+    }),
+    copy_on_death: false,
+    sync: true,
+};
+
+struct FlyingBlock;
+
+impl EntityPartState for FlyingBlock {
+    type Data = Flying;
+    const DATA: &'static AttachmentType<Flying> = &FLYING;
+}
+
+#[mod_api::horizon_part]
+impl EntityPart for FlyingBlock {
+    fn general_entity_tick(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut GeneralEntityTickEvent<'_>,
+    ) {
+        tick(host, event.entity);
+    }
+}
+
+pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
+    if let Err(error) = r.declare_general_entity(
+        PATH,
+        GeneralEntityCategory::Misc,
+        SIZE,
+        SIZE,
+        GeneralSavePolicy::Save,
+        true,
+        TRACKING_CHUNKS,
+        UPDATE_INTERVAL,
+        1,
+        &[],
+    ) {
+        log::error!("{KIND} not declared: {error:?}");
+        return;
+    }
+    if let Err(error) = r.set_general_entity_pickable(PATH, true) {
+        log::error!("{KIND} cannot be aimed at: {error:?}");
+    }
+    if let Err(error) = r.set_general_entity_collidable(PATH, true) {
+        log::error!("{KIND} is not solid: {error:?}");
+    }
+    if let Err(error) = r.entity_part_with_state(KIND, FlyingBlock) {
+        log::error!("{error}");
+    }
+}
+
+/// Takes the block at `pos` out of the world and gives it back as an entity, with its state
+/// and all its block entity holds. Which blocks may be taken is the caller's to say.
+///
+/// All or nothing: with None the block is where it was, as it was.
+pub fn take_block(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<EntityRef> {
+    let state = level.block_state(&*host, pos)?;
+    let saved = host.block_state_nbt(state)?;
+    if is_air(&saved) {
+        return None;
+    }
+    let left_behind = host.block_state_id(left_behind(&saved))?;
+    let block_entity = match host.block_entity(level, pos) {
+        // One that cannot be read must not be lost: then the block stays.
+        Some(entity) => Some(entity.data(&*host)?),
+        None => None,
+    };
+    let feet = [
+        f64::from(pos[0]) + 0.5,
+        f64::from(pos[1]),
+        f64::from(pos[2]) + 0.5,
+    ];
+    let original = block_entity.clone();
+    let entity = host.transaction(|host, _| {
+        let spawn = EntitySpawn::new(SpawnBody::General);
+        let entity = level.spawn_entity(host, KIND, feet, &spawn).ok_or(())?;
+        let holder = Holder::Entity(entity.id());
+        let had_data = block_entity.is_some();
+        let flying = Flying {
+            age: 0,
+            block_entity,
+        };
+        let taken = BLOCK_STATE.set(host, holder, as_taken(saved)).is_ok()
+            && FLYING.set(host, holder, flying).is_ok()
+            // First, or the block would spill what the entity already carries.
+            && (!had_data || level.remove_block_entity(host, pos))
+            && level.set_block(host, pos, left_behind, update()) == Ok(true);
+        if taken {
+            Ok(entity)
+        } else {
+            entity.discard(host);
+            Err(())
+        }
+    });
+    let entity = entity.ok()?;
+    if entity.position(&*host).is_some() {
+        return Some(entity);
+    }
+    // Another mod kept it out of the world, which only shows now.
+    log::warn!("{KIND} was not let in at {pos:?}: the block is put back");
+    if level.set_block(host, pos, state, update()) == Ok(true)
+        && let Some(data) = original
+    {
+        put_back(host, level, pos, &data);
+    }
+    None
+}
+
+/// Sets how old a block in flight is: from below 0 it does not fall or land until it is past
+/// 0 again. False when `entity` is not one.
+pub fn set_age(host: &mut dyn ServerHost, entity: EntityRef, age: i32) -> bool {
+    is_flying_block(&*host, entity)
+        && FlyingBlock::edit_state(host, entity, |_, flying| flying.age = age).is_ok()
+}
+
+/// Whether `entity` is a block in flight.
+pub fn is_flying_block(host: &dyn Host, entity: EntityRef) -> bool {
+    entity.kind(host).is_some_and(|kind| kind.id(host) == KIND)
+}
+
+fn update() -> BlockUpdateFlags {
+    BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS
+}
+
+fn name(state: &Compound) -> Option<String> {
+    text(state, "Name")
+}
+
+fn text(data: &Compound, key: &str) -> Option<String> {
+    match data.get(&key.into())? {
+        Tag::String(value) => value.to_string().ok(),
+        _ => None,
+    }
+}
+
+fn property(state: &Compound, key: &str) -> Option<String> {
+    match state.get(&"Properties".into())? {
+        Tag::Compound(properties) => text(properties, key),
+        _ => None,
+    }
+}
+
+fn is_air(state: &Compound) -> bool {
+    matches!(
+        name(state).as_deref(),
+        None | Some("minecraft:air" | "minecraft:cave_air" | "minecraft:void_air")
+    )
+}
+
+/// What stands in its place once the block is taken.
+fn left_behind(state: &Compound) -> &'static str {
+    if property(state, "waterlogged").as_deref() == Some("true") {
+        "minecraft:water"
+    } else {
+        "minecraft:air"
+    }
+}
+
+/// The state a block has once it is alone: dry, and half of a double chest is a whole one.
+fn as_taken(mut state: Compound) -> Compound {
+    // Slabs have a `type` as well, but never these.
+    let half = matches!(property(&state, "type").as_deref(), Some("left" | "right"));
+    let wet = property(&state, "waterlogged").is_some();
+    if let Some(Tag::Compound(properties)) = state.get(&"Properties".into()) {
+        let mut properties = properties.clone();
+        if half {
+            properties.insert("type".into(), Tag::String("single".into()));
+        }
+        if wet {
+            properties.insert("waterlogged".into(), Tag::String("false".into()));
+        }
+        state.insert("Properties".into(), Tag::Compound(properties));
+    }
+    state
+}
+
+/// Where the block is in its flight, after its move and before it lands.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Step {
+    velocity: [f64; 3],
+    lands: bool,
+}
+
+/// One tick's numbers: `asked` is its velocity, `moved` how far it got by it, `free` whether
+/// nobody holds it and it is old enough to fall.
+fn step(asked: [f64; 3], moved: [f64; 3], free: bool, mode: BlockMode) -> Step {
+    let stopped: [bool; 3] = std::array::from_fn(|i| (asked[i] - moved[i]).abs() > TOUCH);
+    let mut velocity: [f64; 3] = std::array::from_fn(|i| if stopped[i] { 0.0 } else { asked[i] });
+    let mut lands = false;
+    if free {
+        velocity[1] -= GRAVITY;
+        lands = match mode {
+            BlockMode::Falls => stopped[1] && asked[1] < 0.0,
+            BlockMode::Snaps => stopped.contains(&true),
+            BlockMode::Floats => true,
+        };
+        if lands {
+            velocity[0] *= LANDING_SLOWDOWN;
+            velocity[2] *= LANDING_SLOWDOWN;
+        }
+    }
+    Step {
+        velocity: velocity.map(|v| v * DRAG),
+        lands,
+    }
+}
+
+/// What becomes of a block that lands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Landing {
+    /// A piston is moving through its cell: it tries again.
+    Wait,
+    Place,
+    Drop,
+}
+
+/// `there` is the block in its cell, none outside the world's height.
+fn landing(block: &str, there: Option<&str>, replaceable: bool, survives: bool) -> Landing {
+    match there {
+        Some("minecraft:moving_piston") => Landing::Wait,
+        Some(there) if there != block && replaceable && survives => Landing::Place,
+        _ => Landing::Drop,
+    }
+}
+
+fn middle(feet: [f64; 3]) -> [f64; 3] {
+    [feet[0], feet[1] + MIDDLE, feet[2]]
+}
+
+fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
+    let (Some(level), Some(feet)) = (entity.level(&*host), entity.position(&*host)) else {
+        return;
+    };
+    let carried = BLOCK_STATE.get(host, Holder::Entity(entity.id())).ok();
+    let state = carried
+        .as_ref()
+        .and_then(|carried| host.block_state_from_nbt(carried));
+    let (Some(carried), Some(state)) = (carried, state) else {
+        log::warn!("{KIND} at {feet:?} removed: its block no longer exists");
+        entity.discard(host);
+        return;
+    };
+    if middle(feet)[1] < LOWEST {
+        entity.discard(host);
+        return;
+    }
+    let aged = FlyingBlock::edit_state(host, entity, |_, flying| {
+        flying.age = flying.age.saturating_add(1);
+        flying.age
+    });
+    let age = match aged {
+        Ok(age) => age,
+        Err(error) => {
+            log::error!("{KIND} at {feet:?} removed, its state is lost: {error}");
+            entity.discard(host);
+            return;
+        }
+    };
+
+    let asked = entity.velocity(&*host).unwrap_or_default();
+    // Not moved at all, it touched nothing either.
+    let moved = entity
+        .displace(host, asked, MoveCause::SelfMovement)
+        .unwrap_or(asked);
+    let held = entity
+        .uuid(host)
+        .is_some_and(|uuid| holding().is_held(uuid));
+    let step = step(asked, moved, !held && age > 0, settings().block_mode);
+    entity.set_velocity(host, step.velocity);
+    if step.lands
+        && let Some(feet) = entity.position(&*host)
+    {
+        land(host, level, entity, &carried, state, middle(feet));
+    }
+}
+
+/// Sets the block down in the cell of `at`, or drops it and what it holds there.
+fn land(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    entity: EntityRef,
+    carried: &Compound,
+    state: BlockState,
+    at: [f64; 3],
+) {
+    let pos = at.map(|c| c.floor() as i32);
+    let block = name(carried).unwrap_or_default();
+    let there = level.block_state(&*host, pos);
+    let there_name = level.block(&*host, pos).map(|key| key.id(&*host));
+    let replaceable = there.and_then(|there| host.block_states().replaceable(there)) == Some(true);
+    let survives = level.can_survive(&*host, pos, state) == Ok(true);
+    let landing = landing(&block, there_name.as_deref(), replaceable, survives);
+    if landing == Landing::Wait {
+        return;
+    }
+    // Out of the entity first, and the entity out of the world, so nothing is there twice.
+    let data = match FlyingBlock::edit_state(host, entity, |_, flying| flying.block_entity.take()) {
+        Ok(data) => data,
+        Err(error) => {
+            log::error!("{KIND} at {at:?} cannot land, its state is lost: {error}");
+            None
+        }
+    };
+    entity.discard(host);
+    let placed =
+        landing == Landing::Place && level.set_block(host, pos, state, update()) == Ok(true);
+    if !placed {
+        drop_item(host, level, &block, at);
+    }
+    if let Some(data) = data
+        && !(placed && put_back(host, level, pos, &data))
+    {
+        spill(host, level, &data, at);
+    }
+}
+
+/// Gives the block just set down its data. False when it did not take it.
+fn put_back(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], data: &Compound) -> bool {
+    let Some(entity) = host.block_entity(level, pos) else {
+        log::warn!("the block set down at {pos:?} keeps no data any more");
+        return false;
+    };
+    match entity.replace_data(host, data.clone()) {
+        Ok(true) => true,
+        // Nothing to change, or it does not take data at all.
+        Ok(false) => entity.data(&*host).as_ref() == Some(data),
+        Err(error) => {
+            log::error!("the block set down at {pos:?} lost its data: {error:?}");
+            false
+        }
+    }
+}
+
+fn drop_item(host: &mut dyn ServerHost, level: LevelRef, block: &str, [x, y, z]: [f64; 3]) {
+    let key = Identifier::parse(block)
+        .ok()
+        .and_then(|id| host.item_key(&id));
+    // A block without an item drops nothing.
+    if let Some(stack) = key.and_then(|key| ItemStack::new(key, 1))
+        && let Err(error) = level.spawn_item(host, x, y, z, stack, 10)
+    {
+        log::error!("{block} not dropped at {:?}: {error:?}", [x, y, z]);
+    }
+}
+
+/// Throws out what the block entity data `data` holds, in lots.
+fn spill(host: &mut dyn ServerHost, level: LevelRef, data: &Compound, at: [f64; 3]) {
+    for stack in contents(host, level, data, at) {
+        let count = stack.count();
+        // Drawn before anything spawns: a spawn draws from the same random.
+        let throws = level
+            .with_random(host, |random| {
+                let from = [(); 3].map(|()| f64::from(random.next_float() * 0.8 + 0.1));
+                let lots = lots(count, || random.next_int_bound(21).unwrap_or(0) as u32);
+                lots.into_iter()
+                    .map(|lot| {
+                        let push = [(); 3].map(|()| random.next_gaussian() * 0.05);
+                        (lot, from, [push[0], push[1] + 0.2, push[2]])
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_else(|| vec![(count, [0.5; 3], [0.0, 0.2, 0.0])]);
+        for (lot, from, push) in throws {
+            let mut stack = stack.clone();
+            if let Err(error) = stack.set_count(lot) {
+                log::error!("a lot of {lot} was not spilled at {at:?}: {error:?}");
+                continue;
+            }
+            let [x, y, z] = std::array::from_fn(|i| at[i] + from[i]);
+            let spawned = level.spawn_item_with_motion(host, x, y, z, stack, push, 0);
+            if !matches!(spawned, Ok(Some(_))) {
+                log::error!("a stack was not spilled at {at:?}");
+            }
+        }
+    }
+}
+
+/// A stack of `count` in lots of 10 to 30, the last one what is left; `roll` gives 0 to 20.
+fn lots(count: u32, mut roll: impl FnMut() -> u32) -> Vec<u32> {
+    let mut left = count;
+    let mut lots = Vec::new();
+    while left > 0 {
+        let lot = (roll() + 10).min(left);
+        left -= lot;
+        lots.push(lot);
+    }
+    lots
+}
+
+/// The stacks in the block entity data `data`; loot not rolled yet is rolled now.
+fn contents(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    data: &Compound,
+    at: [f64; 3],
+) -> Vec<ItemStack> {
+    if let Some(table) = unrolled(data) {
+        let rolled = level.roll_loot(host, &table, at, None, None);
+        return rolled.ok().flatten().unwrap_or_else(|| {
+            log::warn!("no loot table {table} for the block that came down at {at:?}");
+            Vec::new()
+        });
+    }
+    saved_items(data)
+        .filter_map(|item| {
+            let stack = read_stack(host, item);
+            if stack.is_none() {
+                log::warn!("an item that no longer exists was not spilled at {at:?}");
+            }
+            stack
+        })
+        .collect()
+}
+
+/// The loot table a container is still to be filled from.
+fn unrolled(data: &Compound) -> Option<String> {
+    if data.get(&"Items".into()).is_some() {
+        return None;
+    }
+    text(data, "LootTable")
+}
+
+fn saved_items(data: &Compound) -> impl Iterator<Item = &Compound> {
+    let items = match data.get(&"Items".into()) {
+        Some(Tag::List(items)) => items.as_slice(),
+        _ => &[],
+    };
+    items.iter().filter_map(|item| match item {
+        Tag::Compound(item) => Some(item),
+        _ => None,
+    })
+}
+
+fn saved_count(item: &Compound) -> u32 {
+    match item.get(&"count".into()) {
+        Some(Tag::Int(count)) => u32::try_from(*count).unwrap_or(0),
+        Some(Tag::Byte(count)) => u32::try_from(*count).unwrap_or(0),
+        _ => 1,
+    }
+}
+
+fn read_stack(host: &dyn ServerHost, item: &Compound) -> Option<ItemStack> {
+    let id = Identifier::parse(&text(item, "id")?).ok()?;
+    let mut stack = ItemStack::new(host.item_key(&id)?, saved_count(item))?;
+    if let Some(Tag::Compound(components)) = item.get(&"components".into())
+        && let Err(error) = stack.set_components(components.clone())
+    {
+        log::error!("the components of a spilled {id:?} were lost: {error:?}");
+    }
+    Some(stack)
+}
+
+/// The block state `entity` carries, as the client got it from the server; None until then.
+pub fn carried_state(host: &dyn ClientHost, entity: EntityRef) -> Option<Compound> {
+    let states = host.query(&BLOCK_STATE).ok()?;
+    let state = states.get(AttachmentHolder::Entity(entity)).ok()??;
+    (!state.is_empty()).then_some(state)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const CHEST: &str = "minecraft:chest";
+
+    fn compound<const N: usize>(entries: [(&str, Tag); N]) -> Compound {
+        entries
+            .into_iter()
+            .map(|(key, tag)| (key.into(), tag))
+            .collect()
+    }
+
+    fn state(name: &str, properties: &[(&str, &str)]) -> Compound {
+        let mut state = compound([("Name", Tag::String(name.into()))]);
+        if !properties.is_empty() {
+            let properties = properties
+                .iter()
+                .map(|&(key, value)| (key.into(), Tag::String(value.into())))
+                .collect();
+            state.insert("Properties".into(), Tag::Compound(properties));
+        }
+        state
+    }
+
+    fn close(actual: [f64; 3], expected: [f64; 3]) {
+        for (a, e) in actual.into_iter().zip(expected) {
+            assert!((a - e).abs() < 1.0e-9, "{actual:?} is not {expected:?}");
+        }
+    }
+
+    #[test]
+    fn falls_by_gravity_then_drag() {
+        let first = step([0.0; 3], [0.0; 3], true, BlockMode::Falls);
+        close(first.velocity, [0.0, -0.0392, 0.0]);
+        assert!(!first.lands);
+        let second = step(first.velocity, first.velocity, true, BlockMode::Falls);
+        close(second.velocity, [0.0, -0.077616, 0.0]);
+        assert!(!second.lands);
+    }
+
+    #[test]
+    fn held_or_young_it_only_slows_down() {
+        for mode in [BlockMode::Falls, BlockMode::Snaps, BlockMode::Floats] {
+            let step = step([1.0, 0.5, -1.0], [1.0, 0.5, -1.0], false, mode);
+            close(step.velocity, [0.98, 0.49, -0.98]);
+            assert!(!step.lands);
+        }
+        assert!(!step([0.0, -1.0, 0.0], [0.0; 3], false, BlockMode::Falls).lands);
+    }
+
+    #[test]
+    fn the_ground_a_wall_and_the_air_by_mode() {
+        let lands = |asked, moved| {
+            [BlockMode::Falls, BlockMode::Snaps, BlockMode::Floats]
+                .map(|mode| step(asked, moved, true, mode).lands)
+        };
+        // On the ground, against a wall, against a ceiling, in the air.
+        assert_eq!(lands([0.0, -0.5, 0.0], [0.0, -0.2, 0.0]), [true; 3]);
+        assert_eq!(lands([0.5, 0.0, 0.0], [0.1, 0.0, 0.0]), [false, true, true]);
+        assert_eq!(lands([0.0, 0.5, 0.0], [0.0, 0.1, 0.0]), [false, true, true]);
+        assert_eq!(lands([0.5; 3], [0.5; 3]), [false, false, true]);
+    }
+
+    #[test]
+    fn landing_slows_it_and_a_collision_stops_its_axis() {
+        let ground = step([1.0, -0.5, -1.0], [1.0, 0.0, -1.0], true, BlockMode::Falls);
+        close(ground.velocity, [0.686, -0.0392, -0.686]);
+        let wall = step([1.0, 0.0, 1.0], [0.3, 0.0, 1.0], true, BlockMode::Falls);
+        close(wall.velocity, [0.0, -0.0392, 0.98]);
+    }
+
+    #[test]
+    fn lands_only_where_it_may_stand_in_place_of_something_else() {
+        let at = |there, replaceable, survives| landing(CHEST, there, replaceable, survives);
+        assert_eq!(at(Some("minecraft:air"), true, true), Landing::Place);
+        assert_eq!(at(Some("minecraft:air"), true, false), Landing::Drop);
+        assert_eq!(at(Some("minecraft:torch"), false, true), Landing::Drop);
+        assert_eq!(at(Some(CHEST), true, true), Landing::Drop);
+        assert_eq!(at(None, false, false), Landing::Drop);
+        let piston = Some("minecraft:moving_piston");
+        assert_eq!(at(piston, false, true), Landing::Wait);
+    }
+
+    #[test]
+    fn on_a_slab_its_cell_is_the_slabs() {
+        assert_eq!(middle([0.5, 64.5, 0.5])[1].floor(), 64.0);
+        assert_eq!(middle([0.5, 65.0, 0.5])[1].floor(), 65.0);
+    }
+
+    #[test]
+    fn half_a_double_chest_is_taken_whole_and_dry() {
+        let half = state(
+            CHEST,
+            &[
+                ("facing", "east"),
+                ("type", "left"),
+                ("waterlogged", "true"),
+            ],
+        );
+        assert_eq!(left_behind(&half), "minecraft:water");
+        let whole = state(
+            CHEST,
+            &[
+                ("facing", "east"),
+                ("type", "single"),
+                ("waterlogged", "false"),
+            ],
+        );
+        assert_eq!(as_taken(half), whole);
+        assert_eq!(left_behind(&whole), "minecraft:air");
+    }
+
+    #[test]
+    fn other_states_are_taken_as_they_are() {
+        for state in [
+            state("minecraft:oak_log", &[("axis", "x")]),
+            state(
+                "minecraft:oak_slab",
+                &[("type", "top"), ("waterlogged", "false")],
+            ),
+            state("minecraft:stone", &[]),
+        ] {
+            assert_eq!(as_taken(state.clone()), state);
+        }
+    }
+
+    #[test]
+    fn lots_hold_10_to_30_and_lose_nothing() {
+        assert_eq!(lots(64, || 0), [10, 10, 10, 10, 10, 10, 4]);
+        assert_eq!(lots(64, || 20), [30, 30, 4]);
+        assert_eq!(lots(1, || 20), [1]);
+        assert!(lots(0, || 20).is_empty());
+    }
+
+    #[test]
+    fn a_chest_rolls_its_loot_only_while_it_has_no_items() {
+        let table = || Tag::String("minecraft:chests/simple_dungeon".into());
+        let full = compound([("LootTable", table())]);
+        assert_eq!(
+            unrolled(&full).as_deref(),
+            Some("minecraft:chests/simple_dungeon")
+        );
+        let opened = compound([("LootTable", table()), ("Items", Tag::List(vec![]))]);
+        assert_eq!(unrolled(&opened), None);
+        assert_eq!(unrolled(&Compound::new()), None);
+    }
+
+    #[test]
+    fn reads_the_items_saved() {
+        let item = compound([
+            ("id", Tag::String("minecraft:diamond".into())),
+            ("count", Tag::Int(5)),
+        ]);
+        let data = compound([("Items", Tag::List(vec![Tag::Compound(item.clone())]))]);
+        assert_eq!(saved_items(&data).collect::<Vec<_>>(), [&item]);
+        assert_eq!(saved_count(&item), 5);
+        assert_eq!(saved_count(&Compound::new()), 1);
+        assert_eq!(saved_items(&Compound::new()).count(), 0);
+    }
+
+    #[test]
+    fn saves_its_contents_but_not_its_age() {
+        let codec = FLYING.codec.as_ref().unwrap();
+        let data = compound([("LootTableSeed", Tag::Long(7))]);
+        for block_entity in [Some(data), None] {
+            let flying = Flying {
+                age: 40,
+                block_entity: block_entity.clone(),
+            };
+            let saved = (codec.encode)(&flying).unwrap();
+            let loaded = (codec.decode)(&saved).unwrap();
+            assert_eq!(
+                loaded,
+                Flying {
+                    age: 0,
+                    block_entity
+                }
+            );
+        }
+    }
+}
