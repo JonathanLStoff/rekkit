@@ -19,6 +19,9 @@ from collections import defaultdict
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import checkout  # noqa: E402
+
 MEDIA_EXTENSIONS = {
     "png", "jpg", "jpeg", "tga", "bmp", "gif", "ico",
     "ogg", "wav", "mus", "mp3", "mid", "midi"
@@ -278,6 +281,8 @@ def main() -> int:
         collected.append(args.jar)
     if args.dir:
         collected.append(args.dir)
+    # The original mods are in the main checkout's assets/; a worktree reads them there.
+    collected = [p if p.is_absolute() or p.exists() else checkout.shared(p.as_posix()) for p in collected]
 
     if not collected:
         parser.print_help()

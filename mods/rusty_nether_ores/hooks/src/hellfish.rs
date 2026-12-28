@@ -736,7 +736,8 @@ mod tests {
 
     #[test]
     fn the_type_file_has_the_same_numbers() {
-        let file = include_str!("../../content/data/rusty_nether_ores/horizon/entity_type/hellfish.json");
+        let file =
+            include_str!("../../content/data/rusty_nether_ores/horizon/entity_type/hellfish.json");
         let file: serde_json::Value = serde_json::from_str(file).unwrap();
         let of = |name: &str| file["attributes"][name].as_f64();
         assert_eq!(of("minecraft:max_health"), Some(HELLFISH_HEALTH));

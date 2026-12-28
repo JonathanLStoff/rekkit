@@ -300,8 +300,15 @@ def brief(bead: str, role: str | None) -> str:
     if not mod:
         return ""
     ticket = find_ticket(mod, tracker.label_value(issue, "key"))
-    return brief_for(mod, ticket, role or tracker.label_value(issue, "role"), issue.get("title", ""),
+    text = brief_for(mod, ticket, role or tracker.label_value(issue, "role"), issue.get("title", ""),
                      issue.get("description", ""))
+    scratch = WORK / "target" / "fleet" / "scratch" / bead
+    return text.rstrip("\n") + f"""
+
+## Scratch files
+Scripts and notes of your own go in `{scratch.as_posix()}/` (create it), never in the system's temp folder: other
+agents write there, and one has already run another's script by mistake.
+"""
 
 
 def main() -> int:

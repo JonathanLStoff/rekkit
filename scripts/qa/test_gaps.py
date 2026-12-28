@@ -49,6 +49,14 @@ def shows(proof, sc):
     return len(fills) >= 2
 
 
+def outline_blocks(mod):
+    """The blocks the mod's outline lists; None when there is no outline or it says nothing of blocks."""
+    try:
+        return json.loads((Path(__file__).resolve().parents[2] / "planning" / "mods" / f"{mod}.features.json").read_text(encoding="utf-8")).get("blocks")
+    except (OSError, ValueError):
+        return None
+
+
 def main():
     if len(sys.argv) < 2 or sys.argv[1].startswith("-"):
         raise SystemExit(__doc__)
@@ -56,6 +64,9 @@ def main():
     contract = load_contract(mod) or {}
     blocks = contract.get("blocks", [])
     if not blocks:
+        if contract.get("items") and outline_blocks(mod) == []:
+            print(f"{mod}: no blocks: nothing to prove")
+            return 0
         print(f"{mod}: no contract to read")
         return 2
     missing, need = Counter(), Counter()

@@ -341,7 +341,7 @@ def turns(blockstate: dict) -> bool:
 ACTING = ("interact", "use", "command", "wait", "ctl", "reload_chunk", "give", "equip", "hold", "use_item",
           "key", "tp", "look", "summon", "attack", "interact_entity", "damage", "fall", "jump_height",
           "walk_speed", "insert", "click_slot", "click_at", "place", "craft", "smelt", "state", "attribute", "blocks",
-          "build", "break", "remove", "data", "photo")
+          "build", "break", "remove", "data", "photo", "relog", "settings", "block_tag")
 OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_item", "expect_entity",
              "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo")
 
@@ -405,6 +405,29 @@ def vanilla_twin(name: str, vanilla: dict) -> str | None:
     return None
 
 
+def misplayed_steps(sc: dict) -> list[str]:
+    """Steps the harness may play differently from how they read: the place to look first when a scenario fails
+    though the mod seems right. Notes, not problems: many play as meant."""
+    import e2e_probes
+    width, depth, _ = e2e_probes.scenario_area(sc)
+    x_end, z_end = width - 3, max(3, depth - 3)
+    out = []
+    for i, st in enumerate(sc.get("steps", [])):
+        spots = {"setblock": st.get("setblock"), "tp": st.get("tp"), "summon": st.get("at") if "summon" in st else None}
+        for kind, at in spots.items():
+            if not isinstance(at, list) or len(at) < 3 or not all(isinstance(v, (int, float)) for v in at[:3]):
+                continue
+            x, _, z = at[:3]
+            if kind != "setblock" and (x % 1 == 0.5 or z % 1 == 0.5):
+                out.append(f"step {i}: {kind} at {at[:3]} is a block's edge: the harness adds 0.5 to x and z itself")
+            if kind != "tp" and not (-2 <= x <= x_end and -2 <= z <= z_end):
+                out.append(f"step {i}: {kind} at {at[:3]} is off the plot's floor (x -2..{x_end}, z -2..{z_end}): give a larger \"area\"")
+        text = json.dumps(st)
+        if "if items entity @e" in text and "Test failed" in text and "No entity" not in text:
+            out.append(f"step {i}: with no such entity the command answers \"No entity was found\", not \"Test failed\"")
+    return out
+
+
 def vacuous_scenario(sc: dict) -> str:
     """Why a scenario above level 1 proves nothing, or "". Level 1 is placement and may only place.
 
@@ -455,6 +478,11 @@ def vacuous_scenario(sc: dict) -> str:
         return (f"its only check is that the player still holds {', '.join(sorted(used))}, which is true when the item "
                 "does nothing: check what using it changes (the block it works on, its durability, a reading, a drop)")
     return ""
+
+
+def tab_item(entry: object) -> str:
+    """The item id of a creative tab's entry: a plain id, or a stack `{"id": ..., "components": {...}}`."""
+    return str(entry.get("id", "")) if isinstance(entry, dict) else str(entry)
 
 
 def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
@@ -532,6 +560,9 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f"{label} has no test level (\"level\": 1-6: {', '.join(f'{k} {v}' for k, v in LEVELS.items())})")
         if not any(k.startswith("expect") or "expect" in st for st in sc.get("steps", []) for k in st):
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author", f"{label} checks nothing (no expect step)")
+        if any("minecraft:air" in json.dumps(st["expect_blocks"]) for st in sc.get("steps", []) if "expect_blocks" in st):
+            problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith",
+                    f"{label} counts air with expect_blocks, which never counts it: use expect_block")
         vacuous = vacuous_scenario(sc)
         if vacuous:
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label} (level {sc.get('level')}) is "
@@ -661,14 +692,14 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         if ref["index"] is None:
             whole, ours = mod.sheets.sheet(ref["sheet"], None), mod.whole_texture(tex)
             if whole is None:
-                problem(name, "contract", "content-author", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
+                problem(name, "contract", "asset-smith", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
             elif ours is None or ours[:2] != whole[:2] or any(p != q and (p[3] or q[3]) for p, q in zip(ours[2], whole[2])):
                 problem(name, "texture", "asset-smith", f"{label}: {tex} is not {ref['sheet']}")
             return
         original = mod.sheets.sprite(ref)
         where = f"sprite {ref['index']} of {ref['sheet']}"
         if original is None:
-            problem(name, "contract", "content-author", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
+            problem(name, "contract", "asset-smith", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
             return
         if tex.startswith("minecraft:"):
             problem(name, "texture", "content-author", f"{label} is vanilla's {tex}; the original is {where}")
@@ -930,6 +961,13 @@ def main() -> int:
             print(f"{p['for']}: [{p['kind']} -> {p['owner']}] {p['why']}")
         if len(shown) < len(found):
             print(f"... {len(found) - len(shown)} more (VERBOSE=1 shows all; OWNER=<role> shows one role's).")
+        contract = load_contract(args.mod, args.contract or ROOT / "planning" / "mods" / f"{args.mod}.features.json") or {}
+        notes = [(sc.get("name", "?"), why) for sc in contract.get("scenarios", []) for why in misplayed_steps(sc)]
+        if notes and args.owner in (None, "test-smith"):
+            print(f"NOTE: {len(notes)} step(s) in {len({n for n, _ in notes})} scenario(s) may not play as they read; look here first "
+                  "when one fails though the mod seems right" + ("" if not args.limit else " (VERBOSE=1 shows all)") + ":")
+            for name, why in notes if not args.limit else notes[:3]:
+                print(f"  {name!r} {why}")
         who = f" for {args.owner}" if args.owner else ""
         print(f"{len(found)} contract problem(s){who} in {args.mod}." if found else f"{args.mod} matches its contract{who} (files only; the harness plays its scenarios).")
     return 1 if found else 0

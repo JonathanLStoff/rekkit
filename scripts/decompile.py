@@ -35,7 +35,7 @@ VINEFLOWER_SHA256 = "1dfcfe974395734fa467ce620661c7623d05ba83670de0529b1fbd63ff5
 VINEFLOWER_URL = (f"https://repo1.maven.org/maven2/org/vineflower/vineflower/{VINEFLOWER_VERSION}/"
                   f"vineflower-{VINEFLOWER_VERSION}.jar")
 TOOL = ROOT / ".cache" / "tools" / f"vineflower-{VINEFLOWER_VERSION}.jar"
-OUT = checkout.shared("assets") / "decompiled"
+OUT = checkout.MAIN / "assets" / "decompiled"
 
 
 def sha256(path: Path) -> str:

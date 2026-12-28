@@ -63,6 +63,8 @@ import package_hooks
 ROOT = Path(__file__).resolve().parents[1]
 
 TARGET_ROOT = pack_mod.TARGET_ROOT
+# What a test game's options.txt says. Nobody watches it, and the game draws 120 frames a second unless told otherwise.
+GAME_OPTIONS = f"onboardAccessibility:false\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\n"
 HORIZON_ROOT = checkout.shared("horizon")  # a worktree reads the main checkout's
 MODS_ROOT = ROOT / "mods"
 REPORT_DIR = TARGET_ROOT / "e2e-report"
@@ -192,7 +194,8 @@ def discover_mod_spec(mod_dir: Path) -> dict:
         for p in sorted(tab_dir.glob("*.json")):
             tdata = json.loads(p.read_text(encoding="utf-8"))
             creative_tabs.append({"id": f"{mod_id}:{p.stem}", "title": tdata.get("title", ""),
-                                  "icon": tdata.get("icon", ""), "items": tdata.get("items", [])})
+                                  "icon": contract_check.tab_item(tdata.get("icon", "")),
+                                  "items": [contract_check.tab_item(i) for i in tdata.get("items", [])]})
     lang_file = content_dir / "assets" / mod_id / "lang" / "en_us.json"
     lang = json.loads(lang_file.read_text(encoding="utf-8")) if lang_file.is_file() else {}
     for tab in creative_tabs:  # the title the tab's button shows
@@ -594,6 +597,8 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
     far = oz + max(3, depth - 3)
     width, _, height = probes.scenario_area(scenario)
     out = [{"stage": "10_scenario_pin", "cmd": "command", "args": {"command": f"forceload add {ox - 2} {oz - 2} {ox + width} {far}"}},
+           # Before the move: the floor comes after it, and a player the last scenario left in survival fell to death.
+           {"stage": "10_scenario_safe", "cmd": "command", "args": {"command": "gamemode creative"}},
            tp_step("10_scenario_go", ox + 0.5, oy, oz - 1.5), {"stage": "10_scenario_loads", "cmd": "wait", "args": {"ticks": 40}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "gamemode creative"}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "effect clear @s"}},
@@ -1051,7 +1056,7 @@ def build_game(stage: Path, rev: str, key: str) -> Path:
         cmd += ["-p", bin_package(stage, name), "--bin", name]
     if "mods" in client_toml.get("features", {}):
         cmd += ["--features", "horizon-client/mods"]
-    env = dict(os.environ, HORIZON_GAME_BUILD_ID=rev, CARGO_TARGET_DIR=str(target))
+    env = dict(os.environ, HORIZON_GAME_BUILD_ID=rev, CARGO_TARGET_DIR=str(target), CARGO_BUILD_JOBS=checkout.build_jobs(2))
     for var in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_INCREMENTAL"):
         env.pop(var, None)
     print(f"[setup] Building horizon-client + horizon-ctl ({profile}); the first build takes a while. "
@@ -1897,7 +1902,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         # A scratch game home, laid out as Horizon's own harnesses do (tools/agent_control_e2e.py).
         (work / ".local" / "horizon-client").mkdir(parents=True)
         link_dir(resources, work / ".local" / "horizon-client" / GAME_VERSION)
-        (work / "options.txt").write_text("onboardAccessibility:false\n", encoding="utf-8")
+        (work / "options.txt").write_text(GAME_OPTIONS, encoding="utf-8")
         (work / "horizon-extras.txt").write_text("agentControl:true\n", encoding="utf-8")
         (work / "horizon-mods").mkdir()
         for spec in specs:
@@ -1965,6 +1970,9 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
             else:
                 words = step_words(step, shots)
                 code, reply = ctl(*words, timeout=180)
+                if step["cmd"] == "close" and "use: respawn" in str(reply.get("error")):
+                    ctl("respawn")  # the death fails its own scenario, not every one after it
+                    ctl("wait", 20)
             entry = {"i": i, "stage": step["stage"], "cmd": " ".join(map(str, words)), "reply": reply}
             for key in ("block", "item", "entity", "feature", "recipe"):
                 if step.get(key):

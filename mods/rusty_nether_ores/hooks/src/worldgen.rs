@@ -451,7 +451,10 @@ mod tests {
         let modifier = data!("neoforge/biome_modifier/nether_veins.json");
         assert_eq!(modifier["type"], "neoforge:add_features");
         assert_eq!(modifier["biomes"], "#minecraft:is_nether");
-        let ids = ["rusty_nether_ores:ore_veins", "rusty_nether_ores:hellfish_veins"];
+        let ids = [
+            "rusty_nether_ores:ore_veins",
+            "rusty_nether_ores:hellfish_veins",
+        ];
         assert_eq!(modifier["features"], json!(ids));
         let features = [
             data!("worldgen/feature/ore_veins.json"),

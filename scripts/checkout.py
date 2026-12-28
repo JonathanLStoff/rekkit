@@ -7,9 +7,11 @@ their Java), the prepared game resources and the launcher's builds. Nothing here
 
   shared(rel)        this checkout's own copy when it has one, else the main checkout's
   machine_lock(name) one holder at a time on this machine, whichever checkout asks
+  build_jobs(share)  how many cores one build may use, so the player can still use the computer
 
 Usage:
   python3 scripts/checkout.py path horizon              # where this checkout finds it
+  python3 scripts/checkout.py jobs 2                    # CARGO_BUILD_JOBS for a build that gets half the cores
   python3 scripts/checkout.py lock horizon -- CMD...    # run CMD while no other checkout builds or runs the game
 """
 
@@ -41,6 +43,13 @@ def _main_checkout() -> Path:
 
 
 MAIN = _main_checkout()
+
+
+def build_jobs(share: int) -> str:
+    """CARGO_BUILD_JOBS for a build that gets 1/share of the cores: cargo takes them all by default, and several
+    agents build at once. The caller's own CARGO_BUILD_JOBS wins; a CI machine has nobody to leave room for."""
+    cores = os.cpu_count() or 4
+    return os.environ.get("CARGO_BUILD_JOBS") or str(cores if os.environ.get("CI") else max(2, cores // share))
 
 
 def filled(path: Path) -> bool:
@@ -117,6 +126,9 @@ def main() -> int:
     args = sys.argv[1:]
     if len(args) == 2 and args[0] == "path":
         print(shared(args[1]).as_posix())
+        return 0
+    if len(args) == 2 and args[0] == "jobs" and args[1].isdigit() and int(args[1]):
+        print(build_jobs(int(args[1])))
         return 0
     if len(args) > 3 and args[0] == "lock" and args[2] == "--":
         with machine_lock(args[1]):

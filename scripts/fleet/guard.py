@@ -113,6 +113,9 @@ REPORT_SHAPE = ('{"bead": "<id>", "role": "<role>", "status": "done|partial|bloc
 
 # ---------------------------------------------------------------- session state
 
+HANDED_OVER = "REKKIT_GUARD_HANDED_OVER"  # set for the guard another checkout's guard started
+
+
 def session_id(payload: dict) -> str | None:
     """The session, or in Claude Code a subagent of it, the hook was called for."""
     raw = payload.get("agent_id") or payload.get("session_id") or payload.get("conversationId")
@@ -772,7 +775,19 @@ def contract_differences(mod: str) -> int:
     return count
 
 
-def run_checks(units: set[str]) -> tuple[list[str], str]:
+def hooks_steps(units: set[str]) -> tuple[list[tuple[str, list]], list[str]]:
+    """The build steps of these mods' hooks crates, and the mods whose hooks cannot be built here (no Horizon
+    source). Only `make agent-gate` runs them: a first build takes minutes, more than a stop may wait."""
+    import checkout
+    mods = sorted(u for u in units if u.startswith("mods/") and (ROOT / u / "hooks" / "Cargo.toml").is_file())
+    if not (checkout.shared("horizon") / "crates" / "horizon-mod-api" / "Cargo.toml").is_file():
+        return [], mods
+    run = [sys.executable, "scripts/hooks_cargo.py"]
+    return [(u, [*run, u.split("/")[1], *cmd]) for u in mods
+            for cmd in (["fmt", "--check"], ["clippy", "--all-targets", "--", "-D", "warnings"], ["test"])], []
+
+
+def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> tuple[list[str], str]:
     """Failed mods/crates (of `units`, as mods/<id> and crates/<name>) and the end of their output: the
     syntax checks (rustfmt, clippy -D warnings, tests) and check-mods."""
     py = sys.executable
@@ -801,10 +816,12 @@ def run_checks(units: set[str]) -> tuple[list[str], str]:
                       (unit, [py, "scripts/e2e_harness.py", "--phase", "isolated", "--mod", name, "--dry-run"])]
     failed: list[str] = []
     log: list[str] = []
-    for unit, cmd in steps:
+    import checkout
+    env = {**os.environ, "CARGO_BUILD_JOBS": checkout.build_jobs(3)}
+    for unit, cmd in [*steps, *extra]:
         if unit in failed:
             continue
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
         if r.returncode:
             failed.append(unit)
             log += [f"$ {' '.join(map(str, cmd))}", *(r.stdout + r.stderr).strip().splitlines()[-40:]]
@@ -1003,6 +1020,25 @@ def prime(fmt: str, payload: dict) -> int:
     return 0
 
 
+def worktree_guard(payload: dict) -> Path | None:
+    """The guard of the git worktree the session works in, when that is not this checkout. A session started in the
+    main checkout and moved to a worktree still runs the main checkout's hooks, but its files, checks and reports
+    are the worktree's."""
+    if os.environ.get(HANDED_OVER) or not payload.get("cwd"):
+        return None
+    here = Path(str(payload["cwd"]))
+    top = next((d for d in (here, *here.parents) if (d / ".git").exists()), None)
+    if top is None or not (top / ".git").is_file() or top.resolve() == ROOT.resolve():
+        return None
+    try:
+        gitdir = Path((top / ".git").read_text(encoding="utf-8").partition("gitdir:")[2].strip())
+        ours = gitdir.parent.resolve() == (MAIN / ".git" / "worktrees").resolve()  # not a submodule or another repository
+    except OSError:
+        return None
+    guard = top / "scripts" / "fleet" / "guard.py"
+    return guard if ours and guard.is_file() else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("check", choices=["shell", "paths", "read", "spawn", "gate", "prime", "claim", "task", "stop"])
@@ -1065,6 +1101,9 @@ def main() -> int:
               "`make fleet-start MOD=<id>` clears this.")
         return 0
     payload = read_payload() if args.format != "plain" else {}
+    if args.format != "plain" and (guard := worktree_guard(payload)):
+        return subprocess.run([sys.executable, str(guard), *sys.argv[1:]], input=json.dumps(payload), text=True,
+                              encoding="utf-8", env={**os.environ, HANDED_OVER: "1", "PYTHONUTF8": "1"}).returncode
 
     if args.check == "prime":
         return prime(args.format, payload)
@@ -1076,7 +1115,10 @@ def main() -> int:
         elif args.format == "plain" or not session_id(payload):
             units = uncommitted()
         if args.format == "plain":
-            failed, log = run_checks(units)
+            hooks, unbuilt = hooks_steps(units)
+            failed, log = run_checks(units, hooks)
+            if unbuilt:
+                print(f"NOT CHECKED: the hooks crate of {', '.join(unbuilt)}: no Horizon source here.")
             print(f"Checks fail for {', '.join(failed)}.\n{log}" if failed else
                   f"Gate passed ({', '.join(sorted(units)) or 'no changes under mods/ or crates/'}).")
             return 1 if failed else 0
