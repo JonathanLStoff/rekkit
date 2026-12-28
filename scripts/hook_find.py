@@ -56,7 +56,7 @@ def declarations():
                     attrs.append(" ".join(part.strip() for part in lines[start:i + 1]))
                 elif m := FN.match(line):
                     start = i
-                    while i < len(lines) - 1 and not re.search(r"[;{]\s*$|[;{]", lines[i]):
+                    while i < len(lines) - 1 and "{" not in lines[i] and not lines[i].rstrip().endswith(";"):  # `[f64; 3]` ends nothing
                         i += 1
                     sig = "\n".join(part.rstrip() for part in lines[start:i + 1])
                     sig = re.split(r"\s*\{", sig)[0].rstrip(";").strip()
@@ -113,7 +113,33 @@ def find(words: list[str], limit: int) -> int:
     return 0  # an answer, not a failure
 
 
+def type_source(name: str) -> str | None:
+    """A struct, enum or type alias of the vocabulary, with its doc and body."""
+    start = re.compile(rf"^\s*pub\s+(?:struct|enum|type|trait)\s+{re.escape(name)}\b")
+    for path in sorted(VOCAB.rglob("*.rs")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if not start.match(line):
+                continue
+            first = i
+            while first and lines[first - 1].strip().startswith(("///", "#[")):
+                first -= 1
+            end = i
+            if not line.rstrip().endswith(";"):
+                indent = line[:len(line) - len(line.lstrip())]
+                while end < len(lines) - 1 and lines[end].rstrip() not in (indent + "}", indent + ");"):
+                    end += 1
+            body = lines[first:end + 1]
+            more = [f"    ... {len(body) - 80} more lines"] if len(body) > 80 else []
+            return "\n".join([f"{path.relative_to(VOCAB.parents[3]).as_posix()}:{i + 1}", *body[:80], *more])
+    return None
+
+
 def show(name: str) -> int:
+    if name[:1].isupper():
+        source = type_source(name)
+        print(source or f"No type of the hook vocabulary is called {name}.")
+        return 0 if source else 1
     matches = [d for d in declarations() if d["name"] == name]
     for d in matches:
         print(f"{d['file']}:{d['line']}  [{d['kind']}]")
@@ -121,6 +147,10 @@ def show(name: str) -> int:
         if d["hook"]:
             print(f"  {d['hook'][:600]}")
         print(f"  {d['sig']}\n")
+    types = sorted({t for d in matches for t in re.findall(r"\b[A-Z]\w+", d["sig"])}
+                   - {"Option", "Vec", "Result", "String", "Box", "Self", "Some", "None"})
+    if types:
+        print(f"Types: {', '.join(types)} (hook-show NAME=<type> prints one)")
     if not matches:
         print(f"No hook or host method is called {name}: make hook-find TEXT=...")
         return 1
