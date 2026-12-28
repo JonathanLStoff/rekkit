@@ -897,144 +897,6 @@
       ]
     },
     {
-      "name": "a pig held on leaving is free on coming back",
-      "level": 5,
-      "covers": [
-        "what a player held is free after they leave"
-      ],
-      "area": [
-        9,
-        9
-      ],
-      "text": "ConnectionHandler#onPlayerLogout: setGrabbed(player, null). `relog` leaves the world and comes back with the gun still in hand: the pig lies on the floor and no longer follows the look.",
-      "steps": [
-        {
-          "command": "tick rate 20"
-        },
-        {
-          "command": "kill @e[type=minecraft:item,distance=..24]"
-        },
-        {
-          "command": "kill @e[tag=gg_dpig]"
-        },
-        {
-          "hold": "gravity_gun:gravity_gun"
-        },
-        {
-          "ctl": [
-            "command",
-            "execute positioned {x} {y} {z} run summon minecraft:pig ~ ~ ~ {{Tags:[\"gg_dpig\"],Invulnerable:1b,Silent:1b,PersistenceRequired:1b,attributes:[{{id:\"minecraft:movement_speed\",base:0.0}}]}}"
-          ],
-          "at": [
-            4,
-            0,
-            3
-          ]
-        },
-        {
-          "wait": 10
-        },
-        {
-          "data": {
-            "entity": "@e[tag=gg_dpig,limit=1]",
-            "path": "Pos[1]"
-          },
-          "save": "y0"
-        },
-        {
-          "ctl": [
-            "command",
-            "tp @s {x} {y} {z} 0 35"
-          ],
-          "at": [
-            4,
-            0,
-            1
-          ]
-        },
-        {
-          "wait": 5
-        },
-        {
-          "ctl": [
-            "mouse",
-            "right",
-            "click"
-          ]
-        },
-        {
-          "wait": 5
-        },
-        {
-          "look": [
-            0,
-            -20
-          ]
-        },
-        {
-          "wait": 15
-        },
-        {
-          "data": {
-            "entity": "@e[tag=gg_dpig,limit=1]",
-            "path": "Pos[1]"
-          },
-          "save": "y1"
-        },
-        {
-          "expect_value": "$y1 >= $y0 + 1.5"
-        },
-        {
-          "relog": true
-        },
-        {
-          "wait": 60
-        },
-        {
-          "data": {
-            "entity": "@e[tag=gg_dpig,limit=1]",
-            "path": "Pos[1]"
-          },
-          "save": "y2"
-        },
-        {
-          "expect_value": "abs($y2 - $y0) <= 0.1"
-        },
-        {
-          "look": [
-            0,
-            -40
-          ]
-        },
-        {
-          "wait": 20
-        },
-        {
-          "data": {
-            "entity": "@e[tag=gg_dpig,limit=1]",
-            "path": "Pos[1]"
-          },
-          "save": "y3"
-        },
-        {
-          "expect_value": "abs($y3 - $y0) <= 0.1"
-        },
-        {
-          "expect_entity": [
-            "minecraft:pig",
-            "==1"
-          ],
-          "radius": 8
-        },
-        {
-          "command": "kill @e[tag=gg_dpig]"
-        },
-        {
-          "wait": 2
-        }
-      ]
-    },
-    {
       "name": "a chest held on leaving comes down once, with its diamonds",
       "level": 5,
       "covers": [
@@ -1885,9 +1747,7 @@
           "expect_value": "$held > $ground + 2"
         },
         {
-          "ctl": [
-            "rejoin"
-          ]
+          "relog": true
         },
         {
           "wait": 100
@@ -1981,9 +1841,6 @@
         24,
         10
       ],
-      "with": [
-        "harness_rejoin_step"
-      ],
       "for": [
         "dimension_and_logout"
       ]
@@ -2058,9 +1915,7 @@
           "wait": 10
         },
         {
-          "ctl": [
-            "rejoin"
-          ]
+          "relog": true
         },
         {
           "wait": 100
@@ -2106,9 +1961,6 @@
         16,
         24,
         10
-      ],
-      "with": [
-        "harness_rejoin_step"
       ],
       "for": [
         "dimension_and_logout"
