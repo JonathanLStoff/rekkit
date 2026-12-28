@@ -29,6 +29,7 @@ MIXINS = "4b21053b491513f3991272cca1898e39889de06c"
 API = ".horizon/sdk/api/crates/horizon-mod-api"
 
 
+KNOWN = ("serde", "serde_json")  # what every packaged crate gets
 # What serde brings in. The launcher refuses a mod that moves a package the game has locked.
 SHARED = ("serde_core", "serde_derive", "itoa", "memchr", "zmij", "syn", "quote", "proc-macro2", "unicode-ident", "log")
 
@@ -202,14 +203,13 @@ def main() -> None:
     api = f'mod_api = {{ package = "horizon-mod-api", path = "../../{API}" }}\n'
     core = shared("rekkit_core", "..")
     local_crate("rekkit_hooks", REPO / "crates" / "rekkit_hooks", f'{api}{core}{serde}log = "={pin["log"]}"\n')
-    known = ("serde", "serde_json")
-    own = own_crates(MOD / "Cargo.toml", pin, known)
+    own = own_crates(MOD / "Cargo.toml", pin, KNOWN)
     local_crate(ID, MOD, core + serde + "".join(own.values()))
-    hooks_own = own_crates(HOOKS / "Cargo.toml", pin, known + SHARED)
+    hooks_own = own_crates(HOOKS / "Cargo.toml", pin, KNOWN + SHARED)
     roots = tuple({**own, **hooks_own})
     # What those bring in is pinned like what serde brings in.
     brought = {pkg["name"]: pkg["version"] for pkg in locked_with(packages, roots)}
-    brought = {name: version for name, version in brought.items() if name not in (*known, *SHARED, *hooks_own)}
+    brought = {name: version for name, version in brought.items() if name not in (*KNOWN, *SHARED, *hooks_own)}
     copy_code(HOOKS / "src", OUT / "src")
     # The name the hooks crate calls the mod's own crate by.
     crates = tomllib.loads((HOOKS / "Cargo.toml").read_text(encoding="utf-8"))["dependencies"]
@@ -227,7 +227,7 @@ def main() -> None:
         + "".join(f'{name} = "={version}"\n' for name, version in brought.items()),
         encoding="utf-8",
     )
-    write_cargo_lock(packages, known + SHARED + roots)
+    write_cargo_lock(packages, KNOWN + SHARED + roots)
     print(OUT)
 
 
