@@ -29,7 +29,7 @@ COMPLETE ?= 0
 export CURSEFORGE_API_KEY
 
 .PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
-	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find hook-find hook-show art play horizon-baseline horizon-status horizon-pull pull \
+	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find hook-find hook-show hooks-cargo art play horizon-baseline horizon-status horizon-pull pull \
 	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit registry-bundle
 
 all: tekkit direwolf20 agrarian voltz
@@ -307,6 +307,10 @@ hook-find:
 hook-show:
 	$(PYTHON) scripts/hook_find.py show "$(NAME)"
 
+# cargo on a mod's hooks crate; in a worktree against the main checkout's horizon/
+hooks-cargo:
+	$(PYTHON) scripts/hooks_cargo.py "$(MOD)" $(or $(CMD),test)
+
 art:
 	$(PYTHON) scripts/art.py --mod $(MOD) $(ARGS)
 	$(if $(wildcard mods/$(MOD)/art/gui.json),$(PYTHON) scripts/gui_art.py --mod $(MOD) $(ARGS),)
@@ -410,6 +414,8 @@ make java-outline DIR=<decompiled> [GREP=<regex>] [ARGS=--classes|--consts]
 make java-show DIR=<decompiled> MEMBER=<Class#method|Class:120-180> / java-find DIR=<d> TEXT=<name>
                       One member's source / where a name occurs
 make hook-find TEXT="<words>" / hook-show NAME=<hook or host method>
+make hooks-cargo MOD=<id> [CMD="test"]
+                      cargo on the mod's hooks crate (test, "clippy --all-targets -- -D warnings"), also in a worktree
                       The engine's hooks and host methods that match / one's declaration, doc and uses in our mods
 make version-sync [MOD=<id>] [ARGS=--check]
                       Changed mods/core one patch version ahead of their last commit (once; later work bundles in)
