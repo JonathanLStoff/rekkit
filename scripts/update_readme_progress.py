@@ -27,8 +27,15 @@ def mark(ok: bool) -> str:
 
 def main() -> int:
     names = json.loads(NAMES_PATH.read_text(encoding="utf-8"))
+    readme = README_PATH.read_bytes().decode("utf-8")
+    eol = "\r\n" if "\r\n" in readme else "\n"
     completed = set()
-    if COMPLETED_PATH.is_file():
+    # The list is a private file. Where it is missing, nothing is known about parity: the table keeps its marks.
+    known = COMPLETED_PATH.is_file()
+    before = {row[0]: row[3] == "✅" for row in
+              ([cell.strip() for cell in line.strip().strip("|").split("|")] for line in readme.splitlines()
+               if line.startswith("| ")) if len(row) == 6}
+    if known:
         for ln in COMPLETED_PATH.read_text(encoding="utf-8", errors="replace").splitlines():
             tok = ln.strip().split()[0] if ln.strip() else ""
             if tok and not tok.startswith("#"):
@@ -54,7 +61,8 @@ def main() -> int:
         )
         planned = (PLAN_ROOT / f"{new_id}.md").is_file() or (PLAN_ROOT / f"{orig_id}.md").is_file()
         code_done = bool(mod_dir and (mod_dir / "hooks" / "Cargo.toml").is_file() and (mod_dir / "src").is_dir())
-        parity = bool(mod_dir and (mod_dir.name in completed or orig_id in completed or new_id in completed))
+        parity = bool(mod_dir and ((mod_dir.name in completed or orig_id in completed or new_id in completed)
+                                   if known else before.get(disp)))
         assets_done = bool(mod_dir and (mod_dir / "content" / "assets").is_dir() and len(rp.original_assets(mod_dir)) == 0)
         done = bool(mod_dir and rp.brand_approved(mod_dir) and assets_done and parity)
         lines.append(
@@ -66,12 +74,11 @@ def main() -> int:
             lines.append(f"- **{disp}**" + (f" — {note}" if note else ""))
     lines.append(END)
 
-    readme = README_PATH.read_text(encoding="utf-8")
     if START not in readme or END not in readme:
         print("README.md is missing MOD-PROGRESS markers.", file=sys.stderr)
         return 1
-    updated = re.sub(rf"{re.escape(START)}.*?{re.escape(END)}", "\n".join(lines), readme, flags=re.S)
-    README_PATH.write_text(updated, encoding="utf-8")
+    updated = re.sub(rf"{re.escape(START)}.*?{re.escape(END)}", eol.join(lines), readme, flags=re.S)
+    README_PATH.write_bytes(updated.encode("utf-8"))
     print(f"Updated README.md mod progress table ({active_count} active, {len(planned_later)} planned for later).")
     return 0
 
