@@ -40,6 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import atlas_sprites  # noqa: E402
 import checkout  # noqa: E402
 from art import read_png  # noqa: E402
 
@@ -176,6 +177,7 @@ class Mod:
         amap_path = self.dir / "asset-map.json"
         self.amap = json.loads(amap_path.read_text(encoding="utf-8")) if amap_path.is_file() else {}
         self.sheets = Sheets(self.dir, self.amap)
+        self.made, _ = atlas_sprites.read(self.dir)  # what is wrong there, check-mods says
 
     def json(self, path: Path) -> dict:
         try:
@@ -244,6 +246,10 @@ def derived_problem(mod: "Mod", tex: str, ref: str, alpha: int) -> str | None:
     """Why `tex` is not vanilla's `ref` drawn at `alpha` (0-255), which the original's renderer blends; None when it is.
     Every pixel vanilla draws must have its exact colour and that alpha. Without prepared resources there is no
     vanilla texture to compare with: then asset-map.json must say it was made from it."""
+    if entry := mod.made.get(tex):  # made while the game loads, from the player's own textures
+        if (entry["texture"], entry["alpha"]) != (ref, alpha):
+            return f"{tex} is made from {entry['texture']} at alpha {entry['alpha']}; the original draws {ref} at {alpha} of 255"
+        return None
     ours = mod.whole_texture(tex)
     if ours is None:
         return f"{tex} is no texture of this mod; the original draws vanilla's {ref} at alpha {alpha} of 255"
@@ -341,7 +347,7 @@ def turns(blockstate: dict) -> bool:
 ACTING = ("interact", "use", "command", "wait", "ctl", "reload_chunk", "give", "equip", "hold", "use_item",
           "key", "tp", "look", "summon", "attack", "interact_entity", "damage", "fall", "jump_height",
           "walk_speed", "insert", "click_slot", "click_at", "place", "craft", "smelt", "state", "attribute", "blocks",
-          "build", "break", "remove", "data", "photo", "relog", "settings", "block_tag")
+          "build", "break", "remove", "data", "photo", "relog", "settings", "block_tag", "resource_pack")
 OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_item", "expect_entity",
              "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo")
 
