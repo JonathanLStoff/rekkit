@@ -156,7 +156,7 @@ class Session:
         if not self.path:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"fleet": self.fleet, "tasks": self.tasks, "role": self.role,
+        self.path.write_text(json.dumps({"fleet": self.fleet, "tasks": self.tasks, "role": self.role, "checkout": str(ROOT),
                                          "touched": sorted(self.touched), "idle_stops": self.idle_stops,
                                          "progress": self.progress,
                                          "last_seen": self.last_seen, "reads": self.reads,
@@ -541,6 +541,15 @@ def tracker_text_removed(text: str) -> str:
     return "".join(out)
 
 
+def mod_named(name: str) -> str | None:
+    """The mod's id now (a rename moves it), None when there is no such mod. A tracker that cannot answer does
+    not free a conductor."""
+    try:
+        return tracker.current_name(name)
+    except tracker.TrackerError:
+        return name
+
+
 def check_shell(payload: dict) -> str | None:
     commands = strings_named(tool_input(payload), lambda k: k in ("command", "commandline", "cmd"))
     # A heredoc's body is text being written, not commands being run.
@@ -549,9 +558,9 @@ def check_shell(payload: dict) -> str | None:
         return ("Blocked by the Rekkit fleet guard: pushing, releasing, signing, submodule changes, "
                 "history rewrites and recursive deletes are for the human. Ask them to run it.")
     session = Session(payload)
-    if m := FLEET_START.search(text):
-        if session.fleet != m.group(1):
-            session.fleet, session.idle_stops, session.progress = m.group(1), 0, ""
+    if (m := FLEET_START.search(text)) and (mod := mod_named(m.group(1))):
+        if session.fleet != mod:
+            session.fleet, session.idle_stops, session.progress = mod, 0, ""
         # A conductor is never a role subagent: drop a bead it took by looking at a brief.
         session.tasks, session.role = [], None
         session.save()
@@ -581,13 +590,13 @@ def check_shell(payload: dict) -> str | None:
 def earlier_work(bead: str, limit: int = 40) -> str:
     """What earlier sessions did on a bead: its progress notes and the files they wrote."""
     out = []
-    notes = PROGRESS / f"{bead}.md"
-    if notes.is_file():
-        lines = [ln for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    lines = [ln for state in reversed(tracker.STATE_DIRS) if (notes := state / "progress" / f"{bead}.md").is_file()
+             for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    if lines:
         out += ["Progress notes:"] + [f"  {ln}" for ln in lines[-limit:]]
     files: dict[str, str] = {}
-    if JOURNAL.is_file():
-        for line in JOURNAL.read_text(encoding="utf-8", errors="replace").splitlines():
+    for journal_file in (f for state in reversed(tracker.STATE_DIRS) if (f := state / JOURNAL.name).is_file()):
+        for line in journal_file.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
                 e = json.loads(line)
             except ValueError:
@@ -734,8 +743,10 @@ def whole_java_read(payload: dict, paths: list[str]) -> str | None:
 INBOX_HINT = f"write your report to {tracker.INBOX}/<bead>.json as {REPORT_SHAPE}"
 
 
-def reported(bead: str) -> bool:
-    return (tracker.INBOX / f"{bead}.json").is_file() or any((tracker.INBOX / "done").glob(f"{bead}-*.json"))
+def reported(bead: str, checkout: str | None = None) -> bool:
+    """Whether the bead has a report, waiting or filed; `checkout`: the worktree its agent works in."""
+    boxes = {state / "inbox" for state in tracker.STATE_DIRS} | ({Path(checkout) / "target" / "fleet" / "inbox"} if checkout else set())
+    return any((box / f"{bead}.json").is_file() or any((box / "done").glob(f"{bead}-*.json")) for box in boxes)
 
 
 def uncommitted() -> set[str]:
@@ -808,8 +819,9 @@ def progress_mark() -> str:
     return hashlib.sha256(f"{newest}{reports}".encode()).hexdigest()[:16]
 
 
-def running_tasks() -> list[str]:
-    """Tasks that subagents took (`make fleet-task`) and have not reported on yet, while they still act."""
+def running_tasks(mod: str | None = None) -> list[str]:
+    """Tasks that subagents took (`make fleet-task`) and have not reported on yet, while they still act: every
+    checkout's (what the limit on subagents counts), or only those of the conductor of `mod` in this one."""
     now, out = time.time(), []
     for f in STATE.glob("*.json") if STATE.is_dir() else []:
         try:
@@ -817,17 +829,20 @@ def running_tasks() -> list[str]:
         except (OSError, ValueError):
             continue
         if now - (data.get("last_seen") or f.stat().st_mtime) < LIVE_WINDOW:
-            out += [t for t in data.get("tasks") or [] if not reported(t)]
+            if mod and data.get("checkout", str(ROOT)) != str(ROOT):
+                continue
+            out += [t for t in data.get("tasks") or [] if not reported(t, data.get("checkout"))
+                    and (not mod or tracker.mod_of(t) in (mod, tracker.CORE, None))]
     return sorted(set(out))
 
 
-def wait_for_reports(fully_idle: object) -> list[str]:
-    """Wait while subagents run and none has reported; the tasks still running when it stops waiting."""
+def wait_for_reports(mod: str, fully_idle: object) -> list[str]:
+    """Wait while the mod's subagents run and none has reported; the tasks still running when it stops waiting."""
     end = time.time() + WAIT_FOR_REPORTS
     while True:
-        running = running_tasks()
+        running = running_tasks(mod)
         if not (running or fully_idle is False) or STOP_FILE.is_file() \
-                or (tracker.INBOX.is_dir() and any(tracker.INBOX.glob("*.json"))):
+                or tracker.reports(mod):
             return running
         if time.time() >= end:
             return running or ["background work"]
@@ -837,6 +852,9 @@ def wait_for_reports(fully_idle: object) -> list[str]:
 def gate(payload: dict, units: set[str] | None) -> str | None:
     """Why the agent must keep working, or None when it may stop."""
     session = Session(payload)
+    if session.fleet and (mod := mod_named(session.fleet)) != session.fleet:
+        session.fleet = mod  # renamed; or None: a command misread as conducting a mod there is none of
+        session.save()
     if session.touched:  # whatever ends this turn, what it changed is one version ahead of the last commit
         version_sync.sync_units(sorted(u.split("/", 1)[1] for u in session.touched))
     if payload.get("terminationReason", "") in AGY_FINAL or STOP_FILE.is_file():
@@ -854,10 +872,10 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
     still_running: list[str] = []
     if session.fleet:
         # Spend the wait here, not in empty turns: return as soon as a report lands.
-        still_running = wait_for_reports(payload.get("fullyIdle"))
-        waiting = sorted(p.stem for p in tracker.INBOX.glob("*.json")) if tracker.INBOX.is_dir() else []
+        still_running = wait_for_reports(session.fleet, payload.get("fullyIdle"))
+        waiting = sorted(p.stem for p in tracker.reports(session.fleet))
         if waiting:
-            problems.append(f"Unfiled subagent reports ({', '.join(waiting)}): run `make fleet-inbox`, then act on them.")
+            problems.append(f"Unfiled subagent reports ({', '.join(waiting)}): run `make fleet-inbox MOD={session.fleet}`, then act on them.")
         try:
             st = tracker.mod_status(session.fleet)
             if not st["finished"]:
@@ -1011,11 +1029,12 @@ def main() -> int:
             return 1
         tracker.INBOX.mkdir(parents=True, exist_ok=True)
         notes = PROGRESS / f"{args.target}.md"
-        rel = notes.relative_to(MAIN).as_posix()
+        notes.parent.mkdir(parents=True, exist_ok=True)
+        rel = notes.as_posix()
         import flat
         if flat.is_flat():  # one linear session: its context is the cost, so keep it small and go on
             print(f"Flat mode: you work {args.target}{' as ' + args.role if args.role else ''} in this session, "
-                  f"no subagent. Read your role file once. Append a line to {PROGRESS.relative_to(MAIN).as_posix()}/"
+                  f"no subagent. Read your role file once. Append a line to {PROGRESS.as_posix()}/"
                   f"{args.target}.md per piece finished, write {tracker.INBOX / (args.target + '.json')} as "
                   f"{REPORT_SHAPE} when done, run `make fleet-inbox`, then take the next ticket without "
                   "stopping. The report goes to the inbox, not to issuectl by hand.")

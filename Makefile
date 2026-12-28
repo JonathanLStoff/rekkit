@@ -29,7 +29,7 @@ COMPLETE ?= 0
 export CURSEFORGE_API_KEY
 
 .PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
-	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find hook-find hook-show art play horizon-baseline horizon-status horizon-pull pull \
+	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find hook-find hook-show hooks-cargo art play horizon-baseline horizon-status horizon-pull pull \
 	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit registry-bundle
 
 all: tekkit direwolf20 agrarian voltz
@@ -226,7 +226,7 @@ fleet-task:
 	$(PYTHON) scripts/fleet/guard.py task $(BEAD) $(if $(ROLE),--role $(ROLE),)
 
 fleet-inbox:
-	$(PYTHON) scripts/fleet/tracker.py inbox
+	$(PYTHON) scripts/fleet/tracker.py inbox $(MOD)
 
 fleet-features:
 	$(PYTHON) scripts/fleet/tracker.py features $(MOD)
@@ -306,6 +306,10 @@ hook-find:
 
 hook-show:
 	$(PYTHON) scripts/hook_find.py show "$(NAME)"
+
+# cargo on a mod's hooks crate; in a worktree against the main checkout's horizon/
+hooks-cargo:
+	$(PYTHON) scripts/hooks_cargo.py "$(MOD)" $(or $(CMD),test)
 
 art:
 	$(PYTHON) scripts/art.py --mod $(MOD) $(ARGS)
@@ -399,7 +403,8 @@ make fleet-task BEAD=<id> ROLE=<role>
                       A role subagent's first command: its whole brief; it reports to target/fleet/inbox/<id>.json
 make fleet-tickets MOD=<id> [CHECK=1] / fleet-tickets SCHEMA=1 / spec-merge MOD=<id>
                       File the spec-writers' tickets (CHECK=1: only validate) / their format / merge the part files
-make fleet-inbox      File every subagent report in the tracker (the conductor)
+make fleet-inbox [MOD=<id>]
+                      File the mod's subagent reports in the tracker (the conductor); in a worktree MOD is its branch's
 make fleet-features MOD=<id> / fleet-gaps MOD=<id> / fleet-status [MOD=<id>]
                       Features from the spec's list / New-assets features from the completeness check / progress
 make board            Regenerate planning/fleet-board.md from issues/
@@ -411,6 +416,8 @@ make java-show DIR=<decompiled> MEMBER=<Class#method|Class:120-180> / java-find 
                       One member's source / where a name occurs
 make hook-find TEXT="<words>" / hook-show NAME=<hook or host method>
                       The engine's hooks and host methods that match / one's declaration, doc and uses in our mods
+make hooks-cargo MOD=<id> [CMD="test"]
+                      cargo on the mod's hooks crate (test, "clippy --all-targets -- -D warnings"), also in a worktree
 make version-sync [MOD=<id>] [ARGS=--check]
                       Changed mods/core one patch version ahead of their last commit (once; later work bundles in)
 make core-need MOD=<id> TITLE="<what>" [WHY="<why it is shared>"]

@@ -63,8 +63,12 @@ MAIN = main_checkout()
 # also in a worktree (the tracker, the inbox and the board stay the main checkout's).
 WORK = Path(__file__).resolve().parents[2]
 ISSUES_DIR = MAIN / "issues"
-STATE_DIR = MAIN / "target" / "fleet"  # the fleet's local state: inbox, journal, prompts, progress notes
+# The fleet's local state (inbox, journal, prompts, progress notes): each checkout its own, so the agents of the
+# mod worked there share it and another mod's reports never wake its conductor.
+STATE_DIR = WORK / "target" / "fleet"
 INBOX = STATE_DIR / "inbox"
+# Where reports are looked for: agents briefed before each checkout had its own inbox wrote to the main one's.
+STATE_DIRS = (STATE_DIR,) if WORK == MAIN else (STATE_DIR, MAIN / "target" / "fleet")
 BOARD = MAIN / "planning" / "fleet-board.md"
 STEPS = {1: "Spec", 2: "Scaffold", 3: "Code", 4: "Check", 5: "Extract assets", 6: "New assets",
          7: "Recheck", 8: "Harness", 9: "Package", 10: "Human", 11: "Own art"}
@@ -79,6 +83,10 @@ SETTLED = ("closed", "deferred")
 
 class TrackerError(Exception):
     pass
+
+
+class NoEpic(TrackerError):
+    """The tracker answered: there is no such mod."""
 
 
 # ---------------------------------------------------------------- the issuectl CLI
@@ -216,7 +224,7 @@ def epics() -> dict[str, dict]:
 def epic(mod: str) -> dict:
     e = epics().get(mod)
     if not e:
-        raise TrackerError(f"no epic for mod {mod!r} (issuectl ls -t epic --label mod:{mod} --all)")
+        raise NoEpic(f"no epic for mod {mod!r} (issuectl ls -t epic --label mod:{mod} --all)")
     return e
 
 
@@ -742,10 +750,63 @@ def to_split(mod: str) -> list[dict]:
     return [i for i in ready_list("ticket", f"mod:{mod}") if SPLIT in (i.get("labels") or [])]
 
 
+def current_name(mod: str) -> str | None:
+    """The id the tracker has the mod under, also after `make rename-mod`; None when it has no such mod."""
+    try:
+        epic(mod)
+        return mod
+    except NoEpic:
+        sys.path.insert(0, str(WORK / "scripts"))
+        import mod_claim
+        known = epics()
+        return next((m for m in sorted(mod_claim.mod_aliases(mod)) if m in known), None)
+
+
+_MODS: dict[str, str] = {}  # bead -> its mod, once known
+
+
+def mod_of(bead: str) -> str | None:
+    """The mod a bead belongs to; None when the tracker does not know the bead or its mod."""
+    if bead not in _MODS:
+        try:
+            mod = label_value(show(bead), "mod")
+        except TrackerError:
+            mod = None
+        if not mod:
+            return None
+        _MODS[bead] = mod
+    return _MODS[bead]
+
+
+def reports(mod: str | None = None) -> list[Path]:
+    """The unfiled reports a conductor of `mod` files. A worktree's inbox is its one mod's: all of it. The main
+    checkout's may hold several mods': then only `mod`'s, and there also those of rekkit_core or of no mod."""
+    out = []
+    for state in STATE_DIRS:
+        for path in sorted((state / "inbox").glob("*.json")) if (state / "inbox").is_dir() else []:
+            own = state == STATE_DIR
+            if own and (mod is None or WORK != MAIN):
+                out.append(path)
+            elif mod and (whose := mod_of(path.stem)) in ((mod, CORE, None) if own else (mod,)):
+                out.append(path)
+    return out
+
+
+def filed_reports(bead: str) -> list[Path]:
+    return sorted(f for state in STATE_DIRS for f in (state / "inbox" / "done").glob(f"{bead}-*.json"))
+
+
+def checkout_mod() -> str | None:
+    """The mod this worktree's branch is named for (feat/<id>, port/<id>)."""
+    r = subprocess.run(["git", "-C", str(WORK), "branch", "--show-current"], capture_output=True, text=True)
+    m = re.fullmatch(r"(?:feat|port)/([a-z0-9_]+)", r.stdout.strip())
+    return (current_name(m[1]) or m[1]) if m else None
+
+
 def partials_before(bead: str) -> int:
     """Partial reports already filed for a bead."""
     n = 0
-    for f in (INBOX / "done").glob(f"{bead}-*.json"):
+    for f in filed_reports(bead):
         try:
             n += json.loads(f.read_text(encoding="utf-8")).get("status") == "partial"
         except (OSError, ValueError):
@@ -755,33 +816,32 @@ def partials_before(bead: str) -> int:
 
 def progressed(bead: str) -> bool:
     """Whether the bead's progress notes record any finished piece."""
-    notes = STATE_DIR / "progress" / f"{bead}.md"
-    return notes.is_file() and any(ln.strip() for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines())
+    return any(ln.strip() for state in STATE_DIRS if (notes := state / "progress" / f"{bead}.md").is_file()
+               for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines())
 
 
-def inbox() -> str:
-    """File every subagent report: a comment, the issue's new status, and follow-ups as new issues. One report
+def inbox(mod: str | None = None) -> str:
+    """File every report of `mod` (reports()): a comment, the issue's new status, and follow-ups as new issues. One report
     that cannot be filed never holds up the others: a status the tracker refuses (a story still blocked by its
     step before, a report written too early) is noted on the issue, which keeps its status, and the report
     counts as filed; one that is not JSON or names no issue is moved to inbox/bad/."""
-    done_dir = INBOX / "done"
-    done_dir.mkdir(parents=True, exist_ok=True)
     # Each report's finished steps (comment, follow_up:<n>, status) are recorded here as they happen, so a
     # run that dies part way is finished by the next one without repeating a comment or a follow-up issue.
-    filing = INBOX / "filing"
-    filing.mkdir(parents=True, exist_ok=True)
     filed, notes = [], []
     stamp = time.strftime("%Y%m%dT%H%M%S")
-    for path in sorted(INBOX.glob("*.json")):
+    for path in reports(mod):
+        done_dir, filing = path.parent / "done", path.parent / "filing"
+        done_dir.mkdir(exist_ok=True)
+        filing.mkdir(exist_ok=True)
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
             bead = report.get("bead") or path.stem
             issue = show(bead)
         except (ValueError, TrackerError) as exc:
-            bad = INBOX / "bad"
+            bad = path.parent / "bad"
             bad.mkdir(exist_ok=True)
             path.rename(bad / f"{path.stem}-{stamp}.json")
-            notes.append(f"{path.name}: not filed ({str(exc)[:160]}); moved to {bad.relative_to(MAIN)}/ for its role to rewrite")
+            notes.append(f"{path.name}: not filed ({str(exc)[:160]}); moved to {bad.as_posix()}/ for its role to rewrite")
             continue
         status = report.get("status", "closed")
         print(f"Processing {bead} with status {status}")
@@ -999,7 +1059,7 @@ def main() -> int:
             sys.path.insert(0, str(WORK / "scripts"))
             import checkout  # conductors in other worktrees file from the same inbox
             with checkout.machine_lock("inbox"):
-                print(inbox())
+                print(inbox(args.mod or checkout_mod()))
         elif args.command == "board":
             print(board())
         elif args.command == "core-need":
