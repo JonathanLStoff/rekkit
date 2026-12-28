@@ -7,6 +7,7 @@ use crate::gun::{try_grab, try_launch};
 use crate::held::holding;
 use crate::held_gun::{SUPERCHARGED, is_gun, local_holds_gun};
 use crate::hold;
+use crate::kick;
 use mod_api::*;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
@@ -137,7 +138,8 @@ pub fn key_mapping_pre(host: &mut dyn ClientHost, event: &KeyMappingPreEvent<'_>
         let gun = local_holds_gun(&*host);
         let code = keys().change(event.mapping, event.pressed, gun);
         if code == Some(LAUNCH) {
-            launch_pressed(host);
+            // Before the server hears of it: the view kicks even when the launch then fails.
+            kick::launch_pressed();
         }
         send(host, code);
     }
@@ -151,10 +153,6 @@ pub fn client_tick(host: &mut dyn ClientHost) {
     let code = keys().tick(screen, attack, using);
     send(host, code);
 }
-
-/// This window's player pressed attack with a gun, before the server hears of it: the view's
-/// kick starts here. It comes also when the launch then fails, as in the original.
-fn launch_pressed(_host: &mut dyn ClientHost) {}
 
 fn send(host: &mut dyn ClientHost, code: Option<u8>) {
     if let (Some(code), Some(sender)) = (code, SENDER.get())

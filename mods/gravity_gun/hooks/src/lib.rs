@@ -14,6 +14,7 @@ mod held_model;
 mod held_pose;
 mod hold;
 mod keys;
+mod kick;
 mod settings;
 mod targeting;
 
@@ -112,12 +113,15 @@ impl mod_api::Hooks for GravityGun {
     }
 
     fn render_hand(&self, host: &dyn ClientHost, event: &mut RenderHandEvent<'_, '_>) -> Flow {
-        held_pose::render_hand(host, event)
+        let flow = held_pose::render_hand(host, event);
+        kick::render_hand(host, event);
+        flow
     }
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
         keys::client_tick(host);
         held_pose::client_tick(host);
+        kick::client_tick(host);
     }
 
     fn key_mapping_pre(
