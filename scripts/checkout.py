@@ -80,11 +80,41 @@ def machine_lock(name: str):
                 said = time.time()
             time.sleep(2)
         os.environ[HELD] = ",".join([*held, name])
+        _children_end_with_us(True)
         try:
             yield
         finally:
             os.environ[HELD] = ",".join(held)
+            if not held:
+                _children_end_with_us(False)
             _unlock(f)
+
+
+@functools.lru_cache(maxsize=1)
+def _job():
+    """A Windows job with this process in it, which every process it starts from now on joins too."""
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateJobObjectW.restype = k.GetCurrentProcess.restype = wintypes.HANDLE
+    k.CreateJobObjectW.argtypes = (ctypes.c_void_p, wintypes.LPCWSTR)
+    k.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
+    k.SetInformationJobObject.argtypes = (wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD)
+    job = k.CreateJobObjectW(None, None)
+    return (k, job) if job and k.AssignProcessToJobObject(job, k.GetCurrentProcess()) else None
+
+
+def _children_end_with_us(on: bool) -> None:
+    """While we hold a lock: when this process is stopped, the build or game it started stops too. Windows would
+    leave it running with the lock free, and the next one would start beside it. After a normal end nothing is."""
+    if os.name != "nt" or not (made := _job()):
+        return
+    import ctypes
+    k, job = made
+    # JOBOBJECT_EXTENDED_LIMIT_INFORMATION: LimitFlags is the DWORD after two LARGE_INTEGERs.
+    info = ctypes.create_string_buffer(144 if ctypes.sizeof(ctypes.c_void_p) == 8 else 112)
+    ctypes.c_uint32.from_buffer(info, 16).value = 0x2000 if on else 0  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    k.SetInformationJobObject(job, 9, info, len(info))
 
 
 def _try_lock(f) -> bool:
