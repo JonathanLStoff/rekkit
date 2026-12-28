@@ -81,6 +81,16 @@ BLOCK_PROP_KEYS = {
     "friction",
     "map_color",
     "sounds",
+    # The rest of BlockProperties in the pinned engine (crates/horizon-mod-package/src/content.rs).
+    "destroy_overlay",
+    "ignited_by_lava",
+    "instrument",
+    "occludes",
+    "push_reaction",
+    "redstone_conductor",
+    "render_shape",
+    "replaceable",
+    "skip_same_block_faces",
 }
 ITEM_FILE_KEYS = {"template", "max_stack_size", "rarity", "crafting_remainder", "components"}
 RESOURCE_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
