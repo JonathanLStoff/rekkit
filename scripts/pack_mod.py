@@ -104,7 +104,7 @@ ENTITY_TYPE_KEYS = {"template", "shadow_radius", "shadow_strength", "item", "dam
                     "passenger_attachments", "sounds", "width", "height", "allowed_in_peaceful", "baby",
                     "experience_multiplier"}
 MOB_EFFECT_KEYS = {"category", "color"}
-CREATIVE_TAB_KEYS = {"title", "icon", "items"}
+CREATIVE_TAB_KEYS = {"title", "icon", "items", "before", "after"}
 # Content mods' own creative tabs (data/<id>/horizon/creative_tab/) arrived in this Horizon commit.
 CREATIVE_TABS_SINCE = "74ff545e60fbda2377255effa9c52fc0c346ec5d"
 HORIZON_GIT = checkout.shared("horizon")
@@ -239,18 +239,32 @@ def horizon_has(commit: str, pin: str | None) -> bool | None:
 
 
 def validate_creative_tab_json(rel_path: str, data: dict) -> list[str]:
-    """A creative tab as Horizon reads it: title, icon and items, nothing else. Returns its items."""
+    """A creative tab as Horizon reads it (CreativeTabFile in horizon-mod-package/src/content.rs): title, icon
+    and items, each an item id or a stack `{"id", "components"}`, and before/after. Returns its items' ids."""
     unknown = set(data.keys()) - CREATIVE_TAB_KEYS
     if unknown:
-        raise ValidationError(f"{rel_path}: unknown keys {sorted(unknown)} (a tab has title, icon, items)")
+        raise ValidationError(f"{rel_path}: unknown keys {sorted(unknown)} (a tab has title, icon, items, before, after)")
     if not isinstance(data.get("title"), str) or not data["title"]:
         raise ValidationError(f"{rel_path}: title must be text or a lang key")
     items = data.get("items")
-    if not isinstance(data.get("icon"), str) or not ITEM_ID_RE.match(data["icon"]):
-        raise ValidationError(f"{rel_path}: icon must be an item id (namespace:path)")
-    if not isinstance(items, list) or not items or not all(isinstance(i, str) and ITEM_ID_RE.match(i) for i in items):
-        raise ValidationError(f"{rel_path}: items must be a non-empty list of item ids (namespace:path)")
-    return items
+    if not tab_stack_ok(data.get("icon")):
+        raise ValidationError(f"{rel_path}: icon must be an item id (namespace:path) or {{id, components}}")
+    if not isinstance(items, list) or not items or not all(map(tab_stack_ok, items)):
+        raise ValidationError(f"{rel_path}: items must be a non-empty list of item ids (namespace:path) or "
+                              "{id, components}")
+    for field in ("before", "after"):
+        anchor = data.get(field)
+        if anchor is not None and (not isinstance(anchor, str) or not ITEM_ID_RE.match(anchor)
+                                   or anchor.startswith("minecraft:")):
+            raise ValidationError(f"{rel_path}: {field} must name a custom tab (namespace:path)")
+    return [contract_check.tab_item(i) for i in items]
+
+
+def tab_stack_ok(entry: object) -> bool:
+    if isinstance(entry, dict):
+        return (set(entry) <= {"id", "components"} and isinstance(entry.get("id"), str)
+                and bool(ITEM_ID_RE.match(entry["id"])) and isinstance(entry.get("components", {}), dict))
+    return isinstance(entry, str) and bool(ITEM_ID_RE.match(entry))
 
 
 def validate_mob_effect_json(rel_path: str, data: dict) -> None:
@@ -630,7 +644,7 @@ def asset_gaps(mod_dir: Path) -> list[dict]:
     in_tabs: set[str] = set()
     for tab in sorted((data / "creative_tab").glob("*.json")) if (data / "creative_tab").is_dir() else []:
         spec = load(tab)
-        in_tabs |= {i for i in spec.get("items", []) if isinstance(i, str)}
+        in_tabs |= {contract_check.tab_item(i) for i in spec.get("items", [])}
         title = spec.get("title", "")
         key = f"itemGroup.{mod_id}.{tab.stem}"
         if key not in lang and (not isinstance(title, str) or "." in title and title not in lang):

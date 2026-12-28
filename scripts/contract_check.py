@@ -480,6 +480,11 @@ def vacuous_scenario(sc: dict) -> str:
     return ""
 
 
+def tab_item(entry: object) -> str:
+    """The item id of a creative tab's entry: a plain id, or a stack `{"id": ..., "components": {...}}`."""
+    return str(entry.get("id", "")) if isinstance(entry, dict) else str(entry)
+
+
 def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
     """The spec-writer's outline (planning/mods/<id>.features.json: every block and item, with the
     attributes a player must find) merged with each block's and item's own contract file,

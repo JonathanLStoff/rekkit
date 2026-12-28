@@ -191,7 +191,8 @@ def discover_mod_spec(mod_dir: Path) -> dict:
         for p in sorted(tab_dir.glob("*.json")):
             tdata = json.loads(p.read_text(encoding="utf-8"))
             creative_tabs.append({"id": f"{mod_id}:{p.stem}", "title": tdata.get("title", ""),
-                                  "icon": tdata.get("icon", ""), "items": tdata.get("items", [])})
+                                  "icon": contract_check.tab_item(tdata.get("icon", "")),
+                                  "items": [contract_check.tab_item(i) for i in tdata.get("items", [])]})
     lang_file = content_dir / "assets" / mod_id / "lang" / "en_us.json"
     lang = json.loads(lang_file.read_text(encoding="utf-8")) if lang_file.is_file() else {}
     for tab in creative_tabs:  # the title the tab's button shows
