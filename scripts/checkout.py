@@ -73,12 +73,13 @@ def machine_lock(name: str):
     path = MAIN / "target" / "locks" / f"{name}.lock"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a+b") as f:
-        said = 0.0
-        while not _try_lock(f):
-            if time.time() - said > 300:
-                print(f"[lock] waiting: another checkout is using {name}", file=sys.stderr, flush=True)
-                said = time.time()
-            time.sleep(2)
+        with _turn(path.with_suffix(".queue")) as first:
+            said = 0.0
+            while not (first() and _try_lock(f)):
+                if time.time() - said > 300:
+                    print(f"[lock] waiting: another checkout is using {name}", file=sys.stderr, flush=True)
+                    said = time.time()
+                time.sleep(2)
         os.environ[HELD] = ",".join([*held, name])
         _children_end_with_us(True)
         try:
@@ -115,6 +116,40 @@ def _children_end_with_us(on: bool) -> None:
     info = ctypes.create_string_buffer(144 if ctypes.sizeof(ctypes.c_void_p) == 8 else 112)
     ctypes.c_uint32.from_buffer(info, 16).value = 0x2000 if on else 0  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
     k.SetInformationJobObject(job, 9, info, len(info))
+
+
+@contextlib.contextmanager
+def _turn(queue: Path):
+    """A place in the queue for a lock: yields a function that says whether nobody who still waits came earlier.
+    Without it a holder that takes the lock again at once passes everyone who polls. Each waiter keeps its own
+    ticket file locked, so the system frees the ticket of one that died and the next to look removes it."""
+    queue.mkdir(parents=True, exist_ok=True)
+    mine = queue / f"{time.time_ns():020d}-{os.getpid()}"
+
+    def first() -> bool:
+        for ticket in sorted(queue.iterdir()):
+            if ticket.name >= mine.name:
+                break
+            try:
+                if time.time() - int(ticket.name.split("-")[0]) / 1e9 < 5:
+                    return False  # made a moment ago, perhaps not locked yet
+                with ticket.open("a+b") as other:
+                    if not _try_lock(other):
+                        return False
+                    _unlock(other)
+                ticket.unlink()
+            except (OSError, ValueError):
+                continue  # gone, or being removed by another waiter
+        return True
+
+    with mine.open("a+b") as f:
+        _try_lock(f)
+        try:
+            yield first
+        finally:
+            _unlock(f)
+    with contextlib.suppress(OSError):  # Windows: another waiter is looking at it; the next one removes it
+        mine.unlink()
 
 
 def _try_lock(f) -> bool:
