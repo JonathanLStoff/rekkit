@@ -339,6 +339,8 @@ def main() -> int:
     ap.add_argument("--approve", action="store_true", help="Mark mod as human_approved=true for Horizon release")
     ap.add_argument("--dry-run", action="store_true", help="Preview changes without modifying files")
     args = ap.parse_args()
+    # A console's code page may lack a character printed here; that must not stop a rename halfway.
+    sys.stdout.reconfigure(errors="replace")
 
     if args.approve:
         import datetime
