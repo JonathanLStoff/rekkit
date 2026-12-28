@@ -1,0 +1,913 @@
+{
+ "id": "obsidian_pressure_plate",
+ "name": "Pressure Plate",
+ "java": "BlockMultiPressurePlate meta 0, pressed 1 (EnumPlates.OBSIDIAN)",
+ "spec": "3.2",
+ "shape": [
+  1,
+  0,
+  1,
+  15,
+  1,
+  15
+ ],
+ "facing": "none",
+ "faces": {
+  "top": "minecraft:block/obsidian",
+  "bottom": "minecraft:block/obsidian",
+  "side": "minecraft:block/obsidian"
+ },
+ "gui": null,
+ "energy": null,
+ "scenarios": [
+  {
+   "name": "obsidian_pressure_plate: only a player presses it",
+   "for": [
+    "obsidian_pressure_plate"
+   ],
+   "level": 4,
+   "covers": [
+    "pressed by a player on it, never by a mob or a dropped item"
+   ],
+   "area": [
+    6,
+    3
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "kill @e[tag=opp]"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "setblock": [
+      3,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      3,
+      1,
+      0,
+      "minecraft:oak_pressure_plate"
+     ]
+    },
+    {
+     "setblock": [
+      4,
+      1,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      4,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "summon": "minecraft:pig",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "nbt": "{Tags:[opp,opp_a],DeathLootTable:'minecraft:empty',attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+    },
+    {
+     "summon": "minecraft:pig",
+     "at": [
+      3,
+      1,
+      0
+     ],
+     "nbt": "{Tags:[opp,opp_b],DeathLootTable:'minecraft:empty',attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @e[tag=opp_a] ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @e[tag=opp_b] ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      3,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "expect_entity": [
+      "minecraft:pig",
+      ">=2"
+     ],
+     "radius": 8
+    },
+    {
+     "expect_block": [
+      4,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "command": "kill @e[tag=opp]"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "expect_block": [
+      4,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "summon": "minecraft:item",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "nbt": "{Tags:[opp,opp_a],PickupDelay:32767,Item:{id:'minecraft:stone',count:1}}"
+    },
+    {
+     "summon": "minecraft:item",
+     "at": [
+      3,
+      1,
+      0
+     ],
+     "nbt": "{Tags:[opp,opp_b],PickupDelay:32767,Item:{id:'minecraft:stone',count:1}}"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @e[tag=opp_a] ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @e[tag=opp_b] ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      3,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      ">=2"
+     ],
+     "radius": 8
+    },
+    {
+     "expect_block": [
+      4,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "command": "kill @e[tag=opp]"
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_block": [
+      4,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "obsidian_pressure_plate: lights a lamp beside it and one on the block below",
+   "for": [
+    "obsidian_pressure_plate"
+   ],
+   "level": 4,
+   "covers": [
+    "while pressed lights redstone beside it and powers the block below, unpressed neither"
+   ],
+   "area": [
+    4,
+    3
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "kill @e[tag=opp]"
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      1,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      2,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      2,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "obsidian_pressure_plate: stays down under the player, lets go after, and works again",
+   "for": [
+    "obsidian_pressure_plate"
+   ],
+   "level": 4,
+   "covers": [
+    "releases once the last player has left it, within about 20 ticks"
+   ],
+   "area": [
+    4,
+    3
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "kill @e[tag=opp]"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "wait": 50
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      0,
+      -2
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      0,
+      -2
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "obsidian_pressure_plate: falls off with its support, a block or a fence",
+   "for": [
+    "obsidian_pressure_plate"
+   ],
+   "level": 4,
+   "covers": [
+    "stands on a solid top or a fence, and drops as an item when that is taken away"
+   ],
+   "area": [
+    6,
+    3
+   ],
+   "steps": [
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "setblock": [
+      4,
+      0,
+      0,
+      "minecraft:oak_fence"
+     ]
+    },
+    {
+     "setblock": [
+      4,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      4,
+      1,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "expect_block": [
+      4,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..3] contents obsidian_pressure_plates:obsidian_pressure_plate"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "expect": "Test failed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..3] contents obsidian_pressure_plates:obsidian_pressure_plate"
+     ],
+     "at": [
+      4,
+      1,
+      0
+     ],
+     "expect": "Test failed"
+    },
+    {
+     "remove": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_block": [
+      4,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..3] contents obsidian_pressure_plates:obsidian_pressure_plate"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..3] contents obsidian_pressure_plates:obsidian_pressure_plate"
+     ],
+     "at": [
+      4,
+      1,
+      0
+     ],
+     "expect": "Test failed"
+    },
+    {
+     "remove": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      4,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..3] contents obsidian_pressure_plates:obsidian_pressure_plate"
+     ],
+     "at": [
+      4,
+      1,
+      0
+     ],
+     "expect": "Test passed"
+    }
+   ]
+  },
+  {
+   "name": "obsidian_pressure_plate: mined by hand gives nothing, by wooden pickaxe itself",
+   "for": [
+    "obsidian_pressure_plate"
+   ],
+   "level": 2,
+   "covers": [
+    "drops itself to a wooden pickaxe, unpressed, and nothing to a bare hand"
+   ],
+   "area": [
+    3,
+    3
+   ],
+   "steps": [
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "command": "effect give @s minecraft:haste 120 255 true"
+    },
+    {
+     "break": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_item": [
+      "obsidian_pressure_plates:obsidian_pressure_plate",
+      "==0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..3] contents obsidian_pressure_plates:obsidian_pressure_plate"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "expect": "Test failed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      0,
+      -2
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "hold": "minecraft:wooden_pickaxe"
+    },
+    {
+     "break": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_item": [
+      "obsidian_pressure_plates:obsidian_pressure_plate",
+      "==1"
+     ]
+    },
+    {
+     "command": "gamemode creative"
+    }
+   ]
+  }
+ ]
+}

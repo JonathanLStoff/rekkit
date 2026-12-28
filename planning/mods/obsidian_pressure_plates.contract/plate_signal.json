@@ -1,0 +1,336 @@
+{
+ "id": "plate_signal",
+ "name": "Pressing, releasing, redstone signal and click",
+ "java": "BlockMultiPressurePlate#setStateIfMobInteractsWithPlate, func_149709_b, func_149748_c",
+ "spec": "2.3",
+ "scenarios": [
+  {
+   "name": "plate_signal: powers through the block below, not through one beside it",
+   "for": [
+    "plate_signal",
+    "obsidian_pressure_plate"
+   ],
+   "level": 4,
+   "covers": [
+    "powers redstone through the block below"
+   ],
+   "area": [
+    5,
+    4
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "kill @e[tag=opp]"
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      1,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      1,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      3,
+      1,
+      1,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      2,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      1,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      3,
+      1,
+      1,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      2,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      1,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      2,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      3,
+      1,
+      1,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      1,
+      0,
+      -2
+     ]
+    },
+    {
+     "wait": 35
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      1,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      2,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plate_signal: removing a pressed plate turns its signal off",
+   "for": [
+    "plate_signal",
+    "obsidian_pressure_plate"
+   ],
+   "level": 4,
+   "covers": [
+    "removing a pressed plate turns off what it powered"
+   ],
+   "area": [
+    5,
+    4
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "kill @e[tag=opp]"
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "obsidian_pressure_plates:obsidian_pressure_plate"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      1,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      1,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      3,
+      1,
+      1,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      2,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      1,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      3,
+      1,
+      1,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      2,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} align xyz run tp @s ~0.5 ~ ~0.5"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      1,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      2,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "remove": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      1,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      2,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    }
+   ]
+  }
+ ]
+}
