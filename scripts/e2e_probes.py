@@ -1180,9 +1180,11 @@ def _menu_slots(menu: dict) -> list[dict]:
 
 def _open_menu(ctl) -> dict:
     """The open block's slots: `screen` shows a container's, which `menu` leaves out. {} when nothing is open
-    (`menu` would then show the player's own slots)."""
+    (`menu` would then show the player's own slots). A crafting table's screen is named "inventory" like the
+    player's own; only its 3x3 grid tells it apart."""
     _, shown = ctl("screen")
-    if shown.get("screen") in (None, "none", "playing", "inventory", "creative"):
+    table = shown.get("screen") == "inventory" and shown.get("craft_size") == 3
+    if not table and shown.get("screen") in (None, "none", "playing", "inventory", "creative"):
         return {}
     return shown if shown.get("slots") else ctl("menu")[1]
 
@@ -1344,14 +1346,22 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
         menu = _open_menu(ctl)
         if not menu:
             return 1, {"error": f"right-clicking the {a['block']} opened no menu", "kind": "state"}
+        # Each stack is picked up once and shared out: putting it back and taking it again at once is a double
+        # click, which gathers the same item back out of the grid.
+        wanted: dict[str, list[int]] = {}
         for slot, item, n in a["inputs"]:
-            for _ in range(n):
+            wanted.setdefault(item, []).extend([slot] * n)
+        for item, slots in wanted.items():
+            while slots:
                 src = next((d for d in _menu_slots(menu) if d["slot"] < 36 and d.get("item") == item), None)
                 if src is None:
-                    return 1, {"error": f"{item} is not in the inventory to put in slot {slot}", "kind": "state"}
+                    return 1, {"error": f"{item} is not in the inventory to put in slot {slots[0]}", "kind": "state"}
+                held = max(1, int(src.get("count") or 1))
                 _click_slot_real(ctl, src["slot"])
-                _click_slot_real(ctl, slot, right=True)
+                for slot in slots[:held]:
+                    _click_slot_real(ctl, slot, right=True)
                 _click_slot_real(ctl, src["slot"])
+                slots = slots[held:]
                 menu = _open_menu(ctl)
         ctl("wait", a.get("ticks", 2))
         menu = _open_menu(ctl)

@@ -192,12 +192,24 @@ def file_notes(mod: str, files: list[str], role: str | None) -> list[str]:
     return out
 
 
-def covered_entries(mod: str, covers: list[str]) -> list[str]:
+def second_writer(files: list[str]) -> bool:
+    """Whether a ticket writes a block's contract independently of its first writer (it edits only contract_b/)."""
+    names = [f.replace("\\", "/") for f in files]
+    return any(".contract_b/" in f for f in names) and not any(".contract/" in f for f in names)
+
+
+def covered_entries(mod: str, covers: list[str], outline_only: bool = False) -> list[str]:
+    """What the outline and the contract files say about these; outline_only leaves out the contract files, so
+    the second writer is not told of the first one's facts and scenarios (planning/test-plan.md)."""
     if not covers:
         return []
     try:
-        import contract_check
-        contract = contract_check.load_contract(mod, WORK / "planning" / "mods" / f"{mod}.features.json") or {}
+        outline = WORK / "planning" / "mods" / f"{mod}.features.json"
+        if outline_only:
+            contract = json.loads(outline.read_text(encoding="utf-8"))
+        else:
+            import contract_check
+            contract = contract_check.load_contract(mod, outline) or {}
     except Exception:  # noqa: BLE001
         return []
     out = []
@@ -262,13 +274,13 @@ def brief_for(mod: str, ticket: dict | None, role: str | None, title: str = "", 
     if t.get("after"):
         ticket_text.append("After (already done): " + ", ".join(t["after"]))
     parts: list[tuple[str, list[str] | str]] = [("The ticket", "\n".join(x for x in ticket_text if x))]
-    entries = covered_entries(mod, covers)
+    entries = covered_entries(mod, covers, outline_only=second_writer(files))
     if entries:
         parts.append(("What the outline and contract say about it", entries))
     parts.append(("Files you edit", file_notes(mod, files, role)))
     if role == "content-author" and covers:
         parts.append(("Generated for you", CONTENT_GEN.format(mod=mod, name=",".join(covers)) + "."))
-    if any(".contract/" in f for f in files):
+    if any(".contract/" in f or ".contract_b/" in f for f in files):
         parts.append(("The contract file's format (mod-spec skill)", skill_sections("mod-spec", CONTRACT_SECTIONS)))
     parts.append(("Spec sections", spec_sections(mod, t.get("spec", []), hints)))
     parts.append(("The original's Java", java_members(mod, t.get("java", []))))
@@ -288,8 +300,15 @@ def brief(bead: str, role: str | None) -> str:
     if not mod:
         return ""
     ticket = find_ticket(mod, tracker.label_value(issue, "key"))
-    return brief_for(mod, ticket, role or tracker.label_value(issue, "role"), issue.get("title", ""),
+    text = brief_for(mod, ticket, role or tracker.label_value(issue, "role"), issue.get("title", ""),
                      issue.get("description", ""))
+    scratch = WORK / "target" / "fleet" / "scratch" / bead
+    return text.rstrip("\n") + f"""
+
+## Scratch files
+Scripts and notes of your own go in `{scratch.as_posix()}/` (create it), never in the system's temp folder: other
+agents write there, and one has already run another's script by mistake.
+"""
 
 
 def main() -> int:

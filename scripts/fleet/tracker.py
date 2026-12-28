@@ -279,7 +279,7 @@ def reopen(slug: str, reason: str = "") -> None:
 
 
 def comment(slug: str, text: str, author: str = "conductor") -> None:
-    _run("note", slug, "--as", re.sub(r"\s+", "-", author.strip()) or "conductor", "--message", text)
+    _run("note", slug, "--as", re.sub(r"\s+", "-", author.strip()) or "conductor", "--message", text.strip())
     _written()
 
 
@@ -745,6 +745,23 @@ def ready(mod: str) -> list[dict]:
     return [i for i in ready_list("ticket", f"mod:{mod}") if SPLIT not in (i.get("labels") or [])]
 
 
+def to_split(mod: str) -> list[dict]:
+    """The mod's tickets that wait for a spec-writer to split them (ready but for the needs-split label)."""
+    return [i for i in ready_list("ticket", f"mod:{mod}") if SPLIT in (i.get("labels") or [])]
+
+
+def current_name(mod: str) -> str | None:
+    """The id the tracker has the mod under, also after `make rename-mod`; None when it has no such mod."""
+    try:
+        epic(mod)
+        return mod
+    except NoEpic:
+        sys.path.insert(0, str(WORK / "scripts"))
+        import mod_claim
+        known = epics()
+        return next((m for m in sorted(mod_claim.mod_aliases(mod)) if m in known), None)
+
+
 _MODS: dict[str, str] = {}  # bead -> its mod, once known
 
 
@@ -783,7 +800,7 @@ def checkout_mod() -> str | None:
     """The mod this worktree's branch is named for (feat/<id>, port/<id>)."""
     r = subprocess.run(["git", "-C", str(WORK), "branch", "--show-current"], capture_output=True, text=True)
     m = re.fullmatch(r"(?:feat|port)/([a-z0-9_]+)", r.stdout.strip())
-    return m[1] if m else None
+    return (current_name(m[1]) or m[1]) if m else None
 
 
 def partials_before(bead: str) -> int:
