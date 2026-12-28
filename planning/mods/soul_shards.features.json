@@ -9,7 +9,11 @@
    "attributes": [
     "L3: does nothing until a shard fills it",
     "L3: spawns its first wave at once when filled",
-    "L5: keeps its mob, special flag and tier when its chunk reloads, and spawns again after a full delay"
+    "L5: keeps its mob, special flag and tier when its chunk reloads, and spawns again after a full delay",
+    "L2: drops itself when mined with a pickaxe, nothing by hand, and no experience",
+    "L2: a filled cage also drops a soul shard of its mob with the first soul count of its tier, whatever breaks it",
+    "L2: a special cage drops an ordinary shard: a wither skeleton cage gives a skeleton shard",
+    "L4: a tier 5 cage filled while it has a redstone signal spawns no first wave"
    ]
   },
   {
@@ -25,7 +29,10 @@
     "L3: its flame shows the fuel left and its arrow the progress",
     "L3: shift-click sends furnace inputs to the input slot and vanilla fuel to the fuel slot, and not diamonds or essence",
     "L5: keeps its three slots, fuel and progress when its chunk reloads",
-    "L6: gives and takes in all three slots from every side, the input first"
+    "L6: gives and takes in all three slots from every side, the input first",
+    "L2: drops itself when mined with a pickaxe, nothing by hand",
+    "L2: drops the contents of all three slots whatever breaks it",
+    "L3: shows its lit front while fuel is left, and gives no light"
    ]
   },
   {
@@ -34,7 +41,9 @@
    "java": "BlockSoulTower, TESoulTower, BRSoulTower, TESRSoulTower, ModelSoulTower",
    "spec": "3.3",
    "attributes": [
-    "L3: right-clicking it opens nothing"
+    "L3: right-clicking it opens nothing",
+    "L2: drops itself when mined with a pickaxe, nothing by hand",
+    "L3: gives light level 15"
    ]
   }
  ],
@@ -44,49 +53,68 @@
    "name": "Vile Dust",
    "java": "ItemVileDust",
    "spec": "4.1",
-   "attributes": []
+   "attributes": [
+    "L2: crafts with glowstone dust into corrupted essence"
+   ]
   },
   {
    "id": "corrupted_essence",
    "name": "Corrupted Essence",
    "java": "ItemCorruptedEssence",
    "spec": "4.1",
-   "attributes": []
+   "attributes": [
+    "L2: crafts with stone and obsidian into a soul forge"
+   ]
   },
   {
    "id": "blank_soul_shard",
    "name": "Soul Shard",
    "java": "ItemBlankShard",
    "spec": "4.2",
-   "attributes": []
+   "attributes": [
+    "L2: stacks to 64",
+    "L4: a kill takes one from the stack and gives a soul shard of that mob with 1 soul"
+   ]
   },
   {
    "id": "soul_shard",
    "name": "Soul Shard",
    "java": "ItemShard",
    "spec": "4.2",
-   "attributes": []
+   "attributes": [
+    "L2: keeps its mob and souls when dropped and picked up",
+    "L2: its bar shows the souls, none when full",
+    "L2: two shards do not combine in a crafting grid, a grindstone or an anvil"
+   ]
   },
   {
    "id": "corrupted_fragment",
    "name": "Corrupted Fragment",
    "java": "ItemCorruptedFragment",
    "spec": "4.1",
-   "attributes": []
+   "attributes": [
+    "L2: nine craft into a corrupted ingot"
+   ]
   },
   {
    "id": "corrupted_ingot",
    "name": "Corrupted Ingot",
    "java": "ItemCorruptedIngot",
    "spec": "4.1",
-   "attributes": []
+   "attributes": [
+    "L2: two and a stick craft into a vile sword"
+   ]
   },
   {
    "id": "vile_sword",
    "name": "Vile Sword",
    "java": "ItemCorruptedSword",
    "spec": "4.3",
-   "attributes": []
+   "attributes": [
+    "L2: deals 6 attack damage",
+    "L2: lasts 250 uses, one a hit",
+    "L2: an anvil repairs it with corrupted ingots, not with iron ingots"
+   ]
   }
  ],
  "entities": [
@@ -149,35 +177,58 @@
    "name": "Kills fill soul shards",
    "java": "HandlerForgeEvents#livingDeath, CommonProxy#livingDeath, CommonProxy#processShard",
    "spec": "2.1",
-   "attributes": []
+   "attributes": [
+    "L4: a kill by hand or by arrow adds 1 soul to a shard of that mob",
+    "L4: only slots 0 to 9 count, and the first fitting one is used",
+    "L4: an untyped shard takes the type of the first kill",
+    "L4: a shard stops at 1024 souls",
+    "L4: a mob no player killed gives no souls"
+   ]
   },
   {
    "id": "shard_types",
    "name": "Mobs that give souls and their home dimension",
    "java": "ItemShard static initialiser (homeDims), ItemShard#canSpawnhere",
    "spec": "2.2",
-   "attributes": []
+   "attributes": [
+    "L4: a kill of each of the 23 listed kinds gives souls",
+    "L4: a mob not listed gives none (husk, cat, squid, villager)",
+    "L4: a wither skeleton and a skeleton fill different shards, a zombie villager and a zombie too"
+   ]
   },
   {
    "id": "shard_tiers",
    "name": "Shard tiers, tooltip and creative stacks",
    "java": "ItemShard",
    "spec": "2.3",
-   "attributes": []
+   "attributes": [
+    "L2: the tooltip shows the mob, the tier and the kills",
+    "L2: tiers begin at 64, 128, 256, 512 and 1024 souls",
+    "L2: the creative tab lists six untyped soul shards"
+   ]
   },
   {
    "id": "spawner_absorption",
    "name": "A shard absorbs a monster spawner",
    "java": "ItemShard#a (use on a block)",
    "spec": "2.4",
-   "attributes": []
+   "attributes": [
+    "L4: a shard removes a spawner of its mob and gains 200 souls, up to 1024",
+    "L4: a spawner of another mob and an untyped shard: nothing happens",
+    "L4: a wither skeleton shard absorbs a skeleton spawner"
+   ]
   },
   {
    "id": "cage_filling",
    "name": "A shard fills a soul cage",
    "java": "ItemShard#a (use on a block), BlockCage",
    "spec": "2.5",
-   "attributes": []
+   "attributes": [
+    "L4: a typed shard of tier 1 or more fills a cage and is used up",
+    "L4: an untyped shard or one under 64 souls is refused and kept",
+    "L4: below tier 4 a shard is refused outside its mob's home dimension, from tier 4 it is taken anywhere",
+    "L4: a filled cage takes a new shard and the first is lost"
+   ]
   },
   {
    "id": "cage_spawning",
@@ -225,7 +276,10 @@
    "name": "Crafting and furnace recipes",
    "java": "SoulShards#init",
    "spec": "7",
-   "attributes": []
+   "attributes": [
+    "L2: soul sand smelts into vile dust",
+    "L2: eight iron bars craft into a soul cage"
+   ]
   },
   {
    "id": "cage_mark",

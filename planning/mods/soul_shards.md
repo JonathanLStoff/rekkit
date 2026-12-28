@@ -316,6 +316,85 @@ A pipe therefore fills the input first (essence too, if the input is empty), and
 - Colour: red and blue `0.9 + p`, green `0.2 + p`, p = `sin(t / (10 + a)) * 0.1`: pink, each layer pulsing at its own pace.
 - Port: `block_entity_submit`, `register_layer_definitions` or a `ModelPart` with `keep_model`. The random numbers are Java's `Random`: a small port of it gives each crystal its own look.
 
+### blocks
+
+### Block properties
+`SoulShards#init` (106 to 108), the constructors. The same for all three: hardness 5, explosion resistance 5 (never set: 1.4.7 derives it from the hardness), stone material, so any pickaxe is needed to get the block and by hand it is lost; step sound "stone" at pitch 1.5, today's metal (`"sounds": "minecraft:iron_block"`). Pistons do not move them (block entities).
+
+| | Soul cage | Soul forge | Soul crystal |
+|---|---|---|---|
+| Class | `BlockCage`, a vanilla spawner | `BlockSoulForge` | `BlockSoulTower` |
+| Shape, collision | full | full | [0.2, 0.2, 0.2, 0.8, 2, 0.8], both |
+| Hides its neighbours' faces, stops light | no | yes | no |
+| Drawn | holes in the texture (cutout) | solid | by code only |
+| Light | 0 | 0, also when lit | 15 |
+| Facing | none | to the player, 4 ways | none |
+| Port template | `minecraft:stone`, `occludes: false` | `minecraft:white_glazed_terracotta`, state `lit` | `minecraft:stone`, `shapes`, `occludes: false`, `render_shape: ENTITYBLOCK_ANIMATED` |
+
+Not `minecraft:glass` for the cage: glass hides the faces between two of its kind, the original draws them.
+
+### Block faces
+`soulshards-b.png`, 256 x 256, 16-pixel cells.
+
+| Block | Face | Sprite |
+|---|---|---|
+| soul cage | all, filled or not | `soulshards-b.png#0` (124 of its 256 pixels are clear) |
+| soul forge | bottom | `soulshards-b.png#16` |
+| soul forge | sides and back | `soulshards-b.png#17` |
+| soul forge | front, no fuel left | `soulshards-b.png#18` |
+| soul forge | front, fuel left | `soulshards-b.png#19` |
+| soul forge | top | `soulshards-b.png#20` |
+| soul crystal | the turned cube | `crystal.png` (64 x 32, the whole file is the cube) |
+
+- Forge in the world: `BlockSoulForge#d`; the front is the face the block's data names. As an item (`#a(int)`): top 20, the front 18 on the **west** face, 17 elsewhere, always unlit.
+- In 1.4.7's inventory view the west face is the left one and a vanilla furnace's front the right one (worked out from vanilla's transform, which is not in our archives). Port: the block model with a `display.gui` rotation of [30, 135, 0] instead of [30, 225, 0] shows the north front on the left.
+- 32 to 36 of the sheet belong to the blocks of 6.1: not used.
+- The crystal's constructor passes texture 0 and it has no texture file of its own, so its breaking particles are cell 0 of vanilla's terrain, the grey grass top. Port: the model's `particle` is `minecraft:block/grass_block_top`. It looks like a leftover, but it is what the original shows.
+
+### Soul cage signal
+Two places read it, both "a signal strong or weak from any side" (`B` or `A` of the world):
+- `BlockCage#a(yc, int, int, int, int)`, lines 28 to 35: on a neighbour's change, filled or not.
+- `ItemShard#a(ur, qx, yc, ...)`, line 65: when a shard fills the cage, before mob and tier are set.
+
+So a cage put down beside a lit torch does not know the signal while it is empty, but knows it from the moment it is filled. This corrects "only read on a neighbour's change" in "Soul cage block entity". Port: `cage::fill` in `hooks/src/cage.rs` reads `level_has_neighbor_signal` at the cage and stores it, then sets mob, flag and tier, and makes the next tick a wave; `neighbor_changed` stores it too. A tier 5 cage filled under a signal must make no first wave.
+
+The signal only matters at tier 5. The cage gives no signal, has no comparator output and does not change its look.
+
+### Soul cage drops
+`BlockCage#a(yc, int, int, int, int, int)`, lines 41 to 61, `#a(int, Random, int)`, `#a(Random)`, `#f`:
+- With a pickaxe the cage drops itself, 1. No experience (`#f` is emptied: a vanilla spawner's would come out).
+- A **filled** cage also gives one soul shard whenever the block goes, whatever broke it: pickaxe, hand, creative, explosion, `/setblock`. An empty one gives none.
+- The shard has the cage's mob and the **first soul of its tier**, 2 ^ (tier + 5): 64, 128, 256, 512, 1024 (damage 960, 896, 768, 512, 0). Souls above that are lost.
+- **The special flag is not written** (only `mobtype` and `mobname` are): a wither skeleton cage gives a skeleton shard, a zombie villager cage a zombie shard. This is the original's behaviour and is kept.
+- Port: `pre_remove_side_effects` of the cage's part pushes `shard::stack_of(Soul { mob, special: false }, souls)` onto `drops`.
+
+### Soul forge block
+- **Placing**: `#a(yc, int, int, int, md)`: the front looks at the player. The glazed terracotta template's `facing` is that face. The neighbour rule of `#setDefaultDirection` only shows for a block no player placed; the port's default is north.
+- **Lit**: the front is 19 while `burnTime` is above 0. No light, no smoke, no flame, no sound.
+- **Right-click** opens the GUI, on every face.
+- **Drops**: `#a(yc, int, int, int, int, int)`, lines 147 to 182: the contents of all three slots, whatever broke it; the block itself only with a pickaxe. Fuel already burning and progress are lost. In the port the game scatters the slots of a block entity's own container by itself: `pre_remove_side_effects` must not add them again.
+- `burnRecipes` (line 19) and `isActive` are read by nothing.
+
+### Soul forge glyphs
+`BlockSoulForge#a(yc, int, int, int, Random)`, lines 107 to 137, the enchanting table's effect with soul crystals for bookshelves. The only thing a soul crystal does. Client only, at a random display tick of the forge, lit or not:
+- The 16 columns of the ring at distance 2 (dx or dz is -2 or 2), each looked at 1 time in 10 (`nextInt(10)`; the vanilla table's is 16).
+- In a column, dy 0 then 1: if a soul crystal is there and the block at (dx / 2, dy, dz / 2), rounded towards 0, is air, one glyph. If it is not air, the column ends.
+- Particle `enchantmenttable`, today's `minecraft:enchant`, at the forge + (0.5, 2, 0.5), speed (dx + r - 0.5, dy - r - 1, dz + r - 0.5), each r a new `nextFloat`: it flies from the crystal to the forge.
+- Port: `block_animate_tick`, `add_particle`. The game picks 667 blocks a tick near the player today, 1000 in 1.4.7: a little rarer. Not an attribute, the harness cannot count particles.
+
+### Soul crystal block
+- Bounds are set once in the constructor, for outline and collision: it reaches a block above its own, and starts 0.2 above the floor. Another block can still be put in the space above.
+- Drops itself with a pickaxe. No facing, no states, no particles of its own.
+- **As an item** (`BRSoulTower#renderInventoryBlock`) it is the same crystal by the same code, turned 90 degrees about y and moved (-0.5, -1, -0.5), with the seed of position 0, 0, 0. It turns and pulses there too.
+- Port: item model `minecraft:special` with `register_special_model_renderer`: three parts of one cube model, each posed and tinted by "Soul crystal look" with seed 0 at t = 0. Horizon asks a renderer once for each new stack, so the item stands still.
+
+### Crate layout
+For the two scaffold tickets; the files are the ones the tickets of all parts name.
+- `mods/soul_shards/src/lib.rs`: `pub mod cage; pub mod forge; pub mod shard; pub mod spawn_rules;`, each an empty file with a one-line doc comment.
+- `mods/soul_shards/hooks/src/lib.rs`: `mod cage; mod cage_look; mod collection; mod crystal; mod forge; mod forge_glyphs; mod forge_screen; mod shard; mod spawned_mobs;`. Each has `pub fn register(r: &mut dyn Registrar)`, empty at first, where it attaches its parts; `Hooks::register` calls all nine.
+- The game-wide hooks `lib.rs` hands on, each to an empty function of the same name: `living_death` to `collection`, `anvil_update` to `shard`, `finalize_spawn` to `spawned_mobs`, `block_animate_tick` to `forge_glyphs`, `register_special_model_renderer` to `crystal`. (`screen_draw` belongs to a block entity part: `forge_screen` attaches it in its `register`.)
+- After that only the module's own ticket edits a module, and none has to edit `lib.rs`.
+
 ### entities
 
 ### Spawned mobs in the original
@@ -370,4 +449,84 @@ How a mob is known as cage-made. The original: `getEntityData()` boolean `mobcag
 - `spawn(host, level, kind, pos, keep) -> Option<handle>`: spawns, marks, and with `keep` (tier 3 and up) calls `mob_set_persistence_required`.
 - `is_cage_made(host, entity) -> bool`.
 - `finalize_spawn(event)`: the zombie rule above, only for `soul_shards:` kinds.
+
+### items
+
+### Materials
+`ItemVileDust`, `ItemCorruptedEssence`, `ItemCorruptedFragment`, `ItemCorruptedIngot`. Plain items: stack 64, no use, no tooltip, no glint. Sprites on `soulshards-i.png` (256 x 256, 16-pixel cells): 1, 3, 18, 34. All were in the Materials tab but vile dust, which was in none.
+
+### Blank soul shard
+`ItemBlankShard`. Sprite 0, stack 64, Miscellaneous tab. No use of its own: right-clicking a cage or a spawner does nothing. It turns into a soul shard by a kill ("Soul collection in detail").
+
+### Soul shard
+`ItemShard`. Stack 1, `max_damage` 1024, sprite 0 in every state: the same picture as the blank one, no overlay, no glint.
+- **Data**: souls = 1024 - damage. The original's tags `mobtype`, `mobname`, `specialmob` become `minecraft:custom_data` `{mobtype: "minecraft:skeleton", specialmob: 1b}`. No `mobname`: the name comes from the type. A wither skeleton is `minecraft:skeleton` with the flag, a zombie villager `minecraft:zombie` with the flag; every other mob is its own type without it. A shard without `mobtype` is untyped.
+- **Test stack**: a pig shard of tier 3 is `soul_shards:soul_shard[damage=768,custom_data={mobtype:"minecraft:pig"}]`.
+- **A plain one** (`/give`, damage 0) is untyped with 1024 souls, tier 5. Its first kill gives it a type; it stays full.
+- **Tooltip** (`#a(ur, qx, List, boolean)`), grey, in this order: the mob's name if typed ("Wither Skeleton", "Zombie Villager" with the flag); `Tier: n` always; `Killed: n` if there are souls. The original's log formula gives exactly the table of 2.3 for all of 1 to 1024.
+- **Bar**: the vanilla damage bar. Nearly empty and red at 1 soul, longer and greener with souls, none at 1024.
+- **Never repaired or merged** (`canRepair = false`): two shards do not combine in a crafting grid, a grindstone or an anvil. Vanilla would combine them, since the port has `max_damage`: `is_combine_repairable` and `can_grindstone_repair` answer false; the anvil does not ask the first, so `anvil_update` cancels when the left input is a soul shard and the right one is not empty. Renaming still works. The shard is in no enchantable tag.
+- **Not ported**: `getContainerItemStack` (a shard left in the grid with one soul less). No recipe uses a shard.
+
+### Souls by mob
+`ItemShard` static initialiser, 21 vanilla mobs and 2 of Thaumcraft's. Settles Q2: the list of 2.2 is right. `pk` is the wolf: Twilight Forest's `EntityTFHostileWolf` in the same pack extends it. In the same way `pd` is the pig (`EntityTFBoar`), `pe` the sheep, `oz` the cow, `qg` the ghast, `qo` the slime, `qp` the spider, `qn` the skeleton, `qr` the zombie, `qa` the blaze. The rest are fixed by the alphabetical order between those.
+
+Three entity type tags of `soul_shards`:
+
+| Tag | Holds |
+|---|---|
+| `home_nether` | blaze, ghast, zombified_piglin, magma_cube, wither_skeleton |
+| `home_end` | enderman |
+| `gives_souls` | `#soul_shards:home_nether`, `#soul_shards:home_end`, cave_spider, silverfish, skeleton, spider, slime, zombie, zombie_villager, creeper, witch, sheep, cow, mooshroom, chicken, bat, ocelot, wolf, pig |
+
+- **Home** below tier 4: `home_nether` only in the Nether, `home_end` only in the End, any other of `gives_souls` in every dimension but those two (other mods' too). A mob not in `gives_souls` has no home. A shard's tag lookup uses the special form's own type (`minecraft:wither_skeleton`).
+- A pack or mod adds a mob by adding to one tag. We add none: no cat, husk, stray, drowned or squid, villager, golem.
+- Exact types only, as the original's exact classes: the `spawned_*` types are not in the tags.
+- Thaumcraft's `entBrainyZombie` (elsewhere) and `entFirebat` (Nether) have no type to name today: left out.
+
+### Soul collection in detail
+`CommonProxy#livingDeath`, `#processShard`. Additions to 2.1:
+- The killer is the damage's causing entity, so arrows count; it must be a player. Creative players collect too.
+- Souls of the kill: 1 + the Soul Stealer level of the item in the main hand at that moment, whatever made the kill.
+- Slots 0 to 9 in order; the first that is a blank shard **or** a fitting soul shard wins. A blank stack in slot 0 is thus used before a half full shard in slot 1.
+- Blank: one less in the stack; a new soul shard, typed, with exactly the kill's souls, appears as a dropped item at the player's feet without a pickup delay.
+- A fitting shard that is full takes the kill and gains nothing; the search stops there.
+- Untyped: takes the mob's type and gains the souls.
+- Damage never goes below 0.
+
+### Shard on a spawner
+`ItemShard#a(ur, qx, yc, ...)`, second branch. Additions to 2.4, server only:
+- Needs a type; tier, home and special flag do not matter. The spawner's mob must equal `mobtype`: a wither skeleton shard absorbs a plain skeleton spawner, a zombie villager shard a zombie spawner. Port: a spawner of the special form's own type also matches a shard with the flag.
+- Gains `between_Tiers` (200) souls, up to 1024. A full shard destroys the spawner all the same.
+- The spawner is gone without drops or experience, with its break sound and particles (level event 2001).
+- The click counts as not handled (no swing); any other mob's spawner: nothing.
+- In creative the original's stack is put back after the click: the spawner goes, the shard gains nothing.
+- Port: `block_entity_data` of the spawner, `SpawnData.entity.id`; `level_destroy_block` without drops.
+
+### Shard on a cage
+The same method, first branch. Additions to 2.5, server only:
+- Refused without a word, shard kept: untyped; tier 0 (under 64 souls); tier 1 to 3 away from home.
+- Accepted: the cage takes the type, flag and tier, reads its redstone signal there and then, and spawns at the next tick. The shard is used up. In creative it is kept (vanilla's own rule of that time).
+- A filled cage takes the new shard; the first is destroyed (decided, as in the original).
+- Tier 4 and 5 are accepted in any dimension, also for a type that is in no tag.
+- Port: `use_on` calls `cage::fill(host, pos, mob, special, tier)` of `hooks/src/cage.rs`. The client answers `Consume` when the same test passes there, otherwise `Pass`.
+
+### Shard functions
+`mods/soul_shards/src/shard.rs`, no engine:
+- `Soul { mob, special }`; `Soul::of_kill(kind)` (wither skeleton and zombie villager to their base and the flag) and `Soul::kind()` (back again).
+- `souls(damage)`, `damage(souls)`, `tier(souls)`, `add(damage, souls) -> damage`.
+- `Home { Nether, End, Elsewhere, None }`, `may_fill(tier, home, dimension) -> bool`.
+- `pick(slots, soul) -> Option<(slot, Pick)>`: the search of slots 0 to 9; `Pick` is blank, untyped or same.
+- `absorbs(soul, spawner_kind) -> bool`; `tooltip(soul, souls)` as lines.
+
+`mods/soul_shards/hooks/src/shard.rs`: `read(stack) -> Option<Soul>`, `stack_of(soul, souls) -> ItemStack` (the cage's drop uses it too), `home(host, soul)`, the item part and `anvil_update(event)`.
+
+### Vile sword
+`ItemCorruptedSword`, made with `uq.c`, the iron tool material: 250 uses, 6 attack damage, enchantability 14. Sprite 50, stack 1, Combat tab, no tooltip. Wears 1 a hit and 2 a block, breaks cobweb fast, as every sword.
+- **Repair** (`#a(ur, ur)`): with corrupted ingots, not iron; two vile swords combine as usual.
+- Those are today's iron sword's numbers. Port: template `minecraft:iron_sword`, `minecraft:repairable` `{items: "soul_shards:corrupted_ingot"}`, in the item tag `minecraft:swords` (the enchantable tags follow from it).
+- Soul Stealer: 2.7.
+
+### Creative tab
+Vanilla has no Miscellaneous or Materials tab any more: the port has one tab, `soul_shards:soul_shards`, title "Soul Shards", icon the soul shard. In this order: soul cage, soul forge, soul crystal; the six soul shards of 2.3, untyped (damage 0, 960, 896, 768, 512, 0: the full one is there twice, as in the original); blank soul shard, vile dust, corrupted essence, corrupted fragment, corrupted ingot, vile sword. Vile dust is added: the harness wants every item in a tab. The tab file takes stacks with components, so `build_creative_mode_tab_contents` (section 9) is not needed.
 <!-- parts:end -->
