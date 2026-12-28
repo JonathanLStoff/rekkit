@@ -42,4 +42,4 @@ make play MOD=oxidized_pressure_plates
 
 ## Credits and licence
 
-The original is by Myrathi, who credits JadedCat. Its licence is Creative Commons BY-NC-ND 3.0 Unported. This port is our own code and contains no file of the original, which had no textures of its own. The six shrouded textures are the vanilla block pixels made transparent; the other faces use the vanilla textures directly.
+The original is by Myrathi, who credits JadedCat. Its licence is Creative Commons BY-NC-ND 3.0 Unported. This port is our own code and contains no file of the original, which had no textures of its own. No Minecraft art is shipped either. The plates use the game's own block textures, and the six see-through ones for the shrouded plates are made from them when the game loads. If a resource pack changes those textures, the plates change with it.

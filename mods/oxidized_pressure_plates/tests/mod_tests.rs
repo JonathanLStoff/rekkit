@@ -83,6 +83,26 @@ fn ours(id: &str) -> String {
     format!("{MOD_ID}:{id}")
 }
 
+/// What the mod adds to the block atlas.
+fn atlas_sources() -> Vec<Value> {
+    let atlas = read(&content().join("assets/minecraft/atlases/blocks.json"));
+    atlas["sources"].as_array().expect("sources").clone()
+}
+
+/// Every file under a folder, at any depth.
+fn files_under(folder: &Path) -> Vec<PathBuf> {
+    let entries = std::fs::read_dir(folder).unwrap_or_else(|e| panic!("{}: {e}", folder.display()));
+    let mut files = Vec::new();
+    for path in entries.map(|entry| entry.unwrap().path()) {
+        if path.is_dir() {
+            files.extend(files_under(&path));
+        } else {
+            files.push(path);
+        }
+    }
+    files
+}
+
 /// Checks the box and the six face textures of a model.
 fn check_model(plate: &Plate, name: &str, bounds: [[f64; 3]; 2], texture: impl Fn(&str) -> String) {
     let model = read(&assets().join(format!("models/{name}.json")));
@@ -99,9 +119,12 @@ fn check_model(plate: &Plate, name: &str, bounds: [[f64; 3]; 2], texture: impl F
         let slot = slot.strip_prefix('#').expect(name);
         let expected = texture(if face == "up" { plate.top } else { plate.rest });
         assert_eq!(model["textures"][slot], json!(expected), "{name}: {face}");
-        if let Some(own) = expected.strip_prefix(&ours("")) {
-            let png = assets().join("textures").join(format!("{own}.png"));
-            assert!(png.is_file(), "{name}: {} is missing", png.display());
+        if expected.starts_with(&ours("")) {
+            let listed = atlas_sources()
+                .iter()
+                .filter(|source| source["sprite"] == json!(expected))
+                .count();
+            assert_eq!(listed, 1, "{name}: atlas entries for {expected}");
         }
     }
 }
@@ -199,7 +222,7 @@ fn item_models_are_the_thicker_plate_with_the_same_faces() {
         let item = read(&assets().join(format!("items/{}.json", plate.id)));
         assert_eq!(item["model"]["model"], json!(ours(&name)), "{name}");
         let bounds = [[0.0, 6.0, 0.0], [16.0, 10.0, 16.0]];
-        // A shrouded item is less clear than the block, so it has textures of its own.
+        // A shrouded item is less clear than the block, so it has sprites of its own.
         check_model(plate, &name, bounds, |vanilla| {
             if plate.shrouded {
                 ours(&format!("block/shrouded_{vanilla}_item"))
@@ -208,6 +231,54 @@ fn item_models_are_the_thicker_plate_with_the_same_faces() {
             }
         });
     }
+}
+
+#[test]
+fn the_atlas_makes_the_six_shrouded_sprites_from_the_games_textures() {
+    let mut expected = Vec::new();
+    for vanilla in [OBSIDIAN, MOSSY, WOOL] {
+        for (suffix, alpha) in [("", 28), ("_item", 128)] {
+            expected.push(json!({
+                "type": ours("faded"),
+                "texture": format!("minecraft:block/{vanilla}"),
+                "sprite": ours(&format!("block/shrouded_{vanilla}{suffix}")),
+                "alpha": alpha,
+            }));
+        }
+    }
+    assert_eq!(atlas_sources(), expected);
+}
+
+#[test]
+fn every_shrouded_sprite_a_model_names_is_in_the_atlas_once() {
+    let mut named = BTreeSet::new();
+    for path in files_under(&assets().join("models")) {
+        let model = read(&path);
+        let textures = model["textures"].as_object().expect("textures");
+        for sprite in textures.values().map(|sprite| sprite.as_str().unwrap()) {
+            if sprite.starts_with(&ours("block/shrouded_")) {
+                named.insert(sprite.to_string());
+            }
+        }
+    }
+    let mut listed: Vec<String> = atlas_sources()
+        .iter()
+        .map(|source| source["sprite"].as_str().expect("sprite").to_string())
+        .collect();
+    listed.sort();
+    assert_eq!(listed, named.into_iter().collect::<Vec<_>>());
+}
+
+#[test]
+fn the_mod_ships_no_picture() {
+    let pictures: Vec<PathBuf> = files_under(&content())
+        .into_iter()
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("png"))
+        })
+        .collect();
+    assert!(pictures.is_empty(), "{pictures:?}");
 }
 
 /// Checks a shaped recipe's grid, each key replaced by its ingredient, and its result.
