@@ -1,7 +1,7 @@
 //! On 25 December a spider that was held spins whenever it is in the air.
 
-use crate::held::holding;
-use crate::hold::{find, is_one_of};
+use crate::held::{Sightings, holding};
+use crate::hold::is_one_of;
 use mod_api::*;
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
@@ -16,6 +16,7 @@ struct Spinning {
     christmas: bool,
     /// The spiders that were held, by UUID, and whether each was turned on the last tick.
     spiders: HashMap<u128, bool>,
+    seen: Sightings,
 }
 
 /// Do not keep it locked across a call into the game, like `holding`.
@@ -34,7 +35,7 @@ pub fn server_started() {
         .map_or(0, |since| since.as_secs());
     *spinning() = Spinning {
         christmas: is_christmas(now),
-        spiders: HashMap::new(),
+        ..Spinning::default()
     };
 }
 
@@ -68,16 +69,33 @@ fn spins(on_ground: bool, held: bool) -> bool {
     !on_ground && !held
 }
 
-/// Runs once a tick, after everything held has been moved.
-pub fn tick(host: &mut dyn ServerHost) {
+impl Spinning {
+    /// Ends a server tick: a spider that no level's tick finds any more is forgotten.
+    fn end_tick(&mut self) {
+        let gone = self.seen.end_tick(self.spiders.keys().copied());
+        self.spiders.retain(|spider, _| !gone.contains(spider));
+    }
+}
+
+pub fn server_tick() {
+    spinning().end_tick();
+}
+
+/// One tick of the spiders in `level`, after everything held there has been moved.
+pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     if !spinning().christmas {
         return;
     }
-    remember_held(&*host);
+    remember_held(&*host, level);
     // Its own statement: the lock must be free again before the game is asked anything.
     let list: Vec<(u128, bool)> = spinning().spiders.iter().map(|(&k, &v)| (k, v)).collect();
     for (spider, turned) in list {
-        let turned = turn(host, spider, turned);
+        // Gone or in another level: not for this one to say.
+        let Some(entity) = level.entity_by_uuid(&*host, EntityUuid(spider)) else {
+            continue;
+        };
+        spinning().seen.see(spider);
+        let turned = turn(host, level, spider, entity, turned);
         let mut spinning = spinning();
         match turned {
             Some(turned) => spinning.spiders.insert(spider, turned),
@@ -86,11 +104,14 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-fn remember_held(host: &dyn ServerHost) {
+fn remember_held(host: &dyn ServerHost, level: LevelRef) {
     let pairs = holding().pairs();
     for (_, thing) in pairs {
         let known = spinning().spiders.contains_key(&thing);
-        if !known && find(host, thing).is_some_and(|(_, entity)| is_one_of(host, entity, &SPIDERS))
+        if !known
+            && level
+                .entity_by_uuid(host, EntityUuid(thing))
+                .is_some_and(|entity| is_one_of(host, entity, &SPIDERS))
         {
             spinning().spiders.insert(thing, false);
         }
@@ -99,8 +120,13 @@ fn remember_held(host: &dyn ServerHost) {
 
 /// One tick of a spider that was held: whether it was turned, or None when it is gone.
 /// Landing does not end it: it spins again the next time it is in the air.
-fn turn(host: &mut dyn ServerHost, spider: u128, turned: bool) -> Option<bool> {
-    let (level, entity) = find(&*host, spider)?;
+fn turn(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    spider: u128,
+    entity: EntityRef,
+    turned: bool,
+) -> Option<bool> {
     if entity.is_alive(&*host) != Some(true) {
         return None;
     }
@@ -132,6 +158,19 @@ mod tests {
     /// Midnight, UTC, at the start of 25 December.
     const CHRISTMAS_2023: u64 = 1_703_462_400;
     const CHRISTMAS_2024: u64 = 1_735_084_800;
+
+    #[test]
+    fn forgets_only_spiders_that_no_level_finds() {
+        let mut spinning = Spinning {
+            spiders: HashMap::from([(1, true), (2, false)]),
+            ..Spinning::default()
+        };
+        for _ in 0..3 {
+            spinning.seen.see(1);
+            spinning.end_tick();
+        }
+        assert_eq!(spinning.spiders, HashMap::from([(1, true)]));
+    }
 
     #[test]
     fn only_25_december_is_christmas() {

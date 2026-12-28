@@ -4,7 +4,7 @@ use crate::flying_block::{PULLED_AGE, set_age, take_block};
 use crate::gun::{PICK_UP_SOUND, block_passes, can_pay, is_full_cube, pay, play_at};
 use crate::held::{holding, measured_position};
 use crate::held_gun::{SUPERCHARGED, is_gun};
-use crate::hold::{distance, find};
+use crate::hold::distance;
 use crate::settings::settings;
 use crate::targeting::{Target, can_grab, look_target};
 use mod_api::*;
@@ -49,26 +49,76 @@ fn way(feet: [f64; 3], eye_y: f64, thing: [f64; 3], [low, high]: [[f64; 3]; 2]) 
     ]
 }
 
-/// One tick for everyone who pulls. Runs after everything held has been moved.
-pub fn tick(host: &mut dyn ServerHost) {
+/// What a level's tick does with a puller.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Turn {
+    Pull,
+    /// They are in another level: that one's tick is theirs.
+    Skip,
+    /// They have changed level since they began.
+    End,
+}
+
+/// `before` is the level they pulled in until now, None on the first tick of a pull.
+fn turn<L: PartialEq>(before: Option<L>, now: L, ticking: L) -> Turn {
+    let moved = before.as_ref().is_some_and(|before| *before != now);
+    if now == ticking {
+        if moved { Turn::End } else { Turn::Pull }
+    } else if moved && before == Some(ticking) {
+        Turn::End
+    } else {
+        Turn::Skip
+    }
+}
+
+/// One tick for everyone who pulls in `level`, after everything held there has been moved.
+pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     // Its own statement: the lock must be free again before the game is asked anything.
     let pulling: Vec<u128> = holding().pulling.iter().copied().collect();
     for uuid in pulling {
-        let gun = find(&*host, uuid).and_then(|(level, player)| {
-            let hand = host
-                .living(player)?
-                .equipment(&*host, EquipmentSlot::MainHand)?;
-            is_gun(&*host, &hand).then(|| (level, player, hand.item().id(&*host) == SUPERCHARGED))
-        });
-        match gun {
-            Some((level, player, supercharged)) => {
+        // Players are found in any level.
+        let player = host.player(uuid).map(PlayerRef::entity);
+        let now = player.and_then(|player| player.level(&*host));
+        let (Some(player), Some(now)) = (player, now) else {
+            end(uuid);
+            continue;
+        };
+        let before = holding().pulling_in.get(&uuid).copied();
+        match turn(before, now.dimension(), level.dimension()) {
+            Turn::Skip => continue,
+            Turn::End => {
+                log::debug!("the pull of {uuid:x} ends: they changed level");
+                end(uuid);
+                continue;
+            }
+            Turn::Pull => {}
+        }
+        {
+            let mut holding = holding();
+            holding.pulling_seen.see(uuid);
+            holding.pulling_in.insert(uuid, now.dimension());
+        }
+        match gun_in_hand(&*host, player) {
+            Some(supercharged) => {
                 pull(host, uuid, level, player, supercharged);
             }
-            None => {
-                holding().pulling.remove(&uuid);
-            }
+            None => end(uuid),
         }
     }
+}
+
+fn end(player: u128) {
+    let mut holding = holding();
+    holding.pulling.remove(&player);
+    holding.pulling_in.remove(&player);
+}
+
+/// Whether the gun in `player`'s main hand is the supercharged one; None without a gun.
+fn gun_in_hand(host: &dyn ServerHost, player: EntityRef) -> Option<bool> {
+    let hand = host
+        .living(player)?
+        .equipment(host, EquipmentSlot::MainHand)?;
+    is_gun(host, &hand).then(|| hand.item().id(host) == SUPERCHARGED)
 }
 
 /// None when nothing happened this tick; the player goes on pulling all the same.
@@ -119,6 +169,7 @@ fn pull_entity(
             let mut holding = holding();
             holding.set_held(uuid, Some(thing));
             holding.pulling.remove(&uuid);
+            holding.pulling_in.remove(&uuid);
         }
         play_at(host, player, level, PICK_UP_SOUND);
         return Some(());
@@ -171,6 +222,21 @@ mod tests {
         for i in 0..3 {
             assert!((got[i] - want[i]).abs() < 1.0e-9, "{got:?} is not {want:?}");
         }
+    }
+
+    #[test]
+    fn only_the_level_a_puller_is_in_pulls() {
+        assert_eq!(turn(None, "nether", "overworld"), Turn::Skip);
+        assert_eq!(turn(None, "nether", "nether"), Turn::Pull);
+        assert_eq!(turn(Some("nether"), "nether", "overworld"), Turn::Skip);
+        assert_eq!(turn(Some("nether"), "nether", "nether"), Turn::Pull);
+    }
+
+    #[test]
+    fn a_change_of_level_ends_the_pull_whichever_ticks_first() {
+        assert_eq!(turn(Some("overworld"), "nether", "overworld"), Turn::End);
+        assert_eq!(turn(Some("overworld"), "nether", "nether"), Turn::End);
+        assert_eq!(turn(Some("overworld"), "nether", "end"), Turn::Skip);
     }
 
     #[test]

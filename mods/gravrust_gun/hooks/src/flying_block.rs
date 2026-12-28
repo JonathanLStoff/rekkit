@@ -184,41 +184,9 @@ pub fn take_block(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> 
     None
 }
 
-/// Moves a block in flight to another level, its middle at `at`: the engine cannot, so it
-/// goes on there as a new entity with all it carried, and the old one is gone.
-///
-/// All or nothing: with None the old one is where it was, as it was.
-pub fn move_to_level(
-    host: &mut dyn ServerHost,
-    entity: EntityRef,
-    level: LevelRef,
-    at: [f64; 3],
-) -> Option<EntityRef> {
-    let old = Holder::Entity(entity.id());
-    // What cannot be read must not be lost: then it stays.
-    let carried = BLOCK_STATE.get(host, old).ok()?;
-    let flying = FLYING.get(host, old).ok()?;
-    let feet = [at[0], at[1] - MIDDLE, at[2]];
-    let moved = host.transaction(|host, _| {
-        let spawn = EntitySpawn::new(SpawnBody::General);
-        let moved = level.spawn_entity(host, KIND, feet, &spawn).ok_or(())?;
-        let new = Holder::Entity(moved.id());
-        if BLOCK_STATE.set(host, new, carried).is_ok() && FLYING.set(host, new, flying).is_ok() {
-            Ok(moved)
-        } else {
-            moved.discard(host);
-            Err(())
-        }
-    });
-    let moved = moved.ok()?;
-    // Only now does it show whether another mod kept it out. Nothing ticks before the old
-    // one goes, so there are never two of them in play.
-    if moved.position(&*host).is_some() && entity.discard(host) {
-        return Some(moved);
-    }
-    log::warn!("{KIND} could not change level: it stays where it was");
-    moved.discard(host);
-    None
+/// Where its feet are when its middle is at `at`.
+pub fn feet_below([x, y, z]: [f64; 3]) -> [f64; 3] {
+    [x, y - MIDDLE, z]
 }
 
 /// Sets how old a block in flight is: from below 0 it does not fall or land until it is past

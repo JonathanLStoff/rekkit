@@ -1,4 +1,9 @@
 //! What happens to held things each tick, and letting them go.
+//!
+//! The engine finds, moves and removes an entity (a player apart) only while its level is the
+//! one in place. So everything here, the thrown things, the pull and the spiders too, is done in
+//! the tick of the level it is in; at the end of the server's tick only one of the levels is in
+//! place, whoever is in the others.
 
 use crate::gun::{is_player, play_at};
 use crate::held::{holding, move_to_hold_point};
@@ -6,7 +11,7 @@ use crate::held_gun::is_gun;
 use crate::pull;
 use crate::spiders;
 use crate::thrown;
-use crate::travel::stays_held;
+use crate::travel;
 use gravity::rules::{fireball_acceleration, hold_point};
 use mod_api::*;
 
@@ -48,10 +53,9 @@ impl Grip {
     }
 }
 
-pub fn server_tick(host: &mut dyn ServerHost, event: &ServerTickEvent<'_>) {
-    if !matches!(event.phase, ServerTickPhase::ServerTickEnd { .. }) {
-        return;
-    }
+/// Holds everything held in `level`, which has just ticked, for one more tick. Then come the
+/// thrown things, the pull and the spiders there.
+pub fn level_tick_post(host: &mut dyn ServerHost, level: LevelRef) {
     // Its own statement: the lock must be free again before the game is asked anything.
     let pairs = holding().pairs();
     for (holder, thing) in pairs {
@@ -60,21 +64,59 @@ pub fn server_tick(host: &mut dyn ServerHost, event: &ServerTickEvent<'_>) {
         if !still {
             continue;
         }
-        let together = hold(host, holder, thing);
-        // A holder on the way to another level is not let go of for being apart.
-        if !stays_held(holder, together) {
+        // Finds a dying mob too, but nothing removed or in another level.
+        let Some(entity) = level.entity_by_uuid(&*host, EntityUuid(thing)) else {
+            continue;
+        };
+        holding().held_seen.see(thing);
+        match find_holder(&*host, level, holder) {
+            Some((there, who)) if there.dimension() == level.dimension() => {
+                travel::together(host, holder);
+                if !hold(host, who, entity) {
+                    let_go(host, holder);
+                }
+            }
+            Some((there, who)) => travel::follow(host, (holder, who, there), (entity, level)),
+            None => {
+                log::debug!("{thing:x} let go: its holder {holder:x} is in no level");
+                let_go(host, holder);
+            }
+        }
+    }
+    thrown::level_tick(host, level);
+    pull::level_tick(host, level);
+    spiders::level_tick(host, level);
+}
+
+/// A player is found in whatever level they are in, any other holder only in `level`.
+fn find_holder(
+    host: &dyn ServerHost,
+    level: LevelRef,
+    holder: u128,
+) -> Option<(LevelRef, EntityRef)> {
+    if let Some(player) = host.player(holder) {
+        let player = player.entity();
+        return Some((player.level(host)?, player));
+    }
+    let entity = level.entity_by_uuid(host, EntityUuid(holder))?;
+    Some((level, entity))
+}
+
+/// Ends what no level's tick finds any more. Nothing in a level is touched here.
+pub fn server_tick(host: &mut dyn ServerHost, event: &ServerTickEvent<'_>) {
+    if !matches!(event.phase, ServerTickPhase::ServerTickEnd { .. }) {
+        return;
+    }
+    travel::tick(host);
+    let (pairs, gone) = holding().end_tick();
+    spiders::server_tick();
+    for (holder, thing) in pairs {
+        // On the way to another level it may be in none for a while.
+        if gone.contains(&thing) && !travel::on_the_way(holder) {
+            log::debug!("{thing:x} let go: it is in no level that ticks");
             let_go(host, holder);
         }
     }
-    after_holding(host);
-}
-
-/// Runs once a tick when everything held has been moved: the thrown things, the pull and then
-/// the spiders are done from here.
-fn after_holding(host: &mut dyn ServerHost) {
-    thrown::tick(host);
-    pull::tick(host);
-    spiders::tick(host);
 }
 
 /// Asks for each entity's tick only while something is held.
@@ -147,13 +189,14 @@ pub fn let_go(host: &mut dyn ServerHost, holder: u128) -> bool {
     let Some(thing) = thing else {
         return false;
     };
-    // In any level: it may be let go because it is in another one.
+    // Not found in a level that is not in place: there the cooldown runs out by itself.
     if let Some((_, entity)) = find(&*host, thing) {
         entity.set_portal_cooldown(host, 0);
     }
     true
 }
 
+/// Looks in the level in place only, for the engine finds nothing in the others.
 pub fn find(host: &dyn ServerHost, uuid: u128) -> Option<(LevelRef, EntityRef)> {
     host.levels().list_levels().into_iter().find_map(|level| {
         let entity = level.entity_by_uuid(host, EntityUuid(uuid))?;
@@ -167,22 +210,22 @@ pub fn is_one_of(host: &dyn ServerHost, entity: EntityRef, kinds: &[&str]) -> bo
         .is_some_and(|kind| kinds.contains(&&*kind.id(host)))
 }
 
-/// Holds `thing` for one more tick. False when it has to be let go.
-fn hold(host: &mut dyn ServerHost, holder: u128, thing: u128) -> bool {
-    let Some((level, holder)) = find(&*host, holder) else {
-        return false;
-    };
-    // Finds a dying mob too, but nothing removed or in another level.
-    let Some(entity) = level.entity_by_uuid(&*host, EntityUuid(thing)) else {
-        return false;
-    };
-    if !grip(&*host, holder, entity).holds() {
+/// Holds `entity`, in the level in place, for one more tick. False when it has to be let go.
+fn hold(host: &mut dyn ServerHost, holder: EntityRef, entity: EntityRef) -> bool {
+    let grip = grip(&*host, holder, entity);
+    if !grip.holds() {
+        log::debug!("let go: {grip:?}");
         return false;
     }
     // Refused for a kind the engine does not move: it stays held where it is.
     move_to_hold_point(host, holder, entity);
     entity.set_portal_cooldown(host, PORTAL_COOLDOWN);
     true
+}
+
+/// Whether `entity` is a player who died: once back they have the same UUID.
+pub fn is_dead_player(host: &dyn ServerHost, entity: EntityRef) -> bool {
+    is_player(host, entity) && entity.is_alive(host) != Some(true)
 }
 
 fn grip(host: &dyn ServerHost, holder: EntityRef, entity: EntityRef) -> Grip {
@@ -197,7 +240,7 @@ fn grip(host: &dyn ServerHost, holder: EntityRef, entity: EntityRef) -> Grip {
         holder_alive: holder.is_alive(host) == Some(true),
         gun_in_hand,
         ridden: holder.vehicle(host) == Some(entity),
-        dead_player: is_player(host, entity) && entity.is_alive(host) != Some(true),
+        dead_player: is_dead_player(host, entity),
         enderman_off,
     }
 }

@@ -17,7 +17,37 @@ pub struct Thrown {
     pub thrower: u128,
 }
 
-/// All keys and values are UUIDs.
+/// Which UUIDs the levels' ticks found. The levels tick one after the other, and none of them
+/// alone can tell that something is gone.
+#[derive(Default)]
+pub struct Sightings {
+    seen: HashSet<u128>,
+    /// Not found in the server tick before this one.
+    missed: HashSet<u128>,
+}
+
+impl Sightings {
+    /// Notes that a level's tick found `uuid`. False when another level's did already in this
+    /// server tick: it changed level in between.
+    pub fn see(&mut self, uuid: u128) -> bool {
+        self.seen.insert(uuid)
+    }
+
+    /// Ends a server tick: which of `listed` are gone. Not found once is not enough: one may
+    /// have come on the list after its level's tick.
+    pub fn end_tick(&mut self, listed: impl IntoIterator<Item = u128>) -> HashSet<u128> {
+        let unseen: HashSet<u128> = listed
+            .into_iter()
+            .filter(|uuid| !self.seen.contains(uuid))
+            .collect();
+        let gone = unseen.intersection(&self.missed).copied().collect();
+        self.missed = unseen;
+        self.seen.clear();
+        gone
+    }
+}
+
+/// All keys are UUIDs, and all values that name an entity.
 #[derive(Default)]
 pub struct Holding {
     /// Holder to held thing. No thing is in it twice.
@@ -28,6 +58,12 @@ pub struct Holding {
     pub thrown: HashMap<u128, Thrown>,
     /// Launched creepers, and whether the supercharged gun did it.
     pub creepers: HashMap<u128, bool>,
+    /// The level each player pulls in, from the first tick of the pull on.
+    pub pulling_in: HashMap<u128, DimensionKey>,
+    /// The held things found.
+    pub held_seen: Sightings,
+    pub thrown_seen: Sightings,
+    pub pulling_seen: Sightings,
 }
 
 impl Holding {
@@ -59,6 +95,23 @@ impl Holding {
             .iter()
             .map(|(&who, &thing)| (who, thing))
             .collect()
+    }
+
+    /// Ends a server tick: every pair, and the held things that are gone. The pulls and flights
+    /// that no level's tick finds any more end here.
+    pub fn end_tick(&mut self) -> (Vec<(u128, u128)>, HashSet<u128>) {
+        let flown = self.thrown_seen.end_tick(self.thrown.keys().copied());
+        self.thrown.retain(|thing, _| !flown.contains(thing));
+        // Only a flight uses what the gun gave a creeper.
+        self.creepers
+            .retain(|thing, _| self.thrown.contains_key(thing));
+        let idle = self.pulling_seen.end_tick(self.pulling.iter().copied());
+        self.pulling.retain(|player| !idle.contains(player));
+        self.pulling_in
+            .retain(|player, _| self.pulling.contains(player));
+        let pairs = self.pairs();
+        let gone = self.held_seen.end_tick(self.held.values().copied());
+        (pairs, gone)
     }
 
     /// Whether anything is held.
@@ -206,6 +259,50 @@ mod tests {
         holding.set_held(ANN, Some(PIG));
         assert!(!holding.thrown.contains_key(&PIG));
         assert_eq!(holding.thrown.get(&COW), Some(&thrown));
+    }
+
+    #[test]
+    fn one_is_gone_when_two_server_ticks_did_not_find_it() {
+        let mut sightings = Sightings::default();
+        assert!(sightings.end_tick([PIG, COW]).is_empty());
+        sightings.see(PIG);
+        assert_eq!(sightings.end_tick([PIG, COW]), HashSet::from([COW]));
+        assert!(sightings.end_tick([PIG]).is_empty());
+        assert_eq!(sightings.end_tick([PIG]), HashSet::from([PIG]));
+    }
+
+    #[test]
+    fn a_second_level_does_not_find_it_anew() {
+        let mut sightings = Sightings::default();
+        assert!(sightings.see(PIG));
+        assert!(!sightings.see(PIG));
+        sightings.end_tick([PIG]);
+        assert!(sightings.see(PIG));
+    }
+
+    #[test]
+    fn what_no_level_finds_leaves_every_list() {
+        let mut holding = Holding::default();
+        let thrown = Thrown {
+            speed: 1.5,
+            thrower: BOB,
+        };
+        holding.thrown = HashMap::from([(PIG, thrown), (COW, thrown)]);
+        holding.creepers = HashMap::from([(PIG, true), (COW, true)]);
+        holding.pulling = HashSet::from([ANN, BOB]);
+        holding.pulling_in = HashMap::from([
+            (ANN, DimensionKey::OVERWORLD),
+            (BOB, DimensionKey::OVERWORLD),
+        ]);
+        for _ in 0..3 {
+            holding.thrown_seen.see(PIG);
+            holding.pulling_seen.see(ANN);
+            holding.end_tick();
+        }
+        assert_eq!(holding.thrown, HashMap::from([(PIG, thrown)]));
+        assert_eq!(holding.creepers, HashMap::from([(PIG, true)]));
+        assert_eq!(holding.pulling, HashSet::from([ANN]));
+        assert!(!holding.pulling_in.contains_key(&BOB));
     }
 
     #[test]

@@ -33,6 +33,7 @@ impl mod_api::Hooks for GravityGun {
         flying_block::register(r, ctx);
         gun::register(r, ctx);
         keys::register(r, ctx);
+        travel::register(r, ctx);
     }
 
     fn register_entity_renderers(
@@ -133,6 +134,12 @@ impl mod_api::Hooks for GravityGun {
         hold::server_tick(host, event);
     }
 
+    fn level_tick_post(&self, host: HostSide, event: &mut LevelTickPostEvent) {
+        if let HostSide::Server(host) = host {
+            hold::level_tick_post(host, event.level);
+        }
+    }
+
     fn entity_tick_listened(&self, _: &mut dyn ServerHost, event: &mut EntityTickListenedEvent) {
         hold::entity_tick_listened(event);
         zombies::entity_tick_listened(event);
@@ -166,10 +173,10 @@ impl mod_api::Hooks for GravityGun {
 
     fn player_changed_dimension(
         &self,
-        host: &mut dyn ServerHost,
+        _: &mut dyn ServerHost,
         event: &mut PlayerChangedDimensionEvent<'_>,
     ) {
-        travel::player_changed_dimension(host, event);
+        travel::player_changed_dimension(event);
     }
 
     fn player_logged_out(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {

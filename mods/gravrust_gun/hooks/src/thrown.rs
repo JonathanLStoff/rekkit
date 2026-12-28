@@ -2,7 +2,6 @@
 
 use crate::gun::touches;
 use crate::held::{Thrown, holding, measured_position};
-use crate::hold::find;
 use crate::settings::settings;
 use crate::targeting::border;
 use gravity::settings::CreeperExplosion;
@@ -69,8 +68,9 @@ fn explodes(setting: CreeperExplosion, supercharged: bool) -> bool {
     }
 }
 
-/// Runs once a tick, after everything held has been moved.
-pub fn tick(host: &mut dyn ServerHost) {
+/// One tick of what flies in `level`, after everything held there has been moved. What flies in
+/// another level, or is gone, is left alone.
+pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     // Its own statement: the lock must be free again before the game is asked anything.
     let list: Vec<u128> = holding().thrown.keys().copied().collect();
     for thing in list {
@@ -79,7 +79,15 @@ pub fn tick(host: &mut dyn ServerHost) {
         let Some(entry) = entry else {
             continue;
         };
-        let speed = fly(host, thing, entry);
+        let Some(entity) = level.entity_by_uuid(&*host, EntityUuid(thing)) else {
+            continue;
+        };
+        // Come here from a level that ticked before this one: it had its tick.
+        let first = holding().thrown_seen.see(thing);
+        if !first {
+            continue;
+        }
+        let speed = fly(host, level, thing, entity, entry);
         let mut holding = holding();
         match speed {
             Some(speed) => {
@@ -96,9 +104,15 @@ pub fn tick(host: &mut dyn ServerHost) {
 }
 
 /// One tick of a thrown thing: its speed now, or None when its flight is over.
-fn fly(host: &mut dyn ServerHost, thing: u128, entry: Thrown) -> Option<f64> {
-    let (level, entity) = find(&*host, thing)?;
-    let thrower = find(&*host, entry.thrower).map(|(_, thrower)| thrower);
+fn fly(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    thing: u128,
+    entity: EntityRef,
+    entry: Thrown,
+) -> Option<f64> {
+    // One who is in another level by now has no place to push it away from.
+    let thrower = level.entity_by_uuid(&*host, EntityUuid(entry.thrower));
 
     if let Some(hit) = entity_on_way(&*host, level, entity) {
         if let (Some(own), Some(other)) = (entity.bounding_box(&*host), hit.bounding_box(&*host)) {
@@ -108,7 +122,7 @@ fn fly(host: &mut dyn ServerHost, thing: u128, entry: Thrown) -> Option<f64> {
             return None;
         }
         // The blow may have set off something that ended it.
-        find(&*host, thing)?;
+        level.entity_by_uuid(&*host, EntityUuid(thing))?;
     }
 
     if !touches(host, entity) {
