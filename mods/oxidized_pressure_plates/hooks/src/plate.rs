@@ -16,9 +16,12 @@ const FULL: i32 = 15;
 /// The part of the block in which someone counts (`getSensitiveAABB`).
 const LOW: [f64; 3] = [0.125, 0.0, 0.125];
 const HIGH: [f64; 3] = [0.875, 0.25, 0.875];
-/// The original's `random.click`.
-const CLICK: &str = "minecraft:block.stone_pressure_plate.click_on";
-const VOLUME: f32 = 0.3;
+/// The original's `random.click` at volume 0.3, pitch 0.6 going down and 0.5 coming up. These
+/// events already hold those numbers, so they play at 1.0.
+const CLICK_ON: &str = "minecraft:block.stone_pressure_plate.click_on";
+const CLICK_OFF: &str = "minecraft:block.stone_pressure_plate.click_off";
+const VOLUME: f32 = 1.0;
+const PITCH: f32 = 1.0;
 const FENCES: &str = "minecraft:fences";
 /// The creative tab that lists the plates.
 const TAB: &str = "minecraft:redstone_blocks";
@@ -107,12 +110,12 @@ fn next(pressed: bool, found: bool) -> Next {
     }
 }
 
-/// The pitch of the click a change makes, if it makes one.
-fn click(silent: bool, next: Next) -> Option<f32> {
+/// The sound, volume and pitch of the click a change makes, if it makes one.
+fn click(silent: bool, next: Next) -> Option<(&'static str, f32, f32)> {
     match next {
         _ if silent => None,
-        Next::Press => Some(0.6),
-        Next::Release => Some(0.5),
+        Next::Press => Some((CLICK_ON, VOLUME, PITCH)),
+        Next::Release => Some((CLICK_OFF, VOLUME, PITCH)),
         Next::Rest | Next::Hold => None,
     }
 }
@@ -198,9 +201,9 @@ fn look(game: &mut Game, pos: Pos) {
         game.native_update_signal_neighbors(pos);
         game.native_update_signal_neighbors(below(pos));
     }
-    if let Some(pitch) = click(plate.silent, next) {
+    if let Some((sound, volume, pitch)) = click(plate.silent, next) {
         let [x, y, z] = pos.map(f64::from);
-        game.play_sound(CLICK, [x + 0.5, y + 0.1, z + 0.5], VOLUME, pitch);
+        game.play_sound(sound, [x + 0.5, y + 0.1, z + 0.5], volume, pitch);
     }
 }
 
@@ -351,8 +354,10 @@ mod tests {
 
     #[test]
     fn only_changes_click_and_silent_plates_never_do() {
-        assert_eq!(click(false, Next::Press), Some(0.6));
-        assert_eq!(click(false, Next::Release), Some(0.5));
+        let on = "minecraft:block.stone_pressure_plate.click_on";
+        let off = "minecraft:block.stone_pressure_plate.click_off";
+        assert_eq!(click(false, Next::Press), Some((on, 1.0, 1.0)));
+        assert_eq!(click(false, Next::Release), Some((off, 1.0, 1.0)));
         assert_eq!(click(false, Next::Hold), None);
         assert_eq!(click(false, Next::Rest), None);
         for next in [Next::Rest, Next::Press, Next::Hold, Next::Release] {
