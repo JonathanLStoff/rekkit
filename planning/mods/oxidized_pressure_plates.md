@@ -84,7 +84,7 @@ Vanilla's Redstone tab, no tab of its own. Order (`BlockMultiPressurePlate#func_
 `BlockMultiPressurePlate`. Common to the 8:
 - **Material** stone, stone sounds. Any pickaxe mines it, a wooden one too (the obsidian plate does not need diamond); without a pickaxe it drops nothing.
 - **Drops** itself, the same variant, unpressed (`#func_149692_a`).
-- **Support** (`#func_149742_c`, `#func_149695_a`): needs a block below with a solid top face, or a fence. When that goes, the plate pops off as an item.
+- **Support** (`#func_149742_c`, `#func_149695_a`): needs a block below with a solid top face, or a fence. The port asks today's rule for plates (a rigid top), which also takes glass; 1.7.10 refused it. Decided: today's rule. When that goes, the plate pops off as an item.
 - **Pistons** (`#func_149656_h`): break it, with its drop. Mobs path through it. Water does not wash it away.
 - No GUI, no block entity, no use on right-click.
 
@@ -160,7 +160,7 @@ None, and nothing is missing from it.
 - **Q1 Licence**: BY-NC-ND allows no derivatives. The port is our own code with no asset of theirs; a person decides before release.
 - **Q2 Names** (settled): both kinds keep the original's identical names. "Pressure Plate" is 1.7.10's vanilla string, taken from the README, not checked in a 1.7.10 language file.
 - **Q3 Shroud alpha** (settled): the shrouded plates use derived textures, vanilla's exact colours at alpha 28 of 255 for the block in the world and 128 of 255 for the item (step 5, asset-smith). An atlas palette cannot do it, because Horizon loads terrain textures from files. No `shroudAlpha` setting. Every other face names `minecraft:block/obsidian`, `minecraft:block/mossy_cobblestone` or `minecraft:block/white_wool` directly; those are not copied.
-- **Q4 Template** (left to step 3): the code ticket `blocks-code` settles which block template gives a thin block without collision on which vanilla's own plate trigger, box and click do not run.
+- **Q4 Template** (settled): `minecraft:moss_carpet` with a `powered` property, our own shapes and no collision. It brings no plate trigger, box or click. `entity_inside` notes the plate, and the end of the server tick looks and changes it.
 
 <!-- parts:begin (make spec-merge writes this; edit the part files) -->
 ## Part details
