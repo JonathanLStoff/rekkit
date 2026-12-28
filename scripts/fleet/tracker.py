@@ -279,7 +279,7 @@ def reopen(slug: str, reason: str = "") -> None:
 
 
 def comment(slug: str, text: str, author: str = "conductor") -> None:
-    _run("note", slug, "--as", re.sub(r"\s+", "-", author.strip()) or "conductor", "--message", text)
+    _run("note", slug, "--as", re.sub(r"\s+", "-", author.strip()) or "conductor", "--message", text.strip())
     _written()
 
 
