@@ -774,7 +774,7 @@ def contract_differences(mod: str) -> int:
 
 def run_checks(units: set[str]) -> tuple[list[str], str]:
     """Failed mods/crates (of `units`, as mods/<id> and crates/<name>) and the end of their output: the
-    syntax checks (rustfmt, clippy -D warnings, tests) and check-mods."""
+    syntax checks (rustfmt, clippy -D warnings, tests; a mod's hooks crate too) and check-mods."""
     py = sys.executable
     steps: list[tuple[str, list]] = []
     version_sync.sync_units(sorted(u.split("/", 1)[1] for u in units))
@@ -790,6 +790,12 @@ def run_checks(units: set[str]) -> tuple[list[str], str]:
         steps += [(unit, ["cargo", "fmt", "--manifest-path", manifest, "--check"]),
                   (unit, ["cargo", "clippy", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"]),
                   (unit, ["cargo", "test", "--manifest-path", manifest])]
+        if kind == "mods" and (ROOT / unit / "hooks" / "Cargo.toml").is_file():
+            # Most of a port is its hooks crate; it builds against horizon/, which a worktree has elsewhere.
+            hooks = [py, "scripts/hooks_cargo.py", name]
+            steps += [(unit, [*hooks, "fmt", "--check"]),
+                      (unit, [*hooks, "clippy", "--all-targets", "--", "-D", "warnings"]),
+                      (unit, [*hooks, "test"])]
         bundle = ROOT / unit / "native" / "mixins" / name
         if kind == "mods" and bundle.is_dir():
             # The mixin helpers only compile inside Horizon (the harness build); rustfmt still parses them.
