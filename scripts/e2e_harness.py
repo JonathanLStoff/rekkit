@@ -587,6 +587,8 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
     far = oz + max(3, depth - 3)
     width, _, height = probes.scenario_area(scenario)
     out = [{"stage": "10_scenario_pin", "cmd": "command", "args": {"command": f"forceload add {ox - 2} {oz - 2} {ox + width} {far}"}},
+           # Before the move: the floor comes after it, and a player the last scenario left in survival fell to death.
+           {"stage": "10_scenario_safe", "cmd": "command", "args": {"command": "gamemode creative"}},
            tp_step("10_scenario_go", ox + 0.5, oy, oz - 1.5), {"stage": "10_scenario_loads", "cmd": "wait", "args": {"ticks": 40}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "gamemode creative"}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "effect clear @s"}},
@@ -1680,6 +1682,9 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
             else:
                 words = step_words(step, shots)
                 code, reply = ctl(*words, timeout=180)
+                if step["cmd"] == "close" and "use: respawn" in str(reply.get("error")):
+                    ctl("respawn")  # the death fails its own scenario, not every one after it
+                    ctl("wait", 20)
             entry = {"i": i, "stage": step["stage"], "cmd": " ".join(map(str, words)), "reply": reply}
             for key in ("block", "item", "entity", "feature", "recipe"):
                 if step.get(key):
