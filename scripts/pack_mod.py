@@ -522,6 +522,20 @@ def validate_native_dir(
     return manifest_bytes, manifest, bundle_files
 
 
+# The crates scripts/package_hooks.py gives a packaged mod, beside the mod's own crate (path = "..").
+PACKAGED_CRATES = {"mod_api", "rekkit_hooks", "rekkit_core", "serde", "serde_json", "log"}
+
+
+def validate_hooks_crates(manifest_path: Path) -> None:
+    """Refuse a dependency the game's build of the mod would not have: cargo finds it here, the launcher does not."""
+    dependencies = tomllib.loads(manifest_path.read_text(encoding="utf-8")).get("dependencies", {})
+    extra = sorted(name for name, spec in dependencies.items() if name not in PACKAGED_CRATES
+                   and not (isinstance(spec, dict) and spec.get("path") == ".."))
+    if extra:
+        raise ValidationError(f"{manifest_path.name} of the hooks crate: {', '.join(extra)}: a packaged mod gets only "
+                              f"{', '.join(sorted(PACKAGED_CRATES))} and the mod's own crate; use std or write it yourself")
+
+
 def validate_registry_toml(mod_dir: Path) -> None:
     reg_path = mod_dir / "horizon-registry.toml"
     if not reg_path.is_file():
@@ -719,6 +733,7 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
             mod_id, mod_dir / "native", mod_dir / "src"
         )
     elif (mod_dir / "hooks" / "Cargo.toml").is_file():
+        validate_hooks_crates(mod_dir / "hooks" / "Cargo.toml")
         native_manifest = {"version": cargo_version, "hooks": "mod_api"}
         native_files = sorted((mod_dir / "hooks" / "src").rglob("*.rs"))
     else:
