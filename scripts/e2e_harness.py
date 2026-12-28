@@ -80,6 +80,7 @@ def shared_target(rel: str) -> Path:
 
 MIXINS_GIT = "https://github.com/horizon-rust/horizon-mixins"
 GAME_VERSION = "26.4.1"
+RESOURCE_FORMAT = 104  # its resource packs' (the same file, RESOURCE_PACK_FORMAT)
 DATA_FORMAT = 129  # its data packs' (horizon-core version.rs, DATA_PACK_FORMAT)
 EXE = ".exe" if os.name == "nt" else ""
 # Resources carry the data version of the horizon-prepare that made them and the client refuses
@@ -588,6 +589,7 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
     {"reload_chunk": true} (forget the patch's chunk and load it again from disk: level 5, persistence),
     {"relog": true} (leave to the title screen by the pause menu, open the same world again),
     {"settings": {"group.key": value}} (save the mod's config file while the game runs; null: as it was),
+    {"resource_pack": {"ns:block/name": "#rrggbb"}} (a pack of plain textures switched on; null: off again),
     {"block_tag": ["ns:tag", block, ...]} (blocks added to a tag by a data pack; none: taken out again),
     and the player, entity, inventory, worldgen and measuring steps of e2e_probes.scenario_step
     (planning/harness.md, "Scenario steps"). Each scenario starts in creative, with an empty inventory and
@@ -660,6 +662,13 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
                 raise HarnessError(f"scenario {name!r}: bad step {json.dumps(st)[:120]}: settings takes "
                                    '{"group.key": value, ...}, or null to put the file back')
             out.append({"stage": "10_scenario_settings", "cmd": "settings", "args": {"mod": mod_id, "values": values}})
+        elif "resource_pack" in st:
+            colors = st["resource_pack"]
+            if colors is not None and not good_pack(colors):
+                raise HarnessError(f"scenario {name!r}: bad step {json.dumps(st)[:120]}: resource_pack takes "
+                                   '{"minecraft:block/obsidian": "#00ff00", ...}, or null to switch it off')
+            out += [{"stage": "10_scenario_resource_pack", "cmd": "resource_pack", "args": {"colors": colors}},
+                    {"stage": "10_scenario_resource_pack_settle", "cmd": "wait", "args": {"ticks": 40}}]
         elif "block_tag" in st:
             names = st["block_tag"]
             if not (isinstance(names, list) and 0 < len(names) <= 1 + TAG_PROBES
@@ -723,6 +732,8 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
     used = {step["cmd"] for step in out}
     if "settings" in used:
         out.append({"stage": "10_scenario_settings_back", "cmd": "settings", "args": {"mod": mod_id, "values": None}})
+    if "resource_pack" in used:
+        out.append({"stage": "10_scenario_resource_pack_back", "cmd": "resource_pack", "args": {"colors": None}})
     if "block_tag" in used:
         out.append({"stage": "10_scenario_block_tag_back", "cmd": "block_tag", "args": {"tag": None, "blocks": [], "at": [ox, 256, oz]}})
     # Whatever it summoned (a wither from its altar, a ritual's mob) goes before the next scenario.
@@ -1320,6 +1331,26 @@ class Ctl:
         return result.returncode, reply
 
 
+def good_pack(colors) -> bool:
+    return isinstance(colors, dict) and bool(colors) and all(
+        re.fullmatch(r"[a-z0-9_.-]+:[a-z0-9_./-]+", k) and ".." not in k and isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v)
+        for k, v in colors.items())
+
+
+def write_pack(home: Path, name: str, colors: dict[str, str]) -> str:
+    """A resource pack in which each named texture is one plain colour; its id in options.txt."""
+    from art import write_png
+    root = home / "resourcepacks" / name
+    for texture, color in colors.items():
+        space, _, path = texture.partition(":")
+        rgb = tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+        write_png(root / "assets" / space / "textures" / f"{path}.png", 16, 16, [(*rgb, 255)] * 256)
+    (root / "pack.mcmeta").write_text(json.dumps({"pack": {
+        "description": "Rekkit's test pack", "pack_format": RESOURCE_FORMAT,
+        "min_format": [RESOURCE_FORMAT, 0], "max_format": [RESOURCE_FORMAT, 0]}}), encoding="utf-8")
+    return f"file/{name}"
+
+
 class StepFailed(Exception):
     """A step on the open world that did not do what it says; its text is the scenario's failure."""
 
@@ -1362,12 +1393,14 @@ class OpenWorld:
     """The session's world, for the steps that need more than the control socket: leaving and opening it
     again, the mods' config files, a data pack of its own. Each step replies as horizon-ctl does."""
 
-    STEPS = ("relog", "settings", "block_tag")
+    STEPS = ("relog", "settings", "block_tag", "resource_pack")
     PACK = "rekkit_test_tags"
 
     def __init__(self, ctl: Ctl, home: Path, folder: str):
         self.ctl, self.home, self.folder = ctl, home, folder
         self.before: dict[Path, bytes] = {}  # each config file a scenario changed, as it was
+        self.packs: list[str] | None = None  # the resource packs selected before a scenario changed them
+        self.made = 0  # packs written; each has a name of its own, as the game may hold the last one open
         self.tags: dict[str, dict[str, bool]] = {}  # tag -> the blocks added, and whether it had them already
 
     def run(self, step: dict) -> tuple[int, dict]:
@@ -1501,6 +1534,35 @@ class OpenWorld:
             self.save_file(path, text.encode("utf-8"))
         self.polled()
         return {"saved": [p.name for p in new]}
+
+    def selected(self) -> list[str]:
+        return self.ask("options-get", "resourcePacks")["options"]["resourcePacks"]["value"]
+
+    def resource_pack(self, colors: dict[str, str] | None) -> dict:
+        """Select a pack as the player's Resource Packs screen does, and wait until the game has reloaded. The game
+        does not say when: its loading screen takes no key, so Escape opens the pause menu only once it is gone."""
+        if colors is None and self.packs is None:
+            return {"selected": self.selected()}
+        if self.packs is None:
+            self.packs = self.selected()
+        want = self.packs
+        if colors is not None:
+            self.made += 1
+            want = [*(self.packs or ["vanilla"]), write_pack(self.home, f"rekkit-test-{self.made}", colors)]
+        self.ask("options-set", "resourcePacks", json.dumps(want))
+        deadline = time.time() + 180
+        while self.ask("state").get("screen") != "paused":
+            if time.time() > deadline:
+                raise StepFailed("resource_pack: the game did not finish its reload in 180 s")
+            self.ask("key", "escape", "tap")
+            time.sleep(0.5)
+        self.ask("resume")
+        self.screen("playing", 15, "back from the pause menu")
+        if colors is None:
+            self.packs = None
+        elif want[-1] not in self.selected():
+            raise StepFailed("resource_pack: the game refused the pack and dropped it (its log says why)")
+        return {"selected": want}
 
     def reload(self, mark: tuple[int, int, int]) -> None:
         """/reload, and wait until it is done. It holds the server for longer than the 10 s after which the
@@ -1763,6 +1825,24 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
         return (f"photo check ({name}): magenta missing texture detected ({magenta} of {total} pixels in "
                 f"region {reg}, photo_{name}.png)")
     diff_from = cfg.get("diff_from")
+    if want := cfg.get("mean"):
+        def mean(pixels) -> list[float]:
+            some = [pixels[y * w + x] for y in range(y0, y1) for x in range(x0, x1)]
+            return [sum(p[i] for p in some) / len(some) for i in range(3)]
+        got = mean(after)
+        if want.get("from"):
+            try:
+                w2, h2, base = read_png(shots / f"photo_{want['from']}.png")
+            except (OSError, ValueError) as exc:
+                return f"photo check ({name}): missing baseline photo_{want['from']}.png ({exc})"
+            if (w, h) != (w2, h2):
+                return f"photo check ({name}): size mismatch ({w}x{h} vs {w2}x{h2})"
+            got = [a - b for a, b in zip(got, mean(base))]
+        for channel, value in zip("rgb", got):
+            low, high = want.get(channel, (-256, 256))
+            if not low <= value <= high:
+                return (f"photo check ({name}): mean {channel} of region {reg} is {value:.1f}"
+                        f"{' against photo_' + want['from'] + '.png' if want.get('from') else ''}, not {low} to {high}")
     if cfg.get("gauge"):
         return gauge_problem(shots, cfg, w, h, after)
     if diff_from:
@@ -1902,7 +1982,12 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         # A scratch game home, laid out as Horizon's own harnesses do (tools/agent_control_e2e.py).
         (work / ".local" / "horizon-client").mkdir(parents=True)
         link_dir(resources, work / ".local" / "horizon-client" / GAME_VERSION)
-        (work / "options.txt").write_text(GAME_OPTIONS, encoding="utf-8")
+        options = GAME_OPTIONS
+        if start_pack := json.loads(os.environ.get("REKKIT_START_PACK") or "null"):  # run_part.py --start-pack
+            if not good_pack(start_pack):
+                raise HarnessError('REKKIT_START_PACK takes {"minecraft:block/obsidian": "#00ff00", ...}')
+            options += "resourcePacks:" + json.dumps(["vanilla", write_pack(work, "rekkit-test-start", start_pack)]) + "\n"
+        (work / "options.txt").write_text(options, encoding="utf-8")
         (work / "horizon-extras.txt").write_text("agentControl:true\n", encoding="utf-8")
         (work / "horizon-mods").mkdir()
         for spec in specs:

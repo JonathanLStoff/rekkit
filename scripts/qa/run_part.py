@@ -9,6 +9,7 @@ import argparse
 import builtins
 import functools
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -124,6 +125,7 @@ p.add_argument("--drawn", action="store_true", help="only the scenarios that --h
 # Ticks a second: the waits count the server's ticks, so a faster clock changes none of them.
 p.add_argument("--resources", type=Path, help="prepared resources of the build in BINS (default: the harness's own)")
 p.add_argument("--rate", type=int, default=20)
+p.add_argument("--start-pack", default="", help='start the game with a resource pack of plain textures: \'{"minecraft:block/obsidian": "#00ff00"}\'')
 # BINS must hold them all: native_build.sh MOD+A+B. A scenario with "with": [A] is skipped without it.
 p.add_argument("--with", dest="others", default="", help="other mods to load beside MOD, comma-separated; none of their steps run")
 a = p.parse_args()
@@ -348,6 +350,8 @@ if a.dry:
 res = a.resources or next(h.checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"))
 class Args:
     keep_home = False
+if a.start_pack:
+    os.environ["REKKIT_START_PACK"] = a.start_pack
 out = h.run_live_session(f"part_{a.name or k}", [spec, *others], a.bins.resolve(), res, Args)
 (QA_OUT / f"part_{a.name or k}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 print(out.get("status"), len(out.get("errors", [])), "errors")

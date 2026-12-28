@@ -43,6 +43,18 @@ Record every slice and copy in `mods/<id>/asset-map.json` so the mapping can be 
 }
 ```
 
+## Minecraft's own textures, changed
+
+Never ship a PNG with Minecraft's pixels (faded, tinted, cropped). Let the mod make the sprite while the game loads: nothing of Mojang's is in the package, and a player's resource pack applies to it. List it in `content/assets/minecraft/atlases/blocks.json`; models name `sprite` as they would a file:
+
+```json
+{ "sources": [
+  { "type": "<id>:faded", "texture": "minecraft:block/obsidian", "sprite": "<id>:block/shrouded_obsidian", "alpha": 28 }
+] }
+```
+
+The hooks crate registers the type (`register_sprite_sources`) and draws each entry (`sprite_source_read`: read `texture` from the event's `resources`, multiply each pixel's alpha by `alpha` / 255, push `Pixels`). `make check-mods` and `make contract-check` read these entries (`scripts/atlas_sprites.py`); the contract's `face_alpha` must agree. Prove it live with a `resource_pack` step.
+
 ## Naming
 
 - Textures: `textures/block/<name>[_<face>].png`, `textures/item/<name>.png`, `textures/gui/<machine>.png`, matching what the content-author's models reference.

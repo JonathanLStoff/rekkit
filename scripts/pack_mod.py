@@ -24,6 +24,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atlas_sprites  # noqa: E402
 import checkout  # noqa: E402
 import contract_check  # noqa: E402
 
@@ -357,8 +358,10 @@ def validate_content_dir(mod_id: str, content_dir: Path,
         parts = rel.split("/", 2)
         top, ns, rest = parts[0], parts[1], parts[2]
         allowed = (ns in owned_ns) or (top == "data" and ns in ("minecraft", "c") and rest.startswith("tags/"))
+        # Horizon appends a mod's atlas sources to vanilla's own (docs/modding, content-mods.md).
+        allowed = allowed or (top == "assets" and ns == "minecraft" and re.fullmatch(r"atlases/[a-z0-9_]+\.json", rest))
         if not allowed:
-            raise ValidationError(f"{rel}: file outside owned namespaces {sorted(owned_ns)} and shared tags")
+            raise ValidationError(f"{rel}: file outside owned namespaces {sorted(owned_ns)}, shared tags and minecraft's atlases")
         if ns != mod_id and top == "data" and rest.startswith("horizon/"):
             raise ValidationError(f"{rel}: blocks/items/mob_effects must be declared under data/{mod_id}/horizon/")
         if ns == mod_id and top == "data" and rest.startswith("horizon/"):
@@ -562,6 +565,10 @@ def asset_gaps(mod_dir: Path) -> list[dict]:
             seen.add(path)
             gaps.append({"path": path, "for": owner, "why": why})
 
+    made, wrong = atlas_sprites.read(mod_dir)
+    for why in wrong:
+        gap(f"assets/minecraft/atlases#{len(gaps)}", mod_id, why)
+
     def load(path: Path) -> dict:
         try:
             return json.loads(path.read_text(encoding="utf-8"))
@@ -585,7 +592,7 @@ def asset_gaps(mod_dir: Path) -> list[dict]:
         textures = model.get("textures", {})
         for value in textures.values():
             if isinstance(value, str) and not value.startswith("#") and (tex := own(value)) is not None:
-                if not (assets / "textures" / f"{tex}.png").is_file():
+                if f"{mod_id}:{tex}" not in made and not (assets / "textures" / f"{tex}.png").is_file():
                     gap(f"assets/{mod_id}/textures/{tex}.png", owner, "texture named by a model")
         if model.get("elements") and "particle" not in textures:
             gap(f"assets/{mod_id}/models/{rel}.json#particle", owner, "a model with its own elements needs a particle texture")
