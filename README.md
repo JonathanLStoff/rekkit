@@ -23,8 +23,8 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 <!-- MOD-PROGRESS:START -->
 | Mod | Planning | Code Finished | Parity Tested | Assets Created | Done |
 |---|:---:|:---:|:---:|:---:|:---:|
-| RustPower 2 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| BuildRust | ✅ | ✅ | ✅ | ✅ | ✅ |
+| RustPower 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
+| BuildRust | ✅ | ✅ | ❌ | ✅ | ❌ |
 | InrustrialCraft 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Equivalent Rust 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
 | RustyRails | ✅ | ✅ | ❌ | ❌ | ❌ |
@@ -59,7 +59,7 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Inrustrial Nuclear Control | ❌ | ❌ | ❌ | ❌ | ❌ |
 | MRFS (Modular Rust Forcefield) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | FerrisPeripherals | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Oxidized Pressure Plates | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Oxidized Pressure Plates | ✅ | ✅ | ❌ | ✅ | ❌ |
 | OmniRust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | ThaumRust Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
 | RustTubes | ❌ | ❌ | ❌ | ❌ | ❌ |

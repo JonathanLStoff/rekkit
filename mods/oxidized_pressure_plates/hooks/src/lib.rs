@@ -1,0 +1,33 @@
+//! Oxidized Pressure Plates on the engine: `plate` holds the eight plates and their rules.
+
+mod plate;
+
+use mod_api::*;
+
+#[derive(Default)]
+pub struct ObsidianPressurePlates;
+
+#[mod_api::horizon_mod]
+impl mod_api::Hooks for ObsidianPressurePlates {
+    fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        plate::register(r);
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent) {
+        if matches!(event.phase, ServerTickPhase::ServerTickEnd { .. }) {
+            plate::tick(host);
+        }
+    }
+
+    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        plate::stopped();
+    }
+
+    fn edit_creative_mode_tab_contents(
+        &self,
+        host: &dyn Host,
+        event: &mut EditCreativeModeTabContentsEvent<'_>,
+    ) {
+        plate::edit_creative_mode_tab_contents(host, event);
+    }
+}

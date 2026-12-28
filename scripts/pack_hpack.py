@@ -162,7 +162,7 @@ DIREWOLF20_REKKIT_MODS: frozenset[str] = frozenset({
     "inrustrial_nuclear_control", "ic2_nuclear_control",
     "mrfs", "mffs",
     "ferrisperipherals", "misc_peripherals",
-    "oxidized_pressure_plates", "obsidian_pressure_plates",
+    "oxidized_pressure_plates", "oxidized_pressure_plates",
     "omnirust", "omnitools",
     "thaumrust_bees", "thaumic_bees",
     "oxidized_reliquary", "xenos_reliquary",
