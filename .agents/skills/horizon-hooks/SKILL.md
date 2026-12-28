@@ -54,7 +54,7 @@ The kind says what a hook may do: `listen` hears of it, `cancel` returns `Flow`,
 
 ## Checking
 
-- `cargo test --manifest-path mods/<id>/hooks/Cargo.toml`, then `make check-mods MOD=<id>`.
+- `make hooks-cargo MOD=<id>` (its unit tests; `CMD="clippy --all-targets -- -D warnings"` to lint; plain `cargo` on hooks/ finds no `horizon/` in a worktree), then `make check-mods MOD=<id>`.
 - A passing unit test does not show that a hook fires. `scripts/qa/native_build.sh <id> <nightly tag>` builds the game and `scripts/qa/run_part.py` plays the contract's scenarios in it (the port-mod skill, "Live test").
 
 ## Logging an engine gap
