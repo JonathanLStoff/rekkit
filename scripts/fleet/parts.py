@@ -31,7 +31,7 @@ KINDS = [
     ("biome_gen", r"Biome"),
     ("structure_gen", r"^Component[A-Z]|^Structure|^MapGen|Village|Schematic"),
     ("ore_gen", r"WorldGen|OreGen|^Gen[A-Z]|Populat|WorldGenerator"),
-    ("block_entities", r"^Tile[A-Z]|TileEntity|^Container[A-Z]|^Gui[A-Z]|^Slot[A-Z]"),
+    ("block_entities", r"^Tile[A-Z]|TileEntity|^TE(SR)?[A-Z][a-z]|^Container[A-Z]|^G(ui|UI)[A-Z]|^Slot[A-Z]"),
     ("mobs", r"^EntityAI|^(Model|Render)?(Mob|Monster|Villager|Creature)|Entity(Mob|Monster|Animal|Creature|Living|Villager|Tameable)"),
     ("entities", r"^Entity|^(Render|Model)Entity|Cart|Projectile"),
     ("items", r"^Item"),
