@@ -196,7 +196,7 @@ Machine recipe type `oxidized_shards:soul_forge`, one input:
 | `living_death` | 2.1: `source.causing` is the player, projectiles included |
 | `use_on` (item part) | 2.4, 2.5: the shard on a spawner and on a cage |
 | `tooltip` (item part) | 2.3 |
-| `is_combine_repairable`, `can_grindstone_repair` (item part), `anvil_update` | 4.2: two shards never combine |
+| `is_combine_repairable`, `can_grindstone_repair` (item part) | 4.2: two shards combine in an anvil only |
 | `block_entity_ticks`, `block_entity_tick` (block entity part) | 2.6, 2.8 |
 | `neighbor_changed` (block part) | 2.6: the redstone signal |
 | `block_entity_client_tick` (block entity part) | 2.6: smoke and flame |
@@ -232,6 +232,7 @@ Host calls: `level_spawn_mob`, `living_enchantment_level`, `level_has_neighbor_s
 ### block_entities
 
 ### Soul cage block entity
+- **Entity cap (the port's own, `planning/classic-bug-policy.md` 17):** a cage of tier 3 or more needs no player and its mobs never despawn, and those that walk out of the crowd box are no longer counted, so a cage left alone would fill the world until the game stops. A wave is lost (its tick not counted, as for a full crowd) while 200 or more living cage-made mobs are within 128 blocks of the cage, at any height. Counted only when a wave is due.
 - **A lost wave costs a tick more.** `TESoulCage#g` returns before `count++` when no player is near (tiers 1 and 2) and when the crowd is full, so the next wave comes `delay + 1` ticks later. A wave stopped by the signal or by a bad place counts its tick.
 - The mob whose room is tested is the mob that spawns: a slime or magma cube keeps the size it was tested with.
 `TESoulCage`. Corrections and additions to 2.6, whose table is right. Every tick on the server:
@@ -405,7 +406,7 @@ The signal only matters at tier 5. The cage gives no signal, has no comparator o
 For the two scaffold tickets; the files are the ones the tickets of all parts name.
 - `mods/oxidized_shards/src/lib.rs`: `pub mod cage; pub mod forge; pub mod shard; pub mod spawn_rules;`, each an empty file with a one-line doc comment.
 - `mods/oxidized_shards/hooks/src/lib.rs`: `mod cage; mod cage_look; mod collection; mod crystal; mod forge; mod forge_glyphs; mod forge_screen; mod settings; mod shard; mod spawned_mobs;`. Each has `pub fn register(r: &mut dyn Registrar)`, empty at first, where it attaches its parts; `Hooks::register` calls all ten.
-- The game-wide hooks `lib.rs` hands on, each to an empty function of the same name: `living_death` to `collection`, `anvil_update` to `shard`, `finalize_spawn` to `spawned_mobs`, `block_animate_tick` to `forge_glyphs`, `register_special_model_renderer` to `crystal`, `register_configs`, `config_loading` and `config_reloading` to `settings`. (`screen_draw` belongs to a block entity part: `forge_screen` attaches it in its `register`.)
+- The game-wide hooks `lib.rs` hands on, each to an empty function of the same name: `living_death` to `collection`, `finalize_spawn` to `spawned_mobs`, `block_animate_tick` to `forge_glyphs`, `register_special_model_renderer` to `crystal`, `register_configs`, `config_loading` and `config_reloading` to `settings`. (`screen_draw` belongs to a block entity part: `forge_screen` attaches it in its `register`.)
 - After that only the module's own ticket edits a module, and none has to edit `lib.rs`.
 
 ### entities
@@ -478,7 +479,7 @@ How a mob is known as cage-made. The original: `getEntityData()` boolean `mobcag
 - **A plain one** (`/give`, damage 0) is untyped with 1024 souls, tier 5. Its first kill gives it a type; it stays full.
 - **Tooltip** (`#a(ur, qx, List, boolean)`), grey, in this order: the mob's name if typed ("Wither Skeleton", "Zombie Villager" with the flag); `Tier: n` always; `Killed: n` if there are souls. The original's log formula gives exactly the table of 2.3 for all of 1 to 1024.
 - **Bar**: the vanilla damage bar. Nearly empty and red at 1 soul, longer and greener with souls, none at 1024.
-- **Never repaired or merged** (`canRepair = false`): two shards do not combine in a crafting grid, a grindstone or an anvil. Vanilla would combine them, since the port has `max_damage`: `is_combine_repairable` and `can_grindstone_repair` answer false; the anvil does not ask the first, so `anvil_update` cancels when the left input is a soul shard and the right one is not empty. Renaming still works. The shard is in no enchantable tag.
+- **Two shards combine in an anvil only.** `canRepair = false` stops the crafting grid (and today's grindstone): `is_combine_repairable` and `can_grindstone_repair` answer false. 1.4.7's anvil did not ask it, and today's does not either: it adds the souls of both and 122 (12% of 1024), at most 1024, and keeps the left shard's mob whatever the right one holds. Kept: `planning/classic-bug-policy.md` 17 ("anvil-combining shards: leave like original"). The port does nothing to the anvil; vanilla's own rule gives this. Renaming works. The shard is in no enchantable tag.
 - **Not ported**: `getContainerItemStack` (a shard left in the grid with one soul less). No recipe uses a shard.
 
 ### Souls by mob
@@ -499,6 +500,7 @@ Three entity type tags of `oxidized_shards`:
 
 ### Soul collection in detail
 `CommonProxy#livingDeath`, `#processShard`. Additions to 2.1:
+- A mob killed by an explosion gives no soul, whoever lit it: in 1.4.7 an explosion's damage names nobody. Horizon names the player for player-lit TNT (`minecraft:player_explosion`), so that type is left out.
 - The killer is the damage's causing entity, so arrows count; it must be a player. Creative players collect too.
 - Souls of the kill: 1 + the Soul Stealer level of the item in the main hand at that moment, whatever made the kill.
 - Slots 0 to 9 in order; the first that is a blank shard **or** a fitting soul shard wins. A blank stack in slot 0 is thus used before a half full shard in slot 1.
@@ -532,7 +534,7 @@ The same method, first branch. Additions to 2.5, server only:
 - `pick(slots, soul) -> Option<(slot, Pick)>`: the search of slots 0 to 9; `Pick` is blank, untyped or same.
 - `absorbs(soul, spawner_kind) -> bool`; `tooltip(soul, souls)` as lines.
 
-`mods/oxidized_shards/hooks/src/shard.rs`: `read(stack) -> Option<Soul>`, `stack_of(soul, souls) -> ItemStack` (the cage's drop uses it too), `home(host, soul)`, the item part and `anvil_update(event)`.
+`mods/oxidized_shards/hooks/src/shard.rs`: `read(stack) -> Option<Soul>`, `stack_of(soul, souls) -> ItemStack` (the cage's drop uses it too), `home(host, soul)` and the item part.
 
 ### Vile sword
 `ItemCorruptedSword`, made with `uq.c`, the iron tool material: 250 uses, 6 attack damage, enchantability 14. Sprite 50, stack 1, Combat tab, no tooltip. Wears 1 a hit and 2 a block, breaks cobweb fast, as every sword.

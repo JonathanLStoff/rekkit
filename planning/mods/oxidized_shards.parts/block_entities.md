@@ -1,4 +1,5 @@
 ### Soul cage block entity
+- **Entity cap (the port's own, `planning/classic-bug-policy.md` 17):** a cage of tier 3 or more needs no player and its mobs never despawn, and those that walk out of the crowd box are no longer counted, so a cage left alone would fill the world until the game stops. A wave is lost (its tick not counted, as for a full crowd) while 200 or more living cage-made mobs are within 128 blocks of the cage, at any height. Counted only when a wave is due.
 - **A lost wave costs a tick more.** `TESoulCage#g` returns before `count++` when no player is near (tiers 1 and 2) and when the crowd is full, so the next wave comes `delay + 1` ticks later. A wave stopped by the signal or by a bad place counts its tick.
 - The mob whose room is tested is the mob that spawns: a slime or magma cube keeps the size it was tested with.
 `TESoulCage`. Corrections and additions to 2.6, whose table is right. Every tick on the server:

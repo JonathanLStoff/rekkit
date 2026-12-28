@@ -11,7 +11,7 @@
 - **A plain one** (`/give`, damage 0) is untyped with 1024 souls, tier 5. Its first kill gives it a type; it stays full.
 - **Tooltip** (`#a(ur, qx, List, boolean)`), grey, in this order: the mob's name if typed ("Wither Skeleton", "Zombie Villager" with the flag); `Tier: n` always; `Killed: n` if there are souls. The original's log formula gives exactly the table of 2.3 for all of 1 to 1024.
 - **Bar**: the vanilla damage bar. Nearly empty and red at 1 soul, longer and greener with souls, none at 1024.
-- **Never repaired or merged** (`canRepair = false`): two shards do not combine in a crafting grid, a grindstone or an anvil. Vanilla would combine them, since the port has `max_damage`: `is_combine_repairable` and `can_grindstone_repair` answer false; the anvil does not ask the first, so `anvil_update` cancels when the left input is a soul shard and the right one is not empty. Renaming still works. The shard is in no enchantable tag.
+- **Two shards combine in an anvil only.** `canRepair = false` stops the crafting grid (and today's grindstone): `is_combine_repairable` and `can_grindstone_repair` answer false. 1.4.7's anvil did not ask it, and today's does not either: it adds the souls of both and 122 (12% of 1024), at most 1024, and keeps the left shard's mob whatever the right one holds. Kept: `planning/classic-bug-policy.md` 17 ("anvil-combining shards: leave like original"). The port does nothing to the anvil; vanilla's own rule gives this. Renaming works. The shard is in no enchantable tag.
 - **Not ported**: `getContainerItemStack` (a shard left in the grid with one soul less). No recipe uses a shard.
 
 ### Souls by mob
@@ -32,6 +32,7 @@ Three entity type tags of `oxidized_shards`:
 
 ### Soul collection in detail
 `CommonProxy#livingDeath`, `#processShard`. Additions to 2.1:
+- A mob killed by an explosion gives no soul, whoever lit it: in 1.4.7 an explosion's damage names nobody. Horizon names the player for player-lit TNT (`minecraft:player_explosion`), so that type is left out.
 - The killer is the damage's causing entity, so arrows count; it must be a player. Creative players collect too.
 - Souls of the kill: 1 + the Soul Stealer level of the item in the main hand at that moment, whatever made the kill.
 - Slots 0 to 9 in order; the first that is a blank shard **or** a fitting soul shard wins. A blank stack in slot 0 is thus used before a half full shard in slot 1.
@@ -65,7 +66,7 @@ The same method, first branch. Additions to 2.5, server only:
 - `pick(slots, soul) -> Option<(slot, Pick)>`: the search of slots 0 to 9; `Pick` is blank, untyped or same.
 - `absorbs(soul, spawner_kind) -> bool`; `tooltip(soul, souls)` as lines.
 
-`mods/oxidized_shards/hooks/src/shard.rs`: `read(stack) -> Option<Soul>`, `stack_of(soul, souls) -> ItemStack` (the cage's drop uses it too), `home(host, soul)`, the item part and `anvil_update(event)`.
+`mods/oxidized_shards/hooks/src/shard.rs`: `read(stack) -> Option<Soul>`, `stack_of(soul, souls) -> ItemStack` (the cage's drop uses it too), `home(host, soul)` and the item part.
 
 ### Vile sword
 `ItemCorruptedSword`, made with `uq.c`, the iron tool material: 250 uses, 6 attack damage, enchantability 14. Sprite 50, stack 1, Combat tab, no tooltip. Wears 1 a hit and 2 a block, breaks cobweb fast, as every sword.
