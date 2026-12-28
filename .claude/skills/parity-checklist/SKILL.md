@@ -22,7 +22,7 @@ Compare the diff on `port/<id>` against `planning/mods/<id>.md`, `AGENTS.md` and
 
 - [ ] Each formula in the spec appears in `src/` with the same constants and units (EU/t, MJ/t, mB, ticks). Cite both lines.
 - [ ] It behaves as the original did: check the cited Java (`make java-show DIR=assets/decompiled/<archive> MEMBER=<Class#method>`, never whole files) where the spec is ambiguous, and flag a spec that misreads the Java (owner: spec-writer).
-- [ ] `src/`, `native/` and `tests/` are our own Rust: no pasted Java method bodies, comments or obfuscated names.
+- [ ] `src/`, `hooks/` and `tests/` are our own Rust: no pasted Java method bodies, comments or obfuscated names.
 - [ ] Each state machine has every state and transition from the spec.
 - [ ] Each hazard is implemented or listed under DEFERRED with a reason.
 - [ ] Shared concepts use `rekkit_core` types rather than local copies.
@@ -30,12 +30,13 @@ Compare the diff on `port/<id>` against `planning/mods/<id>.md`, `AGENTS.md` and
 
 ## Recipes
 
-- [ ] Every crafting, smelting and machine recipe in the spec has a JSON file; custom types use `"<id>:<machine>"` and are served by `native_recipes_of_type`.
+- [ ] Every crafting, smelting and machine recipe in the spec has a JSON file; custom types use `"<id>:<machine>"` and are read by the code that runs the machine.
 
 ## Hooks
 
 - [ ] Every row of the spec's *Hooks needed* table is implemented or filed as a bug labelled `horizon`.
-- [ ] Every hook returns early for ids outside `<id>:` and never clears another mod's out-param.
+- [ ] Every hook returns early for ids outside `<id>:` (or outside a tag of the mod) and never undoes what another mod set.
+- [ ] No `native/mixins/` in a new mod; the hooks crate's unit tests cover its rules.
 
 ## Assets (Recheck)
 

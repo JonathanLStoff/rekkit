@@ -118,7 +118,7 @@ def install_hint(tool: str) -> str:
                   '"--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive"',
             "cargo": "winget install Rustlang.Rustup   (then open a new terminal)",
             "java": "winget install EclipseAdoptium.Temurin.25.JDK",
-            "issuectl": "brew install jarimustonen/issuectl/issuectl   (Homebrew; any install that puts issuectl on PATH)",
+            "issuectl": "cargo install --locked --git https://github.com/jarimustonen/issuectl --tag v0.23.3 issuectl",
         }.get(tool, "")
     mac = sys.platform == "darwin"
     hints = {

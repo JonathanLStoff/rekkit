@@ -436,7 +436,7 @@ def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
     contract = json.loads(path.read_text(encoding="utf-8"))
     contract.setdefault("scenarios", [])
     multiblocks = [(mb, []) for mb in contract.pop("multiblocks", [])]
-    entries = {e["id"]: e for kind in ("blocks", "items") for e in contract.get(kind, []) if isinstance(e, dict)}
+    entries = {e["id"]: e for kind in ("entities", "blocks", "items") for e in contract.get(kind, []) if isinstance(e, dict)}
     for f in sorted((path.parent / f"{mod_id}.contract").glob("*.json")):
         try:
             data = json.loads(f.read_text(encoding="utf-8"))
@@ -895,7 +895,7 @@ def main() -> int:
         if len(shown) < len(found):
             print(f"... {len(found) - len(shown)} more (VERBOSE=1 shows all; OWNER=<role> shows one role's).")
         who = f" for {args.owner}" if args.owner else ""
-        print(f"{len(found)} contract problem(s){who} in {args.mod}." if found else f"{args.mod} matches its contract{who}.")
+        print(f"{len(found)} contract problem(s){who} in {args.mod}." if found else f"{args.mod} matches its contract{who} (files only; the harness plays its scenarios).")
     return 1 if found else 0
 
 

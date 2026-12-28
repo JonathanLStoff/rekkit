@@ -1,5 +1,7 @@
 -include .env
 export
+# Every script reads and prints UTF-8, also on a Windows console (cp1252) or into a pipe there.
+PYTHONUTF8 := 1
 
 # The scripts need Python 3.11+ (tomllib); pick the newest one on PATH. Recipes avoid Unix-only
 # shell so they run under cmd.exe too (GNU make on Windows, e.g. `winget install ezwinports.make`).
@@ -27,7 +29,7 @@ COMPLETE ?= 0
 export CURSEFORGE_API_KEY
 
 .PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
-	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find art play horizon-baseline horizon-status horizon-pull pull \
+	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find hook-find hook-show art play horizon-baseline horizon-status horizon-pull pull \
 	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit registry-bundle
 
 all: tekkit direwolf20 agrarian voltz
@@ -299,6 +301,12 @@ java-show:
 java-find:
 	$(PYTHON) scripts/java_outline.py find "$(DIR)" "$(TEXT)" $(ARGS)
 
+hook-find:
+	$(PYTHON) scripts/hook_find.py find $(TEXT) $(ARGS)
+
+hook-show:
+	$(PYTHON) scripts/hook_find.py show "$(NAME)"
+
 art:
 	$(PYTHON) scripts/art.py --mod $(MOD) $(ARGS)
 	$(if $(wildcard mods/$(MOD)/art/gui.json),$(PYTHON) scripts/gui_art.py --mod $(MOD) $(ARGS),)
@@ -401,6 +409,8 @@ make java-outline DIR=<decompiled> [GREP=<regex>] [ARGS=--classes|--consts]
                       Classes and members with line ranges (read this, not whole files)
 make java-show DIR=<decompiled> MEMBER=<Class#method|Class:120-180> / java-find DIR=<d> TEXT=<name>
                       One member's source / where a name occurs
+make hook-find TEXT="<words>" / hook-show NAME=<hook or host method>
+                      The engine's hooks and host methods that match / one's declaration, doc and uses in our mods
 make version-sync [MOD=<id>] [ARGS=--check]
                       Changed mods/core one patch version ahead of their last commit (once; later work bundles in)
 make core-need MOD=<id> TITLE="<what>" [WHY="<why it is shared>"]

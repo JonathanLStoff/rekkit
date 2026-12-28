@@ -52,6 +52,7 @@ TEMPLATES = [
 ]
 # Big files a role follows the style of: named, not inlined (read only the part you need).
 STYLE = [(r"^mods/[^/]+/src/", "mods/example_mod/src/lib.rs"), (r"^mods/[^/]+/tests/", "mods/example_mod/tests/mod_tests.rs"),
+         (r"^mods/[^/]+/hooks/", "mods/rusty_nether_ores/hooks/src/ (settings.rs, drops.rs: small ones)"),
          (r"^mods/[^/]+/native/mixins/", "mods/example_mod/native/mixins/example_mod/")]
 CONTENT_GEN = ("`make content-gen MOD={mod} NAME={name}` writes the blockstate, models, item model, loot table, "
                "lang keys and creative-tab entry from the contract; write only what it reports it cannot")

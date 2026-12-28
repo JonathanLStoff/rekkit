@@ -1,0 +1,141 @@
+{
+  "tickets": [
+    {
+      "key": "entities-tests-a",
+      "title": "Contracts (A): armed ore, hellfish and world generation",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 130,
+      "covers": [
+        "armed_ore",
+        "hellfish",
+        "hellfish_swarm",
+        "nether_ore_worldgen",
+        "hellfish_worldgen"
+      ],
+      "files": [
+        "planning/mods/rusty_nether_ores.contract/armed_ore.json",
+        "planning/mods/rusty_nether_ores.contract/hellfish.json",
+        "planning/mods/rusty_nether_ores.contract/hellfish_swarm.json",
+        "planning/mods/rusty_nether_ores.contract/nether_ore_worldgen.json",
+        "planning/mods/rusty_nether_ores.contract/hellfish_worldgen.json"
+      ],
+      "spec": [
+        "Armed ore entity",
+        "Hellfish entity",
+        "Hellfish calling and hiding",
+        "Vein shape",
+        "What generates"
+      ],
+      "java": [
+        "NetherOresWorldGenHandler#generateNether"
+      ],
+      "after": [],
+      "description": "Write planning/mods/rusty_nether_ores.contract/<name>.json for the five. Each file: the attributes in the outline, with expectations from the Java, at their levels. armed_ore: get one by breaking the middle of a 5x5x5 cube of nether_coal_ore with an iron pickaxe, several cubes in the scenario (each neighbour arms with 75 in 1000); wait 85 ticks and compare the ore count; for a changed block, /fill the ores with stone before the fuse ends and see none broken. hellfish: attributes_values max_health 12.5; summon it on stone, where it cannot hide. hellfish_swarm: hurt one with an iron sword beside a wall of hellfish_netherrack, wait 25 ticks, expect fewer of those blocks and more hellfish (two per block); hiding needs a floor of netherrack and no player in reach (creative or peaceful is not enough: hellfish are hostile, so set the difficulty). nether_ore_worldgen, hellfish_worldgen: in minecraft:the_nether, `/execute in minecraft:the_nether run place feature` over a volume filled with netherrack from y 1 to 126 (one chunk and a margin of 4), then count blocks: coal, iron and the other vanilla-material ores are there, an ore of an absent mod (nether_osmium_ore) is not, stone is never replaced. Done: every outline attribute of the five has a scenario at its level."
+    },
+    {
+      "key": "entities-tests-b",
+      "title": "Contracts (B): armed ore, hellfish and world generation",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 130,
+      "covers": [
+        "armed_ore",
+        "hellfish",
+        "hellfish_swarm",
+        "nether_ore_worldgen",
+        "hellfish_worldgen"
+      ],
+      "files": [
+        "planning/mods/rusty_nether_ores.contract_b/armed_ore.json",
+        "planning/mods/rusty_nether_ores.contract_b/hellfish.json",
+        "planning/mods/rusty_nether_ores.contract_b/hellfish_swarm.json",
+        "planning/mods/rusty_nether_ores.contract_b/nether_ore_worldgen.json",
+        "planning/mods/rusty_nether_ores.contract_b/hellfish_worldgen.json"
+      ],
+      "spec": [
+        "Armed ore entity",
+        "Hellfish entity",
+        "Hellfish calling and hiding",
+        "Vein shape",
+        "What generates"
+      ],
+      "java": [
+        "NetherOresWorldGenHandler#generateNether"
+      ],
+      "after": [],
+      "description": "Write planning/mods/rusty_nether_ores.contract_b/<name>.json for the five. Each file: the attributes in the outline, with expectations from the Java, at their levels. armed_ore: get one by breaking the middle of a 5x5x5 cube of nether_coal_ore with an iron pickaxe, several cubes in the scenario (each neighbour arms with 75 in 1000); wait 85 ticks and compare the ore count; for a changed block, /fill the ores with stone before the fuse ends and see none broken. hellfish: attributes_values max_health 12.5; summon it on stone, where it cannot hide. hellfish_swarm: hurt one with an iron sword beside a wall of hellfish_netherrack, wait 25 ticks, expect fewer of those blocks and more hellfish (two per block); hiding needs a floor of netherrack and no player in reach (creative or peaceful is not enough: hellfish are hostile, so set the difficulty). nether_ore_worldgen, hellfish_worldgen: in minecraft:the_nether, `/execute in minecraft:the_nether run place feature` over a volume filled with netherrack from y 1 to 126 (one chunk and a margin of 4), then count blocks: coal, iron and the other vanilla-material ores are there, an ore of an absent mod (nether_osmium_ore) is not, stone is never replaced. Done: every outline attribute of the five has a scenario at its level."
+    },
+    {
+      "key": "entities-armed-ore",
+      "title": "Hook wiring, settings, and the armed ore entity",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 140,
+      "covers": [
+        "armed_ore",
+        "config"
+      ],
+      "files": [
+        "mods/rusty_nether_ores/hooks/src/lib.rs",
+        "mods/rusty_nether_ores/hooks/src/settings.rs",
+        "mods/rusty_nether_ores/hooks/src/armed_ore.rs",
+        "mods/rusty_nether_ores/hooks/src/drops.rs",
+        "mods/rusty_nether_ores/hooks/src/hazards.rs",
+        "mods/rusty_nether_ores/hooks/src/hellfish.rs"
+      ],
+      "spec": [
+        "Armed ore entity",
+        "Armed ore on Horizon",
+        "Settings in the port",
+        "Hook wiring"
+      ],
+      "java": [
+        "EntityArmedOre#func_70071_h_",
+        "EntityArmedOre#explode"
+      ],
+      "after": [
+        "entities-tests-a",
+        "entities-tests-b",
+        "blocks2-content",
+        "other2-tests-a",
+        "other2-tests-b"
+      ],
+      "description": "This ticket owns lib.rs: no other ticket edits it. First the wiring: in lib.rs every hook of 'Hook wiring' and settings::register(r, ctx); in drops.rs, hazards.rs and hellfish.rs only the empty functions it calls (their tickets fill them); settings.rs with the constants and installed() of 'Settings in the port'. Then armed_ore.rs: declare the general entity, its part with saved state (fuse 80, target block id), the tick and the empty renderer, with the calls of 'Armed ore on Horizon'. Export `arm(host, level, pos)` for hazards.rs: it spawns one at the block's centre holding that block's id; the sound and the 75 in 1000 are the caller's. The tick: discard and explode when the fuse is used up and the block is still the target, else one smoke particle while it is. Declarations: horizon/crates/horizon-mod-vocab/src/parts/entity_types.rs, src/host/levels.rs; entity parts: horizon/docs/modding/src/concepts/parts/entity-parts-and-mob-goals.md. Done: the hooks crate builds with every hook handed on; unit tests for the 81 ticks and the changed block; an ore armed through `arm` explodes in game; config's scenario passes; the armed_ore scenarios pass once blocks2-hazards arms ores."
+    },
+    {
+      "key": "entities-hellfish",
+      "title": "Hellfish: attributes, fire, calling and hiding",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 190,
+      "covers": [
+        "hellfish",
+        "hellfish_swarm"
+      ],
+      "files": [
+        "mods/rusty_nether_ores/content/data/rusty_nether_ores/horizon/entity_type/hellfish.json",
+        "mods/rusty_nether_ores/content/assets/rusty_nether_ores/lang/en_us.json",
+        "mods/rusty_nether_ores/content/assets/rusty_nether_ores/textures/entity/hellfish.png",
+        "mods/rusty_nether_ores/hooks/src/hellfish.rs"
+      ],
+      "spec": [
+        "Hellfish entity",
+        "Hellfish calling and hiding",
+        "Hellfish on Horizon"
+      ],
+      "java": [
+        "EntityHellfish#func_110147_ax",
+        "EntityHellfish#func_70626_be",
+        "EntityHellfish#func_70652_k"
+      ],
+      "after": [
+        "entities-tests-a",
+        "entities-tests-b",
+        "blocks2-content",
+        "entities-armed-ore"
+      ],
+      "description": "The hellfish as a content entity type on the silverfish, with an entity part in hellfish.rs, using the calls of 'Hellfish on Horizon'. Name: Hellfish. Texture: the original assets/netherores/textures/mob/hellfish.png (64x32), copied unchanged and drawn by our own renderer (guide: horizon/docs/modding/src/how-to/client/entity-renderers.md). No natural spawning, no spawn egg, no loot. lib.rs already hands the hooks on ('Hook wiring'): fill hellfish.rs only. Calling frees two per block: removing hellfish_netherrack frees one through blocks2-hazards' block_changed, so spawn only the second here (level_spawn_entity, SpawnBody::Living). The search order and the 1 in 2 stop are a pure function with unit tests. Hide with a write that sends no neighbour update, then the puff and entity_discard. Entity type file keys: horizon/docs/modding/src/how-to/content-mods.md, 'A living type'. Speed: start at 0.41 and compare with a vanilla silverfish in game. Done: contract-check clean for hellfish; the hellfish scenarios pass, and those of hellfish_swarm once blocks2-hazards is in."
+    }
+  ]
+}

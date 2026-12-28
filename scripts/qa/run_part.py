@@ -124,6 +124,8 @@ p.add_argument("--drawn", action="store_true", help="only the scenarios that --h
 # Ticks a second: the waits count the server's ticks, so a faster clock changes none of them.
 p.add_argument("--resources", type=Path, help="prepared resources of the build in BINS (default: the harness's own)")
 p.add_argument("--rate", type=int, default=20)
+# BINS must hold them all: native_build.sh MOD+A+B. A scenario with "with": [A] is skipped without it.
+p.add_argument("--with", dest="others", default="", help="other mods to load beside MOD, comma-separated; none of their steps run")
 a = p.parse_args()
 k, n = map(int, a.part.split("/"))
 if a.only.startswith("@"):
@@ -147,6 +149,8 @@ full = h.build_action_plan
 
 
 def part(spec, plot_index=0):
+    if spec["id"] != a.mod:
+        return []  # loaded with --with, not tested
     steps = full(spec, plot_index=plot_index)
     head = []
     for s in steps:
@@ -221,8 +225,28 @@ def clock(self):
     return int(m[1]) if m else None
 
 
+# What the running scenario set with /tick: a rate of its own (one that races a fuse, at 20: a `break` alone
+# can take a second or two), or a frozen world, whose ticks nothing can count.
+own = {"scenario": None, "rate": None, "frozen": False}
+
+
 def rate_now():
-    return a.rate if len(seen) > 2 else 20
+    return own["rate"] or (a.rate if len(seen) > 2 else 20)
+
+
+def tick_command(self, words):
+    """Keep track of /tick, and undo a scenario's once the next one starts."""
+    if own["scenario"] != seen[0]:
+        if own["frozen"]:
+            call(self, "command", "tick unfreeze", timeout=60)
+        if own["rate"]:
+            call(self, "command", f"tick rate {a.rate}", timeout=60)
+        own.update(scenario=seen[0], rate=None, frozen=False)
+    if words[0] == "command" and (m := re.match(r"tick (freeze|unfreeze|rate (\d+))$", str(words[1]))):
+        if m[2]:
+            own["rate"] = int(m[2])
+        else:
+            own["frozen"] = m[1] == "freeze"
 
 
 def hung(words):
@@ -241,6 +265,7 @@ def strict(self, *words, timeout=120):
     if words[0] == "command" and a.rate != 20 and not seen[2:]:
         seen.append(call(self, "command", f"tick rate {a.rate}", timeout=60))
         print(seen[2][1])
+    tick_command(self, words)
     if a.headless and words[0] == "screenshot":
         return 0, {"ok": True, "skipped": "headless"}
     # The clock below answers in chat: the checks that read it see past those lines.
@@ -252,7 +277,7 @@ def strict(self, *words, timeout=120):
                 r[key] = [m for m in v if "The game time is" not in json.dumps(m)][:int(words[1])]
         return code, r
     # The harness's wait counts the client's ticks; a busy machine's server falls behind them.
-    if words[0] == "wait" and int(words[1]) >= 4 and (t0 := clock(self)) is not None:
+    if words[0] == "wait" and int(words[1]) >= 4 and not own["frozen"] and (t0 := clock(self)) is not None:
         now = t0
         for _ in range(200):
             left = int(words[1]) - (now - t0)
@@ -315,12 +340,14 @@ def told(step, shots):
 h.step_words = told
 (QA_OUT / f"trace_{a.name or k}.jsonl").write_text("", encoding="utf-8")
 spec = h.discover_mod_spec(ROOT / "mods" / a.mod)
+others = [{**h.discover_mod_spec(ROOT / "mods" / o), "blocks": [], "scenarios": [], "creative_expected": []}
+          for o in a.others.split(",") if o]
 if a.dry:
     part(spec)
     raise SystemExit(0)
 res = a.resources or next((ROOT / "target/e2e/source").glob("*/.local/horizon-client/26.*"))
 class Args:
     keep_home = False
-out = h.run_live_session(f"part_{a.name or k}", [spec], a.bins.resolve(), res, Args)
+out = h.run_live_session(f"part_{a.name or k}", [spec, *others], a.bins.resolve(), res, Args)
 (QA_OUT / f"part_{a.name or k}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 print(out.get("status"), len(out.get("errors", [])), "errors")

@@ -556,7 +556,7 @@ def contract(mod: str) -> str:
         reopen(st["epic"]["id"])
     return (f"{len(found)} difference(s) from the original in {len(grouped)} block(s)/item(s): {updated} task(s) "
             f"updated ({reopened} reopened), {made} new, {len(fixed)} closed as fixed." if found
-            else f"{mod} matches its contract." + (f" {len(fixed)} task(s) closed as fixed." if fixed else ""))
+            else f"{mod} matches its contract (files only; the harness plays its scenarios)." + (f" {len(fixed)} task(s) closed as fixed." if fixed else ""))
 
 
 TICKET_ROLES = {"content-author", "domain-builder", "domain-builder-pro", "hook-engineer", "test-smith",

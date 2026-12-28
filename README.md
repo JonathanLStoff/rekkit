@@ -35,7 +35,7 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Extra RustPipes | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Advanced Rustchines | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Power Conrustors | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Rusty Nether Ores | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Rusty Nether Ores | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Wireless Ruststone | ❌ | ❌ | ❌ | ❌ | ❌ |
 | ThaumRust 3 | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Twilight Forust | ❌ | ❌ | ❌ | ❌ | ❌ |

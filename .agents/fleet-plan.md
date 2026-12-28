@@ -57,10 +57,10 @@ Only `mods/example_mod` exists (an Ender Chest + Ender Pouch demo). The live `ho
 | **conductor** | all | the session | yes | the issue tracker (`issues/`, the only writer), `planning/fleet-board.md` (`make board`), `planning/priority.md`, `planning/todo.md`, merges |
 | **scout** | context | low | yes | nothing (read-only report) |
 | **spec-writer** | 1 | medium | yes | `planning/mods/<id>.md`, `planning/mods/<id>.features.json`, `planning/mods/<id>.parts/`, `planning/mods/<id>.tickets/` |
-| **scaffolder** | 2 | low | after the spec | `mods/<id>/Cargo.toml`, `horizon-registry.toml`, `content/horizon-mod.toml`, `native/horizon-native.json`, `native/mixins/<id>/horizon-mixin.toml` (for `rekkit_core`: `crates/rekkit_core/Cargo.toml` and the `test-mods` Makefile target) |
+| **scaffolder** | 2 | low | after the spec | `mods/<id>/Cargo.toml`, `horizon-registry.toml`, `content/horizon-mod.toml`, `hooks/Cargo.toml`, `hooks/src/lib.rs` (for `rekkit_core`: `crates/rekkit_core/Cargo.toml` and the `test-mods` Makefile target) |
 | **domain-builder** | 3 | medium | after the spec | `mods/<id>/src/**` (Standard tier) |
 | **domain-builder-pro** | 3 | high | after the spec | `mods/<id>/src/**` (Hard tier, and `crates/rekkit_core/src/**`) |
-| **hook-engineer** | 3 | medium | after the spec | `mods/<id>/native/mixins/<id>/*.rs` |
+| **hook-engineer** | 3 | medium | after the spec | `mods/<id>/hooks/**` |
 | **content-author** | 3 | low | after the spec | `mods/<id>/content/data/**`, `content/assets/<id>/{lang,models,blockstates,items}/**` |
 | **test-smith** | 3 | medium | after the spec | `mods/<id>/tests/**` incl. `tests/e2e_actions.json` (or `crates/rekkit_core/tests/**`) |
 | **parity-critic** | 4, 7 | high | yes | nothing (findings in its report) |
