@@ -28,7 +28,7 @@ Class names are 1.26's (`assets/decompiled/soulshards`, package `com.shadwdrgn.s
 - End: enderman.
 - Elsewhere: cave spider, silverfish, skeleton, spider, slime, zombie, creeper, witch, sheep, cow, mooshroom, chicken, bat, ocelot, wolf, pig.
 - Also `entBrainyZombie` (elsewhere) and `entFirebat` (Nether), Thaumcraft's mobs by entity name.
-- The names are read from obfuscated classes; the items pass confirms them (Q2).
+- The names are read from obfuscated classes and confirmed in "Souls by mob".
 
 ### 2.3 Shard tiers
 `ItemShard#a(ur, qx, List, boolean)` (tooltip), `ItemShard#a` (creative list). Souls are 1024 minus the damage value. Tier is `floor(log2(souls)) - 5`, at least 0:
@@ -48,7 +48,7 @@ The stack keeps `mobtype`, `mobname` and `specialmob`. The tooltip shows the mob
 `ItemShard#a(ur, qx, yc, int...)`, second branch. Using a typed shard on a vanilla monster spawner of the same mob removes the spawner (with its break effect) and adds 200 souls (setting `between_Tiers`), up to 1024.
 
 ### 2.5 Filling a soul cage
-`ItemShard#a(ur, qx, yc, int...)`, first branch. Using a typed shard of tier 1 or more on a cage uses up the shard and sets the cage's mob, special flag and tier; it spawns at once. Below tier 4 it is refused outside the mob's home dimension (2.2). A cage that is already filled takes the new shard and loses the old one (Q3).
+`ItemShard#a(ur, qx, yc, int...)`, first branch. Using a typed shard of tier 1 or more on a cage uses up the shard and sets the cage's mob, special flag and tier; it spawns at once. Below tier 4 it is refused outside the mob's home dimension (2.2). A cage that is already filled takes the new shard and loses the old one.
 
 ### 2.6 Soul cage spawning
 `TESoulCage#g`, `#setTier`, `#getCanSpawnHere`; `BlockCage`.
@@ -114,7 +114,7 @@ None.
 
 ## 6. Complete registry
 
-3 blocks, 7 items, 3 entities, 3 block entities, 1 enchantment, 1 GUI. All in `SoulShards#init`, but the enchantment, which is a static field of `SoulShards`. Numeric ids are the config's defaults; the game adds 256 to an item's. All have damage value 0; the soul shard's is its souls.
+3 blocks, 7 items, 5 entity types for the original's 3, 3 block entities, 1 enchantment, 1 GUI. All in `SoulShards#init`, but the enchantment, which is a static field of `SoulShards`. Numeric ids are the config's defaults; the game adds 256 to an item's. All have damage value 0; the soul shard's is its souls.
 
 | Id | Name | Kind | Original id | Original name | Sprite |
 |---|---|---|---|---|---|
@@ -130,7 +130,9 @@ None.
 | `vile_sword` | Vile Sword | item | 8081 | `corruptedSword` | `soulshards-i.png#50` |
 | `spawned_blaze` | Blaze | entity | 1 | `SpawnedBlaze` | vanilla's |
 | `spawned_skeleton` | Skeleton | entity | 2 | `SpawnedSkeleton` | vanilla's |
+| `spawned_wither_skeleton` | Wither Skeleton | entity | 2, special | `SpawnedSkeleton` | vanilla's |
 | `spawned_zombie` | Zombie | entity | 3 | `SpawnedZombie` | vanilla's |
+| `spawned_zombie_villager` | Zombie Villager | entity | 3, special | `SpawnedZombie` | vanilla's |
 | `soul_stealer` | Soul Stealer | enchantment | 85 | `soulstealer` | |
 
 Block entities: `cage` (`TESoulCage`), `soulforge` (`TESoulForge`), `soultower` (`TESoulTower`). The entities have no name in the language registry; the names above are vanilla's.
@@ -187,24 +189,30 @@ Machine recipe type `soul_shards:soul_forge`, one input:
 
 ## 9. Hooks needed
 
-`mod_api::Hooks` (Horizon 26.4.1), in `mods/<mod>/hooks`. No native mixins. Names are from `make hook-find`; the part passes confirm each.
+`mod_api::Hooks` (Horizon 26.4.1), in `mods/<mod>/hooks`. No native mixins. Names are from `make hook-find`, confirmed by the parts.
 
 | mod_api | Feature |
 |---|---|
 | `living_death` | 2.1: `source.causing` is the player, projectiles included |
 | `use_on` (item part) | 2.4, 2.5: the shard on a spawner and on a cage |
 | `tooltip` (item part) | 2.3 |
-| `build_creative_mode_tab_contents` | 2.3: the shard's stacks |
+| `is_combine_repairable`, `can_grindstone_repair` (item part), `anvil_update` | 4.2: two shards never combine |
 | `block_entity_ticks`, `block_entity_tick` (block entity part) | 2.6, 2.8 |
 | `neighbor_changed` (block part) | 2.6: the redstone signal |
-| `block_animate_tick` (block part) | 2.6: smoke and flame |
+| `block_entity_client_tick` (block entity part) | 2.6: smoke and flame |
+| `block_animate_tick` | the soul forge's glyphs |
+| `pre_remove_side_effects` (block entity part) | 2.6: a filled cage drops its shard |
+| `menu_quick_move`, `screen_draw` (block entity part) | 3.2: the GUI |
+| `register_special_model_renderer` | 3.3: the crystal as an item |
+| `finalize_spawn` | 3.4: no baby zombies |
+| `register_configs`, `config_loading`, `config_reloading` | 2.9 |
 | `block_entity_submit` (block entity part) | the mob in the cage; the soul crystal |
 | content `entity_type` with a vanilla `template`, `EntityPart` | 3.4 |
 
-Host calls: `level_spawn_entity` or `level_spawn_mob`, `level_entities_in`, `level_has_collisions`, `mob_set_persistence_required`, `living_set_equipment`, `level_level_event`, `block_entity_data_slots`, `block_entity_set_data_slot`.
+Host calls: `level_spawn_mob`, `living_enchantment_level`, `level_has_neighbor_signal`, `level_entities_in`, `level_has_collisions`, `mob_set_persistence_required`, `living_set_equipment`, `level_level_event`, `block_entity_data_slots`, `block_entity_set_data_slot`.
 
-- Data, not hooks: the enchantment (`content/data/soul_shards/enchantment/`), the crafting and furnace recipes, the spawned blaze's loot table.
-- Not found by `hook-find`, to settle in the parts: the mark of 2.6 (an `AttachmentType` on the mob should do) and asking a mob's own spawn rules (light, room) before it is added.
+- Data, not hooks: the enchantment (`content/data/soul_shards/enchantment/`), the crafting and furnace recipes, the creative tab with the shard's stacks, the spawned mobs' loot tables.
+- The mark of 2.6 is an `AttachmentType` ("Cage mark"). No host call asks a mob's own spawn rules: the port has its own table ("Soul cage spawn rules").
 
 ## 10. Uses from rekkit_core
 
@@ -213,10 +221,10 @@ Host calls: `level_spawn_entity` or `level_spawn_mob`, `level_entities_in`, `lev
 ## 11. Open questions
 
 - **Q1**: no licence in the archive; a person decides on the original's art.
-- **Q2**: the mob names of 2.2 come from the alphabetical order of the obfuscated classes (`qa` to `qr`, `ow` to `pk`). Least sure: `pk` as wolf.
-- **Q3**: filling a filled cage loses the first shard. Keep it as the original, or refuse or give the old shard back (`planning/classic-bug-policy.md`)?
+- **Q2**, settled: the mob names of 2.2 are right ("Souls by mob").
+- **Q3**, decided: filling a filled cage loses the first shard, as in the original ("Shard on a cage").
 - **Q4**: mobs newer than 1.4.7 give no souls by the original's list. Proposed: keep the list, as a tag another mod or pack can add to.
-- **Q5**: iron and gold ore meant the only ones of 1.4.7. Proposed: the deepslate ores too, by the vanilla ore tags.
+- **Q5**: iron and gold ore meant the only ones of 1.4.7. Decided: the deepslate ores too, by the vanilla ore tags.
 
 <!-- parts:begin (make spec-merge writes this; edit the part files) -->
 ## Part details
@@ -234,7 +242,7 @@ Host calls: `level_spawn_entity` or `level_spawn_mob`, `level_entities_in`, `lev
 - **Spawn**: first setup (equipment) as for any spawner's mob, the mark, joins the world, level event 2004 at the cage, the puff at the mob. From tier 3 it never despawns.
 - It ignores the dimension (only filling checks it), the `doMobSpawning` rule and the difficulty.
 - **Saves** mob, special flag, `mobCount`, `delay`, tier and signal. The counter is written but never read back (`tier` is read from it, then overwritten): after a reload the full delay runs again.
-- The signal is only read on a neighbour's change (`BlockCage#a`): a cage put down beside a lit torch does not know it yet.
+- The signal is read on a neighbour's change (`BlockCage#a`) and when a shard fills the cage (`ItemShard#a`, line 65): "Soul cage signal".
 - No inventory, no GUI, no sides, no energy.
 
 ### Soul cage spawn rules
@@ -264,7 +272,7 @@ Reads: `entity_type_dimensions` (box; a slime or magma cube 1, 2 or 4 times 0.52
 ### Soul cage on Horizon
 - `block_entity_ticks` and `block_entity_tick` for the timer; spawning only through the functions of "Cage mob functions" (`kind_for`, `counts_as`, `spawn`), after "Soul cage spawn rules" said yes. The three subclass pairs of the crowd are added by the cage.
 - `level_level_event` 2004 at the cage; `entity_broadcast_event` 20 on the mob is the puff.
-- `neighbor_changed` reads `level_has_neighbor_signal` and keeps it in the block entity.
+- `neighbor_changed` and `fill` read `level_has_neighbor_signal` and keep it in the block entity.
 - The client needs the mob, special flag and tier: `block_entity_update_tag`, and `block_entity_sync` when filled.
 
 ### Soul cage look
@@ -356,7 +364,7 @@ Two places read it, both "a signal strong or weak from any side" (`B` or `A` of 
 - `BlockCage#a(yc, int, int, int, int)`, lines 28 to 35: on a neighbour's change, filled or not.
 - `ItemShard#a(ur, qx, yc, ...)`, line 65: when a shard fills the cage, before mob and tier are set.
 
-So a cage put down beside a lit torch does not know the signal while it is empty, but knows it from the moment it is filled. This corrects "only read on a neighbour's change" in "Soul cage block entity". Port: `cage::fill` in `hooks/src/cage.rs` reads `level_has_neighbor_signal` at the cage and stores it, then sets mob, flag and tier, and makes the next tick a wave; `neighbor_changed` stores it too. A tier 5 cage filled under a signal must make no first wave.
+So a cage put down beside a lit torch does not know the signal while it is empty, but knows it from the moment it is filled. Port: `cage::fill` in `hooks/src/cage.rs` reads `level_has_neighbor_signal` at the cage and stores it, then sets mob, flag and tier, and makes the next tick a wave; `neighbor_changed` stores it too. A tier 5 cage filled under a signal must make no first wave.
 
 The signal only matters at tier 5. The cage gives no signal, has no comparator output and does not change its look.
 
@@ -391,8 +399,8 @@ The signal only matters at tier 5. The cage gives no signal, has no comparator o
 ### Crate layout
 For the two scaffold tickets; the files are the ones the tickets of all parts name.
 - `mods/soul_shards/src/lib.rs`: `pub mod cage; pub mod forge; pub mod shard; pub mod spawn_rules;`, each an empty file with a one-line doc comment.
-- `mods/soul_shards/hooks/src/lib.rs`: `mod cage; mod cage_look; mod collection; mod crystal; mod forge; mod forge_glyphs; mod forge_screen; mod shard; mod spawned_mobs;`. Each has `pub fn register(r: &mut dyn Registrar)`, empty at first, where it attaches its parts; `Hooks::register` calls all nine.
-- The game-wide hooks `lib.rs` hands on, each to an empty function of the same name: `living_death` to `collection`, `anvil_update` to `shard`, `finalize_spawn` to `spawned_mobs`, `block_animate_tick` to `forge_glyphs`, `register_special_model_renderer` to `crystal`. (`screen_draw` belongs to a block entity part: `forge_screen` attaches it in its `register`.)
+- `mods/soul_shards/hooks/src/lib.rs`: `mod cage; mod cage_look; mod collection; mod crystal; mod forge; mod forge_glyphs; mod forge_screen; mod settings; mod shard; mod spawned_mobs;`. Each has `pub fn register(r: &mut dyn Registrar)`, empty at first, where it attaches its parts; `Hooks::register` calls all ten.
+- The game-wide hooks `lib.rs` hands on, each to an empty function of the same name: `living_death` to `collection`, `anvil_update` to `shard`, `finalize_spawn` to `spawned_mobs`, `block_animate_tick` to `forge_glyphs`, `register_special_model_renderer` to `crystal`, `register_configs`, `config_loading` and `config_reloading` to `settings`. (`screen_draw` belongs to a block entity part: `forge_screen` attaches it in its `register`.)
 - After that only the module's own ticket edits a module, and none has to edit `lib.rs`.
 
 ### entities
@@ -529,4 +537,68 @@ The same method, first branch. Additions to 2.5, server only:
 
 ### Creative tab
 Vanilla has no Miscellaneous or Materials tab any more: the port has one tab, `soul_shards:soul_shards`, title "Soul Shards", icon the soul shard. In this order: soul cage, soul forge, soul crystal; the six soul shards of 2.3, untyped (damage 0, 960, 896, 768, 512, 0: the full one is there twice, as in the original); blank soul shard, vile dust, corrupted essence, corrupted fragment, corrupted ingot, vile sword. Vile dust is added: the harness wants every item in a tab. The tab file takes stacks with components, so `build_creative_mode_tab_contents` (section 9) is not needed.
+
+### other
+
+### Soul Stealer in detail
+`EnchantmentSoulStealer`, `CommonProxy#processShard` line 21. Additions to 2.7:
+- **Effect**: a kill gives 1 + level souls: 2 to 6 with Soul Stealer I to V. Only the item in the main hand at the kill counts. No other effect, no damage. It is read by "Soul collection in detail"; the enchantment itself does nothing.
+- **Goes on** the Vile Sword only, at the table, in the anvil and by a book. A plain book can get it at the table (1.4.7 asks books nothing); that book works on a Vile Sword only.
+- **Cost** at level L: `(L-1)*11` to `21 + 10L` (`super.a` is vanilla's `1 + 10L`): 0 to 31, 11 to 41, 22 to 51, 33 to 61, 44 to 71. Weight 10, as Sharpness. An iron sword's enchantability is 14, so the table gives IV at best; V takes two IV in an anvil.
+- Goes together with every other enchantment. Not a curse, no treasure.
+- **Not from villagers, loot or the creative tabs**: 1.4.7's list of enchanted books is made before mods load and the mod does not add itself (from knowledge of 1.4.7, those classes are not in our archives). Today's creative tab lists every enchantment's books by itself: accepted.
+- Port: `data/soul_shards/enchantment/soul_stealer.json`: `supported_items` `soul_shards:vile_sword`, weight 10, `max_level` 5, `min_cost` {0, 11}, `max_cost` {31, 10}, `anvil_cost` 1 (what 1.4.7 asked for weight 10), slot `mainhand`, no effects, no exclusive set. In the tag `minecraft:in_enchanting_table`, not in `non_treasure`: that one would bring it to villagers and loot. Same shape as `mods/rustpower_2/content/data/rustpower_2/enchantment/disjunction.json`.
+- **Test**: `/enchant` refuses another sword and level 6. The table without its chance: `/item modify entity @s weapon.mainhand {function:"minecraft:enchant_with_levels",levels:30,options:"#minecraft:in_enchanting_table"}` on about 40 Vile Swords gives it at least once (about 1 in 5 each), on iron swords never.
+
+### Setting between_Tiers
+`SoulShards#preinit` line 100: `general.between_Tiers`, a whole number, default 200, no limits. Read in one place, `ItemShard#a` line 87: the souls a shard gains from a spawner. Despite its name it has nothing to do with the tiers, and the cage does not read it (`TESoulCage` refers to no setting).
+- Port: `register_configs` pushes one `Common` config (the window and a dedicated server both read that kind), `config/soul_shards.toml`, with a comment, `[general]` and `between_Tiers = 200`. `config_loading` and `config_reloading` hear every mod's file: only `soul_shards`'s is read.
+- `mods/soul_shards/hooks/src/settings.rs`: `between_tiers() -> i32`, 200 until a file is read. A missing, unreadable or negative value gives 200 and one line in the log; above 1024 just fills the shard.
+- The other 22 values of the original's file are block and item ids: today's ids are names, so none is ported.
+
+### English names
+`SoulShards#init`, lines 118 to 128, and what vanilla named by itself. All of `en_us.json`, written once by `entities-types`:
+
+| Key | Name |
+|---|---|
+| `block.soul_shards.soul_cage` | Soul Cage |
+| `block.soul_shards.soul_forge` | Soul Forge |
+| `block.soul_shards.soul_crystal` | Soul Crystal |
+| `item.soul_shards.vile_dust` | Vile Dust |
+| `item.soul_shards.corrupted_essence` | Corrupted Essence |
+| `item.soul_shards.blank_soul_shard` | Soul Shard |
+| `item.soul_shards.soul_shard` | Soul Shard |
+| `item.soul_shards.corrupted_ingot` | Corrupted Ingot |
+| `item.soul_shards.corrupted_fragment` | Corrupted Fragment |
+| `item.soul_shards.vile_sword` | Vile Sword |
+| `enchantment.soul_shards.soul_stealer` | Soul Stealer |
+| `entity.soul_shards.spawned_blaze` | Blaze |
+| `entity.soul_shards.spawned_skeleton` | Skeleton |
+| `entity.soul_shards.spawned_wither_skeleton` | Wither Skeleton |
+| `entity.soul_shards.spawned_zombie` | Zombie |
+| `entity.soul_shards.spawned_zombie_villager` | Zombie Villager |
+
+### Registrations checked
+Every registration of `SoulShards` (`preinit`, `init`, static fields), `ClientProxy#initTextures` and `HandlerGUI` against the outline:
+
+| Kind | Registered | Outlined |
+|---|---|---|
+| blocks | 3 | 3 |
+| items | 7 | 7 |
+| entities | 3 | 5 (the special forms are types of their own) |
+| block entities | 3 | 3, with their blocks |
+| recipes: furnace, shapeless, shaped | 1, 1, 4 | 1, 1, 4 |
+| recipes of the soul forge | 7 | 7 |
+| enchantments | 1 | 1 |
+| GUIs | 1 that can open | 1 |
+| event handlers | 1, `LivingDeathEvent` | 1 |
+| renderers | 2, both the soul crystal's | 2 |
+| textures | 3 | 3 |
+| names | 11 | 11, and 5 of entities |
+| config | 23: 22 ids, 1 setting | 1 setting |
+| world generators, structures, biomes, ores | none | none |
+| natural spawns, spawn eggs | none | none |
+| multiblocks | none | none |
+| packets, keys, commands | none | none |
+| own creative tab, sounds, ore dictionary, fuels, achievements, loot | none | a creative tab, decided in "Creative tab" |
 <!-- parts:end -->

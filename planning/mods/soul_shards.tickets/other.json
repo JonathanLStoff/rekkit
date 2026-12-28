@@ -1,0 +1,115 @@
+{
+  "tickets": [
+    {
+      "key": "other-tests-a",
+      "title": "Contracts (A): soul_stealer, settings",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": [
+        "soul_stealer",
+        "settings"
+      ],
+      "files": [
+        "planning/mods/soul_shards.contract/soul_stealer.json",
+        "planning/mods/soul_shards.contract/settings.json"
+      ],
+      "spec": [
+        "Soul Stealer in detail",
+        "Setting between_Tiers",
+        "Soul collection in detail",
+        "Shard on a spawner",
+        "Soul shard"
+      ],
+      "java": [
+        "EnchantmentSoulStealer:3-28",
+        "CommonProxy#processShard",
+        "SoulShards:99-101"
+      ],
+      "after": [],
+      "description": "Write planning/mods/soul_shards.contract/soul_stealer.json and settings.json (scenarios only), from the Java: every attribute of the two in the outline gets a scenario at its level. Kills: a player holding a vile_sword with soul_shards:soul_stealer at levels 1 and 5, and one without, a typed shard in the hotbar, a summoned NoAI mob; compare the shard's damage before and after (2, 6 and 1 souls). Where it goes: /enchant on a vile_sword (levels 1 and 5 work, 6 does not) and on an iron_sword (refused). The table: the /item modify command of 'Soul Stealer in detail', repeated on about 40 vile swords, then on iron swords. Setting: the file cannot be changed in a scenario, so test the default: a pig shard of 100 souls on a pig spawner in survival mode has 300. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: both files are valid JSON and every attribute is in a scenario's covers."
+    },
+    {
+      "key": "other-tests-b",
+      "title": "Contracts (B): soul_stealer, settings",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": [
+        "soul_stealer",
+        "settings"
+      ],
+      "files": [
+        "planning/mods/soul_shards.contract_b/soul_stealer.json",
+        "planning/mods/soul_shards.contract_b/settings.json"
+      ],
+      "spec": [
+        "Soul Stealer in detail",
+        "Setting between_Tiers",
+        "Soul collection in detail",
+        "Shard on a spawner",
+        "Soul shard"
+      ],
+      "java": [
+        "EnchantmentSoulStealer:3-28",
+        "CommonProxy#processShard",
+        "SoulShards:99-101"
+      ],
+      "after": [],
+      "description": "Write planning/mods/soul_shards.contract_b/soul_stealer.json and settings.json (scenarios only), from the Java: every attribute of the two in the outline gets a scenario at its level. Kills: a player holding a vile_sword with soul_shards:soul_stealer at levels 1 and 5, and one without, a typed shard in the hotbar, a summoned NoAI mob; compare the shard's damage before and after (2, 6 and 1 souls). Where it goes: /enchant on a vile_sword (levels 1 and 5 work, 6 does not) and on an iron_sword (refused). The table: the /item modify command of 'Soul Stealer in detail', repeated on about 40 vile swords, then on iron swords. Setting: the file cannot be changed in a scenario, so test the default: a pig shard of 100 souls on a pig spawner in survival mode has 300. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: both files are valid JSON and every attribute is in a scenario's covers."
+    },
+    {
+      "key": "other-soul-stealer",
+      "title": "Soul Stealer: enchantment and enchanting table tag",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 30,
+      "covers": [
+        "soul_stealer"
+      ],
+      "files": [
+        "mods/soul_shards/content/data/soul_shards/enchantment/soul_stealer.json",
+        "mods/soul_shards/content/data/minecraft/tags/enchantment/in_enchanting_table.json"
+      ],
+      "spec": [
+        "2.7 Soul Stealer",
+        "Soul Stealer in detail"
+      ],
+      "java": [],
+      "after": [
+        "other-tests-a",
+        "other-tests-b",
+        "blocks-scaffold",
+        "entities-types",
+        "items-content-shard-sword"
+      ],
+      "description": "The enchantment file with the numbers of 'Soul Stealer in detail', description {translate: enchantment.soul_shards.soul_stealer} (the name is already in en_us.json), and the tag file, without replace, holding only soul_shards:soul_stealer. No effects: items-collection reads its level at a kill. Shape: mods/rustpower_2/content/data/rustpower_2/enchantment/disjunction.json. Done: check-mods is clean; the soul_stealer scenarios of level 2 pass (the one of level 4 passes with items-collection)."
+    },
+    {
+      "key": "other-settings",
+      "title": "Setting between_Tiers: config file and its reading",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 50,
+      "covers": [
+        "settings"
+      ],
+      "files": [
+        "mods/soul_shards/hooks/src/settings.rs"
+      ],
+      "spec": [
+        "Setting between_Tiers"
+      ],
+      "java": [
+        "SoulShards:99-101"
+      ],
+      "after": [
+        "other-tests-a",
+        "other-tests-b",
+        "blocks-scaffold",
+        "blocks-wiring"
+      ],
+      "description": "register_configs, config_loading and config_reloading, handed on by lib.rs, and between_tiers() -> i32, which hooks/src/shard.rs calls. One Common config, the text and rules of the section. Keep the value in an atomic. The parsing is a pure function of the text with unit tests: the default text, 50, a comment behind the value, a missing key, a negative number, no number. No mod uses these hooks yet. Declarations: make hook-show NAME=register_configs, config_loading, config_reloading. Done: the unit tests pass, the file appears in config/ at the first start, and make check-mods MOD=soul_shards is clean. The settings scenario passes with items-shard-hooks."
+    }
+  ]
+}

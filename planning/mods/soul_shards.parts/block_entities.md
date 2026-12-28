@@ -9,7 +9,7 @@
 - **Spawn**: first setup (equipment) as for any spawner's mob, the mark, joins the world, level event 2004 at the cage, the puff at the mob. From tier 3 it never despawns.
 - It ignores the dimension (only filling checks it), the `doMobSpawning` rule and the difficulty.
 - **Saves** mob, special flag, `mobCount`, `delay`, tier and signal. The counter is written but never read back (`tier` is read from it, then overwritten): after a reload the full delay runs again.
-- The signal is only read on a neighbour's change (`BlockCage#a`): a cage put down beside a lit torch does not know it yet.
+- The signal is read on a neighbour's change (`BlockCage#a`) and when a shard fills the cage (`ItemShard#a`, line 65): "Soul cage signal".
 - No inventory, no GUI, no sides, no energy.
 
 ### Soul cage spawn rules
@@ -39,7 +39,7 @@ Reads: `entity_type_dimensions` (box; a slime or magma cube 1, 2 or 4 times 0.52
 ### Soul cage on Horizon
 - `block_entity_ticks` and `block_entity_tick` for the timer; spawning only through the functions of "Cage mob functions" (`kind_for`, `counts_as`, `spawn`), after "Soul cage spawn rules" said yes. The three subclass pairs of the crowd are added by the cage.
 - `level_level_event` 2004 at the cage; `entity_broadcast_event` 20 on the mob is the puff.
-- `neighbor_changed` reads `level_has_neighbor_signal` and keeps it in the block entity.
+- `neighbor_changed` and `fill` read `level_has_neighbor_signal` and keep it in the block entity.
 - The client needs the mob, special flag and tier: `block_entity_update_tag`, and `block_entity_sync` when filled.
 
 ### Soul cage look

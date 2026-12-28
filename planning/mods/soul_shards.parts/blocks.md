@@ -36,7 +36,7 @@ Two places read it, both "a signal strong or weak from any side" (`B` or `A` of 
 - `BlockCage#a(yc, int, int, int, int)`, lines 28 to 35: on a neighbour's change, filled or not.
 - `ItemShard#a(ur, qx, yc, ...)`, line 65: when a shard fills the cage, before mob and tier are set.
 
-So a cage put down beside a lit torch does not know the signal while it is empty, but knows it from the moment it is filled. This corrects "only read on a neighbour's change" in "Soul cage block entity". Port: `cage::fill` in `hooks/src/cage.rs` reads `level_has_neighbor_signal` at the cage and stores it, then sets mob, flag and tier, and makes the next tick a wave; `neighbor_changed` stores it too. A tier 5 cage filled under a signal must make no first wave.
+So a cage put down beside a lit torch does not know the signal while it is empty, but knows it from the moment it is filled. Port: `cage::fill` in `hooks/src/cage.rs` reads `level_has_neighbor_signal` at the cage and stores it, then sets mob, flag and tier, and makes the next tick a wave; `neighbor_changed` stores it too. A tier 5 cage filled under a signal must make no first wave.
 
 The signal only matters at tier 5. The cage gives no signal, has no comparator output and does not change its look.
 
@@ -71,6 +71,6 @@ The signal only matters at tier 5. The cage gives no signal, has no comparator o
 ### Crate layout
 For the two scaffold tickets; the files are the ones the tickets of all parts name.
 - `mods/soul_shards/src/lib.rs`: `pub mod cage; pub mod forge; pub mod shard; pub mod spawn_rules;`, each an empty file with a one-line doc comment.
-- `mods/soul_shards/hooks/src/lib.rs`: `mod cage; mod cage_look; mod collection; mod crystal; mod forge; mod forge_glyphs; mod forge_screen; mod shard; mod spawned_mobs;`. Each has `pub fn register(r: &mut dyn Registrar)`, empty at first, where it attaches its parts; `Hooks::register` calls all nine.
-- The game-wide hooks `lib.rs` hands on, each to an empty function of the same name: `living_death` to `collection`, `anvil_update` to `shard`, `finalize_spawn` to `spawned_mobs`, `block_animate_tick` to `forge_glyphs`, `register_special_model_renderer` to `crystal`. (`screen_draw` belongs to a block entity part: `forge_screen` attaches it in its `register`.)
+- `mods/soul_shards/hooks/src/lib.rs`: `mod cage; mod cage_look; mod collection; mod crystal; mod forge; mod forge_glyphs; mod forge_screen; mod settings; mod shard; mod spawned_mobs;`. Each has `pub fn register(r: &mut dyn Registrar)`, empty at first, where it attaches its parts; `Hooks::register` calls all ten.
+- The game-wide hooks `lib.rs` hands on, each to an empty function of the same name: `living_death` to `collection`, `anvil_update` to `shard`, `finalize_spawn` to `spawned_mobs`, `block_animate_tick` to `forge_glyphs`, `register_special_model_renderer` to `crystal`, `register_configs`, `config_loading` and `config_reloading` to `settings`. (`screen_draw` belongs to a block entity part: `forge_screen` attaches it in its `register`.)
 - After that only the module's own ticket edits a module, and none has to edit `lib.rs`.
