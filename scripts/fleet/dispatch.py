@@ -196,8 +196,10 @@ def start(mod: str, tool: str, model: str | None, issue: dict, solo: bool) -> Wo
     log = WORKERS / f"{bead}.jsonl"
     log.unlink(missing_ok=True)
     cmd = command(tool, model, role, prompt_for(mod, bead, role, title, tool), log)
+    # An agent and all it starts give way to what the person does on this computer (Windows children inherit it).
     proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                            encoding="utf-8", errors="replace")
+                            encoding="utf-8", errors="replace", env={**os.environ, "CARGO_BUILD_JOBS": checkout.build_jobs(4)},
+                            creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
     w = Worker(bead, role, title, proc, log, solo=solo)
     q: queue.Queue = queue.Queue()
 

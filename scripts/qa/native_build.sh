@@ -14,6 +14,7 @@ BUILD_ROOT="${REKKIT_BUILD_ROOT:-$([ -d /x/rekkit-build ] && echo "X:/rekkit-bui
 TAG=${2:-$(ls "$BUILD_ROOT/launcher" 2>/dev/null | sed -n 's/^prepared-\(nightly-.*\)$/\1/p' | sort | tail -n 1)}
 TAG=${TAG:-nightly-2026-12-27-050b304}
 export HORIZON_LAUNCHER_HOME="$BUILD_ROOT/launcher" HORIZON_HOME="$BUILD_ROOT/launcher-game"
+export CARGO_BUILD_JOBS="$("$PY" scripts/checkout.py jobs 2)"  # half the cores
 export HORIZON_TELEMETRY_URL=off HORIZON_LAUNCHER_NO_SELF_UPDATE=1 HORIZON_NO_DISCORD=1; unset CARGO_TARGET_DIR
 EXE=""; case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) EXE=".exe" ;; esac
 L="$BUILD_ROOT/horizon-target/debug/horizon-launcher$EXE"

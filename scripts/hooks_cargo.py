@@ -69,7 +69,7 @@ def main() -> int:
     if not (horizon / "crates" / "horizon-mod-api" / "Cargo.toml").is_file():
         print(f"no Horizon source in {horizon}", file=sys.stderr)
         return 2
-    crate, env = hooks, dict(os.environ)
+    crate, env = hooks, {**os.environ, "CARGO_BUILD_JOBS": checkout.build_jobs(3)}
     if horizon.resolve() != (ROOT / "horizon").resolve():
         mirror(ROOT / "crates", STAGE / "crates", horizon)
         mirror(ROOT / "mods" / mod, STAGE / "mods" / mod, horizon)

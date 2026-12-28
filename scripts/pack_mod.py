@@ -92,6 +92,12 @@ BLOCK_PROP_KEYS = {
     "replaceable",
     "skip_same_block_faces",
 }
+# Vanilla's NoteBlockInstrument constants, as Horizon's content.rs names them.
+NOTE_INSTRUMENTS = set((
+    "HARP BASEDRUM SNARE HAT BASS FLUTE BELL GUITAR CHIME XYLOPHONE IRON_XYLOPHONE "
+    "COW_BELL DIDGERIDOO BIT BANJO PLING TRUMPET TRUMPET_EXPOSED TRUMPET_OXIDIZED "
+    "TRUMPET_WEATHERED ZOMBIE SKELETON CREEPER DRAGON WITHER_SKELETON PIGLIN CUSTOM_HEAD "
+).split())
 ITEM_FILE_KEYS = {"template", "max_stack_size", "rarity", "crafting_remainder", "components"}
 RESOURCE_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
 ENTITY_TYPE_KEYS = {"template", "shadow_radius", "shadow_strength", "item", "damage", "attributes",
@@ -172,6 +178,8 @@ def validate_block_json(rel_path: str, data: dict) -> bool:
         raise ValidationError(f"{rel_path}: light must be 0..15")
     if "sounds" in props and not VANILLA_ID_RE.match(str(props["sounds"])):
         raise ValidationError(f"{rel_path}: sounds must name a vanilla block (minecraft:...)")
+    if "instrument" in props and props["instrument"] not in NOTE_INSTRUMENTS:
+        raise ValidationError(f"{rel_path}: instrument must be a NoteBlockInstrument name (BASEDRUM), not {props['instrument']!r}")
     has_item = bool(data.get("item", True))
     components = data.get("components", {})
     if components and not has_item:

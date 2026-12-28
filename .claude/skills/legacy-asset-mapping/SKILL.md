@@ -24,11 +24,11 @@ Indexes come from decompiled classes, not guesswork: the asset-smith takes them 
 
 ## asset-map.json
 
-Record every slice and copy in `mods/<id>/asset-map.json` so the mapping can be re-run, each with `"origin": "original"` (the original mod's pixels; anything unrecorded also counts as original and keeps the mod on pre-releases, see `.agents/release.md`). Set `"credits"` to the original mod and its authors, `"resolution"` to the source pixel size, and list in `"vanilla_ok"` the blocks/items that borrow a vanilla look on purpose. The paths and index below are illustrative; use the real ones from the JAR:
+Record every slice and copy in `mods/<id>/asset-map.json` so the mapping can be re-run, each with `"origin": "original"` (the original mod's pixels; anything unrecorded also counts as original and keeps the mod on pre-releases, see `.agents/release.md`). Set `"source_archives"` to the list of the original's archives (`make contract-check` reads the art from these; with none it finds no sheet), `"credits"` to the original mod and its authors, `"resolution"` to the source pixel size, and list in `"vanilla_ok"` the blocks/items that borrow a vanilla look on purpose. The paths and index below are illustrative; use the real ones from the JAR:
 
 ```json
 {
-  "source_jar": "assets/direwolf20/mods/IC2.jar",
+  "source_archives": ["assets/direwolf20/mods/IC2.jar"],
   "credits": "IndustrialCraft 2 by Alblaka and the IC2 team",
   "resolution": 16,
   "vanilla_ok": [],

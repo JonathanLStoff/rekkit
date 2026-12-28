@@ -30,7 +30,7 @@ impl mod_api::Hooks for NetherOres {
 Do not read or grep `horizon/`. About 970 hooks and 1,800 host methods are indexed:
 
 - `make hook-find TEXT="explosion block"`: the ones whose name or first sentence has every word, with their kind.
-- `make hook-show NAME=block_drops`: the declaration, the whole doc, and where our mods use it. Read that use before writing your own.
+- `make hook-show NAME=block_drops`: the declaration, the whole doc, and where our mods use it. Read that use before writing your own. `NAME=<Type>` (`ClipHit`) prints a type the declaration names: never search `horizon/` for one.
 
 The kind says what a hook may do: `listen` hears of it, `cancel` returns `Flow`, `collect` adds to a list, `replace` answers instead of the game. `... part` means it is a method of a part (below), not of `Hooks`.
 
