@@ -38,23 +38,6 @@ def harness_args(args: argparse.Namespace) -> argparse.Namespace:
                               server_jar=args.server_jar)
 
 
-def hooks_build(specs: list[dict]) -> Path | None:
-    """The newest game with these mods' hooks built in (scripts/qa/native_build.sh notes it), for mods that
-    have a hooks/ crate. The plain build has none: their textures and recipes load, their code does not."""
-    hooked = [s["id"] for s in specs if (h.MODS_ROOT / s["id"] / "hooks" / "Cargo.toml").is_file()]
-    if not hooked:
-        return None
-    for note in sorted((h.ROOT / "tmp" / "qa").glob("bins_*.txt"), key=lambda p: p.stat().st_mtime, reverse=True):
-        path = note.read_text(encoding="utf-8").strip()
-        if os.name == "nt" and path[:1] == "/" and path[2:3] == "/":  # Git Bash writes /d/... for D:/...
-            path = f"{path[1]}:{path[2:]}"
-        native = Path(path) / "horizon-native-mods"
-        if h.have_bins(Path(path)) and native.is_dir() and {p.name for p in native.iterdir()} == set(hooked):
-            return Path(path)
-    raise h.HarnessError(f"No game with the code of {', '.join(hooked)} built in; without it only their textures and "
-                         f"recipes load. Build one: bash scripts/qa/native_build.sh {'+'.join(hooked)}")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mod", action="append", help="Mod id(s), comma-separated (default: every mod)")
@@ -79,7 +62,7 @@ def main() -> int:
         specs = [h.discover_mod_spec(d) for d in dirs]
         hargs = harness_args(args)
         sub = h.ensure_submodule(fetch=False)
-        hargs.bin_dir = hargs.bin_dir or hooks_build(specs)
+        hargs.bin_dir = hargs.bin_dir or h.hooks_build(specs)
         bins, rev = h.prepare_build(specs, hargs, sub)
         if args.bin_dir is None and hargs.bin_dir:
             print(f"[play] Using the build with the mods' code: {bins}")

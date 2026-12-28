@@ -522,6 +522,11 @@ def step_smoke(r: Report, check: bool, skip: bool, ready: bool) -> None:
         r.add("live smoke test", state, last or (f"needs Minecraft {harness.GAME_VERSION} resources first" if not ready
                                                  else "not run: make e2e-mod MOD=example_mod"))
         return
+    try:
+        harness.hooks_build([{"id": "example_mod"}], current=True)
+    except harness.HarnessError as exc:
+        r.add("live smoke test", SKIPPED, f"{exc}, then run {RERUN} again")
+        return
     print("  … booting Horizon with example_mod and running its 7-stage action plan", flush=True)
     res = sh([sys.executable, ROOT / "scripts" / "e2e_harness.py", "--phase", "isolated", "--mod", "example_mod",
               "--no-fetch"], capture_output=True)

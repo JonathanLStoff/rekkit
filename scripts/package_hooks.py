@@ -17,7 +17,7 @@ import tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-ID = sys.argv[1]
+ID = sys.argv[1] if __name__ == "__main__" else ""  # imported (e2e_harness.py): only the helpers are used
 MOD = REPO / "mods" / ID
 HOOKS = MOD / "hooks"
 OUT = REPO / "target" / "package" / ID
@@ -118,6 +118,13 @@ def copy_code(source: Path, dest: Path) -> None:
         target = dest / path.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(inline_bytes(path, path.read_text(encoding="utf-8")), encoding="utf-8")
+
+
+def code_folders(mod_id: str) -> dict[str, Path]:
+    """Where a package keeps its .rs files: each folder in it, and the folder main() fills it from."""
+    mod, crates = REPO / "mods" / mod_id, REPO / "crates"
+    return {"src": mod / "hooks" / "src", f"src/{mod_id}/src": mod / "src",
+            "src/rekkit_core/src": crates / "rekkit_core" / "src", "src/rekkit_hooks/src": crates / "rekkit_hooks" / "src"}
 
 
 def shared(name: str, folder: str) -> str:

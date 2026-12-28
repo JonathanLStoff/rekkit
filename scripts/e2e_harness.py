@@ -16,6 +16,9 @@ A live run does every step itself:
      crash report fails the run. target/e2e-report/summary.json lists every step (--dry-run and
      --setup-only write setup.json instead).
 
+Steps 2-4 build Horizon alone: a mod's hooks/ crate is not in it. A session with such mods runs the build
+scripts/qa/native_build.sh made with exactly their code, and is refused if there is none or it is out of date.
+
 Exit status: 0 every session passed, 1 a mod failed, 3 only Horizon's own problems (it builds badly or
 logs the same lines with no mods: target/horizon-status.json, written by --baseline and by any live run
 at a revision it has not checked).
@@ -48,11 +51,13 @@ import tempfile
 import time
 import tomllib
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import contract_check  # noqa: E402
 import e2e_probes as probes
 import pack_mod
+import package_hooks
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -1061,6 +1066,71 @@ def prepare_build(specs: list[dict], args, sub: dict, rev: str | None = None) ->
     return bins, rev
 
 
+def hooks_build(specs: list[dict], *, current: bool = False) -> Path | None:
+    """The newest game with exactly these mods' hooks built in (scripts/qa/native_build.sh notes it), or None
+    when none of them has a hooks/ crate. The plain build has no hooks: a mod's textures and recipes load, its
+    code does not. `current` also refuses a build made from other sources than the mods have now."""
+    hooked = [s["id"] for s in specs if (MODS_ROOT / s["id"] / "hooks" / "Cargo.toml").is_file()]
+    if not hooked:
+        return None
+    stale = ""
+    for note in sorted((ROOT / "tmp" / "qa").glob("bins_*.txt"), key=lambda p: p.stat().st_mtime, reverse=True):
+        path = note.read_text(encoding="utf-8").strip()
+        if os.name == "nt" and path[:1] == "/" and path[2:3] == "/":  # Git Bash writes /d/... for D:/...
+            path = f"{path[1]}:{path[2:]}"
+        bins, native = Path(path), Path(path) / "horizon-native-mods"
+        if not (have_bins(bins) and native.is_dir() and {p.name for p in native.iterdir()} == set(hooked)):
+            continue
+        changed = next(filter(None, (changed_since_build(bins, m) for m in hooked)), None) if current else None
+        if not changed:
+            return bins
+        stale = stale or f"The game built with the code of {', '.join(hooked)} is out of date: {changed} ({bins})."
+    raise HarnessError((stale or f"No game with the code of {', '.join(hooked)} built in; without it only their textures "
+                        "and recipes load.") + f" Build one: bash scripts/qa/native_build.sh {'+'.join(hooked)}")
+
+
+def changed_since_build(bins: Path, mod_id: str) -> str | None:
+    """The first difference between the mod now and its copy in the build, which holds its code, textures and
+    recipes. By content, not date: a checkout gives every file a new date. The manifest and lock files are left
+    out: the packager writes them, and a version bump alone changes nothing the game does."""
+    generated = {"horizon-mod.toml", "Cargo.toml", "Cargo.lock"}
+    built = bins / "horizon-native-mods" / mod_id
+    content = MODS_ROOT / mod_id / "content"
+    now = {f"{folder}/{p.relative_to(src).as_posix()}": p
+           for folder, src in package_hooks.code_folders(mod_id).items() for p in src.rglob("*.rs")}
+    now |= {p.relative_to(content).as_posix(): p for p in content.rglob("*") if p.is_file() and p.name not in generated}
+    then = {p.relative_to(built).as_posix(): p for p in built.rglob("*") if p.is_file() and p.name not in generated}
+
+    def differs(name: str) -> str | None:
+        if name not in now:
+            return f"{mod_id}/{name} was removed"
+        source = now[name].relative_to(ROOT).as_posix()
+        if name not in then:
+            return f"{source} is new"
+        new = now[name].read_bytes()
+        if name.endswith(".rs"):
+            new = package_hooks.inline_bytes(now[name], new.decode("utf-8")).encode("utf-8")
+        same = new.replace(b"\r\n", b"\n") == then[name].read_bytes().replace(b"\r\n", b"\n")
+        return None if same else f"{source} changed"
+
+    with ThreadPoolExecutor(8) as pool:  # thousands of small files
+        return next(filter(None, pool.map(differs, sorted(now.keys() | then.keys()))), None)
+
+
+def hooks_builds(sessions: list[tuple[str, str, list[dict]]]) -> dict[str, Path]:
+    """Each session's build with its mods' code (sessions without any are left out), or every missing one at once."""
+    found, missing = {}, []
+    for _, name, specs in sessions:
+        try:
+            if bins := hooks_build(specs, current=True):
+                found[name] = bins
+        except HarnessError as exc:
+            missing.append(str(exc))
+    if missing:
+        raise HarnessError("\n".join(dict.fromkeys(missing)))
+    return found
+
+
 # ---------------------------------------------------------------- 5-6. run and check
 
 def minecraft_dir(explicit: str | None = None) -> Path:
@@ -1931,6 +2001,8 @@ def main() -> int:
 
         live = not args.dry_run
         sub = None
+        # Refuse before any long build or fetch.
+        with_code = hooks_builds(sessions) if live and not args.setup_only and not args.bin_dir else {}
         if live:
             sub = ensure_submodule(fetch=not args.no_fetch)
             report["horizon"] = sub
@@ -1948,7 +2020,13 @@ def main() -> int:
                          "steps_planned": sum(len(build_action_plan(s, plot_index=i)) for i, s in enumerate(specs))}
             else:
                 try:
-                    bins, rev = prepare_build(specs, args, sub)
+                    if name in with_code:
+                        bins, rev = with_code[name], build_revision(args.horizon_rev, specs, sub)  # rev: whose resources
+                        built_on = json.loads((bins / "native-mods.json").read_text(encoding="utf-8"))["horizon"]
+                        print(f"[{name}] Using the build with the mods' code (Horizon {built_on[:12]}): {bins}")
+                    else:
+                        bins, rev = prepare_build(specs, args, sub)
+                        built_on = rev
                 except HarnessError as exc:
                     rev = build_revision(args.horizon_rev, specs, sub)
                     broken = horizon_status().get("rev") == rev and not horizon_status().get("built")
@@ -1970,7 +2048,7 @@ def main() -> int:
                 else:
                     resources = args.resources.resolve() if args.bin_dir and args.resources else resources_for(rev, args)
                     entry = run_live_session(name, specs, bins, resources, args)
-                    entry["horizon"] = rev
+                    entry["horizon"], entry["bins"] = built_on, str(bins)
                     failed |= entry["status"] == "failed"
                     horizon_only |= entry["status"] == "horizon"
             report["phases"].setdefault(phase, []).append(entry)
