@@ -202,10 +202,12 @@ Machine recipe type `oxidized_shards:soul_forge`, one input:
 | `block_entity_client_tick` (block entity part) | 2.6: smoke and flame |
 | `block_animate_tick` | the soul forge's glyphs |
 | `pre_remove_side_effects` (block entity part) | 2.6: a filled cage drops its shard |
-| `menu_quick_move`, `screen_draw` (block entity part) | 3.2: the GUI |
+| `menu_quick_move`, `screen_draw_v2` (block entity part) | 3.2: the GUI |
 | `register_special_model_renderer` | 3.3: the crystal as an item |
 | `finalize_spawn` | 3.4: no baby zombies |
 | `register_configs`, `config_loading`, `config_reloading` | 2.9 |
+| `block_entity_on_load` (block entity part) | 2.6: a cage read from disk takes up its wait again |
+| `tags_updated` | 2.8: the forge forgets the recipes it has looked up |
 | `block_entity_submit` (block entity part) | the mob in the cage; the soul crystal |
 | content `entity_type` with a vanilla `template`, `EntityPart` | 3.4 |
 
@@ -232,8 +234,8 @@ Host calls: `level_spawn_mob`, `living_enchantment_level`, `level_has_neighbor_s
 ### block_entities
 
 ### Soul cage block entity
-- **Entity cap (the port's own, `planning/classic-bug-policy.md` 17):** a cage of tier 3 or more needs no player and its mobs never despawn, and those that walk out of the crowd box are no longer counted, so a cage left alone would fill the world until the game stops. A wave is lost (its tick not counted, as for a full crowd) while 200 or more living cage-made mobs are within 128 blocks of the cage, at any height. Counted only when a wave is due.
-- **A lost wave costs a tick more.** `TESoulCage#g` returns before `count++` when no player is near (tiers 1 and 2) and when the crowd is full, so the next wave comes `delay + 1` ticks later. A wave stopped by the signal or by a bad place counts its tick.
+- **Entity cap (the port's own, `planning/classic-bug-policy.md` 17):** a cage of tier 3 or more needs no player and its mobs never despawn, and those that walk out of the crowd box are no longer counted, so a cage left alone would fill the world until the game stops. A wave is lost (its tick not counted, as for a full crowd) while 200 or more living cage-made mobs are within 128 blocks of the cage, at any height. Counted only when a wave is due. Slimes and magma cubes that split off are not marked and not counted (accepted: something must kill the large ones first).
+- **A lost wave costs a tick more.** `TESoulCage#g` returns before `count++` when no player is near (tiers 1 and 2) and when the crowd is full, so the next wave comes `delay + 1` ticks later. So it does when the kind does not exist. All three are asked before the signal: a tier 5 cage under a signal with a full crowd loses the tick too. Otherwise a wave stopped by the signal or by a bad place counts its tick.
 - The mob whose room is tested is the mob that spawns: a slime or magma cube keeps the size it was tested with.
 `TESoulCage`. Corrections and additions to 2.6, whose table is right. Every tick on the server:
 - **Timer**: a wave each `delay` ticks (400, 200, 100, 100, 40 for tiers 1 to 5). Filling sets the counter to `delay`: the first wave is at once. A wave ends the wait whether or not any mob appeared.
@@ -255,7 +257,7 @@ What the original asks. `TESoulCage#g`: tiers 1 to 4 `mob.getCanSpawnHere()`, th
 
 **Replacement**: the original's rules as our own table, in pure Rust, over reads Horizon has. Being 1.4.7's (monsters by light 0 to 7, not today's block light 0) it is closer to the original than asking the game would be. Those classes are vanilla's and not in our archives: the numbers are from knowledge of 1.4.7.
 
-"Room" is the mob's box, feet at the position: no block collision, no liquid, no mob, player, boat, minecart, lit TNT or falling block in it. "Dark" is: sky light not above `nextInt(32)`, and light not above `nextInt(8)`, at the feet. "Light" is the larger of block light and the sky's light less the darkening of the hour and weather; "dark" alone takes a fixed 10 for a thunderstorm instead (`EntityMob#isValidLightLevel`). "Full light" is the same without any darkening (`World#getFullBlockLightValue`): animals spawn on open grass at night too.
+"Room" is the mob's box, feet at the position: no block collision, no liquid, no mob, player, boat, minecart, lit TNT or falling block in it. "Dark" is: sky light not above `nextInt(32)`, and light not above `nextInt(8)`, at the feet. "Light" is the larger of block light and the sky's light less the darkening of the hour and weather; "dark" alone takes a fixed 10 for a thunderstorm instead (`EntityMob#isValidLightLevel`). "Full light" is the same without any darkening (`World#getFullBlockLightValue`): animals spawn on open grass at night too. **The End has no sky light here:** 1.4.7's had none, today's has it at full strength, which would stop every enderman cage of tier 1 to 4 in the open. There the sky's light, darkened or full, reads 0.
 
 | Mob | Rule |
 |---|---|
