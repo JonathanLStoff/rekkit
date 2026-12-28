@@ -11,6 +11,26 @@ from pathlib import Path
 ATLASES = ("blocks", "items")
 
 
+def foreign(mod: str, kind: str, entry: dict) -> str | None:
+    """Why an entry of a vanilla source type changes sprites that are not the mod's own, or None."""
+    if kind == "filter":
+        space = (entry.get("pattern") or {}).get("namespace")
+        return None if space in (mod, f"^{mod}$") else f'a filter must name "namespace": "^{mod}$", or it drops other sprites'
+    if kind == "single":
+        names = [entry.get("sprite", entry.get("resource"))]
+    elif kind == "unstitch":
+        names = [r.get("sprite") for r in entry.get("regions", [])]
+    elif kind == "paletted_permutations":
+        names = entry.get("textures", [])
+    elif kind == "directory":
+        return None if str(entry.get("source", "")).split("/")[0] == mod or str(entry.get("prefix", "")).startswith(f"{mod}/") \
+            else "a directory takes every mod's files in that folder; name the mod's own (single), or a folder of its own"
+    else:
+        return f"unknown source type {kind!r} (the mod's own are {mod}:...)"
+    bad = [n for n in names if not str(n).startswith(f"{mod}:")]
+    return f"sprite {bad[0]} is not in the mod's own namespace" if bad else None
+
+
 def read(mod_dir: Path) -> tuple[dict[str, dict], list[str]]:
     """(sprite id -> its entry, what is wrong with the entries)."""
     mod, found, wrong = mod_dir.name, {}, []
@@ -27,8 +47,11 @@ def read(mod_dir: Path) -> tuple[dict[str, dict], list[str]]:
             continue
         for entry in sources if isinstance(sources, list) else []:
             kind = str(entry.get("type", "")) if isinstance(entry, dict) else ""
-            if not kind.startswith(f"{mod}:"):
-                continue  # vanilla's own source types
+            if not kind.startswith(f"{mod}:"):  # vanilla's own source types; the list is every mod's, so touch only our part
+                other = foreign(mod, kind.removeprefix("minecraft:"), entry) if isinstance(entry, dict) else "not an object"
+                if other:
+                    wrong.append(f"{where}: {other}: {json.dumps(entry)[:160]}")
+                continue
             sprite, texture, alpha = entry.get("sprite"), entry.get("texture"), entry.get("alpha")
             if not (isinstance(sprite, str) and sprite.startswith(f"{mod}:") and isinstance(texture, str) and ":" in texture
                     and type(alpha) is int and 0 < alpha <= 255):
