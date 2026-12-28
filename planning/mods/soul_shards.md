@@ -252,7 +252,7 @@ What the original asks. `TESoulCage#g`: tiers 1 to 4 `mob.getCanSpawnHere()`, th
 
 **Replacement**: the original's rules as our own table, in pure Rust, over reads Horizon has. Being 1.4.7's (monsters by light 0 to 7, not today's block light 0) it is closer to the original than asking the game would be. Those classes are vanilla's and not in our archives: the numbers are from knowledge of 1.4.7.
 
-"Room" is the mob's box, feet at the position: no block collision, no liquid, no mob, player, boat or minecart in it. "Dark" is: sky light not above `nextInt(32)`, and light (sky less the darkening of the hour, 10 in a thunderstorm; block light) not above `nextInt(8)`, at the feet.
+"Room" is the mob's box, feet at the position: no block collision, no liquid, no mob, player, boat or minecart in it. "Dark" is: sky light not above `nextInt(32)`, and light not above `nextInt(8)`, at the feet. "Light" is the larger of block light and the sky's light less the darkening of the hour and weather; "dark" alone takes a fixed 10 for a thunderstorm instead (`EntityMob#isValidLightLevel`). "Full light" is the same without any darkening (`World#getFullBlockLightValue`): animals spawn on open grass at night too.
 
 | Mob | Rule |
 |---|---|
@@ -263,9 +263,9 @@ What the original asks. `TESoulCage#g`: tiers 1 to 4 `mob.getCanSpawnHere()`, th
 | ghast | room, not peaceful, 1 in 20 |
 | slime | room, and either: swamp, y 51 to 69, 1 in 2, by the moon's fullness, light not above `nextInt(8)`; or: slime chunk, y below 40, 1 in 10 |
 | bat | room, y below 63, 1 in 2, light not above `nextInt(4)` |
-| sheep, cow, mooshroom, chicken, pig, wolf | room, grass block below, light above 8 |
+| sheep, cow, mooshroom, chicken, pig, wolf | room, grass block below, full light above 8 |
 | ocelot | no collision or entity in the way, 2 in 3, y 63 or higher, grass block or leaves below |
-| any other | room; dark if `entity_type_is_enemy`; grass and light above 8 if `entity_type_is_animal` |
+| any other | room; dark if `entity_type_is_enemy`; grass and full light above 8 if `entity_type_is_animal` |
 
 Reads: `entity_type_dimensions` (box; a slime or magma cube 1, 2 or 4 times 0.52, at random), `level_has_collisions`, `level_fluid_state` over the box's cells, `level_entities_in`, `level_brightness` for both layers, `level_get_sky_darken`, `level_difficulty`, `level_biome_at`, `chunk_is_slime_chunk`, `level_block_state`, `level_online_players`. The moon's fullness from the day time.
 
