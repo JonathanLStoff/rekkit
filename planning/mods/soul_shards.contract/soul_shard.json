@@ -847,6 +847,756 @@
           "wait": 5
         }
       ]
+    },
+    {
+      "for": [
+        "soul_shard"
+      ],
+      "name": "soul_shard: a wither skeleton shard of 256 souls dropped and picked up keeps mob, flag and souls (2) [b]",
+      "level": 2,
+      "covers": [
+        "keeps its mob and souls when dropped and picked up"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "soul_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "ctl": [
+            "drop"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "soul_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "entities",
+            "8",
+            "minecraft:item"
+          ],
+          "expect": "soul_shards:soul_shard"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_item": [
+            "soul_shards:soul_shard",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+256\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "mobtype\\W+minecraft:skeleton\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "specialmob\\W+(1b|true)"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "for": [
+        "soul_shard"
+      ],
+      "name": "soul_shard: the damage bar differs at 1, 512 and 1024 souls (look: red and short, longer, none) (2) [b]",
+      "level": 2,
+      "covers": [
+        "its bar shows the souls, none when full"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with soul_shards:soul_shard 1"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+1024\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "^(?!.*\"damage\")"
+        },
+        {
+          "photo": "full"
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with soul_shards:soul_shard[damage=512] 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+512\\b"
+        },
+        {
+          "expect_photo": {
+            "name": "half",
+            "diff_from": "full",
+            "region": [
+              0.485,
+              0.93,
+              0.515,
+              1.0
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with soul_shards:soul_shard[damage=1023] 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+1\\b"
+        },
+        {
+          "expect_photo": {
+            "name": "one",
+            "diff_from": "full",
+            "region": [
+              0.485,
+              0.93,
+              0.515,
+              1.0
+            ]
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "one_again",
+            "diff_from": "half",
+            "region": [
+              0.485,
+              0.93,
+              0.515,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "for": [
+        "soul_shard"
+      ],
+      "name": "soul_shard: two worn ones give nothing in a crafting grid, where two iron swords combine (2) [b]",
+      "level": 2,
+      "covers": [
+        "two shards do not combine in a crafting grid, a grindstone or an anvil"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:iron_sword[damage=200] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_sword[damage=190] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 100
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 101
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-200\"(?=(?:(?!\"slot-).){0,600}?minecraft:iron_sword)"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with soul_shards:soul_shard[damage=1000] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with soul_shards:soul_shard[damage=900] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 100
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 101
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-100\"(?=(?:(?!\"slot-).){0,600}?soul_shards:soul_shard)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-101\"(?=(?:(?!\"slot-).){0,600}?soul_shards:soul_shard)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-200\"[^{}]*\"stack\"\\W+null"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "soul_shards:soul_shard",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "soul_shard"
+      ],
+      "name": "soul_shard: two worn ones give nothing in a grindstone, where two iron swords combine (2) [b]",
+      "level": 2,
+      "covers": [
+        "two shards do not combine in a crafting grid, a grindstone or an anvil"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grindstone[face=floor]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:iron_sword[damage=200] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_sword[damage=190] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-650\"(?=(?:(?!\"slot-).){0,600}?minecraft:iron_sword)"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with soul_shards:soul_shard[damage=1000] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with soul_shards:soul_shard[damage=900] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-600\"(?=(?:(?!\"slot-).){0,600}?soul_shards:soul_shard)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-601\"(?=(?:(?!\"slot-).){0,600}?soul_shards:soul_shard)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-650\"[^{}]*\"stack\"\\W+null"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "soul_shards:soul_shard",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "soul_shard"
+      ],
+      "name": "soul_shard: two worn ones give nothing in an anvil, where two iron swords combine (2) [b]",
+      "level": 2,
+      "covers": [
+        "two shards do not combine in a crafting grid, a grindstone or an anvil"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:iron_sword[damage=200] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_sword[damage=190] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-650\"(?=(?:(?!\"slot-).){0,600}?minecraft:iron_sword)"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with soul_shards:soul_shard[damage=1000] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with soul_shards:soul_shard[damage=900] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-600\"(?=(?:(?!\"slot-).){0,600}?soul_shards:soul_shard)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-601\"(?=(?:(?!\"slot-).){0,600}?soul_shards:soul_shard)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-650\"[^{}]*\"stack\"\\W+null"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "soul_shards:soul_shard",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "soul_shard"
+      ],
+      "name": "soul_shard: one alone in an anvil can still be renamed (2) [b]",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with soul_shards:soul_shard[damage=768] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Old"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-650\"(?=(?:(?!\"slot-).){0,600}?soul_shards:soul_shard)(?=(?:(?!\"slot-).){0,600}?Old)(?=(?:(?!\"slot-).){0,600}?\"durability_left\"\\W+256\\b)"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
     }
   ]
 }
