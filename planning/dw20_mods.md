@@ -25,7 +25,7 @@
 | 23 | NEI Plugins | Integrations for Not Enough Items |
 | 24 | Not Enough Items (NEI) | Item browser and recipe viewer |
 | 25 | Nuclear Control | Reactor monitoring |
-| 26 | Oxidized Pressure Plates | Pressure plates with specialized activation rules |
+| 26 | Obsidian Pressure Plates | Pressure plates with specialized activation rules |
 | 27 | OmniTools | Utility tools and wrench functionality |
 | 28 | Portal Gun | Portal-based transportation |
 | 29 | Railcraft | Advanced railway systems |
