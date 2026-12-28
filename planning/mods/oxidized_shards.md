@@ -286,7 +286,7 @@ Reads: `entity_type_dimensions` (box; a slime or magma cube 1, 2 or 4 times 0.52
 - Port: `block_entity_submit`, with `bake_layer("minecraft:zombie#main")` once per kind (it knows vanilla's layers), `keep_model`, and `kept_model` with the mob's vanilla texture, in the model's own frame (as `model_part` describes). A kind without a layer draws nothing.
 
 ### Soul forge block entity
-- **The front stays lit** when the fuel ends in the tick that finishes a smelt: `TESoulForge#g` (123-124) does not redraw the block then, and the next tick lights new fuel if there is any and something to cook. Without them it goes dark a tick later.
+- **The front stays lit** when the fuel ends in the tick that finishes a smelt: `TESoulForge#g` (123-124) does not redraw the block then, and the next tick lights new fuel if there is any and something to cook. Without them it goes dark a tick later. (Deliberate: with no input left the original forgot that redraw too, and its front looked lit until something else updated the block.)
 `TESoulForge#g`, `#canCook`, `#burnFuel`, `#doBurnRecipe`. The recipes and times of section 7 are right. Two counters: fuel left (`burnTime`, of `currentItemBurnTime` 1600) and progress (`cookTime`, of the input's time).
 - **Lighting**: at fuel 0, with a recipe whose output fits, it takes one `corrupted_essence`: fuel 1600. The tick that lights it cooks nothing; each tick after takes 1 fuel and adds 1 progress. A long smelt takes its next essence without a lost tick: a diamond is 8 essence exactly, 12801 ticks from cold.
 - **Done**: at full progress, in the same tick: one input less, the output added, progress 0. When the fuel ends in that very tick, the next one relights: 8 iron ore an essence, 1601 ticks.

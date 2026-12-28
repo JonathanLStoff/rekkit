@@ -2,8 +2,6 @@
 
 /// A full shard's souls, and the item's `max_damage`.
 pub const MAX_SOULS: u32 = 1024;
-/// What a shard gains from absorbing a spawner.
-pub const SPAWNER_SOULS: u32 = 200;
 /// The inventory slots a kill searches: the hotbar and the first slot above it.
 pub const SEARCHED_SLOTS: usize = 10;
 /// From this tier a shard fills a cage in every dimension.
@@ -139,32 +137,13 @@ pub fn absorbs(soul: &Soul, spawner_kind: &str) -> bool {
     !spawner_kind.is_empty() && soul.mob == spawner_kind
 }
 
-/// The tooltip's lines: the mob if typed, the tier, and the souls if there are any.
-pub fn tooltip(soul: Option<&Soul>, souls: u32) -> Vec<String> {
-    let mut lines = Vec::with_capacity(3);
-    if let Some(soul) = soul {
-        lines.push(mob_name(soul.kind()));
-    }
-    lines.push(format!("Tier: {}", tier(souls)));
+/// The tooltip's lines below the mob's name: the tier, and the souls if there are any.
+pub fn tooltip(souls: u32) -> Vec<String> {
+    let mut lines = vec![format!("Tier: {}", tier(souls))];
     if souls > 0 {
         lines.push(format!("Killed: {souls}"));
     }
     lines
-}
-
-/// The English name of an entity type, from its id: `minecraft:cave_spider` is "Cave Spider".
-fn mob_name(kind: &str) -> String {
-    let path = kind.split_once(':').map_or(kind, |(_, path)| path);
-    path.split('_')
-        .filter(|word| !word.is_empty())
-        .map(|word| {
-            let mut letters = word.chars();
-            letters.next().map_or_else(String::new, |first| {
-                first.to_uppercase().chain(letters).collect()
-            })
-        })
-        .collect::<Vec<String>>()
-        .join(" ")
 }
 
 #[cfg(test)]
@@ -222,9 +201,9 @@ mod tests {
         assert_eq!(add(1, 1), 0);
         assert_eq!(add(0, 1), 0);
         assert_eq!(add(2, 6), 0);
-        assert_eq!(add(200, SPAWNER_SOULS), 0);
-        assert_eq!(add(199, SPAWNER_SOULS), 0);
-        assert_eq!(add(201, SPAWNER_SOULS), 1);
+        assert_eq!(add(200, 200), 0);
+        assert_eq!(add(199, 200), 0);
+        assert_eq!(add(201, 200), 1);
         assert_eq!(add(500, u32::MAX), 0);
     }
 
@@ -325,19 +304,9 @@ mod tests {
     }
 
     #[test]
-    fn the_tooltip_names_the_mob_the_tier_and_the_souls() {
-        assert_eq!(tooltip(None, 0), ["Tier: 0"]);
-        assert_eq!(tooltip(None, 1024), ["Tier: 5", "Killed: 1024"]);
-        for (kind, name) in [
-            (WITHER_SKELETON, "Wither Skeleton"),
-            (ZOMBIE_VILLAGER, "Zombie Villager"),
-            (SKELETON, "Skeleton"),
-            ("minecraft:cave_spider", "Cave Spider"),
-        ] {
-            assert_eq!(
-                tooltip(Some(&Soul::of_kill(kind)), 256),
-                [name, "Tier: 3", "Killed: 256"]
-            );
-        }
+    fn the_tooltip_tells_the_tier_and_the_souls() {
+        assert_eq!(tooltip(0), ["Tier: 0"]);
+        assert_eq!(tooltip(256), ["Tier: 3", "Killed: 256"]);
+        assert_eq!(tooltip(1024), ["Tier: 5", "Killed: 1024"]);
     }
 }

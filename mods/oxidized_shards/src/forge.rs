@@ -52,6 +52,9 @@ pub struct Forge {
     pub progress: u32,
     /// Ticks the input needs, 0 without a recipe.
     pub input_time: u32,
+    /// Whether the fuel ended in the last tick as it finished a smelt: the front is lit still.
+    /// Not saved, as the next tick settles it.
+    afterglow: bool,
 }
 
 impl Default for Forge {
@@ -62,19 +65,23 @@ impl Default for Forge {
             fuel_total: 0,
             progress: 0,
             input_time: 0,
+            afterglow: false,
         }
     }
 }
 
 impl Forge {
+    /// Whether the front is lit: while there is fuel, and in the tick that ends it by finishing a
+    /// smelt. The next tick lights new fuel or goes dark.
     pub fn is_lit(&self) -> bool {
-        self.fuel > 0
+        self.fuel > 0 || self.afterglow
     }
 
     /// One tick. `recipe` is that of the item now in the input slot, `None` if it has none.
     pub fn tick(&mut self, recipe: Option<&Smelt>) -> Changed {
         let was_lit = self.is_lit();
-        let slots = self.step(was_lit, recipe);
+        self.afterglow = false;
+        let slots = self.step(recipe);
         Changed {
             slots,
             lit: self.is_lit() != was_lit,
@@ -82,7 +89,8 @@ impl Forge {
     }
 
     /// The tick's steps in the original's order; true if a slot changed.
-    fn step(&mut self, was_lit: bool, recipe: Option<&Smelt>) -> bool {
+    fn step(&mut self, recipe: Option<&Smelt>) -> bool {
+        let burning = self.fuel > 0;
         let recipe = recipe.filter(|_| self.inventory.slots[INPUT].is_some());
         self.input_time = recipe.map_or(0, |r| r.ticks);
         self.fuel = self.fuel.saturating_sub(1);
@@ -97,11 +105,12 @@ impl Forge {
             return false;
         };
 
-        if was_lit {
+        if burning {
             self.progress = (self.progress + 1).min(self.input_time);
             if self.progress == self.input_time {
                 // Fuel that ends in this tick is only replaced in the next.
                 self.finish(&recipe.output);
+                self.afterglow = self.fuel == 0;
                 return true;
             }
         }
@@ -147,7 +156,7 @@ impl Forge {
 
     /// Height of the flame on the screen, grown up from its bottom edge; 0 when out.
     pub fn flame_height(&self) -> u32 {
-        if !self.is_lit() {
+        if self.fuel == 0 {
             return 0;
         }
         let total = if self.fuel_total == 0 {
@@ -160,7 +169,7 @@ impl Forge {
 
     /// Width of the arrow on the screen, grown to the right; 0 when the fuel is out.
     pub fn arrow_width(&self) -> u32 {
-        if !self.is_lit() {
+        if self.fuel == 0 {
             return 0;
         }
         let time = self.input_time.max(1);
@@ -197,6 +206,7 @@ impl Forge {
             fuel_total: number("currentItemBurnTime").min(FUEL_TICKS),
             progress: number("cookTime").min(input_time),
             input_time,
+            afterglow: false,
         }
     }
 }
@@ -278,7 +288,10 @@ mod tests {
         assert_eq!(count(&f, OUTPUT), 21);
         let last = tick(&mut f);
         assert_eq!((count(&f, OUTPUT), count(&f, INPUT)), (24, 1));
-        assert!(last.slots && last.lit && !f.is_lit());
+        // The front goes dark a tick after the fuel ends.
+        assert!(last.slots && !last.lit && f.is_lit());
+        assert_eq!((f.fuel, f.flame_height()), (0, 0));
+        assert!(tick(&mut f).lit && !f.is_lit());
         run(&mut f, 500);
         assert_eq!((count(&f, OUTPUT), count(&f, INPUT)), (24, 1));
     }
@@ -288,7 +301,8 @@ mod tests {
         let mut f = forge((ORE, 9), (FUEL_ITEM, 2));
         run(&mut f, 1601);
         assert_eq!((f.fuel, count(&f, FUEL)), (0, 1));
-        tick(&mut f);
+        assert!(f.is_lit());
+        assert!(!tick(&mut f).lit, "the front never went dark");
         assert_eq!((f.fuel, f.progress, count(&f, FUEL)), (1600, 0, 0));
         run(&mut f, 200);
         assert_eq!(count(&f, OUTPUT), 27);
@@ -301,6 +315,8 @@ mod tests {
         assert_eq!((count(&f, OUTPUT), count(&f, FUEL)), (0, 0));
         tick(&mut f);
         assert_eq!((count(&f, INPUT), count(&f, OUTPUT)), (0, 3));
+        assert!(f.is_lit());
+        tick(&mut f);
         assert!(!f.is_lit());
     }
 

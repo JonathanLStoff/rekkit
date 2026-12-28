@@ -129,7 +129,7 @@ impl ItemPart for Shard {
             let name = Text::translate(name_key(soul.kind()), Vec::new());
             event.lines.push((name, GREY));
         }
-        for line in rules::tooltip(None, rules::souls(damage(event.stack))) {
+        for line in rules::tooltip(rules::souls(damage(event.stack))) {
             event.lines.push((Text::literal(line), GREY));
         }
     }

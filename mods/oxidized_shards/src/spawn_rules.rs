@@ -40,7 +40,20 @@ pub trait Place {
     /// Whether there is a thunderstorm. Only monsters that need the dark ask: for them it takes
     /// a fixed amount in place of [`Place::sky_darkening`].
     fn is_thundering(&self) -> bool;
+    /// Whether the level's difficulty is peaceful.
     fn is_peaceful(&self) -> bool;
+    /// Whether the level is a superflat world. `false` where the caller does not say.
+    fn is_flat(&self) -> bool {
+        false
+    }
+    /// What [`is_bat_season`] says of the computer's date. `false` where the caller does not say.
+    fn is_bat_season(&self) -> bool {
+        false
+    }
+    /// The [`slime_size`] of the box, asked for slimes only. 1 where the caller does not say.
+    fn slime_size(&self) -> u32 {
+        1
+    }
     fn is_nether(&self) -> bool;
     /// The biome's id.
     fn biome(&self) -> String;
@@ -66,7 +79,7 @@ pub fn may_spawn(kind: &str, tier: u32, place: &impl Place, rng: &mut XorShift64
 }
 
 /// Width and height of the box to try for `kind`, whose type has the given ones. Slimes and
-/// magma cubes come in three sizes.
+/// magma cubes come in three sizes; the mob that spawns must get the [`slime_size`] of this box.
 pub fn box_of(kind: &str, width: f32, height: f32, rng: &mut XorShift64) -> (f32, f32) {
     match kind {
         "minecraft:slime" | "minecraft:magma_cube" => {
@@ -75,6 +88,18 @@ pub fn box_of(kind: &str, width: f32, height: f32, rng: &mut XorShift64) -> (f32
         }
         _ => (width, height),
     }
+}
+
+/// The size, 1, 2 or 4, of a slime or magma cube whose box from [`box_of`] is this wide; `None`
+/// for any other kind.
+pub fn slime_size(kind: &str, width: f32) -> Option<u32> {
+    matches!(kind, "minecraft:slime" | "minecraft:magma_cube")
+        .then(|| (width / SLIME_SIZE).round() as u32)
+}
+
+/// Whether bats are bolder on this day, months from 1: from 20 October to 3 November.
+pub fn is_bat_season(month: u32, day: u32) -> bool {
+    (month == 10 && day >= 20) || (month == 11 && day <= 3)
 }
 
 /// The part of the moon that is lit, 0 to 1.
@@ -106,10 +131,17 @@ fn own_rule(kind: &str, place: &impl Place, rng: &mut XorShift64) -> bool {
         }
         "minecraft:ghast" => !place.is_peaceful() && rng.one_in(20) && has_room(place),
         "minecraft:slime" => {
-            has_room(place) && (is_slime_swamp(place, rng) || is_slime_cave(place, rng))
+            (!place.is_flat() || rng.one_in(4))
+                && (!place.is_peaceful() || place.slime_size() == 1)
+                && has_room(place)
+                && (is_slime_swamp(place, rng) || is_slime_cave(place, rng))
         }
         "minecraft:bat" => {
-            place.y() < 63 && rng.one_in(2) && has_room(place) && light(place) <= below(rng, 4)
+            let season = place.is_bat_season();
+            place.y() < 63
+                && (season || rng.one_in(2))
+                && has_room(place)
+                && light(place) <= below(rng, if season { 7 } else { 4 })
         }
         "minecraft:sheep"
         | "minecraft:cow"
@@ -117,9 +149,8 @@ fn own_rule(kind: &str, place: &impl Place, rng: &mut XorShift64) -> bool {
         | "minecraft:chicken"
         | "minecraft:pig"
         | "minecraft:wolf" => has_room(place) && is_pasture(place),
-        // The one mob whose rule does not mind liquid.
         "minecraft:ocelot" => {
-            place.y() >= 63 && !rng.one_in(3) && is_free(place) && is_green(&place.block_below())
+            place.y() >= 63 && !rng.one_in(3) && has_room(place) && is_green(&place.block_below())
         }
         other => {
             has_room(place)
@@ -146,13 +177,9 @@ fn below(rng: &mut XorShift64, n: u64) -> i32 {
     (rng.next_u64() % n) as i32
 }
 
-/// Nothing solid and no one in the way.
-fn is_free(place: &impl Place) -> bool {
-    !place.has_collision() && !place.has_entity()
-}
-
+/// Nothing solid, no one and no liquid in the way.
 fn has_room(place: &impl Place) -> bool {
-    is_free(place) && !place.has_liquid()
+    !place.has_collision() && !place.has_entity() && !place.has_liquid()
 }
 
 /// The light at the feet with `darkening` taken from the sky's.
@@ -241,6 +268,9 @@ mod tests {
         darkening: i32,
         thunder: bool,
         peaceful: bool,
+        flat: bool,
+        bat_season: bool,
+        slime_size: u32,
         nether: bool,
         biome: &'static str,
         slime_chunk: bool,
@@ -262,6 +292,9 @@ mod tests {
                 darkening: 0,
                 thunder: false,
                 peaceful: false,
+                flat: false,
+                bat_season: false,
+                slime_size: 1,
                 nether: false,
                 biome: "minecraft:plains",
                 slime_chunk: false,
@@ -300,6 +333,15 @@ mod tests {
         }
         fn is_peaceful(&self) -> bool {
             self.peaceful
+        }
+        fn is_flat(&self) -> bool {
+            self.flat
+        }
+        fn is_bat_season(&self) -> bool {
+            self.bat_season
+        }
+        fn slime_size(&self) -> u32 {
+            self.slime_size
         }
         fn is_nether(&self) -> bool {
             self.nether
@@ -516,6 +558,51 @@ mod tests {
     }
 
     #[test]
+    fn slimes_are_small_on_peaceful_and_rare_on_flat_worlds() {
+        let mut room = Room {
+            biome: SWAMP,
+            peaceful: true,
+            ..Room::default()
+        };
+        near(share("slime", &room), 0.5);
+        for size in [2, 4] {
+            room.slime_size = size;
+            room.peaceful = true;
+            assert_eq!(share("slime", &room), 0.0, "size {size}");
+            room.peaceful = false;
+            near(share("slime", &room), 0.5);
+        }
+        room.flat = true;
+        near(share("slime", &room), 0.125);
+    }
+
+    #[test]
+    fn bats_are_bolder_in_their_season() {
+        let mut room = Room {
+            y: 62,
+            bat_season: true,
+            ..Room::default()
+        };
+        for (block, expected) in [(0, 1.0), (4, 3.0 / 7.0), (6, 1.0 / 7.0)] {
+            room.block = block;
+            near(share("bat", &room), expected);
+        }
+        room.block = 7;
+        assert_eq!(share("bat", &room), 0.0);
+        for (month, day, season) in [
+            (10, 19, false),
+            (10, 20, true),
+            (10, 31, true),
+            (11, 1, true),
+            (11, 3, true),
+            (11, 4, false),
+            (12, 1, false),
+        ] {
+            assert_eq!(is_bat_season(month, day), season, "{month}-{day}");
+        }
+    }
+
+    #[test]
     fn bats_need_depth_and_deep_dark() {
         let mut room = Room {
             y: 62,
@@ -565,15 +652,14 @@ mod tests {
     fn ocelots_need_height_and_green_ground() {
         let mut room = Room {
             y: 63,
-            liquid: true,
             ..Room::default()
         };
         for below in [GRASS, "minecraft:jungle_leaves"] {
             room.below = below;
             near(share("ocelot", &room), 2.0 / 3.0);
         }
-        for bad in &blocked(&room)[..2] {
-            assert_eq!(share("ocelot", bad), 0.0);
+        for bad in blocked(&room) {
+            assert_eq!(share("ocelot", &bad), 0.0);
         }
         room.y = 62;
         assert_eq!(share("ocelot", &room), 0.0);
@@ -599,7 +685,7 @@ mod tests {
     }
 
     #[test]
-    fn every_other_rule_needs_room() {
+    fn every_rule_needs_room() {
         // A place where each of these may spawn when nothing is in the way.
         let dark = Room {
             y: 30,
@@ -689,13 +775,16 @@ mod tests {
     fn slimes_come_in_three_sizes() {
         let mut rng = XorShift64::new(11);
         assert_eq!(box_of("minecraft:cow", 0.9, 1.4, &mut rng), (0.9, 1.4));
+        assert_eq!(slime_size("minecraft:cow", 0.9), None);
         for kind in ["minecraft:slime", "minecraft:magma_cube"] {
             let mut seen = [0; 3];
             for _ in 0..900 {
                 let (width, height) = box_of(kind, 0.52, 0.52, &mut rng);
                 assert_eq!(width, height);
                 let size = [0.52, 1.04, 2.08].iter().position(|&s| s == width);
-                seen[size.expect("one of the three sizes")] += 1;
+                let size = size.expect("one of the three sizes");
+                assert_eq!(slime_size(kind, width), Some(1 << size));
+                seen[size] += 1;
             }
             assert!(seen.iter().all(|&n| n > 200), "{seen:?}");
         }
