@@ -784,7 +784,7 @@ def hooks_steps(units: set[str]) -> tuple[list[tuple[str, list]], list[str]]:
         return [], mods
     run = [sys.executable, "scripts/hooks_cargo.py"]
     return [(u, [*run, u.split("/")[1], *cmd]) for u in mods
-            for cmd in (["clippy", "--all-targets", "--", "-D", "warnings"], ["test"])], []
+            for cmd in (["fmt", "--check"], ["clippy", "--all-targets", "--", "-D", "warnings"], ["test"])], []
 
 
 def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> tuple[list[str], str]:
