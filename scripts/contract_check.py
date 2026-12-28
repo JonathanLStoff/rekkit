@@ -692,14 +692,14 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         if ref["index"] is None:
             whole, ours = mod.sheets.sheet(ref["sheet"], None), mod.whole_texture(tex)
             if whole is None:
-                problem(name, "contract", "content-author", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
+                problem(name, "contract", "asset-smith", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
             elif ours is None or ours[:2] != whole[:2] or any(p != q and (p[3] or q[3]) for p, q in zip(ours[2], whole[2])):
                 problem(name, "texture", "asset-smith", f"{label}: {tex} is not {ref['sheet']}")
             return
         original = mod.sheets.sprite(ref)
         where = f"sprite {ref['index']} of {ref['sheet']}"
         if original is None:
-            problem(name, "contract", "content-author", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
+            problem(name, "contract", "asset-smith", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
             return
         if tex.startswith("minecraft:"):
             problem(name, "texture", "content-author", f"{label} is vanilla's {tex}; the original is {where}")
