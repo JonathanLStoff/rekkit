@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atlas_sprites  # noqa: E402
 import checkout  # noqa: E402
 import contract_check  # noqa: E402
+import package_hooks  # noqa: E402
 
 import os, sys
 _ROOT = Path(__file__).resolve().parents[1]
@@ -522,18 +523,22 @@ def validate_native_dir(
     return manifest_bytes, manifest, bundle_files
 
 
-# The crates scripts/package_hooks.py gives a packaged mod, beside the mod's own crate (path = "..").
-PACKAGED_CRATES = {"mod_api", "rekkit_hooks", "rekkit_core", "serde", "serde_json", "log"}
-
-
-def validate_hooks_crates(manifest_path: Path) -> None:
+def validate_crates(mod_dir: Path) -> None:
     """Refuse a dependency the game's build of the mod would not have: cargo finds it here, the launcher does not."""
-    dependencies = tomllib.loads(manifest_path.read_text(encoding="utf-8")).get("dependencies", {})
-    extra = sorted(name for name, spec in dependencies.items() if name not in PACKAGED_CRATES
-                   and not (isinstance(spec, dict) and spec.get("path") == ".."))
-    if extra:
-        raise ValidationError(f"{manifest_path.name} of the hooks crate: {', '.join(extra)}: a packaged mod gets only "
-                              f"{', '.join(sorted(PACKAGED_CRATES))} and the mod's own crate; use std or write it yourself")
+    hooks = mod_dir / "hooks" / "Cargo.toml"
+    ours = {"mod_api", "rekkit_hooks", "rekkit_core"}  # and the mod's own crate, whatever its name there
+    for name, spec in tomllib.loads(hooks.read_text(encoding="utf-8")).get("dependencies", {}).items():
+        if isinstance(spec, dict) and "path" in spec and name not in ours and spec["path"] != "..":
+            raise ValidationError(f"{hooks}: {name}: a package carries no other local crate than "
+                                  f"{', '.join(sorted(ours))} and the mod's own")
+    if not (HORIZON_GIT / ".git").exists():
+        return  # the game's list of crates is in its Cargo.lock
+    pin = package_hooks.pins(package_hooks.load_lock("HEAD"))
+    try:
+        package_hooks.own_crates(mod_dir / "Cargo.toml", pin, package_hooks.KNOWN)
+        package_hooks.own_crates(hooks, pin, package_hooks.KNOWN + package_hooks.SHARED)
+    except SystemExit as exc:
+        raise ValidationError(str(exc)) from None
 
 
 def validate_registry_toml(mod_dir: Path) -> None:
@@ -733,7 +738,7 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
             mod_id, mod_dir / "native", mod_dir / "src"
         )
     elif (mod_dir / "hooks" / "Cargo.toml").is_file():
-        validate_hooks_crates(mod_dir / "hooks" / "Cargo.toml")
+        validate_crates(mod_dir)
         native_manifest = {"version": cargo_version, "hooks": "mod_api"}
         native_files = sorted((mod_dir / "hooks" / "src").rglob("*.rs"))
     else:
