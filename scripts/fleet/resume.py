@@ -84,9 +84,9 @@ def digest(mod: str) -> str:
             prompt = guard.PROMPTS / f"{bead}.md"
             notes = guard.PROGRESS / f"{bead}.md"
             out.append(f"  {bead} {role}, last active {clock(seen)}; wrote {len(wrote)} file(s)"
-                       + (f"; prompt: {prompt.relative_to(tracker.MAIN).as_posix()}" if prompt.is_file() else "")
-                       + (f"; notes: {notes.relative_to(tracker.MAIN).as_posix()}" if notes.is_file() else ""))
-    waiting = sorted(p.stem for p in tracker.INBOX.glob("*.json")) if tracker.INBOX.is_dir() else []
+                       + (f"; prompt: {prompt.as_posix()}" if prompt.is_file() else "")
+                       + (f"; notes: {notes.as_posix()}" if notes.is_file() else ""))
+    waiting = sorted(p.stem for p in tracker.reports(mod))
     if waiting:
         out.append(f"Unfiled reports: {', '.join(waiting)}. Run `make fleet-inbox` first.")
 

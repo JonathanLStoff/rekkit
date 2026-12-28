@@ -195,8 +195,8 @@ def start(mod: str, tool: str, model: str | None, issue: dict, solo: bool) -> Wo
 
 def report_status(bead: str) -> str | None:
     """The status of the bead's last report, waiting or filed."""
-    waiting = tracker.INBOX / f"{bead}.json"
-    files = [waiting] if waiting.is_file() else sorted((tracker.INBOX / "done").glob(f"{bead}-*.json"))
+    waiting = [f for state in tracker.STATE_DIRS if (f := state / "inbox" / f"{bead}.json").is_file()]
+    files = waiting[:1] or sorted(tracker.filed_reports(bead), key=lambda f: f.name)
     for f in reversed(files):
         try:
             return json.loads(f.read_text(encoding="utf-8")).get("status") or "done"
@@ -306,9 +306,9 @@ def main() -> int:
             elif status == "partial":
                 started.discard(bead)  # a fresh agent goes on from its notes (fleet-inbox labels it needs-split
                 # instead when two could not finish it, and then it is not ready)
-        if tracker.INBOX.is_dir() and any(tracker.INBOX.glob("*.json")):
+        if tracker.reports(args.mod):
             with checkout.machine_lock("inbox"):
-                filed = tracker.inbox()
+                filed = tracker.inbox(args.mod)
             print("[dispatch] " + filed.replace("\n", "\n[dispatch] "), flush=True)
             needs += [ln.split("Note: ", 1)[1] for ln in filed.splitlines() if "Note: " in ln and tracker.SPLIT in ln]
         stopping = bool(needs or person) or STOP_FILE.is_file() or billed_total >= args.budget

@@ -226,7 +226,7 @@ fleet-task:
 	$(PYTHON) scripts/fleet/guard.py task $(BEAD) $(if $(ROLE),--role $(ROLE),)
 
 fleet-inbox:
-	$(PYTHON) scripts/fleet/tracker.py inbox
+	$(PYTHON) scripts/fleet/tracker.py inbox $(MOD)
 
 fleet-features:
 	$(PYTHON) scripts/fleet/tracker.py features $(MOD)
@@ -403,7 +403,8 @@ make fleet-task BEAD=<id> ROLE=<role>
                       A role subagent's first command: its whole brief; it reports to target/fleet/inbox/<id>.json
 make fleet-tickets MOD=<id> [CHECK=1] / fleet-tickets SCHEMA=1 / spec-merge MOD=<id>
                       File the spec-writers' tickets (CHECK=1: only validate) / their format / merge the part files
-make fleet-inbox      File every subagent report in the tracker (the conductor)
+make fleet-inbox [MOD=<id>]
+                      File the mod's subagent reports in the tracker (the conductor); in a worktree MOD is its branch's
 make fleet-features MOD=<id> / fleet-gaps MOD=<id> / fleet-status [MOD=<id>]
                       Features from the spec's list / New-assets features from the completeness check / progress
 make board            Regenerate planning/fleet-board.md from issues/
