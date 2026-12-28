@@ -1,0 +1,1607 @@
+{
+  "id": "keys_and_packets",
+  "name": "Attack and use keys, sent to the server",
+  "java": "TickHandlerClient#worldTick, MapPacketHandler#handleServerPacket",
+  "scenarios": [
+    {
+      "name": "keys B: held use picks a cow up once, the next held use drops it once, and two clicks do the same (2)",
+      "level": 2,
+      "covers": [
+        "one press of use picks up and the next press drops, and holding use down does not repeat"
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "text": "TickHandlerClient#worldTick sends key 2 only when use was up the tick before; MapPacketHandler#handleServerPacket drops what is held, else picks up. The aim meets the cow both held and standing, so a repeat would move it at one of the three looks.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "1"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "hold": "gravity_gun:gravity_gun"
+        },
+        {
+          "look": [
+            0,
+            10
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:cow ~0.5 ~0 ~2.0 {Tags:[\"ggb_cow\"],PersistenceRequired:1b,Silent:1b,active_effects:[{id:\"minecraft:slowness\",amplifier:9,duration:-1,show_particles:0b},{id:\"minecraft:resistance\",amplifier:4,duration:-1,show_particles:0b}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ax"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ay"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "az"
+        },
+        {
+          "expect_value": "$ay - $py < 0.05"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "bx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "by"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "bz"
+        },
+        {
+          "expect_value": "abs($bx - $px - (-0.000)) < 0.3"
+        },
+        {
+          "expect_value": "abs($by - $py - (0.312)) < 0.3"
+        },
+        {
+          "expect_value": "abs($bz - $pz - (3.447)) < 0.3"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "cx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "cy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "expect_value": "abs($cx - $px - (-0.000)) < 0.3"
+        },
+        {
+          "expect_value": "abs($cy - $py - (0.312)) < 0.3"
+        },
+        {
+          "expect_value": "abs($cz - $pz - (3.447)) < 0.3"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "dx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "dy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "dz"
+        },
+        {
+          "expect_value": "abs($dx - $px - (-0.000)) < 0.3"
+        },
+        {
+          "expect_value": "abs($dy - $py - (0.312)) < 0.3"
+        },
+        {
+          "expect_value": "abs($dz - $pz - (3.447)) < 0.3"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ex"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ey"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "ez"
+        },
+        {
+          "expect_value": "abs($ex - $px - (-0.000)) < 0.3"
+        },
+        {
+          "expect_value": "abs($ey - $py - (0.312)) < 0.3"
+        },
+        {
+          "expect_value": "abs($ez - $pz - (3.447)) < 0.3"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "fx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "fy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "fz"
+        },
+        {
+          "expect_value": "$fy - $py < 0.05"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "gx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "gy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "gz"
+        },
+        {
+          "expect_value": "$gy - $py < 0.05"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "hx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "hy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "hz"
+        },
+        {
+          "expect_value": "$hy - $py < 0.05"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ix"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "iy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "iz"
+        },
+        {
+          "expect_value": "$iy - $py < 0.05"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "jx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "jy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "jz"
+        },
+        {
+          "expect_value": "abs($jx - $px - (-0.000)) < 0.3"
+        },
+        {
+          "expect_value": "abs($jy - $py - (0.312)) < 0.3"
+        },
+        {
+          "expect_value": "abs($jz - $pz - (3.447)) < 0.3"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "kx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ky"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "kz"
+        },
+        {
+          "expect_value": "$ky - $py < 0.05"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "keys B: attack held down throws a cow straight up once, and it stays down after landing (2)",
+      "level": 2,
+      "covers": [
+        "one press of attack launches once"
+      ],
+      "area": [
+        16,
+        24,
+        30
+      ],
+      "text": "TickHandlerClient#worldTick sends key 1 only when attack was up the tick before. EntityHelper#tryThrow: up speed 3.5 * 0.52 = 1.82, about 16 blocks and back down within 60 ticks. It falls back through the aim, within 10 blocks, so a repeated launch would send it up again.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "1"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "hold": "gravity_gun:gravity_gun"
+        },
+        {
+          "look": [
+            0,
+            10
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:cow ~0.5 ~0 ~2.0 {Tags:[\"ggb_cow\"],PersistenceRequired:1b,Silent:1b,active_effects:[{id:\"minecraft:slowness\",amplifier:9,duration:-1,show_particles:0b},{id:\"minecraft:resistance\",amplifier:4,duration:-1,show_particles:0b}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ax"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ay"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "az"
+        },
+        {
+          "expect_value": "abs($ax - $px - (-0.000)) < 0.3"
+        },
+        {
+          "expect_value": "abs($ay - $py - (0.312)) < 0.3"
+        },
+        {
+          "expect_value": "abs($az - $pz - (3.447)) < 0.3"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "bx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "by"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "bz"
+        },
+        {
+          "expect_value": "abs($bx - $px - (-0.000)) < 0.3"
+        },
+        {
+          "expect_value": "abs($by - $py - (4.420)) < 0.3"
+        },
+        {
+          "expect_value": "abs($bz - $pz - (0.000)) < 0.3"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "cx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "cy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "expect_value": "$cy - $py > 7"
+        },
+        {
+          "wait": 90
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "dx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "dy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "dz"
+        },
+        {
+          "expect_value": "$dy - $py < 0.05"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ex"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ey"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "ez"
+        },
+        {
+          "expect_value": "$ey - $py < 0.05"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "keys B: with the gun in the off hand use pulls nothing and attack throws nothing, in the main hand attack does (2)",
+      "level": 2,
+      "covers": [
+        "the keys do nothing with the gun off the main hand or with a screen open"
+      ],
+      "area": [
+        16,
+        32,
+        10
+      ],
+      "text": "TickHandlerClient#worldTick looks at the selected hotbar item only, and the server checks it again. The cow stands 8 blocks away: out of a stick's reach, within the gun's 10.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "1"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "equip": "gravity_gun:gravity_gun",
+          "slot": "offhand"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.6
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:cow ~0.5 ~0 ~7.0 {Tags:[\"ggb_cow\"],PersistenceRequired:1b,Silent:1b,active_effects:[{id:\"minecraft:slowness\",amplifier:9,duration:-1,show_particles:0b},{id:\"minecraft:resistance\",amplifier:4,duration:-1,show_particles:0b}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ax"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ay"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "az"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "bx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "by"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "bz"
+        },
+        {
+          "expect_value": "abs($bz - $az) < 0.1"
+        },
+        {
+          "expect_value": "abs($by - $ay) < 0.05"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "gravity_gun:gravity_gun"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "cx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "cy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "expect_value": "$cz - $az > 1"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "keys B: with the inventory open neither button moves a cow 3 blocks away, once closed use lifts it (2)",
+      "level": 2,
+      "covers": [
+        "the keys do nothing with the gun off the main hand or with a screen open"
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "text": "TickHandlerClient#worldTick: keys count only while no screen is open now or the tick before (mc.r == null && !hasScreen).",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "1"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "hold": "gravity_gun:gravity_gun"
+        },
+        {
+          "look": [
+            0,
+            10
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:cow ~0.5 ~0 ~2.0 {Tags:[\"ggb_cow\"],PersistenceRequired:1b,Silent:1b,active_effects:[{id:\"minecraft:slowness\",amplifier:9,duration:-1,show_particles:0b},{id:\"minecraft:resistance\",amplifier:4,duration:-1,show_particles:0b}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ax"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ay"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "az"
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "bx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "by"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "bz"
+        },
+        {
+          "expect_value": "abs($bz - $az) < 0.1"
+        },
+        {
+          "expect_value": "abs($by - $ay) < 0.05"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "cx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "cy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "expect_value": "abs($cz - $az) < 0.1"
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "dx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "dy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "dz"
+        },
+        {
+          "expect_value": "abs($dx - $px - (-0.000)) < 0.3"
+        },
+        {
+          "expect_value": "abs($dy - $py - (0.312)) < 0.3"
+        },
+        {
+          "expect_value": "abs($dz - $pz - (3.447)) < 0.3"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "keys B: opening the inventory during a pull ends the pull (2)",
+      "level": 2,
+      "covers": [
+        "the keys do nothing with the gun off the main hand or with a screen open"
+      ],
+      "area": [
+        16,
+        24,
+        10
+      ],
+      "text": "Decided in the spec (2.5), not the Java: the port sends the release when a screen opens; the original goes on pulling until the next press and release. Pulled on, the cow would be held within 40 ticks.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "1"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "hold": "gravity_gun:gravity_gun"
+        },
+        {
+          "look": [
+            0,
+            4.6
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:cow ~0.5 ~0 ~8.4 {Tags:[\"ggb_cow\"],PersistenceRequired:1b,Silent:1b,active_effects:[{id:\"minecraft:slowness\",amplifier:9,duration:-1,show_particles:0b},{id:\"minecraft:resistance\",amplifier:4,duration:-1,show_particles:0b}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ax"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ay"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "az"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "bx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "by"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "bz"
+        },
+        {
+          "expect_value": "$az - $bz > 0.3"
+        },
+        {
+          "expect_value": "$bz - $pz > 4.2"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "cx"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "cy"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "expect_value": "abs($cz - $bz) < 0.1"
+        },
+        {
+          "expect_value": "$cy - $py < 0.05"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=ggb_cow]"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    }
+  ]
+}

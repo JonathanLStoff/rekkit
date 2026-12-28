@@ -3,3 +3,5 @@
 
 /// The mod's id: the namespace of every item, entity and sound it adds.
 pub const MOD_ID: &str = "gravity_gun";
+
+pub mod rules;
