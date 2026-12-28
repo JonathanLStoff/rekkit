@@ -1,0 +1,259 @@
+{
+ "tickets": [
+  {
+   "key": "entities-tests-a",
+   "title": "Contracts (A): block in flight, targeting, pick up, launch, fuel",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 150,
+   "covers": [
+    "block",
+    "targeting",
+    "pick_up",
+    "launch",
+    "fuel"
+   ],
+   "files": [
+    "planning/mods/gravity_gun.contract/block.json",
+    "planning/mods/gravity_gun.contract/targeting.json",
+    "planning/mods/gravity_gun.contract/pick_up.json",
+    "planning/mods/gravity_gun.contract/launch.json",
+    "planning/mods/gravity_gun.contract/fuel.json"
+   ],
+   "spec": [
+    "Block in flight entity",
+    "Targeting",
+    "Which blocks the gun takes",
+    "Picking up",
+    "Launching",
+    "Fuel counting"
+   ],
+   "java": [
+    "EntityHelper#tryThrow",
+    "EntityBlock#j_"
+   ],
+   "after": [],
+   "description": "Write planning/mods/gravity_gun.contract/<name>.json for the five, with a scenario at its level for every attribute the outline gives them, expectations from the Java. The gun is gravity_gun:gravity_gun or gravity_gun:supercharged_gravity_gun, held; the use key picks up and lets go, the attack key launches (steps `key` and `look`, planning/harness.md, Scenario steps). block: count the block in the world and gravity_gun:block entities before, while held and after letting go; the chest and spawner by expect_container and expect_data after landing; for the drop, let it come down into a cell that holds a torch or a bottom slab; /kill and /tp do nothing to this entity, so wait for it to land. targeting and pick_up: compare a target in reach with the same one behind a wall or 6 blocks away; keep mobs in place with slowness or walls. launch: compare how far the same thing flies with each gun, measured with `data`, at tick rate 20. For the unrolled chest, set one with a LootTable in its data and let it come down in the same way. fuel: the default fuel is minecraft:glowstone_dust (redstone only with customFuel 1); the fuel-on cases need graviGunFuel 1 in the mod's settings; if the harness cannot set it, write the scenarios and report that as a follow_up. Done: every attribute of the five is in some scenario's covers."
+  },
+  {
+   "key": "entities-tests-b",
+   "title": "Contracts (B): block in flight, targeting, pick up, launch, fuel",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 150,
+   "covers": [
+    "block",
+    "targeting",
+    "pick_up",
+    "launch",
+    "fuel"
+   ],
+   "files": [
+    "planning/mods/gravity_gun.contract_b/block.json",
+    "planning/mods/gravity_gun.contract_b/targeting.json",
+    "planning/mods/gravity_gun.contract_b/pick_up.json",
+    "planning/mods/gravity_gun.contract_b/launch.json",
+    "planning/mods/gravity_gun.contract_b/fuel.json"
+   ],
+   "spec": [
+    "Block in flight entity",
+    "Targeting",
+    "Which blocks the gun takes",
+    "Picking up",
+    "Launching",
+    "Fuel counting"
+   ],
+   "java": [
+    "EntityHelper#tryThrow",
+    "EntityBlock#j_"
+   ],
+   "after": [],
+   "description": "Write planning/mods/gravity_gun.contract_b/<name>.json for the five, with a scenario at its level for every attribute the outline gives them, expectations from the Java. The gun is gravity_gun:gravity_gun or gravity_gun:supercharged_gravity_gun, held; the use key picks up and lets go, the attack key launches (steps `key` and `look`, planning/harness.md, Scenario steps). block: count the block in the world and gravity_gun:block entities before, while held and after letting go; the chest and spawner by expect_container and expect_data after landing; for the drop, let it come down into a cell that holds a torch or a bottom slab; /kill and /tp do nothing to this entity, so wait for it to land. targeting and pick_up: compare a target in reach with the same one behind a wall or 6 blocks away; keep mobs in place with slowness or walls. launch: compare how far the same thing flies with each gun, measured with `data`, at tick rate 20. For the unrolled chest, set one with a LootTable in its data and let it come down in the same way. fuel: the default fuel is minecraft:glowstone_dust (redstone only with customFuel 1); the fuel-on cases need graviGunFuel 1 in the mod's settings; if the harness cannot set it, write the scenarios and report that as a follow_up. Done: every attribute of the five is in some scenario's covers."
+  },
+  {
+   "key": "entities-rules",
+   "title": "Gun arithmetic, list rule and fuel count",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 70,
+   "covers": [],
+   "files": [
+    "mods/gravity_gun/src/lib.rs",
+    "mods/gravity_gun/src/rules.rs",
+    "mods/gravity_gun/tests/rules.rs"
+   ],
+   "spec": [
+    "Which blocks the gun takes",
+    "Launching",
+    "Fuel counting",
+    "2.6 Hold and drop"
+   ],
+   "java": [
+    "EntityHelper#consumeInventoryItem"
+   ],
+   "after": [],
+   "description": "mods/gravity_gun/src/rules.rs, no Horizon types: hold_point(eyes, yaw, pitch) (2.6, 3.5 blocks); launch_velocity(holder pos, eyes, target pos, target middle, supercharged), the added velocity with the distance at least 3; fireball_acceleration(velocity); block_allowed(hardness, listed, whitelist, forbidden), rules 1 and 2 of 'Which blocks the gun takes'; fuel_plan(slot counts, amount) giving what to take from each slot or none; fuel_cost(settings, creative, keep_inventory, launch), 0 for the free cases. lib.rs only gets `pub mod rules;`. Done: unit tests with numbers worked out from the spec, among them distance 1 and 3, both guns, fuel split over two stacks and one short, whitelist with a forbidden block."
+  },
+  {
+   "key": "entities-tags",
+   "title": "Block tags: chest type, grabable, pullable, forbidden",
+   "role": "content-author",
+   "step": 3,
+   "effort_k": 40,
+   "covers": [],
+   "files": [
+    "mods/gravity_gun/content/data/gravity_gun/tags/block/chest_type.json",
+    "mods/gravity_gun/content/data/gravity_gun/tags/block/grabable_shapes.json",
+    "mods/gravity_gun/content/data/gravity_gun/tags/block/pullable_shapes.json",
+    "mods/gravity_gun/content/data/gravity_gun/tags/block/cannot_grab.json"
+   ],
+   "spec": [
+    "Which blocks the gun takes"
+   ],
+   "java": [],
+   "after": [],
+   "description": "The four block tags of the table in 'Which blocks the gun takes', exactly its entries; cannot_grab is an empty list, `replace` false in all. Done: make check-mods MOD=gravity_gun accepts them."
+  },
+  {
+   "key": "entities-wiring",
+   "title": "Hook wiring, who holds what, and the engine proofs",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [],
+   "files": [
+    "mods/gravity_gun/hooks/src/lib.rs",
+    "mods/gravity_gun/hooks/src/settings.rs",
+    "mods/gravity_gun/hooks/src/held.rs",
+    "mods/gravity_gun/hooks/src/targeting.rs",
+    "mods/gravity_gun/hooks/src/flying_block.rs",
+    "mods/gravity_gun/hooks/src/gun.rs"
+   ],
+   "spec": [
+    "Hook modules",
+    "Engine proofs",
+    "2.6 Hold and drop",
+    "2.14 Settings and grab lists"
+   ],
+   "java": [
+    "TickHandlerServer#setGrabbed",
+    "TickHandlerServer#updateGrabbing"
+   ],
+   "after": [
+    "entities-rules"
+   ],
+   "description": "lib.rs: the modules of 'Hook modules' and their register calls; targeting.rs, flying_block.rs and gun.rs with only the empty functions it calls. settings.rs: the grab and fuel options with their defaults behind one function (the file is loaded by a later ticket of the `other` part). held.rs: the maps, set_held(holder, Option<entity>) with one holder per thing (a second takes it from the first, and it leaves the thrown list), held_by, is_held, and move_to_hold_point(holder, entity): velocity the whole way to rules::hold_point, first moved to the holder when further than 3.5, fall distance zeroed. Letting go by itself, dropping and the per-tick call are the `other` part's. Then the three proofs of 'Engine proofs', driven by a throwaway trigger you remove. Done: the hooks crate builds; unit tests for the maps; notes give the result of each proof per kind of entity (boat, minecart, item frame, primed TNT, fireball, and how a held pig looks on the client), each failure a `horizon:` follow_up."
+  },
+  {
+   "key": "entities-targeting",
+   "title": "Find the entity or block the gun aims at",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 80,
+   "covers": [
+    "targeting"
+   ],
+   "files": [
+    "mods/gravity_gun/hooks/src/targeting.rs"
+   ],
+   "spec": [
+    "Targeting"
+   ],
+   "java": [
+    "EntityHelper#getEntityLook",
+    "EntityHelper#canGrab"
+   ],
+   "after": [
+    "entities-tests-a",
+    "entities-tests-b",
+    "entities-wiring"
+   ],
+   "description": "targeting.rs: look_target(host, living, range) returning an entity, a block position or nothing, and can_grab(host, entity) with the settings, for players and zombies alike, with the calls under 'Targeting', Horizon. Done: builds; unit tests for choosing between block and entity by distance and for can_grab in both entity modes; the targeting scenarios pass once entities-pick-up and the keys (the `other` part) are in."
+  },
+  {
+   "key": "entities-flying-block",
+   "title": "The block in flight: take, fall, land, save",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 190,
+   "covers": [
+    "block"
+   ],
+   "files": [
+    "mods/gravity_gun/hooks/src/flying_block.rs",
+    "mods/gravity_gun/content/assets/gravity_gun/lang/en_us.json"
+   ],
+   "spec": [
+    "Block in flight entity",
+    "Block in flight on Horizon"
+   ],
+   "java": [
+    "EntityBlock#j_",
+    "EntityBlock#handleIInventoryBreak"
+   ],
+   "after": [
+    "entities-tests-a",
+    "entities-tests-b",
+    "entities-wiring"
+   ],
+   "description": "flying_block.rs: declare gravity_gun:block, its part state and the synced block state attachment; take_block(host, level, pos) returning the entity, all or nothing; the tick (move, gravity unless held, the landing check in the three modes, drag); setting down with state and block entity data, or dropping the item and spilling the contents (a chest with a LootTable and no Items rolls it with level_roll_loot first); set_age for the distance pull, which keeps it at -2. Export the read of the block state for the client: the renderer is a ticket of the `blocks` part. lang: `entity.gravity_gun.block`. The block entity must leave the world once and arrive once: no path may leave two copies or none. Done: builds; unit tests for the tick's numbers and the landing choice; the block scenarios pass once entities-pick-up and the keys are in."
+  },
+  {
+   "key": "entities-pick-up",
+   "title": "Pick up a block or an entity, and fuel",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "pick_up",
+    "fuel"
+   ],
+   "files": [
+    "mods/gravity_gun/hooks/src/gun.rs"
+   ],
+   "spec": [
+    "Which blocks the gun takes",
+    "Picking up",
+    "Fuel counting"
+   ],
+   "java": [
+    "EntityHelper#tryGrab"
+   ],
+   "after": [
+    "entities-tests-a",
+    "entities-tests-b",
+    "entities-rules",
+    "entities-tags",
+    "entities-targeting",
+    "entities-flying-block"
+   ],
+   "description": "gun.rs: block_passes(host, level, pos) (hardness and lists, also for the distance pull), can_take_block (that, mobGriefing for a zombie, and the shape), pay(host, holder, launch) (fuel, through rules: minecraft:glowstone_dust, or customFuelId with customFuel 1), and try_grab(host, living): target within 4 blocks, nothing hit puts a player on held.rs's pulling list, else take and hold it, with the sound gravity_gun:pickup (0.3, 1). Fuel is taken last. Failure is silent. Done: builds; block_passes is public for the pull; the pick_up and fuel scenarios pass once the keys (the `other` part) call try_grab."
+  },
+  {
+   "key": "entities-launch",
+   "title": "Launch what is held or aimed at",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "launch"
+   ],
+   "files": [
+    "mods/gravity_gun/hooks/src/gun.rs"
+   ],
+   "spec": [
+    "Launching",
+    "Engine proofs"
+   ],
+   "java": [
+    "EntityHelper#tryThrow"
+   ],
+   "after": [
+    "entities-tests-a",
+    "entities-tests-b",
+    "entities-pick-up"
+   ],
+   "description": "gun.rs: try_launch(host, living, supercharged): pay 3 times the fuel, the sound gravity_gun:fire (0.3, 1) also without a target, the target (held first, else an entity within 10 or 15 blocks), rules::launch_velocity added to its velocity, players through player_set_velocity, a creeper's gun noted, a fireball as the proofs in entities-wiring found it works, and the thrown list only if it touches nothing. Done: builds; the launch scenarios pass once the keys (the `other` part) call try_launch."
+  }
+ ]
+}
