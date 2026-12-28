@@ -35,14 +35,6 @@ impl mod_api::Hooks for GravityGun {
         keys::register(r, ctx);
     }
 
-    fn register_entity_render_state_modifiers(
-        &self,
-        _: &RegistrationContext,
-        event: &mut RegisterEntityRenderStateModifiersEvent<'_>,
-    ) {
-        block_look::register_entity_render_state_modifiers(event);
-    }
-
     fn register_entity_renderers(
         &self,
         _: &RegistrationContext,
@@ -72,6 +64,7 @@ impl mod_api::Hooks for GravityGun {
         host: &mut dyn ClientHost,
         event: &mut ClientClickInputEvent,
     ) -> Option<ClickInput> {
+        keys::client_click_input(host, event);
         held_gun::client_click_input(host, event)
     }
 
@@ -125,14 +118,7 @@ impl mod_api::Hooks for GravityGun {
         keys::client_tick(host);
         held_pose::client_tick(host);
         kick::client_tick(host);
-    }
-
-    fn key_mapping_pre(
-        &self,
-        host: &mut dyn ClientHost,
-        event: &mut KeyMappingPreEvent<'_>,
-    ) -> Flow {
-        keys::key_mapping_pre(host, event)
+        block_look::client_tick(host);
     }
 
     fn item_model_property(&self, _: &dyn ClientHost, event: &mut ItemModelPropertyEvent<'_>) {

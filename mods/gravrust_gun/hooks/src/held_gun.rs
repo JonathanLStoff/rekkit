@@ -1,8 +1,7 @@
 //! A gun in the main hand stops the normal clicks: no digging, hitting or using, by either hand.
 //!
 //! The window drops the clicks, so nothing is predicted; the server refuses the same actions
-//! from a client that sends them anyway. The presses themselves stay visible to
-//! `key_mapping_pre`, which the gun's own keys listen to.
+//! from a client that sends them anyway. The gun's own `keys` read the clicks before they go.
 
 use mod_api::*;
 
