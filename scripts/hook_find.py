@@ -30,12 +30,12 @@ import checkout
 ROOT = Path(__file__).resolve().parents[1]
 VOCAB = checkout.shared("horizon") / "crates" / "horizon-mod-vocab" / "src"
 FN = re.compile(r"^\s*(?:pub(?:\([a-z]+\))?\s+)?fn\s+([a-z_][a-z0-9_]*)")
-OWNER = re.compile(r"^(?:pub(?:\([a-z]+\))?\s+)?(?:trait|impl)\b(?:<[^>]*>)?\s*([A-Za-z]\w*)")
+OWNER = re.compile(r"^(?:pub(?:\([a-z]+\))?\s+)?(?:trait|impl)\b(?:<[^>]*>)?\s*(?:dyn\s+)?([A-Za-z]\w*)")
 
 
 def declarations():
-    """Every documented fn of the hook catalogue and of the host files."""
-    for area in ("hooks", "host"):
+    """Every documented fn of the hook catalogue, of the host files and of the registrars (`parts`)."""
+    for area in ("hooks", "host", "parts"):
         for path in sorted((VOCAB / area).glob("*.rs")):
             lines = path.read_text(encoding="utf-8").splitlines()
             owner, doc, attrs, i = "", [], [], 0
@@ -47,7 +47,7 @@ def declarations():
                 elif text.startswith("///"):
                     doc.append(text[3:].strip())
                 elif text.startswith("#[notes"):
-                    while i < len(lines) and '"#]' not in lines[i] and not lines[i].rstrip().endswith('"]'):
+                    while i < len(lines) and not re.search(r'"#*\]\s*$', lines[i]):
                         i += 1  # long prose: the guide pages have it
                 elif text.startswith("#["):
                     start = i
@@ -61,7 +61,7 @@ def declarations():
                     sig = "\n".join(part.rstrip() for part in lines[start:i + 1])
                     sig = re.split(r"\s*\{", sig)[0].rstrip(";").strip()
                     hook = next((a for a in attrs if a.startswith("#[hook(")), "")
-                    if area == "host" or hook:
+                    if area == "host" or hook or (area == "parts" and "Registrar" in owner):
                         yield {"name": m[1], "kind": kind(hook, owner), "doc": doc, "sig": sig,
                                "hook": hook, "file": path.relative_to(VOCAB.parents[3]).as_posix(), "line": start + 1}
                     doc, attrs = [], []
@@ -72,7 +72,7 @@ def declarations():
 
 def kind(hook: str, owner: str) -> str:
     if not hook:
-        return f"host {owner}"
+        return "registrar" if "Registrar" in owner else f"host {owner}"
     value = dict(re.findall(r'(\w+)\s*=\s*"([^"]*)"', hook))
     part = f", {value['scope']} part" if "scope" in value else ""
     return f"hook {value.get('side', '?')} {value.get('contract', '?')}{part}"
