@@ -772,7 +772,19 @@ def contract_differences(mod: str) -> int:
     return count
 
 
-def run_checks(units: set[str]) -> tuple[list[str], str]:
+def hooks_steps(units: set[str]) -> tuple[list[tuple[str, list]], list[str]]:
+    """The build steps of these mods' hooks crates, and the mods whose hooks cannot be built here (no Horizon
+    source). Only `make agent-gate` runs them: a first build takes minutes, more than a stop may wait."""
+    import checkout
+    mods = sorted(u for u in units if u.startswith("mods/") and (ROOT / u / "hooks" / "Cargo.toml").is_file())
+    if not (checkout.shared("horizon") / "crates" / "horizon-mod-api" / "Cargo.toml").is_file():
+        return [], mods
+    run = [sys.executable, "scripts/hooks_cargo.py"]
+    return [(u, [*run, u.split("/")[1], *cmd]) for u in mods
+            for cmd in (["clippy", "--all-targets", "--", "-D", "warnings"], ["test"])], []
+
+
+def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> tuple[list[str], str]:
     """Failed mods/crates (of `units`, as mods/<id> and crates/<name>) and the end of their output: the
     syntax checks (rustfmt, clippy -D warnings, tests) and check-mods."""
     py = sys.executable
@@ -801,7 +813,7 @@ def run_checks(units: set[str]) -> tuple[list[str], str]:
                       (unit, [py, "scripts/e2e_harness.py", "--phase", "isolated", "--mod", name, "--dry-run"])]
     failed: list[str] = []
     log: list[str] = []
-    for unit, cmd in steps:
+    for unit, cmd in [*steps, *extra]:
         if unit in failed:
             continue
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -1076,7 +1088,10 @@ def main() -> int:
         elif args.format == "plain" or not session_id(payload):
             units = uncommitted()
         if args.format == "plain":
-            failed, log = run_checks(units)
+            hooks, unbuilt = hooks_steps(units)
+            failed, log = run_checks(units, hooks)
+            if unbuilt:
+                print(f"NOT CHECKED: the hooks crate of {', '.join(unbuilt)}: no Horizon source here.")
             print(f"Checks fail for {', '.join(failed)}.\n{log}" if failed else
                   f"Gate passed ({', '.join(sorted(units)) or 'no changes under mods/ or crates/'}).")
             return 1 if failed else 0
