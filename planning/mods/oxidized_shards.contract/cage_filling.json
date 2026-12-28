@@ -1,0 +1,7391 @@
+{
+  "id": "cage_filling",
+  "scenarios": [
+    {
+      "name": "a typed shard of tiers 1 to 5 fills a cage and is used up",
+      "level": 4,
+      "covers": [
+        "a typed shard of tier 1 or more fills a cage and is used up"
+      ],
+      "area": [
+        9,
+        14,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule spawn_mobs false"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add ss_count dummy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score ss_n ss_count positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..8] contents oxidized_shards:soul_shard[damage=960,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get ss_n ss_count"
+          ],
+          "save": {
+            "name": "tier1",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$tier1 == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add ss_count dummy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score ss_n ss_count positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..8] contents oxidized_shards:soul_shard[damage=896,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get ss_n ss_count"
+          ],
+          "save": {
+            "name": "tier2",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$tier2 == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add ss_count dummy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score ss_n ss_count positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..8] contents oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get ss_n ss_count"
+          ],
+          "save": {
+            "name": "tier3",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$tier3 == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add ss_count dummy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score ss_n ss_count positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..8] contents oxidized_shards:soul_shard[damage=512,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get ss_n ss_count"
+          ],
+          "save": {
+            "name": "tier4",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$tier4 == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add ss_count dummy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score ss_n ss_count positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..8] contents oxidized_shards:soul_shard[damage=0,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get ss_n ss_count"
+          ],
+          "save": {
+            "name": "tier5",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$tier5 == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "for": [
+        "cage_filling"
+      ]
+    },
+    {
+      "name": "an untyped shard or one under 64 souls is refused and kept",
+      "level": 4,
+      "covers": [
+        "an untyped shard or one under 64 souls is refused and kept"
+      ],
+      "area": [
+        9,
+        14,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule spawn_mobs false"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=0]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*minecraft:(?!the_|overworld))[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=1000]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=1000]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*minecraft:(?!the_|overworld))[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=961,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=961,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=1023,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=1023,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "for": [
+        "cage_filling"
+      ]
+    },
+    {
+      "name": "in the Overworld a Nether or End mob needs tier 4",
+      "level": 4,
+      "covers": [
+        "below tier 4 a shard is refused outside its mob's home dimension, from tier 4 it is taken anywhere"
+      ],
+      "area": [
+        9,
+        14,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule spawn_mobs false"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:blaze\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*blaze)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=513,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=513,custom_data~{mobtype:\"minecraft:blaze\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*blaze)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*blaze)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "blaze"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:enderman\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:enderman\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*enderman)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*enderman)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:enderman\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "enderman"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:skeleton\",specialmob:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*skeleton)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*skeleton)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "skeleton"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*skeleton)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "skeleton"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*zombie)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:zombie\",specialmob:1b}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "zombie"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:husk\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:husk\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*husk)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*husk)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:husk\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "husk"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "for": [
+        "cage_filling"
+      ]
+    },
+    {
+      "name": "in the Nether only its own mobs fill a cage below tier 4",
+      "level": 4,
+      "covers": [
+        "below tier 4 a shard is refused outside its mob's home dimension, from tier 4 it is taken anywhere"
+      ],
+      "area": [
+        9,
+        14,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule spawn_mobs false"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s {x}.5 {y} {z}.5 0 20"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run fill ~-3 ~-1 ~-4 ~3 ~4 ~4 minecraft:obsidian hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Ff]illed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s {x}.5 {y} {z}.5 0 20"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 120 4 true"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*blaze)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "blaze"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*ghast)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:ghast\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "ghast"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*zombified_piglin)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:zombified_piglin\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "zombified_piglin"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*magma_cube)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:magma_cube\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "magma_cube"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*skeleton)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "skeleton"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:skeleton\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*skeleton)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:enderman\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:enderman\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*enderman)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x}.5 {y} {z}.5 0 20"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "for": [
+        "cage_filling"
+      ]
+    },
+    {
+      "name": "in the End only the enderman fills a cage below tier 4",
+      "level": 4,
+      "covers": [
+        "below tier 4 a shard is refused outside its mob's home dimension, from tier 4 it is taken anywhere"
+      ],
+      "area": [
+        9,
+        14,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule spawn_mobs false"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run tp @s {x}.5 {y} {z}.5 0 20"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end positioned {x} {y} {z} run fill ~-3 ~-1 ~-4 ~3 ~4 ~4 minecraft:obsidian hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Ff]illed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run tp @s {x}.5 {y} {z}.5 0 20"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 120 4 true"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*enderman)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:enderman\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "enderman"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:blaze\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*blaze)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*blaze)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "blaze"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x}.5 {y} {z}.5 0 20"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "for": [
+        "cage_filling"
+      ]
+    },
+    {
+      "name": "a filled cage takes a new shard and the first is lost",
+      "level": 4,
+      "covers": [
+        "a filled cage takes a new shard and the first is lost"
+      ],
+      "area": [
+        9,
+        14,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule spawn_mobs false"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:cow\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "cow"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add ss_count dummy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score ss_n ss_count positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..8] contents oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get ss_n ss_count"
+          ],
+          "save": {
+            "name": "lost",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$lost == 0"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add ss_count dummy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score ss_n ss_count positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..8] contents oxidized_shards:soul_shard[damage=896,custom_data~{mobtype:\"minecraft:cow\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get ss_n ss_count"
+          ],
+          "save": {
+            "name": "back",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$back == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add ss_count dummy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score ss_n ss_count positioned {x} {y} {z} if items entity @e[type=minecraft:item,distance=..8] contents oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get ss_n ss_count"
+          ],
+          "save": {
+            "name": "all",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$all == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..10] run kill @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} oxidized_shards:soul_cage"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[Cc]hanged the block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "^(?![\\s\\S]*pig)[\\s\\S]*block data"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* oxidized_shards:soul_shard"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=961,custom_data={mobtype:\"minecraft:cow\"}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=961,custom_data~{mobtype:\"minecraft:cow\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[Tt]est passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=!minecraft:player,distance=..24] run tp @s ~ -300 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "for": [
+        "cage_filling"
+      ]
+    },
+    {
+      "name": "pig shards of 64, 127, 128, 256, 512 and 1024 souls set the cage to tiers 1, 1, 2, 3, 4 and 5 [b]",
+      "for": [
+        "cage_filling"
+      ],
+      "level": 4,
+      "covers": [
+        "a typed shard of tier 1 or more fills a cage and is used up"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "effect give @s minecraft:resistance 600 4 true"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 600 0 true"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=897,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=897,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}2(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}3(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}4(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}5(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "a cage refuses 0 and 63 souls and a full shard without a mob, and leaves them in hand [b]",
+      "for": [
+        "cage_filling"
+      ],
+      "level": 4,
+      "covers": [
+        "an untyped shard or one under 64 souls is refused and kept"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "effect give @s minecraft:resistance 600 4 true"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 600 0 true"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=1024,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=1024,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=1024,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=961,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=961,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=961,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=0]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=0]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=0,!custom_data]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=960,!custom_data]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "in the Overworld tier 3 of each Nether kind and the enderman is refused and tier 4 is taken [b]",
+      "for": [
+        "cage_filling"
+      ],
+      "level": 4,
+      "covers": [
+        "below tier 4 a shard is refused outside its mob's home dimension, from tier 4 it is taken anywhere"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "effect give @s minecraft:resistance 600 4 true"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 600 0 true"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:blaze\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:blaze\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:ghast\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:ghast\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:ghast\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:zombified_piglin\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:zombified_piglin\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:zombified_piglin\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:magma_cube\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:magma_cube\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:magma_cube\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:enderman\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:enderman\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:enderman\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:skeleton\"},custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:skeleton(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}3(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=513,custom_data={mobtype:\"minecraft:blaze\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=513,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=513,custom_data~{mobtype:\"minecraft:blaze\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:blaze\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:blaze(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}4(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:enderman\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:enderman\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:enderman(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}4(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:skeleton(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}4(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "a mob on no list is refused at tier 3 and taken at tier 4 [b]",
+      "for": [
+        "cage_filling"
+      ],
+      "level": 4,
+      "covers": [
+        "below tier 4 a shard is refused outside its mob's home dimension, from tier 4 it is taken anywhere"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "effect give @s minecraft:resistance 600 4 true"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 600 0 true"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:husk\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:husk\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:husk\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:husk\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:husk\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:husk(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}4(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "a cow shard replaces the pig in a filled cage and no pig shard comes back [b]",
+      "for": [
+        "cage_filling"
+      ],
+      "level": 4,
+      "covers": [
+        "a filled cage takes a new shard and the first is lost"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "effect give @s minecraft:resistance 600 4 true"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 600 0 true"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:cow\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=896,custom_data={mobtype:\"minecraft:cow\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:cow(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}2(?!\\d)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?s)^(?!.*minecraft:pig(?!\\w))"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=961,custom_data={mobtype:\"minecraft:sheep\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=961,custom_data={mobtype:\"minecraft:sheep\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=961,custom_data~{mobtype:\"minecraft:sheep\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:cow(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}2(?!\\d)"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "in the Nether its five kinds fill a cage at tier 1 and strangers only from tier 4 [b]",
+      "for": [
+        "cage_filling"
+      ],
+      "level": 4,
+      "covers": [
+        "below tier 4 a shard is refused outside its mob's home dimension, from tier 4 it is taken anywhere"
+      ],
+      "area": [
+        11,
+        11
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "effect give @s minecraft:resistance 600 4 true"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 600 0 true"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run forceload add ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": ""
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run fill ~-5 ~-1 ~-6 ~5 ~5 ~5 minecraft:stone hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": ""
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s {x} {y} {z} 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if dimension minecraft:the_nether"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:blaze\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:blaze(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:ghast\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:ghast\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:ghast(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:zombified_piglin\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:zombified_piglin\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:zombified_piglin(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:magma_cube\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:magma_cube\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:magma_cube(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:skeleton(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:skeleton\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:enderman\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:enderman\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:enderman\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}4(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run forceload remove ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": ""
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z} 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "wait": 40
+        }
+      ]
+    },
+    {
+      "name": "in the End the enderman fills a cage at tier 1 and strangers only from tier 4 [b]",
+      "for": [
+        "cage_filling"
+      ],
+      "level": 4,
+      "covers": [
+        "below tier 4 a shard is refused outside its mob's home dimension, from tier 4 it is taken anywhere"
+      ],
+      "area": [
+        11,
+        11
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "effect give @s minecraft:resistance 600 4 true"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 600 0 true"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end positioned {x} {y} {z} run forceload add ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": ""
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end positioned {x} {y} {z} run fill ~-5 ~-1 ~-6 ~5 ~5 ~5 minecraft:stone hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": ""
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run tp @s {x} {y} {z} 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if dimension minecraft:the_end"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:enderman\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=960,custom_data={mobtype:\"minecraft:enderman\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:enderman(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}1(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:blaze\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:blaze\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:blaze\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=768,custom_data={mobtype:\"minecraft:skeleton\",specialmob:1b}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=768,custom_data~{mobtype:\"minecraft:skeleton\"},custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?is)^(?!.*tier\\W{0,4}[1-5])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=512,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:pig(?!\\w)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?i)tier\\W{0,4}4(?!\\d)"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end positioned {x} {y} {z} run forceload remove ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": ""
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z} 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "wait": 40
+        }
+      ]
+    }
+  ]
+}

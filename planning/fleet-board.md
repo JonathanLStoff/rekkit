@@ -88,7 +88,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 78 | obsidian_pressure_plates | `mods/obsidian_pressure_plates` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-dy0 | obsidian-pressure-plates |
 | 79 | portal_gun | `mods/portal_gun` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-0hi | portal-gun |
 | 80 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-x8u | pretty-right-country |
-| 81 | soul_shards | `mods/soul_shards` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-3d4 | soul-shards |
+| 81 | oxidized_shards | `mods/oxidized_shards` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-3d4 | soul-shards |
 | 82 | steves_carts_2 | `mods/steves_carts_2` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-aip | steves-carts-2 |
 | 83 | thaumcraft_3 | `mods/thaumcraft_3` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-hic | thaumcraft-3 |
 | 84 | thaumic_bees | `mods/thaumic_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-4be | thaumic-bees |

@@ -46,7 +46,7 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Modular RustSuits | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rustorization | ❌ | ❌ | ❌ | ❌ | ❌ |
 | XyRust | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Oxidized Shards | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Oxidized Shards | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Ferris Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
 | RustyBiomes XL | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rustitation Suite | ❌ | ❌ | ❌ | ❌ | ❌ |
