@@ -73,7 +73,7 @@ In the port each of the 8 variants is a block of its own, with one state propert
 ### 2.5 Settings
 `ObsidiPlates#readConfigurationFile`. One: `Settings.shroudAlpha`, default 0.11, "Alpha value for rendering shrouded plates (min=0.11)". A lower value is raised to 0.11. (1.2.0.3: only the block id, 1555.) Nothing else can be turned off.
 
-**The port has no setting**: the alpha is a constant, 0.11 (28 of 255) in the world and 0.5 (128 of 255) for the item, baked into the shrouded textures. Reason: Horizon loads terrain textures from files, so an atlas palette cannot do it.
+**The port has no setting**: the alpha is a constant, 0.11 (28 of 255) in the world and 0.5 (128 of 255) for the item, put on the shrouded sprites when the game loads them (Q3). The textures are read from the player's active resource packs, so a pack that changes obsidian, mossy cobblestone or white wool changes the shrouded plates too.
 
 ### 2.6 Creative tab
 Vanilla's Redstone tab, no tab of its own. Order (`BlockMultiPressurePlate#func_149666_a`), for obsidian then mossy: plain, shrouded, silent, shrouded and silent.
@@ -150,7 +150,7 @@ None: no explosions, fire or griefing. The original's behaviour is kept (`planni
 | `level_play_sound` | the click |
 
 - The engine has no hook over which entities press a vanilla plate (`make hook-find TEXT="pressure plate"` finds none). A `minecraft:stone_pressure_plate` template would probably bring vanilla's own trigger, box and click, so either it is kept from running or another template is used: the step 3 code ticket (`blocks-code`) settles it (Q4).
-- No hook for the shroud: its alpha is in the textures (2.5).
+- The shroud: `register_sprite_sources` and `sprite_source_read` make its six sprites on every resource load (Q3).
 - Hardness, resistance, sounds, tool, shape, drops, tags and recipes are data where the block file allows; `piston_push_reaction` (block part) exists if the piston reaction is not.
 
 ## 10. Uses from rekkit_core
@@ -159,7 +159,7 @@ None, and nothing is missing from it.
 ## 11. Open questions
 - **Q1 Licence** (settled by the user, 2026-12-28: "License for the port is MIT."): the port is our own code with no asset of theirs, under MIT. The original stays BY-NC-ND 3.0; the README credits Myrathi and says so.
 - **Q2 Names** (settled): both kinds keep the original's identical names. "Pressure Plate" is 1.7.10's vanilla string, taken from the README, not checked in a 1.7.10 language file.
-- **Q3 Shroud alpha** (settled): the shrouded plates use derived textures, vanilla's exact colours at alpha 28 of 255 for the block in the world and 128 of 255 for the item (step 5, asset-smith). An atlas palette cannot do it, because Horizon loads terrain textures from files. No `shroudAlpha` setting. Every other face names `minecraft:block/obsidian`, `minecraft:block/mossy_cobblestone` or `minecraft:block/white_wool` directly; those are not copied.
+- **Q3 Shroud alpha** (settled by the user, 2026-12-28: "Make them at load time"; "if a player is using a resource pack, the pressure plates use the texture from it."): `content/assets/minecraft/atlases/blocks.json` lists six entries of the mod's own type `oxidized_pressure_plates:faded`. For each, the mod reads the texture from the active packs and gives its first frame with every pixel's own alpha times 28 of 255 for the block in the world, or 128 of 255 for the item. No Minecraft art is shipped. (An earlier version of this outline said Horizon loads terrain textures only from files. That was wrong: a mod can answer an atlas entry.) No `shroudAlpha` setting. Every other face names `minecraft:block/obsidian`, `minecraft:block/mossy_cobblestone` or `minecraft:block/white_wool` directly; those are not copied.
 - **Q4 Template** (settled): `minecraft:moss_carpet` with a `powered` property, our own shapes and no collision. It brings no plate trigger, box or click. `entity_inside` notes the plate, and the end of the server tick looks and changes it.
 
 <!-- parts:begin (make spec-merge writes this; edit the part files) -->
@@ -188,7 +188,7 @@ None, and nothing is missing from it.
 `ItemMultiPressurePlate`, the only item class: the block item of all 8 plates, no item of its own. Stack 64 (the default, never set), no durability, no use but placing. The damage value picks the variant (`getMetadata` clears the pressed bit, so a plate is always placed unpressed); in the port each variant is its own item.
 
 ### Item look
-Drawn as a block 4 pixels high (2.4), not as a flat sprite. `func_77617_a` gives the top face's texture as the icon. Shrouded ones use the alpha 128 textures.
+Drawn as a block 4 pixels high (2.4), not as a flat sprite. `func_77617_a` gives the top face's texture as the icon. Shrouded ones use the alpha 128 sprites.
 
 ### Item names
 `EnumPlates#registerNames`, `#getUnlocalizedNameFromDamage`: "Pressure Plate", "Pressure Plate (Silent)", "Pressure Plate (Shrouded)", "Pressure Plate (Shrouded, Silent)", the same for both kinds (Q2, settled).
@@ -208,7 +208,7 @@ Drawn as a block 4 pixels high (2.4), not as a flat sprite. `func_77617_a` gives
 `ObsidiPlates`: `preInit` reads the settings and makes the block, `load` registers the renderer (`ClientProxy`), `modsLoaded` adds the 14 recipes. No event handler, tick handler, packet, key, command or sound of its own.
 
 ### Renderer
-`MultiPressurePlateRenderer`: draws the six faces of the block's bounds with vanilla's face shading and no ambient occlusion, at the shroud's alpha when shrouded; faces hidden by a full neighbour are left out. Its grass branch never applies to these textures. In the port: plain block models and the derived textures.
+`MultiPressurePlateRenderer`: draws the six faces of the block's bounds with vanilla's face shading and no ambient occlusion, at the shroud's alpha when shrouded; faces hidden by a full neighbour are left out. Its grass branch never applies to these textures. In the port: plain block models, and for shrouded plates the sprites made at load time (Q3).
 
 ### Not ported
 `OPLog` (log), `Version` and `Util` (version text, texture path helpers; the mod has no texture): nothing a player sees. The `shroudAlpha` setting: a constant (2.5).
