@@ -1,0 +1,92 @@
+### Soul cage block entity
+`TESoulCage`. Corrections and additions to 2.6, whose table is right. Every tick on the server:
+- **Timer**: a wave each `delay` ticks (400, 200, 100, 100, 40 for tiers 1 to 5). Filling sets the counter to `delay`: the first wave is at once. A wave ends the wait whether or not any mob appeared.
+- **Player**: tiers 1 and 2 need a player within 16 blocks of the cage's centre (the vanilla spawner's check). Without one the wave is lost, not kept back.
+- **Per mob, in this order** (`mobCount` times): the crowd check, a position, the rules, the spawn. The crowd check is made again before each mob: a wave stops the moment the count reaches twice `mobCount`, so there are never more than that (4, 8, 8, 12, 12).
+- **Crowd**: the cage's block box grown by 8 sideways and 4 up and down. It counts by class: only cage-made blazes, skeletons and zombies for those three, wild ones too for the rest, and a subclass counts for its parent: cave spiders for a spider cage, magma cubes for slime, mooshrooms for cow (not the other way round).
+- **Position**: x and z are the block's **corner** plus `(random - random) * 4`; y is the cage's plus -1, 0 or 1; random yaw. One try per mob: a bad place loses that mob.
+- **Rules**: "Soul cage spawn rules". Tier 5 with a redstone signal spawns nothing; the signal has no effect on tiers 1 to 4.
+- **Spawn**: first setup (equipment) as for any spawner's mob, the mark, joins the world, level event 2004 at the cage, the puff at the mob. From tier 3 it never despawns.
+- It ignores the dimension (only filling checks it), the `doMobSpawning` rule and the difficulty.
+- **Saves** mob, special flag, `mobCount`, `delay`, tier and signal. The counter is written but never read back (`tier` is read from it, then overwritten): after a reload the full delay runs again.
+- The signal is only read on a neighbour's change (`BlockCage#a`): a cage put down beside a lit torch does not know it yet.
+- No inventory, no GUI, no sides, no energy.
+
+### Soul cage spawn rules
+What the original asks. `TESoulCage#g`: tiers 1 to 4 `mob.getCanSpawnHere()`, the mob's own rules; tier 5 the same **or** `TESoulCage#getCanSpawnHere`, which is only: no entity in the way in the mob's box, no block collision, no liquid. There is no class check in it.
+
+**Horizon cannot be asked.** No host method runs `SpawnPlacements.checkSpawnRules`, `Mob.checkSpawnRules` or `Mob.checkSpawnObstruction` for a kind and place a mod chooses. `mob_spawn_placement_check` and `mob_spawn_position_check` only listen when the game itself asks (natural spawning, vanilla spawners), and `level_spawn_mob` says that no spawn rules apply. The mob it returns has already joined.
+
+**Replacement**: the original's rules as our own table, in pure Rust, over reads Horizon has. Being 1.4.7's (monsters by light 0 to 7, not today's block light 0) it is closer to the original than asking the game would be. Those classes are vanilla's and not in our archives: the numbers are from knowledge of 1.4.7.
+
+"Room" is the mob's box, feet at the position: no block collision, no liquid, no mob, player, boat or minecart in it. "Dark" is: sky light not above `nextInt(32)`, and light (sky less the darkening of the hour, 10 in a thunderstorm; block light) not above `nextInt(8)`, at the feet.
+
+| Mob | Rule |
+|---|---|
+| zombie, zombie villager, skeleton, wither skeleton, spider, cave spider, creeper, witch, enderman | room, dark |
+| blaze | room, light 12 or less (11 in the Nether) |
+| silverfish | room, light 12 or less or stone below, no player within 5 blocks |
+| zombified piglin, magma cube | room, not peaceful |
+| ghast | room, not peaceful, 1 in 20 |
+| slime | room, and either: swamp, y 51 to 69, 1 in 2, by the moon's fullness, light not above `nextInt(8)`; or: slime chunk, y below 40, 1 in 10 |
+| bat | room, y below 63, 1 in 2, light not above `nextInt(4)` |
+| sheep, cow, mooshroom, chicken, pig, wolf | room, grass block below, light above 8 |
+| ocelot | no collision or entity in the way, 2 in 3, y 63 or higher, grass block or leaves below |
+| any other | room; dark if `entity_type_is_enemy`; grass and light above 8 if `entity_type_is_animal` |
+
+Reads: `entity_type_dimensions` (box; a slime or magma cube 1, 2 or 4 times 0.52, at random), `level_has_collisions`, `level_fluid_state` over the box's cells, `level_entities_in`, `level_brightness` for both layers, `level_get_sky_darken`, `level_difficulty`, `level_biome_at`, `chunk_is_slime_chunk`, `level_block_state`, `level_online_players`. The moon's fullness from the day time.
+
+### Soul cage on Horizon
+- `block_entity_ticks` and `block_entity_tick` for the timer; spawning only through the functions of "Cage mob functions" (`kind_for`, `counts_as`, `spawn`), after "Soul cage spawn rules" said yes. The three subclass pairs of the crowd are added by the cage.
+- `level_level_event` 2004 at the cage; `entity_broadcast_event` 20 on the mob is the puff.
+- `neighbor_changed` reads `level_has_neighbor_signal` and keeps it in the block entity.
+- The client needs the mob, special flag and tier: `block_entity_update_tag`, and `block_entity_sync` when filled.
+
+### Soul cage look
+`TESoulCage#g` on the client, and the vanilla spawner's renderer (vanilla, not in our archives). Only when filled, whether or not a player is near or a signal stops it:
+- One smoke and one flame each tick at the same random point in the block, no speed: `block_entity_client_ticks`, `add_particle`.
+- The mob spins inside: angle +4.5454545 a tick, drawn times 10 (45.45 degrees a tick, about 8 ticks a turn), between ticks interpolated. In order: to the block's bottom centre, up 0.4, turn about y, tilt -30 about x, down 0.4, scale 0.4375.
+- Port: `block_entity_submit`, with `bake_layer("minecraft:zombie#main")` once per kind (it knows vanilla's layers), `keep_model`, and `kept_model` with the mob's vanilla texture, in the model's own frame (as `model_part` describes). A kind without a layer draws nothing.
+
+### Soul forge block entity
+`TESoulForge#g`, `#canCook`, `#burnFuel`, `#doBurnRecipe`. The recipes and times of section 7 are right. Two counters: fuel left (`burnTime`, of `currentItemBurnTime` 1600) and progress (`cookTime`, of the input's time).
+- **Lighting**: at fuel 0, with a recipe whose output fits, it takes one `corrupted_essence`: fuel 1600. The tick that lights it cooks nothing; each tick after takes 1 fuel and adds 1 progress. A long smelt takes its next essence without a lost tick: a diamond is 8 essence exactly, 12801 ticks from cold.
+- **Done**: at full progress, in the same tick: one input less, the output added, progress 0. When the fuel ends in that very tick, the next one relights: 8 iron ore an essence, 1601 ticks.
+- Only the item counts, not its damage. The output must be the same item and fit in 64.
+- **Input runs out**: progress to 0, the fuel burns on to waste. No new fuel is lit without an input.
+- **Output full or another item in it**: progress to 0 at once (not held), the fuel burns on to waste, none is lit.
+- **Fuel runs out**: progress to 0; the input stays, the essence already burnt is lost.
+- **Fault**: another input put in by a swap keeps the progress; if that is past the new input's time (a diamond half done, then iron), it never finishes and burns fuel until the input is taken out. Port: progress above the input's time goes to 0. Nothing else changes.
+- Saves the three slots, `burnTime`, `cookTime`, `currentItemBurnTime`, `itemCookTime`. The block shows lit while fuel is left.
+
+### Soul forge sides
+`TESoulForge` is a plain `IInventory` with no sided access: no face differs, whichever way it faces.
+
+| Face | Takes | Gives | Energy, fluids |
+|---|---|---|---|
+| front, back, left, right, top, bottom | any item into any slot, in slot order: input, fuel, output | any slot, in the same order | none |
+
+A pipe therefore fills the input first (essence too, if the input is empty), and one that takes out takes the input first. Limit 64 a slot.
+
+### Soul forge GUI
+`ContainerSoulForge`, `GUISoulForge`. 176 x 166 on vanilla's `gui/furnace.png`. "Soul Forge" at (60, 6), "Inventory" at (8, 72), both 0x404040, no shadow. Slots: input (56, 17), fuel (56, 53), output (116, 35); the player's at (8, 84) and (8, 142).
+
+| Gauge | At | From | Size | Shows | Grows |
+|---|---|---|---|---|---|
+| flame | (56, 36) | (176, 0) | 14 x 14 | a store: fuel left of the last essence's 1600 | up; height `fuel * 12 / 1600 + 2`, its bottom edge fixed at y 50 |
+| arrow | (79, 34) | (176, 14) | 24 x 16 | a progress: `cookTime` of the input's time | right; width `progress * 24 / time + 1`; only while fuel is left |
+
+- All three slots take any item by hand, also the output.
+- **Shift-click** (`ContainerSoulForge#b`): out of the forge to the player's inventory, from the output into the hotbar first. Into it: what a vanilla **furnace** smelts goes to the input, what is vanilla **fuel** to the fuel slot, all else swaps between hotbar and the rest. So diamonds, ingots, stone bricks and essence are not moved in, and coal goes to the fuel slot, where it does nothing.
+- Usable within 8 blocks of the centre.
+- Port: a mod menu and `screen_draw` with vanilla's furnace sprites; data slots for the four counters; `menu_quick_move`. Vanilla's `minecraft:furnace` menu would refuse items in the output slot.
+
+### Soul crystal block entity
+`TESoulTower`. Does nothing: on the client it counts ticks and would print its `charge` when that changes, which nothing ever does. Saves nothing, has no inventory, GUI or sides. The print is not ported.
+
+### Soul crystal look
+`TESRSoulTower#drawCrystal`, `ModelSoulTower`. The same cube drawn three times (a = 0, 1, 2), with `crystal.png` (64 x 32), alpha blending, brightness 220. `t` is the player's age in ticks; the random numbers come from a generator seeded each frame with `x * y + z` of the block, so they are constant for a crystal.
+- Model: a 16-pixel cube from (-16, -16, 0), pivot (0, 32, 0), mirrored, turned 0.7071 rad about x and about z.
+- Each layer: moved to (0.5, bob, 0.5) of the block, bob = `sin(t / 14) * 0.066`; turned about y by `(nextInt(5) + 45) * a + partial tick + t % 360` degrees (1 a tick); scaled `0.35 + r * 0.05`, `0.9 + r * 0.1`, `0.35 + r * 0.05`, each r a new `nextFloat`.
+- Colour: red and blue `0.9 + p`, green `0.2 + p`, p = `sin(t / (10 + a)) * 0.1`: pink, each layer pulsing at its own pace.
+- Port: `block_entity_submit`, `register_layer_definitions` or a `ModelPart` with `keep_model`. The random numbers are Java's `Random`: a small port of it gives each crystal its own look.
