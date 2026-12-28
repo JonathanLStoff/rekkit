@@ -20,6 +20,8 @@ impl mod_api::Hooks for NetherOres {
 }
 ```
 
+Another crates.io crate (in the hooks crate or the mod's own) must be one the game has: name it in `[dependencies]` with the version of `horizon/Cargo.lock` (`png = "0.18"`); `scripts/package_hooks.py` pins it, and stops on a crate or a version the game lacks.
+
 `lib.rs` only forwards; the behaviour is in one module per system, its rules in plain functions that unit tests can call without a game. The macro subscribes the mod to just the methods it implements.
 
 `mods/<id>/native/mixins/` (NATIVE_HOOKS_API 40, `native_hooks.rs`) is the format of Minecraft 26.3. `rustpower_2` and `example_mod` still carry one. Never write a new one.
