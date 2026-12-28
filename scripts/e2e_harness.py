@@ -78,6 +78,7 @@ def shared_target(rel: str) -> Path:
 
 MIXINS_GIT = "https://github.com/horizon-rust/horizon-mixins"
 GAME_VERSION = "26.4.1"
+DATA_FORMAT = 129  # its data packs' (horizon-core version.rs, DATA_PACK_FORMAT)
 EXE = ".exe" if os.name == "nt" else ""
 # Resources carry the data version of the horizon-prepare that made them and the client refuses
 # others, so each build revision gets its own, prepared inside target/e2e/source/<rev12>.
@@ -541,7 +542,7 @@ def build_action_plan(spec: dict, plot_index: int = 0) -> list[dict]:
     ox = base_x
     for scenario in spec.get("scenarios", []):
         width, depth, _ = probes.scenario_area(scenario)
-        steps += scenario_steps(scenario, ox, base_y, 1024 + plot_index * 128, depth)
+        steps += scenario_steps(scenario, ox, base_y, 1024 + plot_index * 128, depth, mod_id)
         ox += width + 4
     return steps
 
@@ -570,7 +571,10 @@ def open_sky(x0: int, y0: int, z0: int, x1: int, z1: int, top: int = 255) -> lis
              "args": {"command": f"fill {x0} {y} {z0} {x1} {min(y + layers - 1, top)} {z1} minecraft:air"}} for y in range(y0, top + 1, layers)]
 
 
-def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) -> list[dict]:
+TAG_PROBES = 30  # blocks one `block_tag` step can try, two high each, between the cleared sky and the build limit
+
+
+def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mod_id: str = "") -> list[dict]:
     """A contract scenario's steps at origin (ox, oy, oz), on a cleared stone patch. Its steps:
     {"setblock": [dx, dy, dz, block]}, {"command": text}, {"wait": ticks},
     {"use": item, "on": [dx, dy, dz]} (right-click the block holding item), {"interact": [dx, dy, dz]},
@@ -579,6 +583,9 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
     {"ctl": [words...], "at": [dx, dy, dz], "expect": regex} (any horizon-ctl command, "{x}" "{y}" "{z}"
     in its words replaced by the position; the regex is matched against its JSON reply),
     {"reload_chunk": true} (forget the patch's chunk and load it again from disk: level 5, persistence),
+    {"relog": true} (leave to the title screen by the pause menu, open the same world again),
+    {"settings": {"group.key": value}} (save the mod's config file while the game runs; null: as it was),
+    {"block_tag": ["ns:tag", block, ...]} (blocks added to a tag by a data pack; none: taken out again),
     and the player, entity, inventory, worldgen and measuring steps of e2e_probes.scenario_step
     (planning/harness.md, "Scenario steps"). Each scenario starts in creative, with an empty inventory and
     no effects."""
@@ -639,6 +646,24 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
                     {"stage": "10_scenario_pin", "cmd": "command",
                      "args": {"command": f"forceload add {ox - 2} {oz - 2} {ox + 3} {oz + 3}"}},
                     {"stage": "10_scenario_reload", "cmd": "wait", "args": {"ticks": 60}}]
+        elif st.get("relog"):
+            out += [{"stage": "10_scenario_relog", "cmd": "relog", "args": {}},
+                    {"stage": "10_scenario_relog_settle", "cmd": "wait", "args": {"ticks": 20}}]
+        elif "settings" in st:
+            values = st["settings"]
+            if values is not None and not (isinstance(values, dict) and values and all("." in k for k in values)):
+                raise HarnessError(f"scenario {name!r}: bad step {json.dumps(st)[:120]}: settings takes "
+                                   '{"group.key": value, ...}, or null to put the file back')
+            out.append({"stage": "10_scenario_settings", "cmd": "settings", "args": {"mod": mod_id, "values": values}})
+        elif "block_tag" in st:
+            names = st["block_tag"]
+            if not (isinstance(names, list) and 0 < len(names) <= 1 + TAG_PROBES
+                    and all(isinstance(n, str) and re.fullmatch(r"[a-z0-9_.-]+:[a-z0-9_./-]+", n) for n in names)):
+                raise HarnessError(f"scenario {name!r}: bad step {json.dumps(st)[:120]}: block_tag takes "
+                                   f'["ns:tag", "ns:block", ...], at most {TAG_PROBES} blocks, no tags or states among them')
+            # Above the cleared sky, in the patch's own chunk: a column to try the blocks in.
+            out.append({"stage": "10_scenario_block_tag", "cmd": "block_tag",
+                        "args": {"tag": names[0], "blocks": names[1:], "at": [ox, 256, oz]}})
         elif "setblock" in st:
             out += [{"stage": "10_scenario_setblock", "cmd": "setblock", "args": {**at(st["setblock"]), "block": st["setblock"][3]}},
                     {"stage": "10_scenario_lands", "cmd": "wait", "args": {"ticks": 5}}]
@@ -689,6 +714,12 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
                     step["save"] = s
                     break
     out.append({"stage": "10_scenario_close", "cmd": "close", "args": {}, "allow_kinds": ["state"]})
+    # A failed step does not end a scenario, so these run whatever happened: no setting or tag outlives it.
+    used = {step["cmd"] for step in out}
+    if "settings" in used:
+        out.append({"stage": "10_scenario_settings_back", "cmd": "settings", "args": {"mod": mod_id, "values": None}})
+    if "block_tag" in used:
+        out.append({"stage": "10_scenario_block_tag_back", "cmd": "block_tag", "args": {"tag": None, "blocks": [], "at": [ox, 256, oz]}})
     # Whatever it summoned (a wither from its altar, a ritual's mob) goes before the next scenario.
     out.append({"stage": "10_scenario_cleanup", "cmd": "command",
                 "args": {"command": f"kill @e[type=!player,x={ox - 2},y={oy - 2},z={oz - 2},dx={width + 2},dy={height + 8},dz={far - oz + 4}]"},
@@ -1284,6 +1315,256 @@ class Ctl:
         return result.returncode, reply
 
 
+class StepFailed(Exception):
+    """A step on the open world that did not do what it says; its text is the scenario's failure."""
+
+
+def set_toml(text: str, dotted: str, value) -> str | None:
+    """`text` with the key `dotted` ("group.key") set to `value`, all other lines and comments kept; None when
+    the file has no such key."""
+    lines = text.splitlines(keepends=True)
+    table = ""
+    for i, line in enumerate(lines):
+        if head := re.match(r"\s*\[([^\[\]]+)\]\s*(?:#.*)?$", line):
+            table = head[1].strip() + "."
+            continue
+        entry = re.match(r"""(\s*)([\w."'-]+)(\s*=\s*)""", line)
+        if not entry or (table + entry[2]).replace('"', "").replace("'", "") != dotted:
+            continue
+        for end in range(i + 1, len(lines) + 1):  # a list or a text can span lines
+            try:
+                tomllib.loads("".join(lines[i:end]))
+                break
+            except tomllib.TOMLDecodeError:
+                pass
+        else:
+            continue
+        # JSON writes a text, a number, true or a list of them as TOML does.
+        lines[i:end] = [f"{entry[1]}{entry[2]}{entry[3]}{json.dumps(value, ensure_ascii=False)}\n"]
+        changed = "".join(lines)
+        whole = node = tomllib.loads(text)
+        *groups, key = dotted.split(".")
+        for group in groups:
+            node = node[group]
+        node[key] = value
+        if tomllib.loads(changed) != whole:
+            raise StepFailed(f"{dotted} cannot be set to {value!r} in the mod's config file")
+        return changed
+    return None
+
+
+class OpenWorld:
+    """The session's world, for the steps that need more than the control socket: leaving and opening it
+    again, the mods' config files, a data pack of its own. Each step replies as horizon-ctl does."""
+
+    STEPS = ("relog", "settings", "block_tag")
+    PACK = "rekkit_test_tags"
+
+    def __init__(self, ctl: Ctl, home: Path, folder: str):
+        self.ctl, self.home, self.folder = ctl, home, folder
+        self.before: dict[Path, bytes] = {}  # each config file a scenario changed, as it was
+        self.tags: dict[str, dict[str, bool]] = {}  # tag -> the blocks added, and whether it had them already
+
+    def run(self, step: dict) -> tuple[int, dict]:
+        try:
+            return 0, {"ok": True, **getattr(self, step["cmd"])(**step["args"])}
+        except StepFailed as exc:
+            return 1, {"error": str(exc), "kind": "harness"}
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return 1, {"error": f"{step['cmd']}: {type(exc).__name__}: {exc}", "kind": "harness"}
+
+    def ask(self, *words) -> dict:
+        _, reply = self.ctl(*words, timeout=60)
+        if "error" in reply:
+            raise StepFailed(f"{' '.join(map(str, words))}: {reply['error']}")
+        return reply
+
+    def said(self, command: str) -> str:
+        return " ".join(map(str, self.ask("command", command).get("chat") or []))
+
+    def screen(self, want: str, seconds: float, after: str) -> None:
+        """Wait until the game shows `want`. While it saves the world it refuses every command, and says so."""
+        deadline = time.time() + seconds
+        while True:
+            _, reply = self.ctl("state", timeout=60)
+            if reply.get("screen") == want:
+                return
+            if "error" in reply and "save is in progress" not in str(reply["error"]):
+                raise StepFailed(f"relog: {after}, the game answers: {reply['error']}")
+            if time.time() > deadline:
+                raise StepFailed(f"relog: {after}, no {want} screen in {seconds:.0f} s (last: {reply.get('screen') or reply.get('error')})")
+            time.sleep(0.25)
+
+    def relog(self) -> dict:
+        started = time.time()
+        clock = self.said("tick query")  # a world is saved without its /tick settings
+        rate = re.search(r"rate: ([\d.]+)", clock)
+        if not rate:
+            raise StepFailed(f"relog: no tick rate in {clock[:200]!r}")
+        if self.ask("state").get("screen") != "playing":
+            self.ask("close")  # Escape would only close the open menu
+        self.ask("key", "escape", "tap")
+        self.screen("paused", 15, "after Escape")
+        if self.ask("status").get("renderer"):
+            self.ask("click", "save-and-quit-to-title")
+        else:  # headless: nothing is drawn to click (`ui` waits for a frame forever). The lowest button is Save and Quit to Title.
+            for _ in range(12):
+                self.ask("key", "down", "tap")
+            self.ask("key", "enter", "tap")
+        self.screen("title", 120, "after Save and Quit to Title")
+        saves = [w.get("folder") for w in self.ask("worlds").get("worlds") or []]
+        if self.folder not in saves:  # `open` would make a new one
+            raise StepFailed(f"relog: the world {self.folder!r} is not among the saved ones: {saves}")
+        self.ask("open", self.folder)
+        deadline = time.time() + 180
+        while True:
+            _, reply = self.ctl("wait-ready", 45, timeout=60)
+            if "error" not in reply:
+                break
+            if "not ready" not in str(reply["error"]):
+                raise StepFailed(f"relog: opening {self.folder!r} again: {reply['error']}")
+            if time.time() > deadline:
+                _, state = self.ctl("state", timeout=60)
+                raise StepFailed(f"relog: {self.folder!r} did not load in 180 s (screen: {state.get('screen')})")
+        self.screen("playing", 15, "back in the world")
+        if float(rate[1]) != 20:
+            self.ask("command", f"tick rate {float(rate[1]):g}")
+        if "frozen" in clock:
+            self.ask("command", "tick freeze")
+        return {"seconds": round(time.time() - started, 1)}
+
+    def polled(self) -> None:
+        """Wait until the game has looked at the config files again. It does so in the first tick of the window
+        and of the server after a second has passed since the last look, and says nothing of it."""
+        time.sleep(1.1)
+        self.ask("wait", 4)
+
+        def clock() -> int:
+            told = re.search(r"(\d+)\D*$", self.said("time query gametime"))
+            if not told:
+                raise StepFailed("settings: the game does not tell its time")
+            return int(told[1])
+        start, deadline = clock(), time.time() + 30
+        while clock() < start + 2 and "frozen" not in self.said("tick query"):
+            if time.time() > deadline:
+                raise StepFailed("settings: the server did not tick in 30 s")
+            self.ask("wait", 2)
+
+    def save_file(self, path: Path, data: bytes) -> None:
+        """Replace `path` in one go, so the game never reads half of it."""
+        new = self.home / "rekkit-config.new"
+        new.write_bytes(data)
+        for left in range(20, -1, -1):
+            try:
+                os.replace(new, path)
+                return
+            except PermissionError:  # Windows, while the game reads it
+                if not left:
+                    raise
+                time.sleep(0.05)
+
+    def settings(self, mod: str, values: dict | None) -> dict:
+        if values is None:
+            changed, self.before = self.before, {}
+            for path, data in changed.items():
+                self.save_file(path, data)
+            if changed:
+                self.polled()
+            return {"restored": [p.name for p in changed]}
+        # A mod's own files (horizon-mod-vocab ConfigPath::owned_by); a world's serverconfig/ goes before config/.
+        files = [p for root in (self.home / "saves" / self.folder / "serverconfig", self.home / "config")
+                 for p in sorted([*root.glob(f"{mod}.*"), *root.glob(f"{mod}-*"), *root.glob(f"{mod}/**/*")]) if p.is_file()]
+        if not files:
+            raise StepFailed(f"settings: {mod} has no config file (does it push one in register_configs?)")
+        texts = {}
+        for path in files:
+            try:
+                texts[path] = path.read_bytes().decode("utf-8")
+                tomllib.loads(texts[path])
+            except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+                texts.pop(path, None)  # not a settings file
+        new: dict[Path, str] = {}
+        for key, value in values.items():
+            for path, text in texts.items():
+                if (after := set_toml(new.get(path, text), key, value)) is not None:
+                    new[path] = after
+                    break
+            else:
+                raise StepFailed(f"settings: {mod} registers no key {key!r} (looked in {', '.join(p.name for p in files)})")
+        for path, text in new.items():
+            self.before.setdefault(path, path.read_bytes())
+            self.save_file(path, text.encode("utf-8"))
+        self.polled()
+        return {"saved": [p.name for p in new]}
+
+    def reload(self, mark: tuple[int, int, int]) -> None:
+        """/reload, and wait until it is done. It holds the server for longer than the 10 s after which the
+        `command` word gives up (and logs a warning), so the player types it, and then a /setblock at `mark`:
+        the server runs that one after it, and the client shows the block."""
+        self.ask("chat", "/reload")
+        self.ask("chat", "/setblock {} {} {} minecraft:gold_block".format(*mark))
+        deadline = time.time() + 180
+        while self.ask("block", *mark).get("block") != "minecraft:gold_block":
+            if time.time() > deadline:
+                raise StepFailed("block_tag: /reload was not done in 180 s")
+            time.sleep(0.25)
+
+    def block_tag(self, tag: str | None, blocks: list[str], at: list[int]) -> dict:
+        """Set the blocks the pack adds to `tag` (none: take it out; no tag: take every one out)."""
+        if tag is None and not self.tags:
+            return {"restored": []}
+        if tag is not None and not blocks and tag not in self.tags:
+            raise StepFailed(f"block_tag: nothing was added to {tag}, so nothing can be taken out")
+        world = self.home / "saves" / self.folder
+        if not world.is_dir():
+            raise StepFailed(f"block_tag: no world folder {world}")
+        wanted = {tag: blocks} if tag is not None else {t: [] for t in self.tags}
+        cases = [(t, b) for t, new in wanted.items() for b in dict.fromkeys([*new, *self.tags.get(t, {})])]
+        x, y, z = at
+        spots = {b: (x + i // TAG_PROBES, y + 1 + 2 * (i % TAG_PROBES), z)
+                 for i, b in enumerate(dict.fromkeys(b for _, b in cases))}
+
+        def has(t: str, b: str) -> bool:
+            _, reply = self.ctl("command", "execute if block {} {} {} #{}".format(*spots[b], t), timeout=60)
+            return "Test passed" in json.dumps(reply)  # a tag that does not exist (yet) is an error
+        try:
+            for b, (bx, by, bz) in spots.items():
+                self.ask("setblock", bx, by - 1, bz, "minecraft:stone")  # a plant or sand needs a floor
+                self.ask("setblock", bx, by, bz, b)
+            had = {(t, b): self.tags.get(t, {}).get(b, None) for t, b in cases}
+            had = {k: has(*k) if v is None else v for k, v in had.items()}
+            pack = world / "datapacks" / self.PACK
+            # The pack itself stays, empty: a world that misses one it was saved with warns.
+            for t, new in wanted.items():
+                space, _, path = t.partition(":")
+                file = pack / "data" / space / "tags" / "block" / f"{path}.json"
+                if new:
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_text(json.dumps({"replace": False, "values": new}), encoding="utf-8")
+                    self.tags[t] = {**self.tags.get(t, {}), **{b: had[t, b] for b in new}}
+                else:
+                    file.unlink(missing_ok=True)
+            (pack / "pack.mcmeta").write_text(json.dumps({"pack": {
+                "description": "Rekkit's test tags", "pack_format": DATA_FORMAT,
+                "min_format": [DATA_FORMAT, 0], "max_format": [DATA_FORMAT, 0]}}), encoding="utf-8")
+            self.reload((x, y - 1, z))
+            deadline = time.time() + 30
+            while wrong := [(t, b) for t, b in cases if has(t, b) != (b in wanted[t] or had[t, b])]:
+                if time.time() > deadline:
+                    raise StepFailed("block_tag: 30 s after /reload " + "; ".join(
+                        f"{b} is {'not in' if b in wanted[t] else 'still in'} #{t}" for t, b in wrong))
+                self.ask("wait", 5)
+            for t, new in wanted.items():
+                self.tags[t] = {b: had[t, b] for b in new}
+                if not new:
+                    del self.tags[t]
+        finally:
+            for bx, by, bz in [(x, y, z), *spots.values()]:
+                for dy in (0, -1):
+                    self.ctl("setblock", bx, by + dy, bz, "minecraft:air", timeout=60)
+        return {"tags": {t: list(b) for t, b in self.tags.items()}}
+
+
 # Templates whose block opens a menu on right-click (horizon-world level/interact.rs, PlayerEffect::OpenMenu);
 # signs and lecterns open theirs only in some states.
 MENU_TEMPLATE = re.compile(r"minecraft:(?:furnace|blast_furnace|smoker|(?:chipped_|damaged_)?anvil|barrel|beacon"
@@ -1637,7 +1918,8 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         ctl = Ctl(ctl_bin, socket, work, env)
 
         print(f"[{session_name}] Launching Horizon with {', '.join(s['id'] for s in specs)}")
-        code, reply = ctl("launch", "--game", client_bin, "--world", f"E2E_{session_name}", "--creative",
+        world = OpenWorld(ctl, work, f"E2E_{session_name}")
+        code, reply = ctl("launch", "--game", client_bin, "--world", world.folder, "--creative",
                           "--offscreen", "--wait", "--resources", resources, timeout=900)
         results.append({"stage": "0_launch", "reply": reply})
         if code or "error" in reply:
@@ -1677,6 +1959,9 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                     code, reply = probes.run_compound(ctl, step)
                 except (KeyError, ValueError, TypeError) as exc:
                     code, reply = 1, {"error": f"{step['cmd']}: {exc}", "kind": "harness"}
+            elif step["cmd"] in OpenWorld.STEPS:
+                words = [step["cmd"], json.dumps(step["args"])]
+                code, reply = world.run(step)
             else:
                 words = step_words(step, shots)
                 code, reply = ctl(*words, timeout=180)
