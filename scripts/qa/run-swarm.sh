@@ -127,7 +127,7 @@ PY
 # Resolve the ordered queue of incomplete mods (returns space-separated list; first entry is active mod).
 resolve_mod_queue() {
   "$PYTHON" - "$ROOT" "$COMPLETED_FILE" "$NEEDS_LIVE_FILE" "$PINNED_MOD" <<'PY'
-import pathlib, re, sys
+import os, pathlib, re, sys
 
 root = pathlib.Path(sys.argv[1])
 completed_path = pathlib.Path(sys.argv[2])
@@ -321,7 +321,10 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
     break
   fi
 
-  MOD_QUEUE="$(resolve_mod_queue)"
+  if ! MOD_QUEUE="$(resolve_mod_queue)"; then
+    log "Could not work out the mod queue (error above). Stopping loop."
+    exit 1
+  fi
   if [ -z "$MOD_QUEUE" ]; then
     if [ "$STOP_ON_MOD_COMPLETE" = 1 ] && [ -n "${PREV_ACTIVE_MOD:-}" ]; then
       printf '%s\n' "$PREV_ACTIVE_MOD" >"$QA_DIR/.workit-finished-mod"
@@ -334,12 +337,15 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
 
   ACTIVE_MOD="${MOD_QUEUE%% *}"
   if [ "${REKKIT_NO_CLAIMS:-0}" != "1" ]; then
-    "$PYTHON" "$ROOT/scripts/mod_claim.py" claim "$ACTIVE_MOD" >/dev/null 2>&1
+    claim_out="$("$PYTHON" "$ROOT/scripts/mod_claim.py" claim "$ACTIVE_MOD" 2>&1)"
     claim_rc=$?
     if [ "$claim_rc" -eq 2 ]; then
       log "Mod $ACTIVE_MOD was just claimed by another contributor; skipping to next available mod."
       sleep 2
       continue
+    elif [ "$claim_rc" -ne 0 ]; then
+      log "Could not claim $ACTIVE_MOD, so not starting it: $claim_out"
+      exit 1
     fi
   fi
   if [ "$STOP_ON_MOD_COMPLETE" = 1 ] && [ -n "${PREV_ACTIVE_MOD:-}" ] && [ "$ACTIVE_MOD" != "$PREV_ACTIVE_MOD" ]; then
