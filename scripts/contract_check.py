@@ -231,6 +231,39 @@ class Mod:
         return got and got[2][: got[0] * got[0]]  # an animated strip's first frame
 
 
+def vanilla_texture(ref: str) -> tuple[int, int, list] | None:
+    """A texture of Minecraft's own (`minecraft:block/obsidian`), from the harness's prepared resources, else None."""
+    ns, _, rel = ref.partition(":") if ":" in ref else ("minecraft", "", ref)
+    for root in (ROOT, checkout.MAIN):  # a worktree may have a target/e2e of its own without resources
+        for path in sorted(root.glob(f"target/e2e/source/*/.local/horizon-client/*/assets/{ns}/textures/{rel}.png")):
+            return read_png(path)
+    return None
+
+
+def derived_problem(mod: "Mod", tex: str, ref: str, alpha: int) -> str | None:
+    """Why `tex` is not vanilla's `ref` drawn at `alpha` (0-255), which the original's renderer blends; None when it is.
+    Every pixel vanilla draws must have its exact colour and that alpha. Without prepared resources there is no
+    vanilla texture to compare with: then asset-map.json must say it was made from it."""
+    ours = mod.whole_texture(tex)
+    if ours is None:
+        return f"{tex} is no texture of this mod; the original draws vanilla's {ref} at alpha {alpha} of 255"
+    theirs = vanilla_texture(ref)
+    if theirs is None:
+        if any(p[3] not in (0, alpha) for p in ours[2]) or not any(p[3] for p in ours[2]):
+            return f"{tex} is not at alpha {alpha} of 255, as the original draws vanilla's {ref}"
+        rel = f"textures/{tex.partition(':')[2]}.png"
+        made = [c for c in mod.amap.get("copies", []) if str(c.get("out", "")).endswith(rel)]
+        if not any(str(c.get("derived_from", "")).split(" ")[0] == ref for c in made):
+            return f"asset-map.json does not say {tex} is derived_from {ref}"
+        return None
+    if ours[:2] != theirs[:2]:
+        return f"{tex} is {ours[0]}x{ours[1]}; vanilla's {ref} is {theirs[0]}x{theirs[1]}"
+    want = [(*q[:3], round(q[3] * alpha / 255)) for q in theirs[2]]
+    if any(tuple(p) != q and (p[3] or q[3]) for p, q in zip(ours[2], want)):
+        return f"{tex} is not vanilla's {ref} at alpha {alpha} of 255"
+    return None
+
+
 # What eloraam's sheets hold where no sprite is.
 UNUSED_TILE = (214, 127, 255)
 
@@ -606,7 +639,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         rel = f"content/assets/{ns}/textures/{path}.png"
         return rel in replaced
 
-    def check_face(name: str, label: str, tex: str | None, want: object) -> None:
+    def check_face(name: str, label: str, tex: str | None, want: object, alpha: int | None = None) -> None:
         if want == "drawn by the original's code":
             return  # no picture of it to compare with (a TextureFX)
         ref = parse_ref(want)
@@ -617,7 +650,10 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             problem(name, "model", "content-author", f"{label}: the model draws nothing there")
             return
         if isinstance(ref, str):
-            if tex != ref:
+            if alpha is not None:
+                if why := derived_problem(mod, tex, ref, alpha):
+                    problem(name, "texture", "asset-smith", f"{label}: {why}")
+            elif tex != ref:
                 problem(name, "texture", "content-author", f"{label} is {tex}; the original uses vanilla's {ref}")
             return
         if not tex.startswith("minecraft:") and is_replaced_tex(tex):
@@ -645,13 +681,13 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             really = f"; that file is sprite {got} of the sheet (swapped?)" if got is not None else ""
             problem(name, "texture", "asset-smith", f"{label}: {tex} is not {where}{really}")
 
-    def check_any(name: str, label: str, texs: list, refs: list) -> None:
+    def check_any(name: str, label: str, texs: list, refs: list, alpha: int | None = None) -> None:
         """Fine when one of the textures drawn there is one of the sprites; else the first problem."""
         first = None
         for tex in texs:
             for ref in refs:
                 mark = len(problems)
-                check_face(name, label, tex, ref)
+                check_face(name, label, tex, ref, alpha)
                 if len(problems) == mark:
                     return
                 first = first or problems[mark]
@@ -777,7 +813,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     for d in (HORIZONTAL if key == "side" else DIRS):
                         given.setdefault(d, want_faces[key])
             for d, ref in given.items():
-                check_any(name, f"face {d}", world_textures(d) or [None], [ref])
+                check_any(name, f"face {d}", world_textures(d) or [None], [ref], entry.get("face_alpha"))
         want_shape = entry.get("shape")
         if want_shape is not None and shape is not None:
             if want_shape == "full":

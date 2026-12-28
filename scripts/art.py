@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXED_SIZE = {"textures/mob_effect": 18}
 
 
-# ---------------------------------------------------------------- PNG (8-bit, non-interlaced)
+# ---------------------------------------------------------------- PNG (up to 8-bit, non-interlaced)
 
 def read_png(path: Path) -> tuple[int, int, list[tuple[int, int, int, int]]]:
     data = path.read_bytes()
@@ -63,11 +63,12 @@ def read_png(path: Path) -> tuple[int, int, list[tuple[int, int, int, int]]]:
             trns = chunk
         elif kind == b"IDAT":
             idat += chunk
-    if depth != 8 or interlace:
-        raise ValueError(f"{path}: only 8-bit, non-interlaced PNGs are supported (bit depth {depth})")
+    small = depth in (1, 2, 4) and ctype in (0, 3)  # vanilla's block textures: several pixels in a byte
+    if not (depth == 8 or small) or interlace:
+        raise ValueError(f"{path}: only non-interlaced PNGs of up to 8 bits are supported (bit depth {depth})")
     channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
     raw = zlib.decompress(idat)
-    stride = width * channels
+    stride = (width * channels * depth + 7) // 8
     rows, prev = [], bytearray(stride)
     for y in range(height):
         f = raw[y * (stride + 1)]
@@ -85,8 +86,12 @@ def read_png(path: Path) -> tuple[int, int, list[tuple[int, int, int, int]]]:
                 p = a + b - c
                 pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
                 line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
-        rows.append(line)
         prev = line
+        if small:
+            line = bytearray(line[x * depth // 8] >> (8 - depth - x * depth % 8) & (1 << depth) - 1 for x in range(width))
+            if ctype == 0:
+                line = bytearray(v * 255 // ((1 << depth) - 1) for v in line)
+        rows.append(line)
     pixels = []
     for line in rows:
         for x in range(width):
