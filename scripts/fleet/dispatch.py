@@ -46,7 +46,7 @@ import tracker
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import checkout  # noqa: E402
 import models
-from guard import STOP_FILE, TASK_BILLED, billed_tokens
+from guard import STOP_FILE, TASK_BILLED, billed_tokens, running_tasks
 
 ROOT = Path(__file__).resolve().parents[2]
 ROLES = ROOT / ".agents" / "agents"
@@ -265,6 +265,7 @@ def main() -> int:
     proven = proven_roles(args.mod)
     running: dict[str, Worker] = {}
     started: set[str] = set()
+    own: set[str] = set()  # every ticket this run ever started, also one to be started again
     needs: list[str] = []  # for the conductor
     person: list[str] = []  # for a person
     billed_total = 0
@@ -325,9 +326,16 @@ def main() -> int:
             break
         try:
             ready = [i for i in tracker.ready(args.mod) if i["id"] not in started and i["id"] not in running]
+            # A taken ticket stays open in the tracker: never start a second agent on one a subagent is working.
+            taken = {i["id"] for i in ready} & (set(running_tasks()) - own)
+            ready = [i for i in ready if i["id"] not in taken]
         except tracker.TrackerError as exc:
             person.append(f"tracker: {exc}")
             break
+        if taken and not ready and not running:
+            needs.append(f"{', '.join(sorted(taken))}: a subagent you started is working it; run fleet-dispatch again "
+                         "when it has reported")
+            continue
         if not ready and not running:
             print(f"[dispatch] No ticket of {args.mod} is ready; the conductor's next step.", flush=True)
             return 0
@@ -341,9 +349,11 @@ def main() -> int:
                     continue  # its role's first ticket runs alone: wait for the others to finish
                 running[issue["id"]] = start(args.mod, tool, current.model, issue, solo=True)
                 started.add(issue["id"])
+                own.add(issue["id"])
                 break
             running[issue["id"]] = start(args.mod, tool, current.model, issue, solo=False)
             started.add(issue["id"])
+            own.add(issue["id"])
         time.sleep(5)
 
     if person:

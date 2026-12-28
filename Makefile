@@ -414,9 +414,9 @@ make java-outline DIR=<decompiled> [GREP=<regex>] [ARGS=--classes|--consts]
 make java-show DIR=<decompiled> MEMBER=<Class#method|Class:120-180> / java-find DIR=<d> TEXT=<name>
                       One member's source / where a name occurs
 make hook-find TEXT="<words>" / hook-show NAME=<hook or host method>
+                      The engine's hooks and host methods that match / one's declaration, doc and uses in our mods
 make hooks-cargo MOD=<id> [CMD="test"]
                       cargo on the mod's hooks crate (test, "clippy --all-targets -- -D warnings"), also in a worktree
-                      The engine's hooks and host methods that match / one's declaration, doc and uses in our mods
 make version-sync [MOD=<id>] [ARGS=--check]
                       Changed mods/core one patch version ahead of their last commit (once; later work bundles in)
 make core-need MOD=<id> TITLE="<what>" [WHY="<why it is shared>"]
