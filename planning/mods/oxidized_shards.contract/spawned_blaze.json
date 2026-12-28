@@ -235,7 +235,7 @@
         {
           "ctl": [
             "command",
-            "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] at @s run tag @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..0.9,sort=nearest,limit=1] add ss_one"
+            "execute positioned {x} {y} {z} as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..32] at @s store result score @s ss_count if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},distance=..0.9]"
           ],
           "at": [
             0,
@@ -247,7 +247,7 @@
         {
           "ctl": [
             "command",
-            "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},tag=!ss_one,distance=..32]"
+            "execute store result score ss_n ss_count positioned {x} {y} {z} if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:blaze_rod\"}},scores={ss_count=1},distance=..32]"
           ],
           "at": [
             0,
@@ -262,12 +262,12 @@
             "scoreboard players get ss_n ss_count"
           ],
           "save": {
-            "name": "second",
+            "name": "alone",
             "regex": "has (-?\\d+)"
           }
         },
         {
-          "expect_value": "$second == 0"
+          "expect_value": "$alone == $blaze_rod"
         },
         {
           "ctl": [
