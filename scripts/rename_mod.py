@@ -24,6 +24,9 @@ import sys
 import tomllib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import checkout  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 MODS_ROOT = ROOT / "mods"
 PLANNING_MODS = ROOT / "planning" / "mods"
@@ -229,25 +232,35 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     self_path = Path(__file__).resolve()
     saved_path = SAVED_NAMES_PATH.resolve()
     repo_changed = 0
+    # The tracker is the main checkout's, shared by every worktree (scripts/checkout.py). From a worktree
+    # only this mod's own issues change there, and none while another conductor files reports.
+    issues, in_worktree = checkout.MAIN / "issues", checkout.MAIN.resolve() != ROOT.resolve()
+    labels = re.compile(rf"\b(?:mod|for):{re.escape(old_id)}\b(?!-)")
+
+    def own_issue(path: Path) -> bool:
+        item = issues / path.relative_to(issues).parts[0] / "item.md"
+        return item.is_file() and bool(labels.search(item.read_text(encoding="utf-8", errors="replace")))
+
     scan_roots = [
         ROOT / "crates",
         ROOT / "mods",
         ROOT / "scripts",
         ROOT / "planning",
-        ROOT / "issues",
         ROOT / "README.md",
         ROOT / "Makefile",
     ]
-    for sr in scan_roots:
-        if not sr.exists():
-            continue
-        files = [sr] if sr.is_file() else sorted(sr.rglob("*"))
+    # Whose issues they are is settled before any of them changes.
+    own = [p for p in sorted(issues.rglob("*")) if p.is_file() and (not in_worktree or own_issue(p))] \
+        if issues.is_dir() else []
+
+    def rewrite(files: list[Path], base: Path) -> None:
+        nonlocal repo_changed
         for p in files:
             if not p.is_file():
                 continue
             if p.resolve() in (self_path, saved_path):
                 continue
-            if any(part in skip_dirs for part in p.relative_to(ROOT).parts):
+            if any(part in skip_dirs for part in p.relative_to(base).parts):
                 continue
             # Already updated target_dir in step 3
             try:
@@ -265,7 +278,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
             updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
             # Avoid rewriting hyphenated issue slugs (e.g. buildcraft-1-spec) inside issues/
-            pat = rf"\b{re.escape(old_id)}\b(?!-)" if "issues" in p.relative_to(ROOT).parts else rf"\b{re.escape(old_id)}\b"
+            pat = rf"\b{re.escape(old_id)}\b(?!-)" if "issues" in p.relative_to(base).parts else rf"\b{re.escape(old_id)}\b"
             updated = undouble(re.sub(pat, new_id, updated), old_id, new_id)
             if old_display and old_display != new_display:
                 updated = updated.replace(old_display, new_display)
@@ -273,6 +286,12 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
                 repo_changed += 1
                 if not dry_run:
                     write_exact(p, updated)
+
+    for sr in scan_roots:
+        if sr.exists():
+            rewrite([sr] if sr.is_file() else sorted(sr.rglob("*")), ROOT)
+    with checkout.machine_lock("inbox"):
+        rewrite(own, checkout.MAIN)
     print(f"  updated {repo_changed} cross-repo file(s) (crates/, mods/, scripts/, planning/, issues/, README.md, Makefile)")
 
     # 6. Stamp release brand approval (required by scripts/release_plan.py)
@@ -306,7 +325,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             sp = ROOT / script_rel
             if sp.is_file():
                 subprocess.run([sys.executable, str(sp)], cwd=ROOT, check=False)
-        if shutil.which("issuectl"):
+        if shutil.which("issuectl") and not in_worktree:  # it repairs every issue, also other conductors'
             subprocess.run(["issuectl", "doctor", "--fix"], cwd=ROOT, check=False)
         print(f"Done! File future tickets/fixes against MOD={new_id} (all existing mod:{old_id} / for:{old_id} labels updated).")
 
