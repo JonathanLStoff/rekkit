@@ -31,6 +31,18 @@ impl mod_api::Hooks for SoulShards {
         spawned_mobs::register(r);
     }
 
+    fn block_changed(&self, level: &dyn LevelHost, event: &mut BlockChangedEvent) {
+        cage::block_changed(level, event);
+    }
+
+    fn chunk_unload(&self, _: &mut dyn ServerHost, event: &mut ChunkUnloadEvent<'_>) {
+        cage::chunk_unload(event);
+    }
+
+    fn level_unload(&self, _: &mut dyn ServerHost, event: &mut LevelUnloadEvent<'_>) {
+        cage::level_unload(event);
+    }
+
     fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
         collection::living_death(host, event)
     }

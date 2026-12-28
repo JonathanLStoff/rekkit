@@ -96,6 +96,30 @@ pub fn is_bat_season(month: u32, day: u32) -> bool {
     (month == 10 && day >= 20) || (month == 11 && day <= 3)
 }
 
+/// The month and the day of the month, both from 1, so many days after 1 January 1970.
+pub fn month_and_day(mut days: u64) -> (u32, u32) {
+    let mut year = 1970;
+    let leap = loop {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let length = 365 + u64::from(leap);
+        if days < length {
+            break leap;
+        }
+        days -= length;
+        year += 1;
+    };
+    let february = 28 + u64::from(leap);
+    let mut month = 1;
+    for length in [31, february, 31, 30, 31, 30, 31, 31, 30, 31, 30] {
+        if days < length {
+            break;
+        }
+        days -= length;
+        month += 1;
+    }
+    (month, days as u32 + 1)
+}
+
 /// The part of the moon that is lit, 0 to 1.
 pub fn moon_fullness(day_time: i64) -> f64 {
     let phase = day_time.div_euclid(DAY).rem_euclid(8);
@@ -593,6 +617,26 @@ mod tests {
             (12, 1, false),
         ] {
             assert_eq!(is_bat_season(month, day), season, "{month}-{day}");
+        }
+    }
+
+    #[test]
+    fn days_since_1970_give_the_date() {
+        for (days, date) in [
+            (0, (1, 1)),
+            (58, (2, 28)),
+            (59, (3, 1)),
+            (364, (12, 31)),
+            (365, (1, 1)),
+            // 2000 and 2024 are leap years.
+            (11_016, (2, 29)),
+            (19_782, (2, 29)),
+            (19_783, (3, 1)),
+            // 20 October and 3 November 2024.
+            (20_016, (10, 20)),
+            (20_030, (11, 3)),
+        ] {
+            assert_eq!(month_and_day(days), date, "day {days}");
         }
     }
 

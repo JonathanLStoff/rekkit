@@ -4,8 +4,8 @@
 //! there `souls::spawn_rules`'. This module reads the world for both.
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use chrono::Datelike;
 use mod_api::*;
 use rekkit_core::grid::BlockPos as CagePos;
 use rekkit_core::util::XorShift64;
@@ -19,6 +19,8 @@ use crate::{shard, spawned_mobs};
 const NAME: &str = "soul_cage";
 /// The block and its block entity.
 pub const ID: &str = "oxidized_shards:soul_cage";
+
+const THE_END: &str = "minecraft:the_end";
 
 /// What the client needs to draw the mob inside, under the names it is saved by. The special form
 /// is not drawn.
@@ -52,6 +54,37 @@ fn take(list: &mut Vec<Live>, dimension: &str, pos: [i32; 3]) -> Option<Live> {
         .iter()
         .position(|live| live.pos == pos && live.dimension == dimension)?;
     Some(list.swap_remove(index))
+}
+
+/// Forgets the cages of `dimension` in `chunk`.
+fn forget_chunk(list: &mut Vec<Live>, dimension: &str, chunk: [i32; 2]) {
+    list.retain(|live| {
+        let [x, _, z] = live.pos;
+        live.dimension != dimension || [x >> 4, z >> 4] != chunk
+    });
+}
+
+/// Forgets the cages of `dimension`.
+fn forget_level(list: &mut Vec<Live>, dimension: &str) {
+    list.retain(|live| live.dimension != dimension);
+}
+
+/// Forgets a cage whose block is gone, however it went.
+pub fn block_changed(level: &dyn LevelHost, event: &BlockChangedEvent) {
+    if event.old.block() == event.new.block() || level.state_block(event.old) != Some(ID) {
+        return;
+    }
+    let BlockPos { x, y, z } = event.pos;
+    take(&mut live(), event.dimension.key().id(), [x, y, z]);
+}
+
+pub fn chunk_unload(event: &ChunkUnloadEvent<'_>) {
+    forget_chunk(&mut live(), event.dimension, event.chunk);
+}
+
+/// A closing world tells only this, not its chunks' unloads.
+pub fn level_unload(event: &LevelUnloadEvent<'_>) {
+    forget_level(&mut live(), event.dimension);
 }
 
 /// The cage as saved, with the wait of the one in memory if that is still the same cage, and with
@@ -261,6 +294,12 @@ impl Spot<'_> {
     }
 }
 
+/// The sky's light for the spawn rules, where the level's own is `read`. The original's End had
+/// none; today's has it at full strength, which would keep endermen from spawning in the open.
+fn sky_light_in(dimension: &str, read: impl FnOnce() -> i32) -> i32 {
+    if dimension == THE_END { 0 } else { read() }
+}
+
 /// The cells a box reaches into.
 fn cells([min, max]: [[f64; 3]; 2]) -> impl Iterator<Item = [i32; 3]> {
     let low = min.map(|c| c.floor() as i32);
@@ -305,7 +344,7 @@ impl Place for Spot<'_> {
     }
 
     fn sky_light(&self) -> i32 {
-        self.light(LightLayer::Sky)
+        sky_light_in(self.level.dimension_id(), || self.light(LightLayer::Sky))
     }
 
     fn block_light(&self) -> i32 {
@@ -330,8 +369,12 @@ impl Place for Spot<'_> {
     }
 
     fn is_bat_season(&self) -> bool {
-        let today = chrono::Local::now();
-        spawn_rules::is_bat_season(today.month(), today.day())
+        // The UTC date, as std knows no time zone. The original took the computer's local date;
+        // a few hours' difference at the two ends of the season is accepted.
+        let now = SystemTime::now().duration_since(UNIX_EPOCH);
+        let (month, day) =
+            spawn_rules::month_and_day(now.map_or(0, |time| time.as_secs() / 86_400));
+        spawn_rules::is_bat_season(month, day)
     }
 
     fn slime_size(&self) -> u32 {
@@ -530,6 +573,121 @@ mod tests {
         })
     }
 
+    /// Whether a mob may appear in the cage's next wave.
+    fn makes_mobs(cage: &mut Cage) -> bool {
+        let mut rng = XorShift64::new(7);
+        cage.tick(true)
+            .is_some_and(|mut wave| wave.next_try(CagePos(0, 64, 0), 0, &mut rng).is_some())
+    }
+
+    /// Open grass under a clear noon sky, with nothing in the way.
+    struct Open {
+        dimension: &'static str,
+    }
+
+    impl Place for Open {
+        fn has_collision(&self) -> bool {
+            false
+        }
+        fn has_liquid(&self) -> bool {
+            false
+        }
+        fn has_entity(&self) -> bool {
+            false
+        }
+        fn sky_light(&self) -> i32 {
+            sky_light_in(self.dimension, || 15)
+        }
+        fn block_light(&self) -> i32 {
+            0
+        }
+        fn sky_darkening(&self) -> i32 {
+            0
+        }
+        fn is_thundering(&self) -> bool {
+            false
+        }
+        fn is_peaceful(&self) -> bool {
+            false
+        }
+        fn is_flat(&self) -> bool {
+            false
+        }
+        fn is_bat_season(&self) -> bool {
+            false
+        }
+        fn slime_size(&self) -> u32 {
+            1
+        }
+        fn is_nether(&self) -> bool {
+            false
+        }
+        fn biome(&self) -> String {
+            self.dimension.to_owned()
+        }
+        fn is_slime_chunk(&self) -> bool {
+            false
+        }
+        fn block_below(&self) -> String {
+            "minecraft:grass_block".to_owned()
+        }
+        fn player_distance(&self) -> Option<f64> {
+            None
+        }
+        fn y(&self) -> i32 {
+            64
+        }
+        fn day_time(&self) -> i64 {
+            6000
+        }
+        fn is_enemy(&self, _: &str) -> bool {
+            false
+        }
+        fn is_animal(&self, _: &str) -> bool {
+            false
+        }
+    }
+
+    #[test]
+    fn the_end_has_no_sky_light() {
+        let mut rng = XorShift64::new(7);
+        for (dimension, enderman, cow) in
+            [(THE_END, true, false), ("minecraft:overworld", false, true)]
+        {
+            let place = Open { dimension };
+            for tier in 1..=4 {
+                for (kind, passes) in [("minecraft:enderman", enderman), ("minecraft:cow", cow)] {
+                    let all = (0..50)
+                        .all(|_| spawn_rules::may_spawn(kind, tier, &place, &mut rng) == passes);
+                    assert!(all, "{kind} in {dimension}, tier {tier}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unloaded_cages_are_forgotten() {
+        let at = |dimension, pos| Live {
+            dimension,
+            pos,
+            cage: Some(filled(5)),
+            signal: None,
+        };
+        let overworld = "minecraft:overworld";
+        let mut list = vec![
+            at(overworld, [-1, 64, 15]),
+            at(overworld, [0, 64, 15]),
+            at(THE_END, [-16, 64, 0]),
+        ];
+        forget_chunk(&mut list, overworld, [-1, 0]);
+        let left: Vec<_> = list.iter().map(|live| (live.dimension, live.pos)).collect();
+        assert_eq!(left, [(overworld, [0, 64, 15]), (THE_END, [-16, 64, 0])]);
+        forget_level(&mut list, overworld);
+        assert_eq!(list.len(), 1);
+        assert!(take(&mut list, THE_END, [-16, 64, 0]).is_some());
+        assert!(list.is_empty());
+    }
+
     /// The cage as it comes back from its saved data.
     fn reloaded(cage: &Cage) -> Cage {
         let mut to = rekkit_core::hooks::ModBlockEntity::default();
@@ -560,7 +718,7 @@ mod tests {
             let live = known(Some(cage.clone()), Some(signal));
             let mut now = current(reloaded(&cage), live);
             assert_eq!(now.signal, signal);
-            assert_eq!(now.tick(true).is_some(), !signal);
+            assert_eq!(makes_mobs(&mut now), !signal);
         }
         assert!(current(reloaded(&cage), known(None, Some(true))).signal);
     }

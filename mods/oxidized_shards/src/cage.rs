@@ -82,8 +82,9 @@ impl Cage {
     }
 
     /// One tick. `player_near` is whether a player is within [`PLAYER_RANGE`]. A wave that finds
-    /// no player or is stopped by the signal is lost: the whole delay runs again. Without a
-    /// player the tick itself is not counted either, so that wait is one tick longer.
+    /// no player is lost: the whole delay runs again, and one tick more, as this one is not
+    /// counted. A wave under a signal that stops it is given all the same: it has no try, but a
+    /// full crowd costs it the tick like any other.
     ///
     /// Hand a wave to [`Cage::end_wave`] when it is over.
     pub fn tick(&mut self, player_near: bool) -> Option<Wave> {
@@ -97,8 +98,8 @@ impl Cage {
         }
         self.counter += 1;
 
-        let stopped = tier == MAX_TIER && self.signal;
-        (due && !stopped).then(|| Wave::new(tier))
+        let silenced = tier == MAX_TIER && self.signal;
+        due.then(|| Wave::new(tier, silenced))
     }
 
     /// Ends the wave that this tick's [`Cage::tick`] gave. If the crowd or the cap stopped it, even
@@ -167,15 +168,18 @@ pub struct Wave {
     tier: u32,
     /// Tries left.
     left: u32,
+    /// Whether the signal keeps its mobs from appearing.
+    silenced: bool,
     /// Whether the crowd or the cap stopped it.
     lost: bool,
 }
 
 impl Wave {
-    fn new(tier: u32) -> Self {
+    fn new(tier: u32, silenced: bool) -> Self {
         Self {
             tier,
             left: mob_count(tier),
+            silenced,
             lost: false,
         }
     }
@@ -186,9 +190,10 @@ impl Wave {
     }
 
     /// Stops the wave if [`MOB_CAP`] is reached; to be asked before the first try. `cage_mobs`
-    /// counts the living cage-made mobs [`in_cap_range`]; it is called only for a tier with a cap.
+    /// counts the living cage-made mobs [`in_cap_range`]; it is called only for a tier with a cap,
+    /// and not for a wave that makes no mobs because of the signal.
     pub fn check_cap(&mut self, cage_mobs: impl FnOnce() -> u32) {
-        if self.persistent() && cage_mobs() >= MOB_CAP {
+        if self.persistent() && !self.silenced && cage_mobs() >= MOB_CAP {
             self.lose();
         }
     }
@@ -217,6 +222,11 @@ impl Wave {
         }
         if crowd >= self.crowd_limit() {
             self.lose();
+            return None;
+        }
+        if self.silenced {
+            // No mob joins the crowd, so counting it once answers for every try.
+            self.left = 0;
             return None;
         }
         self.left -= 1;
@@ -275,9 +285,11 @@ mod tests {
         cage
     }
 
-    /// The ticks, counted from 1, in which the cage makes a wave.
+    /// The ticks, counted from 1, in which the cage makes a wave that may have mobs.
     fn waves(cage: &mut Cage, ticks: u32, near: bool) -> Vec<u32> {
-        (1..=ticks).filter(|_| cage.tick(near).is_some()).collect()
+        (1..=ticks)
+            .filter(|_| cage.tick(near).is_some_and(|wave| !wave.silenced))
+            .collect()
     }
 
     /// Runs a wave in which every try gives a mob; returns the mobs it made.
@@ -420,6 +432,20 @@ mod tests {
     }
 
     #[test]
+    fn a_full_crowd_costs_a_tick_more_under_a_signal_too() {
+        let mut rng = XorShift64::new(7);
+        for (crowd, next) in [(0, 40), (11, 40), (12, 41), (u32::MAX, 41)] {
+            let mut cage = filled(5, true);
+            let mut wave = cage.tick(true).unwrap();
+            wave.check_cap(|| unreachable!("a silenced wave adds no mobs"));
+            assert_eq!(wave.next_try(POS, crowd, &mut rng), None);
+            cage.end_wave(&wave);
+            cage.signal = false;
+            assert_eq!(waves(&mut cage, 41, true), [next], "crowd {crowd}");
+        }
+    }
+
+    #[test]
     fn a_tier_5_cage_filled_under_a_signal_has_no_first_wave() {
         assert!(waves(&mut filled(5, true), 100, true).is_empty());
         assert!(filled(4, true).tick(true).is_some());
@@ -472,7 +498,7 @@ mod tests {
         let mut heights = [0; 3];
         let mut west = 0;
         for _ in 0..1000 {
-            let t = Wave::new(1).next_try(POS, 0, &mut rng).unwrap();
+            let t = Wave::new(1, false).next_try(POS, 0, &mut rng).unwrap();
             assert!((t.x - 10.0).abs() < 4.0 && (t.z + 20.0).abs() < 4.0);
             assert!((0.0..=360.0).contains(&t.yaw));
             heights[(t.y - 63.0) as usize] += 1;
