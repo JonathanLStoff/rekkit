@@ -6,15 +6,15 @@ status: open
 priority: low
 labels:
 - mod
-- mod:obsidian_pressure_plates
+- mod:oxidized_pressure_plates
 - needs:rekkit_core
-- path:mods/obsidian_pressure_plates
+- path:mods/oxidized_pressure_plates
 - tier:Std
 - wave:3
 beads_id: rk-ngyf
 ---
 
-# obsidian_pressure_plates
+# oxidized_pressure_plates
 
 rk-dy0
 
