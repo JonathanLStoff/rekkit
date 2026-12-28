@@ -20,6 +20,8 @@ const HIGH: [f64; 3] = [0.875, 0.25, 0.875];
 const CLICK: &str = "minecraft:block.stone_pressure_plate.click_on";
 const VOLUME: f32 = 0.3;
 const FENCES: &str = "minecraft:fences";
+/// The creative tab that lists the plates.
+const TAB: &str = "minecraft:redstone_blocks";
 
 type Pos = [i32; 3];
 
@@ -40,6 +42,7 @@ const fn plate(name: &'static str, kind: Kind, silent: bool) -> Plate {
     Plate { name, kind, silent }
 }
 
+/// In the order of the creative tab.
 const PLATES: [Plate; 8] = [
     plate("obsidian_pressure_plate", Kind::Obsidian, false),
     plate("shrouded_obsidian_pressure_plate", Kind::Obsidian, false),
@@ -218,6 +221,28 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
+/// Puts the plates at the end of vanilla's Redstone tab.
+pub fn edit_creative_mode_tab_contents(
+    host: &dyn Host,
+    event: &mut EditCreativeModeTabContentsEvent<'_>,
+) {
+    let stacks = creative_items(&event.tab.to_string())
+        .into_iter()
+        .filter_map(|id| host.item_key(&Identifier::parse(&id).ok()?))
+        .map(ItemStack::of);
+    event
+        .edits
+        .extend(stacks.map(|stack| CreativeTabEdit::Append { stack }));
+}
+
+/// The items to append to the creative tab `tab`, in order.
+fn creative_items(tab: &str) -> Vec<String> {
+    let plates = PLATES.iter().filter(|_| tab == TAB);
+    plates
+        .map(|plate| format!("{NAMESPACE}{}", plate.name))
+        .collect()
+}
+
 #[mod_api::horizon_part]
 impl BlockPart for Part {
     fn entity_inside(&self, level: &mut dyn LevelRandomHost, event: &mut EntityInsideEvent<'_>) {
@@ -286,6 +311,23 @@ mod tests {
         }
         assert_eq!(plate_of("minecraft:stone_pressure_plate"), None);
         assert_eq!(plate_of("other:mossy_pressure_plate"), None);
+    }
+
+    #[test]
+    fn the_redstone_tab_lists_the_plates_in_the_original_order() {
+        let order = [
+            "obsidian_pressure_plates:obsidian_pressure_plate",
+            "obsidian_pressure_plates:shrouded_obsidian_pressure_plate",
+            "obsidian_pressure_plates:silent_obsidian_pressure_plate",
+            "obsidian_pressure_plates:shrouded_silent_obsidian_pressure_plate",
+            "obsidian_pressure_plates:mossy_pressure_plate",
+            "obsidian_pressure_plates:shrouded_mossy_pressure_plate",
+            "obsidian_pressure_plates:silent_mossy_pressure_plate",
+            "obsidian_pressure_plates:shrouded_silent_mossy_pressure_plate",
+        ];
+        assert_eq!(creative_items("minecraft:redstone_blocks"), order);
+        assert!(creative_items("minecraft:building_blocks").is_empty());
+        assert!(creative_items("minecraft:search").is_empty());
     }
 
     #[test]

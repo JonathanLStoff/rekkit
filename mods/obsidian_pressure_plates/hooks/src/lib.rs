@@ -22,4 +22,12 @@ impl mod_api::Hooks for ObsidianPressurePlates {
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         plate::stopped();
     }
+
+    fn edit_creative_mode_tab_contents(
+        &self,
+        host: &dyn Host,
+        event: &mut EditCreativeModeTabContentsEvent<'_>,
+    ) {
+        plate::edit_creative_mode_tab_contents(host, event);
+    }
 }
