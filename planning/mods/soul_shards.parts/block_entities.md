@@ -86,7 +86,7 @@ A pipe therefore fills the input first (essence too, if the input is empty), and
 
 ### Soul crystal look
 `TESRSoulTower#drawCrystal`, `ModelSoulTower`. The same cube drawn three times (a = 0, 1, 2), with `crystal.png` (64 x 32), alpha blending, brightness 220. `t` is the player's age in ticks; the random numbers come from a generator seeded each frame with `x * y + z` of the block, so they are constant for a crystal.
-- Model: a 16-pixel cube from (-16, -16, 0), pivot (0, 32, 0), mirrored, turned 0.7071 rad about x and about z.
+- Model: a 16-pixel cube from (-16, -16, 0), pivot (0, 32, 0), not mirrored (the Java sets the flag after adding the box), turned 0.7071 rad about x and about z.
 - Each layer: moved to (0.5, bob, 0.5) of the block, bob = `sin(t / 14) * 0.066`; turned about y by `(nextInt(5) + 45) * a + partial tick + t % 360` degrees (1 a tick); scaled `0.35 + r * 0.05`, `0.9 + r * 0.1`, `0.35 + r * 0.05`, each r a new `nextFloat`.
 - Colour: red and blue `0.9 + p`, green `0.2 + p`, p = `sin(t / (10 + a)) * 0.1`: pink, each layer pulsing at its own pace.
 - Port: `block_entity_submit`, `register_layer_definitions` or a `ModelPart` with `keep_model`. The random numbers are Java's `Random`: a small port of it gives each crystal its own look.
