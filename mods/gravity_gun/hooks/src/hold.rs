@@ -3,6 +3,8 @@
 use crate::gun::play_at;
 use crate::held::{holding, move_to_hold_point};
 use crate::held_gun::is_gun;
+use crate::pull;
+use crate::thrown;
 use gravity::rules::{fireball_acceleration, hold_point};
 use mod_api::*;
 
@@ -20,13 +22,12 @@ const FIREBALLS: [&str; 4] = [
     "minecraft:wither_skull",
 ];
 
-/// What decides whether a holder, who is in the world, keeps what they hold.
+/// What decides whether a holder keeps what they hold, when both are in the same level.
+/// The held thing's health does not: a dying mob hangs until it is removed.
 #[derive(Clone, Copy, Debug)]
 struct Grip {
     holder_alive: bool,
     gun_in_hand: bool,
-    /// The held thing is alive and in the holder's level.
-    thing_there: bool,
     /// The holder rides the held thing.
     ridden: bool,
     /// How far a held enderman is from the hold point; None for anything else.
@@ -37,7 +38,6 @@ impl Grip {
     fn holds(self) -> bool {
         self.holder_alive
             && self.gun_in_hand
-            && self.thing_there
             && !self.ridden
             && self.enderman_off.is_none_or(|off| off <= ENDERMAN_ESCAPE)
     }
@@ -61,7 +61,10 @@ pub fn server_tick(host: &mut dyn ServerHost, event: &ServerTickEvent<'_>) {
 
 /// Runs once a tick when everything held has been moved: the pull and the thrown things
 /// are done from here.
-fn after_holding(_host: &mut dyn ServerHost) {}
+fn after_holding(host: &mut dyn ServerHost) {
+    pull::tick(host);
+    thrown::tick(host);
+}
 
 /// Asks for each entity's tick only while something is held.
 pub fn entity_tick_listened(event: &mut EntityTickListenedEvent) {
@@ -95,11 +98,26 @@ pub fn drop(host: &mut dyn ServerHost, holder: EntityRef, with_sound: bool) {
     let Some(uuid) = holder.uuid(host) else {
         return;
     };
+    send_off_fireball(host, uuid);
     if let_go(host, uuid)
         && with_sound
         && let Some(level) = holder.level(&*host)
     {
         play_at(host, holder, level, DROP_SOUND);
+    }
+}
+
+/// Speeds up the fireball `holder` holds, if it is one. Only a drop does: one let go for
+/// another reason just keeps its velocity.
+fn send_off_fireball(host: &mut dyn ServerHost, holder: u128) {
+    let held = holding().held_by(holder);
+    // The engine keeps a fireball going along its velocity, but has no call for its
+    // acceleration: it gets the first tick of the original's here.
+    if let Some((_, entity)) = held.and_then(|thing| find(&*host, thing))
+        && is_one_of(&*host, entity, &FIREBALLS)
+        && let Some(velocity) = entity.velocity(&*host)
+    {
+        entity.push(host, fireball_acceleration(velocity));
     }
 }
 
@@ -112,18 +130,11 @@ fn let_go(host: &mut dyn ServerHost, holder: u128) -> bool {
     // In any level: it may be let go because it is in another one.
     if let Some((_, entity)) = find(&*host, thing) {
         entity.set_portal_cooldown(host, 0);
-        // The engine keeps a fireball going along its velocity, but has no call for its
-        // acceleration: it gets the first tick of the original's here.
-        if is_one_of(&*host, entity, &FIREBALLS)
-            && let Some(velocity) = entity.velocity(&*host)
-        {
-            entity.push(host, fireball_acceleration(velocity));
-        }
     }
     true
 }
 
-fn find(host: &dyn ServerHost, uuid: u128) -> Option<(LevelRef, EntityRef)> {
+pub fn find(host: &dyn ServerHost, uuid: u128) -> Option<(LevelRef, EntityRef)> {
     host.levels().list_levels().into_iter().find_map(|level| {
         let entity = level.entity_by_uuid(host, EntityUuid(uuid))?;
         Some((level, entity))
@@ -141,6 +152,7 @@ fn hold(host: &mut dyn ServerHost, holder: u128, thing: u128) -> bool {
     let Some((level, holder)) = find(&*host, holder) else {
         return false;
     };
+    // Finds a dying mob too, but nothing removed or in another level.
     let Some(entity) = level.entity_by_uuid(&*host, EntityUuid(thing)) else {
         return false;
     };
@@ -164,7 +176,6 @@ fn grip(host: &dyn ServerHost, holder: EntityRef, entity: EntityRef) -> Grip {
     Grip {
         holder_alive: holder.is_alive(host) == Some(true),
         gun_in_hand,
-        thing_there: entity.is_alive(host) == Some(true),
         ridden: holder.vehicle(host) == Some(entity),
         enderman_off,
     }
@@ -176,7 +187,7 @@ fn off_hold_point(host: &dyn ServerHost, holder: EntityRef, entity: EntityRef) -
     Some(distance(entity.position(host)?, point))
 }
 
-fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
+pub fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
     (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>().sqrt()
 }
 
@@ -187,7 +198,6 @@ mod tests {
     const HELD: Grip = Grip {
         holder_alive: true,
         gun_in_hand: true,
-        thing_there: true,
         ridden: false,
         enderman_off: None,
     };
@@ -206,10 +216,6 @@ mod tests {
             },
             Grip {
                 gun_in_hand: false,
-                ..HELD
-            },
-            Grip {
-                thing_there: false,
                 ..HELD
             },
             Grip {

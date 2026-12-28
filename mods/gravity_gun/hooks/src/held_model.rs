@@ -57,7 +57,11 @@ mod tests {
 
     #[test]
     fn other_properties_are_left_alone() {
-        for name in ["minecraft:broken", "other:custom_model", "gravity_gun:other"] {
+        for name in [
+            "minecraft:broken",
+            "other:custom_model",
+            "gravity_gun:other",
+        ] {
             assert_eq!(answer(name, ClientSettings::default), None);
         }
     }

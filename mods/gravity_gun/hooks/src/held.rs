@@ -2,6 +2,7 @@
 //!
 //! Everything is keyed by UUID: an entity's handle goes stale when it changes level.
 
+use crate::flying_block;
 use gravity::rules::{HOLD_DISTANCE, hold_point};
 use mod_api::*;
 use std::collections::{HashMap, HashSet};
@@ -86,6 +87,24 @@ pub fn server_stopped() {
     *holding() = Holding::default();
 }
 
+/// From a flying block's feet to its middle.
+const BLOCK_MIDDLE: f64 = 0.4625;
+
+/// Where the guns measure the distance to `entity` from: its position, but a flying
+/// block's middle, which is its position in the original.
+pub fn measured_position(host: &dyn ServerHost, entity: EntityRef) -> Option<[f64; 3]> {
+    let kind = entity.kind(host)?.id(host);
+    Some(measured_from(&kind, entity.position(host)?))
+}
+
+fn measured_from(kind: &str, [x, y, z]: [f64; 3]) -> [f64; 3] {
+    if kind == flying_block::KIND {
+        [x, y + BLOCK_MIDDLE, z]
+    } else {
+        [x, y, z]
+    }
+}
+
 fn too_far(position: [f64; 3], point: [f64; 3]) -> bool {
     let squared: f64 = (0..3).map(|i| (position[i] - point[i]).powi(2)).sum();
     squared > HOLD_DISTANCE * HOLD_DISTANCE
@@ -105,16 +124,16 @@ fn way_to(point: [f64; 3], position: [f64; 3], [low, high]: [[f64; 3]; 2]) -> [f
 ///
 /// False when either is gone or the engine does not move this kind of entity.
 pub fn move_to_hold_point(host: &mut dyn ServerHost, holder: EntityRef, entity: EntityRef) -> bool {
-    let (Some(feet), Some(eyes), Some([yaw, pitch]), Some(position)) = (
+    let (Some(feet), Some(eyes), Some([yaw, pitch]), Some(measured)) = (
         holder.position(&*host),
         holder.eye_position(&*host),
         holder.rotation(&*host),
-        entity.position(&*host),
+        measured_position(&*host, entity),
     ) else {
         return false;
     };
     let point = hold_point(eyes, yaw.into(), pitch.into());
-    if too_far(position, point) && !entity.teleport_to(host, feet, None) {
+    if too_far(measured, point) && !entity.teleport_to(host, feet, None) {
         return false;
     }
     // Read again: the thing may just have moved.
@@ -196,6 +215,16 @@ mod tests {
             way_to([3.0, 66.0, -1.0], [0.0, 64.0, 0.0], bounds),
             [3.0, 1.5, -1.0]
         );
+    }
+
+    #[test]
+    fn a_flying_block_is_measured_from_its_middle() {
+        let feet = [1.0, 64.0, -2.0];
+        assert_eq!(
+            measured_from("gravity_gun:block", feet),
+            [1.0, 64.4625, -2.0]
+        );
+        assert_eq!(measured_from("minecraft:pig", feet), feet);
     }
 
     #[test]

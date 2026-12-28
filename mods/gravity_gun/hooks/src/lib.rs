@@ -2,9 +2,6 @@
 //!
 //! Each hook only forwards to the module that owns it; the behaviour goes there.
 
-// The modules are laid out before the hooks that call them: drop this with the last of those.
-#![allow(dead_code)]
-
 mod block_look;
 mod flying_block;
 mod gun;
@@ -15,8 +12,11 @@ mod held_pose;
 mod hold;
 mod keys;
 mod kick;
+mod lightning;
+mod pull;
 mod settings;
 mod targeting;
+mod thrown;
 
 use mod_api::*;
 
@@ -154,6 +154,15 @@ impl mod_api::Hooks for GravityGun {
         event: &mut EntityTickPreEvent<'_>,
     ) -> Flow {
         hold::entity_tick_pre(host, event)
+    }
+
+    fn entity_struck_by_lightning(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityStruckByLightningEvent,
+    ) -> Flow {
+        lightning::entity_struck_by_lightning(host, event);
+        Flow::Continue
     }
 
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {

@@ -1,7 +1,7 @@
 //! The two guns: which blocks they take, picking up and launching.
 
 use crate::flying_block::take_block;
-use crate::held::{Thrown, holding};
+use crate::held::{Thrown, holding, measured_position};
 use crate::settings::settings;
 use crate::targeting::{Target, can_grab, look_target};
 use gravity::rules::{block_allowed, fuel_cost, fuel_plan, launch_velocity};
@@ -16,7 +16,7 @@ const MAIN_SLOTS: u32 = 36;
 const LAUNCH_RANGE: f64 = 10.0;
 const SUPERCHARGED_LAUNCH_RANGE: f64 = 15.0;
 
-const PICK_UP_SOUND: &str = "gravity_gun:pickup";
+pub const PICK_UP_SOUND: &str = "gravity_gun:pickup";
 const LAUNCH_SOUND: &str = "gravity_gun:fire";
 const GUN_VOLUME: f32 = 0.3;
 
@@ -86,12 +86,27 @@ fn can_take_block(
         && has_shape(host, level, pos).unwrap_or(false)
 }
 
-fn has_shape(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<bool> {
+/// Whether the block at `pos` is a full cube to the guns. A piston never is, not even a
+/// retracted one, which the engine calls solid.
+pub fn is_full_cube(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<bool> {
     let state = level.block_state(host, pos)?;
+    let text = host.block_state_string(state)?;
+    Some(!is_piston(&text) && host.block_states().is_solid_render(state) == Some(true))
+}
+
+/// Whether a block state's text is that of a piston's base.
+fn is_piston(state: &str) -> bool {
+    matches!(
+        state.split('[').next(),
+        Some("minecraft:piston" | "minecraft:sticky_piston")
+    )
+}
+
+fn has_shape(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<bool> {
     let block = level.block(host, pos)?;
     let in_tag = |tag| host.block_in_tag(block, tag) == Some(true);
     Some(
-        host.block_states().is_solid_render(state) == Some(true)
+        is_full_cube(host, level, pos)?
             || (settings().grab_chests && in_tag(CHEST_TYPE))
             || in_tag(GRABABLE_SHAPES),
     )
@@ -157,6 +172,11 @@ fn settle(host: &mut dyn ServerHost, holder: EntityRef, bill: Bill) -> bool {
 /// when there is not enough; always true when it is free.
 pub fn pay(host: &mut dyn ServerHost, holder: EntityRef, launch: bool) -> bool {
     bill(&*host, holder, launch).is_some_and(|bill| settle(host, holder, bill))
+}
+
+/// Whether `holder` has the fuel for a pick up, or needs none. Takes nothing.
+pub fn can_pay(host: &dyn ServerHost, holder: EntityRef) -> bool {
+    bill(host, holder, false).is_some()
 }
 
 /// Picks up what `living`, a player or a mob with a gun, looks at. A player who looks at
@@ -266,7 +286,7 @@ fn launch(
     let push = launch_velocity(
         living.position(&*host)?,
         living.eye_position(&*host)?,
-        target.position(&*host)?,
+        measured_position(&*host, target)?,
         std::array::from_fn(|i| (low[i] + high[i]) / 2.0),
         supercharged,
     );
@@ -309,7 +329,7 @@ fn launch(
 
 /// Whether `entity` stands on something or ran into something on its last move. Only living
 /// things tell the latter.
-fn touches(host: &dyn ServerHost, entity: EntityRef) -> bool {
+pub fn touches(host: &dyn ServerHost, entity: EntityRef) -> bool {
     [
         entity.on_ground(host),
         entity.horizontal_collision(host),
@@ -319,18 +339,29 @@ fn touches(host: &dyn ServerHost, entity: EntityRef) -> bool {
 }
 
 /// What is held when `living` aims at `entity`: what it rides, if anything. That one is not
-/// checked by the settings, but it is never what `living` rides too.
+/// checked by the settings.
 fn entity_to_hold(
     host: &dyn ServerHost,
     living: EntityRef,
     entity: EntityRef,
 ) -> Option<EntityRef> {
-    let mount = entity.vehicle(host);
-    if mount == Some(living) || !can_grab(host, entity) {
+    let held = entity_or_mount(living, living.vehicle(host), entity, entity.vehicle(host))?;
+    can_grab(host, entity).then_some(held)
+}
+
+/// `entity`, or its `mount` when it has one. None when `living` and `entity` ride one
+/// another, or the same thing.
+fn entity_or_mount<E: PartialEq>(
+    living: E,
+    ridden: Option<E>,
+    entity: E,
+    mount: Option<E>,
+) -> Option<E> {
+    if ridden.as_ref() == Some(&entity) || mount.as_ref() == Some(&living) {
         return None;
     }
     let held = mount.unwrap_or(entity);
-    (living.vehicle(host) != Some(held)).then_some(held)
+    (ridden.as_ref() != Some(&held)).then_some(held)
 }
 
 #[cfg(test)]
@@ -345,5 +376,37 @@ mod tests {
             [pair("type", "top"), pair("waterlogged", "false")]
         );
         assert!(properties("minecraft:stone").is_empty());
+    }
+
+    #[test]
+    fn only_a_pistons_base_is_a_piston() {
+        assert!(is_piston("minecraft:piston[extended=false,facing=up]"));
+        assert!(is_piston(
+            "minecraft:sticky_piston[extended=true,facing=up]"
+        ));
+        assert!(!is_piston("minecraft:piston_head[facing=up]"));
+        assert!(!is_piston("minecraft:stone"));
+    }
+
+    #[test]
+    fn a_rider_is_held_by_its_mount() {
+        assert_eq!(entity_or_mount("ann", None, "pig", None), Some("pig"));
+        assert_eq!(
+            entity_or_mount("ann", None, "pig", Some("cart")),
+            Some("cart")
+        );
+    }
+
+    #[test]
+    fn what_the_holder_rides_or_carries_is_not_held() {
+        // Also when the pig itself sits in something.
+        for mount in [None, Some("cart")] {
+            assert_eq!(entity_or_mount("ann", Some("pig"), "pig", mount), None);
+        }
+        assert_eq!(entity_or_mount("ann", None, "pig", Some("ann")), None);
+        assert_eq!(
+            entity_or_mount("ann", Some("cart"), "pig", Some("cart")),
+            None
+        );
     }
 }

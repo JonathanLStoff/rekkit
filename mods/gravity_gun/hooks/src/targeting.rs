@@ -56,7 +56,7 @@ fn inside(point: [f64; 3], [low, high]: [[f64; 3]; 2], border: f64) -> bool {
 }
 
 /// How far `entity`'s box is grown for the look, or None when a look passes through it.
-fn border(host: &dyn ServerHost, entity: EntityRef) -> Option<f64> {
+pub fn border(host: &dyn ServerHost, entity: EntityRef) -> Option<f64> {
     let kind = entity.kind(host)?.id(host);
     // The dragon itself is not hit, its parts are. They share its type.
     if NOT_PICKED.contains(&kind.as_str()) || entity.is_multipart(host)? {
@@ -108,7 +108,7 @@ fn look(host: &dyn ServerHost, living: EntityRef, range: f64) -> Option<Target> 
                 .map(|hit| (hit.entity, hit.distance)),
         );
     }
-    // The trace leaves out the boxes it starts in.
+    // The trace leaves out the boxes it starts in. Neither gives spectators.
     let around = level.entities_in(
         host,
         eyes.map(|at| at - FIREBALL_BORDER),
