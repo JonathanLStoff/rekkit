@@ -755,7 +755,9 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
 
     def near(v):
         if isinstance(v, str):
-            return v.replace("sort=nearest", here)
+            # A selector with a distance of its own says where it looks; a second one is refused by the game.
+            return re.sub(r"@[a-z]\[(?:[^\[\]]|\[[^\[\]]*\])*\]",
+                          lambda m: m[0] if "distance=" in m[0] else m[0].replace("sort=nearest", here), v)
         if isinstance(v, list):
             return [near(e) for e in v]
         return {k: near(e) for k, e in v.items()} if isinstance(v, dict) else v
