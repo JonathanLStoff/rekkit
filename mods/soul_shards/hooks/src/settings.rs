@@ -20,10 +20,6 @@ static BETWEEN_TIERS: AtomicI32 = AtomicI32::new(DEFAULT);
 pub fn register(_: &mut dyn Registrar) {}
 
 /// The souls a shard gains from a spawner.
-#[expect(
-    dead_code,
-    reason = "shard.rs calls it once the shard's spawner use is written"
-)]
 pub fn between_tiers() -> i32 {
     BETWEEN_TIERS.load(Ordering::Relaxed)
 }

@@ -59,6 +59,10 @@ impl mod_api::Hooks for SoulShards {
         crystal::register_special_model_renderer(context, event);
     }
 
+    fn tags_updated(&self, host: HostSide, event: &mut TagsUpdatedEvent) {
+        forge::tags_updated(host, event);
+    }
+
     fn register_configs(&self, host: HostSide, event: &mut RegisterConfigsEvent<'_>) {
         settings::register_configs(host, event);
     }
