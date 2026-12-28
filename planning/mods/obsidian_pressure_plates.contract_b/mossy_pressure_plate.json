@@ -1,0 +1,1292 @@
+{
+  "id": "mossy_pressure_plate",
+  "name": "Pressure Plate",
+  "java": "BlockMultiPressurePlate meta 4, pressed 5 (EnumPlates.MOSSY)",
+  "shape": [
+    1,
+    0,
+    1,
+    15,
+    1,
+    15
+  ],
+  "facing": "none",
+  "faces": {
+    "top": "minecraft:block/mossy_cobblestone",
+    "bottom": "minecraft:block/mossy_cobblestone",
+    "side": "minecraft:block/mossy_cobblestone"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "mossy_pressure_plate: a player, an item and a bat leave it up, a pig presses it",
+      "for": [
+        "mossy_pressure_plate"
+      ],
+      "level": 4,
+      "covers": [
+        "pressed by a mob on it, never by a player or a dropped item"
+      ],
+      "area": [
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            2.5,
+            1,
+            2.5
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:player,x={x},y={y},z={z},dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2.5,
+            1,
+            2.5
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1},PickupDelay:32767s,Motion:[0.0,0.0,0.0]}"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "summon": "minecraft:bat",
+          "at": [
+            2.5,
+            1,
+            2.5
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"opp_b\"]}"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:bat,x={x},y={y},z={z},dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2.5,
+            1,
+            2.5
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"opp_b\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:pig,x={x},y={y},z={z},dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=true]",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        }
+      ]
+    },
+    {
+      "name": "mossy_pressure_plate: lights a lamp beside it and one beside the block below",
+      "for": [
+        "mossy_pressure_plate"
+      ],
+      "level": 4,
+      "covers": [
+        "while pressed lights redstone beside it and powers the block below, unpressed neither"
+      ],
+      "area": [
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            2,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            2,
+            0,
+            3,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2.5,
+            1,
+            2.5
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"opp_b\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=true]",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            2,
+            0,
+            3,
+            "minecraft:redstone_lamp[lit=true]",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            5,
+            1,
+            2,
+            5,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=opp_b,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            0,
+            6
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            2,
+            0,
+            3,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        }
+      ]
+    },
+    {
+      "name": "mossy_pressure_plate: full strength 15 beside it, and 0 unpressed",
+      "for": [
+        "mossy_pressure_plate"
+      ],
+      "level": 4,
+      "covers": [
+        "while pressed lights redstone beside it and powers the block below, unpressed neither"
+      ],
+      "area": [
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_wire[power=0]",
+            "==1"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2.5,
+            1,
+            2.5
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"opp_b\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_wire[power=15]",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=opp_b,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            0,
+            6
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_wire[power=0]",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        }
+      ]
+    },
+    {
+      "name": "mossy_pressure_plate: stays down while one of two pigs is left, then lets go",
+      "for": [
+        "mossy_pressure_plate"
+      ],
+      "level": 4,
+      "covers": [
+        "releases once the last mob has left it, within about 20 ticks"
+      ],
+      "area": [
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[tag=opp_b1]"
+        },
+        {
+          "command": "kill @e[tag=opp_b2]"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2.5,
+            1,
+            2.5
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"opp_b1\"]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2.5,
+            1,
+            2.5
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"opp_b2\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=true]",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=opp_b1,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            0,
+            6
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=true]",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=opp_b2,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            0,
+            6
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[tag=opp_b1]"
+        },
+        {
+          "command": "kill @e[tag=opp_b2]"
+        }
+      ]
+    },
+    {
+      "name": "mossy_pressure_plate: pops off when its stone, its fence or its solid top goes",
+      "for": [
+        "mossy_pressure_plate"
+      ],
+      "level": 4,
+      "covers": [
+        "stands on a solid top or a fence, and drops as an item when that is taken away"
+      ],
+      "area": [
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},distance=..4,nbt={Item:{id:\"obsidian_pressure_plates:mossy_pressure_plate\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test failed"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            2,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},distance=..4,nbt={Item:{id:\"obsidian_pressure_plates:mossy_pressure_plate\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test passed.*count: 1\\b"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:oak_fence"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},distance=..4,nbt={Item:{id:\"obsidian_pressure_plates:mossy_pressure_plate\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test failed"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            2,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},distance=..4,nbt={Item:{id:\"obsidian_pressure_plates:mossy_pressure_plate\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test passed.*count: 1\\b"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone_slab[type=bottom]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            2,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},distance=..4,nbt={Item:{id:\"obsidian_pressure_plates:mossy_pressure_plate\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test passed.*count: 1\\b"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        }
+      ]
+    },
+    {
+      "name": "mossy_pressure_plate: a bare hand gets nothing, a wooden pickaxe the plate",
+      "for": [
+        "mossy_pressure_plate"
+      ],
+      "level": 2,
+      "covers": [
+        "drops itself to a wooden pickaxe, unpressed, and nothing to a bare hand"
+      ],
+      "area": [
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "effect give @a minecraft:haste 60 20"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},distance=..4,nbt={Item:{id:\"obsidian_pressure_plates:mossy_pressure_plate\"}}]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)test failed"
+        },
+        {
+          "tp": [
+            0.5,
+            1,
+            0.5
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "obsidian_pressure_plates:mossy_pressure_plate",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "effect clear @a"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "hold": "minecraft:wooden_pickaxe"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            1,
+            0.5
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "obsidian_pressure_plates:mossy_pressure_plate",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "mossy_pressure_plate: a pressed one drops the plain unpressed item",
+      "for": [
+        "mossy_pressure_plate"
+      ],
+      "level": 2,
+      "covers": [
+        "drops itself to a wooden pickaxe, unpressed, and nothing to a bare hand"
+      ],
+      "area": [
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "obsidian_pressure_plates:mossy_pressure_plate"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2.5,
+            1,
+            2.5
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"opp_b\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=true]",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            2,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},distance=..4,nbt={Item:{id:\"obsidian_pressure_plates:mossy_pressure_plate\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?i)test passed.*count: 1\\b"
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:redstone_lamp[lit=false]",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,x={x},y={y},z={z},distance=..4,limit=1] Item"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "(?s)^(?!.*components).*obsidian_pressure_plates:mossy_pressure_plate"
+        },
+        {
+          "command": "kill @e[tag=opp_b]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        }
+      ]
+    }
+  ]
+}
