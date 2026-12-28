@@ -1,6 +1,6 @@
 ---
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 type: task
 status: open
 priority: normal
@@ -16,3 +16,8 @@ blocked_by: ['@nether-ores-9']
 
 ## Description
 
+## Comments
+
+### 2026-12-28T14:16:10Z · @conductor
+
+Playtested by a person on 2026-12-28 and approved (rekkit-release.json): explosions, piglin anger, Silk Touch, hellfish, world generation. make play first started a game without the mod's code; fixed in scripts/play.py. Open until the pull request is merged.
