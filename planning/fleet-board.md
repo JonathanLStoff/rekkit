@@ -82,7 +82,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 72 | extra_bees | `mods/extra_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-eh9 | extra-bees |
 | 73 | extrabiomes_xl | `mods/extrabiomes_xl` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-0ud | extrabiomes-xl |
 | 74 | gravitation_suite | `mods/gravitation_suite` | 3 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-azt | gravitation-suite |
-| 75 | gravity_gun | `mods/gravity_gun` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-8po | gravity-gun |
+| 75 | gravrust_gun | `mods/gravrust_gun` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-8po | gravity-gun |
 | 76 | misc_peripherals | `mods/misc_peripherals` | 3 | Std | computercraft | queued | · | · | · | · | · | · | · | · | · | · | · | rk-k4p | misc-peripherals |
 | 77 | modular_powersuits | `mods/modular_powersuits` | 3 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-1rc | modular-powersuits |
 | 78 | oxidized_pressure_plates | `mods/oxidized_pressure_plates` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-dy0 | obsidian-pressure-plates |

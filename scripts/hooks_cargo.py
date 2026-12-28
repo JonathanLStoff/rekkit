@@ -4,7 +4,7 @@
 A hooks crate depends on ../../../horizon/crates/horizon-mod-api. A worktree's horizon/ is an empty folder
 (scripts/checkout.py), so cargo cannot read it there. This copies crates/ and mods/<id>/ to
 target/hooks-cargo/ with that path pointing at the main checkout's horizon/, and runs cargo on the copy;
-only changed files are copied, so builds stay incremental. hooks/Cargo.lock is copied back. The main checkout
+only changed files are copied, so builds stay incremental. hooks/Cargo.lock and what `fmt` changed are copied back. The main checkout
 has its own horizon/ and runs cargo on the crate itself.
 
 Usage:
@@ -69,7 +69,7 @@ def main() -> int:
     if not (horizon / "crates" / "horizon-mod-api" / "Cargo.toml").is_file():
         print(f"no Horizon source in {horizon}", file=sys.stderr)
         return 2
-    crate, env = hooks, dict(os.environ)
+    crate, env = hooks, {**os.environ, "CARGO_BUILD_JOBS": checkout.build_jobs(3)}
     if horizon.resolve() != (ROOT / "horizon").resolve():
         mirror(ROOT / "crates", STAGE / "crates", horizon)
         mirror(ROOT / "mods" / mod, STAGE / "mods" / mod, horizon)
@@ -78,6 +78,11 @@ def main() -> int:
     # Cargo's own subcommand comes first, then the manifest, then the rest (which may hold `--`).
     code = subprocess.run(["cargo", command[0], "--manifest-path", str(crate / "Cargo.toml"), *command[1:]],
                           cwd=crate, env=env).returncode
+    if crate != hooks and command[0] == "fmt":  # it formatted the copy
+        for rel, path in files(crate / "src").items():
+            if path.read_bytes() != (hooks / "src" / rel).read_bytes():
+                shutil.copyfile(path, hooks / "src" / rel)
+                print(f"formatted {(hooks / 'src' / rel).relative_to(ROOT).as_posix()}")
     lock = crate / "Cargo.lock"
     if crate != hooks and lock.is_file():
         target = hooks / "Cargo.lock"

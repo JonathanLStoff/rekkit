@@ -31,7 +31,7 @@ if sys.argv[1] == "start":
     res = next(h.checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"))
     (work / ".local/horizon-client").mkdir(parents=True)
     h.link_dir(res, work / ".local/horizon-client" / res.name)
-    (work / "options.txt").write_text("onboardAccessibility:false\n", encoding="utf-8")
+    (work / "options.txt").write_text(h.GAME_OPTIONS, encoding="utf-8")
     (work / "horizon-extras.txt").write_text("agentControl:true\n", encoding="utf-8")
     (work / "horizon-mods").mkdir()
     for one in mod.split("+"):

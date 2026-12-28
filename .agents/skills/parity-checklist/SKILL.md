@@ -22,6 +22,7 @@ Compare the diff on `port/<id>` against `planning/mods/<id>.md`, `AGENTS.md` and
 - [ ] Each formula in the spec appears in `src/` with the same constants and units (EU/t, MJ/t, mB, ticks). Cite both lines.
 - [ ] It behaves as the original did: check the cited Java (`make java-show DIR=assets/decompiled/<archive> MEMBER=<Class#method>`, never whole files) where the spec is ambiguous, and flag a spec that misreads the Java (owner: spec-writer).
 - [ ] `src/`, `hooks/` and `tests/` are our own Rust: no pasted Java method bodies, comments or obfuscated names.
+- [ ] The user's decisions for this mod and the rules for all mods (`planning/classic-bug-policy.md`, in your brief) are followed: what is to be fixed is fixed, what is to stay like the original stays, and each has a scenario or test. Check the spec against them too (owner: spec-writer).
 - [ ] Each state machine has every state and transition from the spec.
 - [ ] Each hazard is implemented or listed under DEFERRED with a reason.
 - [ ] Shared concepts use `rekkit_core` types rather than local copies.
