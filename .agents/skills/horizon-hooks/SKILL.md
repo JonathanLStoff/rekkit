@@ -39,7 +39,7 @@ The kind says what a hook may do: `listen` hears of it, `cancel` returns `Flow`,
 
 | The feature | Use |
 |---|---|
-| belongs to a block or item of yours | a part attached in `register`: `r.block_part(r.block_key("<id>:x"), X)`, `ItemPart`, `MenuPart`, `FluidPart` |
+| belongs to a block or item of yours | a part attached in `register`: `r.block_part(r.block_key("<id>:x"), X)`, `ItemPart`, `MenuPart`, `FluidPart`. A part given to a block entity type (`block_entity_part`) is its blocks' `BlockPart` too: attaching it to the block as well stops the game at start ("Mod parts refused"). Copy `mods/example_mod/hooks`' test `nothing_the_mod_registers_is_refused`, which finds this without the game |
 | is an entity of yours | an `EntityPart`; its type comes from `content/data/<id>/horizon/entity_type/<name>.json` with a vanilla `template` |
 | touches vanilla's or another mod's things | a method of `Hooks`, returning early for whatever it does not own |
 | generates in the world | `r.register_feature_type(name, ...)` and the configured and placed feature files in `content/` |

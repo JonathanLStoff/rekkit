@@ -8,10 +8,12 @@ From the merged contract (planning/mods/<id>.features.json + planning/mods/<id>.
   stage_5_neighbors     each block with a level-6 (automation & sides) attribute: a hopper above, a chest below
 
 An existing file keeps everything in it; the draft only adds what it lacks (marked "draft": true on new
-interactions and neighbours, for the test-smith to check).
+interactions and neighbours, for the test-smith to check). It notes under "drafted" what it has drafted, so an
+entry that a review removed stays out; ARGS=--forget drafts everything again. In a file from before that note,
+ARGS=--reviewed takes what is missing now as removed on purpose.
 
 Usage:
-  make e2e-gen MOD=<id> [ARGS=--check]
+  make e2e-gen MOD=<id> [ARGS=--check|--reviewed|--forget]
 """
 
 from __future__ import annotations
@@ -54,17 +56,22 @@ def draft(mod: str) -> dict:
                                    "purpose": "sided_automation", "draft": True} for c in sided]}
 
 
-def merge(old: dict, new: dict) -> dict:
+# Each list of the draft, and what makes an entry of it the same one.
+KEYS = {"trigger_items": None, "custom_recipe_types": None, "stage_3_interactions": "item", "stage_5_neighbors": "center"}
+
+
+def merge(old: dict, new: dict, drafted: dict[str, list[str]]) -> dict:
+    """`old` with the entries of `new` it lacks and that were never drafted before (`drafted`: list -> entries)."""
     out = dict(old) if old else {"mod": new["mod"]}
-    for key in ("trigger_items", "custom_recipe_types"):
-        have = list(out.get(key, []))
-        out[key] = have + [x for x in new[key] if x not in have]
-    have_items = {i.get("item") for i in out.get("stage_3_interactions", [])}
-    out["stage_3_interactions"] = list(out.get("stage_3_interactions", [])) + [
-        i for i in new["stage_3_interactions"] if i["item"] not in have_items]
-    have_centers = {n.get("center") for n in out.get("stage_5_neighbors", [])}
-    out["stage_5_neighbors"] = list(out.get("stage_5_neighbors", [])) + [
-        n for n in new["stage_5_neighbors"] if n["center"] not in have_centers]
+    noted = {}
+    for key, field in KEYS.items():
+        def name(entry, field=field):
+            return entry.get(field) if field else entry
+        have = {name(e) for e in out.get(key, [])}
+        before = set(drafted.get(key, []))
+        out[key] = list(out.get(key, [])) + [e for e in new[key] if name(e) not in have | before]
+        noted[key] = sorted(before | {name(e) for e in new[key]})
+    out["drafted"] = {key: names for key, names in noted.items() if names}
     return out
 
 
@@ -72,6 +79,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mod", required=True)
     parser.add_argument("--check", action="store_true", help="Say what it would add; write nothing")
+    parser.add_argument("--reviewed", action="store_true", help="Add nothing: what the file lacks was removed on purpose")
+    parser.add_argument("--forget", action="store_true", help="Draft again what was removed before")
     args = parser.parse_args()
     path = ROOT / "mods" / args.mod / "tests" / "e2e_actions.json"
     try:
@@ -79,9 +88,10 @@ def main() -> int:
     except ValueError:
         print(f"{path.relative_to(ROOT)} is not JSON; fix it first.", file=sys.stderr)
         return 1
-    merged = merge(old, draft(args.mod))
-    added = {k: len(merged.get(k, [])) - len(old.get(k, [])) for k in
-             ("trigger_items", "custom_recipe_types", "stage_3_interactions", "stage_5_neighbors")}
+    new = draft(args.mod)
+    everything = {k: [e.get(f) if f else e for e in new[k]] for k, f in KEYS.items()}
+    merged = merge(old, new, {} if args.forget else everything if args.reviewed else old.get("drafted", {}))
+    added = {k: len(merged.get(k, [])) - len(old.get(k, [])) for k in KEYS}
     summary = ", ".join(f"{n} {k}" for k, n in added.items() if n) or "nothing new"
     if merged != old and not args.check:
         path.parent.mkdir(parents=True, exist_ok=True)
