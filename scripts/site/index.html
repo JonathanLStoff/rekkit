@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #labels button { position: absolute; left: 0; top: 0; white-space: nowrap; padding: .1rem .5rem; background: var(--deep); font-size: .85rem; font-weight: 600; font-stretch: 88%; pointer-events: auto; will-change: transform; }
 #labels button::after { content: ""; position: absolute; left: 50%; top: 100%; height: .7rem; border-left: 1px solid var(--line); }
 #labels button span { font-weight: 400; opacity: .85; margin-left: .35rem; }
-#labels .active { background: #c4231a; }
+#labels .active, #labels .playtest { background: #c4231a; }
 #labels button.on { background: #fff; color: var(--deep); }
 
 /* Drawing title block */
@@ -73,7 +73,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #detail li + li { margin-top: .35rem; }
 #close { position: absolute; right: .9rem; top: 1rem; width: 2.75rem; height: 2.75rem; font-size: 1.6rem; line-height: 1; }
 .floors { list-style: none; padding: 0; margin-top: 1.25rem; }
-.floors li { display: grid; grid-template-columns: 1.6rem 1fr auto; padding: .28rem .6rem; margin: 0 !important; border: 1px dashed #8ea6de; border-bottom-width: 0; font-variant-numeric: tabular-nums; }
+.floors li { display: grid; grid-template-columns: 1.6rem 1fr auto; padding: .28rem .6rem; margin: 0 !important; border: 1px dashed #5f7dc8; border-bottom-width: 0; font-variant-numeric: tabular-nums; }
 .floors li:last-child { border-bottom-width: 1px; }
 .floors li.full { background: var(--plan); color: #fff; border: 1px solid var(--plan); }
 .floors li.now { box-shadow: inset 4px 0 var(--laser); }
@@ -94,14 +94,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row:hover, .names button:hover { background: #dfe8ff; }
 .row b { font-size: 1.12rem; font-weight: 650; }
 .bar { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
-.bar i { height: 1.3rem; border: 1px solid #8ea6de; background: linear-gradient(0deg, var(--plan) var(--f), transparent var(--f)); }
-.bar i.skip { border-style: dotted; opacity: .5; }
+.bar i { height: 1.3rem; border: 1px solid #5f7dc8; background: linear-gradient(0deg, var(--plan) var(--f), transparent var(--f)); }
+.bar i.skip { border-style: dotted; }
+.key { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: 1.25rem; }
+.key span { display: flex; align-items: center; gap: .5rem; }
+.key .bar { width: 2.4rem; grid-template-columns: 1fr; }
+#tip { position: fixed; z-index: 5; left: 0; top: 0; padding: .3rem .65rem; background: var(--deep); color: #fff; pointer-events: none; white-space: nowrap; }
+.stages { list-style: none; padding: 0; margin-top: 1.5rem; font-variant-numeric: tabular-nums; }
+.stages li { display: grid; grid-template-columns: 8rem minmax(10rem, 1fr) minmax(12rem, 1fr); gap: .2rem 1.5rem; align-items: center; padding: .3rem 0; }
+.stages .n { display: flex; align-items: center; gap: .6rem; font-weight: 650; }
+.stages .n i { height: 1.3rem; width: calc((100% - 2.5rem) * var(--f)); background: var(--plan); }
 .names { columns: 13rem; column-gap: 1.5rem; }
 .names button { display: block; width: 100%; text-align: left; padding: .28rem 0; }
 .commits { list-style: none; padding: 0; margin-top: 1.5rem; }
 .commits li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .55rem 0; border-top: 1px solid #b6c6ee; font-variant-numeric: tabular-nums; }
 .commits a { overflow-wrap: anywhere; }
-#landed { margin-top: clamp(3rem, 7vw, 6rem); }
+#stages, #landed { margin-top: clamp(3rem, 7vw, 6rem); }
 footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: 2rem clamp(1rem, 3vw, 2.5rem); }
 
 @media (max-width: 800px) {
@@ -119,6 +127,9 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: 2rem clamp(1r
   .row .bar { grid-column: 1 / -1; grid-row: 2; }
   .row .tix { display: none; }
   .commits li { grid-template-columns: 1fr; gap: 0; }
+  .stages li { grid-template-columns: 7rem 1fr; }
+  .stages .next { grid-column: 2; }
+  .stages .next:empty { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .intro { transition: none; } }
 </style>
@@ -159,7 +170,19 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: 2rem clamp(1r
       <h2>Every mod on the plan</h2>
       <label>Find a mod<br><input id="find" type="search" autocomplete="off"></label>
     </div>
+    <div class="key">
+      <span>Steps run left to right, from spec to own art.</span>
+      <span><b class="bar"><i style="--f:100%"></i></b>Built</span>
+      <span><b class="bar"><i style="--f:50%"></i></b>Partly built</span>
+      <span><b class="bar"><i style="--f:0%"></i></b>Planned</span>
+      <span><b class="bar"><i class="skip"></i></b>Put off</span>
+    </div>
     <div id="groups"></div>
+  </section>
+  <section id="stages">
+    <h2>How far the mods have got</h2>
+    <p>Mods that have finished each step, and the ones that need it next.</p>
+    <ol class="stages" id="stage-list"></ol>
   </section>
   <section id="landed">
     <h2>Latest on main</h2>
@@ -172,6 +195,8 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: 2rem clamp(1r
   <a href="tickets/">Search every ticket</a>
 </footer>
 
+<div id="tip" hidden></div>
+
 <script id="world" type="application/json">__WORLD_JSON__</script>
 <script>
 "use strict";
@@ -179,6 +204,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STATE = {
+  playtest: ["In play testing", "In play testing"],
   active: ["Under construction", "Under construction"],
   blocked: ["Blocked", "Blocked, waiting on a fix"],
   started: ["Started, not being worked on", "Started, not being worked on now"],
@@ -193,6 +219,7 @@ const built = m => m.floors.filter(f => f === 1).length;
 const planned = m => m.floors.filter(f => f !== null).length;
 const current = m => m.floors.findIndex(f => f !== null && f < 1);
 const repo = () => `https://github.com/${world.meta.repo}`;
+const busy = m => m.state === "active" || m.state === "playtest";
 const byId = id => world.mods.find(m => m.id === id);
 const day = d => new Date(d + "T12:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
@@ -203,11 +230,17 @@ function drawPage() {
   $("lede").textContent = `Rekkit is porting ${mods.filter(m => m.id !== "rekkit_core").length} mods from Tekkit Classic, Direwolf20, Voltz and Agrarian Skies 2 to Rust. Each tower is a mod and each floor is a step of the port. Solid blocks are done. Blue ones are still on the plan.`;
   $("s-floors").textContent = `${mods.reduce((n, m) => n + built(m), 0)} of ${mods.reduce((n, m) => n + planned(m), 0)}`;
   $("s-done").textContent = count("done");
-  $("s-active").textContent = count("active");
+  $("s-active").textContent = mods.filter(busy).length;
   $("s-tickets").textContent = world.tickets.closed.toLocaleString();
   $("rev").innerHTML = `Follows main, now at <a href="${esc(repo())}/commit/${esc(world.meta.sha)}">${esc(world.meta.sha)}</a>, drawn ${esc(new Date(world.meta.built_at.replace(" UTC", "Z").replace(" ", "T")).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))}`;
   $("commits").innerHTML = world.commits.map(c =>
     `<li><time datetime="${esc(c.date)}">${esc(day(c.date))}</time><a href="${esc(repo())}/commit/${esc(c.sha)}">${esc(c.subject)}</a></li>`).join("");
+  // Rekkit Core has no steps of its own, so it is not counted here.
+  const ports = mods.filter(m => m.id !== "rekkit_core"), reached = world.steps.map((_, i) => ports.filter(m => m.floors[i] === 1).length);
+  $("stage-list").innerHTML = world.steps.map((step, i) => {
+    const next = ports.filter(m => built(m) && current(m) === i).map(m => m.name);
+    return `<li><span>${esc(step)}</span><span class="n"><i style="--f:${reached[i] / Math.max(...reached, 1)}"></i>${reached[i]}</span><span class="next">${next.length ? `Next for ${esc(next.join(", "))}` : ""}</span></li>`;
+  }).join("");
   drawGroups();
 }
 
@@ -231,14 +264,15 @@ function drawDetail(m) {
   const now = current(m);
   const floors = m.floors.map((f, i) => {
     const cls = f === null ? "skip" : f === 1 ? "full" : f > 0 ? "part" : "";
-    const word = f === null ? "Put off" : f === 1 ? "Built" : f > 0 ? `${Math.floor(f * 100)}%` : i === now && m.state === "active" ? "Next" : "Planned";
-    return `<li class="${cls}${i === now && m.state === "active" ? " now" : ""}" style="--f:${(f || 0) * 100}%"><span>${i + 1}</span><span>${esc(world.steps[i])}</span><span>${word}</span></li>`;
+    const word = f === null ? "Put off" : f === 1 ? "Built" : f > 0 ? `${Math.floor(f * 100)}%` : i === now && busy(m) ? (m.state === "playtest" ? "Now" : "Next") : "Planned";
+    return `<li class="${cls}${i === now && busy(m) ? " now" : ""}" style="--f:${(f || 0) * 100}%"><span>${i + 1}</span><span>${esc(world.steps[i])}</span><span>${word}</span></li>`;
   }).reverse().join("");
   const needs = m.needs.map(n => byId(n)).filter(Boolean);
   $("detail").innerHTML = `
     <h2 tabindex="-1">${esc(m.name)}</h2>
     <button type="button" id="close" aria-label="Close">×</button>
     <p>${STATE[m.state][1]}${m.id === "rekkit_core" ? ". The shared code every mod stands on; it grows with them." : ""}</p>
+    ${m.approved ? `<p>Approved ${esc(day(m.approved))}</p>` : ""}
     ${m.original ? `<p>Rebuilds ${esc(m.original)}</p>` : ""}
     ${m.shots.length ? `<img src="${esc(m.shots[0])}" alt="${esc(m.name)} running in the game">` : ""}
     <ol class="floors" reversed>${floors}</ol>
@@ -267,6 +301,16 @@ addEventListener("hashchange", sync);
 addEventListener("keydown", e => { if (e.key === "Escape" && selected) location.hash = ""; });
 $("groups").onclick = e => { const b = e.target.closest("[data-mod]"); if (b) location.hash = b.dataset.mod; };
 $("find").oninput = drawGroups;
+// Names the step under the pointer; the same facts are in the mod's own panel.
+$("groups").onpointermove = e => {
+  const cell = e.target.closest(".row .bar i"), tip = $("tip");
+  tip.hidden = !cell;
+  if (!cell) return;
+  const i = [...cell.parentNode.children].indexOf(cell), f = byId(cell.closest(".row").dataset.mod).floors[i];
+  tip.textContent = `${f === null ? "Put off" : f === 1 ? "Built" : f > 0 ? `${Math.floor(f * 100)}% built` : "Planned"}: ${world.steps[i]}`;
+  tip.style.transform = `translate(${Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)}px, ${e.clientY - 44}px)`;
+};
+$("groups").onpointerleave = () => { $("tip").hidden = true; };
 
 /* ---------- the city ---------- */
 // Floor height and widths, bottom to top. Bigger ports get bigger towers, the first wave the tallest.
@@ -481,7 +525,7 @@ function makeScene() {
   let tags = new Map();
   function drawLabels() {
     $("labels").innerHTML = ""; tags = new Map();
-    const weight = t => (t.m.state === "active" ? 100 : 0) + built(t.m);
+    const weight = t => (busy(t.m) ? 100 : 0) + built(t.m);
     for (const t of [...towers].sort((a, b) => weight(b) - weight(a))) {
       const b = document.createElement("button");
       b.type = "button"; b.className = t.m.state;
@@ -556,7 +600,7 @@ function makeScene() {
   function moveLasers(time) {
     const out = [];
     towers.forEach((t, ti) => {
-      if (t.m.state !== "active") return;
+      if (!busy(t.m)) return;
       const f = current(t.m); if (f < 0) return;
       const r = t.widths[f] / 2, y = (f + (t.m.floors[f] || 0)) * t.h * rise[ti], s = still ? .5 : (time * .22 + ti * .37) % 1 * 4, k = (s % 1) * 2 - 1;
       const [x, z] = [[k, -1], [1, k], [-k, 1], [-1, -k]][Math.floor(s)];
