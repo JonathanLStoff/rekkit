@@ -8,7 +8,8 @@ use mod_api::*;
 pub const GRAVITY_GUN: &str = "gravrust_gun:gravity_gun";
 pub const SUPERCHARGED: &str = "gravrust_gun:supercharged_gravity_gun";
 
-const GREY: u32 = 0xAA_AAAA;
+/// Opaque: the top byte is the opacity, and without one the line is invisible.
+const GREY: u32 = 0xFFAA_AAAA;
 
 fn is_gun_id(id: &str) -> bool {
     id == GRAVITY_GUN || id == SUPERCHARGED
@@ -104,6 +105,11 @@ pub fn item_tooltip(host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_tooltip_line_is_opaque_grey() {
+        assert_eq!(GREY.to_be_bytes(), [0xFF, 0xAA, 0xAA, 0xAA]);
+    }
 
     #[test]
     fn only_the_two_guns_are_guns() {
