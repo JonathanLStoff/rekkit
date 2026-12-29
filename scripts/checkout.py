@@ -6,13 +6,18 @@ checkout, and a worktree reads it there: horizon/ (the engine's source), assets/
 their Java), the prepared game resources and the launcher's builds. Nothing here writes to horizon/.
 
   shared(rel)        this checkout's own copy when it has one, else the main checkout's
-  machine_lock(name) one holder at a time on this machine, whichever checkout asks
+  machine_lock(name) one holder at a time on this machine, whichever checkout asks. "horizon": one build
+  game_slot()        a test game's place: games run side by side, and beside a build, up to game_slots() of them
+  quiet()            the computer to oneself, for a performance test: no other game or build runs meanwhile
   build_jobs(share)  how many cores one build may use, so the player can still use the computer
 
 Usage:
   python3 scripts/checkout.py path horizon              # where this checkout finds it
   python3 scripts/checkout.py jobs 2                    # CARGO_BUILD_JOBS for a build that gets half the cores
-  python3 scripts/checkout.py lock horizon -- CMD...    # run CMD while no other checkout builds or runs the game
+  python3 scripts/checkout.py build -- CMD...           # run CMD, a build, while no other checkout builds; it
+                                                        # gives way to the games and the player (low priority)
+  python3 scripts/checkout.py quiet -- CMD...           # run CMD, a performance test, with no other game or build
+Test games need neither: the harness takes a place for each by itself.
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HELD = "REKKIT_LOCKS_HELD"  # locks a parent process holds for its children: never wait for one's own
+SLOT_FILES = 32  # more than any computer runs games; quiet() takes them all, whatever each checkout's own limit
 
 
 def _main_checkout() -> Path:
@@ -52,6 +58,17 @@ def build_jobs(share: int) -> str:
     return os.environ.get("CARGO_BUILD_JOBS") or str(cores if os.environ.get("CI") else max(2, cores // share))
 
 
+def give_way() -> None:
+    """This process, and what it starts from now on, gets the processor after the games and the player."""
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.WinDLL("kernel32")
+        k.GetCurrentProcess.restype = ctypes.c_void_p
+        k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x4000)  # BELOW_NORMAL_PRIORITY_CLASS
+    else:
+        os.nice(5)
+
+
 def filled(path: Path) -> bool:
     """A worktree has horizon/ as an empty folder, which is no copy of it."""
     return path.is_file() or (path.is_dir() and next(path.iterdir(), None) is not None)
@@ -70,25 +87,103 @@ def machine_lock(name: str):
     if name in held:
         yield
         return
-    path = MAIN / "target" / "locks" / f"{name}.lock"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+b") as f:
-        with _turn(path.with_suffix(".queue")) as first:
-            said = 0.0
-            while not (first() and _try_lock(f)):
-                if time.time() - said > 300:
-                    print(f"[lock] waiting: another checkout is using {name}", file=sys.stderr, flush=True)
-                    said = time.time()
-                time.sleep(2)
+    with _locks_dir().joinpath(f"{name}.lock").open("a+b") as f:
+        _wait_for(name, lambda: _try_lock(f), f"another checkout is using {name}")
         os.environ[HELD] = ",".join([*held, name])
-        _children_end_with_us(True)
         try:
-            yield
+            with _children_tied():
+                yield
         finally:
             os.environ[HELD] = ",".join(held)
-            if not held:
-                _children_end_with_us(False)
             _unlock(f)
+
+
+def game_slots() -> int:
+    """How many test games may run at once on this machine: they mostly wait, but each takes 1.5 GB of memory."""
+    return min(SLOT_FILES, max(1, int(os.environ.get("REKKIT_GAMES") or max(2, (os.cpu_count() or 4) * 2 // 3))))
+
+
+@contextlib.contextmanager
+def game_slot():
+    """One test game's place. Not inherited by child processes: each game takes its own."""
+    if "quiet" in os.environ.get(HELD, "").split(","):
+        yield
+        return
+    files = [_locks_dir().joinpath(f"game{i}.lock").open("a+b") for i in range(game_slots())]
+    try:
+        mine = []
+
+        def take() -> bool:
+            mine.extend(next(([f] for f in files if _try_lock(f)), []))
+            return bool(mine)
+        _wait_for("game", take, f"{len(files)} test games are running, as many as this computer takes (REKKIT_GAMES)")
+        try:
+            with _children_tied():
+                yield
+        finally:
+            _unlock(mine[0])
+    finally:
+        for f in files:
+            f.close()
+
+
+@contextlib.contextmanager
+def quiet():
+    """No other test game and no build on this machine: it waits for those that run, and new ones wait for it."""
+    held = os.environ.get(HELD, "")
+    if "quiet" in held.split(","):
+        yield
+        return
+    with machine_lock("horizon"):
+        files = [_locks_dir().joinpath(f"game{i}.lock").open("a+b") for i in range(SLOT_FILES)]
+        mine = []
+
+        def take() -> bool:
+            mine.extend([f for f in files if f not in mine and _try_lock(f)])  # keeps what is free already
+            return len(mine) == len(files)
+        try:
+            _wait_for("game", take, "test games still run, and this needs the computer to itself")
+            os.environ[HELD] += ",quiet"
+            yield
+        finally:
+            os.environ[HELD] = os.environ[HELD].removesuffix(",quiet")
+            for f in mine:
+                _unlock(f)
+            for f in files:
+                f.close()
+
+
+def _locks_dir() -> Path:
+    folder = MAIN / "target" / "locks"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def _wait_for(queue: str, take, why: str) -> None:
+    """Wait in `queue`, first come first served, until `take()` succeeds."""
+    with _turn(_locks_dir() / f"{queue}.queue") as first:
+        said = 0.0
+        while not (first() and take()):
+            if time.time() - said > 300:
+                print(f"[lock] waiting: {why}", file=sys.stderr, flush=True)
+                said = time.time()
+            time.sleep(2)
+
+
+_tied = 0  # how many of this process's locks and places have children to end with us
+
+
+@contextlib.contextmanager
+def _children_tied():
+    global _tied
+    _tied += 1
+    _children_end_with_us(True)
+    try:
+        yield
+    finally:
+        _tied -= 1
+        if not _tied:
+            _children_end_with_us(False)
 
 
 @functools.lru_cache(maxsize=1)
@@ -187,6 +282,15 @@ def locked(name: str):
     return wrap
 
 
+def playing(fn):
+    """Decorator: the function runs with a test game's place."""
+    @functools.wraps(fn)
+    def run(*args, **kwargs):
+        with game_slot():
+            return fn(*args, **kwargs)
+    return run
+
+
 def main() -> int:
     args = sys.argv[1:]
     if len(args) == 2 and args[0] == "path":
@@ -199,6 +303,13 @@ def main() -> int:
         with machine_lock(args[1]):
             # which: Windows would otherwise find System32's bash (WSL) before Git's
             return subprocess.run([shutil.which(args[3]) or args[3], *args[4:]]).returncode
+    if len(args) > 2 and args[0] == "build" and args[1] == "--":
+        with machine_lock("horizon"):
+            give_way()
+            return subprocess.run([shutil.which(args[2]) or args[2], *args[3:]]).returncode
+    if len(args) > 2 and args[0] == "quiet" and args[1] == "--":
+        with quiet():
+            return subprocess.run([shutil.which(args[2]) or args[2], *args[3:]]).returncode
     print(__doc__, file=sys.stderr)
     return 2
 
