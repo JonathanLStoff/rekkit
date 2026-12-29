@@ -24,7 +24,7 @@ REPO = Path(__file__).resolve().parent.parent
 ID = sys.argv[1] if __name__ == "__main__" else ""  # imported (e2e_harness.py): only the helpers are used
 MOD = REPO / "mods" / ID
 HOOKS = MOD / "hooks"
-OUT = Path(os.environ.get("REKKIT_PACKAGE_DIR") or REPO / "target" / "package") / ID
+OUT = REPO / "target" / "package" / ID
 SDK = Path(os.environ["HORIZON_GIT"]) if os.environ.get("HORIZON_GIT") else checkout.shared("horizon")
 MIXINS = "4b21053b491513f3991272cca1898e39889de06c"
 API = ".horizon/sdk/api/crates/horizon-mod-api"
@@ -36,13 +36,25 @@ SHARED = ("serde_core", "serde_derive", "itoa", "memchr", "zmij", "syn", "quote"
 
 
 def resolve_revision(requested_rev: str) -> str:
-    """Resolve requested_rev to a 40-hex commit SHA (local horizon/ first, else verbatim 40-hex SHA)."""
+    """Resolve requested_rev to a 40-hex commit SHA (local horizon/ first, then GitHub API for short SHAs, else git fetch)."""
     if re.fullmatch(r"[0-9a-fA-F]{40}", requested_rev):
         return requested_rev.lower()
     r = subprocess.run(["git", "-C", str(SDK), "rev-parse", "--verify", f"{requested_rev}^{{commit}}"],
                        capture_output=True, text=True)
     if r.returncode == 0 and r.stdout.strip():
         return r.stdout.strip()
+    if re.fullmatch(r"[0-9a-fA-F]{7,39}", requested_rev):
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/horizon-rust/horizon/commits/{requested_rev}",
+            headers={"Accept": "application/vnd.github.sha", "User-Agent": "rekkit-package-hooks"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                sha = resp.read().decode("utf-8").strip()
+                if re.fullmatch(r"[0-9a-fA-F]{40}", sha):
+                    return sha.lower()
+        except Exception:
+            pass
     subprocess.check_call(["git", "-C", str(SDK), "fetch", "--depth", "1", "origin", requested_rev])
     r = subprocess.run(["git", "-C", str(SDK), "rev-parse", "--verify", "FETCH_HEAD^{commit}"],
                        capture_output=True, text=True, check=True)

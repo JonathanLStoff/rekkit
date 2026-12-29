@@ -52,6 +52,7 @@ When ANY 1 of the 3 active mods finishes Stage 1 (compiles/packages cleanly, `ma
 - **Target Minecraft 26.4.1 ONLY (`"game": "26.4.1"`):** NEVER pin a mod manifest to a specific Horizon commit SHA (`horizon`, `mixins`, or `horizon_revision`); build against checked-out `horizon/` HEAD.
 - **26.4.1 Single-Package `hooks/` Architecture (NO dead 26.3 `native/mixins/`):**
   - The live 26.4.1 product is `mods/<id>/hooks/` built against `mod_api::Hooks` + shared `crates/rekkit_hooks` + `crates/rekkit_core`, packaged via `scripts/package_hooks.py <id>`.
+  - **Worktree builds:** In a git worktree (`horizon/` is intentionally empty and shared from the main checkout via `scripts/checkout.py`), ALWAYS use `make hooks-cargo MOD=<id> ARGS="check|test|clippy"` (or `python scripts/hooks_cargo.py <id> ...`) instead of bare `cargo` on `mods/<id>/hooks/Cargo.toml`; `scripts/qa/native_build.sh` and `scripts/package_hooks.py` work in worktrees directly.
   - **DO NOT** edit, expand, or regenerate legacy 26.3 `mods/<id>/native/mixins/<id>/` or `runtime.rs`.
 - **The Goal:** Real, playable in-game parity with the original Java Minecraft mod (accurate shapes, facings, face textures, GUI slots, recipes, real working behavior — never no-op stubs or `cube_all` stand-ins).
 - **Classic Bug & Quirk Policy (`planning/classic-bug-policy.md` — MANDATORY):** Follow all Fix-vs-Keep decisions (fix crashes/corruption/desyncs/dupes; enforce crash safety caps on uncapped classic mechanics; IC2 Wrench = 100% lossless; EE2 max-yield divisor rule; TE 0% conduit/tesseract loss; etc.).
