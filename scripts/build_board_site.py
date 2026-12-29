@@ -407,11 +407,11 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
         rel = rel_meta.get(mod_id, {})
         rm = readme_prog.get(disp.lower(), {})
         shots = rel.get("screenshots") or []
-        # A person approves a mod by playing it (rename_mod.py --approve), so everything before the play test
-        # is behind it, whatever its step tickets still say. The play test itself ends when its own ticket closes.
+        # A person approves a mod by playing it (rename_mod.py --approve), so every step up to and including
+        # the play test is behind it, whatever its step tickets still say.
         if rel.get("human_approved") and state != "done":
-            state = "playtest"
-            for num in range(1, 10):
+            state = "approved"
+            for num in range(1, 11):
                 step_states[str(num)]["status"] = "closed"
         horizon_ready = bool(rel.get("brand_approved") and rel.get("human_approved") and len(shots) > 0)
 
@@ -446,7 +446,7 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
             }
         )
 
-    state_rank = {"playtest": -1, "active": 0, "blocked": 1, "queued": 2, "done": 3, "deferred": 4}
+    state_rank = {"approved": -1, "active": 0, "blocked": 1, "queued": 2, "done": 3, "deferred": 4}
     wave_rank = {"core": 0, "1": 1, "2": 2, "3": 3, "4": 4}
     mod_cards.sort(
         key=lambda m: (
@@ -482,7 +482,7 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
         "meta": git_info(repo_override),
         "summary": {
             "mods_total": len(mod_cards),
-            "mods_playtest": state_counts.get("playtest", 0),
+            "mods_approved": state_counts.get("approved", 0),
             "mods_active": state_counts.get("active", 0),
             "mods_blocked": state_counts.get("blocked", 0),
             "mods_queued": state_counts.get("queued", 0),
@@ -561,7 +561,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   .card-id, .trow-slug { font-size: .88rem; font-stretch: 85%; color: var(--soft); overflow-wrap: anywhere; }
   .badges { display: flex; flex-wrap: wrap; gap: .15rem .7rem; }
   .badge { font-size: .88rem; font-stretch: 90%; font-weight: 600; white-space: nowrap; color: var(--soft); }
-  .b-active, .b-playtest, .b-in_progress { background: var(--plan); color: #fff; padding: 0 .4rem; }
+  .b-active, .b-approved, .b-in_progress { background: var(--plan); color: #fff; padding: 0 .4rem; }
   .b-blocked { background: var(--laser); color: #fff; padding: 0 .4rem; }
   .b-bug, .b-high { color: var(--laser); }
   .b-done, .b-closed, .b-ok, .b-horizon { color: var(--plan); }
@@ -729,7 +729,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   const S = DATA.summary;
   const pct = S.tickets_total ? Math.round((S.tickets_closed / S.tickets_total) * 100) : 0;
   document.getElementById("kpis").innerHTML = [
-    { l: "Mods", v: S.mods_total, s: `${S.mods_playtest} in play testing, ${S.mods_active} active, ${S.mods_blocked} blocked, ${S.mods_done} done` },
+    { l: "Mods", v: S.mods_total, s: `${S.mods_approved} approved, ${S.mods_active} active, ${S.mods_blocked} blocked, ${S.mods_done} done` },
     { l: "Ready for Horizon", v: S.mods_horizon_ready, s: "Approved + screenshots verified" },
     { l: "Open tickets", v: S.tickets_open, s: `${S.tickets_in_progress} in progress, ${S.tickets_blocked} blocked` },
     { l: "Closed tickets", v: S.tickets_closed, s: `${pct}% of ${S.tickets_total} total issues` },
@@ -757,7 +757,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   const statePills = [
     ["all", "All"],
     ["horizon", "Horizon Ready"],
-    ["playtest", "Play testing"],
+    ["approved", "Approved"],
     ["active", "Active"],
     ["blocked", "Blocked"],
     ["queued", "Queued"],

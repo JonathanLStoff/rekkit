@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #labels button { position: absolute; left: 0; top: 0; white-space: nowrap; padding: .1rem .5rem; background: var(--deep); font-size: .85rem; font-weight: 600; font-stretch: 88%; pointer-events: auto; will-change: transform; }
 #labels button::after { content: ""; position: absolute; left: 50%; top: 100%; height: .7rem; border-left: 1px solid var(--line); }
 #labels button span { font-weight: 400; opacity: .85; margin-left: .35rem; }
-#labels .active, #labels .playtest { background: #c4231a; }
+#labels .active { background: #c4231a; }
 #labels button.on { background: #fff; color: var(--deep); }
 
 /* Drawing title block */
@@ -204,7 +204,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STATE = {
-  playtest: ["In play testing", "In play testing"],
+  approved: ["Approved", "Approved"],
   active: ["Under construction", "Under construction"],
   blocked: ["Blocked", "Blocked, waiting on a fix"],
   started: ["Started, not being worked on", "Started, not being worked on now"],
@@ -219,7 +219,7 @@ const built = m => m.floors.filter(f => f === 1).length;
 const planned = m => m.floors.filter(f => f !== null).length;
 const current = m => m.floors.findIndex(f => f !== null && f < 1);
 const repo = () => `https://github.com/${world.meta.repo}`;
-const busy = m => m.state === "active" || m.state === "playtest";
+const busy = m => m.state === "active";
 const byId = id => world.mods.find(m => m.id === id);
 const day = d => new Date(d + "T12:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
@@ -264,7 +264,7 @@ function drawDetail(m) {
   const now = current(m);
   const floors = m.floors.map((f, i) => {
     const cls = f === null ? "skip" : f === 1 ? "full" : f > 0 ? "part" : "";
-    const word = f === null ? "Put off" : f === 1 ? "Built" : f > 0 ? `${Math.floor(f * 100)}%` : i === now && busy(m) ? (m.state === "playtest" ? "Now" : "Next") : "Planned";
+    const word = f === null ? "Put off" : f === 1 ? "Built" : f > 0 ? `${Math.floor(f * 100)}%` : i === now && busy(m) ? "Next" : "Planned";
     return `<li class="${cls}${i === now && busy(m) ? " now" : ""}" style="--f:${(f || 0) * 100}%"><span>${i + 1}</span><span>${esc(world.steps[i])}</span><span>${word}</span></li>`;
   }).reverse().join("");
   const needs = m.needs.map(n => byId(n)).filter(Boolean);
