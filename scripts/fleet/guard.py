@@ -97,11 +97,12 @@ FLEET_TASK = re.compile(r"(?:make\s+fleet-task|guard\.py\s+task)\s+(?:BEAD=)?['\
 DECOMPILED = "assets/decompiled"
 MAX_IDLE_STOPS = 10
 MAX_JAVA_READ = 200  # lines of decompiled Java one read may take
+SWARM_TOPOLOGY = os.environ.get("REKKIT_SWARM_TOPOLOGY", "").strip().lower()
 try:
-    MAX_SUBAGENTS = max(1, int(os.environ.get("REKKIT_MAX_SUBAGENTS", "2")))
+    _sub_raw = os.environ.get("REKKIT_WORKMAX_MAX_WORKERS") if SWARM_TOPOLOGY == "workmax" else None
+    MAX_SUBAGENTS = max(1, int(_sub_raw or os.environ.get("REKKIT_MAX_SUBAGENTS", "2")))
 except ValueError:
     MAX_SUBAGENTS = 2  # subagents working tickets at once; override via REKKIT_MAX_SUBAGENTS (e.g. 4 for Haiku swarm)
-SWARM_TOPOLOGY = os.environ.get("REKKIT_SWARM_TOPOLOGY", "").strip().lower()
 MULTI_MOD = os.environ.get("REKKIT_MULTI_MOD", "0").strip().lower() in ("1", "true", "yes") or SWARM_TOPOLOGY == "workmax"
 WAIT_FOR_REPORTS = 600  # seconds a conductor's turn end waits for running subagents (hook timeout: 900)
 LIVE_WINDOW = 15 * 60  # a session with no tool call for this long is gone (died, out of credits, offline)
@@ -956,10 +957,34 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
     still_running: list[str] = []
     active_fleets = list(session.fleets)
     if active_fleets:
-        # Spend the wait here, not in empty turns: return as soon as a report lands. Where the end of the work
-        # wakes the agent by itself, there is nothing to wait for.
-        pausing = wakes_itself(payload)
-        still_running = [] if pausing else wait_for_reports(active_fleets, payload.get("fullyIdle"))
+        # In workmax, do NOT sleep waiting on 1-2 workers when empty slots and ready work exist — refill first!
+        if SWARM_TOPOLOGY == "workmax" and not payload.get("agent_id"):
+            cur_running = sorted({t for mod in active_fleets for t in running_tasks(mod)})
+            cur_waiting = sorted({p.stem for mod in active_fleets for p in tracker.reports(mod)})
+            if cur_waiting:
+                files = " and ".join(f"`make fleet-inbox MOD={mod}`" for mod in active_fleets if tracker.reports(mod))
+                problems.append(f"Unfiled subagent reports ({', '.join(cur_waiting)}): run {files}, then refill empty worker slots.")
+            if len(cur_running) < MAX_SUBAGENTS:
+                free_slots = MAX_SUBAGENTS - len(cur_running)
+                ready_mods = []
+                for mod_id in active_fleets:
+                    try:
+                        st = tracker.mod_status(mod_id)
+                        if not st["finished"] and st.get("next"):
+                            ready_mods.append(f"{mod_id} ({st['next']})")
+                    except tracker.TrackerError:
+                        pass
+                if ready_mods:
+                    problems.append(
+                        f"workmax slot-refill guard: only {len(cur_running)}/{MAX_SUBAGENTS} worker slot(s) active "
+                        f"({free_slots} idle). Refill empty slots immediately with fresh opus-worker calls for: "
+                        f"{', '.join(ready_mods)} (or pull the next mod from MOD QUEUE if an active mod is only waiting on a build)."
+                    )
+        # Where the end of the work wakes the agent by itself, the turn may end while nothing else is due.
+        pausing = not problems and bool(wakes_itself(payload))
+        if not problems and not pausing:
+            # Spend the wait here, not in empty turns: return as soon as a report lands.
+            still_running = wait_for_reports(active_fleets, payload.get("fullyIdle"))
         waiting = sorted({p.stem for mod in active_fleets for p in tracker.reports(mod)})
         if pausing and not waiting:
             return None

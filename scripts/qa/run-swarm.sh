@@ -11,9 +11,9 @@ TOPOLOGY="${SWARM_TOPOLOGY:-default}"
 AGENT_TEAMS="${SWARM_TEAMS:-1}"
 EFFORT="${SWARM_EFFORT:-medium}"
 WORKER_EFFORT="${SWARM_WORKER_EFFORT:-medium}"
-LEAF_EFFORT="${SWARM_LEAF_EFFORT:-medium}"
+LEAF_EFFORT="${SWARM_LEAF_EFFORT:-low}"
 MAX_SUBAGENTS="${SWARM_MAX_SUBAGENTS:-4}"
-MAX_LEAVES="${SWARM_MAX_LEAVES:-2}"
+MAX_LEAVES="${SWARM_MAX_LEAVES:-3}"
 CONCURRENT_MODS="${SWARM_CONCURRENT_MODS:-1}"
 MAX_COMPACTIONS="${SWARM_MAX_COMPACTIONS:-2}"
 MAX_TURNS="${SWARM_MAX_TURNS:-120}"
@@ -123,11 +123,40 @@ if [ "$TOPOLOGY" = "workmax" ]; then
   AGENT_TEAMS=0
   export REKKIT_SWARM_TOPOLOGY=workmax
   export REKKIT_MULTI_MOD=1
+  export REKKIT_WORKMAX_MAX_WORKERS="$MAX_SUBAGENTS"
   export CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=2
   export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=0
   export CLAUDE_CODE_SUBAGENT_EFFORT="$WORKER_EFFORT"
-  export REKKIT_GAMES="${REKKIT_GAMES:-2}"
-  export REKKIT_BUILD_QUIET="${REKKIT_BUILD_QUIET:-1}"
+  # RAM-aware concurrency: when >=14 GB RAM is free (e.g. rust-analyzer paused), allow 4 games + builds in parallel.
+  if [ -z "${REKKIT_GAMES:-}" ] || [ -z "${REKKIT_BUILD_QUIET:-}" ]; then
+    read -r _auto_games _auto_quiet <<<"$("$PYTHON" - <<'PY'
+import ctypes, os
+free_gb = 0.0
+try:
+    if os.name == "nt":
+        class MEM(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        m = MEM(dwLength=ctypes.sizeof(MEM))
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):
+            free_gb = m.ullAvailPhys / (1024 ** 3)
+    else:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            for ln in f:
+                if ln.startswith("MemAvailable:"):
+                    free_gb = int(ln.split()[1]) / (1024 ** 2)
+                    break
+except Exception:
+    pass
+print("4 0" if free_gb >= 14.0 else "2 1")
+PY
+)"
+    export REKKIT_GAMES="${REKKIT_GAMES:-${_auto_games:-2}}"
+    export REKKIT_BUILD_QUIET="${REKKIT_BUILD_QUIET:-${_auto_quiet:-1}}"
+  fi
   unset CLAUDE_CODE_SUBAGENT_MODEL CLAUDE_CODE_SUBAGENT_MODEL_FORCE
   AGENTS_JSON="$("$PYTHON" - "$AGENT_MODEL" "$WORKER_EFFORT" "$LEAF_MODEL" "$LEAF_EFFORT" "$MAX_LEAVES" <<'PY'
 import json, sys
@@ -188,6 +217,10 @@ cleanup() {
     log "Interrupted; stopping active Claude session (pid=$CHILD_PID)."
     kill -TERM "$CHILD_PID" 2>/dev/null || true
     wait "$CHILD_PID" 2>/dev/null || true
+  fi
+  if [ -n "${REKKIT_WORKTREE_SYNC_TO:-}" ] && [ -f "$ROOT/scripts/qa/worktree_sync.py" ]; then
+    log "Syncing worktree edits back to $REKKIT_WORKTREE_SYNC_TO before exit..."
+    "$PYTHON" "$ROOT/scripts/qa/worktree_sync.py" rescue --path "$ROOT" --main "$REKKIT_WORKTREE_SYNC_TO" >/dev/null 2>&1 || true
   fi
   exit 130
 }
@@ -276,6 +309,9 @@ skip = {
     "not_enough_items",
     "applied_energistics",
 }
+for _sm in re.split(r"[\s,]+", os.environ.get("REKKIT_SKIP_MODS", "").strip()):
+    if _sm.strip():
+        skip.add(_sm.strip())
 if os.environ.get("REKKIT_NO_CLAIMS") != "1":
     try:
         sys.path.insert(0, str(root / "scripts"))
@@ -572,6 +608,9 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
   elapsed=$(( $(date +%s) - pass_start ))
   completed=$((completed + 1))
   log "=== Finished swarm pass #$run (active=[$ACTIVE_MODS_CSV]) in ${elapsed}s (exit=$exit_code) ==="
+  if [ -n "${REKKIT_WORKTREE_SYNC_TO:-}" ] && [ -f "$ROOT/scripts/qa/worktree_sync.py" ]; then
+    "$PYTHON" "$ROOT/scripts/qa/worktree_sync.py" rescue --path "$ROOT" --main "$REKKIT_WORKTREE_SYNC_TO" 2>&1 | tee -a "$LOG_FILE" || true
+  fi
 
   # In workmax inline-finish mode, return to run-workit.sh between passes if any Stage-1-finished mods need draining.
   if [ "$INLINE_FINISH" = 1 ] && [ -s "$QA_DIR/workmax-pending-finish.txt" ]; then
