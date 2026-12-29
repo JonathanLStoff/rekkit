@@ -7,6 +7,7 @@
 use crate::block_look;
 use crate::crossing;
 use crate::held::holding;
+use crate::logging::{first_time, place};
 use crate::replaced;
 use crate::settings::{BlockMode, settings};
 use mod_api::*;
@@ -173,10 +174,15 @@ fn keep_cargo(host: &mut dyn ServerHost, entity: EntityRef, uuid: Option<u128>) 
         .set(host, holder, cargo.flying.clone())
         .and_then(|()| BLOCK_STATE.set(host, holder, cargo.state.clone()));
     match back {
-        Ok(()) => log::info!(
-            "{KIND} {} had lost what it carries: given back",
-            entity.id()
-        ),
+        // The engine may drop them again each tick, for as long as the level left lists it.
+        Ok(()) => {
+            if first_time("given back", uuid.unwrap_or(entity.id().into())) {
+                log::info!(
+                    "{KIND} {} had lost what it carries: given back",
+                    entity.id()
+                );
+            }
+        }
         Err(error) => log::debug!(
             "{KIND} {} is known from memory only: {error:?}",
             entity.id()
@@ -353,7 +359,9 @@ pub fn take_block(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> 
         return Some(entity);
     }
     // Another mod kept it out of the world, which only shows now.
-    log::warn!("{KIND} was not let in at {pos:?}: the block is put back");
+    if first_time("not let in", place(pos)) {
+        log::warn!("{KIND} was not let in at {pos:?}: the block is put back");
+    }
     if level.set_block(host, pos, state, update()) == Ok(true)
         && let Some(data) = original
     {
@@ -619,8 +627,8 @@ pub fn middle(feet: [f64; 3]) -> [f64; 3] {
 fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     let uuid = entity.uuid(host);
     if let Some(uuid) = uuid.filter(|&uuid| replaced::contains(uuid)) {
-        log::info!("{KIND} {uuid:x} removed: its copy in another level replaced it");
         if discard(host, entity) {
+            log::info!("{KIND} {uuid:x} removed: its copy in another level replaced it");
             replaced::removed(uuid);
         }
         return;
@@ -645,13 +653,15 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     carrying().known(entity.id());
     let stray = cargo.flying.copy && !uuid.is_some_and(crossing::involves);
     if stray {
-        log::info!("{KIND} at {feet:?} removed: a copy, and the one it was made from stayed");
-        discard(host, entity);
+        if discard(host, entity) {
+            log::info!("{KIND} at {feet:?} removed: a copy, and the one it was made from stayed");
+        }
         return;
     }
     if middle(feet)[1] < LOWEST {
-        log::info!("{KIND} at {feet:?} removed: it fell out of the world");
-        discard(host, entity);
+        if discard(host, entity) {
+            log::info!("{KIND} at {feet:?} removed: it fell out of the world");
+        }
         return;
     }
     let before = change_flight(host, entity, uuid, |flying| {
@@ -767,11 +777,12 @@ fn land(
     let mut pos = at.map(|c| c.floor() as i32);
     let block = name(&cargo.state).unwrap_or_default();
     let mut landing = landing_at(&*host, level, pos, &block, state);
+    let mut portal = None;
     if cell(&*host, level, pos).0.as_deref().is_some_and(is_portal) {
         let Some((beside, room)) = beside_portal(&*host, level, pos, &block, state) else {
             return;
         };
-        log::info!("{block} came down in the portal at {pos:?}: it goes to {beside:?}");
+        portal = Some(pos);
         pos = beside;
         at = beside.map(|c| f64::from(c) + 0.5);
         landing = match room {
@@ -784,8 +795,13 @@ fn land(
     }
     // The entity out of the world first, so nothing is there twice.
     if !discard(host, entity) {
-        log::warn!("{KIND} at {at:?} could not be removed: it does not land yet");
+        if first_time("does not land", place(pos)) {
+            log::warn!("{KIND} at {at:?} could not be removed: it does not land yet");
+        }
         return;
+    }
+    if let Some(portal) = portal {
+        log::info!("{block} came down in the portal at {portal:?}: it goes to {pos:?}");
     }
     let placed =
         landing == Landing::Place && level.set_block(host, pos, state, update()) == Ok(true);

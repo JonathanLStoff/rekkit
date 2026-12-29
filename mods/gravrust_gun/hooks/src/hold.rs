@@ -10,6 +10,7 @@ use crate::flying_block;
 use crate::gun::{is_player, play_at};
 use crate::held::{brought_to, comes_along, holding, measured_position, move_to_hold_point};
 use crate::held_gun::is_gun;
+use crate::logging::first_time;
 use crate::pull;
 use crate::spiders;
 use crate::thrown;
@@ -254,7 +255,9 @@ fn brought_along(
     let brought = flying_block::bring(host, level, entity, brought_to(eyes, point));
     let new = brought.and_then(|brought| brought.uuid(host));
     let Some(new) = new else {
-        log::warn!("the block {old:x} held by {who:x} could not be brought to them");
+        if first_time("not brought", old) {
+            log::warn!("the block {old:x} held by {who:x} could not be brought to them");
+        }
         return None;
     };
     log::debug!("the block {old:x} held by {who:x} was brought to them as {new:x}");

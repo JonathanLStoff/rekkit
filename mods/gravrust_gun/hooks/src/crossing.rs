@@ -7,6 +7,7 @@
 
 use crate::flying_block::{self, Cargo};
 use crate::held::holding;
+use crate::logging::first_time;
 use crate::replaced;
 use mod_api::*;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
@@ -196,7 +197,9 @@ pub fn level_tick(
                     continue;
                 };
                 if !flying_block::discard(host, entity) {
-                    log::warn!("{old:x} could not be removed, though {copy:x} replaces it");
+                    if first_time("old one stays", old) {
+                        log::warn!("{old:x} could not be removed, though {copy:x} replaces it");
+                    }
                     continue;
                 }
                 log::info!("{old:x} removed: {copy:x} is there in its place");

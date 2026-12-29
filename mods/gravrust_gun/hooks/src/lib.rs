@@ -218,5 +218,6 @@ impl mod_api::Hooks for GravityGun {
         flying_block::server_stopped();
         spiders::server_stopped();
         block_look::server_stopped();
+        logging::server_stopped();
     }
 }

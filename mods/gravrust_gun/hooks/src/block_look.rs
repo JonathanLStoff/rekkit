@@ -153,7 +153,7 @@ fn show(
         }
         return None;
     };
-    if !display.set_saved(host, false) {
+    if !display.set_saved(host, false) && first(&MAY_STAY) {
         log::warn!("the {DISPLAY} of a {KIND} may stay behind in the save");
     }
     LAST_SHOWN.store(display.id(), Ordering::Relaxed);
@@ -200,6 +200,7 @@ pub fn server_stopped() {
 /// The display shown last, for the log lines of a window that runs its own server; 0 is none.
 static LAST_SHOWN: AtomicU32 = AtomicU32::new(0);
 static SHOWN: AtomicBool = AtomicBool::new(false);
+static MAY_STAY: AtomicBool = AtomicBool::new(false);
 static NOT_SHOWN: AtomicBool = AtomicBool::new(false);
 static ARRIVED: AtomicBool = AtomicBool::new(false);
 static DRAWN: AtomicBool = AtomicBool::new(false);
