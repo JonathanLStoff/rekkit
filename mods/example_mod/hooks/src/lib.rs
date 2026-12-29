@@ -2,6 +2,7 @@
 //! `rekkit_hooks` and handling `example_mod:`-namespaced item tooltips cleanly.
 
 use mod_api::*;
+use rekkit_hooks::logging;
 
 #[derive(Default)]
 pub struct ExampleModHooks;
@@ -9,12 +10,22 @@ pub struct ExampleModHooks;
 #[mod_api::horizon_mod]
 impl mod_api::Hooks for ExampleModHooks {
     fn register(&self, r: &mut dyn Registrar, _ctx: &RegistrationContext) {
+        // Without this and `write_down`, no `log::` line of the mod reaches the game's log.
+        logging::register();
         // A recipe `type` of the mod's own: without both, the game skips `recipe/ender_tune.json`.
         r.register_recipe_type(ex::ExampleMod::RECIPE_TYPE_TUNE);
         r.register_raw_recipe_serializer(
             ex::ExampleMod::RECIPE_TYPE_TUNE,
             ex::ExampleMod::RECIPE_TYPE_TUNE,
         );
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {
+        logging::write_down(host);
+    }
+
+    fn server_stopping(&self, host: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
+        logging::write_down(host);
     }
 
     fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {

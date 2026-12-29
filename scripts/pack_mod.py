@@ -543,7 +543,8 @@ def validate_crates(mod_dir: Path) -> None:
 
 def validate_registrations(mod_dir: Path) -> None:
     """What a content file needs the hooks to register too. A recipe `type` of the mod's own without its serializer:
-    the game skips the file. A living entity type without declared attributes: the game logs an error each tick."""
+    the game skips the file. A living entity type without declared attributes: the game logs an error each tick. Log lines
+    without the logger that brings them to the game's log: nobody sees them."""
     mod_id = mod_dir.name
     hooks = "\n".join(p.read_text(encoding="utf-8") for p in sorted((mod_dir / "hooks" / "src").rglob("*.rs")))
     code = hooks + "\n".join(p.read_text(encoding="utf-8") for p in sorted((mod_dir / "src").rglob("*.rs")))
@@ -557,6 +558,10 @@ def validate_registrations(mod_dir: Path) -> None:
             raise ValidationError(
                 f"{path}: the hooks register no recipe serializer {kind}, so the game skips this file: in `register`, "
                 f"r.register_recipe_type(\"{kind}\") and r.register_raw_recipe_serializer(\"{kind}\", \"{kind}\")")
+    if re.search(r"\blog::(?:error|warn|info)!", code) and not (
+            "logging::register(" in hooks and "logging::write_down(" in hooks):
+        print(f"[WARN] {mod_dir.name}: its log lines, errors too, never reach the game's log: its hooks do not call "
+              "rekkit_hooks::logging::register() and logging::write_down(host) (see mods/example_mod/hooks/src/lib.rs)")
     for path in sorted(data.glob(f"{mod_id}/horizon/entity_type/*.json")):
         entity = json.loads(path.read_text(encoding="utf-8"))
         if "item" not in entity and "declare_entity_attributes" not in hooks:  # a thrown one has an item, no attributes
@@ -809,6 +814,8 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
         print(f"     -> Built {hmod_path} ({hmod_path.stat().st_size} bytes, sha256={hmod_sha[:16]}...)")
 
         if not has_native:
+            print(f"[NOTE] {hmod_path.name} has {mod_id}'s content only, and there is no .hnmod: its code is in hooks/. "
+                  f"The package with the code: make package-mod MOD={mod_id} -> target/package/{mod_id}")
             return
         hnmod_path = out_dir / f"{mod_id}.hnmod"
         hnmod_entries = [("horizon-native.json", native_bytes), *native_files]

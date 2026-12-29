@@ -55,6 +55,7 @@ The kind says what a hook may do: `listen` hears of it, `cancel` returns `Flow`,
 - **Registries.** Take keys (`r.block_key`, `r.item_key`) in `register`, never by name each tick.
 - **Text colours carry their opacity in the top byte**: `0xFFAA_AAAA` is grey, `0xAA_AAAA` draws nothing (`u32::MAX` keeps a tooltip line's own colour). A photo of the tooltip is the proof.
 - **No panics and no log lines in normal play**: any WARN or ERROR fails the live harness.
+- **A mod's `log::` lines are lost** unless it calls `rekkit_hooks::logging::register()` first in `register` and `logging::write_down(host)` at the end of `server_tick` and `server_stopping`, as `mods/example_mod` does. A line that a tick would repeat is written once.
 - Settings are the original's config defaults as constants; one that is off by default is not written.
 
 ## Checking
