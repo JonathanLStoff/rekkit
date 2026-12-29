@@ -19,6 +19,7 @@ pub mod rekkit_core {
     //!   [`FrequencyKey`], and [`ChannelOwner`].
     //! - [`multiblock`]: [`MultiblockShape`] validation for solid and hollow 3D structures.
     //! - [`hooks`]: Horizon `NATIVE_HOOKS_API = 40` mirror structs and [`HorizonNativeMod`] trait.
+    //! - [`pipe`]: BuildCraft-style item, liquid and power pipes (what joins, what travels) and MJ in a machine.
     //! - [`util`]: Deterministic [`XorShift64`] RNG and [`TickTimer`].
 
     use serde::{Deserialize, Serialize};
@@ -1927,6 +1928,1392 @@ pub mod rekkit_core {
                     return false;
                 }
                 ((self.next_u64() % 100) as u32) < percent
+            }
+        }
+    }
+
+    pub mod pipe {
+        //! BuildCraft-style pipes, shared by BuildRust and the mods that add pipes to it: what they join, and what
+        //! travels in them. Pure state; each mod's hooks carry it out.
+
+        pub mod connect {
+            //! Which neighbours a pipe joins. Rules from the connection table in planning/mods/buildrust.parts/part06.md,
+            //! checked against `PipeTransport*#isPipeConnected` and `PipeLogic*#isPipeConnected`.
+
+            #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+            pub enum Family {
+                Items,
+                Liquids,
+                Power,
+                Structure,
+            }
+
+            #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+            pub enum Material {
+                Wood,
+                Cobblestone,
+                Stone,
+                Iron,
+                Gold,
+                Diamond,
+                Obsidian,
+                Emerald,
+                Void,
+                Sandstone,
+            }
+
+            #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+            pub struct Pipe {
+                pub family: Family,
+                pub material: Material,
+            }
+
+            /// Every pipe block of the port: id, family, material.
+            const PIPES: [(&str, Family, Material); 22] = [
+                ("buildrust:pipe_items_wood", Family::Items, Material::Wood),
+                (
+                    "buildrust:pipe_items_cobblestone",
+                    Family::Items,
+                    Material::Cobblestone,
+                ),
+                ("buildrust:pipe_items_stone", Family::Items, Material::Stone),
+                ("buildrust:pipe_items_iron", Family::Items, Material::Iron),
+                ("buildrust:pipe_items_gold", Family::Items, Material::Gold),
+                (
+                    "buildrust:pipe_items_diamond",
+                    Family::Items,
+                    Material::Diamond,
+                ),
+                (
+                    "buildrust:pipe_items_obsidian",
+                    Family::Items,
+                    Material::Obsidian,
+                ),
+                (
+                    "buildrust:pipe_items_emerald",
+                    Family::Items,
+                    Material::Emerald,
+                ),
+                ("buildrust:pipe_items_void", Family::Items, Material::Void),
+                (
+                    "buildrust:pipe_items_sandstone",
+                    Family::Items,
+                    Material::Sandstone,
+                ),
+                (
+                    "buildrust:pipe_liquids_wood",
+                    Family::Liquids,
+                    Material::Wood,
+                ),
+                (
+                    "buildrust:pipe_liquids_cobblestone",
+                    Family::Liquids,
+                    Material::Cobblestone,
+                ),
+                (
+                    "buildrust:pipe_liquids_stone",
+                    Family::Liquids,
+                    Material::Stone,
+                ),
+                (
+                    "buildrust:pipe_liquids_iron",
+                    Family::Liquids,
+                    Material::Iron,
+                ),
+                (
+                    "buildrust:pipe_liquids_gold",
+                    Family::Liquids,
+                    Material::Gold,
+                ),
+                (
+                    "buildrust:pipe_liquids_emerald",
+                    Family::Liquids,
+                    Material::Emerald,
+                ),
+                (
+                    "buildrust:pipe_liquids_void",
+                    Family::Liquids,
+                    Material::Void,
+                ),
+                (
+                    "buildrust:pipe_liquids_sandstone",
+                    Family::Liquids,
+                    Material::Sandstone,
+                ),
+                ("buildrust:pipe_power_wood", Family::Power, Material::Wood),
+                ("buildrust:pipe_power_stone", Family::Power, Material::Stone),
+                ("buildrust:pipe_power_gold", Family::Power, Material::Gold),
+                (
+                    "buildrust:pipe_structure_cobblestone",
+                    Family::Structure,
+                    Material::Cobblestone,
+                ),
+            ];
+
+            /// What sits on the far side of a pipe face.
+            #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+            pub enum Neighbour {
+                Pipe(Pipe),
+                /// Another mod's pipe carrying this family: joined like a pipe, never pulled from.
+                Conduit(Family),
+                /// An inventory with slots (`ISpecialInventory`, or an `IInventory` with size above 0).
+                Inventory,
+                /// An `ITankContainer` with at least one tank.
+                Tank,
+                /// An `IMachine`, with whether it takes solids and liquids.
+                Machine {
+                    solids: bool,
+                    liquids: bool,
+                },
+                /// An `IPowerReceptor`; engines are too.
+                PowerReceiver,
+                /// Nothing a pipe joins.
+                Other,
+            }
+
+            impl Pipe {
+                pub fn from_id(id: &str) -> Option<Self> {
+                    PIPES.iter().find(|entry| entry.0 == id).map(|entry| Self {
+                        family: entry.1,
+                        material: entry.2,
+                    })
+                }
+
+                /// The block id; a pair the port does not have falls back to the pipe block.
+                pub fn id(self) -> &'static str {
+                    PIPES
+                        .iter()
+                        .find(|entry| entry.1 == self.family && entry.2 == self.material)
+                        .map_or("buildrust:pipe", |entry| entry.0)
+                }
+
+                /// Whether this pipe's logic refuses a pipe of `other` material (`PipeLogic*#isPipeConnected`).
+                fn refuses(self, other: Material) -> bool {
+                    match self.material {
+                        Material::Wood | Material::Emerald => {
+                            matches!(other, Material::Wood | Material::Emerald)
+                        }
+                        Material::Cobblestone => other == Material::Stone,
+                        Material::Stone => other == Material::Cobblestone,
+                        Material::Obsidian => other == Material::Obsidian,
+                        _ => false,
+                    }
+                }
+
+                /// Whether this pipe joins `other` (`TileGenericPipe:369-387`, `PipeLogic*#isPipeConnected`).
+                /// `always` is alwaysConnectPipes: it lifts the refusals between pipes, not the family check.
+                pub fn joins(self, other: Neighbour, always: bool) -> bool {
+                    match other {
+                        Neighbour::Pipe(pipe) => {
+                            pipe.family == self.family
+                                && (always
+                                    || !(self.refuses(pipe.material)
+                                        || pipe.refuses(self.material)))
+                        }
+                        Neighbour::Conduit(family) => {
+                            family == self.family || self.family == Family::Structure
+                        }
+                        // PipeLogicSandstone#isPipeConnected: pipes only.
+                        _ if self.material == Material::Sandstone => false,
+                        Neighbour::Other => false,
+                        // PipeTransport#isPipeConnected: a structure pipe joins every block entity.
+                        _ if self.family == Family::Structure => true,
+                        Neighbour::Inventory => self.family == Family::Items,
+                        Neighbour::Machine { solids, liquids } => match self.family {
+                            Family::Items => solids,
+                            Family::Liquids => liquids,
+                            _ => true,
+                        },
+                        Neighbour::Tank => self.family == Family::Liquids,
+                        Neighbour::PowerReceiver => self.family == Family::Power,
+                    }
+                }
+            }
+        }
+        pub mod extract {
+            //! What the wooden and emerald pipes pull out of an inventory (`PipeItemsWood.checkExtractGeneric`,
+            //! `PipeItemsEmerald.checkExtractGeneric`): 1 MJ an item, from the first slot that has one.
+
+            use super::mj::Power;
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::inventory::ItemStack;
+
+            /// The emerald pipe's filter slots.
+            pub const FILTERS: usize = 9;
+
+            /// How many items to take out of which slot. `slots` are the ones the side in front of the pipe gives.
+            #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+            pub struct Take {
+                pub slot: usize,
+                pub count: u32,
+            }
+
+            /// One pull of a wooden pipe.
+            pub fn wood<'a>(
+                slots: impl IntoIterator<Item = (usize, &'a ItemStack)>,
+                power: &mut Power,
+            ) -> Option<Take> {
+                let (slot, stack) = slots.into_iter().find(|(_, stack)| stack.count > 0)?;
+                pay(slot, stack, power)
+            }
+
+            /// One pull of an emerald pipe: only the item of the filter whose turn it is; then it is the next one's.
+            pub fn emerald<'a>(
+                slots: impl IntoIterator<Item = (usize, &'a ItemStack)>,
+                filters: &[Option<ItemStack>],
+                turn: &mut usize,
+                power: &mut Power,
+            ) -> Option<Take> {
+                if at(filters, *turn).is_none() {
+                    pass(filters, turn);
+                }
+                let wanted = &at(filters, *turn)?.item_id;
+                let (slot, stack) = slots
+                    .into_iter()
+                    .find(|(_, stack)| stack.count > 0 && stack.item_id == *wanted)?;
+                pass(filters, turn);
+                pay(slot, stack, power)
+            }
+
+            fn pay(slot: usize, stack: &ItemStack, power: &mut Power) -> Option<Take> {
+                let count = power.spend(1.0, stack.count as f32) as u32;
+                (count > 0).then_some(Take { slot, count })
+            }
+
+            fn at(filters: &[Option<ItemStack>], turn: usize) -> Option<&ItemStack> {
+                filters.get(turn % filters.len().max(1))?.as_ref()
+            }
+
+            /// `incrementFilter`: on to the next filter that is set.
+            fn pass(filters: &[Option<ItemStack>], turn: &mut usize) {
+                let len = filters.len().max(1);
+                let next = (1..=len).find(|step| at(filters, *turn + step).is_some());
+                *turn = (*turn + next.unwrap_or(1)) % len;
+            }
+        }
+        pub mod filter {
+            //! The diamond pipe's filters (`PipeItemsDiamond.filterPossibleMovements`): nine slots a side.
+
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::inventory::ItemStack;
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::side::Direction;
+
+            pub const SLOTS_A_SIDE: usize = 9;
+            pub const SLOTS: usize = 54;
+
+            /// The sides whose filters name `stack`; if none does, the sides without a filter. A side counts
+            /// once for each of its slots that names the item, so more slots make it likelier.
+            pub fn route(
+                filters: &[Option<ItemStack>],
+                stack: &ItemStack,
+                sides: Vec<Direction>,
+            ) -> Vec<Direction> {
+                let slots = |side: Direction| {
+                    let set = filters.iter().skip(side as usize * SLOTS_A_SIDE);
+                    set.take(SLOTS_A_SIDE).flatten()
+                };
+                let named: Vec<Direction> = sides
+                    .iter()
+                    .flat_map(|&side| {
+                        slots(side)
+                            .filter(|filter| filter.item_id == stack.item_id)
+                            .map(move |_| side)
+                    })
+                    .collect();
+                if named.is_empty() {
+                    sides
+                        .into_iter()
+                        .filter(|&side| slots(side).next().is_none())
+                        .collect()
+                } else {
+                    named
+                }
+            }
+        }
+        pub mod item_kinds {
+            //! The pipes that point somewhere: iron at its one exit (`PipeLogicIron`), wood and emerald at what
+            //! they pull from (`PipeLogicWood`).
+
+            use super::connect::{Family, Material, Neighbour, Pipe};
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::side::Direction;
+
+            /// The sides after `current` in turn, `current` itself last.
+            fn after(current: Option<Direction>) -> impl Iterator<Item = Direction> {
+                let start = current.map_or(0, |side| side as usize + 1);
+                Direction::ALL.into_iter().cycle().skip(start).take(6)
+            }
+
+            /// `PipeLogicIron.switchPosition`, for a wrench and each change of redstone: the next side with
+            /// something to send into. None leaves the pipe as it is.
+            pub fn next_exit(
+                current: Option<Direction>,
+                beside: impl Fn(Direction) -> Neighbour,
+            ) -> Option<Direction> {
+                after(current).find(|&side| match beside(side) {
+                    Neighbour::Pipe(pipe) => {
+                        pipe.family != Family::Structure
+                            && !matches!(pipe.material, Material::Wood | Material::Emerald)
+                    }
+                    Neighbour::Conduit(_) | Neighbour::Inventory | Neighbour::Tank => true,
+                    Neighbour::Machine { solids, liquids } => solids || liquids,
+                    Neighbour::PowerReceiver | Neighbour::Other => false,
+                })
+            }
+
+            /// `PipeLogicWood.switchSource`, for a wrench: the next side to pull from, or none.
+            pub fn next_source(
+                current: Option<Direction>,
+                gives: impl Fn(Direction) -> bool,
+            ) -> Option<Direction> {
+                // With no source the original counts on from side 6, so it starts at the second side.
+                after(current.or(Some(Direction::Down))).find(|&side| gives(side))
+            }
+
+            /// `switchSourceIfNeeded`, as it is placed and when a neighbour changes: keeps a source that still gives.
+            pub fn keep_source(
+                current: Option<Direction>,
+                gives: impl Fn(Direction) -> bool,
+            ) -> Option<Direction> {
+                match current {
+                    Some(side) if gives(side) => current,
+                    _ => next_source(current, gives),
+                }
+            }
+
+            /// `Pipe.outputOpen`: whether what is in the pipe may leave by `side`.
+            pub fn open(pipe: Pipe, facing: Option<Direction>, side: Direction) -> bool {
+                match (pipe.family, pipe.material) {
+                    (Family::Items | Family::Liquids, Material::Iron) => facing == Some(side),
+                    (Family::Liquids, Material::Wood | Material::Emerald) => facing != Some(side),
+                    _ => true,
+                }
+            }
+        }
+        pub mod items {
+            //! The items in one pipe (`PipeTransportItems`, `EntityPassiveItem`, the speeds of `PipeItemsGold` and `PipeItemsStone`).
+
+            use super::connect::{Material, Pipe};
+            use super::routing::choices;
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::inventory::ItemStack;
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::side::Direction;
+            use serde::{Deserialize, Serialize};
+
+            /// `Utils.pipeNormalSpeed`: blocks an item moves per tick in a plain pipe.
+            pub const NORMAL_SPEED: f32 = 0.01;
+            /// `BuildRustTransport.groupItemsTrigger`: above this many items the pipe merges them.
+            pub const GROUP_TRIGGER: usize = 32;
+            /// `BuildRustTransport.maxItemsInPipes`: still above this after merging, the pipe bursts.
+            pub const MAX_ITEMS: usize = 100;
+
+            /// One item in a pipe (`EntityData` with its `EntityPassiveItem`).
+            #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+            pub struct Travelling {
+                pub id: u32,
+                pub stack: ItemStack,
+                /// The face it entered through; `progress` 0 is here.
+                pub from: Direction,
+                /// The face it leaves through, chosen as it enters; none if no side took it.
+                pub to: Option<Direction>,
+                /// 0 at `from`, 0.5 at the middle, 1 at `to`.
+                pub progress: f32,
+                /// Blocks per tick.
+                pub speed: f32,
+                /// Still heading for the middle (`EntityData#toCenter`).
+                pub toward_center: bool,
+                /// Faces it came in through in this pipe; it does not go back out of them.
+                pub blacklist: Vec<Direction>,
+                pub color: Option<u8>,
+            }
+
+            /// What a tick leaves for the glue to do.
+            #[derive(Debug, Clone, PartialEq)]
+            pub enum Out {
+                /// The item reached the far face `side`. The glue enters the next pipe through `side.opposite()`
+                /// with `item.speed`, inserts it into an inventory (`reverse` what does not fit), or drops it.
+                Leave { item: Travelling, side: Direction },
+                /// It reached the middle and no side took it: drop it there.
+                Drop(Travelling),
+                /// Over `MAX_ITEMS`: the pipe bursts (explosion power 1.0) and its items are gone.
+                Explode,
+            }
+
+            /// What the pipe asks of the world; the glue implements it.
+            pub trait Around {
+                /// Sides the pipe joins with its output open (`Pipe#outputOpen`), a bit per `Direction::ALL`.
+                fn exits(&self) -> u8;
+                /// `canReceivePipeObjects` for one side: a neighbour pipe, or an inventory with room for `stack`.
+                fn accepts(&self, side: Direction, stack: &ItemStack) -> bool;
+                /// The diamond pipe's filter slots; no other pipe has any.
+                fn filters(&self) -> &[Option<ItemStack>] {
+                    &[]
+                }
+                /// A number below `below`, which is at least 1 (`worldObj.rand.nextInt`).
+                fn random(&mut self, below: u32) -> u32;
+            }
+
+            /// The items of one pipe (`PipeTransportItems#travelingEntities`).
+            #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+            pub struct ItemPipe {
+                pub items: Vec<Travelling>,
+                pub next_id: u32,
+            }
+
+            /// `PipeTransportItems#readjustSpeed` through the pipe's hook: gold accelerates, stone slows at half
+            /// a step, every other pipe slows by a full step. Speed never drops below `NORMAL_SPEED`.
+            pub fn readjust(pipe: Pipe, speed: f32) -> f32 {
+                match pipe.material {
+                    // PipeItemsGold#readjustSpeed: doubles each tick up to 30 normal steps.
+                    Material::Gold => (speed.max(NORMAL_SPEED) * 2.0).min(NORMAL_SPEED * 30.0),
+                    // PipeItemsStone#readjustSpeed.
+                    Material::Stone => slow(speed, NORMAL_SPEED / 2.0),
+                    // PipeTransportItems#defaultReajustSpeed.
+                    _ => slow(speed, NORMAL_SPEED),
+                }
+            }
+
+            /// `defaultReajustSpeed`: above normal, slow by `step`; never below normal.
+            fn slow(speed: f32, step: f32) -> f32 {
+                let slowed = if speed > NORMAL_SPEED {
+                    speed - step
+                } else {
+                    speed
+                };
+                slowed.max(NORMAL_SPEED)
+            }
+
+            impl ItemPipe {
+                /// `PipeTransportItems#entityEntering`: an item comes in through the face `from`, at its entry
+                /// face. The first tick readjusts its speed, as the Java does on entry.
+                pub fn enter(&mut self, stack: ItemStack, from: Direction, speed: f32) {
+                    let id = self.next_id;
+                    self.next_id = self.next_id.wrapping_add(1);
+                    self.items.push(Travelling {
+                        id,
+                        stack,
+                        from,
+                        to: None,
+                        progress: 0.0,
+                        speed,
+                        toward_center: true,
+                        blacklist: vec![from],
+                        color: None,
+                    });
+                    if self.items.len() > GROUP_TRIGGER {
+                        self.group();
+                    }
+                }
+
+                /// `PipeTransportItems#reverseItem`: an inventory that took only part of an item sends the rest
+                /// back through the face it left by. The glue hands the item back here with its stack reduced.
+                pub fn reverse(&mut self, mut item: Travelling) {
+                    let back = item.to.take().unwrap_or(item.from);
+                    item.from = back;
+                    item.progress = 0.0;
+                    item.toward_center = true;
+                    if !item.blacklist.contains(&back) {
+                        item.blacklist.push(back);
+                    }
+                    self.items.push(item);
+                }
+
+                /// `PipeTransportItems#groupEntities`: an item merges into an earlier one of the same stack while
+                /// the sum stays under the max stack size.
+                fn group(&mut self) {
+                    let mut merged: Vec<Travelling> = Vec::with_capacity(self.items.len());
+                    for item in std::mem::take(&mut self.items) {
+                        let target = merged.iter_mut().find(|kept| {
+                            kept.stack.can_merge(&item.stack)
+                                && kept.stack.count + item.stack.count < kept.stack.max_stack_size
+                        });
+                        match target {
+                            Some(kept) => kept.stack.count += item.stack.count,
+                            None => merged.push(item),
+                        }
+                    }
+                    self.items = merged;
+                }
+
+                /// `PipeTransportItems#moveSolids`: moves every item one tick. As it enters, an item picks its
+                /// exit at random among the choices (`resolveDestination`); at the far face it leaves.
+                pub fn tick(&mut self, pipe: Pipe, around: &mut dyn Around) -> Vec<Out> {
+                    let mut out = Vec::new();
+                    let mut kept = Vec::with_capacity(self.items.len());
+                    for mut item in std::mem::take(&mut self.items) {
+                        // Entry is progress 0, so this runs once per entry, as `entityEntering` does.
+                        if item.progress <= 0.0 {
+                            item.speed = readjust(pipe, item.speed);
+                            let exits = around.exits();
+                            let accepts = |side| around.accepts(side, &item.stack);
+                            let picks = choices(pipe, &item, exits, accepts, around.filters());
+                            item.to = match picks.len() as u32 {
+                                0 => None,
+                                n => picks.get(around.random(n) as usize).copied(),
+                            };
+                        }
+                        item.progress += item.speed;
+                        if item.toward_center {
+                            if item.progress < 0.5 {
+                                kept.push(item);
+                                continue;
+                            }
+                            item.progress = 0.5;
+                            item.toward_center = false;
+                            if pipe.material == Material::Void {
+                                // PipeItemsVoid#centerReached and #drop: gone.
+                            } else if item.to.is_some() {
+                                kept.push(item);
+                            } else {
+                                out.push(Out::Drop(item));
+                            }
+                        } else if item.progress < 1.0 {
+                            kept.push(item);
+                        } else {
+                            item.progress = 1.0;
+                            match item.to {
+                                Some(side) => out.push(Out::Leave { item, side }),
+                                None => out.push(Out::Drop(item)),
+                            }
+                        }
+                    }
+                    self.items = kept;
+                    if self.items.len() > MAX_ITEMS {
+                        self.items.clear();
+                        out.push(Out::Explode);
+                    }
+                    out
+                }
+            }
+        }
+        pub mod liquid {
+            //! Liquid pipes (`PipeTransportLiquids`): six side sections and a centre, each a tank with a delay line of what came
+            //! in. A side takes fluid from its neighbour, the centre shares it over the output sides, and the output sides push it
+            //! on to the neighbours that take it. A side that goes unused lets its direction expire.
+
+            use super::connect::{Family, Material, Pipe};
+            use super::mj::Power;
+            use super::{item_kinds, liquid_kinds};
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::fluid::{
+                FluidStack, FluidTank,
+            };
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::side::Direction;
+            use serde::{Deserialize, Serialize};
+
+            /// `PipeTransportLiquids.LIQUID_IN_PIPE` (`= 250`): what one section holds, in mB.
+            pub const CAPACITY_MB: u32 = 250;
+            /// `INPUT_TTL` (`= 60`): ticks a side stays an input after it takes fluid.
+            const INPUT_TTL: i16 = 60;
+            /// `OUTPUT_TTL` (`= 80`): ticks a side pushes before it rests.
+            const OUTPUT_TTL: i16 = 80;
+            /// `OUTPUT_COOLDOWN` (`= 30`): ticks a resting side waits before it may push again.
+            const OUTPUT_COOLDOWN: i16 = 30;
+
+            /// What the block is, given by the glue on each call: its material and the wrench's side (the iron's output side,
+            /// the wooden and emerald pipes' source side). Kept out of the state, which holds only numbers.
+            #[derive(Debug, Clone, Copy, PartialEq)]
+            pub struct Setup {
+                pub material: Material,
+                pub facing: Option<Direction>,
+            }
+
+            /// The direction of a side (`TransferState`): nothing, taking in, or pushing out.
+            #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+            pub enum Transfer {
+                Idle,
+                Input,
+                Output,
+            }
+
+            /// One section (`PipeTransportLiquids.PipeSection`): its tank, and the mB that came in per slot of the delay line.
+            #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+            pub struct Section {
+                pub tank: FluidTank,
+                /// `incomming`: mB that came in during each slot. It counts as on its way until its slot comes round again.
+                pub incoming: Vec<u32>,
+                /// `currentTime`: this tick's slot.
+                pub slot: usize,
+            }
+
+            impl Section {
+                fn new(delay: u32) -> Self {
+                    Self {
+                        tank: FluidTank::new(CAPACITY_MB),
+                        incoming: vec![0; delay as usize],
+                        slot: 0,
+                    }
+                }
+
+                /// `setTime` then `moveLiquids`: this tick's slot, whose earlier arrivals are now due.
+                fn advance(&mut self, slot: usize) {
+                    self.slot = slot;
+                    self.incoming[slot] = 0;
+                }
+
+                /// `getAvailable`: what is in the tank, less what is still on its way.
+                fn available(&self) -> u32 {
+                    self.tank
+                        .amount_mb()
+                        .saturating_sub(self.incoming.iter().sum())
+                }
+
+                /// `drain(max, false)`: the fluid and the amount a drain would give. A tank that holds fluid gives its fluid even
+                /// when nothing is available, as the original's does.
+                fn offer(&self, flow: u32, max: u32) -> Option<(&str, u32)> {
+                    Some((self.tank.fluid_id()?, max.min(flow).min(self.available())))
+                }
+
+                /// `PipeSection.fill`: takes up to `flow`, less what this slot took already. `do_fill` false only counts.
+                fn fill(&mut self, flow: u32, fluid: &str, amount: u32, do_fill: bool) -> u32 {
+                    let want = amount.min(flow.saturating_sub(self.incoming[self.slot]));
+                    if want == 0 {
+                        return 0;
+                    }
+                    let taken = self.tank.fill(FluidStack::new(fluid, want), do_fill);
+                    if do_fill {
+                        self.incoming[self.slot] += taken;
+                    }
+                    taken
+                }
+
+                /// `PipeSection.drain`: gives up to `max`, at most `flow` and what is available.
+                fn drain(&mut self, flow: u32, max: u32, do_drain: bool) -> Option<FluidStack> {
+                    let want = max.min(flow).min(self.available());
+                    self.tank.drain(want, do_drain)
+                }
+            }
+
+            /// A liquid pipe's state (`PipeTransportLiquids`): the sides and the centre, the direction and timers of each side,
+            /// and the wooden pull buffer (`liquidToExtract`). The fluid itself is in the sections' tanks.
+            #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+            pub struct LiquidPipe {
+                /// The six sides, in `Direction::ALL` order.
+                pub sides: [Section; 6],
+                /// The centre (`internalTanks[UNKNOWN]`).
+                pub centre: Section,
+                /// `transferState` per side.
+                pub transfer: [Transfer; 6],
+                /// `inputTTL` per side.
+                pub input_ttl: [i16; 6],
+                /// `outputTTL` per side.
+                pub output_ttl: [i16; 6],
+                /// `outputCooldown` per side.
+                pub output_cooldown: [i16; 6],
+                /// `liquidToExtract`: mB a wooden or emerald pipe holds to push on.
+                pub pull_mb: u32,
+            }
+
+            /// What a pipe asks of its neighbours.
+            pub trait Around {
+                /// A tank or a liquid pipe is on this side (`instanceof ITankContainer`).
+                fn joined(&self, side: Direction) -> bool;
+                /// The neighbour on this side takes liquid from the pipe (`canReceiveLiquid`).
+                fn open(&self, side: Direction) -> bool;
+                /// How much of `fluid`, up to `amount`, the neighbour on this side would take now (its `fill`).
+                fn room(&self, side: Direction, fluid: &str, amount: u32) -> u32;
+                /// What the tank on this side would give up, up to `max` (its `drain`, not done).
+                fn stock(&self, side: Direction, max: u32) -> Option<FluidStack>;
+            }
+
+            /// What the glue must do after a tick.
+            #[derive(Debug, Clone, PartialEq)]
+            pub enum Action {
+                /// Fill the neighbour on `side` with `mb` of `fluid`, from the side facing back. The amount is already taken
+                /// from the pipe, so the neighbour must take all of it.
+                Push {
+                    side: Direction,
+                    fluid: String,
+                    mb: u32,
+                },
+                /// Drain `mb` from the tank on `side`, the wooden pull (`container.drain(..., inserted, true)`).
+                Drain { side: Direction, mb: u32 },
+            }
+
+            impl LiquidPipe {
+                /// A new pipe (`PipeTransportLiquids` constructor): empty, every side idle.
+                pub fn new(material: Material) -> Self {
+                    let delay = liquid_kinds::travel_delay(material);
+                    Self {
+                        sides: std::array::from_fn(|_| Section::new(delay)),
+                        centre: Section::new(delay),
+                        transfer: [Transfer::Idle; 6],
+                        input_ttl: [0; 6],
+                        output_ttl: [OUTPUT_TTL; 6],
+                        output_cooldown: [0; 6],
+                        pull_mb: 0,
+                    }
+                }
+
+                /// `PipeLogic*.outputOpen`: whether what is in the pipe may leave by this side.
+                fn output_open(setup: Setup, side: Direction) -> bool {
+                    let pipe = Pipe {
+                        family: Family::Liquids,
+                        material: setup.material,
+                    };
+                    item_kinds::open(pipe, setup.facing, side)
+                }
+
+                /// One game tick (`updateEntity`): `moveLiquids`, then a wooden or emerald pipe's pull from the tank on its source
+                /// side. Returns what the glue must do.
+                pub fn tick(
+                    &mut self,
+                    now: i64,
+                    setup: Setup,
+                    around: &impl Around,
+                ) -> Vec<Action> {
+                    let flow = liquid_kinds::flow_rate(setup.material);
+                    let delay = i64::from(liquid_kinds::travel_delay(setup.material));
+                    let slot = now.rem_euclid(delay) as usize;
+                    let mut out = Vec::new();
+                    let outputs = self.settle(slot, setup, around);
+                    self.push_out(flow, outputs, around, &mut out);
+                    self.share_centre(flow, outputs);
+                    self.gather(flow);
+                    self.pull(setup, flow, around, &mut out);
+                    out
+                }
+
+                /// `computeCurrentConnectionStatesAndTickFlows`: every section moves to this slot, and each side's direction and
+                /// timers move on. Returns how many sides push this tick.
+                fn settle(&mut self, slot: usize, setup: Setup, around: &impl Around) -> u32 {
+                    let mut outputs = 0;
+                    self.centre.advance(slot);
+                    for (i, side) in Direction::ALL.into_iter().enumerate() {
+                        self.sides[i].advance(slot);
+                        match self.transfer[i] {
+                            Transfer::Input => {
+                                self.input_ttl[i] -= 1;
+                                if self.input_ttl[i] <= 0 {
+                                    self.transfer[i] = Transfer::Idle;
+                                }
+                            }
+                            _ if !Self::output_open(setup, side) => {
+                                self.transfer[i] = Transfer::Idle
+                            }
+                            _ if self.output_cooldown[i] > 0 => self.output_cooldown[i] -= 1,
+                            _ if self.output_ttl[i] <= 0 => {
+                                self.transfer[i] = Transfer::Idle;
+                                self.output_cooldown[i] = OUTPUT_COOLDOWN;
+                                self.output_ttl[i] = OUTPUT_TTL;
+                            }
+                            _ if around.joined(side) && around.open(side) => {
+                                self.transfer[i] = Transfer::Output;
+                                outputs += 1;
+                            }
+                            _ => {}
+                        }
+                    }
+                    outputs
+                }
+
+                /// `moveFromPipe`: each output side pushes what its section gives, as much as the neighbour takes. A neighbour that
+                /// takes nothing costs the side one tick of its output time.
+                fn push_out(
+                    &mut self,
+                    flow: u32,
+                    outputs: u32,
+                    around: &impl Around,
+                    out: &mut Vec<Action>,
+                ) {
+                    if outputs == 0 {
+                        return;
+                    }
+                    for (i, side) in Direction::ALL.into_iter().enumerate() {
+                        if self.transfer[i] != Transfer::Output || !around.joined(side) {
+                            continue;
+                        }
+                        let (fluid, offer) = match self.sides[i].offer(flow, flow) {
+                            Some((fluid, amount)) if amount > 0 => (fluid.to_string(), amount),
+                            _ => continue,
+                        };
+                        let filled = around.room(side, &fluid, offer);
+                        self.sides[i].drain(flow, filled, true);
+                        if filled == 0 {
+                            self.output_ttl[i] -= 1;
+                        } else {
+                            out.push(Action::Push {
+                                side,
+                                fluid,
+                                mb: filled,
+                            });
+                        }
+                    }
+                }
+
+                /// `moveFromCenter`: the centre gives each output side a share of what it holds, by how much that side can take.
+                fn share_centre(&mut self, flow: u32, outputs: u32) {
+                    let total = self.centre.available();
+                    let Some(fluid) = self.centre.tank.fluid_id().map(String::from) else {
+                        return;
+                    };
+                    if total < 1 {
+                        return;
+                    }
+                    for (i, _) in Direction::ALL.into_iter().enumerate() {
+                        if self.transfer[i] != Transfer::Output {
+                            continue;
+                        }
+                        let available = self.sides[i].fill(flow, &fluid, flow, false);
+                        let mut share =
+                            (f64::from(available) / f64::from(flow) / f64::from(outputs)
+                                * f64::from(flow.min(total))) as u32;
+                        if share < 1 {
+                            share += 1;
+                        }
+                        let give = self
+                            .centre
+                            .offer(flow, share)
+                            .map_or(0, |(_, amount)| amount);
+                        let filled = self.sides[i].fill(flow, &fluid, give, true);
+                        self.centre.drain(flow, filled, true);
+                    }
+                }
+
+                /// `moveToCenter`: the centre takes from each side that is not an output, by its share of the room left in the
+                /// centre. A side holding another fluid than the centre's is left out.
+                fn gather(&mut self, flow: u32) {
+                    let held = self
+                        .centre
+                        .offer(flow, flow)
+                        .map(|(fluid, amount)| (fluid.to_string(), amount));
+                    let space =
+                        CAPACITY_MB.saturating_sub(held.as_ref().map_or(0, |(_, amount)| *amount));
+                    let mut input = [0_u32; 6];
+                    let mut count = 0_u32;
+                    for (i, _) in Direction::ALL.into_iter().enumerate() {
+                        if self.transfer[i] == Transfer::Output {
+                            continue;
+                        }
+                        if let Some((fluid, amount)) = self.sides[i].offer(flow, flow) {
+                            let same = match &held {
+                                None => true,
+                                Some((held_fluid, _)) => held_fluid.as_str() == fluid,
+                            };
+                            if same {
+                                input[i] = amount;
+                                count += 1;
+                            }
+                        }
+                    }
+                    for (i, _) in Direction::ALL.into_iter().enumerate() {
+                        if self.transfer[i] == Transfer::Output || input[i] == 0 {
+                            continue;
+                        }
+                        let mut share = (f64::from(input[i]) / f64::from(flow) / f64::from(count)
+                            * f64::from(flow.min(space)))
+                            as u32;
+                        if share < 1 {
+                            share += 1;
+                        }
+                        let Some((fluid, give)) = self.sides[i]
+                            .offer(flow, share)
+                            .map(|(fluid, amount)| (fluid.to_string(), amount))
+                        else {
+                            continue;
+                        };
+                        let filled = self.centre.fill(flow, &fluid, give, true);
+                        self.sides[i].drain(flow, filled, true);
+                    }
+                }
+
+                /// `PipeLiquidsWood.updateEntity`: a wooden or emerald pipe pulls up to `flow` from the tank on its source side,
+                /// into that side. The glue then drains what went in.
+                fn pull(
+                    &mut self,
+                    setup: Setup,
+                    flow: u32,
+                    around: &impl Around,
+                    out: &mut Vec<Action>,
+                ) {
+                    let Some(side) = setup.facing else {
+                        return;
+                    };
+                    if !liquid_kinds::pulls(setup.material) || self.pull_mb == 0 {
+                        return;
+                    }
+                    let Some(stock) = around.stock(side, flow.min(self.pull_mb)) else {
+                        return;
+                    };
+                    let inserted = self.fill(setup, side, &stock.fluid_id, stock.amount_mb);
+                    if inserted > 0 {
+                        self.pull_mb -= inserted;
+                        out.push(Action::Drain { side, mb: inserted });
+                    }
+                }
+
+                /// `PipeLiquidsWood.doWork`: the pull buffer takes power while the tank in front is there.
+                pub fn charge(&mut self, setup: Setup, power: &mut Power, tank_in_front: bool) {
+                    self.pull_mb =
+                        liquid_kinds::charge(setup.material, self.pull_mb, power, tank_in_front);
+                }
+
+                /// `fill` from a side (`PipeTransportLiquids.fill`): returns what the side takes. A side that takes marks itself an
+                /// input for `INPUT_TTL` ticks. The void pipe takes everything and keeps none of it.
+                pub fn fill(
+                    &mut self,
+                    setup: Setup,
+                    side: Direction,
+                    fluid: &str,
+                    amount: u32,
+                ) -> u32 {
+                    let i = side as usize;
+                    let taken = if liquid_kinds::voids(setup.material) {
+                        amount
+                    } else {
+                        let flow = liquid_kinds::flow_rate(setup.material);
+                        self.sides[i].fill(flow, fluid, amount, true)
+                    };
+                    if taken > 0 {
+                        self.transfer[i] = Transfer::Input;
+                        self.input_ttl[i] = INPUT_TTL;
+                    }
+                    taken
+                }
+
+                /// What `fill` would take, without filling.
+                pub fn room(&self, setup: Setup, side: Direction, fluid: &str, amount: u32) -> u32 {
+                    if liquid_kinds::voids(setup.material) {
+                        return amount;
+                    }
+                    let flow = liquid_kinds::flow_rate(setup.material);
+                    let mut section = self.sides[side as usize].clone();
+                    section.fill(flow, fluid, amount, false)
+                }
+
+                /// Nothing in it, on its way or about to be pulled, and no side still counting: the same as a new pipe.
+                pub fn is_idle(&self) -> bool {
+                    let sections = self.sides.iter().chain(std::iter::once(&self.centre));
+                    let dry = sections
+                        .into_iter()
+                        .all(|section| section.tank.amount_mb() == 0);
+                    dry && self.pull_mb == 0 && !self.transfer.contains(&Transfer::Input)
+                }
+
+                /// How full each section is, in percent of its capacity, for drawing: the six sides, then the centre.
+                pub fn levels(&self) -> [u8; 7] {
+                    let mut out = [0_u8; 7];
+                    for (o, section) in self
+                        .sides
+                        .iter()
+                        .chain(std::iter::once(&self.centre))
+                        .enumerate()
+                    {
+                        out[o] = (section.tank.amount_mb() * 100 / CAPACITY_MB) as u8;
+                    }
+                    out
+                }
+            }
+        }
+        pub mod liquid_kinds {
+            //! What each liquid pipe kind does on its own: the rates the pipe classes set on `PipeTransportLiquids`, the
+            //! wooden and emerald pull from a tank (`PipeLiquidsWood`, `PipeLiquidsEmerald`), the void pipe and the sandstone pipe.
+
+            use super::connect::Material;
+            use super::mj::Power;
+
+            /// `PipeTransportLiquids.flowRate` (`flowRate = 10`, which no other constructor changes): mB a side or the centre moves per tick. Gold and emerald set 40
+            /// (`PipeLiquidsGold`, `PipeLiquidsEmerald`).
+            pub const fn flow_rate(material: Material) -> u32 {
+                match material {
+                    Material::Gold | Material::Emerald => 40,
+                    _ => 10,
+                }
+            }
+
+            /// `PipeTransportLiquids.travelDelay` (`travelDelay = 12`): slots in the delay line. Gold and emerald set 4.
+            pub const fn travel_delay(material: Material) -> u32 {
+                match material {
+                    Material::Gold | Material::Emerald => 4,
+                    _ => 12,
+                }
+            }
+
+            /// `PipeLiquidsWood.doWork` and `updateEntity`; `PipeLiquidsEmerald` extends it, so it pulls the same way.
+            pub const fn pulls(material: Material) -> bool {
+                matches!(material, Material::Wood | Material::Emerald)
+            }
+
+            /// `PipeLiquidsVoid.fill` returns the whole amount, so the fluid is destroyed.
+            pub const fn voids(material: Material) -> bool {
+                matches!(material, Material::Void)
+            }
+
+            /// `PipeLiquidsSandstone.fill` takes only from a pipe beside it. The glue keeps that: its only fill into a sandstone
+            /// pipe is a push from a liquid pipe.
+            pub const fn pipes_only(material: Material) -> bool {
+                matches!(material, Material::Sandstone)
+            }
+
+            /// mB per MJ of the pull (`useEnergy(1.0F, 1.0F, true) * 1000.0F`).
+            pub const MB_PER_MJ: u32 = 1000;
+
+            /// The pull buffer takes more power only while it holds at most this (`liquidToExtract <= 1000`), so it can reach 2000.
+            pub const PULL_BELOW: u32 = 1000;
+
+            /// `PipeLiquidsWood.doWork`: with a tank in front, the buffer takes 1 MJ as 1000 mB while it holds at most 1000 mB.
+            pub fn charge(
+                material: Material,
+                buffer_mb: u32,
+                power: &mut Power,
+                tank_in_front: bool,
+            ) -> u32 {
+                if !pulls(material) || !tank_in_front || buffer_mb > PULL_BELOW {
+                    return buffer_mb;
+                }
+                buffer_mb + (power.spend(1.0, 1.0) as u32) * MB_PER_MJ
+            }
+        }
+        pub mod mj {
+            //! Minecraft Joules in a machine or a pipe (`PowerProvider`).
+
+            use serde::{Deserialize, Serialize};
+
+            /// What a machine takes, keeps and needs before it works (`IPowerProvider.configure`).
+            #[derive(Debug, Clone, Copy, PartialEq)]
+            pub struct Config {
+                /// The least and the most one push may bring.
+                pub min_in: f32,
+                pub max_in: f32,
+                /// The machine works while it holds at least this.
+                pub activation: f32,
+                pub capacity: f32,
+                /// What it loses every `loss_every` ticks.
+                pub loss: f32,
+                pub loss_every: i64,
+            }
+
+            impl Config {
+                /// In the original's order, without the latency: `PneumaticPowerProvider` sets that to 0.
+                pub const fn new(min_in: f32, max_in: f32, activation: f32, capacity: f32) -> Self {
+                    Self {
+                        min_in,
+                        max_in,
+                        activation,
+                        capacity,
+                        loss: 1.0,
+                        loss_every: 100,
+                    }
+                }
+
+                /// Loses `mj` every tick (`configurePowerPerdition`).
+                pub const fn losing(self, mj: f32) -> Self {
+                    Self {
+                        loss: mj,
+                        loss_every: 1,
+                        ..self
+                    }
+                }
+            }
+
+            /// `SafeTimeTracker.markTimeIfDelay`: true, and marks `now`, when `latency` ticks have passed since `last`.
+            pub fn due(last: &mut i64, now: i64, latency: i64) -> bool {
+                if now < *last {
+                    *last = now;
+                    false
+                } else if *last + latency <= now {
+                    *last = now;
+                    true
+                } else {
+                    false
+                }
+            }
+
+            /// The energy a machine holds.
+            #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+            pub struct Power {
+                pub stored: f32,
+                /// The game time of the last loss.
+                pub lost_at: i64,
+            }
+
+            impl Power {
+                /// Adds `mj`; what does not fit is lost (`receiveEnergy`).
+                pub fn receive(&mut self, config: &Config, mj: f32) {
+                    self.stored = (self.stored + mj).min(config.capacity);
+                }
+
+                /// Whether the machine works this tick (`update`); after its work comes `fade`.
+                pub fn works(&self, config: &Config) -> bool {
+                    self.stored >= config.activation
+                }
+
+                /// The loss of a tick at game time `now`.
+                pub fn fade(&mut self, config: &Config, now: i64) {
+                    if now < self.lost_at {
+                        self.lost_at = now;
+                    } else if config.loss > 0.0 && self.lost_at + config.loss_every <= now {
+                        self.lost_at = now;
+                        self.stored = (self.stored - config.loss).max(0.0);
+                    }
+                }
+
+                /// Takes all it holds up to `max`, or nothing if it holds less than `min` (`useEnergy`).
+                pub fn spend(&mut self, min: f32, max: f32) -> f32 {
+                    let used = self.would_spend(min, max);
+                    self.stored -= used;
+                    used
+                }
+
+                /// What `spend` would take.
+                pub fn would_spend(&self, min: f32, max: f32) -> f32 {
+                    if self.stored >= min {
+                        self.stored.min(max)
+                    } else {
+                        0.0
+                    }
+                }
+            }
+        }
+        pub mod power {
+            //! Conductive power pipes (`PipeTransportPower`): six per-side stores that pass MJ on to the neighbours that asked.
+
+            use super::connect::Material;
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::side::Direction;
+            use serde::{Deserialize, Serialize};
+
+            /// A side reaching this explodes the pipe (`receiveEnergy`, `>= 10000.0`).
+            pub const EXPLODE_AT: f32 = 10_000.0;
+            /// Above this the pipe shows overload (`overload = highestPower > 7500.0`).
+            pub const OVERLOAD_AT: f32 = 7_500.0;
+            /// `BuildRustTransport.usePipeLoss`; `DefaultProps.USE_PIPELOSS` is true.
+            pub const USE_PIPE_LOSS: bool = true;
+
+            /// What a material keeps of the MJ it passes on: `PipeTransportPower.powerResistance` is 0.05,
+            /// and `PipePowerGold` sets 0.005.
+            pub const fn resistance_of(material: Material) -> f32 {
+                match material {
+                    Material::Gold => 0.005,
+                    _ => 0.05,
+                }
+            }
+
+            /// What the pipe asks of a receiver on one side.
+            #[derive(Debug, Clone, Copy, PartialEq)]
+            pub struct Receiver {
+                /// Its `powerRequest()`.
+                pub ask: i32,
+                /// Whether it takes power now (its `getPowerProvider()` is not null).
+                pub takes: bool,
+            }
+
+            /// What the pipe asks of its neighbours.
+            pub trait Around {
+                /// A conductive pipe that joins on this side (`instanceof TileGenericPipe`).
+                fn pipe(&self, side: Direction) -> bool;
+                /// A power receiver that is not a pipe on this side, if there is one.
+                fn receiver(&self, side: Direction) -> Option<Receiver>;
+            }
+
+            /// What the glue must do after a tick.
+            #[derive(Debug, Clone, Copy, PartialEq)]
+            pub enum Action {
+                /// `receive` on the pipe on `side`, from the side facing back (`receiveEnergy`).
+                ToPipe { side: Direction, mj: f32 },
+                /// Hand `mj` to the receiver on `side` (`prov.receiveEnergy`).
+                ToMachine { side: Direction, mj: f32 },
+                /// `request` on the pipe on `side`, from the side facing back (`requestEnergy`).
+                Request { side: Direction, mj: i32 },
+                /// The pipe blows up and is removed.
+                Explode,
+            }
+
+            /// A conductive pipe's energy (`PipeTransportPower`): the stores and requests, now and next, and what the client draws.
+            #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+            pub struct PowerPipe {
+                /// `internalPower`: MJ per side for this interval.
+                pub stored_now: [f32; 6],
+                /// `internalNextPower`: MJ per side for the next interval.
+                pub stored_next: [f32; 6],
+                /// `powerQuery`: MJ asked of each side for this interval.
+                pub query_now: [i32; 6],
+                /// `nextPowerQuery`: MJ asked of each side for the next interval.
+                pub query_next: [i32; 6],
+                /// `displayPower`: bars per side, 0..=100.
+                pub display: [i16; 6],
+                pub overload: bool,
+                /// The share kept back when MJ passes through (`powerResitance`).
+                pub resistance: f32,
+                /// The game time of the last step (`currentDate`).
+                pub at: i64,
+            }
+
+            impl PowerPipe {
+                /// A pipe placed at game time `now` (`initialize`).
+                pub fn new(material: Material, now: i64) -> Self {
+                    Self {
+                        stored_now: [0.0; 6],
+                        stored_next: [0.0; 6],
+                        query_now: [0; 6],
+                        query_next: [0; 6],
+                        display: [0; 6],
+                        overload: false,
+                        resistance: resistance_of(material),
+                        at: now,
+                    }
+                }
+
+                /// Nothing in it and nothing asked of it: the same as a pipe just placed.
+                pub fn is_idle(&self) -> bool {
+                    let asked = self.query_now.iter().chain(&self.query_next);
+                    let held = self.stored_now.iter().chain(&self.stored_next);
+                    asked.into_iter().all(|&mj| mj == 0) && held.into_iter().all(|&mj| mj <= 0.0)
+                }
+
+                /// The interval change (`step`), once per game time: what arrived is now, what was left is
+                /// next, and a side nobody asked for loses 1 MJ.
+                fn step(&mut self, now: i64) {
+                    if self.at == now {
+                        return;
+                    }
+                    self.at = now;
+                    self.query_now = self.query_next;
+                    self.query_next = [0; 6];
+                    std::mem::swap(&mut self.stored_now, &mut self.stored_next);
+                    for (q, s) in self.query_now.iter().zip(self.stored_next.iter_mut()) {
+                        if *q == 0 && *s > 0.0 {
+                            *s -= 1.0;
+                        }
+                    }
+                }
+
+                /// Takes `mj` in from `side` (`receiveEnergy`); true when that side reaches the explosion point.
+                pub fn receive(&mut self, now: i64, side: Direction, mj: f32) -> bool {
+                    self.step(now);
+                    let kept = if USE_PIPE_LOSS {
+                        mj * (1.0 - self.resistance)
+                    } else {
+                        mj
+                    };
+                    let stored = &mut self.stored_next[side as usize];
+                    *stored += kept;
+                    *stored >= EXPLODE_AT
+                }
+
+                /// Asks `side` for `mj` (`requestEnergy`); it counts for the next interval.
+                pub fn request(&mut self, now: i64, side: Direction, mj: i32) {
+                    self.step(now);
+                    self.query_next[side as usize] += mj;
+                }
+
+                /// One game tick (`updateEntity`): shares each side's MJ over the other sides that asked,
+                /// asks the receivers for what they need, and passes the requests on to the pipes.
+                pub fn tick(&mut self, now: i64, around: &impl Around) -> Vec<Action> {
+                    if self.stored_next.iter().any(|&mj| mj >= EXPLODE_AT) {
+                        return vec![Action::Explode];
+                    }
+                    self.step(now);
+                    self.display = [0; 6];
+                    let mut out = Vec::new();
+
+                    // Each side's MJ is split over the others by their requests (`div`, then `watts`).
+                    for (i, _) in Direction::ALL.into_iter().enumerate() {
+                        let total = self.stored_now[i];
+                        if total <= 0.0 {
+                            continue;
+                        }
+                        let div: f32 = Direction::ALL
+                            .into_iter()
+                            .enumerate()
+                            .filter(|&(j, to)| {
+                                j != i && self.query_now[j] > 0 && takes_share(around, to)
+                            })
+                            .map(|(j, _)| self.query_now[j] as f32)
+                            .sum();
+                        for (j, to) in Direction::ALL.into_iter().enumerate() {
+                            if j == i || self.query_now[j] <= 0 {
+                                continue;
+                            }
+                            let watts = total / div * self.query_now[j] as f32;
+                            let action = if around.pipe(to) {
+                                Action::ToPipe {
+                                    side: to,
+                                    mj: watts,
+                                }
+                            } else {
+                                match around.receiver(to) {
+                                    Some(r) if r.takes => Action::ToMachine {
+                                        side: to,
+                                        mj: watts,
+                                    },
+                                    _ => continue,
+                                }
+                            };
+                            self.show(i, j, watts);
+                            self.stored_now[i] -= watts;
+                            out.push(action);
+                        }
+                    }
+
+                    // The bars the client draws, and the overload flag.
+                    let mut highest = 0.0_f32;
+                    for (i, side) in Direction::ALL.into_iter().enumerate() {
+                        let mj = self.stored_now[i];
+                        highest = highest.max(mj);
+                        let bars = (self.display[i] as f32).max((mj * 0.1).ceil());
+                        self.display[i] = bars.min(100.0) as i16;
+                        if let Some(r) = around.receiver(side) {
+                            if r.ask > 0 {
+                                self.request(now, side, r.ask);
+                            }
+                        }
+                    }
+                    self.overload = highest > OVERLOAD_AT;
+
+                    // A side's requests are passed on to the pipes that join it (`transferQuery`).
+                    for (i, side) in Direction::ALL.into_iter().enumerate() {
+                        let transfer: i32 =
+                            (0..6).filter(|&j| j != i).map(|j| self.query_now[j]).sum();
+                        if transfer != 0 && around.pipe(side) {
+                            out.push(Action::Request { side, mj: transfer });
+                        }
+                    }
+                    out
+                }
+
+                /// Adds the bars for `mj` moved from side `a` to side `b` (`displayPower`).
+                fn show(&mut self, a: usize, b: usize, mj: f32) {
+                    let bars = (mj * 0.1).ceil() as i16;
+                    self.display[a] = self.display[a].saturating_add(bars);
+                    self.display[b] = self.display[b].saturating_add(bars);
+                }
+            }
+
+            /// Whether a side shares in the energy: a pipe or a receiver.
+            fn takes_share(around: &impl Around, side: Direction) -> bool {
+                around.pipe(side) || around.receiver(side).is_some()
+            }
+        }
+        pub mod routing {
+            //! Where an item may leave a pipe (`PipeTransportItems#getPossibleMovements`, `PipeItemsDiamond#filterPossibleMovements`).
+
+            use super::connect::{Material, Pipe};
+            use super::filter::route;
+            use super::items::Travelling;
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::inventory::ItemStack;
+            use crate::game::native_hooks::rekkit_redpower_2::rekkit_core::side::Direction;
+
+            /// The sides an item that enters a pipe may leave by, in `Direction::ALL` order. It never goes out
+            /// a side on its blacklist. `joined` is the sides the pipe joins with its output open and `accepts` is
+            /// `canReceivePipeObjects`. At a dead end an iron pipe sends the item back
+            /// through its entry face (`allowBouncing`); any other pipe drops it.
+            pub fn choices(
+                pipe: Pipe,
+                item: &Travelling,
+                joined: u8,
+                accepts: impl Fn(Direction) -> bool,
+                filters: &[Option<ItemStack>],
+            ) -> Vec<Direction> {
+                let mut out: Vec<Direction> = Direction::ALL
+                    .into_iter()
+                    .filter(|side| {
+                        !item.blacklist.contains(side)
+                            && (joined & side.bit()) != 0
+                            && accepts(*side)
+                    })
+                    .collect();
+                if out.is_empty() && pipe.material == Material::Iron && accepts(item.from) {
+                    out.push(item.from);
+                }
+                if pipe.material == Material::Diamond {
+                    out = route(filters, &item.stack, out);
+                }
+                out
             }
         }
     }
