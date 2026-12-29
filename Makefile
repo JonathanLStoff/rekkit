@@ -516,10 +516,10 @@ WORKMAX_WORKER_MODEL         ?= opus
 WORKMAX_LEAF_MODEL           ?= sonnet
 WORKMAX_EFFORT               ?= high
 WORKMAX_WORKER_EFFORT        ?= medium
-WORKMAX_LEAF_EFFORT          ?= medium
-WORKMAX_MAX_WORKERS          ?= 3
-WORKMAX_MAX_LEAVES           ?= 2
-WORKMAX_MODS                 ?= 3
+WORKMAX_LEAF_EFFORT          ?= low
+WORKMAX_MAX_WORKERS          ?= 5
+WORKMAX_MAX_LEAVES           ?= 3
+WORKMAX_MODS                 ?= 5
 WORKMAX_IDLE_SEC             ?= 300
 WORKMAX_MAX_COMPACTIONS      ?= $(SWARM_MAX_COMPACTIONS)
 WORKMAX_MAX_TURNS            ?= $(SWARM_MAX_TURNS)
@@ -531,7 +531,7 @@ WORKMAX_ASSETS_EFFORT        ?= high
 WORKMAX_ASSETS_MAX_SUBAGENTS ?= 3
 DRY_RUN               ?= 0
 
-.PHONY: overnight overnight-inf swarm-inf swam-inf swarm-max qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit workmax
+.PHONY: overnight overnight-inf swarm-inf swam-inf swarm-max qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit workmax workmax-turbo workmax-turbo-stop workmax-rescue
 overnight:
 	@scripts/qa/run-overnight.sh \
 		--stop-hour $(STOP_HOUR) --stop-minute $(STOP_MINUTE) \
@@ -653,6 +653,15 @@ workmax:
 		$(if $(MODS),--mods "$(MODS)",) \
 		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,)) \
 		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
+
+workmax-turbo:
+	@pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/qa/start-turbo.ps1 $(if $(filter 1 true yes,$(DRY_RUN)),-DryRun,)
+
+workmax-turbo-stop:
+	@pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/qa/stop-turbo.ps1
+
+workmax-rescue:
+	@$(PYTHON) scripts/qa/worktree_sync.py rescue --path X:/rekkit-workmax-b --main .
 
 help:
 	$(info $(HELP))
