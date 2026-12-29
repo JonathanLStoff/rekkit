@@ -10,6 +10,7 @@ has its own horizon/ and runs cargo on the crate itself.
 Usage:
   python3 scripts/hooks_cargo.py <id> [cargo arguments, default: test]
   python3 scripts/hooks_cargo.py <id> clippy --all-targets -- -D warnings
+  python3 scripts/hooks_cargo.py rekkit_hooks   (the crate every hooks crate shares)
 """
 
 from __future__ import annotations
@@ -61,7 +62,8 @@ def main() -> int:
         print(__doc__)
         return 0 if sys.argv[1:] in (["-h"], ["--help"]) else 2
     mod, command = sys.argv[1], sys.argv[2:] or ["test"]
-    hooks = ROOT / "mods" / mod / "hooks"
+    folder = "crates/rekkit_hooks" if mod == "rekkit_hooks" else f"mods/{mod}/hooks"
+    hooks = ROOT / folder
     if not (hooks / "Cargo.toml").is_file():
         print(f"no hooks crate: {hooks}", file=sys.stderr)
         return 2
@@ -73,8 +75,9 @@ def main() -> int:
     crate, env = hooks, {**os.environ, "CARGO_BUILD_JOBS": checkout.build_jobs(3)}
     if horizon.resolve() != (ROOT / "horizon").resolve():
         mirror(ROOT / "crates", STAGE / "crates", horizon)
-        mirror(ROOT / "mods" / mod, STAGE / "mods" / mod, horizon)
-        crate = STAGE / "mods" / mod / "hooks"
+        if mod != "rekkit_hooks":
+            mirror(ROOT / "mods" / mod, STAGE / "mods" / mod, horizon)
+        crate = STAGE / folder
         env.setdefault("CARGO_TARGET_DIR", str(STAGE / "target"))
     # Cargo's own subcommand comes first, then the manifest, then the rest (which may hold `--`).
     code = subprocess.run(["cargo", command[0], "--manifest-path", str(crate / "Cargo.toml"), *command[1:]],
