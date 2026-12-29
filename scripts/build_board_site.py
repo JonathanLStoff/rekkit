@@ -7,18 +7,28 @@ Pure Python 3.11+ standard library only (zero external deps, no `issuectl`
 required), designed to run both locally (`file://` friendly) and in GitHub
 Actions for GitHub Pages.
 
+Writes the tracker (index.html from scripts/site/index.html, plus the world.json it
+polls to follow main) and the full ticket board (tickets/index.html).
+
 Usage:
   python scripts/build_board_site.py --out target/board-site
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime
 import html
 import json
+import os
 import re
+import shutil
+import struct
 import subprocess
 import sys
+import urllib.error
+import urllib.request
+import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -28,7 +38,12 @@ ISSUES_DIR = ROOT / "issues"
 MODS_DIR = ROOT / "mods"
 MOD_NAMES_PATH = ROOT / "planning" / "mod-names.json"
 README_PATH = ROOT / "README.md"
+TRACKER_TEMPLATE = ROOT / "scripts" / "site" / "index.html"
 FLEET_BOARD_PATH = ROOT / "planning" / "fleet-board.md"
+PRIORITY_PATH = ROOT / "planning" / "priority.md"
+PLAN_MODS_DIR = ROOT / "planning" / "mods"
+HORIZON_MODS_REPO = "horizon-rust/horizon-mods"
+WORLD_SCHEMA = 3
 
 STEPS = [
     (1, "Spec"),
@@ -43,6 +58,22 @@ STEPS = [
     (10, "Human"),
     (11, "Own Art"),
 ]
+# The tracker's words for the steps, for readers who do not know the fleet's.
+FLOOR_NAMES = [
+    "Spec", "Scaffold", "Code", "Check", "Original art", "New art", "Recheck", "In-game test", "Package", "Play test", "Own art",
+]
+# Original mod names that title-casing the id gets wrong.
+ORIGINAL_NAMES = {
+    "ae2_stuff": "AE2 Stuff", "balkons_weaponmod": "Balkon's WeaponMod", "buildcraft": "BuildCraft",
+    "carpenters_blocks": "Carpenter's Blocks", "ccsensors": "ccSensors", "chickenchunks": "ChickenChunks",
+    "computercraft": "ComputerCraft", "enderstorage": "EnderStorage", "endertech": "EnderTech",
+    "extra_tic": "ExtraTiC", "extrabiomes_xl": "ExtrabiomesXL", "ic2_nuclear_control": "IC2 Nuclear Control",
+    "icbm": "ICBM", "industrialcraft_2": "IndustrialCraft 2", "jabba": "JABBA",
+    "mffs": "Modular Force Field System", "minefactory_reloaded": "MineFactory Reloaded", "omnitools": "OmniTools",
+    "redpower_2": "RedPower 2", "rf_windmill": "RF Windmill", "special_ai": "Special AI",
+    "steves_carts_2": "Steve's Carts 2", "tconstruct": "Tinkers' Construct", "travellers_gear": "Traveller's Gear",
+    "wireless_redstone_cbe": "Wireless Redstone CBE", "xenos_reliquary": "Xeno's Reliquary", "xycraft": "XyCraft",
+}
 CLOSING_STATUSES = {"done", "fixed", "wontfix", "duplicate", "cannot-reproduce", "obsolete", "closed", "resolved"}
 STATUS_MAP = {
     "open": "open",
@@ -216,8 +247,153 @@ def load_readme_progress() -> dict[str, dict[str, bool]]:
     return out
 
 
+def load_horizon_provided() -> dict[str, str]:
+    """Parse mods marked 'Provided by Horizon Registry (Do Not Port)' in planning/priority.md."""
+    out: dict[str, str] = {}
+    if not PRIORITY_PATH.is_file():
+        return out
+    text = PRIORITY_PATH.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"##\s+Provided by Horizon Registry[^\n]*\n(.*?)(?=\n##\s|\Z)", text, re.S)
+    if not m:
+        return out
+    orig_by_lower = {v.lower(): k for k, v in ORIGINAL_NAMES.items()}
+    for line in m.group(1).splitlines():
+        if not line.startswith("|") or line.startswith("|---") or "Rekkit Slot" in line:
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        slot = cells[0]
+        repl = re.sub(r"`", "", cells[1]).split()[0] if cells[1] else ""
+        slug = orig_by_lower.get(slot.lower()) or re.sub(r"[^a-z0-9]+", "_", slot.lower()).strip("_")
+        if slug:
+            out[slug] = repl
+    return out
+
+
+def mod_asset_progress(mod_dir: Path) -> tuple[int, int]:
+    """Return (own_assets_count, total_assets_count) matching scripts/release_plan.py::original_assets."""
+    assets = mod_dir / "content" / "assets"
+    if not assets.is_dir():
+        return 0, 0
+    files = sorted(p for p in assets.rglob("*") if p.is_file() and p.suffix.lower() in (".png", ".ogg", ".wav"))
+    if not files:
+        return 0, 0
+    try:
+        amap = json.loads((mod_dir / "asset-map.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        amap = {}
+    own = {
+        e["out"]
+        for key in ("slices", "copies", "generated")
+        for e in amap.get(key, [])
+        if e.get("out") and e.get("origin", "original" if key != "generated" else "generated") != "original"
+    }
+    own_count = sum(1 for p in files if p.relative_to(mod_dir).as_posix() in own)
+    return own_count, len(files)
+
+
+def fetch_horizon_registry_status(mod_ids: set[str]) -> dict[str, dict[str, str]]:
+    """Best-effort lookup of which Rekkit mods are live on Horizon or have an open registry PR."""
+    out: dict[str, dict[str, str]] = {}
+    if not mod_ids:
+        return out
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "rekkit-tracker"}
+    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    if tok:
+        headers["Authorization"] = f"Bearer {tok}"
+
+    def gh_get(url: str) -> Any:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+    try:
+        items = gh_get(f"https://api.github.com/repos/{HORIZON_MODS_REPO}/contents/mods")
+        if isinstance(items, list):
+            live = {str(it.get("name", ""))[:-5] for it in items if str(it.get("name", "")).endswith(".toml")}
+            for mid in mod_ids & live:
+                out[mid] = {"status": "released", "url": f"https://playhorizon.dev/mods/{mid}"}
+    except Exception:
+        pass
+    try:
+        prs = gh_get(f"https://api.github.com/repos/{HORIZON_MODS_REPO}/pulls?state=open&per_page=100")
+        if isinstance(prs, list):
+            for pr in prs:
+                head = str((pr.get("head") or {}).get("ref") or "")
+                if head.startswith("rekkit-"):
+                    mid = head[len("rekkit-") :]
+                    if mid in mod_ids and mid not in out:
+                        out[mid] = {"status": "pr_open", "url": str(pr.get("html_url") or "")}
+    except Exception:
+        pass
+    return out
+
+
+def load_active_claims(mod_names: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+    """Fetch and parse non-expired `claims/<mod>` lease branches (public fields only: claimer, timestamps)."""
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        subprocess.run(
+            ["git", "-C", str(ROOT), "fetch", "--prune", "--no-tags", "origin", "+refs/heads/claims/*:refs/rekkit-claims/*"],
+            capture_output=True, text=True, env=env, timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(ROOT), "for-each-ref", "--format=%(refname)%00%(contents)%1e", "refs/rekkit-claims/"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if r.returncode != 0:
+        return {}
+
+    aliases: dict[str, set[str]] = defaultdict(set)
+    for orig_id, entry in mod_names.items():
+        if isinstance(entry, dict):
+            new_id = str(entry.get("id") or orig_id)
+            aliases[orig_id].update((orig_id, new_id))
+            aliases[new_id].update((orig_id, new_id))
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    active: dict[str, dict[str, str]] = {}
+    for block in r.stdout.split("\x1e"):
+        block = block.strip("\r\n")
+        if "\x00" not in block:
+            continue
+        refname, body = block.split("\x00", 1)
+        mod_id = refname.removeprefix("refs/rekkit-claims/")
+        try:
+            meta = json.loads(body.strip())
+        except ValueError:
+            continue
+        if not isinstance(meta, dict):
+            continue
+        exp_raw = str(meta.get("expires_at") or "")
+        if exp_raw:
+            try:
+                exp = datetime.datetime.fromisoformat(exp_raw.replace("Z", "+00:00"))
+                if exp <= now:
+                    continue
+            except ValueError:
+                pass
+        claimer = str(meta.get("github_user") or meta.get("name") or "").strip()
+        if not claimer:
+            continue
+        info = {
+            "claimer": claimer,
+            "claimed_at": str(meta.get("claimed_at") or ""),
+            "expires_at": exp_raw,
+        }
+        for key in aliases.get(mod_id, {mod_id}):
+            active[key] = info
+    return active
+
+
 def load_release_metadata() -> dict[str, dict[str, Any]]:
-    """Load mods/*/rekkit-release.json + screenshot counts."""
+    """Load mods/*/rekkit-release.json + screenshot counts + asset replacement counts."""
     out: dict[str, dict[str, Any]] = {}
     if not MODS_DIR.is_dir():
         return out
@@ -240,21 +416,35 @@ def load_release_metadata() -> dict[str, dict[str, Any]]:
                     shots.append(f.name)
         has_hooks = (mod_dir / "hooks" / "Cargo.toml").is_file()
         has_content = (mod_dir / "content" / "horizon-mod.toml").is_file()
+        has_src = (mod_dir / "src").is_dir()
+        has_scaffold = (mod_dir / "Cargo.toml").is_file() or has_content
+        own_assets, total_assets = mod_asset_progress(mod_dir)
+        orig_id = str(rel.get("original_id") or mid)
+        has_spec = (PLAN_MODS_DIR / f"{mid}.md").is_file() or (PLAN_MODS_DIR / f"{orig_id}.md").is_file()
         info = {
             "mod_id": mid,
-            "original_id": str(rel.get("original_id") or mid),
+            "original_id": orig_id,
             "display_name": str(rel.get("display_name") or ""),
             "brand_approved": bool(rel.get("brand_approved", False)),
             "human_approved": bool(rel.get("human_approved", False)),
             "human_approved_at": str(rel.get("human_approved_at") or ""),
             "screenshots": shots,
+            "has_spec": has_spec,
+            "has_scaffold": has_scaffold,
             "has_hooks": has_hooks,
             "has_content": has_content,
+            "has_src": has_src,
+            "own_assets": own_assets,
+            "total_assets": total_assets,
         }
         out[mid] = info
         if info["original_id"] and info["original_id"] != mid:
             out[info["original_id"]] = info
     return out
+
+
+def original_name(mod_id: str) -> str:
+    return ORIGINAL_NAMES.get(mod_id, mod_id.replace("_", " ").title())
 
 
 def label_val(labels: list[str], prefix: str) -> str:
@@ -269,6 +459,9 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
     mod_names = load_mod_names()
     readme_prog = load_readme_progress()
     rel_meta = load_release_metadata()
+    horizon_provided = load_horizon_provided()
+    horizon_registry = fetch_horizon_registry_status(set(rel_meta.keys()))
+    active_claims = load_active_claims(mod_names)
 
     # Map both original_id and renamed id -> display_name
     display_by_id: dict[str, str] = {}
@@ -329,6 +522,10 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
 
     mod_cards: list[dict[str, Any]] = []
     for mod_id, ep in canonical_epics.items():
+        # Mods already on Horizon (listed under "Provided by Horizon Registry (Do Not Port)" in priority.md)
+        # are excluded from Rekkit's porting counts so they do not appear as finished Rekkit ports.
+        if mod_id in horizon_provided:
+            continue
         wave = label_val(ep["labels"], "wave:") or ("core" if mod_id == "rekkit_core" else "other")
         tier = label_val(ep["labels"], "tier:") or "—"
         path = label_val(ep["labels"], "path:") or f"mods/{mod_id}"
@@ -375,11 +572,51 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
         blocked_tickets = sum(1 for k in kids if k["status"] == "blocked")
         bug_open = sum(1 for k in kids if k["type"] == "bug" and k["status"] != "closed")
 
-        disp = display_by_id.get(mod_id, mod_id.replace("_", " ").title())
+        disp = display_by_id.get(mod_id) or original_name(mod_id)
         rel = rel_meta.get(mod_id, {})
         rm = readme_prog.get(disp.lower(), {})
         shots = rel.get("screenshots") or []
-        horizon_ready = bool(rel.get("brand_approved") and rel.get("human_approved") and len(shots) > 0)
+        own_assets = int(rel.get("own_assets") or 0)
+        total_assets = int(rel.get("total_assets") or 0)
+        orig_remaining = max(total_assets - own_assets, 0)
+        own_art_done = total_assets > 0 and orig_remaining == 0
+        if own_art_done:
+            step_states["11"] = {"name": "Own Art", "status": "closed", "done": total_assets, "total": total_assets}
+        elif total_assets > 0 and (own_assets > 0 or rel.get("human_approved")) and step_states["11"]["status"] != "closed":
+            step_states["11"] = {
+                "name": "Own Art",
+                "status": "in_progress" if own_assets > 0 else "open",
+                "done": own_assets,
+                "total": total_assets,
+            }
+
+        # A person approves a mod by playing it (rename_mod.py --approve), so every step up to and including
+        # the play test is behind it, whatever its step tickets still say.
+        if rel.get("human_approved"):
+            for num in range(1, 11):
+                step_states[str(num)]["status"] = "closed"
+        if ep["status"] == "closed" or rm.get("done"):
+            state = "done"
+            for num in range(1, 12):
+                step_states[str(num)]["status"] = "closed"
+        elif rel.get("human_approved"):
+            state = "approved"
+        horizon_ready = bool(
+            rel.get("brand_approved")
+            and rel.get("human_approved")
+            and len(shots) > 0
+            and own_art_done
+            and rel.get("has_hooks")
+            and rel.get("has_content")
+        )
+        hreg = horizon_registry.get(mod_id) or horizon_registry.get(str(rel.get("mod_id") or "")) or {}
+        horizon_status = hreg.get("status") or ("ready" if horizon_ready else "")
+        horizon_url = hreg.get("url") or ""
+        claim = active_claims.get(mod_id) or active_claims.get(str(rel.get("mod_id") or ""))
+        if claim and state not in ("done", "approved"):
+            state = "active"
+        else:
+            claim = None
 
         mod_cards.append(
             {
@@ -391,6 +628,9 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
                 "tier": tier,
                 "needs": needs,
                 "state": state,
+                "claimer": claim["claimer"] if claim else "",
+                "claimed_at": claim["claimed_at"] if claim else "",
+                "claim_expires": claim["expires_at"] if claim else "",
                 "priority": ep["priority"],
                 "notes": (ep["description"].splitlines()[0] if ep["description"] else ""),
                 "total_tickets": total_tickets,
@@ -405,14 +645,21 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
                     "human_approved": bool(rel.get("human_approved", False)),
                     "human_approved_at": str(rel.get("human_approved_at") or ""),
                     "screenshots": shots,
+                    "has_spec": bool(rel.get("has_spec", False)) or (PLAN_MODS_DIR / f"{mod_id}.md").is_file(),
+                    "has_scaffold": bool(rel.get("has_scaffold", False)),
                     "has_hooks": bool(rel.get("has_hooks", False)),
                     "has_content": bool(rel.get("has_content", False)),
+                    "has_src": bool(rel.get("has_src", False)),
+                    "own_assets": own_assets,
+                    "total_assets": total_assets,
                     "horizon_ready": horizon_ready,
+                    "horizon_status": horizon_status,
+                    "horizon_url": horizon_url,
                 },
             }
         )
 
-    state_rank = {"active": 0, "blocked": 1, "queued": 2, "done": 3, "deferred": 4}
+    state_rank = {"approved": -1, "active": 0, "blocked": 1, "queued": 2, "done": 3, "deferred": 4}
     wave_rank = {"core": 0, "1": 1, "2": 2, "3": 3, "4": 4}
     mod_cards.sort(
         key=lambda m: (
@@ -448,6 +695,7 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
         "meta": git_info(repo_override),
         "summary": {
             "mods_total": len(mod_cards),
+            "mods_approved": state_counts.get("approved", 0),
             "mods_active": state_counts.get("active", 0),
             "mods_blocked": state_counts.get("blocked", 0),
             "mods_queued": state_counts.get("queued", 0),
@@ -468,210 +716,110 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
 
 
 HTML_TEMPLATE = r"""<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rekkit — Live Ticket &amp; Port Board</title>
+<title>Rekkit tickets</title>
+<meta name="theme-color" content="#1a4bc0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..800&display=swap">
 <style>
   :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --surface-2: #1f2630;
-    --border: #30363d;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --accent: #f97316;
-    --accent-soft: rgba(249, 115, 22, 0.14);
-    --green: #3fb950;
-    --green-soft: rgba(63, 185, 80, 0.14);
-    --red: #f85149;
-    --red-soft: rgba(248, 81, 73, 0.14);
-    --yellow: #d29922;
-    --yellow-soft: rgba(210, 153, 34, 0.16);
-    --blue: #58a6ff;
-    --blue-soft: rgba(88, 166, 255, 0.14);
-    --purple: #bc8cff;
-    --purple-soft: rgba(188, 140, 255, 0.14);
-    --radius: 10px;
-  }
-  [data-theme="light"] {
-    --bg: #f6f8fa;
-    --surface: #ffffff;
-    --surface-2: #f0f3f6;
-    --border: #d0d7de;
-    --text: #1f2328;
-    --muted: #57606a;
-    --accent: #ea580c;
-    --accent-soft: rgba(234, 88, 12, 0.12);
-    --green: #1a7f37;
-    --green-soft: rgba(26, 127, 55, 0.12);
-    --red: #cf222e;
-    --red-soft: rgba(207, 34, 46, 0.12);
-    --yellow: #9a6700;
-    --yellow-soft: rgba(154, 103, 0, 0.14);
-    --blue: #0969da;
-    --blue-soft: rgba(9, 105, 218, 0.12);
-    --purple: #8250df;
-    --purple-soft: rgba(130, 80, 223, 0.12);
+    --plan: #1a4bc0; --deep: #0d2c7c; --paper: #f1f5ff; --hair: #b6c6ee; --edge: #8ea6de; --soft: #4a5f9a; --wash: #dfe8ff; --laser: #c4231a;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.45;
-  }
-  a { color: var(--blue); text-decoration: none; }
-  a:hover { text-decoration: underline; }
+  body { margin: 0; font: 400 1rem/1.5 Saira, "Bahnschrift", "DIN Alternate", sans-serif; background: var(--paper); color: var(--deep); font-variant-numeric: tabular-nums; }
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  button, input, select { font: inherit; color: inherit; border-radius: 0; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--plan); outline-offset: 2px; }
+  header :focus-visible { outline-color: #fff; }
   header {
-    position: sticky; top: 0; z-index: 20;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 20px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--plan); color: #fff; padding: 1.25rem clamp(1rem, 3vw, 2.5rem);
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: -0.02em; }
-  .brand .pill {
-    font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(249,115,22,0.3);
-  }
-  .meta-bar { display: flex; align-items: center; gap: 12px; font-size: 0.82rem; color: var(--muted); }
-  .btn {
-    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    padding: 6px 11px; border-radius: 7px; font-size: 0.82rem; cursor: pointer;
-  }
-  .btn:hover { border-color: var(--accent); }
-  main { max-width: 1380px; margin: 0 auto; padding: 18px 20px 60px; }
+  .brand { display: flex; align-items: baseline; gap: 1rem; }
+  .brand h1 { margin: 0; font-size: 1.4rem; font-weight: 800; font-stretch: 125%; }
+  .meta-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.5rem; }
+  main { max-width: 83rem; margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem; }
+  .btn { background: #fff; border: 1px solid var(--plan); padding: .5rem 1rem; }
+  .btn:hover { background: var(--wash); }
 
-  .kpis {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px; margin-bottom: 18px;
-  }
-  .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 12px 14px;
-  }
-  .kpi .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 2px; }
-  .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); border: 1px solid var(--plan); margin-bottom: 2.5rem; }
+  .kpi { padding: .6rem 1rem .7rem; box-shadow: -1px 0 var(--hair); }
+  .kpi .label, .kpi .sub { font-size: .88rem; font-stretch: 90%; color: var(--soft); }
+  .kpi .val { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
 
-  .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
-  .tab {
-    background: transparent; color: var(--muted); border: none; border-bottom: 2px solid transparent;
-    padding: 9px 14px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
-  }
-  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
-  .tab .cnt {
-    font-size: 0.74rem; background: var(--surface-2); padding: 1px 6px; border-radius: 999px; margin-left: 6px;
-  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0 2rem; border-bottom: 1px solid var(--plan); margin-bottom: 1.25rem; }
+  .tab { background: none; border: 0; padding: .5rem 0; font-size: 1.2rem; font-weight: 700; color: var(--soft); }
+  .tab.active { color: var(--deep); box-shadow: inset 0 -4px var(--plan); }
+  .tab .cnt { font-weight: 400; margin-left: .3rem; }
 
-  .toolbar {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
-  }
-  .search {
-    flex: 1; min-width: 220px; background: var(--surface); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem;
-  }
-  .search:focus { outline: none; border-color: var(--accent); }
-  select.filter-sel {
-    background: var(--surface); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 10px; font-size: 0.84rem;
-  }
-  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
-  .fpill {
-    background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-    border-radius: 999px; padding: 5px 11px; font-size: 0.8rem; cursor: pointer;
-  }
-  .fpill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1.25rem; }
+  .search, select.filter-sel { background: #fff; border: 1px solid var(--plan); padding: .5rem .7rem; }
+  .search { flex: 1; min-width: min(20rem, 100%); }
+  .pills { display: flex; flex-wrap: wrap; border: 1px solid var(--plan); background: #fff; }
+  .fpill { background: none; border: 0; padding: .5rem .8rem; }
+  .fpill:hover { background: var(--wash); }
+  .fpill.active { background: var(--plan); color: #fff; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px; cursor: pointer; transition: border-color 0.12s, transform 0.12s;
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
-  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .card-title { font-weight: 700; font-size: 1rem; }
-  .card-id { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.76rem; color: var(--muted); }
-  .badges { display: flex; flex-wrap: wrap; gap: 5px; }
-  .badge {
-    font-size: 0.71rem; font-weight: 600; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
-  }
-  .b-active, .b-in_progress { background: var(--blue-soft); color: var(--blue); }
-  .b-done, .b-closed, .b-ok { background: var(--green-soft); color: var(--green); }
-  .b-blocked, .b-high, .b-bug { background: var(--red-soft); color: var(--red); }
-  .b-queued, .b-open, .b-normal { background: var(--surface-2); color: var(--muted); }
-  .b-deferred, .b-low { background: var(--yellow-soft); color: var(--yellow); }
-  .b-horizon { background: var(--accent-soft); color: var(--accent); }
-  .b-feature, .b-story { background: var(--purple-soft); color: var(--purple); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); gap: 0 2.5rem; }
+  .card { border-top: 1px solid var(--hair); padding: 1rem 0 1.4rem; cursor: pointer; display: flex; flex-direction: column; gap: .5rem; }
+  .card:hover .card-title { text-decoration: underline; text-underline-offset: .2em; }
+  .card-head { display: grid; gap: .25rem; }
+  .card-title { font-weight: 650; font-size: 1.12rem; }
+  .card-id, .trow-slug { font-size: .88rem; font-stretch: 85%; color: var(--soft); overflow-wrap: anywhere; }
+  .badges { display: flex; flex-wrap: wrap; gap: .15rem .7rem; }
+  .badge { font-size: .88rem; font-stretch: 90%; font-weight: 600; white-space: nowrap; color: var(--soft); }
+  .b-active, .b-approved, .b-in_progress { background: var(--plan); color: #fff; padding: 0 .4rem; }
+  .b-blocked { background: var(--laser); color: #fff; padding: 0 .4rem; }
+  .b-bug, .b-high { color: var(--laser); }
+  .b-done, .b-closed, .b-ok, .b-horizon { color: var(--plan); }
 
-  .pbar { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
-  .pbar > span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
-  .pmeta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); }
-
+  .pbar { height: .5rem; border: 1px solid var(--edge); }
+  .pbar > span { display: block; height: 100%; background: var(--plan); }
+  .pmeta { display: flex; justify-content: space-between; font-size: .88rem; color: var(--soft); }
   .steps { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
-  .st {
-    height: 18px; border-radius: 4px; font-size: 0.65rem; font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--surface-2); color: var(--muted);
-  }
-  .st.closed { background: var(--green-soft); color: var(--green); }
-  .st.in_progress { background: var(--blue-soft); color: var(--blue); }
-  .st.blocked { background: var(--red-soft); color: var(--red); }
-  .st.deferred { background: var(--yellow-soft); color: var(--yellow); }
+  .st { height: 1.4rem; font-size: .8rem; font-weight: 600; display: grid; place-items: center; border: 1px solid var(--edge); }
+  .st.closed { background: var(--plan); border-color: var(--plan); color: #fff; }
+  .st.in_progress { background: #bccdf6; }
+  .st.blocked { background: var(--laser); border-color: var(--laser); color: #fff; }
+  .st.deferred { border-style: dotted; color: var(--soft); }
 
-  .ticket-list { display: flex; flex-direction: column; gap: 8px; }
-  .trow {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    padding: 11px 14px;
-  }
-  .trow-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
-  .trow-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
-  .trow-title { font-weight: 600; font-size: 0.92rem; }
-  .trow-slug { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.75rem; color: var(--muted); }
-  .trow-body {
-    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
-    font-size: 0.84rem; color: var(--muted); white-space: pre-wrap; word-break: break-word;
-    display: none;
-  }
+  .trow { border-top: 1px solid var(--hair); padding: .7rem 0; }
+  .trow-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; cursor: pointer; }
+  .trow-top:hover .trow-title { text-decoration: underline; text-underline-offset: .2em; }
+  .trow-left { display: flex; align-items: baseline; gap: .25rem .75rem; flex-wrap: wrap; min-width: 0; }
+  .trow-title { font-weight: 600; }
+  .trow-body { max-width: 75ch; margin-top: .6rem; overflow-wrap: anywhere; display: none; }
   .trow.expanded .trow-body { display: block; }
 
-  table.rel-table {
-    width: 100%; border-collapse: collapse; background: var(--surface);
-    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
-  }
-  table.rel-table th, table.rel-table td {
-    padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.86rem;
-  }
-  table.rel-table th { background: var(--surface-2); font-size: 0.76rem; text-transform: uppercase; color: var(--muted); }
+  #panel-release { overflow-x: auto; }
+  table.rel-table { width: 100%; border-collapse: collapse; }
+  table.rel-table th, table.rel-table td { padding: .65rem 1rem .65rem 0; border-bottom: 1px solid var(--hair); text-align: left; }
+  table.rel-table th { font-weight: 650; border-color: var(--plan); }
 
-  .drawer-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 40; display: none; justify-content: flex-end;
-  }
+  .drawer-backdrop { position: fixed; inset: 0; background: rgb(13 44 124 / .55); z-index: 40; display: none; justify-content: flex-end; }
   .drawer-backdrop.open { display: flex; }
-  .drawer {
-    width: min(720px, 96vw); height: 100%; background: var(--bg); border-left: 1px solid var(--border);
-    padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
-  }
-  .drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .empty { text-align: center; padding: 36px; color: var(--muted); background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--border); }
+  .drawer { width: min(45rem, 100vw); height: 100%; background: var(--paper); padding: 1.5rem 1.75rem 2rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .empty { padding: 2rem 0; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <h1>Rekkit Ticket Board</h1>
+    <h1>Rekkit tickets</h1>
     <span class="pill" id="branch-pill">main</span>
   </div>
   <div class="meta-bar">
     <span id="build-meta"></span>
-    <a id="repo-link" target="_blank" rel="noopener">GitHub Repo</a>
-    <button class="btn" id="theme-btn" type="button">Light / Dark</button>
+    <a href="../">Tracker</a>
+    <a id="repo-link" target="_blank" rel="noopener">GitHub</a>
   </div>
 </header>
 
@@ -679,9 +827,9 @@ HTML_TEMPLATE = r"""<!doctype html>
   <section class="kpis" id="kpis"></section>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="mods">Mod Board <span class="cnt" id="cnt-mods">0</span></button>
-    <button class="tab" data-tab="tickets">All Tickets <span class="cnt" id="cnt-tickets">0</span></button>
-    <button class="tab" data-tab="release">Horizon Release Gates <span class="cnt" id="cnt-release">0</span></button>
+    <button class="tab active" data-tab="mods">Mods <span class="cnt" id="cnt-mods">0</span></button>
+    <button class="tab" data-tab="tickets">Tickets <span class="cnt" id="cnt-tickets">0</span></button>
+    <button class="tab" data-tab="release">Release checks <span class="cnt" id="cnt-release">0</span></button>
   </nav>
 
   <section id="panel-mods">
@@ -789,22 +937,15 @@ HTML_TEMPLATE = r"""<!doctype html>
   const rl = document.getElementById("repo-link");
   rl.href = REPO_URL;
 
-  const savedTheme = localStorage.getItem("rekkit-theme");
-  if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
-  document.getElementById("theme-btn").onclick = () => {
-    const cur = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", cur);
-    localStorage.setItem("rekkit-theme", cur);
-  };
 
   // KPIs
   const S = DATA.summary;
   const pct = S.tickets_total ? Math.round((S.tickets_closed / S.tickets_total) * 100) : 0;
   document.getElementById("kpis").innerHTML = [
-    { l: "Mods / Epics", v: S.mods_total, s: `${S.mods_active} active · ${S.mods_blocked} blocked · ${S.mods_done} done` },
-    { l: "Horizon PR Ready", v: S.mods_horizon_ready, s: "Approved + screenshots verified" },
-    { l: "Open Tickets", v: S.tickets_open, s: `${S.tickets_in_progress} in progress · ${S.tickets_blocked} blocked` },
-    { l: "Closed Tickets", v: S.tickets_closed, s: `${pct}% of ${S.tickets_total} total issues` },
+    { l: "Mods", v: S.mods_total, s: `${S.mods_approved} approved, ${S.mods_active} active, ${S.mods_blocked} blocked, ${S.mods_done} done` },
+    { l: "Ready for Horizon", v: S.mods_horizon_ready, s: "Approved + screenshots verified" },
+    { l: "Open tickets", v: S.tickets_open, s: `${S.tickets_in_progress} in progress, ${S.tickets_blocked} blocked` },
+    { l: "Closed tickets", v: S.tickets_closed, s: `${pct}% of ${S.tickets_total} total issues` },
   ].map(k => `<div class="kpi"><div class="label">${esc(k.l)}</div><div class="val">${esc(k.v)}</div><div class="sub">${esc(k.s)}</div></div>`).join("");
 
   document.getElementById("cnt-mods").textContent = DATA.mods.length;
@@ -829,6 +970,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   const statePills = [
     ["all", "All"],
     ["horizon", "Horizon Ready"],
+    ["approved", "Approved"],
     ["active", "Active"],
     ["blocked", "Blocked"],
     ["queued", "Queued"],
@@ -875,9 +1017,9 @@ HTML_TEMPLATE = r"""<!doctype html>
       const pctM = m.total_tickets ? Math.round((m.closed_tickets / m.total_tickets) * 100) : (m.state === "done" ? 100 : 0);
       const badges = [
         `<span class="badge b-${esc(m.state)}">${esc(m.state)}</span>`,
-        `<span class="badge b-queued">W${esc(m.wave)} · ${esc(m.tier)}</span>`,
+        `<span class="badge b-queued">W${esc(m.wave)}, ${esc(m.tier)}</span>`,
       ];
-      if (m.release.horizon_ready) badges.push(`<span class="badge b-horizon">Horizon PR Ready</span>`);
+      if (m.release.horizon_ready) badges.push(`<span class="badge b-horizon">Ready for Horizon</span>`);
       else if (m.release.screenshots.length) badges.push(`<span class="badge b-ok">${m.release.screenshots.length} shot(s)</span>`);
       if (m.open_bugs > 0) badges.push(`<span class="badge b-bug">${m.open_bugs} open bug(s)</span>`);
 
@@ -922,11 +1064,11 @@ HTML_TEMPLATE = r"""<!doctype html>
         <div class="trow-slug">${esc(t.id)}</div>
       </div>
       <div class="trow-body">
-        ${t.description ? esc(t.description) + "\n\n" : ""}
+        ${t.description ? `<div style="white-space:pre-wrap;margin-bottom:.6rem">${esc(t.description)}</div>` : ""}
         ${blockedHtml}${labelsHtml}
         <div style="margin-top:6px;">
-          Updated: ${esc(t.updated || t.created || "—")} ·
-          <a href="${ghUrl}" target="_blank" rel="noopener">View on GitHub ↗</a>
+          Updated: ${esc(t.updated || t.created || "unknown")}
+          <a href="${ghUrl}" target="_blank" rel="noopener">View on GitHub</a>
         </div>
       </div>
     </div>`;
@@ -951,10 +1093,10 @@ HTML_TEMPLATE = r"""<!doctype html>
     curDrawerEpic = epicId;
     drawerFilter = "active";
     document.getElementById("d-title").textContent = m.display_name;
-    document.getElementById("d-sub").textContent = `${m.mod_id} · ${m.path} · epic: ${m.epic_id}`;
+    document.getElementById("d-sub").textContent = `${m.mod_id}, ${m.path}, epic: ${m.epic_id}`;
     const b = [
       `<span class="badge b-${esc(m.state)}">${esc(m.state)}</span>`,
-      `<span class="badge b-queued">Wave ${esc(m.wave)} · ${esc(m.tier)}</span>`,
+      `<span class="badge b-queued">Wave ${esc(m.wave)}, ${esc(m.tier)}</span>`,
       m.release.brand_approved ? `<span class="badge b-ok">Renamed</span>` : `<span class="badge b-queued">Not renamed</span>`,
       m.release.screenshots.length ? `<span class="badge b-ok">${m.release.screenshots.length} screenshot(s)</span>` : `<span class="badge b-queued">0 screenshots</span>`,
       m.release.human_approved ? `<span class="badge b-horizon">Human approved (${esc(m.release.human_approved_at || "yes")})</span>` : `<span class="badge b-queued">Awaiting human test</span>`,
@@ -1068,14 +1210,149 @@ HTML_TEMPLATE = r"""<!doctype html>
 """
 
 
-def render_site(data: dict[str, Any], out_dir: Path) -> None:
-    out_dir.mkdir(parents=True, exist_ok=True)
+def opaque_texture(path: Path) -> bytes | None:
+    """A 16x16 8-bit RGB, RGBA or palette PNG as raw RGB, or None for any other or see-through image."""
+    raw = path.read_bytes()
+    w, h, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", raw[16:29])
+    if (w, h, depth, interlace) != (16, 16, 8, 0) or ctype not in (2, 3, 6):
+        return None
+    pos, chunks = 8, defaultdict(bytes)
+    while pos < len(raw):
+        size, kind = struct.unpack(">I4s", raw[pos : pos + 8])
+        chunks[kind] += raw[pos + 8 : pos + 8 + size]
+        pos += size + 12
+    data, bpp = zlib.decompress(chunks[b"IDAT"]), {2: 3, 3: 1, 6: 4}[ctype]
+    stride, prev, out = 16 * bpp, bytearray(16 * bpp), bytearray()
+    for y in range(16):
+        filt = data[y * (stride + 1)]
+        row = bytearray(data[y * (stride + 1) + 1 : (y + 1) * (stride + 1)])
+        for x in range(stride):
+            left = row[x - bpp] if x >= bpp else 0
+            up, diag = prev[x], prev[x - bpp] if x >= bpp else 0
+            est = left + up - diag
+            paeth = min((left, up, diag), key=lambda v: abs(est - v))
+            row[x] = (row[x] + (0, left, up, (left + up) // 2, paeth)[filt]) & 255
+        out += row
+        prev = row
+    if ctype == 3:
+        if any(i < len(chunks[b"tRNS"]) and chunks[b"tRNS"][i] < 255 for i in out):
+            return None
+        return b"".join(chunks[b"PLTE"][i * 3 : i * 3 + 3] for i in out)
+    if ctype == 2:
+        return bytes(out)
+    if any(alpha < 255 for alpha in out[3::4]):
+        return None
+    return bytes(v for i, v in enumerate(out) if i % 4 != 3)
+
+
+def mod_textures(path: str) -> list[str]:
+    """One of the mod's own block textures per floor, as base64 RGB; [] when it has no art yet."""
+    found: dict[bytes, None] = {}
+    for png in sorted((ROOT / path).glob("content/assets/*/textures/block/*.png")):
+        rgb = opaque_texture(png)
+        # Fewer than 5 colours is a flat fill or a mask, and a near-black face reads as a hole.
+        if rgb and len({rgb[i : i + 3] for i in range(0, 768, 3)}) >= 5 and sum(rgb) / 768 > 60:
+            found[rgb] = None
+    faces = list(found)
+    return [base64.b64encode(faces[i * len(faces) // len(STEPS)]).decode() for i in range(len(STEPS))] if faces else []
+
+
+def recent_commits() -> list[dict[str, str]]:
+    r = subprocess.run(
+        ["git", "-C", str(ROOT), "log", "-12", "--no-merges", "--format=%h%x1f%cs%x1f%s"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    return [dict(zip(("sha", "date", "subject"), line.split("\x1f"))) for line in r.stdout.splitlines()]
+
+
+def build_world(data: dict[str, Any]) -> dict[str, Any]:
+    """What the tracker draws: a tower per mod, a floor per step, each floor 0..1 built."""
+    originals = {e["id"]: orig for orig, e in load_mod_names().items() if isinstance(e, dict) and e.get("id")}
+    open_by_mod: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for t in data["issues"]:
+        if t["status"] in ("blocked", "in_progress", "open") and t["type"] not in ("epic", "story"):
+            open_by_mod[t["mod_id"]].append({"id": t["id"], "title": t["title"], "status": t["status"]})
+    towers = []
+    for m in data["mods"]:
+        # Combine step tickets with real repo files and the README progress table.
+        rm = m["readme"]
+        r = m["release"]
+        code_on_disk = bool(r.get("has_hooks") and r.get("has_content") and r.get("has_src"))
+        merged = {
+            "1": rm.get("planning") or r.get("has_spec"),
+            "2": rm.get("code") or r.get("has_scaffold"),
+            "3": rm.get("code") or code_on_disk,
+            "4": rm.get("parity"),
+            "5": rm.get("assets") or int(r.get("total_assets") or 0) > 0,
+        }
+        floors: list[float | None] = []
+        for num, _ in STEPS:
+            st = m["steps"][str(num)]
+            if m["state"] == "done" or st["status"] == "closed" or merged.get(str(num)):
+                floors.append(1)
+            elif st["status"] == "deferred":
+                floors.append(None)
+            else:
+                floors.append(round(st["done"] / st["total"], 3) if st["total"] else 0)
+        if m["mod_id"] == "rekkit_core":  # grows with the mods: no steps of its own, only tickets
+            built = len(STEPS) * m["closed_tickets"] / max(m["total_tickets"], 1)
+            floors = [round(min(max(built - i, 0), 1), 3) for i in range(len(STEPS))]
+        state = "started" if m["state"] == "queued" and any(floors) else m["state"]
+        original = original_name(originals.get(m["mod_id"], m["mod_id"]))
+        towers.append(
+            {
+                "id": m["mod_id"],
+                "name": m["display_name"],
+                "original": original if original.lower() != m["display_name"].lower() else "",
+                "path": m["path"] if (ROOT / m["path"]).is_dir() else "",
+                "epic": m["epic_id"],
+                "wave": m["wave"],
+                "tier": m["tier"],
+                "needs": m["needs"],
+                "state": state,
+                "floors": floors,
+                "closed": m["closed_tickets"],
+                "total": m["total_tickets"],
+                "open": open_by_mod[m["mod_id"]][:5],
+                "approved": r["human_approved_at"] if r["human_approved"] else "",
+                "claimer": m.get("claimer") or "",
+                "claimed_at": m.get("claimed_at") or "",
+                "horizon": r.get("horizon_status") or "",
+                "horizon_url": r.get("horizon_url") or "",
+                "shots": [f"shots/{m['mod_id']}/{s}" for s in r["screenshots"]],
+                "tex": mod_textures(m["path"]),
+            }
+        )
+    return {
+        "schema": WORLD_SCHEMA,
+        "meta": data["meta"],
+        "steps": FLOOR_NAMES,
+        "tickets": {"closed": data["summary"]["tickets_closed"], "total": data["summary"]["tickets_total"]},
+        "commits": recent_commits(),
+        "mods": towers,
+    }
+
+
+def inline_json(value: Any) -> str:
     # Escape `</script>` defensively so issue bodies can never break the inline script tag
-    json_payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    html_out = HTML_TEMPLATE.replace("__BOARD_DATA_JSON__", json_payload)
-    (out_dir / "index.html").write_text(html_out, encoding="utf-8")
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def render_site(data: dict[str, Any], out_dir: Path) -> None:
+    (out_dir / "tickets").mkdir(parents=True, exist_ok=True)
+    world = build_world(data)
+    page = TRACKER_TEMPLATE.read_text(encoding="utf-8").replace("__WORLD_JSON__", inline_json(world))
+    (out_dir / "index.html").write_text(page, encoding="utf-8")
+    (out_dir / "world.json").write_text(json.dumps(world, ensure_ascii=False), encoding="utf-8")
+    board = HTML_TEMPLATE.replace("__BOARD_DATA_JSON__", inline_json(data))
+    (out_dir / "tickets" / "index.html").write_text(board, encoding="utf-8")
     (out_dir / "board-data.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
+    for m in data["mods"]:
+        for shot in m["release"]["screenshots"]:
+            dest = out_dir / "shots" / m["mod_id"] / shot
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / m["path"] / "screenshots" / shot, dest)
 
 
 def main() -> int:
