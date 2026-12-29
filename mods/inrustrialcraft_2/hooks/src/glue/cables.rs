@@ -63,7 +63,7 @@ fn leave(pos: Pos) {
     }
 }
 
-/// A cable as an EU tile, so a foreign machine (a Railcraft turbine or loader) can give it energy. It
+/// A cable as an EU tile, so a foreign machine (a RustyRails turbine or loader) can give it energy. It
 /// passes the packet on with `net::emit`, as IC2's own generator does, and returns what the net left.
 struct Wire {
     at: BlockSide,

@@ -1,9 +1,9 @@
-# Railcraft machines (1.4.7 Java)
+# RustyRails machines (1.4.7 Java)
 
 Status: parts 1 and 2 written, with gaps listed in `## Not read yet`. Parts 3 to 5 are not read.
-Sources: `assets/decompiled/railcraft/railcraft/common/blocks/machine/`. Obfuscated names are used as in the Java; vanilla names are given in brackets.
+Sources: `assets/decompiled/rustyrails/rustyrails/common/blocks/machine/`. Obfuscated names are used as in the Java; vanilla names are given in brackets.
 
-Texture indexes below are the `EnumMachineAlpha` / `EnumMachineBeta` / `EnumMachineGamma` `texture` arrays (`Enum#getTexture(index)`). The sheet (terrain or a Railcraft sheet) is UNSURE: the array gives the sprite number only. Index 0 is used when the structure is not valid or as the default face; `getTexture(i)` falls back to index 0 when `i` is out of range.
+Texture indexes below are the `EnumMachineAlpha` / `EnumMachineBeta` / `EnumMachineGamma` `texture` arrays (`Enum#getTexture(index)`). The sheet (terrain or a RustyRails sheet) is UNSURE: the array gives the sprite number only. Index 0 is used when the structure is not valid or as the default face; `getTexture(i)` falls back to index 0 when `i` is out of range.
 
 ## 1. Multiblock system
 
@@ -41,7 +41,7 @@ Each machine overrides `isMapPositionValid(x, y, z, mapPos)`; the base is in `Ti
 
 ### Inventory and state held by the master
 - `TileMultiBlockInventory` owns one `StandaloneInventory` with `invSize` slots. Only the master's inventory is real: `getStackInSlot`, `setInventorySlotContents`, and `getSizeInventory` on a non-master read/write through the master, and return `null` / 0 when there is no valid master.
-- Max stack size is 64 (`c()` returns 64). The GUI title is `RailcraftLanguage` of the tag given to the constructor (e.g. `gui.coke.oven`, `gui.blast.furnace`).
+- Max stack size is 64 (`c()` returns 64). The GUI title is `RustyRailsLanguage` of the tag given to the constructor (e.g. `gui.coke.oven`, `gui.blast.furnace`).
 - When the master is reset (`onMasterReset`) the inventory is dropped on the ground at the master.
 - NBT: the inventory is saved as `invStructure` on each block.
 
@@ -136,7 +136,7 @@ Item tooltips (`addItemInfo`): both anchors show "fuel remaining" in hours when 
   - Slot 0 (SLOT_INPUT): ore input (recipe `blastFurnace`).
   - Slot 1 (SLOT_FUEL): fuel.
   - Slot 2 (SLOT_OUTPUT): output.
-- Fuel: accepted items are coal with damage 1 (charcoal, `up.m` with damage 1) and `RailcraftToolItems.getCoalCoke()` (coal coke). Burn time from `MiscTools.getItemBurnTime`.
+- Fuel: accepted items are coal with damage 1 (charcoal, `up.m` with damage 1) and `RustyRailsToolItems.getCoalCoke()` (coal coke). Burn time from `MiscTools.getItemBurnTime`.
   - Corrected values: charcoal 1600 (`MiscTools#getItemBurnTime` falls through to vanilla `anr.a`). Coal coke 6400 (`common/items/FuelHandler#getBurnTime`, registered by `ModuleCore:201`; `anr.a` reaches it). The 1200 that was in use is the steel cook time, not a burn time.
   - Coal (not a blast fuel here) is 3200 in `MiscTools#getItemBurnTime`. `ModuleFactory#getFuelValues` gives coke 3200; which one the game uses is UNSURE.
   - Creosote bottle and bucket: not named by `FuelHandler`; no fuel value here.
@@ -233,7 +233,7 @@ Item tooltips (`addItemInfo`): both anchors show "fuel remaining" in hours when 
   | map1 | 2x3 all `B` | x1 and x2: `B W B` | 2 (x) by 3 (z) |
   | map2 | 3x2 all `B` | x1: `B B`, x2: `W W`, x3: `B B` | 3 (x) by 2 (z) |
   Each has 10 `B` and 2 `W`. The `W` cells are the wall marker: they drive the gauge texture.
-- Slot 0: turbine rotor (`RailcraftPartItems.getTurbineRotor`). Only that item runs the turbine.
+- Slot 0: turbine rotor (`RustyRailsPartItems.getTurbineRotor`). Only that item runs the turbine.
 - Tanks: 0 = steam, 4000 mB, steam only. 1 = water, 4000 mB, pressure 1, water only.
 - Per tick (master, host): if energy < 64 and steam >= 320 mB and the rotor is present:
   - use 320 mB steam, add 64 energy units;
@@ -307,7 +307,7 @@ Block ids: `EnumMachineBeta` `TANK_IRON_WALL`, `TANK_IRON_GAUGE`, `TANK_IRON_VAL
 - Texture array `{19, 19, 20, 20, 20, 20}`: DOWN and UP = 19, four sides = 20. Structure state does not change it.
 
 ### Sprite file
-- All three use the machine sheet `/railcraft/client/textures/machines.png` (see section D). The liquid inside is drawn by `RenderIronTank` with the fluid's own texture (not read, UNSURE).
+- All three use the machine sheet `/rustyrails/client/textures/machines.png` (see section D). The liquid inside is drawn by `RenderIronTank` with the fluid's own texture (not read, UNSURE).
 
 ## B. Boiler (`beta/TileBoiler`, `TileBoilerTank`, `TileBoilerFirebox`, `TileBoilerFireboxSolid`, `TileBoilerFireboxLiquid`)
 
@@ -463,11 +463,11 @@ Blocks: `ENGINE_STEAM_HOBBY` (sprite 83), `ENGINE_STEAM_LOW` (84), `ENGINE_STEAM
 
 ## D. Sprite sheets (per block) and fixes for the open UNSUREs
 
-- `BlockMachine.getTextureFile()` = `/railcraft/client/textures/machines.png`. `ItemMachine.getTextureFile()` = the same. No subclass in `blocks/machine` overrides it, so every alpha and beta machine block (coke oven, blast furnace, steam oven, rolling machine, rock crusher, water tank, turbine, iron tanks, boiler tanks, fireboxes, hobby, low, high engines) uses `machines.png`. Sprite numbers in this file are the enum arrays above.
+- `BlockMachine.getTextureFile()` = `/rustyrails/client/textures/machines.png`. `ItemMachine.getTextureFile()` = the same. No subclass in `blocks/machine` overrides it, so every alpha and beta machine block (coke oven, blast furnace, steam oven, rolling machine, rock crusher, water tank, turbine, iron tanks, boiler tanks, fireboxes, hobby, low, high engines) uses `machines.png`. Sprite numbers in this file are the enum arrays above.
 - Engine body is not on machines.png: `RenderPneumaticEngine(texture)` with:
-  - Hobby: `/railcraft/client/textures/engines/steam_hobby.png`
-  - Low: `/railcraft/client/textures/engines/steam_low.png`
-  - High: `/railcraft/client/textures/engines/steam_high.png`
+  - Hobby: `/rustyrails/client/textures/engines/steam_hobby.png`
+  - Low: `/rustyrails/client/textures/engines/steam_low.png`
+  - High: `/rustyrails/client/textures/engines/steam_high.png`
   Same file used for the item renderer (`addItemRenderer`) and the TESR.
 - Engine model parts (`RenderPneumaticEngine#render`): `ModelEngineFrame`, `ModelEngineBase`, `ModelEngineTrunk` (five colour parts: blue, green, yellow, orange, red, one shown for the current energy stage, see `ModelEngineTrunk#render(stage, factor)`), `ModelEnginePiston` (moves with the piston progress). Angles from `angleMap` (6 entries, one per output direction); body rotates to `orientation`.
 - Iron tank TESR: `RenderIronTank` for gauge, wall and valve. Liquid drawn with the fluid's texture (`bindLiquidTexture`). The fill height is from `getVerticalScaleSide` (UNSURE in full).
@@ -477,7 +477,7 @@ Blocks: `ENGINE_STEAM_HOBBY` (sprite 83), `ENGINE_STEAM_LOW` (84), `ENGINE_STEAM
   - Map1 (`patIndex 0`), side N (2) and S (3) only: front face sprites: side 2 uses `texture 6` (sprite 0) on top layer x=2, `texture 7` (sprite 1) on top layer other, `texture 8` (16) bottom layer x=2, `texture 9` (17) bottom other. Side 3 uses x=1 for the same split.
   - Map2 (`patIndex != 0`), side W (4) and E (5): same split using z (side 4 uses z=1, side 5 uses z=2).
   - Any other face, and invalid structure: `texture(0)` = sprite 2.
-- Turbine maintenance (`needsMaintenance`, read in full): true when the master has no rotor, the rotor is not `RailcraftPartItems.getTurbineRotor` (sample), or rotor damage / max damage `> 0.75`.
+- Turbine maintenance (`needsMaintenance`, read in full): true when the master has no rotor, the rotor is not `RustyRailsPartItems.getTurbineRotor` (sample), or rotor damage / max damage `> 0.75`.
 - Turbine disable (`IDisableable`): `onDisable(duration)` sets `disabled` on the master. `isDisabled()` is `disabled <= 0`. Who decrements `disabled` is UNSURE (not found in the read range).
 - Coke oven sides: UP = slot 0 (1, input); DOWN = slot 3 (1, top liquid container); others = slots 1-2 (2, output and bottom liquid container).
   - `addItem`: an empty container goes to slot 3 first (`moveItemStack` into `InventoryMapper(mBlock, 3, 1)`). A synthetic item is refused. A coke-oven recipe item goes to slot 0. Others refused.
@@ -520,7 +520,7 @@ Still open:
 - Horizon: `BiomeProperties.downfall` (horizon-mod-vocab world/biome.rs:66) via `level_biome_at` + `level_biome_properties` (host/levels.rs 179, 256).
 
 ## Boiler, engine and turbine facts (verified in the Java, rc-factory)
-- `FuelManager.addBoilerFuel` (common/api/fuel/FuelManager.java:11) is a map from liquid to heat value, read by `getBoilerFuelValue`. Values per 1000 mB: Creosote Oil 3200 (`LiquidItems.java:47`, the liquid is `liquidCreosoteOil`, our `railcraft:creosote`); BuildRust fuel 96000 (`ModuleCore.java:222`, only when BuildRust is present, our `buildrust:fuel`); Forestry biofuel 32000 (not ours). No buildrust:oil and no lava are registered, so neither is a boiler fuel.
+- `FuelManager.addBoilerFuel` (common/api/fuel/FuelManager.java:11) is a map from liquid to heat value, read by `getBoilerFuelValue`. Values per 1000 mB: Creosote Oil 3200 (`LiquidItems.java:47`, the liquid is `liquidCreosoteOil`, our `rustyrails:creosote`); BuildRust fuel 96000 (`ModuleCore.java:222`, only when BuildRust is present, our `buildrust:fuel`); Forestry biofuel 32000 (not ours). No buildrust:oil and no lava are registered, so neither is a boiler fuel.
 - Liquid firebox `getMoreFuel` (TileBoilerFireboxLiquid.java:59-74): value = `getBoilerFuelValue(fuel)` of 1000 mB; if above 0, drain 1000 mB and scale by amount/1000 when less. The value is added to burnTime in ticks. Fuel tank accepts only fuel-valued liquids (BoilerFuelTank.java:12).
 - Liquid firebox `addItem` (TileBoilerFireboxLiquid.java:77-94): slot 0 takes water or fuel-valued containers. `processBuckets`: water into tank 0, then fuel into tank 2 (`processContainers(this, 2, ...)`), slots 0 in and 1 out.
 - Solid firebox `addItem` (TileBoilerFireboxSolid.java:127-150): any item with burn time into slots 2-5; water containers into slot 0. `process()` moves one item stock to burn each tick and an empty bucket from burn to slot 1. `getMoreFuel` takes the burn-slot item and `depleteItem` leaves its container.
@@ -532,14 +532,14 @@ Still open:
 - Turbine output (same method): when energy > 0, `IC2Plugin.emitEnergy(this, 100)` offers up to 100 EU per tick; the energy removed is (100 - unaccepted)/100 x 64, clamped at 0. The UE pack (5000 W at 120 V, lines 59-60, 134-141) is not ours and is not ported.
 - Turbine energy cap: energy is only raised while < 64, so it holds at most 127. `getMaxEnergyOutput` = 128 (line 358).
 - Turbine tanks (TileSteamTurbine.java:61-67): tank 0 steam 4000, tank 1 water 4000 at pressure 1, water filter. `getTank`: DOWN gives tank 1 (water), any other side gives tank 0 (steam) (lines 405-418). Water comes back to the water tank and is drained from the bottom.
-- Rotor (RailcraftPartItems.java:413-421): `railcraft:turbine_rotor`, `setMaxDamage(30000)`, stack size 1. `damageItem` (InvTools.java:152-170) adds damage; at the maximum the stack loses one and damage resets, so the one rotor is removed. `needsMaintenance` at damage/max > 0.75 (not ported).
+- Rotor (RustyRailsPartItems.java:413-421): `rustyrails:turbine_rotor`, `setMaxDamage(30000)`, stack size 1. `damageItem` (InvTools.java:152-170) adds damage; at the maximum the stack loses one and damage resets, so the one rotor is removed. `needsMaintenance` at damage/max > 0.75 (not ported).
 - Screen fluid numbers (screens.rs `fluid`): 1 water, 2 steam, 3 creosote, 4 lava, 5 buildrust oil, 6 buildrust fuel. Boiler and engine hooks use 1, 2, 3, 6; tanks.rs has no steam or creosote entries.
 
 ## Anchors, feed station, goggles, magnifying glass, chest loot (rc-factory)
 Sources: `common/blocks/machine/alpha/TileAnchorWorld.java`, `TileAnchorPersonal.java`, `beta/TileSentinel.java`, `alpha/TileFeedStation` (`common/blocks/machine/beta/TileFeedStation.java`), `common/items/ItemGoggles.java`, `ItemMagnifyingGlass.java`, `common/plugins/forge/LootPlugin.java`, `common/liquids/LiquidItems.java`.
 
 ### World anchor (`TileAnchorWorld`)
-- Slot 0 holds the fuel: `RailcraftConfig.anchorFuelItemID` (`TileAnchorWorld#g`, line 215). Refuel time `anchorRefuel` hours per item (`getRefuelTime`, 267-269); the personal anchor uses `anchorRefuelPersonal` (`TileAnchorPersonal#getRefuelTime`, 26-28). One item sets `fuel = hours * 72000` ticks (line 217). Empty slot 0 at zero fuel releases the ticket (220-221).
+- Slot 0 holds the fuel: `RustyRailsConfig.anchorFuelItemID` (`TileAnchorWorld#g`, line 215). Refuel time `anchorRefuel` hours per item (`getRefuelTime`, 267-269); the personal anchor uses `anchorRefuelPersonal` (`TileAnchorPersonal#getRefuelTime`, 26-28). One item sets `fuel = hours * 72000` ticks (line 217). Empty slot 0 at zero fuel releases the ticket (220-221).
 - Fuel counts down only while the ticket is held (208-209). `openGui` opens `WORLD_ANCHOR` only while `getRefuelTime() > 0` (92-98).
 - Ticket: `ForgeChunkManager.requestTicket(mod, world, NORMAL)` (`getTicketFromForge`, 275-276); `requestPlayerTicket(mod, owner, ...)` for the personal anchor (`TileAnchorPersonal#getTicketFromForge`, 21-23). Ticket data: `xCoord`, `yCoord`, `zCoord` (279-282).
 - Chunks: no sentinel -> `getChunksAround(x, z, 1)` (the 3x3 around, 316); with a sentinel -> `getChunksBetween` to the sentinel's chunk, at most `getMaxSentinelChunks()` (`9`, or the ticket's depth below 9, 101-102, 313-314). `MAX_CHUNKS = 9`, `ANCHOR_RADIUS = 1` (lines 37-38).
@@ -568,13 +568,13 @@ Sources: `common/blocks/machine/alpha/TileAnchorWorld.java`, `TileAnchorPersonal
 - What each aura draws: not read (UNSURE; `Aura.ANCHOR`/`TUNING` have no other user in the decompiled source found by name).
 
 ### Magnifying glass (`ItemMagnifyingGlass`)
-- Right click on a Railcraft tile (`onItemUseFirst`, 65-79, host only): shows the tile's name and owner (`gui.mag.glass.placedby` with `tile.b()`, `tile.getOwner()`); returns true, no other effect.
+- Right click on a RustyRails tile (`onItemUseFirst`, 65-79, host only): shows the tile's name and owner (`gui.mag.glass.placedby` with `tile.b()`, `tile.getOwner()`); returns true, no other effect.
 - Click on a minecart (`onEntityInteract`, 50-63, host only): shows the cart item's display name and `CartTools.getCartOwner(cart)` with `gui.mag.glass.placedby`, and cancels the interaction.
 - Signals: not in these two methods (UNSURE whether a signal block is also named).
 - `IActivationBlockingItem`: the glass stops the block's own screen from opening on click (`TileMachineBase#blockActivated` returns false for it, line 60).
 
 ### Chest loot (`LootPlugin`)
 - `addLootMineshaft` -> `mineshaftCorridor`; `addLootTool` -> `mineshaftCorridor`, `villageBlacksmith`; `addLootWarrior` -> `villageBlacksmith`, `dungeonChest`, `pyramidDesertyChest`, `pyramidJungleChest`, `strongholdCorridor`, `strongholdCrossing` (`LootPlugin.java:26-47`).
-- Our port: `loot_table_load` (Horizon) adds one pool per vanilla chest table, with the railcraft entries (`glue/loot.rs`). Chance per chest and the number of rolls are not modelled.
+- Our port: `loot_table_load` (Horizon) adds one pool per vanilla chest table, with the rustyrails entries (`glue/loot.rs`). Chance per chest and the number of rolls are not modelled.
 - `fuel.coke` (chest_loot.json entry) has no function in the Java read so far (`UNSURE chance per config`), so nothing is added for it.
 - Creosote bottle: `LiquidItems.getCreosoteOilBottle`, 1000 mB, `registerBottle(getCreosoteOilLiquid(1000), item)` (`LiquidItems.java:92`).

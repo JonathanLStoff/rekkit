@@ -900,6 +900,12 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 if model.get("parent", "").startswith(f"{mod_id}:block/"):
                     texture = "block model"
                     break
+                # An item drawn as a 3D model: its sprite is the whole sheet that all its boxes are drawn from.
+                drawn = {(model.get("textures") or {}).get(f["texture"].lstrip("#"))
+                         for e in model.get("elements") or [] for f in e["faces"].values()}
+                if len(drawn) == 1:
+                    texture = drawn.pop()
+                    break
             if texture == "block model":
                 continue  # a block item drawn as its block: the block's faces are checked above
             sprites = entry["sprite"] if isinstance(entry["sprite"], list) else [entry["sprite"]]

@@ -1,12 +1,12 @@
 ---
 created: 2026-12-28
 updated: 2026-12-28
-type: feature
+type: bug
 status: open
 priority: normal
-epic: soul-shards
+epic: blood-magic-3
 ---
 
-# horizon: no host call for a mob's own spawn rules
+# horizon: no host call to write a player's worn armour slot or build an item stack from a key (needed
 
-The soul cage's tiers 1 to 4 spawn only where the mob's own rules (light, room) allow; hook-find finds only hooks Horizon itself calls
+horizon: no host call to write a player's worn armour slot or build an item stack from a key (needed for convert_worn and revert)

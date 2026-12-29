@@ -55,7 +55,7 @@ Entities part filed. At the ticket merge: entities-cage-mobs goes after the tick
 
 ### 2026-12-28T15:08:43Z · @conductor
 
-Block entities part filed (15 tickets). Decisions: forge shift-click and side access stay as the original. Kept as the original: a broken special cage drops a plain shard. One accepted deviation, for the person's review: the forge resets progress that is above a new input's time, because the original hung forever burning fuel. Mob spawn rules: own table of 1.4.7 rules (block_entities-cage-rules); its numbers are from memory of vanilla 1.4.7, not from a source we hold: mark for the person's review. Horizon gap filed: horizon-no-host. Order at the merge: scaffold before all step 3 tickets; block content before forge-hooks, cage-hooks, crystal-look.
+Block entities part filed (15 tickets). Decisions: forge shift-click and side access stay as the original. Kept as the original: a broken special cage drops a plain shard. One accepted deviation, for the person's review: the forge resets progress that is above a new input's time, because the original hung forever burning fuel. Mob spawn rules: own table of 1.4.7 rules (block_entities-cage-rules); its numbers are from memory of vanilla 1.4.7, not from a source we hold: mark for the person's review. Horizon gap filed: horizon-no-host-4. Order at the merge: scaffold before all step 3 tickets; block content before forge-hooks, cage-hooks, crystal-look.
 
 ### 2026-12-28T15:12:09Z · @conductor
 

@@ -118,7 +118,7 @@ def draw_screen(spec, art):
     pw, ph = spec["panel"]
     if spec.get("style") == "board":
         draw.ellipse([0, 0, pw - 1, ph - 1], fill=BOARD, outline=BOARD_EDGE)
-    else:
+    elif pw and ph:  # [0, 0]: a sheet of icons only
         raised(draw, 0, 0, pw, ph)
     for x, y, w, h in spec.get("panels", []):
         raised(draw, x, y, w, h)

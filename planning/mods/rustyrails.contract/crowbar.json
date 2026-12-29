@@ -1,0 +1,929 @@
+{
+  "id": "crowbar",
+  "name": "Crowbar",
+  "java": "ItemCrowbar (icon 8)",
+  "max_stack": 1,
+  "sprite": "rustyrails/client/textures/rustyrails.png#8",
+  "scenarios": [
+    {
+      "for": [
+        "crowbar"
+      ],
+      "name": "crowbar: a crowbar turns a reversible track round and loses one durability",
+      "level": 2,
+      "covers": [
+        "wrenches a block and links a cart when sneaking, 1 durability each"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "rustyrails:crowbar",
+          "count": 1
+        },
+        {
+          "hold": "rustyrails:crowbar"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "rustyrails:control_track"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "interact": [
+            1,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "reversed[^a-z]+true"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "crowbar"
+      ],
+      "name": "crowbar: sneak-clicking two carts 2 blocks apart links them and loses one durability",
+      "level": 2,
+      "covers": [
+        "wrenches a block and links a cart when sneaking, 1 durability each"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "rustyrails:crowbar",
+          "count": 1
+        },
+        {
+          "hold": "rustyrails:crowbar"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Motion:[0.0d,0d,0d]}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Motion:[0.0d,0d,0d]}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "tp": [
+            2,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            4,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link Created"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1"
+        }
+      ],
+      "area": [
+        10,
+        6
+      ]
+    },
+    {
+      "for": [
+        "crowbar"
+      ],
+      "name": "crowbar: a second sneak pair on linked carts breaks the link",
+      "level": 2,
+      "covers": [
+        "wrenches a block and links a cart when sneaking, 1 durability each"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "rustyrails:crowbar",
+          "count": 1
+        },
+        {
+          "hold": "rustyrails:crowbar"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Motion:[0.0d,0d,0d]}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Motion:[0.0d,0d,0d]}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "tp": [
+            2,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            4,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            4,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link Broken"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 2"
+        }
+      ],
+      "area": [
+        10,
+        6
+      ]
+    },
+    {
+      "for": [
+        "crowbar"
+      ],
+      "name": "crowbar: carts 3 blocks apart do not link and lose no durability",
+      "level": 2,
+      "covers": [
+        "wrenches a block and links a cart when sneaking, 1 durability each"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "rustyrails:crowbar",
+          "count": 1
+        },
+        {
+          "hold": "rustyrails:crowbar"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Motion:[0.0d,0d,0d]}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Motion:[0.0d,0d,0d]}"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "tp": [
+            2,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link Failed"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 0"
+        }
+      ],
+      "area": [
+        10,
+        6
+      ]
+    },
+    {
+      "for": [
+        "crowbar"
+      ],
+      "name": "crowbar: a click without sneaking costs 3 durability",
+      "level": 2,
+      "covers": [
+        "boosts a cart for 3 durability"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "rustyrails:crowbar",
+          "count": 1
+        },
+        {
+          "hold": "rustyrails:crowbar"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Motion:[0.0d,0d,0d]}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "tp": [
+            2,
+            1,
+            1.5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 3"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-# Railcraft recipes
+# RustyRails recipes
 
-Every recipe registered by the Java in `assets/decompiled/railcraft/railcraft/common` (Minecraft 1.4.7). Item and block codes follow `letters.md` (`amq.*` blocks, `up.*` items). Dye and ore-dictionary names are in quotes (`"ingotSteel"`). `_` in a shape row is an empty slot. A row count `xN` is the output stack size (`getItem(n)`, `new ur(x, n)` or `stack.a = n`). No count given means 1.
+Every recipe registered by the Java in `assets/decompiled/rustyrails/rustyrails/common` (Minecraft 1.4.7). Item and block codes follow `letters.md` (`amq.*` blocks, `up.*` items). Dye and ore-dictionary names are in quotes (`"ingotSteel"`). `_` in a shape row is an empty slot. A row count `xN` is the output stack size (`getItem(n)`, `new ur(x, n)` or `stack.a = n`). No count given means 1.
 
 Kinds and where each API lives:
 
@@ -8,7 +8,7 @@ Kinds and where each API lives:
 |---|---|---|
 | Crafting table, shaped | `CraftingPlugin.addShapedRecipe`, `addShapedOreRecipe`, `wn.a().b().add(ShapedOreRecipe)` | this file, section 1 |
 | Crafting table, shapeless | `CraftingPlugin.addShapelessRecipe`, `wn.a().b(out, Object[])` | section 2 |
-| Rolling machine (3x3 shaped) | `RailcraftCraftingManager.rollingMachine.addRecipe`, `RollingMachineCraftingManager.getRecipeList().add` | section 3 |
+| Rolling machine (3x3 shaped) | `RustyRailsCraftingManager.rollingMachine.addRecipe`, `RollingMachineCraftingManager.getRecipeList().add` | section 3 |
 | Furnace smelting | `wj.a().addSmelting` | section 4 |
 | Coke oven | `cokeOven.addRecipe` | section 5 |
 | Blast furnace | `blastFurnace.addRecipe` | section 6 |
@@ -16,7 +16,7 @@ Kinds and where each API lives:
 | Track recipes | `EnumTrack#registerRecipe` | section 8 |
 | External (needs another mod) | IC2, BuildRust, Forestry | section 9 |
 
-Config conditions: "sub-block X" means `RailcraftConfig.isSubBlockEnabled("rc.<tag>")` and the module is loaded. Most machine recipes sit behind that check. "cart X" means `isCartEnabled`. "recipe X" means `getRecipeConfig("<key>")`, default in the config list of `registry.md` section 5.
+Config conditions: "sub-block X" means `RustyRailsConfig.isSubBlockEnabled("rc.<tag>")` and the module is loaded. Most machine recipes sit behind that check. "cart X" means `isCartEnabled`. "recipe X" means `getRecipeConfig("<key>")`, default in the config list of `registry.md` section 5.
 
 ---
 
@@ -27,19 +27,19 @@ Config conditions: "sub-block X" means `RailcraftConfig.isSubBlockEnabled("rc.<t
 | Result | Shape (rows) | Ingredients | Condition | Source |
 |---|---|---|---|---|
 | Coke Oven (`alpha COKE_OVEN`) x1 | `MBM / BMB / MBM` | M sand (`amq.H`), B brick (`up.aH`) | sub-block coke oven | ModuleFactory:43 |
-| Steam Oven (`alpha STEAM_OVEN`) x4 | `SSS / SFS / SSS` | S steel plate (`RailcraftPartItems.getPlateSteel`), F furnace (`amq.aE`) | sub-block steam oven | ModuleFactory:57 |
+| Steam Oven (`alpha STEAM_OVEN`) x4 | `SSS / SFS / SSS` | S steel plate (`RustyRailsPartItems.getPlateSteel`), F furnace (`amq.aE`) | sub-block steam oven | ModuleFactory:57 |
 | Blast Furnace Brick (`alpha BLAST_FURNACE`) x4 | `MBM / BPB / MBM` | M soul sand (`amq.bf`), B nether brick (`amq.bD`), P magma cream (`up.bx`) | sub-block blast furnace | ModuleFactory:64 |
 | Rock Crusher (`alpha ROCK_CRUSHER`) x4 | `PDP / DSD / PDP` | D diamond (`up.n`), P piston (`amq.ac`), S `"blockSteel"` | sub-block rock crusher | ModuleFactory:102 (ore dict) |
 | Infernal Brick cube x2 (`EnumCube.INFERNAL_BRICK`) | `MB / BM` | B nether brick (`amq.bD`), M soul sand (`amq.bf`) | cube infernal, STRUCTURES | ModuleStructures:123 |
 | Sandy Brick cube x1 (`EnumCube.SANDY_BRICK`) | `BM / MB` | B brick (`up.aH`), M sand (`amq.H`) | cube sandy, STRUCTURES | ModuleStructures:112 |
-| Concrete Block cube x8 | `SIS / ISI / SIS` | I rebar (`RailcraftPartItems.getRebar`), S stone (`amq.w`) | cube concrete, FACTORY and rolling machine enabled | ModuleStructures:93-97 |
+| Concrete Block cube x8 | `SIS / ISI / SIS` | I rebar (`RustyRailsPartItems.getRebar`), S stone (`amq.w`) | cube concrete, FACTORY and rolling machine enabled | ModuleStructures:93-97 |
 | Concrete Block cube x4 (else branch) | `_S_ / SIS / _S_` | I iron ingot (`up.o`), S stone (`amq.w`) | cube concrete, else branch | ModuleStructures:98-101 |
 | Steel Block (`EnumCube.STEEL_BLOCK`) x1 | `III / III / III` | I `"ingotSteel"` (ore dict, crafting table) | cube steel | ModuleFactory:252 |
 | World Anchor (`alpha WORLD_ANCHOR`) x1 | `gog / dpd / gog` | d diamond (`up.n`), g gold ingot (`up.p`), p ender pearl (`up.bn`), o obsidian (`amq.as`) | sub-block world anchor | ModuleChunkLoading:34 |
 | Personal Anchor (`alpha PERSONAL_ANCHOR`) x1 | `gog / dpd / gog` | d emerald (`up.bH`), g gold ingot, p ender pearl, o obsidian | sub-block personal anchor | ModuleChunkLoading:48 |
 | Anchor Sentinel (`beta SENTINEL`) x1 | `_p_ / _o_ / ogo` | g gold ingot, p ender pearl, o obsidian | sub-block sentinel | ModuleChunkLoading:62 |
 | Feed Station (`alpha FEED_STATION`) x1 | `PCP / CSC / PCP` | P `"plankWood"`, C golden carrot (`up.bP`), S steel plate if FACTORY loaded, else iron block (`amq.al`) | sub-block feed station | ModuleAutomation:90 |
-| Iron Tank Wall (`beta TANK_IRON_WALL`) x4 | `PP / PP` | P iron plate (`RailcraftPartItems.getPlateIron`) | sub-block tank wall | ModuleTransport:46 |
+| Iron Tank Wall (`beta TANK_IRON_WALL`) x4 | `PP / PP` | P iron plate (`RustyRailsPartItems.getPlateIron`) | sub-block tank wall | ModuleTransport:46 |
 | Iron Tank Gauge (`beta TANK_IRON_GAUGE`) x4 | `GPG / PGP / GPG` | P iron plate, G glass pane (`amq.bt`) | sub-block tank gauge | ModuleTransport:58 |
 | Iron Tank Valve (`beta TANK_IRON_VALVE`) x4 | `GPG / PLP / GPG` | P iron plate, L lever (`amq.aM`), G iron bars (`amq.bs`) | sub-block tank valve | ModuleTransport:70 |
 | Water Tank Siding (`alpha TANK_WATER`) x6 | `WWW / ISI / WWW` | W `"plankWood"`, I iron ingot (`up.o`), S slime ball (`up.aM`) | sub-block water tank | ModuleTransport:35 |
@@ -52,13 +52,13 @@ Config conditions: "sub-block X" means `RailcraftConfig.isSubBlockEnabled("rc.<t
 | High Pressure Boiler (`beta BOILER_TANK_HIGH_PRESSURE`) x1 | `P / P` | P steel plate | sub-block boiler high | ModuleEnergy:142 |
 | Steam Turbine Housing (`alpha TURBINE`) x3 | `BPB / P_P / BPB` | P steel plate, B `"blockSteel"` (ore dict) | sub-block turbine | ModuleEnergy:153 |
 | Item Loader (`gamma ITEM_LOADER`) x1 | `L / D` | L dispenser (`amq.S`), D detector ITEM (or pressure plate `amq.aN` if no detector) | sub-block item loader | ModuleTransport:85-87 |
-| Advanced Item Loader (`gamma ITEM_LOADER_ADVANCED`) x1 | `IRI / RLR / ISI` | I `"ingotSteel"`, R redstone (`up.aC`), S steel shovel (`RailcraftToolItems.getSteelShovel`), L the item loader | sub-block advanced item loader | ModuleTransport:94 |
+| Advanced Item Loader (`gamma ITEM_LOADER_ADVANCED`) x1 | `IRI / RLR / ISI` | I `"ingotSteel"`, R redstone (`up.aC`), S steel shovel (`RustyRailsToolItems.getSteelShovel`), L the item loader | sub-block advanced item loader | ModuleTransport:94 |
 | Item Unloader (`gamma ITEM_UNLOADER`) x1 | `D / L` | D detector ITEM (or `amq.aN`), L dispenser (`amq.S`) | sub-block item unloader | ModuleTransport:110-112 |
 | Advanced Item Unloader (`gamma ITEM_UNLOADER_ADVANCED`) x1 | `IRI / RLR / ISI` | I `"ingotSteel"`, R redstone, S steel shovel, L the item unloader | sub-block advanced unloader | ModuleTransport:119 |
 | Liquid Loader (`gamma LIQUID_LOADER`) x1 | `GLG / G_G / GDG` | G glass (`amq.P`), L dispenser (`amq.S`), D detector TANK (or `amq.aN`) | sub-block liquid loader | ModuleTransport:141 |
 | Liquid Unloader (`gamma LIQUID_UNLOADER`) x1 | `GDG / G_G / GLG` | G glass, L dispenser, D detector TANK (or `amq.aN`) | sub-block liquid unloader | ModuleTransport:160 |
 | Cart Dispenser (`gamma DISPENSER_CART`) x1 | `ML` | M minecart (`up.az`), L dispenser (`amq.S`) | sub-block cart dispenser | ModuleAutomation:79 |
-| Train Dispenser (`gamma DISPENSER_TRAIN`) x1 | `rcr / cdc / rcr` | c crowbar (`RailcraftToolItems.getCrowbar`, any damage), d Cart Dispenser item, r redstone (`up.aC`) | module TRAIN | ModuleTrain:35 |
+| Train Dispenser (`gamma DISPENSER_TRAIN`) x1 | `rcr / cdc / rcr` | c crowbar (`RustyRailsToolItems.getCrowbar`, any damage), d Cart Dispenser item, r redstone (`up.aC`) | module TRAIN | ModuleTrain:35 |
 | Steam Locomotive (cart `LOCO_STEAM`) x1 | `TTF / TTF / BMM` | T tank (high-pressure boiler tank, else low, else iron tank wall, else steel ingot, else iron ingot), F firebox (solid, else blast furnace, else furnace `amq.aE`), B iron bars (`amq.bs`), M minecart | locomotives | ModuleLocomotives:68 |
 | Track Relayer Cart (`TRACK_RELAYER`) x1 | `YLY / RSR / DMD` | Y `"dyeYellow"`, L redstone lamp (`amq.bO`), R blaze rod (`up.bo`), D diamond pickaxe (`up.B`), S `"blockSteel"`, M minecart | cart track relayer | ModuleAutomation:157 |
 | Undercutter Cart (`UNDERCUTTER`) x1 | `YLY / RSR / DMD` | Y `"dyeYellow"`, L redstone lamp, R piston (`amq.ac`), D diamond shovel (`up.A`), S `"blockSteel"`, M minecart | cart undercutter | ModuleAutomation:176 |
@@ -98,7 +98,7 @@ All detectors are `"XXX / XPX / XXX"`, 8 X plus P. P is stone pressure plate (`a
 | SHEEP | wool meta 0 (`amq.ae`,0) | AUTOMATION | ModuleAutomation:69 |
 | VILLAGER | leather (`up.aF`) | AUTOMATION | ModuleAutomation:70 |
 | LOCOMOTIVE | Infernal Brick cube (`EnumCube.INFERNAL_BRICK`) | cube infernal | ModuleAutomation:190 |
-| TRAIN | nether brick (`amq.bD`) | module TRAIN, `ModuleTrain:24` (`RailcraftBlocks.getBlockDetector`) | ModuleTrain:24 |
+| TRAIN | nether brick (`amq.bD`) | module TRAIN, `ModuleTrain:24` (`RustyRailsBlocks.getBlockDetector`) | ModuleTrain:24 |
 | ENERGY | `"ingotTin"` (ore dict) plus pressure plate | IC2 module (section 9) | ModuleIC2:114 |
 
 Detector metas are the `BlockDetector.Detector` ordinals (enum order not read: UNSURE).
@@ -128,8 +128,8 @@ The shapes above are 2 or 3 rows as the Java gives them; a blank row is a row of
 
 | Result | Shape | Ingredients | Source |
 |---|---|---|---|
-| Stone Post (`EnumPost.STONE`) x8 | `SIS / SIS / SIS` | I rebar (`RailcraftPartItems.getRebar`), S stone (`amq.w`) | ModuleStructures:38 |
-| Wood Post (`EnumPost.WOOD`) x4 | shapeless: 1 wood tie | wood tie (`RailcraftPartItems.getTieWood`) | ModuleStructures:34 |
+| Stone Post (`EnumPost.STONE`) x8 | `SIS / SIS / SIS` | I rebar (`RustyRailsPartItems.getRebar`), S stone (`amq.w`) | ModuleStructures:38 |
+| Wood Post (`EnumPost.WOOD`) x4 | shapeless: 1 wood tie | wood tie (`RustyRailsPartItems.getTieWood`) | ModuleStructures:34 |
 | Metal Post (`EnumPost.METAL`) x8 per colour | `III / IDI / III` | I metal post (raw, `EnumPost.METAL.getItem()`), D dye of that colour | ModuleStructures:69 |
 | Metal Post (each colour), alt | `III / IDI / III` | I any-colour metal post (`BlockPostMetal.getItem(1,-1)`), D dye | ModuleStructures:70 |
 
@@ -162,28 +162,28 @@ Shape `" #S" / "BGR" / "SRL"` for all three. L = dye meta 4 (`up.aW`,4; colour U
 
 Note: `up.aW` meta 4 and `amq.ae` wool colour meanings are read from metadata only. Dye colour names in lang are not checked.
 
-### 1.7 Lamps, goggles and tools (`ItemSignalTuner`, `ItemSignalBlockSurveyor`, `ItemGoggles`, `ItemMagnifyingGlass`, `ItemWhistleTuner`, `RailcraftPartItems`, `RailcraftToolItems`)
+### 1.7 Lamps, goggles and tools (`ItemSignalTuner`, `ItemSignalBlockSurveyor`, `ItemGoggles`, `ItemMagnifyingGlass`, `ItemWhistleTuner`, `RustyRailsPartItems`, `RustyRailsToolItems`)
 
 | Result | Shape | Ingredients | Condition | Source |
 |---|---|---|---|---|
-| Signal Lamp x1 | `PG_ / PYT / PRS` | G `EnumColor.LIME` dye, Y `EnumColor.YELLOW` dye, R `EnumColor.RED` dye, S redstone (`up.aC`), T glowstone dust (`up.aT`), P glass pane (`amq.bt`) | always (`getSignalLamp`) | RailcraftPartItems:454 |
-| Turbine Blade x1 | `I / I / I` | I `"ingotSteel"` | always | RailcraftPartItems:368 |
-| Turbine Disk x1 | `BBB / BAB / BBB` | A `"blockSteel"`, B turbine blade | always | RailcraftPartItems:396 |
-| Turbine Rotor x1 | `DDD` | D turbine disk | always | RailcraftPartItems:427 |
+| Signal Lamp x1 | `PG_ / PYT / PRS` | G `EnumColor.LIME` dye, Y `EnumColor.YELLOW` dye, R `EnumColor.RED` dye, S redstone (`up.aC`), T glowstone dust (`up.aT`), P glass pane (`amq.bt`) | always (`getSignalLamp`) | RustyRailsPartItems:454 |
+| Turbine Blade x1 | `I / I / I` | I `"ingotSteel"` | always | RustyRailsPartItems:368 |
+| Turbine Disk x1 | `BBB / BAB / BBB` | A `"blockSteel"`, B turbine blade | always | RustyRailsPartItems:396 |
+| Turbine Rotor x1 | `DDD` | D turbine disk | always | RustyRailsPartItems:427 |
 | Rebar (via rolling machine) | section 3 | | | |
-| Stone Tie x1 | `_O_ / ###` | O rebar, # stone slab meta 0 (`amq.an`,0) | always | RailcraftPartItems:201 |
-| Wooden Tie x1 | `_O_ / ###` (x6 variants) | O creosote oil container (`LiquidItems` bucket, bottle, can, wax, refactory, cell), # `"slabWood"` | always | RailcraftPartItems:193-198 |
-| Crowbar x1 | `_RI / RIR / IR_` | I iron ingot (`up.o`), R `"dyeRed"` | crowbar item | RailcraftToolItems:50 |
-| Engineer's Overalls x1 | `III / I_I / I_I` | I blue wool (`amq.ae`,3) | overalls item | RailcraftToolItems:72 |
-| Steel Sword x1 | `_I_ / _I_ / _S_` | I `"ingotSteel"`, S stick (`up.D`) | steel sword | RailcraftToolItems:91 (crafting table, ore dict) |
-| Steel Shovel x1 | `_I_ / _S_ / _S_` | I `"ingotSteel"`, S stick | steel shovel | RailcraftToolItems:112 (crafting table) |
-| Steel Pickaxe x1 | `III / _S_ / _S_` | I `"ingotSteel"`, S stick | steel pickaxe | RailcraftToolItems:134 (crafting table) |
-| Steel Axe x1 | `II_ / IS_ / _S_` | I `"ingotSteel"`, S stick | steel axe | RailcraftToolItems:156 (crafting table, mirrored) |
-| Steel Hoe x1 | `II_ / _S_ / _S_` | I `"ingotSteel"`, S stick | steel hoe | RailcraftToolItems:177 (crafting table, mirrored) |
-| Steel Helmet x1 | `III / I_I` | I `"ingotSteel"` | steel armour | RailcraftToolItems:199 |
-| Steel Chestplate x1 | `I_I / III / III` | I `"ingotSteel"` | steel armour | RailcraftToolItems:221 |
-| Steel Leggings x1 | `III / I_I / I_I` | I `"ingotSteel"` | steel armour | RailcraftToolItems:243 |
-| Steel Boots x1 | `I_I / I_I` | I `"ingotSteel"` | steel armour | RailcraftToolItems:265 |
+| Stone Tie x1 | `_O_ / ###` | O rebar, # stone slab meta 0 (`amq.an`,0) | always | RustyRailsPartItems:201 |
+| Wooden Tie x1 | `_O_ / ###` (x6 variants) | O creosote oil container (`LiquidItems` bucket, bottle, can, wax, refactory, cell), # `"slabWood"` | always | RustyRailsPartItems:193-198 |
+| Crowbar x1 | `_RI / RIR / IR_` | I iron ingot (`up.o`), R `"dyeRed"` | crowbar item | RustyRailsToolItems:50 |
+| Engineer's Overalls x1 | `III / I_I / I_I` | I blue wool (`amq.ae`,3) | overalls item | RustyRailsToolItems:72 |
+| Steel Sword x1 | `_I_ / _I_ / _S_` | I `"ingotSteel"`, S stick (`up.D`) | steel sword | RustyRailsToolItems:91 (crafting table, ore dict) |
+| Steel Shovel x1 | `_I_ / _S_ / _S_` | I `"ingotSteel"`, S stick | steel shovel | RustyRailsToolItems:112 (crafting table) |
+| Steel Pickaxe x1 | `III / _S_ / _S_` | I `"ingotSteel"`, S stick | steel pickaxe | RustyRailsToolItems:134 (crafting table) |
+| Steel Axe x1 | `II_ / IS_ / _S_` | I `"ingotSteel"`, S stick | steel axe | RustyRailsToolItems:156 (crafting table, mirrored) |
+| Steel Hoe x1 | `II_ / _S_ / _S_` | I `"ingotSteel"`, S stick | steel hoe | RustyRailsToolItems:177 (crafting table, mirrored) |
+| Steel Helmet x1 | `III / I_I` | I `"ingotSteel"` | steel armour | RustyRailsToolItems:199 |
+| Steel Chestplate x1 | `I_I / III / III` | I `"ingotSteel"` | steel armour | RustyRailsToolItems:221 |
+| Steel Leggings x1 | `III / I_I / I_I` | I `"ingotSteel"` | steel armour | RustyRailsToolItems:243 |
+| Steel Boots x1 | `I_I / I_I` | I `"ingotSteel"` | steel armour | RustyRailsToolItems:265 |
 | Trackman's Goggles x1 | `GCG / I_I / LLL` | G glass (`amq.bt`), C receiver circuit, I `"ingotSteel"`, L leather (`up.aF`) | goggles | ItemGoggles:25 |
 | Magnifying Glass x1 | `_G / S_` | G glass (`amq.bt`), S stick (`up.D`) | always | ItemMagnifyingGlass:26 |
 | Whistle Tuner x1 | `N_N / NNN / _N_` | N `"nuggetSteel"` | always | ItemWhistleTuner:19 |
@@ -210,16 +210,16 @@ Signal Tuner and Signal Block Surveyor recipes (in `blocks/signals`):
 
 Section 8.
 
-### 1.10 Elevator, rails, vanilla track blocks (`RailcraftBlocks:71`, `ModuleCore:146-156`)
+### 1.10 Elevator, rails, vanilla track blocks (`RustyRailsBlocks:71`, `ModuleCore:146-156`)
 
 | Result | Shape | Ingredients | Condition | Source |
 |---|---|---|---|---|
-| Elevator Track x8 (`BlockTrackElevator`) | `IRI / ISI / IRI` | I advanced rail (`getRailAdvanced`), S standard rail (`getRailStandard`), R redstone (`up.aC`) | sub-block elevator | RailcraftBlocks:71 |
+| Elevator Track x8 (`BlockTrackElevator`) | `IRI / ISI / IRI` | I advanced rail (`getRailAdvanced`), S standard rail (`getRailStandard`), R redstone (`up.aC`) | sub-block elevator | RustyRailsBlocks:71 |
 | Vanilla-track Rail x32 (`amq.aJ`) | `I_I / I#I / I_I` | I standard rail, # wooden railbed | `!useOldRecipes()` | ModuleCore:150 |
 | Powered Rail x16 (`amq.W`) | `I_I / I#I / IrI` | I advanced rail, # wooden railbed, r redstone | `!useOldRecipes()` | ModuleCore:153 |
 | Detector Rail x16 (`amq.X`) | `IsI / I#I / IrI` | I standard rail, # stone pressure plate (`amq.aN`), r redstone, s wooden railbed | `!useOldRecipes()` | ModuleCore:156 |
 
-Note: `RailcraftBlocks:71` shape `IRI/ISI/IRI` gives `R = up.aC` redstone.
+Note: `RustyRailsBlocks:71` shape `IRI/ISI/IRI` gives `R = up.aC` redstone.
 
 
 ---
@@ -254,7 +254,7 @@ Note: Chest/furnace minecart conversions (`ModuleCore:178-179`) mean that a vani
 
 ---
 
-## 3. Rolling machine (`RailcraftCraftingManager.rollingMachine`, `RollingMachineCraftingManager`)
+## 3. Rolling machine (`RustyRailsCraftingManager.rollingMachine`, `RollingMachineCraftingManager`)
 
 Rolling machine is `alpha ROLLING_MACHINE`. These are the recipes it accepts. Ore dict variants go through `getRecipeList().add`.
 
@@ -271,10 +271,10 @@ Rolling machine is `alpha ROLLING_MACHINE`. These are the recipes it accepts. Or
 | Wooden Rail x8 (meta 2) | `W_I / W_I / W_I` | I standard rail, W wooden tie | rolling machine | ItemRail:37 |
 | H.S. Rail x6 (meta 3) | `IBG / IBG / IBG` | I `"ingotSteel"`, B blaze powder (`up.bw`), G gold ingot | rolling machine (ore dict) | ItemRail:38 |
 | Reinforced Rail x6 (meta 4) | `IDI / IDI / IDI` | I `"ingotSteel"`, D `"dustObsidian"` | rolling machine (ore dict) | ItemRail:40 |
-| Rebar x4 | rows `" I"`, `" I "`, `"I "` | I iron ingot | rolling machine | RailcraftPartItems:118 |
-| Rebar x4 | same | I `"ingotBronze"` | rolling machine (ore dict) | RailcraftPartItems:119 |
-| Rebar x6 | same | I `"ingotRefinedIron"` | rolling machine (ore dict) | RailcraftPartItems:121 |
-| Rebar x8 | same | I `"ingotSteel"` | rolling machine (ore dict) | RailcraftPartItems:123 |
+| Rebar x4 | rows `" I"`, `" I "`, `"I "` | I iron ingot | rolling machine | RustyRailsPartItems:118 |
+| Rebar x4 | same | I `"ingotBronze"` | rolling machine (ore dict) | RustyRailsPartItems:119 |
+| Rebar x6 | same | I `"ingotRefinedIron"` | rolling machine (ore dict) | RustyRailsPartItems:121 |
+| Rebar x8 | same | I `"ingotSteel"` | rolling machine (ore dict) | RustyRailsPartItems:123 |
 | Metal Post x16 (`EnumPost.METAL`) | `III / _I_ / III` | I iron ingot | rolling machine, FACTORY | ModuleStructures:43 |
 | Metal Post x16 | `I_I / III / I_I` | I iron ingot | rolling machine | ModuleStructures:44 |
 | Metal Post x32 | `III / _I_ / III` | I `"ingotSteel"` | rolling machine (ore dict) | ModuleStructures:46 |
@@ -305,7 +305,7 @@ Input, output, creosote output, cook ticks.
 
 | Input | Output | Creosote | Cook ticks | Condition | Source |
 |---|---|---|---|---|---|
-| Coal (`up.m`, meta 0) | Coal Coke (`RailcraftToolItems.getCoalCoke`) x1 | 500 mB | 3000 | coal coke item not null | ModuleFactory:46 |
+| Coal (`up.m`, meta 0) | Coal Coke (`RustyRailsToolItems.getCoalCoke`) x1 | 500 mB | 3000 | coal coke item not null | ModuleFactory:46 |
 | Rubber wood log (IC2) | Charcoal (`up.m`, meta 1) x1 | 250 mB | 3000 | IC2 installed | ModuleFactory:51 (section 9) |
 | Every log in the ore dict `logWood` | Charcoal x1 | 250 mB | 3000 | none | ModuleFactory:313 |
 
@@ -329,7 +329,7 @@ Burn time `burnTime = 1200`; `recycleTime = burnTime / 2 = 600`. Fuel is charcoa
 | Iron Pickaxe (`up.g`) | 3 steel ingots | 3600 | any | always | ModuleFactory:80 |
 | Iron Hoe (`up.P`) | 2 steel ingots | 2400 | any | always | ModuleFactory:81 |
 | Crowbar | 3 steel ingots | 3600 (`burnTime*3`) | strict (match stack) | crowbar | ModuleFactory:84 |
-| Crowbar | 3 steel ingots | 3840 | input damage 0 | crowbar | RailcraftToolItems:51 |
+| Crowbar | 3 steel ingots | 3840 | input damage 0 | crowbar | RustyRailsToolItems:51 |
 | Steel Helmet | 4 steel ingots | 2400 (600*4) | not strict | steel armour | ModuleFactory:86 |
 | Steel Chestplate | 6 steel ingots | 3600 (600*6) | not strict | steel armour | ModuleFactory:87 |
 | Steel Leggings | 5 steel ingots | 3000 (600*5) | not strict | steel armour | ModuleFactory:88 |
@@ -345,7 +345,7 @@ Burn time `burnTime = 1200`; `recycleTime = burnTime / 2 = 600`. Fuel is charcoa
 | Low Pressure Boiler | 2 steel ingots | 2560 | strict | boiler low | ModuleEnergy:131 |
 | Block of Iron (`amq.al`) | 1 Block of Steel | 11520 | any | BLAST_FURNACE enabled | ModuleFactory:258 |
 
-Blast furnace recipes: 25 in section 6. Steel-tool and steel-armour recipes use `RailcraftToolItems.getSteel*()` outputs.
+Blast furnace recipes: 25 in section 6. Steel-tool and steel-armour recipes use `RustyRailsToolItems.getSteel*()` outputs.
 
 Alternate steel-ingot furnace recipe when the blast furnace is off: `registerAltSteelFurnaceRecipe` (ModuleFactory:308, UNSURE: not read).
 
@@ -386,7 +386,7 @@ Output chances are the value after each stack. One line per recipe. Chance `1.0`
 | Redstone Lamp (`amq.bO`) | Glowstone Dust x3 1.0; Glowstone Dust 0.75; Redstone (`up.aC`) x3 1.0; Redstone 0.75 | ModuleFactory:223 |
 | Snow Block (`up.aX`, item) | Dye meta 15 (bone meal, `up.aW`,15) x4 1.0 | ModuleFactory:226 |
 | Blaze Rod (`up.bo`) | Blaze Powder (`up.bw`) x2 1.0; Blaze Powder 0.25; Blaze Powder 0.25; Blaze Powder 0.25 | ModuleFactory:232 |
-| Charcoal (`up.m`, meta 1) | Charcoal Dust (`RailcraftPartItems.getDustCharcoal`) 1.0 | ModuleFactory:235 |
+| Charcoal (`up.m`, meta 1) | Charcoal Dust (`RustyRailsPartItems.getDustCharcoal`) 1.0 | ModuleFactory:235 |
 | Ore-dict ores (loop) | not read | ModuleFactory:298 (UNSURE) |
 
 Note: at ModuleFactory:226 the input `up.aX` is the item bone (items map), not `amq.aX` snow block.

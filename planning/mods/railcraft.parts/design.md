@@ -1,15 +1,15 @@
-# Railcraft: how we build it (decisions)
+# RustyRails: how we build it (decisions)
 
 Facts are in the other files here; this file says what our mod does with them. Layout, crates and generators as `mods/applied_energistics` (`src` pure rules, `hooks` glue, `content`, `gen_*.py`).
 
 ## Tracks
 
-- One block per `EnumTrack` entry, `railcraft:<tag with _>_track`, template `minecraft:rail`, in the tag `minecraft:rails`, so the game's own carts, rail laying and placing work. Own properties next to `shape`: `powered`, `reversed`, `mode` (what the sprite shows), `switched`.
+- One block per `EnumTrack` entry, `rustyrails:<tag with _>_track`, template `minecraft:rail`, in the tag `minecraft:rails`, so the game's own carts, rail laying and placing work. Own properties next to `shape`: `powered`, `reversed`, `mode` (what the sprite shows), `switched`.
 - `rail_flexible` is false for all but slow, speed and reinforced; `rail_valid_shape` refuses curves for the rest; `rail_can_make_slopes` is false where the table says "no slope".
 - `rail_direction` answers switches, wyes and junctions, from the block state alone (asked on both sides, no host writes).
 - `minecart_pass` is `onMinecartPass`. Velocity is per tick as in the original (`x`/`z` = `w`/`y` of the Java).
 - Redstone: own propagation along rails of the same block, 8 or 16 long (0 = only itself), run on placing and on a neighbour change, queued to the next server tick.
-- Data that is not a property (lock timers, launch force, area, filter) sits in the shared block entity `railcraft:device`; only the tracks that need it have one.
+- Data that is not a property (lock timers, launch force, area, filter) sits in the shared block entity `rustyrails:device`; only the tracks that need it have one.
 
 ## Speed
 
@@ -18,8 +18,8 @@ Facts are in the other files here; this file says what our mod does with them. L
 
 ## Carts
 
-- Every Railcraft cart is one of the game's minecarts with our data attached and a shown block (`minecart_set_custom_display_block`): rail physics, riding, breaking, saving and sync are the game's. Rideable base for those without a container; the item placed is ours and the cart drops ours (`entity_drop_item`).
-- Blocks shown in a cart (`railcraft:cart_<name>`) are display blocks without an item. The locomotive's and the bore's models cover the hull.
+- Every RustyRails cart is one of the game's minecarts with our data attached and a shown block (`minecart_set_custom_display_block`): rail physics, riding, breaking, saving and sync are the game's. Rideable base for those without a container; the item placed is ours and the cart drops ours (`entity_drop_item`).
+- Blocks shown in a cart (`rustyrails:cart_<name>`) are display blocks without an item. The locomotive's and the bore's models cover the hull.
 - Links: two ids per cart in its data, the pull of `LinkageHandler` each tick from one server-wide pass (each pair twice, once from each cart, as the original), trains from the links, nothing global saved.
 - Menus of carts: opened with `open_mod_menu` on `entity_interact`; the slots live in the cart's data as the chest of a device does.
 - The tunnel bore is one cart; its 3x3 head is drawn by its shown block, and its digging works from the cart's position and facing.

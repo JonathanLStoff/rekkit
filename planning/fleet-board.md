@@ -11,17 +11,17 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 1 | computercraft | `mods/computercraft` | 1 | Hard | rekkit_core | done | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | spec exists; gap check. Lua VM | absolutely-strange-point |
 | 2 | buildrust | `mods/buildrust` | 1 | Hard | rekkit_core | active | ✓ | ✓ | ✓ 50/50 | · | ✓ | ✓ | · | · | · | · | — | spec exists; gap check | absurdly-gabby-corn |
 | 3 | applied_energistics | `mods/applied_energistics` | 1 | Hard | rekkit_core | done | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | rk-3w3 | applied-energistics |
-| 4 | forestry | `mods/forestry` | 1 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | spec exists; gap check | downright-abject-wax |
+| 4 | forestry | `mods/forestry` | 1 | Hard | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | spec exists; gap check | downright-abject-wax |
 | 5 | equivalent_rust_2 | `mods/equivalent_rust_2` | 1 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-11a | equivalent-exchange-2 |
 | 6 | inrustrialcraft_2 | `mods/inrustrialcraft_2` | 1 | Hard | rekkit_core | blocked | ✓ | ✓ | ✓ | · | ✓ | · | · | · | · | · | — | rk-x3e | industrialcraft-2 |
-| 7 | railcraft | `mods/railcraft` | 1 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-28f | profoundly-pastoral-force |
+| 7 | rustyrails | `mods/rustyrails` | 1 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-28f | profoundly-pastoral-force |
 | 8 | rustpower_2 | `mods/rustpower_2` | 1 | Hard | rekkit_core | blocked | ✓ 4/4 | ✓ 2/2 | ✓ 503/503 | ✓ 12/12 | ✓ 225/225 | ✓ 89/89 | ✓ | ✓ 337/337 | ✓ | · | — | domain (`src/lib.rs`) + unit tests (`tests/mod_tests.rs`) written; content subagents authoring 42 blocks, 29 items, 15 recipes | redpower-2-3 |
-| 9 | rekkit_core | `crates/rekkit_core` | core | Hard | — | growing: 25 for buildrust, equivalent_rust_2, inrustrialcraft_2, oxidized_shards, rustpower_2 | · | · | · | · | · | · | · | · | · | · | · | shared library complete (`crates/rekkit_core` v0.1.0) | rekkit-core-3 |
+| 9 | rekkit_core | `crates/rekkit_core` | core | Hard | — | growing: 35 for blood_magic, buildrust, equivalent_rust_2, icbm, inrustrialcraft_2, oxidized_shards, rustpower_2 | · | · | · | · | · | · | · | · | · | · | · | shared library complete (`crates/rekkit_core` v0.1.0) | rekkit-core-3 |
 | 10 | enderstorage | `mods/enderstorage` | 1 | Std | rekkit_core | done | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | rk-0av | seriously-plastic-glass |
 | 11 | thermal_expansion | `mods/thermal_expansion` | 1 | Std | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-6xj | thermal-expansion |
 | 12 | mffs | `mods/mffs` | 2 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-avs | acceptably-demonic-door |
 | 13 | ccsensors | `mods/ccsensors` | 2 | Std | computercraft | queued | · | · | · | · | · | · | · | · | · | · | · |  | acceptably-dirty-gold |
-| 14 | additional_pipes | `mods/additional_pipes` | 2 | Std | buildrust | queued | · | · | · | · | · | · | · | · | · | · | · | rk-6hk | additional-pipes |
+| 14 | additional_pipes | `mods/additional_pipes` | 2 | Std | buildrust | active | · | · | · | · | · | · | · | · | · | · | — | rk-6hk | additional-pipes |
 | 15 | advanced_machines | `mods/advanced_machines` | 2 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-1hg | advanced-machines |
 | 16 | balkons_weaponmod | `mods/balkons_weaponmod` | 2 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-vwt | balkons-weaponmod |
 | 17 | charging_bench | `mods/charging_bench` | 2 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-6t2 | charging-bench |
@@ -33,12 +33,12 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 23 | power_converters | `mods/power_converters` | 2 | Std | buildrust,inrustrialcraft_2,rustpower_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-86f | power-converters |
 | 24 | tubestuff | `mods/tubestuff` | 2 | Std | rustpower_2 | queued | · | · | · | · | · | · | · | · | · | · | · |  | quite-dead-walk |
 | 25 | wireless_redstone_cbe | `mods/wireless_redstone_cbe` | 2 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-9s3 | wireless-redstone-cbe |
-| 26 | icbm | `mods/icbm` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | achingly-humdrum-wall |
+| 26 | icbm | `mods/icbm` | 3 | Hard | rekkit_core | active | ✓ | · 4/12 | · 19/262 | · | · 0/112 | · | · | · 0/157 | · | · | — | ## Description | achingly-humdrum-wall |
 | 27 | ae2_stuff | `mods/ae2_stuff` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | ae2-stuff |
 | 28 | assembly_line | `mods/assembly_line` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | assembly-line |
 | 29 | atomic_science | `mods/atomic_science` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | atomic-science |
 | 30 | basic_components | `mods/basic_components` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | basic-components |
-| 31 | blood_magic | `mods/blood_magic` | 3 | Big | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | blood-magic |
+| 31 | blood_magic | `mods/blood_magic` | 3 | Big | rekkit_core | active | ✓ | ▶ 13/23 | · 24/453 | · 0/1 | · 1/248 | · | · | · 0/304 | · | · | — | ## Description | blood-magic |
 | 32 | carpenters_blocks | `mods/carpenters_blocks` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | carpenters-blocks |
 | 33 | compact_storage | `mods/compact_storage` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | compact-storage |
 | 34 | electric_expansion | `mods/electric_expansion` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | electric-expansion |

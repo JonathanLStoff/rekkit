@@ -64,7 +64,7 @@ Results on 2026-12-26:
 | rustpower_2 | 42 | 11 | 17 of 17 | 28 |
 | equivalent_rust_2 | 4 | 4 | not known | 17 |
 | buildrust | 4 | 3 | 12 of 12 | 40 |
-| railcraft | 15 | 0 | not known | 148 |
+| rustyrails | 15 | 0 | not known | 148 |
 | thermal_expansion | 0 (none readable) | not known | not known | 89 |
 | applied_energistics | 0 (none readable) | not known | 13 of 13 | 14 |
 | computercraft | 2 | 0 | not known | 8 |

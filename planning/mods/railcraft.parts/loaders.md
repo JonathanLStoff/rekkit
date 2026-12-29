@@ -1,8 +1,8 @@
-# Railcraft loaders, dispensers, anchors, feed station, sentinel
+# RustyRails loaders, dispensers, anchors, feed station, sentinel
 
-Source: `assets/decompiled/railcraft/railcraft/` (Railcraft for Minecraft 1.4.7). Obfuscated names are given as their vanilla meaning (`py` EntityMinecart, `ur` ItemStack, `la` IInventory, `sr` Slot, `bq` NBTTagCompound, `amq` Block, `up` Item, `qx` EntityPlayer, `aoe` AxisAlignedBB, `ox` EntityAnimal, `any` TileEntity, `uv` vanilla minecart item).
+Source: `assets/decompiled/rustyrails/rustyrails/` (RustyRails for Minecraft 1.4.7). Obfuscated names are given as their vanilla meaning (`py` EntityMinecart, `ur` ItemStack, `la` IInventory, `sr` Slot, `bq` NBTTagCompound, `amq` Block, `up` Item, `qx` EntityPlayer, `aoe` AxisAlignedBB, `ox` EntityAnimal, `any` TileEntity, `uv` vanilla minecart item).
 
-Status: part 1 (gamma machines), part 2 (alpha and beta: feed station, anchors, sentinel) and part 3 (screens of these machines) are written from the Java that was read. Items marked UNSURE were not read or their meaning is not certain. Not read at all: the texture sheet files, `TileGui` (screen size default), `SlotMinecartSingle`, `LiquidGauge`, `CartTools`, `InvTools`, `ChunkManager`, `RailcraftConfig` defaults, the cart classes (energy, tank, steam), `GuiCartAnchor`, `GuiUnloaderItem` (none exists; the item unloader uses the loader GUI).
+Status: part 1 (gamma machines), part 2 (alpha and beta: feed station, anchors, sentinel) and part 3 (screens of these machines) are written from the Java that was read. Items marked UNSURE were not read or their meaning is not certain. Not read at all: the texture sheet files, `TileGui` (screen size default), `SlotMinecartSingle`, `LiquidGauge`, `CartTools`, `InvTools`, `ChunkManager`, `RustyRailsConfig` defaults, the cart classes (energy, tank, steam), `GuiCartAnchor`, `GuiUnloaderItem` (none exists; the item unloader uses the loader GUI).
 
 ## 1. Gamma machines
 
@@ -124,7 +124,7 @@ Status: part 1 (gamma machines), part 2 (alpha and beta: feed station, anchors, 
   - Pulls liquid from every adjacent tank container (all 6 sides, if `PipeManager.canExtractLiquids` allows): up to 20 mB per tick, into its own tank.
 - Cart search: `getMinecartOnSide(..., 0.2F, DOWN)`. If none, search one block lower (`y-1`) and set `needsPipe`.
 - Locomotive steam: if not safe to fill, retract the arm and stop.
-- Tank carts (`ITankContainer`): fill when the cart needs the loader's liquid (`cartNeedsFilling`, `canPutLiquid(UP, liquid)`) and (`!needsPipe` or arm fully extended). Flow up to `RailcraftConfig.getTankCartFillRate()` per tick. `EntityCartTank.setFilling(flow>0)`.
+- Tank carts (`ITankContainer`): fill when the cart needs the loader's liquid (`cartNeedsFilling`, `canPutLiquid(UP, liquid)`) and (`!needsPipe` or arm fully extended). Flow up to `RustyRailsConfig.getTankCartFillRate()` per tick. `EntityCartTank.setFilling(flow>0)`.
   - Cart full in the loader's liquid: `waitForReset`. Then the arm retracts and the cart is sent.
   - Leave (send): when the arm is retracted, no flow, and `shouldCartLeave`: slow cart and (liquid not accepted by cart, or `!waitTillFull` and cart not empty, or `!waitIfEmpty` and `!waitTillFull` and cart empty, or cart full).
 - Non-tank carts and filtered-out carts: `sendCart` (power on when slow).
@@ -142,7 +142,7 @@ Status: part 1 (gamma machines), part 2 (alpha and beta: feed station, anchors, 
 - Pushes its tank into every adjacent face except UP: to an `ITankContainer`, or to a pipe that is an `ITankContainer` (`IPipeTile`). Up to 80 mB per tick per side.
 - Cart search: UP side, distance 0.1F.
 - Cart not a tank cart, or slow: power on when slow.
-- Tank cart: drains `RailcraftConfig.getTankCartFillRate()` from the cart (DOWN) into its tank if the filter is empty or matches. Flow > 0: `setPowered(false)`. No flow, slow, not powered: power on when `!waitTillEmpty`, or the cart has no filter liquid left, or all cart tanks are empty.
+- Tank cart: drains `RustyRailsConfig.getTankCartFillRate()` from the cart (DOWN) into its tank if the filter is empty or matches. Flow > 0: `setPowered(false)`. No flow, slow, not powered: power on when `!waitTillEmpty`, or the cart has no filter liquid left, or all cart tanks are empty.
 - `fill` from outside always returns 0 (accepts nothing).
 - `extractItem` takes from slot 1 (output). `addItem` accepts an empty container into slots 0/1.
 - Wait mode: `waitTillEmpty` (default true). NBT `waitTillEmpty`, filter. Packet: boolean.
@@ -184,7 +184,7 @@ Energy unloader (`TileEnergyUnloader`, IC2 energy source):
 - Facing: `direction` (NORTH default; wrench rule). Ejection/placement goes to the front side.
 - Each tick: `timeSinceLastSpawn` counts up (capped at Integer.MAX_VALUE).
 - Redstone trigger on neighbour change: rising edge only (`powered` false -> true, on host).
-  - Front side (distance 0.0F): if no cart there, and `timeSinceLastSpawn > RailcraftConfig.getCartDispenserMinDelay() * 20` (min delay in seconds, config `tweaks.blocks.cartdispenser` `delay`, default 0):
+  - Front side (distance 0.0F): if no cart there, and `timeSinceLastSpawn > RustyRailsConfig.getCartDispenserMinDelay() * 20` (min delay in seconds, config `tweaks.blocks.cartdispenser` `delay`, default 0):
     - Every slot with a non-cart item (not `uv`, not `IMinecartItem`): spawn it as an item entity in front with random offset (0.1 to 0.9 per axis) and velocity (x +0.2, small gaussian). Removed from the slot on success. Continues to the next slot.
     - The first slot with a minecart item: `CartTools.placeCart` at the front (`IMinecartItem.canBePlacedByNonPlayer` checked). One item removed; `timeSinceLastSpawn = 0`; stop.
   - Cart in front and not dead and has a cart item: try to move that cart item into the dispenser's 3 slots (copy test first). On success: copy the item in, clear `cart.n` (UNSURE what it is), `cart.x()` (kill the cart). This is the pick-up-cart action.
@@ -230,8 +230,8 @@ Energy unloader (`TileEnergyUnloader`, IC2 energy source):
 - Textures world (`WORLD_ANCHOR`): [185 DOWN, 185 UP, 201 N, 201 S, 201 W, 201 E, 169 inactive]. Personal (`PERSONAL_ANCHOR`): [183, 183, 199, 199, 199, 199, 167]. Top and bottom use index 6 (169 or 167) while there is no chunk ticket (`!hasTicket`); the sides always use their own.
 - Tags: `rc.machine.alpha.world.anchor` (module CHUNK_LOADING), `rc.machine.alpha.personal.anchor` (CHUNK_LOADING). Hardness 20, resistance 60.
 - Inventory: 1 slot (`super(1)`), size reported as 1 while refuel time > 0, else 0. Sided: start side 0, size 1 only if `anchorsCanInteractWithPipes`.
-- Fuel item: slot 0 accepts only `RailcraftConfig.anchorFuelItemID()` (`SlotSimple`, max 64). Default item id 368 = Ender Pearl (config `anchors` `fuel.itemID`).
-- Fuel is stored in ticks: `fuel` (long). One item gives `refuelTime x 72000` ticks, where refuel time (hours) is `RailcraftConfig.anchorRefuel()` (world) or `anchorRefuelPersonal()` (personal); defaults 12 hours (config `refuel`, `personal.refuel`). 72000 ticks = 1 hour.
+- Fuel item: slot 0 accepts only `RustyRailsConfig.anchorFuelItemID()` (`SlotSimple`, max 64). Default item id 368 = Ender Pearl (config `anchors` `fuel.itemID`).
+- Fuel is stored in ticks: `fuel` (long). One item gives `refuelTime x 72000` ticks, where refuel time (hours) is `RustyRailsConfig.anchorRefuel()` (world) or `anchorRefuelPersonal()` (personal); defaults 12 hours (config `refuel`, `personal.refuel`). 72000 ticks = 1 hour.
 - Fuel burn (host, every tick, while the anchor is set up with refuel time > 0): `fuelCount` counts 0 to 9 and loops. Fuel decreases by 1 tick only when `fuelCount < chunks.size()` (or the chunk list is null). So the burn rate is `chunks / 10` ticks per tick: 9 chunks burns 9/10 of ticks, 1 chunk burns 1/10.
 - Refuel: when fuel reaches 0: if slot 0 holds the fuel item, consume one and set `fuel = refuel x 72000`. If the slot is empty: clear the slot and release the ticket.
 - Every 128 ticks: if the paired sentinel tile is gone, clear the pairing.
@@ -264,7 +264,7 @@ Every container adds a 3 x 9 player inventory at `(8 + col*18, Y + row*18)` and 
 
 ### Item loader (`GuiLoaderItem` + `ContainerItemLoader`)
 
-- Texture: `/railcraft/client/textures/gui/gui_item_loader.png`. Size 176 x 166 (default).
+- Texture: `/rustyrails/client/textures/gui/gui_item_loader.png`. Size 176 x 166 (default).
 - Slots:
 
 | Slot | Position (x,y) | Accepts | Notes |
@@ -286,7 +286,7 @@ Every container adds a 3 x 9 player inventory at `(8 + col*18, Y + row*18)` and 
 
 ### Liquid loader (`GuiLoaderLiquid` + `ContainerLiquidLoader`)
 
-- Texture: `/railcraft/client/textures/gui/gui_liquid_loader.png`. Size 176 x 166 (default).
+- Texture: `/rustyrails/client/textures/gui/gui_liquid_loader.png`. Size 176 x 166 (default).
 - Gauge: `LiquidGauge` on the loader tank (8000 mB), at (17, 23), size 16 x 47 (constructor args `17, 23, 16, 47`; read as x, y, width, height: UNSURE exact meaning of the last two). Shows the liquid level.
 - Slots:
 
@@ -307,7 +307,7 @@ Every container adds a 3 x 9 player inventory at `(8 + col*18, Y + row*18)` and 
 
 ### Liquid unloader (`GuiUnloaderLiquid` + `ContainerLiquidUnloader`)
 
-- Texture: `/railcraft/client/textures/gui/gui_liquid_unloader.png`. Size 176 x 166 (default).
+- Texture: `/rustyrails/client/textures/gui/gui_liquid_unloader.png`. Size 176 x 166 (default).
 - Gauge: `LiquidGauge` on the unloader tank, at (17, 23), size 16 x 47 (same as loader).
 - Slots:
 
@@ -325,7 +325,7 @@ Every container adds a 3 x 9 player inventory at `(8 + col*18, Y + row*18)` and 
 
 ### Energy loader (`GuiLoaderEnergy` + `ContainerEnergyLoader`)
 
-- Texture: `/railcraft/client/textures/gui/gui_energy_loader.png`. Size 176 x 166 (default).
+- Texture: `/rustyrails/client/textures/gui/gui_energy_loader.png`. Size 176 x 166 (default).
 - Slots:
 
 | Slot | Position (x,y) | Accepts |
@@ -350,7 +350,7 @@ Every container adds a 3 x 9 player inventory at `(8 + col*18, Y + row*18)` and 
 
 ### Cart dispenser (`GuiDispenserCart` + `ContainerDispenserCart`)
 
-- Texture: `/railcraft/client/textures/gui/gui_dispenser_cart.png`. Size 176 x 140.
+- Texture: `/rustyrails/client/textures/gui/gui_dispenser_cart.png`. Size 176 x 140.
 - Slots: 3 cart slots at (62, 24), (80, 24), (98, 24), accept minecart items (`SlotDispenserCart`: `IMinecartItem.canBePlacedByNonPlayer`, or a vanilla minecart).
 - Player: 3 x 9 at (8, 58), hotbar at (8, 116).
 - Title: "Cart Dispenser" (English literal) at y=6, centered.
@@ -358,7 +358,7 @@ Every container adds a 3 x 9 player inventory at `(8 + col*18, Y + row*18)` and 
 
 ### Train dispenser (`GuiDispenserTrain` + `ContainerDispenserTrain`)
 
-- Texture: `/railcraft/client/textures/gui/gui_dispenser_train.png`. Size 176 x 198.
+- Texture: `/rustyrails/client/textures/gui/gui_dispenser_train.png`. Size 176 x 198.
 - Slots:
 
 | Slot | Position (x,y) | Accepts |
@@ -373,7 +373,7 @@ Every container adds a 3 x 9 player inventory at `(8 + col*18, Y + row*18)` and 
 
 ### Feed station (`GuiFeedStation` + `ContainerFeedStation`)
 
-- Texture: `/railcraft/client/textures/gui/gui_single_slot.png`. Size 176 x 140 (set in constructor).
+- Texture: `/rustyrails/client/textures/gui/gui_single_slot.png`. Size 176 x 140 (set in constructor).
 - Slot: feed at (60, 24), accepts `EnumItemType.FEED`, max 64.
 - Player: 3 x 9 at (8, 58), hotbar at (8, 116).
 - Title: the machine name (`EnumMachineAlpha.FEED_STATION` tag, translated) at y=6, centered.
@@ -381,7 +381,7 @@ Every container adds a 3 x 9 player inventory at `(8 + col*18, Y + row*18)` and 
 
 ### World anchor (`GuiWorldAnchor` + `ContainerAnchor`) (also used by the personal anchor)
 
-- Texture: `/railcraft/client/textures/gui/gui_single_slot.png`. Size 176 x 140.
+- Texture: `/rustyrails/client/textures/gui/gui_single_slot.png`. Size 176 x 140.
 - Slot: fuel at (60, 24), accepts only the configured fuel item (`SlotSimple`), max 64.
 - Player: 3 x 9 at (8, 58), hotbar at (8, 116).
 - Title: the block name at y=6, centered.
@@ -394,9 +394,9 @@ Every container adds a 3 x 9 player inventory at `(8 + col*18, Y + row*18)` and 
 
 ### Screens of the alpha and beta machines (round 2)
 
-Common to every screen below: `TileGui` extends `GuiContainerRailcraft` (extends the vanilla `GuiContainer`). Size is 176 x 166 unless the constructor sets `b` (xSize) and `c` (ySize). All screen textures are 256 x 256 PNG sheets in `client/textures/gui/`. The GUI is drawn at its top-left corner, and every gauge and progress bar is drawn at a position relative to that corner. "Inventory" means the lang key `container.inventory`, drawn at (8, 72) (c - 96 + 2 = 72 for ySize 166). Player inventory is 3 x 9 at (8 + col*18, 84 + row*18), hotbar at (8 + col*18, 142), unless a screen says otherwise.
+Common to every screen below: `TileGui` extends `GuiContainerRustyRails` (extends the vanilla `GuiContainer`). Size is 176 x 166 unless the constructor sets `b` (xSize) and `c` (ySize). All screen textures are 256 x 256 PNG sheets in `client/textures/gui/`. The GUI is drawn at its top-left corner, and every gauge and progress bar is drawn at a position relative to that corner. "Inventory" means the lang key `container.inventory`, drawn at (8, 72) (c - 96 + 2 = 72 for ySize 166). Player inventory is 3 x 9 at (8 + col*18, 84 + row*18), hotbar at (8 + col*18, 142), unless a screen says otherwise.
 
-Gauge rule (`GuiContainerRailcraft.drawLiquidGauge`): the liquid is drawn bottom-up inside the gauge rectangle (x, y, w, h), then the frame is drawn from the GUI texture at u = xSize (176), v = 0, size w x h. Fill height = min(amount, capacity) / capacity x h, rounded up.
+Gauge rule (`GuiContainerRustyRails.drawLiquidGauge`): the liquid is drawn bottom-up inside the gauge rectangle (x, y, w, h), then the frame is drawn from the GUI texture at u = xSize (176), v = 0, size w x h. Fill height = min(amount, capacity) / capacity x h, rounded up.
 
 Indicator rule (`drawIndicator`): drawn bottom-up. Source rectangle at (u, v + h - scale), size w x scale, where scale = `controller.getScaledLevel(h)`.
 
@@ -426,13 +426,13 @@ Liquid gauges and indicators on these screens are listed by tank index in the ti
 
 #### Blast furnace (`GuiBlastFurnace` + `ContainerBlastFurnace`, `EnumGui.BLAST_FURNACE`)
 
-- Texture: `/gui/furnace.png` (the vanilla furnace sheet, not a Railcraft file). Size 176 x 166.
+- Texture: `/gui/furnace.png` (the vanilla furnace sheet, not a RustyRails file). Size 176 x 166.
 - Slots:
 
 | Slot | Position | Accepts | Direction |
 |---|---|---|---|
 | 0 | (56, 17) | any item with a blast-furnace recipe (`SlotBlastFurnaceInput`, max 64) | input |
-| 1 | (56, 53) | coal (`up.m`) with damage 1 (charcoal), or coal coke (`RailcraftToolItems.getCoalCoke`) (`SlotBlastFurnaceFuel`, max 64) | input (fuel) |
+| 1 | (56, 53) | coal (`up.m`) with damage 1 (charcoal), or coal coke (`RustyRailsToolItems.getCoalCoke`) (`SlotBlastFurnaceFuel`, max 64) | input (fuel) |
 | 2 | (116, 35) | nothing from the player; the class is `se`, constructed as `(player, tile, 2, 116, 35)`, taken to be the vanilla `SlotFurnace` (UNSURE that `se` is that class) | output |
 | player | 3 x 9, hotbar | | |
 
@@ -499,7 +499,7 @@ Liquid gauges and indicators on these screens are listed by tank index in the ti
 
 | Slot | Position | Accepts | Direction |
 |---|---|---|---|
-| 0 | (60, 24) | the turbine rotor (`RailcraftPartItems.getTurbineRotor`), max 1 (`SlotTurbine`) | input |
+| 0 | (60, 24) | the turbine rotor (`RustyRailsPartItems.getTurbineRotor`), max 1 (`SlotTurbine`) | input |
 | player | 3 x 9 at (8 + col*18, 58 + row*18); hotbar at (8, 116) | | |
 
 - Gauge: none. Indicator: none. The output (`tile.output`, a float) is sent to the screen as a rounded int.
@@ -609,7 +609,7 @@ Liquid gauges and indicators on these screens are listed by tank index in the ti
   - `processEmpty`: an empty container in the input slot is filled from the tank, and the filled item goes to the output slot. Used by the liquid unloader as `(false, true)`.
   - The item moves one at a time, and the output slot must accept it (same item, room left).
   - Called every 8 ticks by both liquid machines.
-- Anchor settings (`RailcraftConfig.loadAnchorSettings`, `anchors` category):
+- Anchor settings (`RustyRailsConfig.loadAnchorSettings`, `anchors` category):
   - `delete.anchors` default false. Deletes every world anchor and anchor cart on the next world tick (`deleteAnchors`).
   - `refuel` (world): default 12 hours per fuel item, range -1 to 480. -1 disables the fuel requirement (`anchorRefuel`).
   - `personal.refuel`: default 12 hours, same range (`anchorRefuelPersonal`).
@@ -622,8 +622,8 @@ Liquid gauges and indicators on these screens are listed by tank index in the ti
   - Sentinel paired: `getChunksBetween(anchor chunk, sentinel chunk, max)`: the rectangle of chunks between the two (inclusive). Empty unless the two chunks share an X or a Z coordinate. The result is capped at `max` = `getMaxSentinelChunks()` = min(ticket depth, 9).
 - Anchor fuel (`TileAnchorWorld.g`): each tick, `fuelCount` cycles 0 to 9. Fuel drops by 1 tick only when `fuelCount < chunks.size()` (or the list is null). So burn is `chunks / 10` ticks per tick: 9 chunks burns 90% of ticks, 1 chunk burns 10%. A fuel item adds `refuel x 72000` ticks. With refuel -1 the anchor never needs fuel and always holds its ticket (unless powered).
 - Cart dispenser delay: `tweaks.blocks.cartdispenser` `delay`, default 0 seconds (`cartDispenserDelay`).
-- Tank cart fill rate: `getTankCartFillRate()` returns `minecartTankFillRate`, default 25 per tick. Tank cart capacity: `getTankCartCapacity()` = `minecartTankCapacity`, default 16 (declared default in `RailcraftConfig`).
-- Texture sheet: every gamma, alpha and beta machine block (`BlockMachine`) uses `client/textures/machines.png` (256 x 256; `RailcraftConstants.MACHINE_TEXTURE_FILE`). The texture indexes in the tables above index this one sheet.
+- Tank cart fill rate: `getTankCartFillRate()` returns `minecartTankFillRate`, default 25 per tick. Tank cart capacity: `getTankCartCapacity()` = `minecartTankCapacity`, default 16 (declared default in `RustyRailsConfig`).
+- Texture sheet: every gamma, alpha and beta machine block (`BlockMachine`) uses `client/textures/machines.png` (256 x 256; `RustyRailsConstants.MACHINE_TEXTURE_FILE`). The texture indexes in the tables above index this one sheet.
 - Redstone list in `isPoweringTo`: `amq.ay` = redstone wire, `amq.bl` = powered repeater, `amq.bk` = unpowered repeater (letters.md). `alr.e(id)` is still UNSURE.
 - Letter codes used in this file (letters.md): `up.m` = coal, `amq.E` = water (still), `amq.ay` = redstone wire, `amq.bl` = repeater (on), `amq.bk` = repeater (off).
 
@@ -641,12 +641,12 @@ Liquid gauges and indicators on these screens are listed by tank index in the ti
 ## 12. Round 3: facts read for `loader.rs`
 
 Read in the Java this round (source in brackets):
-- Tank cart capacity: `RailcraftConfig.minecartTankCapacity` = 16 (`RailcraftConfig` line 67), and `getTankCartCapacity` returns it times 1000 = 16000 mB (line 701). Replaces the "16" in the settled section.
+- Tank cart capacity: `RustyRailsConfig.minecartTankCapacity` = 16 (`RustyRailsConfig` line 67), and `getTankCartCapacity` returns it times 1000 = 16000 mB (line 701). Replaces the "16" in the settled section.
 - Tank cart fill rate, and the liquid loader's and unloader's pull and push rates: unchanged (settled section).
 - Energy cart block: `EntityCartEnergy#getIC2Item` (220-229) picks `batBox`, `mfeUnit` or `mfsUnit` by tier `a`. `#getTransferLimit` (249-251) = `TRANSFER_RATE[a]`.
-- Gift cart block: `EntityCartGift#getBlock` (120-122) = `amq.bY`. Its texture is index 186 on `railcraft.png` (`SubRenderCartGift` line 14).
+- Gift cart block: `EntityCartGift#getBlock` (120-122) = `amq.bY`. Its texture is index 186 on `rustyrails.png` (`SubRenderCartGift` line 14).
 - Anchor cart block: `EntityCartAnchor#getBlock` (263-265) = the machine alpha block; `#getBlockTextureOnSide` (273-275) gives 169 for top and bottom while no ticket, else 185; sides 201.
-- Renderers: `RenderCart#renderBlockInCart` (152-159) and `#renderFakeBlockInCart` (161-174). Maintenance carts bind `railcraft.png` (`SubRenderCartMaintance#render`, 29), not the terrain sheet.
+- Renderers: `RenderCart#renderBlockInCart` (152-159) and `#renderFakeBlockInCart` (161-174). Maintenance carts bind `rustyrails.png` (`SubRenderCartMaintance#render`, 29), not the terrain sheet.
 - The loaders' "cart empty (`k_()` == 0)" is read as a cart with no inventory slots, the same as the carts table (`k_` 0 = no slots). Settled as the reading for `loader.rs`.
 
 Choices `loader.rs` makes where the notes are thin:
