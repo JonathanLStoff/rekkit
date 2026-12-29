@@ -28,7 +28,7 @@ ARCHIVES = {
     "buildrust": "buildcraft",
     "equivalent_rust_2": "EE2ClientV1.4.6.5",
     "rustpower_2": "redpowermechanical",
-    "railcraft": "railcraft",
+    "rustyrails": "rustyrails",
     "computercraft": "computercraft",
     "applied_energistics": "appeng-rv9-i",
     "thermal_expansion": "ThermalExpansion-[1.7.10]4.1.5-248",

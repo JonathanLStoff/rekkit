@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""try.py MOD NAME REGEX [--drawn] [--rate N] [--limit SECONDS] [--build DIR]   run the matching scenarios in one game and explain each failure
+"""try.py MOD NAME REGEX [--drawn] [--rate N] [--limit SECONDS] [--build DIR] [--also MOD]   run the matching scenarios in one game and explain each failure
 try.py --why NAME [REGEX]                          explain a run that is over: NAME of yours, of a suite (ic2s) or of one part of it (ic2s4)
 
 NAME is yours alone (it names the world and the trace). It waits for the end: give the shell a timeout of
@@ -22,7 +22,8 @@ SHOWN = 6
 
 def why(name, only=""):
     # A suite has parts 1 to 12, and a part that restarts its game has traces a, b, ...
-    logs = [p for p in (QA / f"run_{name}.log", QA / f"{name}.log") if p.exists()][:1]
+    logs = sorted((p for p in (QA / f"run_{name}.log", QA / f"{name}.log") if p.exists()), key=lambda p: -p.stat().st_mtime)[:1]
+    # The newest: Windows ignores case, so an old run_rcN1.log answers to rcn1.
     parts = "" if logs else r"\d+"
     logs = logs or [p for n in range(1, 13) if (p := QA / f"{name}{n}.log").exists()]
     if not logs:
@@ -64,6 +65,7 @@ def why(name, only=""):
     return len(failed) + len(stopped) + (not trace)
 
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a console line of the game may hold any byte
 args = sys.argv[1:]
 if len(args) < 2 or args[0] in ("-h", "--help"):
     raise SystemExit(__doc__)
@@ -73,6 +75,8 @@ mod, name, only = args[:3]
 build = args[args.index("--build") + 1] if "--build" in args else (QA / f"bins_{mod}.txt").read_text(encoding="utf-8").strip()
 base = [sys.executable, str(ROOT / "scripts/qa/run_part.py"), mod, build, "1/1", "--name", name, "--only", only,
         "--drawn" if "--drawn" in args else "--headless"]
+if "--also" in args:  # another mod the build holds
+    base[-1:-1] = ["--also", args[args.index("--also") + 1]]  # the mode stays last: it is swapped below
 said = subprocess.run([*base, "--dry"], capture_output=True, text=True, cwd=ROOT)
 count = re.search(r"^(\d+) of", said.stdout, re.M)
 if not count or count[1] == "0":

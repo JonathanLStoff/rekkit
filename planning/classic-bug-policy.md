@@ -40,8 +40,8 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 - **Network channel style:** **LEAVE LIKE ORIGINAL AE1** (unlimited devices per cable, no AE2 channels).
 - **Power-loss item eating & recursive Crafting CPU deadlocks:** **FIX ALL**.
 
-### 7. Railcraft (`railcraft` -> RustyRails)
-- **Hot dry Steam Boiler explosions:** **LEAVE LIKE ORIGINAL** (classic Railcraft hazard when water runs dry/re-enters hot boiler).
+### 7. RustyRails (`rustyrails` -> RustyRails)
+- **Hot dry Steam Boiler explosions:** **LEAVE LIKE ORIGINAL** (classic RustyRails hazard when water runs dry/re-enters hot boiler).
 - **Invisible residual-heat `hidden` air blocks breaking nearby farms/multiblocks/microblocks:** **FIX** (do not block placement or break neighboring builds).
 
 ### 8. Thermal Expansion (`thermal_expansion` -> Thermal Rustpansion)

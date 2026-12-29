@@ -12,13 +12,13 @@
 
 | Subsystem Module | Shared Types & Functions | Queued Mods Using It ($\ge 2$ required) |
 | :--- | :--- | :--- |
-| **`energy`** | `EuTier`, `EuPacket`, `EuCableKind`, `EuStorage`, `MjBuffer`, `EngineHeatStage`, `BlutricityNode`, `AeEnergyBuffer`, `EnergyUnit`, `convert_energy`, NBT energy sync helpers | `inrustrialcraft_2`, `buildrust`, `rustpower_2`, `thermal_expansion`, `applied_energistics`, `railcraft`, `forestry`, `advanced_machines`, `charging_bench`, `compact_solars`, `mffs`, `power_converters`, `charge_pads`, `gravitation_suite`, `modular_powersuits` |
-| **`inventory`** | `ItemStack`, `Inventory`, slot insertion/extraction rules, sided slot masks, redstone comparator fill signal (`0..=15`) | All 10 Wave 1 mods (`rustpower_2`, `buildrust`, `inrustrialcraft_2`, `equivalent_rust_2`, `computercraft`, `applied_energistics`, `railcraft`, `thermal_expansion`, `forestry`, `enderstorage`) + `iron_chests`, `tubestuff` |
-| **`fluid`** | `FluidStack`, `FluidTank` (millibuckets `mB`), fill/drain transfers, NBT serialization (`fluid_id`, `fluid_mb`) | `buildrust`, `railcraft`, `thermal_expansion`, `forestry`, `enderstorage`, `inrustrialcraft_2`, `rustpower_2`, `additional_pipes`, `xycraft` |
+| **`energy`** | `EuTier`, `EuPacket`, `EuCableKind`, `EuStorage`, `MjBuffer`, `EngineHeatStage`, `BlutricityNode`, `AeEnergyBuffer`, `EnergyUnit`, `convert_energy`, NBT energy sync helpers | `inrustrialcraft_2`, `buildrust`, `rustpower_2`, `thermal_expansion`, `applied_energistics`, `rustyrails`, `forestry`, `advanced_machines`, `charging_bench`, `compact_solars`, `mffs`, `power_converters`, `charge_pads`, `gravitation_suite`, `modular_powersuits` |
+| **`inventory`** | `ItemStack`, `Inventory`, slot insertion/extraction rules, sided slot masks, redstone comparator fill signal (`0..=15`) | All 10 Wave 1 mods (`rustpower_2`, `buildrust`, `inrustrialcraft_2`, `equivalent_rust_2`, `computercraft`, `applied_energistics`, `rustyrails`, `thermal_expansion`, `forestry`, `enderstorage`) + `iron_chests`, `tubestuff` |
+| **`fluid`** | `FluidStack`, `FluidTank` (millibuckets `mB`), fill/drain transfers, NBT serialization (`fluid_id`, `fluid_mb`) | `buildrust`, `rustyrails`, `thermal_expansion`, `forestry`, `enderstorage`, `inrustrialcraft_2`, `rustpower_2`, `additional_pipes`, `xycraft` |
 | **`side`** | `Direction` (`Down`, `Up`, `North`, `South`, `West`, `East`), `ConnectionMask` (6-bit neighbor mask for `native_update_shape` API 32), `SideMode` & `SideConfig` (CoFH 6-color IO matrix + auto-output) | `thermal_expansion`, `rustpower_2`, `buildrust`, `inrustrialcraft_2`, `applied_energistics`, `computercraft`, `omni_tools` |
 | **`grid`** | `BlockPos`, `UnionFind`, `GridGraph` (connected components + weighted Dijkstra/BFS pathfinding with color filters and restrictor weights) | `rustpower_2` (wires, bundled cables, pneumatic tubes, frames), `buildrust` (item/fluid/conductive pipes), `inrustrialcraft_2` (EU cable networks), `applied_energistics` (ME cable bus), `computercraft` (wired modems) |
 | **`frequency`** | `DyeColor` (`0..16`), `BundledSignal` (16-bit / 16-channel analog wire bus), `FrequencyKey` ($16^3 = 4,096$ dye triads), `ChannelOwner` (`Public` / `Private(String)`) | `enderstorage`, `rustpower_2`, `computercraft`, `wireless_redstone_cbe`, `thermal_expansion` (Tesseracts), `buildrust` (pipe wires & Diamond Pipe filters), `additional_pipes` |
-| **`multiblock`** | `MultiblockSpec`, solid cuboid validator, hollow cuboid validator, variable-size tank/boiler/MAC bounds detector | `railcraft` (Coke Oven, Blast Furnace, Steam Boilers, Iron/Steel Tanks), `forestry` (Alveary, Multi-Farms), `applied_energistics` (Molecular Assembler Chamber, ME Controller), `inrustrialcraft_2` (Nuclear Reactor chambers) |
+| **`multiblock`** | `MultiblockSpec`, solid cuboid validator, hollow cuboid validator, variable-size tank/boiler/MAC bounds detector | `rustyrails` (Coke Oven, Blast Furnace, Steam Boilers, Iron/Steel Tanks), `forestry` (Alveary, Multi-Farms), `applied_energistics` (Molecular Assembler Chamber, ME Controller), `inrustrialcraft_2` (Nuclear Reactor chambers) |
 | **`hooks` & `util`** | `HorizonNativeMod` trait (`NATIVE_HOOKS_API = 40`), `NativeModInfo`, `ModContainer`, `ModBlockEntity`, `NativeScreen`, `TickTimer`, `XorShift64` deterministic RNG | Every Rekkit mod crate under `mods/*` |
 
 ---
@@ -45,7 +45,7 @@
   * `GlassFibre`: max `512` EU/p, loss `0.025` EU/block (1 EU every 40 blocks).
   * `HvTransformer`: max `2048` EU/p, loss `0.80` EU/block.
 
-#### B. BuildRust / Thermal Expansion / Forestry / Railcraft Minecraft Joules (`MJ`)
+#### B. BuildRust / Thermal Expansion / Forestry / RustyRails Minecraft Joules (`MJ`)
 * **`MjBuffer`**: Tracks `stored_mj: f64`, `capacity_mj: f64`, `max_in_mj: f64`, `max_out_mj: f64`.
 * **Engine Thermal Stages (`EngineHeatStage`):**
   * Ratio $r = \text{heat} / \text{max\_heat}$:
@@ -152,8 +152,8 @@ For cross-mod `native_with_mod_block_entity` (`API 18`) interoperability:
 
 ### 3.7 Multiblock Pattern Validation (`multiblock`)
 * **`MultiblockShape`**:
-  * `SolidCuboid { width: i32, height: i32, depth: i32, block_id: String }` (e.g. Railcraft 3×3×3 Coke Oven, Forestry 3×3×3 Alveary).
-  * `HollowCuboid { width: i32, height: i32, depth: i32, casing_ids: Vec<String>, allow_air_interior: bool }` (e.g. Railcraft 3×3×4 Blast Furnace, Iron/Steel Fluid Tanks 3×3×4..9×9×8, AE1 Molecular Assembler Chamber 3×3×3..16×16×16).
+  * `SolidCuboid { width: i32, height: i32, depth: i32, block_id: String }` (e.g. RustyRails 3×3×3 Coke Oven, Forestry 3×3×3 Alveary).
+  * `HollowCuboid { width: i32, height: i32, depth: i32, casing_ids: Vec<String>, allow_air_interior: bool }` (e.g. RustyRails 3×3×4 Blast Furnace, Iron/Steel Fluid Tanks 3×3×4..9×9×8, AE1 Molecular Assembler Chamber 3×3×3..16×16×16).
 * `validate_at(origin: BlockPos, get_block: impl Fn(BlockPos) -> Option<String>) -> bool`.
 
 ---

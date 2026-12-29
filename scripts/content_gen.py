@@ -227,7 +227,10 @@ def generate(mod: str, names: set[str] | None, check: bool, force: bool) -> Out:
             listed |= {tab_item(i) for i in json.loads(t.read_text(encoding="utf-8")).get("items", [])}
         except ValueError:
             continue
-    missing = [f"{mod}:{e['id']}" for e in chosen if f"{mod}:{e['id']}" not in listed]
+    # A fluid's own block has no item, so no tab can list it.
+    fluids = out.base / f"data/{mod}/horizon/fluid"
+    missing = [f"{mod}:{e['id']}" for e in chosen
+               if f"{mod}:{e['id']}" not in listed and not (fluids / f"{e['id']}.json").exists()]
     if missing:
         tab = tabs[0].relative_to(out.base).as_posix() if tabs else f"data/{mod}/horizon/creative_tab/{mod}.json"
 

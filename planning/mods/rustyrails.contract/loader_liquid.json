@@ -1,0 +1,231 @@
+{
+  "id": "loader_liquid",
+  "name": "Liquid Loader",
+  "java": "BlockMachine gamma meta 4",
+  "facing": "none",
+  "faces": {
+    "bottom": "rustyrails/client/textures/machines.png#28",
+    "top": "rustyrails/client/textures/machines.png#26",
+    "side": "rustyrails/client/textures/machines.png#24"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Liquid Loader",
+    "slots": [
+      [
+        45,
+        21
+      ],
+      [
+        63,
+        21
+      ],
+      [
+        134,
+        21
+      ],
+      [
+        134,
+        56
+      ]
+    ]
+  },
+  "shape": "full",
+  "scenarios": [
+    {
+      "for": [
+        "loader_liquid"
+      ],
+      "name": "loader_liquid: takes water from its tank into the tank cart on the rail below (3)",
+      "level": 3,
+      "covers": [
+        "takes water from its tank into the tank cart on the rail below"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~5 ~0 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "rustyrails:loader_liquid"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            2,
+            2,
+            "minecraft:water_bucket",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "give": "rustyrails:tank_cart",
+          "count": 1
+        },
+        {
+          "use": "rustyrails:tank_cart",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick sprint 200"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 205
+        },
+        {
+          "give": "minecraft:bucket",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "tp": [
+            3.5,
+            1,
+            2.5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:water_bucket",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        6
+      ]
+    },
+    {
+      "for": [
+        "loader_liquid"
+      ],
+      "name": "loader_liquid: keeps the water in its tank through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps the water in its tank through a chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "rustyrails:loader_liquid"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            2,
+            2,
+            "minecraft:water_bucket",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "minecraft:water"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "Amount: ?1000"
+          ]
+        }
+      ]
+    }
+  ]
+}

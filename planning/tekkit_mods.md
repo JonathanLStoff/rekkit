@@ -21,7 +21,7 @@
 | 19 | Not Enough Items (NEI) | Item browser, recipes, and utilities |
 | 20 | Nether Ores | Additional ores in the Nether |
 | 21 | Power Converters | Convert energy between different mod systems |
-| 22 | Railcraft | Advanced railways and industrial trains |
+| 22 | RustyRails | Advanced railways and industrial trains |
 | 23 | RustPower 2 | Wiring, logic, microblocks, machines, and automation |
 | 24 | Rei's Minimap | Minimap and waypoint navigation |
 | 25 | Tubestuff | Additional machines and inventory-related components |

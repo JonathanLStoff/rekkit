@@ -7,4 +7,4 @@ log="tmp/qa/lint_$1.log"
 timeout 110 cargo clippy -j 2 --message-format short --manifest-path "mods/$1/hooks/Cargo.toml" -- -D warnings > "$log" 2>&1
 code=$?
 grep -E "error|warning" "$log" | head -60
-echo "lint $1: exit $code"
+echo "lint $1: exit $code"; exit $code

@@ -27,9 +27,9 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | BuildRust | ✅ | ✅ | ✅ | ✅ | ✅ |
 | InrustrialCraft 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Equivalent Rust 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
-| RustyRails | ✅ | ✅ | ❌ | ❌ | ❌ |
+| RustyRails | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Thermal Rustpansion | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Forustry | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Forustry | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Oxidized Chests | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Compact SolRust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Extra RustPipes | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -64,7 +64,7 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | ThaumRust Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
 | RustTubes | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Oxidized Reliquary | ❌ | ❌ | ❌ | ❌ | ❌ |
-| RustBM | ❌ | ❌ | ❌ | ❌ | ❌ |
+| RustBM | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Atomic Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rusty Assembly Line | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Electric Rustpansion | ❌ | ❌ | ❌ | ❌ | ❌ |

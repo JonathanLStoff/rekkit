@@ -5,6 +5,7 @@ TOOL="${ASSET_TOOL:-claude}"
 ORCH_MODEL="${SWARM_ORCH_MODEL:-claude-opus-5-6}"
 AGENT_MODEL="${SWARM_AGENT_MODEL:-haiku}"
 EFFORT="${SWARM_EFFORT:-medium}"
+SUBAGENT_EFFORT="${SWARM_SUBAGENT_EFFORT:-}"
 MAX_SUBAGENTS="${SWARM_MAX_SUBAGENTS:-4}"
 MAX_COMPACTIONS="${SWARM_MAX_COMPACTIONS:-2}"
 MAX_TURNS="${SWARM_MAX_TURNS:-120}"
@@ -25,6 +26,7 @@ while [ $# -gt 0 ]; do
     --model|--orch-model) ORCH_MODEL="$2"; shift 2 ;;
     --agent-model) AGENT_MODEL="$2"; shift 2 ;;
     --effort) EFFORT="$2"; shift 2 ;;
+    --subagent-effort) SUBAGENT_EFFORT="$2"; shift 2 ;;
     --max-subagents) MAX_SUBAGENTS="$2"; shift 2 ;;
     --max-compactions) MAX_COMPACTIONS="$2"; shift 2 ;;
     --max-turns) MAX_TURNS="$2"; shift 2 ;;
@@ -47,7 +49,7 @@ done
 if [ "$REMOTE_CONTROL" = "auto" ]; then
   if [ "$TOOL" = "claude" ]; then
     case "$ORCH_MODEL" in
-      *[Oo][Pp][Uu][Ss]*) REMOTE_CONTROL=1 ;;
+      *[Oo][Pp][Uu][Ss]*|*[Ff][Aa][Bb][Ll][Ee]*) REMOTE_CONTROL=1 ;;
       *) REMOTE_CONTROL=0 ;;
     esac
   else
@@ -72,6 +74,9 @@ if [ "$TOOL" = "claude" ]; then
   export CLAUDE_CODE_SUBAGENT_MODEL="$AGENT_MODEL"
   export CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1
   export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+  if [ -n "$SUBAGENT_EFFORT" ]; then
+    export CLAUDE_CODE_SUBAGENT_EFFORT="$SUBAGENT_EFFORT"
+  fi
 fi
 
 [ -n "$PROMPT_FILE" ] || PROMPT_FILE="$ROOT/scripts/qa/assets-prompt.txt"
@@ -148,7 +153,7 @@ if [ "$DRY_RUN" = 1 ]; then
   echo "DRY RUN: scripts/qa/run-assets.sh"
   echo "  tool=$TOOL"
   if [ "$TOOL" = "claude" ]; then
-    echo "  orch_model=$ORCH_MODEL | agent_model=$AGENT_MODEL | effort=$EFFORT | remote=$REMOTE_CONTROL"
+    echo "  orch_model=$ORCH_MODEL | agent_model=$AGENT_MODEL | effort=$EFFORT | subagent_effort=${SUBAGENT_EFFORT:-<inherit>} | max_subagents=$MAX_SUBAGENTS | remote=$REMOTE_CONTROL"
   fi
   echo "  cargo_target_dir=${CARGO_TARGET_DIR:-<default>}"
   echo "  stop_on_mod_complete=$STOP_ON_MOD_COMPLETE"

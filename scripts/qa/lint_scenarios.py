@@ -4,6 +4,8 @@ import json, re, sys, glob
 from pathlib import Path
 m = sys.argv[1]; fix = '--fix' in sys.argv; n = 0
 C = Path(f'mods/{m}/content/data/{m}/horizon'); own = {p.stem for k in ('block', 'item') for p in (C / k).glob('*.json')}
+for p in (C / 'fluid').glob('*.json'):  # a fluid file makes its block and its bucket
+    f = json.loads(p.read_text()); own |= {str(f.get(k, p.stem)).split(':')[-1] for k in ('block', 'bucket_item')}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import checkout  # noqa: E402
 # A worktree has no prepared resources of its own: the main checkout's then.

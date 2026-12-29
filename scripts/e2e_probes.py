@@ -733,7 +733,7 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
             a = at(d[:3])
             text = f"data get block {a['x']} {a['y']} {a['z']} {d[3] if len(d) > 3 else ''}".rstrip()
         name = st.get("save") if isinstance(st.get("save"), str) else (st.get("save") or {}).get("name", "data")
-        return [command("10_scenario_data", text, save={"name": name, "regex": rf"data: {NUMBER}|{NUMBER}[bsLfd]?\s*$"})]
+        return [command("10_scenario_data", text, save={"name": name, "regex": rf"data: \"?{NUMBER}|{NUMBER}[bsLfd]?\s*$"})]
     save = st.get("save")
     if isinstance(save, str):
         save = {"name": save}
@@ -756,7 +756,9 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
     if "hold" in st:
         return [{"stage": "10_scenario_hold", "cmd": "give", "args": {"item": st["hold"], "count": st.get("count", 1)}},
                 wait("10_scenario_sync", 4),
-                {"stage": "10_scenario_select", "cmd": "select", "args": {"slot": st["hold"].split("[")[0].split("{")[0]}}]
+                {"stage": "10_scenario_select", "cmd": "select", "args": {"slot": st["hold"].split("[")[0].split("{")[0]}},
+                # the server hears of the new slot a tick later: a command that reads SelectedItem at once finds an empty hand
+                wait("10_scenario_select_sync", 2)]
     if "use_item" in st:
         secs = st["use_item"]
         words = ["use-item"] + (["--hold", secs] if isinstance(secs, (int, float)) and not isinstance(secs, bool) else [])
@@ -800,6 +802,8 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
             step["save"] = {"regex": rf"is {NUMBER}", **save}
         return [step]
     if "insert" in st:
+        if "[" in st["insert"][3]:  # the game would take the whole text as an id no mod has
+            raise ValueError(f"insert takes a plain item id; for components use ctl `item replace block {{x}} {{y}} {{z}} container.N with ...`: {st['insert'][3][:60]}")
         p = at(st["insert"][:3])
         return [raw("10_scenario_insert", "container", p["x"], p["y"], p["z"], st["insert"][3], st["insert"][4] if len(st["insert"]) > 4 else 1),
                 wait("10_scenario_insert_lands", 2)]
@@ -918,7 +922,7 @@ def evaluate(expr, variables: dict):
     if isinstance(expr, (int, float)):
         return expr
     names = {}
-    text = re.sub(r"\$(\w+)", lambda m: names.setdefault(m.group(1), m.group(1)), str(expr))
+    text = re.sub(r"\$(\w+)", lambda m: names.setdefault(m.group(1), m.group(1)), str(expr)).replace("&&", " and ").replace("||", " or ")
     for n in names:
         if n not in variables:
             raise KeyError(f"${n} was never saved (an earlier step failed, or no step saves it)")
@@ -952,7 +956,11 @@ def evaluate(expr, variables: dict):
             return funcs[node.func.id](*[ev(a) for a in node.args])
         raise ValueError(f"not allowed in an expression: {ast.dump(node)[:60]}")
 
-    return ev(ast.parse(text, mode="eval"))
+    try:
+        tree = ast.parse(text.strip(), mode="eval")
+    except SyntaxError as error:  # one bad expression must not end the whole run
+        raise ValueError(f"cannot read the expression {expr!r}: {error.msg}") from error
+    return ev(tree)
 
 
 def compare(got: float, op: str, want, variables: dict) -> bool:

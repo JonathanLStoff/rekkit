@@ -1,14 +1,14 @@
-# Railcraft tracks, signals and detectors (1.4.7 Java)
+# RustyRails tracks, signals and detectors (1.4.7 Java)
 
-Source: `assets/decompiled/railcraft/railcraft/` (Minecraft 1.4.7). Obfuscated names are translated where the role is clear (`ur` ItemStack, `py` EntityMinecart, `qx` EntityPlayer, `yc` World, `any` TileEntity, `alr` BlockRailBase, `amq` Block). Each fact carries `Class#method`. `UNSURE` marks an inference or a value not read.
+Source: `assets/decompiled/rustyrails/rustyrails/` (Minecraft 1.4.7). Obfuscated names are translated where the role is clear (`ur` ItemStack, `py` EntityMinecart, `qx` EntityPlayer, `yc` World, `any` TileEntity, `alr` BlockRailBase, `amq` Block). Each fact carries `Class#method`. `UNSURE` marks an inference or a value not read.
 
-Not read: `blocks/tracks/old/*` (skipped by brief), `ItemTrack`, `EnumTrackMeta`, `RailcraftConfig` (config defaults), `CartUtils`, `LinkageManager`, `Train`, `BlockDetector`, `ItemDetector`, `EntityLocomotive` (`LocoMode`, `LocoSpeed` value lists), `IExplosiveCart`, `PhantomInventory`, `TileStructurePost` connection lists beyond the first three blocks, `api/tracks/TrackRegistry`, `RailTools`.
+Not read: `blocks/tracks/old/*` (skipped by brief), `ItemTrack`, `EnumTrackMeta`, `RustyRailsConfig` (config defaults), `CartUtils`, `LinkageManager`, `Train`, `BlockDetector`, `ItemDetector`, `EntityLocomotive` (`LocoMode`, `LocoSpeed` value lists), `IExplosiveCart`, `PhantomInventory`, `TileStructurePost` connection lists beyond the first three blocks, `api/tracks/TrackRegistry`, `RailTools`.
 
 ## 1. The base track
 
 ### 1.1 Block and tile
 
-- One block class holds every track: `BlockTrack` (`blocks/tracks/BlockTrack.java`). Its tile is `TileTrack`, registered as `RailcraftTrackTile` (`BlockTrack#<init>`).
+- One block class holds every track: `BlockTrack` (`blocks/tracks/BlockTrack.java`). Its tile is `TileTrack`, registered as `RustyRailsTrackTile` (`BlockTrack#<init>`).
 - `TileTrack` holds one `ITrackInstance`. The instance's track id is its `TrackSpec` id (`TileTrack#getId`). NBT stores `trackId` (short) then the instance's own NBT (`TileTrack#writeToNBT`). On load the spec is looked up, a new instance is created from its class, and the instance reads its NBT (`TileTrack#readFromNBT`, `TrackSpec#createInstanceFromSpec`).
 - Client sync: `TileTrack#writePacketData` / `readPacketData` pass through to the instance.
 - Block bounds: 1 x 0.125 x 1 (flat). Metadata 2 to 5 (climbing) gives 1 x 0.625 x 1 (`BlockTrack#setBlockBoundsBasedOnState`).
@@ -23,7 +23,7 @@ Not read: `blocks/tracks/old/*` (skipped by brief), `ItemTrack`, `EnumTrackMeta`
 
 | Method | Default | Source |
 |---|---|---|
-| `getRailMaxSpeed(cart)` | `0.4F` (replaced by the speed controller in `TrackBaseRailcraft`) | `TrackInstanceBase#getRailMaxSpeed`, `TrackBaseRailcraft#getRailMaxSpeed` |
+| `getRailMaxSpeed(cart)` | `0.4F` (replaced by the speed controller in `TrackBaseRustyRails`) | `TrackInstanceBase#getRailMaxSpeed`, `TrackBaseRustyRails#getRailMaxSpeed` |
 | `canMakeSlopes()` | `true` | `TrackInstanceBase#canMakeSlopes` |
 | `isFlexibleRail()` | `false` | `TrackInstanceBase#isFlexibleRail` |
 | `canUpdate()` / `updateEntity()` | `false` / no-op | `TrackInstanceBase#canUpdate` |
@@ -69,7 +69,7 @@ Optional interfaces (the track implements what it needs):
 |---|---|---|
 | 16 | speed boost, speed transition, control | `TrackSpeedBoost#getPowerPropagation`, `TrackSpeedTransition#getPowerPropagation`, `TrackControl#getPowerPropagation` |
 | 8 | slow booster, reinforced booster, coupler, decoupler, whistle, locomotive, limiter | `#getPowerPropagation` of each class (`TrackSlowBooster`, `TrackReinforcedBooster`, `TrackCoupler`, `TrackDecoupler`, `TrackWhistle`, `TrackLocomotive`, `TrackLimiter`) |
-| 0 | embarking, disembark, oneway, gated, gated oneway, lockdown, boarding, holding, launcher, priming | `TrackBaseRailcraft#getPowerPropagation` returns 0 (no override) |
+| 0 | embarking, disembark, oneway, gated, gated oneway, lockdown, boarding, holding, launcher, priming | `TrackBaseRustyRails#getPowerPropagation` returns 0 (no override) |
 | n/a | speed, slow, reinforced and their junction/switch/wye (not `ITrackPowered`, so no redstone at all) | class does not implement `ITrackPowered` |
 
 - A power change notifies the track block, the block below, and the block above when the track climbs (`TrackInstanceBase#testPower`).
@@ -82,7 +82,7 @@ Optional interfaces (the track implements what it needs):
 
 ### 1.6 Drawing
 
-- Sheet: `/railcraft/client/textures/tracks.png` (`BlockTrack#getTextureFile`, `EnumTrack#<init>`). Block sprite index = `track.getTextureIndex()` (`BlockTrack#d(world,i,j,k,side)`).
+- Sheet: `/rustyrails/client/textures/tracks.png` (`BlockTrack#getTextureFile`, `EnumTrack#<init>`). Block sprite index = `track.getTextureIndex()` (`BlockTrack#d(world,i,j,k,side)`).
 - Each `EnumTrack` has a base index (Part 2). Variants add to it. Examples: `TrackOneWay#getTextureIndex` uses base (powered, forward), +1 (unpowered, forward), +2 (powered, reversed), +3 (unpowered, reversed). `TrackSpeedTransition#getTextureIndex` uses the same four states.
 - Curved metas (6 and up) on speed, slow and reinforced tracks subtract 16 from the base (`TrackSpeed#getTextureIndex`, `TrackSlow#getTextureIndex`, `TrackReinforced#getTextureIndex`).
 - Item icon: `ItemTrack` (not read, UNSURE).
@@ -99,9 +99,9 @@ Optional interfaces (the track implements what it needs):
 - Creative mode does not drop (`removeBlockByPlayer` checks `player.capabilities.isCreativeMode` UNSURE field name).
 - Tile missing: log warning and drop a fallback block (`BlockTrack#getBlockDropped`, UNSURE which).
 - Creative tab: `EnumTrack.getCreativeList()` (enabled ones only), then any extra registered spec (`BlockTrack#a(id, tab, list)`).
-- Speed: `TrackBaseRailcraft#getRailMaxSpeed` calls `speedController.getMaxSpeed(track, cart)` (Part 3).
+- Speed: `TrackBaseRustyRails#getRailMaxSpeed` calls `speedController.getMaxSpeed(track, cart)` (Part 3).
 
-- Suspended and disposal support (`TrackSuspended`, `TrackDisposal`, verified). "A track" is any `BlockRailBase`: the test `alr.e_` (the base class's static rail test, inherited by `BlockTrack extends alr`) accepts vanilla rails as well as Railcraft's own (UNSURE: the vanilla source is not decompiled, so this is from the obfuscated name). A track at P is supported when it is a track and either the block under P is a solid top, or the block under a track beside P (along its axis) is one; an unloaded tile below counts as supported. A track beside P also supports P, along the same axis. Place (`#canPlaceRailAt`): if neither axis has a supported track beside P, the block under P must have a solid top; otherwise any. Disposal (`TrackDisposal#canPlaceRailAt`): the block under P must be air, then the suspended rule. A suspended or disposal track breaks when it is not supported, on placement (`#onBlockPlaced`) and on a neighbour change (`#onNeighborBlockChange`); the break drops the rail.
+- Suspended and disposal support (`TrackSuspended`, `TrackDisposal`, verified). "A track" is any `BlockRailBase`: the test `alr.e_` (the base class's static rail test, inherited by `BlockTrack extends alr`) accepts vanilla rails as well as RustyRails's own (UNSURE: the vanilla source is not decompiled, so this is from the obfuscated name). A track at P is supported when it is a track and either the block under P is a solid top, or the block under a track beside P (along its axis) is one; an unloaded tile below counts as supported. A track beside P also supports P, along the same axis. Place (`#canPlaceRailAt`): if neither axis has a supported track beside P, the block under P must have a solid top; otherwise any. Disposal (`TrackDisposal#canPlaceRailAt`): the block under P must be air, then the suspended rule. A suspended or disposal track breaks when it is not supported, on placement (`#onBlockPlaced`) and on a neighbour change (`#onNeighborBlockChange`); the break drops the rail.
 
 ### 1.9 Track `-1`
 
@@ -192,7 +192,7 @@ Legacy tiles (`EnumTrack` constructor `tile` argument, e.g. `TileRailBoarding`) 
 
 ### 2.5 Launcher
 
-`TrackLauncher extends TrackReinforced` (controller Reinforced). `launchForce` (byte) default 5, minimum 5, maximum `RailcraftConfig.getLaunchRailMaxForce()` (UNSURE value) (`#setLaunchForce`).
+`TrackLauncher extends TrackReinforced` (controller Reinforced). `launchForce` (byte) default 5, minimum 5, maximum `RustyRailsConfig.getLaunchRailMaxForce()` (UNSURE value) (`#setLaunchForce`).
 - Powered: speed along motion is set to 0.6 (`Math.copySign` on each axis above 0.01). Air speed limits: lateral 0.6, vertical 0.5. Air drag 0.99999. Vertical velocity `cart.x = launchForce * 0.1`. Tag `Launched` = 1. `setCanUseRail(false)` (the cart leaves the rail). Impulse upward 1.5 (`cart.d(...)`, UNSURE name).
 - Crowbar opens `TRACK_LAUNCHER` and whacks (`#blockActivated`). GUI carries `launchForce`.
 - Texture: unpowered base+1.
@@ -273,15 +273,15 @@ Package `blocks/tracks/speedcontroller/`. Set in each track's constructor.
 | `SpeedController` (default) | any track without its own | 0.4 | `SpeedController#getMaxSpeed` |
 | `SpeedControllerSlow` | slow, slow booster, slow junction, slow switch, slow wye | 0.12 | `SpeedControllerSlow#getMaxSpeed` |
 | `SpeedControllerReinforced` | reinforced, reinforced booster, junction, switch, wye, launcher, priming | 0.499 straight; 0.4 on the four corner metas | sets `cart.setMaxSpeedRail(0.499)` on every call (`SpeedControllerReinforced#getMaxSpeed`) |
-| `SpeedControllerHighSpeed` | speed, speed boost, speed transition, speed switch, speed wye | `RailcraftConfig.getMaxHighSpeed()` (UNSURE value); 0.45 on a slope or within 2 tiles of one | `SpeedControllerHighSpeed#speedForCurrentTrack`, `#speedForNextTrack` |
+| `SpeedControllerHighSpeed` | speed, speed boost, speed transition, speed switch, speed wye | `RustyRailsConfig.getMaxHighSpeed()` (UNSURE value); 0.45 on a slope or within 2 tiles of one | `SpeedControllerHighSpeed#speedForCurrentTrack`, `#speedForNextTrack` |
 
 Speed and safety rules (`TrackSpeed`):
 - Plain speed track: a cart without the `HighSpeed` NBT flag is clamped to 0.39 on each axis (`TrackSpeed#testCartSpeedForBasic`). With the flag, `testSafety` runs.
-- Booster rule (`TrackSpeed#testCartSpeedForBooster`): cart without the flag, track safe, and cart faster than 0.39 on an axis -> that axis set to 0.4, flag `HighSpeed` set, and `cart.setMaxSpeedRail(RailcraftConfig.getMaxHighSpeed())`. Unsafe track: nothing happens.
+- Booster rule (`TrackSpeed#testCartSpeedForBooster`): cart without the flag, track safe, and cart faster than 0.39 on an axis -> that axis set to 0.4, flag `HighSpeed` set, and `cart.setMaxSpeedRail(RustyRailsConfig.getMaxHighSpeed())`. Unsafe track: nothing happens.
 - Flagged cart on an unsafe track is exploded (`TrackSpeed#testSafety`, `CartUtils.explodeCart`).
 - Safe (`TrackSpeed#isTrackSafeForHighSpeed`): the track must be straight (not a corner or slope). Along its axis, one side and the other side must each have a high-speed track or air at the same height, one tile up, or one tile down (`#isTrackHighSpeedCapable`, air counts as capable). `TrackTools#isHighSpeedTrackAt` checks the controller type.
 
-Unknown: `RailcraftConfig.getMaxHighSpeed()` and `CartUtils.explodeCart` power and effect (UNSURE).
+Unknown: `RustyRailsConfig.getMaxHighSpeed()` and `CartUtils.explodeCart` power and effect (UNSURE).
 
 ## 4. Switch, wye, junction and their levers
 
@@ -334,7 +334,7 @@ A separate ladder-style block, not a `TrackSpec`.
 
 ### 5.1 Blocks, items, and the EnumSignal table
 
-`EnumSignal` (`blocks/signals/EnumSignal.java`): one block `RailcraftBlocks.getBlockSignal()`, meta = ordinal (`EnumSignal#getItem`). Texture indices are in `tracks`/`signals` sheets (primary index is the sprite; secondary is the second sheet index; UNSURE which sheet each uses).
+`EnumSignal` (`blocks/signals/EnumSignal.java`): one block `RustyRailsBlocks.getBlockSignal()`, meta = ordinal (`EnumSignal#getItem`). Texture indices are in `tracks`/`signals` sheets (primary index is the sprite; secondary is the second sheet index; UNSURE which sheet each uses).
 
 | EnumSignal | Tag | Module | Primary tex | Secondary tex | Hardness | Needs support | Tile | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -376,7 +376,7 @@ Pair limits (`AbstractPair` maxPairings):
 - Simple controller: 1 receiver (`SimpleSignalController` 1). Simple receiver: 1 controller (`SimpleSignalReceiver` 1). Dual receiver: 2 (`DualSignalReceiver` 2).
 - Block signal: 1 paired block (`SignalBlockSimple` 1). Block relay: 2 (`SignalBlockRelay` 2).
 - Pairings are validated every 128 ticks (`AbstractPair#tickServer`, `PAIR_CHECK_INTERVAL` 128). A block signal's track check runs every 2048 ticks (`SignalBlock#tickServer`).
-- Signal update interval: `RailcraftConfig.getSignalUpdateInterval()` (UNSURE value).
+- Signal update interval: `RustyRailsConfig.getSignalUpdateInterval()` (UNSURE value).
 - Verified: `AbstractPair#addPairing` never refuses; past the max it drops the oldest pairing. `SignalController#registerReceiver` and the tuner do no count check.
 
 ### 5.3 How a block of track is watched
@@ -489,11 +489,11 @@ Verified advanced (`TileDetectorAdvanced#testForCarts`, `CartTools#doesCartMatch
 - `blocks/signals/`: `ISignalTile`, `ISignalBlockTile`, `IDualHeadSignal`, `IAspectActionManager` read only as interfaces; `Signals#getSignalUpdateInterval` value; `ItemSignalTuner` recipe and `ItemSignalBlockSurveyor` recipe (not needed).
 - `api/signals/SignalController`, `SignalReceiver`, `SimpleSignal*`, `DualSignalReceiver`, `AbstractPair`, `SignalTools`, `IPairEffectRenderer`, `ISignalPacketBuilder` were read.
 - `blocks/detector/`: all read except `BlockDetector` and `ItemDetector`.
-- `RailcraftConfig`, `CartUtils`, `LinkageManager`, `Train`, `EntityLocomotive`, `IExplosiveCart`, `PhantomInventory`, `RailcraftBlocks`.
+- `RustyRailsConfig`, `CartUtils`, `LinkageManager`, `Train`, `EntityLocomotive`, `IExplosiveCart`, `PhantomInventory`, `RustyRailsBlocks`.
 
 ## Switch and wye routes, locks and placement (rc-ovens)
 
-Sides: N = -z, S = +z, E = +x, W = -x. Pure rules in `mods/railcraft/src/switch.rs`.
+Sides: N = -z, S = +z, E = +x, W = -x. Pure rules in `mods/rustyrails/src/switch.rs`.
 - `TrackSwitch#getBasicRailMetadata`: thrown NS not mirrored: reversed ? E-N : E-S; mirrored: reversed ? W-S : W-N. Thrown EW not mirrored: reversed ? E-S : W-S; mirrored: reversed ? W-N : E-N. Unthrown: straight on its axis.
 - `TrackWye#getBasicRailMetadata` (no reverse; always a corner): NS not mirrored: thrown E-S, else E-N; mirrored: thrown W-N, else W-S. EW not mirrored: thrown W-S, else E-S; mirrored: thrown E-N, else W-N.
 - `TrackSwitch#shouldLockSwitch` (lock point, 0.3 radius): NS: reversed != mirrored ? S : N; EW: reversed == mirrored ? E : W.

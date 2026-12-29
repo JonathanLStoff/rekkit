@@ -1,14 +1,14 @@
-# Railcraft registry
+# RustyRails registry
 
-Source: `assets/decompiled/railcraft/railcraft/` (Minecraft 1.4.7). Names: `railcraft/common/lang/en_US.lang` inside `assets/direwolf20/mods/railcraft.jar`. Lang keys are the `tag` values, so `rc.cube.steel.block` is `cube.steel.block=Block of Steel`.
+Source: `assets/decompiled/rustyrails/rustyrails/` (Minecraft 1.4.7). Names: `rustyrails/common/lang/en_US.lang` inside `assets/direwolf20/mods/rustyrails.jar`. Lang keys are the `tag` values, so `rc.cube.steel.block` is `cube.steel.block=Block of Steel`.
 
 Legend: `UNSURE` = not read yet or not confirmed. Metadata = enum ordinal unless a table says otherwise.
 
 ## 1. Blocks
 
-### 1.1 Block registration (`blocks/RailcraftBlocks.java`)
+### 1.1 Block registration (`blocks/RustyRailsBlocks.java`)
 
-Each block is registered only if its config id is > 0 (`RailcraftConfig.getBlockId`). Harvest levels come from `MinecraftForge.setBlockHarvestLevel`.
+Each block is registered only if its config id is > 0 (`RustyRailsConfig.getBlockId`). Harvest levels come from `MinecraftForge.setBlockHarvestLevel`.
 
 | Block (config key) | Item class | Harvest tool and level | Notes |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Each block is registered only if its config id is > 0 (`RailcraftConfig.getBlock
 
 Crushed Obsidian is a falling cube (`EntityFallingCube`); the enum does not say more. UNSURE: falling and drop behaviour (`CrushedObsidian.java`, not read).
 
-**Post** (`blocks/aesthetics/post/EnumPost.java`, `BlockPost`). Texture index is a sprite index into the Railcraft terrain sheet.
+**Post** (`blocks/aesthetics/post/EnumPost.java`, `BlockPost`). Texture index is a sprite index into the RustyRails terrain sheet.
 
 | Meta | Enum | Tag | Name (lang) | Texture |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ Metal posts (`BlockPostMetal`) add 16 colours: black, blue, brown, cyan, gray, g
 
 Post hardness 3 (`BlockPost` `c(3.0F)`), resistance not set in `BlockPost` (vanilla default; UNSURE). Metal post inherits the base (UNSURE).
 
-**Wall** (`blocks/aesthetics/wall/EnumWall.java`, `BlockRailcraftWall`). Hardness: infernal 3, sandy 2, concrete 3 (from `EnumCube`); every other wall takes the hardness of its source block (`BlockRailcraftWall` default branch, `block.m(world,x,y,z)`). Resistance: infernal, sandy, concrete use `EnumCube` resistance x 3/5 (`BlockRailcraftWall:201-205`); others use the source block.
+**Wall** (`blocks/aesthetics/wall/EnumWall.java`, `BlockRustyRailsWall`). Hardness: infernal 3, sandy 2, concrete 3 (from `EnumCube`); every other wall takes the hardness of its source block (`BlockRustyRailsWall` default branch, `block.m(world,x,y,z)`). Resistance: infernal, sandy, concrete use `EnumCube` resistance x 3/5 (`BlockRustyRailsWall:201-205`); others use the source block.
 
 | Meta | Enum | Name (lang) | Texture | Uses block texture | Source block (recipe input) |
 |---|---|---|---|---|---|
@@ -75,7 +75,7 @@ Cube enabling (`EnumCube.isEnabled`): Concrete, Infernal and Sandy use STRUCTURE
 
 ### 1.3 Multi-block and machine blocks (names and stats only)
 
-Hardness 2 and resistance 4.5 for machine blocks (`TileMachineBase#getHardness`, `#getResistance`; explosion resistance x 3/5). World Anchor and Sentinel: hardness 20, resistance 60 (`TileAnchorWorld`, `TileSentinel`). Iron Tank: resistance 15 (`TileTankIron`). Light: `TileMachineBase` 0; Boiler firebox and multi-block oven 13 while burning and structure valid (`TileBoilerFirebox`, `TileMultiBlockOven`). Harvest level is from `RailcraftBlocks`.
+Hardness 2 and resistance 4.5 for machine blocks (`TileMachineBase#getHardness`, `#getResistance`; explosion resistance x 3/5). World Anchor and Sentinel: hardness 20, resistance 60 (`TileAnchorWorld`, `TileSentinel`). Iron Tank: resistance 15 (`TileTankIron`). Light: `TileMachineBase` 0; Boiler firebox and multi-block oven 13 while burning and structure valid (`TileBoilerFirebox`, `TileMultiBlockOven`). Harvest level is from `RustyRailsBlocks`.
 
 **Alpha** (`blocks/machine/alpha/EnumMachineAlpha.java`, `block.machine.alpha`). Textures are indexes per face (array); index beyond length uses 0.
 
@@ -120,7 +120,7 @@ Multi-block sizes from lang (`gui.tip.*`): Blast Furnace 3x4x3 hollow; Coke Oven
 | 9 | `ENGINE_STEAM_HIGH` | Industrial Steam Engine | ENERGY | pickaxe 2, crowbar 0 | 0 |
 | 10 | `SENTINEL` | Anchor Sentinel | CHUNK_LOADING | pickaxe 3, crowbar 0 | 0 |
 
-Beta bug to note: `RailcraftBlocks.registerBlockMachineBeta` sets the `SENTINEL` harvest level on `blockMachineAlpha` (not beta) at lines 162-163. UNSURE whether this is intended. Port should not copy it blindly.
+Beta bug to note: `RustyRailsBlocks.registerBlockMachineBeta` sets the `SENTINEL` harvest level on `blockMachineAlpha` (not beta) at lines 162-163. UNSURE whether this is intended. Port should not copy it blindly.
 
 Beta gui tips: boilers, tanks and engine states as in lang `gui.tip.boiler.*` and `gui.tip.tank.*`.
 
@@ -239,13 +239,13 @@ Enum constructor: `(module, meta-or-texture int, tag, tile-tag, int, tile class,
 | `LOCOMOTIVE` | locomotive | Locomotive Track | LOCOMOTIVES |
 | `LIMITER` | limiter | Limiter Track | LOCOMOTIVES |
 
-Track base hardness 1.05 (`BlockTrack` `c(1.05F)`, `blocks/tracks/BlockTrack.java:29`). Reinforced track classes return 80 (`TrackReinforced*`, which of hardness or resistance: UNSURE). Drop: `BlockTrack#quantityDropped` (line 236). Lang also has `track.standard` (Track), `track.elevator` (Elevator Track, `RailcraftBlocks`), `track.powered` (Booster Track). Track metas: UNSURE.
+Track base hardness 1.05 (`BlockTrack` `c(1.05F)`, `blocks/tracks/BlockTrack.java:29`). Reinforced track classes return 80 (`TrackReinforced*`, which of hardness or resistance: UNSURE). Drop: `BlockTrack#quantityDropped` (line 236). Lang also has `track.standard` (Track), `track.elevator` (Elevator Track, `RustyRailsBlocks`), `track.powered` (Booster Track). Track metas: UNSURE.
 
 Drops and light for ores: `BlockOre` hardness 3 (`c(3.0F)`, `blocks/ore/BlockOre.java:53`), tool stone-level (`amq.h` sound). Drop and light for ores: UNSURE (not read). Posts, walls and cubes: no light (0) found in their classes.
 
 ## 2. Items
 
-Item stats: `c(n)` is the sprite index (icon), `d(n)` is the max stack size, `e(n)` is the max durability. Evidence: `ItemMagnifyingGlass` uses `d(1)` alongside a stack-1 tool, `RailcraftPartItems` uses `e(30000)` on the turbine rotor. UNSURE until `Item` is checked. Items with no `d` call are the default stack size (UNSURE: 64 or 1 by durability).
+Item stats: `c(n)` is the sprite index (icon), `d(n)` is the max stack size, `e(n)` is the max durability. Evidence: `ItemMagnifyingGlass` uses `d(1)` alongside a stack-1 tool, `RustyRailsPartItems` uses `e(30000)` on the turbine rotor. UNSURE until `Item` is checked. Items with no `d` call are the default stack size (UNSURE: 64 or 1 by durability).
 
 Armour durability is not set in these classes. The material gives a base value. Per-slot durability below uses the vanilla 1.4.7 slot array `{11,16,15,13}` (helmet, chest, legs, boots), not read from the decompiled source, so UNSURE.
 
@@ -260,7 +260,7 @@ Armour durability is not set in these classes. The material gives a base value. 
 
 Derived armour durability (base times the UNSURE slot array): steel helmet 275, steel chest 400, steel legs 375, steel boots 325, goggles (helmet slot) 220, overalls (legs slot) 75.
 
-### 2.2 Tools and armour (`items/RailcraftToolItems.java`, `ItemCrowbar`, `ItemSteel*`)
+### 2.2 Tools and armour (`items/RustyRailsToolItems.java`, `ItemCrowbar`, `ItemSteel*`)
 
 | Item (tag) | Class | Icon `c()` | Durability | Harvest / tool class | Repair | Loot (config weight) |
 |---|---|---|---|---|---|---|
@@ -293,15 +293,15 @@ Crowbar can go in a Toolbox (`canBeStoredInToolbox` true).
 
 Goggles (`ItemGoggles`): worn in the helmet slot. The aura is stored in NBT `aura` as index 0 `NONE`, 1 `ANCHOR`, 2 `TUNING`. Use (right-click) cycles the aura and shows `gui.goggles.mode` in chat on the client. Tooltip shows the mode and `gui.goggles.tip`.
 
-Magnifying Glass: right-click on a Railcraft tile shows its name and owner (`gui.mag.glass.placedby`), nothing consumed. Right-click on a cart (event handler) shows the cart's item name and owner, and cancels the interaction.
+Magnifying Glass: right-click on a RustyRails tile shows its name and owner (`gui.mag.glass.placedby`), nothing consumed. Right-click on a cart (event handler) shows the cart's item name and owner, and cancels the interaction.
 
 Whistle Tuner: no use logic in `ItemWhistleTuner`; pitch is changed in the locomotive GUI (`gui.locomotive.tooltip.whistle`), not read.
 
 Overalls: `isPlayerWearing` checks the legs slot. Repair by blue wool.
 
-Steel Helmet/Plate/Legs/Boots recipes are in `RailcraftToolItems` after line 200, not read: UNSURE.
+Steel Helmet/Plate/Legs/Boots recipes are in `RustyRailsToolItems` after line 200, not read: UNSURE.
 
-### 2.3 Parts (`items/RailcraftPartItems.java` and `Item*.java`)
+### 2.3 Parts (`items/RustyRailsPartItems.java` and `Item*.java`)
 
 | Item (tag) | Meta | Name (lang) | Icon `b(meta)` or `c()` | Durability | Stack | Notes |
 |---|---|---|---|---|---|---|
@@ -333,9 +333,9 @@ Steel Helmet/Plate/Legs/Boots recipes are in `RailcraftToolItems` after line 200
 | | RECEIVER | Receiver Circuit | 166 | | | |
 | | SIGNAL | Signal Circuit | 133 | | | |
 
-Rails and parts are `ItemRailcraft` or subclasses with `e(0)` (no durability). Plates, rails and similar report `hasSubtypes`.
+Rails and parts are `ItemRustyRails` or subclasses with `e(0)` (no durability). Plates, rails and similar report `hasSubtypes`.
 
-Item data names: Railcraft's own `rc.part.plate` lang key is `part.plate.*`. `ItemPlate` sets the unlocalized name `rc.parrt.plate` (typo in the Java). The registered name still resolves through `d(stack)`, so this only matters if a port copies the string.
+Item data names: RustyRails's own `rc.part.plate` lang key is `part.plate.*`. `ItemPlate` sets the unlocalized name `rc.parrt.plate` (typo in the Java). The registered name still resolves through `d(stack)`, so this only matters if a port copies the string.
 
 Liquids, carts, bore heads, tunnel bore, signal tuner, signal block surveyor, locomotives, track relayer and anchor items: not read yet (section 2.5).
 
@@ -343,16 +343,16 @@ Liquids, carts, bore heads, tunnel bore, signal tuner, signal block surveyor, lo
 
 | Output | Count | Shape or input | Station | Source |
 |---|---|---|---|---|
-| Crowbar | 1 | `" RI"`, `"RIR"`, `"IR "`; I iron ingot (`up.o`), R dye red (`dyeRed`) | crafting | `RailcraftToolItems#registerCrowbar` |
-| Crowbar | 3 steel ingots (smelt) | input crowbar, cook 3840 | blast furnace | `RailcraftToolItems#registerCrowbar` |
+| Crowbar | 1 | `" RI"`, `"RIR"`, `"IR "`; I iron ingot (`up.o`), R dye red (`dyeRed`) | crafting | `RustyRailsToolItems#registerCrowbar` |
+| Crowbar | 3 steel ingots (smelt) | input crowbar, cook 3840 | blast furnace | `RustyRailsToolItems#registerCrowbar` |
 | Crowbar | 3 steel ingots (smelt) | input crowbar, cook `burnTime*3` (3600) | blast furnace | `ModuleFactory` line 84 (duplicate, UNSURE which wins) |
-| Overalls | 1 | `"III"`, `"I I"`, `"I I"`; I blue wool (wool meta 3) | crafting | `RailcraftToolItems#registerOveralls` |
-| Steel Sword | 1 | `" I "`, `" I "`, `" S "`; I `ingotSteel`, S stick | crafting (ore dict, not mirrored) | `RailcraftToolItems#registerSteelSword` |
-| Steel Shovel | 1 | `" I "`, `" S "`, `" S "` | crafting table (`wn` vanilla list) | `RailcraftToolItems#registerSteelShovel` |
-| Steel Pickaxe | 1 | `"III"`, `" S "`, `" S "` | crafting table | `RailcraftToolItems#registerSteelPickaxe` |
-| Steel Axe | 1 | `"II "`, `"IS "`, `" S "` | crafting table (mirrored) | `RailcraftToolItems#registerSteelAxe` |
-| Steel Hoe | 1 | `"II "`, `" S "`, `" S "` | crafting table (mirrored) | `RailcraftToolItems#registerSteelHoe` |
-| Steel Helmet | 1 | `"III"`, `"I I"`; I `ingotSteel` | crafting (mirrored) | `RailcraftToolItems#registerSteelHelmet` |
+| Overalls | 1 | `"III"`, `"I I"`, `"I I"`; I blue wool (wool meta 3) | crafting | `RustyRailsToolItems#registerOveralls` |
+| Steel Sword | 1 | `" I "`, `" I "`, `" S "`; I `ingotSteel`, S stick | crafting (ore dict, not mirrored) | `RustyRailsToolItems#registerSteelSword` |
+| Steel Shovel | 1 | `" I "`, `" S "`, `" S "` | crafting table (`wn` vanilla list) | `RustyRailsToolItems#registerSteelShovel` |
+| Steel Pickaxe | 1 | `"III"`, `" S "`, `" S "` | crafting table | `RustyRailsToolItems#registerSteelPickaxe` |
+| Steel Axe | 1 | `"II "`, `"IS "`, `" S "` | crafting table (mirrored) | `RustyRailsToolItems#registerSteelAxe` |
+| Steel Hoe | 1 | `"II "`, `" S "`, `" S "` | crafting table (mirrored) | `RustyRailsToolItems#registerSteelHoe` |
+| Steel Helmet | 1 | `"III"`, `"I I"`; I `ingotSteel` | crafting (mirrored) | `RustyRailsToolItems#registerSteelHelmet` |
 | Goggles | 1 | `"GCG"`, `"I I"`, `"LLL"`; C receiver circuit, I `ingotSteel`, L `up.aF`, G `amq.bt` (glass) | crafting (mirrored) | `ItemGoggles#registerItem` |
 | Magnifying Glass | 1 | `" G"`, `"S "`; S stick (`up.D`), G glass (`amq.bt`) | crafting | `ItemMagnifyingGlass#register` |
 | Whistle Tuner | 1 | `"N N"`, `"NNN"`, `" N "`; N `nuggetSteel` | crafting (mirrored) | `ItemWhistleTuner#registerItem` |
@@ -367,9 +367,9 @@ Liquids, carts, bore heads, tunnel bore, signal tuner, signal block surveyor, lo
 | Iron Plate | 4 | `"II"`, `"II"`; I iron ingot | rolling machine | `ItemPlate#defineRecipes` |
 | Steel Plate | 4 | `"II"`, `"II"`; I `ingotSteel` | rolling machine (ore dict) | same |
 | Tin Plate | 4 | `"IT"`, `"TI"`; I iron ingot, T `ingotTin` | rolling machine (ore dict) | same |
-| Wooden Tie | 1 | `" O "`, `"###"`; O any creosote container (bucket, bottle, can, wax, refactory, cell), # `slabWood` | crafting (ore dict) | `RailcraftPartItems#getTieItem` |
+| Wooden Tie | 1 | `" O "`, `"###"`; O any creosote container (bucket, bottle, can, wax, refactory, cell), # `slabWood` | crafting (ore dict) | `RustyRailsPartItems#getTieItem` |
 | Stone Tie | 1 | `" O "`, `"###"`; O rebar, # `amq.an` meta 0 (UNSURE: stone slab) | crafting | same |
-| Wooden Railbed | 1 | shapeless: 4 wooden ties | crafting (shapeless) | `RailcraftPartItems#getRailbedItem` |
+| Wooden Railbed | 1 | shapeless: 4 wooden ties | crafting (shapeless) | `RustyRailsPartItems#getRailbedItem` |
 | Stone Railbed | 1 | shapeless: 4 stone ties | crafting (shapeless) | same |
 | Steel Ingot | 1 | smelt from iron ingot (`up.o`), cook 1200 | blast furnace | `ModuleFactory` line 73 |
 | Steel Ingot | 5 | smelt from `up.ad`, cook 6000 (1200 x 5) | blast furnace | `ModuleFactory` line 74 (`up.ad` UNSURE: iron helmet) |
@@ -393,49 +393,49 @@ Liquids, carts, bore heads, tunnel bore, signal tuner, signal block surveyor, lo
 | Iron Gear | 1 | `" I "`, `"ISI"`, `" I "`; I iron ingot, S stone gear (BuildRust `stoneGearItem`, needs BuildRust) | crafting | `ItemGear` line 73 |
 | Steel Gear | 1 | same; I `ingotSteel` | crafting (ore dict) | `ItemGear` line 77 |
 | Gold-Plate Gear | 1 | `" G "`, `"GSG"`, `" G "`; G `up.bq`, S stone gear | crafting | `ItemGear` line 76 |
-| Rebar | 4 | `"  I"`, `" I "`, `"I  "`; I iron ingot | rolling machine | `RailcraftPartItems#getRebar` |
+| Rebar | 4 | `"  I"`, `" I "`, `"I  "`; I iron ingot | rolling machine | `RustyRailsPartItems#getRebar` |
 | Rebar | 4 / 6 / 8 | same; I `ingotBronze` / `ingotRefinedIron` / `ingotSteel` | rolling machine (ore dict) | same |
-| Turbine Blade | 1 | `"I"`, `"I"`, `"I"`; I `ingotSteel` | crafting (ore dict) | `RailcraftPartItems#getTurbineBlade` |
-| Turbine Disk | 1 | `"BBB"`, `"BAB"`, `"BBB"`; A `blockSteel`, B turbine blade | crafting (ore dict) | `RailcraftPartItems#getTurbineDisk` |
-| Turbine Rotor | 1 | `"DDD"`; D turbine disk | crafting | `RailcraftPartItems#getTurbineRotor` |
-| Signal Lamp | 1 | `"PG "`, `"PYT"`, `"PRS"`; G lime dye, Y yellow dye, R red dye, S redstone (`up.aC`), T `up.aT` (UNSURE), P glass (`amq.bt`) | crafting (ore dict) | `RailcraftPartItems#getSignalLamp` |
+| Turbine Blade | 1 | `"I"`, `"I"`, `"I"`; I `ingotSteel` | crafting (ore dict) | `RustyRailsPartItems#getTurbineBlade` |
+| Turbine Disk | 1 | `"BBB"`, `"BAB"`, `"BBB"`; A `blockSteel`, B turbine blade | crafting (ore dict) | `RustyRailsPartItems#getTurbineDisk` |
+| Turbine Rotor | 1 | `"DDD"`; D turbine disk | crafting | `RustyRailsPartItems#getTurbineRotor` |
+| Signal Lamp | 1 | `"PG "`, `"PYT"`, `"PRS"`; G lime dye, Y yellow dye, R red dye, S redstone (`up.aC`), T `up.aT` (UNSURE), P glass (`amq.bt`) | crafting (ore dict) | `RustyRailsPartItems#getSignalLamp` |
 | Controller Circuit | 1 | `" #S"`, `"BGR"`, `"SRL"`; # `up.bb`, G gold ingot, S wool meta 14, R redstone, B `up.aM`, L `up.aW` meta 4 (UNSURE all) | crafting | `ItemCircuit#registerItem` |
 | Receiver Circuit | 1 | same; S wool meta 13 | crafting | same |
 | Signal Circuit | 1 | same; S wool meta 4 | crafting | same |
 
-Config-driven: old recipes swap in vanilla items when `RailcraftConfig.useOldRecipes()`. Gunpowder recipe with sulfur, saltpeter and charcoal dust is config `recipes.railcraft.misc.gunpowder` (default true).
+Config-driven: old recipes swap in vanilla items when `RustyRailsConfig.useOldRecipes()`. Gunpowder recipe with sulfur, saltpeter and charcoal dust is config `recipes.rustyrails.misc.gunpowder` (default true).
 
 ### 2.5 Items not read yet
 
 - `items/ItemCircuit.java` lines 1-24 and 80-165 (names, metas).
 - `items/ItemGear.java` lines 1-30 (the gear loop).
 - `items/ItemDust.java`, `ItemNugget.java` enum order.
-- `items/RailcraftToolItems.java` lines 200-294: steel helmet recipe rest, chest/legs/boots, sword list, coal coke item (`registerCoalCoke`).
+- `items/RustyRailsToolItems.java` lines 200-294: steel helmet recipe rest, chest/legs/boots, sword list, coal coke item (`registerCoalCoke`).
 - `items/ItemSteel*.java` icons, `ItemSteelHoe`.
 - `liquids/LiquidItems.java`, `LiquidManager.java`: creosote containers, buckets, bottles.
 - `carts/*`: cart items, bore heads (`ItemBoreHead*`), `ItemTunnelBore`, `ItemLocomotive`, `ItemCart`, signal tuner and surveyor (`blocks/signals/ItemSignalTuner.java`, `ItemSignalBlockSurveyor.java`).
 
 ## 3. Recipes outside items
 
-### 3.1 Coke oven (`RailcraftCraftingManager.cokeOven.addRecipe`, `ModuleFactory`)
+### 3.1 Coke oven (`RustyRailsCraftingManager.cokeOven.addRecipe`, `ModuleFactory`)
 
 | Input | Output | Liquid out | Cook ticks | Source |
 |---|---|---|---|---|
-| Coal (`up.m` meta 0) | Coal Coke (`RailcraftToolItems.getCoalCoke`) | Creosote Oil 500 mB | 3000 | `ModuleFactory` line 46 (enabled only if coke oven sub-block is on) |
+| Coal (`up.m` meta 0) | Coal Coke (`RustyRailsToolItems.getCoalCoke`) | Creosote Oil 500 mB | 3000 | `ModuleFactory` line 46 (enabled only if coke oven sub-block is on) |
 | Rubber wood log (IC2, if installed) | Charcoal (`up.m` meta 1) x1 | Creosote Oil 250 mB | 3000 | line 51 |
 | Log (ore-dict `log`, line 313) | Charcoal x1 | Creosote Oil 250 mB | 3000 | line 313 |
 
 Coke oven multi-block: 3x3x3 hollow (lang `gui.tip.coke.oven`).
 Coke oven brick recipe (crafting, 1 item): `"MBM"`, `"BMB"`, `"MBM"`; M sand (`amq.H`), B brick (`up.aH`). Output: Coke Oven Brick (`machine.alpha.coke.oven`).
 
-### 3.2 Blast furnace (`RailcraftCraftingManager.blastFurnace`)
+### 3.2 Blast furnace (`RustyRailsCraftingManager.blastFurnace`)
 
 Fuel: Charcoal (`up.m` meta 1). Blast furnace multi-block 3x4x3 hollow.
-`burnTime` = 1200 by default; it becomes `RailcraftConfig.getSteelCookTime()` when IC2 refined-iron options are set (UNSURE value). `recycleTime = burnTime / 2`.
+`burnTime` = 1200 by default; it becomes `RustyRailsConfig.getSteelCookTime()` when IC2 refined-iron options are set (UNSURE value). `recycleTime = burnTime / 2`.
 
 Recipes are in recipes.md (authoritative) and 2.4. Blast furnace brick recipe (crafting): `"MBM"`, `"BPB"`, `"MBM"`; M `amq.bf` (UNSURE), B nether brick (`amq.bD`), P `up.bx` (UNSURE). Output: Blast Furnace Brick.
 
-### 3.3 Rock crusher (`RailcraftCraftingManager.rockCrusher`, `ModuleFactory` lines 102-241)
+### 3.3 Rock crusher (`RustyRailsCraftingManager.rockCrusher`, `ModuleFactory` lines 102-241)
 
 Multi-block 3x2x2. Recipe item: `"PDP"`, `"DSD"`, `"PDP"`; D `up.n` (UNSURE), P `amq.ac` (UNSURE), S `blockSteel`. Output: 4 Rock Crushers (`getItem(4)`).
 
@@ -484,21 +484,21 @@ Ore: `EnumOre` meta 0 = Sulfur (`ore.sulfur`, texture index 1), meta 1 = Saltpet
 
 ### 4.3 Abyssal stone, quarried stone, firestone
 
-Not in the decompiled Railcraft source (grep of `assets/decompiled/railcraft` for abyssal, quarried and geode: no matches). Not in this port.
+Not in the decompiled RustyRails source (grep of `assets/decompiled/rustyrails` for abyssal, quarried and geode: no matches). Not in this port.
 
 ### 4.4 Loot (chest entries via `LootPlugin.addLoot*`)
 
 | Entry key | Function | Count | Weight (config `loot.*`) | Source |
 |---|---|---|---|---|
-| `tie.wood` | mineshaft | 4-16 | 20 | `RailcraftPartItems` line 199 |
+| `tie.wood` | mineshaft | 4-16 | 20 | `RustyRailsPartItems` line 199 |
 | `steel.ingot` | tool | 5-9 | 10 | line 283 |
-| `tool.crowbar` | tool | 1-1 | 10 | `RailcraftToolItems` line 52 |
+| `tool.crowbar` | tool | 1-1 | 10 | `RustyRailsToolItems` line 52 |
 | `tool.steel.sword` | warrior | 1-1 | 5 | line 92 |
 | `tool.steel.shovel` | tool | 1-1 | 5 | line 114 |
 | `tool.steel.pickaxe` | tool | 1-1 | 5 | line 136 |
 | `tool.steel.axe` | tool | 1-1 | 5 | line 158 |
-| `armor.steel.helmet`/`plate`/`legs`/`boots` | warrior | 1-1 | 5 each | `RailcraftToolItems` lines 201-267 |
-| `fuel.coke` (Coal Coke) | (chance per config) | UNSURE | 20 | `RailcraftToolItems#registerCoalCoke`, not read |
+| `armor.steel.helmet`/`plate`/`legs`/`boots` | warrior | 1-1 | 5 each | `RustyRailsToolItems` lines 201-267 |
+| `fuel.coke` (Coal Coke) | (chance per config) | UNSURE | 20 | `RustyRailsToolItems#registerCoalCoke`, not read |
 | `creosote.bottle` | mineshaft | 4-16 | 20 | `LiquidItems` line 91 |
 | `cart.basic` | mineshaft | 1-1 | 10 | `ModuleCore` line 183 |
 | `cart.chest` | mineshaft | 1-1 | 10 | line 184 |
@@ -506,11 +506,11 @@ Not in the decompiled Railcraft source (grep of `assets/decompiled/railcraft` fo
 | `cart.tnt`, `cart.work`, carts from `ModuleExtras` (`cart.getTag()`) | mineshaft | 1-3 / 1-1 | 5 (tnt), 8 (work) | `ModuleExtras` lines 37, 56 |
 | `steel.block` | tool | 1-1 | 5 | `ModuleFactory` line 255 |
 
-Loot weights are from `RailcraftConfig` defaults (section 5). The "mineshaft" and "tool" functions are `LootPlugin` helpers (not read). Dungeon and blacksmith pools not read.
+Loot weights are from `RustyRailsConfig` defaults (section 5). The "mineshaft" and "tool" functions are `LootPlugin` helpers (not read). Dungeon and blacksmith pools not read.
 
-## 5. Config (`core/RailcraftConfig.java`, 901 lines)
+## 5. Config (`core/RustyRailsConfig.java`, 901 lines)
 
-File: `railcraft.cfg` in the mod config folder. Categories: `anchors`, `auras`, `loot`, `worldgen`, `recipes`, `carts`, `subblocks`, `tweaks.carts`, `tweaks.tracks`, `tweaks.blocks`, `block` (IDs).
+File: `rustyrails.cfg` in the mod config folder. Categories: `anchors`, `auras`, `loot`, `worldgen`, `recipes`, `carts`, `subblocks`, `tweaks.carts`, `tweaks.tracks`, `tweaks.blocks`, `block` (IDs).
 
 | Key | Default | Notes |
 |---|---|---|
@@ -531,11 +531,11 @@ File: `railcraft.cfg` in the mod config folder. Categories: `anchors`, `auras`, 
 | `worldgen.world.generate.sulfur` | true | |
 | `worldgen.world.generate.saltpeter` | true | |
 | `recipes.minecraft.furnace.creosote` | false | adds creosote smelting recipes to the vanilla furnace |
-| `recipes.railcraft.track.useAltRecipes` | false | |
-| `recipes.railcraft.misc.gunpowder` | true | sulfur, saltpeter, charcoal dust gunpowder |
-| `recipes.railcraft.cart.bronze` | true | |
-| `recipes.railcraft.cart.steel` | true | |
-| `recipes.railcraft.cart.furnace` | false | |
+| `recipes.rustyrails.track.useAltRecipes` | false | |
+| `recipes.rustyrails.misc.gunpowder` | true | sulfur, saltpeter, charcoal dust gunpowder |
+| `recipes.rustyrails.cart.bronze` | true | |
+| `recipes.rustyrails.cart.steel` | true | |
+| `recipes.rustyrails.cart.furnace` | false | |
 | `recipes.ic2.macerator.obsidian` | false | |
 | `recipes.ic2.macerator.charcoal` | true | |
 | `recipes.ic2.macerator.ores` | true | |
@@ -560,11 +560,11 @@ File: `railcraft.cfg` in the mod config folder. Categories: `anchors`, `auras`, 
 | `loot.tool.steel.sword`/`shovel`/`pickaxe`/`axe` | 5 each | |
 | `loot.armor.steel.helmet`/`plate`/`legs`/`boots` | 5 each | |
 | `carts.*` | enabled per cart | `cart.tnt`, `cart.pumpkin`, `cart.gift`, `cart.tank`, `cart.bore`, `cart.energy.batbox/mfe/mfsu`, `cart.anchor`, `cart.anchor.personal`, `cart.work`, `cart.track.relayer`, `cart.undercutter`, `cart.loco.steam` (defaults UNSURE) |
-| `maxHighSpeed` | 1.1 | field default in `RailcraftConfig` |
+| `maxHighSpeed` | 1.1 | field default in `RustyRailsConfig` |
 | `minecartTankCapacity` | 16 | field default |
 | `minecartTankFillRate` | 25 | field default |
 
-Not read yet in config: the anchor refuel values (`anchors`), aura categories, `subblocks` defaults, `tweaks.*` values, and the `loadRecipeProperty` lines 288-302 (IC2/Forestry entries past line 288). `RailcraftConfig.java` lines 52-80 and 124-260 not read.
+Not read yet in config: the anchor refuel values (`anchors`), aura categories, `subblocks` defaults, `tweaks.*` values, and the `loadRecipeProperty` lines 288-302 (IC2/Forestry entries past line 288). `RustyRailsConfig.java` lines 52-80 and 124-260 not read.
 
 ## 2.6 Resolved (session 2)
 
@@ -585,14 +585,14 @@ Not read yet in config: the anchor refuel values (`anchors`), aura categories, `
 
 Default stack and durability for items not listed (`c`/`d`/`e` semantics in section 2): see `recipes.md`. Stack size of most parts is the default (UNSURE: 64 or 1).
 
-Config defaults resolved from `core/RailcraftConfig.java` (in addition to section 5): `anchors.delete.anchors` false; `anchors.craftable` true; `anchors.personal.craftable` true; `anchors.print.locations` true; `anchors.fuel.itemID` 368 (ender pearl); `anchors.interact.with.pipes` true; `tweaks.blocks.cartdispenser.delay` 0; `tweaks.blocks.irontank.maxsize` 9 (min 3, max 9); `tweaks.blocks.irontank.allow.stacking` true; `tweaks.blocks.signals.printDebug` false; `tweaks.tracks.launch.force.max` 30 (min 5, max 50); `tweaks.carts.general.maxStackSize` 3 (min 1, max 64); `tweaks.carts.general.breakOnDrop` false; `tweaks.carts.general.collideWithItems` false; `tweaks.carts.general.solid.carts` true; `tweaks.carts.general.register.collision.handler` true; `tweaks.carts.basic.adjustDrag` true; `tweaks.carts.bore.destroyBlocks` false; `tweaks.carts.bore.mineAllBlocks` true; `tweaks.carts.tank.useCustomValues` false (capacity 16, fill rate 25 when false); `carts.*` default true (`loadCartProperty`); `recipes.railcraft.rockCrusher.ores` true; `ic2.refinedIron.steelCookTime` 320; `ic2.refinedIron.disable` and `useSteel` per section 5.
+Config defaults resolved from `core/RustyRailsConfig.java` (in addition to section 5): `anchors.delete.anchors` false; `anchors.craftable` true; `anchors.personal.craftable` true; `anchors.print.locations` true; `anchors.fuel.itemID` 368 (ender pearl); `anchors.interact.with.pipes` true; `tweaks.blocks.cartdispenser.delay` 0; `tweaks.blocks.irontank.maxsize` 9 (min 3, max 9); `tweaks.blocks.irontank.allow.stacking` true; `tweaks.blocks.signals.printDebug` false; `tweaks.tracks.launch.force.max` 30 (min 5, max 50); `tweaks.carts.general.maxStackSize` 3 (min 1, max 64); `tweaks.carts.general.breakOnDrop` false; `tweaks.carts.general.collideWithItems` false; `tweaks.carts.general.solid.carts` true; `tweaks.carts.general.register.collision.handler` true; `tweaks.carts.basic.adjustDrag` true; `tweaks.carts.bore.destroyBlocks` false; `tweaks.carts.bore.mineAllBlocks` true; `tweaks.carts.tank.useCustomValues` false (capacity 16, fill rate 25 when false); `carts.*` default true (`loadCartProperty`); `recipes.rustyrails.rockCrusher.ores` true; `ic2.refinedIron.steelCookTime` 320; `ic2.refinedIron.disable` and `useSteel` per section 5.
 
 Not resolved: `anchors.refuel` and `anchors.personal.refuel` defaults (argument order unclear, UNSURE), `tweaks.tracks.speed.max.speed` default (UNSURE), `tweaks.blocks.signals.update.interval` default (UNSURE), `subblocks` defaults (`loadBlockFeature` default not read).
 
 
 ## Not read yet
 
-- Part 1: `blocks/aesthetics/cube/CrushedObsidian.java`, `blocks/aesthetics/post/BlockPost.java`, `BlockPostMetal.java`, `wall/BlockRailcraftWall.java` (hardness, tool, drop, light); `blocks/machine/TileMachineBase.java` and `BlockMachine.java` (stats); `blocks/detector/BlockDetector.java` (metas, stats); `blocks/signals/EnumSignal.java` lines 1-42 and 56-190 (`getTexture` mapping); `blocks/tracks/BlockTrack.java`, `EnumTrack.java` lines 1-38 and 57-59, `EnumTrackMeta.java`; `blocks/ore/BlockOre.java`.
+- Part 1: `blocks/aesthetics/cube/CrushedObsidian.java`, `blocks/aesthetics/post/BlockPost.java`, `BlockPostMetal.java`, `wall/BlockRustyRailsWall.java` (hardness, tool, drop, light); `blocks/machine/TileMachineBase.java` and `BlockMachine.java` (stats); `blocks/detector/BlockDetector.java` (metas, stats); `blocks/signals/EnumSignal.java` lines 1-42 and 56-190 (`getTexture` mapping); `blocks/tracks/BlockTrack.java`, `EnumTrack.java` lines 1-38 and 57-59, `EnumTrackMeta.java`; `blocks/ore/BlockOre.java`.
 - Part 2: see 2.5.
 - Part 3: see 3.5 and the blast furnace and rock crusher output lists.
 - Part 4: `WorldGenSaltpeter.java` size, vein amount, `WorldGenSulfur.a` branch; biome field meanings; firestone and abyssal stone not searched.

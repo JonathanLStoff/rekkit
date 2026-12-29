@@ -228,7 +228,8 @@ def slice_textures():
         col, row = cell % 16, cell // 16
         path = ASSETS / "textures/item" / f"{item_id}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
-        im.crop((col * 16, row * 16, col * 16 + 16, row * 16 + 16)).save(path)
+        if not path.exists():  # our own art (gen_art.py): never overwrite it with the original
+            im.crop((col * 16, row * 16, col * 16 + 16, row * 16 + 16)).save(path)
 
 
 def write_items():
