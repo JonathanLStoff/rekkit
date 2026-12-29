@@ -541,6 +541,30 @@ def validate_crates(mod_dir: Path) -> None:
         raise ValidationError(str(exc)) from None
 
 
+def validate_registrations(mod_dir: Path) -> None:
+    """What a content file needs the hooks to register too. A recipe `type` of the mod's own without its serializer:
+    the game skips the file. A living entity type without declared attributes: the game logs an error each tick."""
+    mod_id = mod_dir.name
+    hooks = "\n".join(p.read_text(encoding="utf-8") for p in sorted((mod_dir / "hooks" / "src").rglob("*.rs")))
+    code = hooks + "\n".join(p.read_text(encoding="utf-8") for p in sorted((mod_dir / "src").rglob("*.rs")))
+    data = mod_dir / "content" / "data"
+    for path in sorted(data.glob("*/recipe/**/*.json")):
+        recipe = json.loads(path.read_text(encoding="utf-8"))
+        kind = recipe.get("type") if isinstance(recipe, dict) else None
+        if not isinstance(kind, str) or not kind.startswith(f"{mod_id}:"):
+            continue
+        if "recipe_serializer" not in hooks or f'"{kind}"' not in code:
+            raise ValidationError(
+                f"{path}: the hooks register no recipe serializer {kind}, so the game skips this file: in `register`, "
+                f"r.register_recipe_type(\"{kind}\") and r.register_raw_recipe_serializer(\"{kind}\", \"{kind}\")")
+    for path in sorted(data.glob(f"{mod_id}/horizon/entity_type/*.json")):
+        entity = json.loads(path.read_text(encoding="utf-8"))
+        if "item" not in entity and "declare_entity_attributes" not in hooks:  # a thrown one has an item, no attributes
+            print(f"[WARN] {path}: a mob whose hooks never call r.declare_entity_attributes(\"{path.stem}\", "
+                  f"\"{entity.get('template')}\", ...) has no live attributes; the call replaces the file's "
+                  f"\"attributes\", so give it the same values")
+
+
 def validate_registry_toml(mod_dir: Path) -> None:
     reg_path = mod_dir / "horizon-registry.toml"
     if not reg_path.is_file():
@@ -743,6 +767,9 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
         native_files = sorted((mod_dir / "hooks" / "src").rglob("*.rs"))
     else:
         raise ValidationError(f"{mod_id}: needs a hooks/ crate (26.4.1) or a native/ bundle")
+
+    if (mod_dir / "hooks" / "src").is_dir():
+        validate_registrations(mod_dir)
 
     if not (cargo_version == content_manifest["version"] == native_manifest["version"]):
         raise ValidationError(

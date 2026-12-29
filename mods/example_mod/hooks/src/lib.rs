@@ -8,7 +8,14 @@ pub struct ExampleModHooks;
 
 #[mod_api::horizon_mod]
 impl mod_api::Hooks for ExampleModHooks {
-    fn register(&self, _r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
+    fn register(&self, r: &mut dyn Registrar, _ctx: &RegistrationContext) {
+        // A recipe `type` of the mod's own: without both, the game skips `recipe/ender_tune.json`.
+        r.register_recipe_type(ex::ExampleMod::RECIPE_TYPE_TUNE);
+        r.register_raw_recipe_serializer(
+            ex::ExampleMod::RECIPE_TYPE_TUNE,
+            ex::ExampleMod::RECIPE_TYPE_TUNE,
+        );
+    }
 
     fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
         let id = event.stack.item().id(host);
