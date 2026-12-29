@@ -6,15 +6,15 @@ status: open
 priority: low
 labels:
 - mod
-- mod:gravity_gun
+- mod:gravrust_gun
 - needs:rekkit_core
-- path:mods/gravity_gun
+- path:mods/gravrust_gun
 - tier:Std
 - wave:3
 beads_id: rk-8po
 ---
 
-# gravity_gun
+# gravrust_gun
 
 ## Beads import
 
