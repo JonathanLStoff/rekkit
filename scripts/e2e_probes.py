@@ -1109,9 +1109,14 @@ def check(step: dict, reply: dict, variables: dict) -> str | None:
             else:
                 slot = next((d for d in walk(reply) if isinstance(d, dict) and d.get("slot") == c["slot"]), None)
                 slot = (slot or {}).get("stack", slot)  # `menu` nests the item, `inventory` does not
+                none_fits = compare(0.0, c.get("op", "=="), c.get("value", 1), variables)  # "==0": none of that item
                 if not slot or not slot.get("item"):
+                    if none_fits:
+                        return None
                     return f"{what}: slot {c['slot']} is empty ({json.dumps(reply)[:200]})"
                 if not re.fullmatch(c["item"], slot["item"]):
+                    if none_fits:
+                        return None
                     return f"{what}: slot {c['slot']} holds {slot['item']}, expected {c['item']}"
                 got = float(slot.get("count", 1))
             if got is None:
