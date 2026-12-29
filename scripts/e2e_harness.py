@@ -595,6 +595,13 @@ def selectors_apart(command: str) -> list[str]:
     return parts + [command[start:]]
 
 
+def messages(ctl, n: int) -> tuple[int, dict]:
+    """The newest `n` chat lines (newest first), without the clock's own: a counted tick step asks for it many times."""
+    code, reply = ctl("messages", 90, timeout=180)
+    return code, {k: [m for m in v if "The game time is" not in json.dumps(m)][:n] if isinstance(v, list) else v
+                  for k, v in reply.items()}
+
+
 def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mod_id: str = "") -> list[dict]:
     """A contract scenario's steps at origin (ox, oy, oz), on a cleared stone patch. Its steps:
     {"setblock": [dx, dy, dz, block]}, {"command": text}, {"wait": ticks},
@@ -2074,7 +2081,10 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 code, reply = world.run(step)
             else:
                 words = step_words(step, shots)
-                code, reply = ctl(*words, timeout=180)
+                if step["cmd"] == "messages":
+                    code, reply = messages(ctl, int(words[1]))
+                else:
+                    code, reply = ctl(*words, timeout=180)
                 if step["cmd"] == "close" and "use: respawn" in str(reply.get("error")):
                     ctl("respawn")  # the death fails its own scenario, not every one after it
                     ctl("wait", 20)
