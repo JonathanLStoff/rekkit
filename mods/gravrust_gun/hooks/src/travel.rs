@@ -219,12 +219,15 @@ pub fn follow(
     if let Some(thing) = thing
         && is_flying_block(&*host, entity)
     {
-        if crossing::start(host, holder, (thing, entity), there) {
-            log::info!("the block {thing:x} held by {holder:x} is sent after them");
-            trips().reach(holder, Stage::Sent);
-        } else {
-            log::warn!("the block {thing:x} stays behind: what it carries cannot be read");
-            lose(host, player);
+        match crossing::start(host, holder, (thing, entity), there) {
+            Ok(()) => {
+                log::info!("the block {thing:x} held by {holder:x} is sent after them");
+                trips().reach(holder, Stage::Sent);
+            }
+            Err(why) => {
+                log::warn!("the block {thing:x} stays behind: {why}");
+                lose(host, player);
+            }
         }
         return;
     }

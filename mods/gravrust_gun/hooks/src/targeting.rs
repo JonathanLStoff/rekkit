@@ -1,5 +1,6 @@
 //! What the holder looks at, and whether the gun may take it.
 
+use crate::crossing;
 use crate::settings::{EntityMode, Settings, settings};
 use mod_api::*;
 
@@ -138,12 +139,19 @@ fn look(host: &dyn ServerHost, living: EntityRef, range: f64) -> Option<Target> 
     Some(nearest(block, entities))
 }
 
+/// Whether `entity` is a block on its way to another level, which nothing may take or move now.
+pub fn is_crossing(host: &dyn ServerHost, entity: EntityRef) -> bool {
+    // One that crosses was asked for its UUID, so it is known.
+    entity.known_uuid(host).is_some_and(crossing::frozen)
+}
+
 /// Whether the guns may take `entity`, by the settings in force.
 pub fn can_grab(host: &dyn ServerHost, entity: EntityRef) -> bool {
-    entity.kind(host).is_some_and(|kind| {
-        let living = host.living(entity).is_some();
-        grabbable(&kind.id(host), living, &settings())
-    })
+    !is_crossing(host, entity)
+        && entity.kind(host).is_some_and(|kind| {
+            let living = host.living(entity).is_some();
+            grabbable(&kind.id(host), living, &settings())
+        })
 }
 
 fn grabbable(kind: &str, living: bool, settings: &Settings) -> bool {

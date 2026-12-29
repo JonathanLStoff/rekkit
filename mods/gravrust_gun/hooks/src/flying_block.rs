@@ -117,6 +117,18 @@ impl Carrying {
         self.unknown.remove(&id);
     }
 
+    /// For how many ticks the block of `id` was not known.
+    fn missed(&self, id: u32) -> u32 {
+        self.unknown.get(&id).copied().unwrap_or(0)
+    }
+
+    /// `id` takes the place of one whose block was not known for `ticks`: the count goes on.
+    fn go_on_missing(&mut self, id: u32, ticks: u32) {
+        if ticks > 0 {
+            self.unknown.insert(id, ticks);
+        }
+    }
+
     /// One more tick in which the block of `id` is not known: how many there were.
     fn miss(&mut self, id: u32) -> u32 {
         let ticks = self.unknown.entry(id).or_default();
@@ -421,7 +433,9 @@ pub fn bring(
 ) -> Option<EntityRef> {
     let cargo = cargo(host, entity)?;
     let copy = spawn_copy(host, level, at, cargo)?;
+    let missed = carrying().missed(entity.id());
     if confirm(host, copy) && discard(host, entity) {
+        carrying().go_on_missing(copy.id(), missed);
         return Some(copy);
     }
     copy.discard(host);
@@ -1124,6 +1138,14 @@ mod tests {
         assert_eq!(carrying.miss(40), 3);
         carrying.known(40);
         assert_eq!(carrying.miss(40), 1);
+        // Brought to its holder as another entity, it waits on.
+        carrying.miss(40);
+        let missed = carrying.missed(40);
+        carrying.forget(Some(1), 40);
+        carrying.go_on_missing(50, missed);
+        assert_eq!(carrying.miss(50), 3);
+        carrying.go_on_missing(51, carrying.missed(52));
+        assert_eq!(carrying.miss(51), 1);
     }
 
     #[test]

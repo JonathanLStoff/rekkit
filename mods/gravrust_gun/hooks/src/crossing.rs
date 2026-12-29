@@ -56,6 +56,22 @@ impl Crossings {
         })
     }
 
+    /// Adds `new`, unless one of the same block is under way: with two, each would leave a copy. One
+    /// that has not begun only gives way, for its holder lost the block to the new one's.
+    fn add(&mut self, new: Crossing) -> bool {
+        if self.frozen(new.old) {
+            return false;
+        }
+        self.end_waiting(new.old);
+        self.0.push(new);
+        true
+    }
+
+    fn end_waiting(&mut self, old: u128) {
+        self.0
+            .retain(|crossing| crossing.old != old || crossing.phase != Phase::Waiting);
+    }
+
     fn reach(&mut self, old: u128, phase: Phase) {
         for crossing in &mut self.0 {
             if crossing.old == old {
@@ -115,25 +131,22 @@ pub fn abort(holder: u128) {
     crossings().abort(holder);
 }
 
-/// Sends the block in flight `old`, held by `holder`, to the level `to`. False when what it
-/// carries cannot be read.
+/// Sends the block in flight `old`, held by `holder`, to the level `to`, or says why not.
 pub fn start(
     host: &mut dyn ServerHost,
     holder: u128,
     (old, entity): (u128, EntityRef),
     to: LevelRef,
-) -> bool {
-    let Some(cargo) = flying_block::cargo(host, entity) else {
-        return false;
-    };
-    crossings().0.push(Crossing {
+) -> Result<(), &'static str> {
+    let cargo = flying_block::cargo(host, entity).ok_or("what it carries cannot be read")?;
+    let added = crossings().add(Crossing {
         holder,
         old,
         to: to.dimension(),
         cargo,
         phase: Phase::Waiting,
     });
-    true
+    added.then_some(()).ok_or("it is on its way already")
 }
 
 /// What became of a crossing in a level's tick.
@@ -269,6 +282,25 @@ mod tests {
             assert_eq!(crossings.frozen(OLD), old, "{phase:?}");
             assert_eq!(crossings.frozen(COPY), copy, "{phase:?}");
         }
+    }
+
+    #[test]
+    fn a_block_under_way_is_not_sent_a_second_time() {
+        let bob = || at(Phase::Waiting).0.remove(0);
+        for phase in [Phase::Copied(COPY), Phase::Confirmed(COPY)] {
+            let mut crossings = at(phase);
+            assert!(!crossings.add(bob()));
+            assert_eq!(crossings.0.len(), 1);
+            assert_eq!(crossings.0[0].phase, phase);
+        }
+        // Bob took the block before Ann's crossing began: only his takes place.
+        let mut crossings = at(Phase::Waiting);
+        assert!(crossings.add(Crossing { holder: 2, ..bob() }));
+        assert_eq!(crossings.0.len(), 1);
+        assert!(crossings.of_holder(2));
+        // The copy goes on once it counts.
+        let mut crossings = at(Phase::Confirmed(COPY));
+        assert!(crossings.add(Crossing { old: COPY, ..bob() }));
     }
 
     #[test]
