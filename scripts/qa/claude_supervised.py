@@ -11,6 +11,7 @@ Exit codes:
   45  stdin is not an interactive terminal/console (caller should fall back to `-p` mode)
   46  max compactions reached (rotate to fresh pass before compaction amnesia)
   47  max assistant turns reached (rotate to fresh pass to keep Opus context lean)
+  48  max wall-clock pass minutes reached (rotate to fresh pass before subagents bloat)
   130 interrupted (SIGINT/SIGTERM)
   otherwise: claude's own exit code
 """
@@ -196,6 +197,7 @@ def main() -> int:
     ap.add_argument("--pass-start", type=int, default=0)
     ap.add_argument("--max-compactions", type=int, default=2)
     ap.add_argument("--max-turns", type=int, default=120)
+    ap.add_argument("--max-minutes", type=int, default=0)
     ap.add_argument("claude_args", nargs=argparse.REMAINDER)
     args = ap.parse_args()
 
@@ -213,6 +215,7 @@ def main() -> int:
 
     projects_dir = pathlib.Path.home() / ".claude" / "projects"
     session_id = str(uuid.uuid4())
+    started_at = float(args.pass_start) if args.pass_start > 0 else time.time()
     proc = subprocess.Popen([claude_bin, "--session-id", session_id, *cmd_args])
 
     def _on_sig(_signum, _frame):
@@ -254,6 +257,12 @@ def main() -> int:
                 if (now - active_mtime) >= args.idle_seconds and not busy:
                     stop_proc(proc)
                     return 43
+                if args.max_minutes > 0:
+                    elapsed_s = now - started_at
+                    cap_s = args.max_minutes * 60
+                    if (elapsed_s >= cap_s and sub_quiet) or elapsed_s >= cap_s + 600:
+                        stop_proc(proc)
+                        return 48
                 if args.max_compactions > 0 or args.max_turns > 0:
                     compactions, turns = session_stats(log_path)
                     # Rotate as soon as caps are reached and no Haiku subagent is mid-batch (or unconditionally at hard cap).

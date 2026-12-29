@@ -6,7 +6,9 @@
 # (scripts/checkout.py). REKKIT_BUILD_ROOT overrides the home.
 set -u; cd "$(dirname "$0")/../.."
 PY=$(scripts/fleet/python.sh) || { echo "Python 3.11+ is needed (scripts/fleet/python.sh)"; exit 1; }  # plain `python` can be older
-case ",${REKKIT_LOCKS_HELD:-}," in *,horizon,*) ;; *) exec "$PY" scripts/checkout.py build -- bash scripts/qa/native_build.sh "$@" ;; esac
+_LOCK_MODE="build"
+[ "${REKKIT_BUILD_QUIET:-0}" = "1" ] && _LOCK_MODE="quiet"
+case ",${REKKIT_LOCKS_HELD:-}," in *,horizon,*) ;; *) exec "$PY" scripts/checkout.py "$_LOCK_MODE" -- bash scripts/qa/native_build.sh "$@" ;; esac
 t(){ s=$SECONDS; echo "## $*"; "$@"; r=$?; echo "## exit=$r $((SECONDS-s))s"; return $r; }
 MOD=${1:?Usage: scripts/qa/native_build.sh MOD [TAG]}
 BUILD_ROOT="${REKKIT_BUILD_ROOT:-$([ -d /x/rekkit-build ] && echo "X:/rekkit-build" || "$PY" scripts/checkout.py path target/rekkit-build)}"

@@ -556,6 +556,12 @@ def main() -> int:
             ],
             env=env, check=True,
         )
+        if args.ready and open_prs[0].get("draft"):
+            subprocess.run(
+                ["gh", "pr", "ready", pr_num, "--repo", UPSTREAM_REPO],
+                env=env, check=True,
+            )
+            print(f"Marked existing PR #{pr_num} ready for review on {UPSTREAM_REPO}")
         print(f"Updated existing PR #{pr_num} on {UPSTREAM_REPO}: {pr_url}")
     else:
         create_cmd = [

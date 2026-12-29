@@ -10,13 +10,14 @@ LEAF_MODEL="${SWARM_LEAF_MODEL:-sonnet}"
 TOPOLOGY="${SWARM_TOPOLOGY:-default}"
 AGENT_TEAMS="${SWARM_TEAMS:-1}"
 EFFORT="${SWARM_EFFORT:-medium}"
-WORKER_EFFORT="${SWARM_WORKER_EFFORT:-high}"
-LEAF_EFFORT="${SWARM_LEAF_EFFORT:-high}"
+WORKER_EFFORT="${SWARM_WORKER_EFFORT:-medium}"
+LEAF_EFFORT="${SWARM_LEAF_EFFORT:-medium}"
 MAX_SUBAGENTS="${SWARM_MAX_SUBAGENTS:-4}"
 MAX_LEAVES="${SWARM_MAX_LEAVES:-2}"
 CONCURRENT_MODS="${SWARM_CONCURRENT_MODS:-1}"
 MAX_COMPACTIONS="${SWARM_MAX_COMPACTIONS:-2}"
 MAX_TURNS="${SWARM_MAX_TURNS:-120}"
+MAX_MINUTES="${SWARM_MAX_MINUTES:-0}"
 MAX_PASSES=0
 MAX_CONSECUTIVE_ERRORS=6
 IDLE_SECONDS=180
@@ -46,6 +47,7 @@ while [ $# -gt 0 ]; do
     --concurrent-mods) CONCURRENT_MODS="$2"; shift 2 ;;
     --max-compactions) MAX_COMPACTIONS="$2"; shift 2 ;;
     --max-turns) MAX_TURNS="$2"; shift 2 ;;
+    --max-minutes) MAX_MINUTES="$2"; shift 2 ;;
     --agent-teams) AGENT_TEAMS=1; shift ;;
     --no-agent-teams) AGENT_TEAMS=0; shift ;;
     --max-passes) MAX_PASSES="$2"; shift 2 ;;
@@ -124,6 +126,8 @@ if [ "$TOPOLOGY" = "workmax" ]; then
   export CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=2
   export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=0
   export CLAUDE_CODE_SUBAGENT_EFFORT="$WORKER_EFFORT"
+  export REKKIT_GAMES="${REKKIT_GAMES:-2}"
+  export REKKIT_BUILD_QUIET="${REKKIT_BUILD_QUIET:-1}"
   unset CLAUDE_CODE_SUBAGENT_MODEL CLAUDE_CODE_SUBAGENT_MODEL_FORCE
   AGENTS_JSON="$("$PYTHON" - "$AGENT_MODEL" "$WORKER_EFFORT" "$LEAF_MODEL" "$LEAF_EFFORT" "$MAX_LEAVES" <<'PY'
 import json, sys
@@ -131,19 +135,20 @@ w_model, w_effort, l_model, l_effort, max_leaves = sys.argv[1:6]
 spec = {
     "opus-worker": {
         "description": (
-            f"Opus ({w_effort}) mod slice lead. Owns one disjoint mod slice/bead, implements complex Rust/hooks, "
-            f"and may spawn up to {max_leaves} concurrent sonnet-worker leaf subagents."
+            f"Opus ({w_effort}) mod slice lead. Owns ONE scoped mod slice/bead (<=50 turns / 160k ctx), "
+            f"implements complex Rust/hooks, and offloads bulk JSON/Python/Java/mechanical fixes to up to {max_leaves} sonnet-worker leaves."
         ),
         "model": w_model,
         "effort": w_effort,
         "prompt": (
-            f"You are an Opus {w_effort}-effort slice lead in Rekkit workmax mode. "
+            f"You are an Opus {w_effort}-effort slice lead in Rekkit workmax mode (hard cap: 50 turns / 160k context — finish one scoped slice and return). "
             "Edit ONLY the assigned mod paths (mods/<id>/ and planning/mods/<id>*). "
             "NEVER edit crates/rekkit_core/, crates/rekkit_hooks/, or horizon/ — report any needed shared core/hooks "
             "additions back to the Fable 5.2 orchestrator. "
-            f"You may spawn at most {max_leaves} concurrent subagent_type='sonnet-worker' background leaf workers "
+            f"ALWAYS delegate bulk content/contract JSONs, Python generator scripts, Java method reads, procedural art batches, and mechanical clippy/test fixes to up to {max_leaves} concurrent subagent_type='sonnet-worker' background leaf workers "
             "(disjoint files, <=25 turns each, no make fleet-task beads for leaves). "
-            "If assigned a bead, write target/fleet/inbox/<bead>.json before returning."
+            "NEVER run sleep/ps/tail polling loops: run native_build.sh, try.py, run_part.py, or python scripts/checkout.py build|quiet directly in foreground (OS locks queue builds and games automatically). "
+            "If assigned a bead, run `make fleet-task BEAD=<bead> ROLE=<role>` first and write target/fleet/inbox/<bead>.json before returning."
         ),
     },
     "sonnet-worker": {
@@ -155,9 +160,9 @@ spec = {
         "effort": l_effort,
         "disallowedTools": ["Agent", "Task"],
         "prompt": (
-            f"You are a Sonnet {l_effort}-effort leaf worker in Rekkit workmax mode. "
+            f"You are a Sonnet {l_effort}-effort leaf worker in Rekkit workmax mode (hard cap: 25 turns / 120k context). "
             "Edit ONLY the exact disjoint file paths your parent opus-worker assigned. "
-            "NEVER spawn subagents, NEVER claim make fleet-task beads or run issuectl, and NEVER edit "
+            "NEVER spawn subagents, NEVER claim make fleet-task beads or run issuectl, NEVER run sleep/ps polling loops, and NEVER edit "
             "crates/rekkit_core/, crates/rekkit_hooks/, or horizon/. Batch tool calls and finish within 25 turns."
         ),
     },
@@ -393,7 +398,7 @@ if [ "$DRY_RUN" = 1 ]; then
     echo "  active_mod=${INITIAL_MOD:-<none>}"
   fi
   echo "  prompt_file=$PROMPT_FILE"
-  echo "  rotate_after=compactions:$MAX_COMPACTIONS, turns:$MAX_TURNS"
+  echo "  rotate_after=compactions:$MAX_COMPACTIONS, turns:$MAX_TURNS, minutes:$MAX_MINUTES"
   echo "  rekkit_flat=$REKKIT_FLAT"
   echo "  cargo_target_dir=${CARGO_TARGET_DIR:-<default>}"
   echo "  needs_live=$(tr '\n' ' ' <"$NEEDS_LIVE_FILE" | sed 's/ *$//')"
@@ -498,8 +503,8 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
     [ -n "$AGENTS_JSON" ] && claude_args=(--agents "$AGENTS_JSON" "${claude_args[@]}")
     claude_args+=(-- "$launch_prompt")
 
-    log "Remote Control enabled (foreground TTY supervisor). Watchdog idle=${IDLE_SECONDS}s, rotate=(compactions=$MAX_COMPACTIONS, turns=$MAX_TURNS), stop=$STOP_CLOCK."
-    sup_args=(--idle-seconds "$IDLE_SECONDS" --stop-epoch "$STOP_EPOCH" --pass-start "$pass_start" --max-compactions "$MAX_COMPACTIONS" --max-turns "$MAX_TURNS")
+    log "Remote Control enabled (foreground TTY supervisor). Watchdog idle=${IDLE_SECONDS}s, rotate=(compactions=$MAX_COMPACTIONS, turns=$MAX_TURNS, minutes=$MAX_MINUTES), stop=$STOP_CLOCK."
+    sup_args=(--idle-seconds "$IDLE_SECONDS" --stop-epoch "$STOP_EPOCH" --pass-start "$pass_start" --max-compactions "$MAX_COMPACTIONS" --max-turns "$MAX_TURNS" --max-minutes "$MAX_MINUTES")
     [ "$UNTIL_LIMIT" = 1 ] && sup_args+=(--until-limit)
 
     "$PYTHON" "$ROOT/scripts/qa/claude_supervised.py" "${sup_args[@]}" -- "${claude_args[@]}"
@@ -531,6 +536,11 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
         ;;
       47)
         log "Pass #$run reached turn cap ($MAX_TURNS). Rotating to a fresh pass to keep Opus context lean."
+        restarted_for_idle=1
+        exit_code=0
+        ;;
+      48)
+        log "Pass #$run reached wall-clock cap (${MAX_MINUTES}m). Rotating to a fresh pass to keep subagent contexts lean."
         restarted_for_idle=1
         exit_code=0
         ;;

@@ -515,14 +515,15 @@ WORKMAX_ORCH_MODEL           ?= claude-fable-5-2
 WORKMAX_WORKER_MODEL         ?= opus
 WORKMAX_LEAF_MODEL           ?= sonnet
 WORKMAX_EFFORT               ?= high
-WORKMAX_WORKER_EFFORT        ?= high
-WORKMAX_LEAF_EFFORT          ?= high
+WORKMAX_WORKER_EFFORT        ?= medium
+WORKMAX_LEAF_EFFORT          ?= medium
 WORKMAX_MAX_WORKERS          ?= 3
 WORKMAX_MAX_LEAVES           ?= 2
 WORKMAX_MODS                 ?= 3
 WORKMAX_IDLE_SEC             ?= 300
 WORKMAX_MAX_COMPACTIONS      ?= $(SWARM_MAX_COMPACTIONS)
 WORKMAX_MAX_TURNS            ?= $(SWARM_MAX_TURNS)
+WORKMAX_MAX_MINUTES          ?= 120
 WORKMAX_PASSES               ?= $(SWARM_PASSES)
 WORKMAX_ASSETS_ORCH_MODEL    ?= claude-opus-5-6
 WORKMAX_ASSETS_AGENT_MODEL   ?= sonnet
@@ -580,6 +581,7 @@ swarm-max:
 		--concurrent-mods "$(WORKMAX_MODS)" \
 		--max-compactions "$(WORKMAX_MAX_COMPACTIONS)" \
 		--max-turns "$(WORKMAX_MAX_TURNS)" \
+		--max-minutes "$(WORKMAX_MAX_MINUTES)" \
 		--asset-tool "$(ASSET_TOOL)" \
 		$(if $(MOD),--mod "$(MOD)",) \
 		$(if $(MODS),--mods "$(MODS)",) \
@@ -641,6 +643,7 @@ workmax:
 		--idle-seconds "$(WORKMAX_IDLE_SEC)" \
 		--max-compactions "$(WORKMAX_MAX_COMPACTIONS)" \
 		--max-turns "$(WORKMAX_MAX_TURNS)" \
+		--max-minutes "$(WORKMAX_MAX_MINUTES)" \
 		--assets-orch-model "$(WORKMAX_ASSETS_ORCH_MODEL)" \
 		--assets-agent-model "$(WORKMAX_ASSETS_AGENT_MODEL)" \
 		--assets-effort "$(WORKMAX_ASSETS_EFFORT)" \

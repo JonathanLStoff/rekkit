@@ -43,7 +43,7 @@ on:
       registry_pr_ready:
         description: "Open registry PRs as ready for review instead of draft"
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -311,7 +311,7 @@ jobs:
           PLAN_MODE: ${{ needs.plan.outputs.mode }}
           HORIZON_MODS_PR_TOKEN: ${{ secrets.HORIZON_MODS_PR_TOKEN }}
           AUTO_OPEN_REGISTRY_PR: ${{ inputs.open_registry_pr || vars.AUTO_OPEN_REGISTRY_PR }}
-          REGISTRY_PR_READY: ${{ inputs.registry_pr_ready || vars.REGISTRY_PR_READY }}
+          REGISTRY_PR_READY: ${{ inputs.registry_pr_ready != '' && inputs.registry_pr_ready || vars.REGISTRY_PR_READY || 'true' }}
         run: |
           art="target/release-artifacts/${ID}-${VERSION}.hmod"
           args=(--mod "$ID" --artifact "$art" --release-tag "$ID" --repo "$REPO_SLUG")
@@ -325,7 +325,7 @@ jobs:
               args+=(--dry-run)
             elif [ -n "$HORIZON_MODS_PR_TOKEN" ]; then
               args+=(--open-pr)
-              [ "$REGISTRY_PR_READY" = "true" ] && args+=(--ready)
+              [ "${REGISTRY_PR_READY:-true}" != "false" ] && args+=(--ready)
             else
               echo "::warning::Horizon registry PR auto-open is active (${PLAN_MODE}), but secret HORIZON_MODS_PR_TOKEN is not set. Running dry-run preview only."
               args+=(--dry-run)

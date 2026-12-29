@@ -29,6 +29,7 @@ CONCURRENT_MODS=""
 IDLE_SECONDS=""
 MAX_COMPACTIONS=""
 MAX_TURNS=""
+MAX_MINUTES=""
 REMOTE_ARG=""
 ASSETS_ORCH_MODEL=""
 ASSETS_AGENT_MODEL=""
@@ -54,6 +55,7 @@ while [ $# -gt 0 ]; do
     --idle-seconds) IDLE_SECONDS="$2"; shift 2 ;;
     --max-compactions) MAX_COMPACTIONS="$2"; shift 2 ;;
     --max-turns) MAX_TURNS="$2"; shift 2 ;;
+    --max-minutes) MAX_MINUTES="$2"; shift 2 ;;
     --remote-control) REMOTE_ARG="--remote-control"; shift ;;
     --no-remote-control) REMOTE_ARG="--no-remote-control"; shift ;;
     --assets-orch-model) ASSETS_ORCH_MODEL="$2"; shift 2 ;;
@@ -75,14 +77,15 @@ if [ "$MODE" = "workmax" ]; then
   WORKER_MODEL="${WORKER_MODEL:-opus}"
   LEAF_MODEL="${LEAF_MODEL:-sonnet}"
   EFFORT="${EFFORT:-high}"
-  WORKER_EFFORT="${WORKER_EFFORT:-high}"
-  LEAF_EFFORT="${LEAF_EFFORT:-high}"
+  WORKER_EFFORT="${WORKER_EFFORT:-medium}"
+  LEAF_EFFORT="${LEAF_EFFORT:-medium}"
   MAX_WORKERS="${MAX_WORKERS:-3}"
   MAX_LEAVES="${MAX_LEAVES:-2}"
   CONCURRENT_MODS="${CONCURRENT_MODS:-3}"
   IDLE_SECONDS="${IDLE_SECONDS:-300}"
   MAX_COMPACTIONS="${MAX_COMPACTIONS:-2}"
   MAX_TURNS="${MAX_TURNS:-120}"
+  MAX_MINUTES="${MAX_MINUTES:-120}"
   ASSETS_ORCH_MODEL="${ASSETS_ORCH_MODEL:-claude-opus-5-6}"
   ASSETS_AGENT_MODEL="${ASSETS_AGENT_MODEL:-sonnet}"
   ASSETS_EFFORT="${ASSETS_EFFORT:-high}"
@@ -176,6 +179,7 @@ build_swarm_args() {
       --idle-seconds "$IDLE_SECONDS"
       --max-compactions "$MAX_COMPACTIONS"
       --max-turns "$MAX_TURNS"
+      --max-minutes "$MAX_MINUTES"
     )
   else
     SWARM_ARGS+=(--stop-on-mod-complete)

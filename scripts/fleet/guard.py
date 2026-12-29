@@ -250,6 +250,16 @@ TASK_TOKENS = 200_000  # a role subagent's context budget; past it, it reports a
 # performance.md: a "200k" ticket billed 1.5M over 46 turns). So a subagent also wraps up past these.
 TASK_BILLED = int(os.environ.get("REKKIT_TASK_BILLED") or 500_000)
 TASK_TURNS = int(os.environ.get("REKKIT_TASK_TURNS") or 60)  # model calls; context (TASK_TOKENS) is what bloats
+WORKMAX_WORKER_TOKENS = int(os.environ.get("REKKIT_WORKMAX_WORKER_TOKENS") or 160_000)
+WORKMAX_WORKER_BILLED = int(os.environ.get("REKKIT_WORKMAX_WORKER_BILLED") or 600_000)
+WORKMAX_WORKER_TURNS = int(os.environ.get("REKKIT_WORKMAX_WORKER_TURNS") or 50)
+WORKMAX_LEAF_TOKENS = int(os.environ.get("REKKIT_WORKMAX_LEAF_TOKENS") or 120_000)
+WORKMAX_LEAF_TURNS = int(os.environ.get("REKKIT_WORKMAX_LEAF_TURNS") or 25)
+SLEEP_POLL = re.compile(
+    r"(?:^|[;&|]\s*)sleep\s+\d+(?:\s*(?:&&|;)\s*(?:ps|pgrep|tasklist|tail|head|wc|ls|cat|Get-Process)\b|\s*$)"
+    r"|\bwhile\b[^;\n]*\bsleep\s+\d+",
+    re.I | re.M,
+)
 # What a subagent over budget may still do: write its progress notes and its report.
 WRAP_UP = re.compile(r"target/fleet/(?:inbox|progress)/")
 
@@ -356,26 +366,38 @@ def context_tokens(payload: dict) -> int | None:
 
 
 def over_budget(payload: dict, session: "Session", text: str) -> str | None:
-    """A role subagent past TASK_TOKENS of context, TASK_BILLED billed or TASK_TURNS turns may only wrap up:
-    notes, then a partial report."""
-    if not session.tasks or session.fleet or WRAP_UP.search(text):
+    """A role subagent (or any workmax subagent, even without `make fleet-task`) past its context,
+    billed-token, or turn cap may only wrap up: notes, then report/return."""
+    is_workmax_sub = SWARM_TOPOLOGY == "workmax" and bool(payload.get("agent_id")) and not session.fleet
+    if (not session.tasks and not is_workmax_sub) or session.fleet or WRAP_UP.search(text):
         return None
+    if is_workmax_sub and not session.tasks:
+        agent_type = str(payload.get("agent_type") or session.role or "").strip().lower()
+        is_leaf = agent_type == "sonnet-worker"
+        tok_cap = WORKMAX_LEAF_TOKENS if is_leaf else WORKMAX_WORKER_TOKENS
+        turn_cap = WORKMAX_LEAF_TURNS if is_leaf else WORKMAX_WORKER_TURNS
+        billed_cap = TASK_BILLED if is_leaf else WORKMAX_WORKER_BILLED
+    else:
+        tok_cap, turn_cap, billed_cap = TASK_TOKENS, TASK_TURNS, TASK_BILLED
     why = None
     used = context_tokens(payload)
-    if used is not None and used > TASK_TOKENS:
-        why = f"{used:,} tokens of context, of {TASK_TOKENS:,}"
+    if used is not None and used > tok_cap:
+        why = f"{used:,} tokens of context, of {tok_cap:,}"
     elif (sums := billed_so_far(payload, session)) is not None:
         billed, turns = sums
-        if billed > TASK_BILLED:
-            why = f"{billed:,} tokens billed over {turns} turns, of {TASK_BILLED:,}"
-        elif turns > TASK_TURNS:
-            why = f"{turns} turns, of {TASK_TURNS}"
+        if billed > billed_cap:
+            why = f"{billed:,} tokens billed over {turns} turns, of {billed_cap:,}"
+        elif turns > turn_cap:
+            why = f"{turns} turns, of {turn_cap}"
     if not why:
         return None
-    task_list = ", ".join(session.tasks)
-    return (f"Token budget reached ({why}): stop working now. Append what you finished to "
-            f"target/fleet/progress/<bead>.md, then write your report for {task_list} with status partial, "
-            "listing exactly what is left; the conductor gives the rest to a fresh agent or splits the ticket.")
+    if session.tasks:
+        task_list = ", ".join(session.tasks)
+        return (f"Token budget reached ({why}): stop working now. Append what you finished to "
+                f"target/fleet/progress/<bead>.md, then write your report for {task_list} with status partial, "
+                "listing exactly what is left; the conductor gives the rest to a fresh agent or splits the ticket.")
+    return (f"Workmax subagent budget reached ({why}): stop working now and return a concise handoff summary "
+            "(done, files touched, exact next step) so the orchestrator spawns a fresh worker instead of bloating context.")
 
 
 # ---------------------------------------------------------------- token waste (fix-plan A1-A3)
@@ -584,6 +606,10 @@ def check_shell(payload: dict) -> str | None:
         session.save()
     if budget := over_budget(payload, session, text):
         return budget
+    if SWARM_TOPOLOGY == "workmax" and payload.get("agent_id") and not session.fleet and SLEEP_POLL.search(text):
+        return ("Refused (sleep/ps/tail polling loop wastes Opus turns): run `scripts/qa/native_build.sh`, "
+                "`scripts/qa/try.py`, `scripts/qa/run_part.py`, or `python scripts/checkout.py build|quiet -- ...` "
+                "directly in the foreground — OS file locks queue builds and games (REKKIT_GAMES=2) automatically with 0 extra turns.")
     # A session that conducts keeps the conductor's rights even if a subagent shares its id.
     if session.tasks and not session.fleet and ISSUECTL_CMD.search(text):
         return ("Role subagents do not use the issue tracker (not even to read or for --help): your bead and what it needs "
@@ -641,9 +667,12 @@ def check_spawn(payload: dict) -> str | None:
         if str(role).strip().lower() != want:
             if payload.get("agent_id"):
                 return ("workmax tier guard: opus-worker subagents may only spawn subagent_type='sonnet-worker' "
-                        "(up to 2 concurrent Sonnet high leaf workers; sonnet-worker cannot spawn grandchildren).")
+                        "(up to 2 concurrent Sonnet leaf workers; sonnet-worker cannot spawn grandchildren).")
             return ("workmax tier guard: the Fable 5.2 root orchestrator may only spawn subagent_type='opus-worker' "
-                    "(up to 3 concurrent Opus high workers; each opus-worker spawns its own sonnet-worker leaves).")
+                    "(up to 3 concurrent Opus workers; each opus-worker spawns its own sonnet-worker leaves).")
+        if not payload.get("agent_id") and args.get("run_in_background") is not True:
+            return ("workmax guard: pass run_in_background=true on every opus-worker Agent call so all 3 slots "
+                    "run as an event-driven sliding window instead of a synchronized foreground wave.")
     session = Session(payload)
     found = sorted(set(BEAD_ID.findall(prompt)))
     busy = [b for b in running_tasks() if b not in found]
