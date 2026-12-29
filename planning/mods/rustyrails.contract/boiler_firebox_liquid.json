@@ -1,0 +1,186 @@
+{
+  "id": "boiler_firebox_liquid",
+  "name": "Liquid Fueled Firebox",
+  "java": "BlockMachine beta (machine.beta.boiler.firebox.liquid)",
+  "faces": {
+    "bottom": "rustyrails/client/textures/machines.png#115",
+    "top": "rustyrails/client/textures/machines.png#115",
+    "side": "rustyrails/client/textures/machines.png#116"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Liquid Fueled Firebox",
+    "slots": [
+      [
+        143,
+        21
+      ],
+      [
+        143,
+        56
+      ]
+    ]
+  },
+  "shape": "full",
+  "facing": "none",
+  "scenarios": [
+    {
+      "for": [
+        "boiler_firebox_liquid"
+      ],
+      "name": "boiler_firebox_liquid: keeps its water through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps its water through a chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustyrails:boiler_firebox_liquid"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "rustyrails:boiler_tank_pressure_low"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            2,
+            "minecraft:water_bucket",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            2,
+            "water[^a-z]+1000"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "boiler_firebox_liquid"
+      ],
+      "name": "boiler_firebox_liquid: creosote in the liquid firebox burns and its water turns to steam (3)",
+      "level": 3,
+      "covers": [
+        "creosote in the liquid firebox burns and its water turns to steam"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustyrails:boiler_firebox_liquid"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "rustyrails:boiler_tank_pressure_low"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "minecraft:water_bucket",
+          "count": 1
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "insert": [
+            2,
+            1,
+            2,
+            "rustyrails:creosote_bucket",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "lit[^a-z]+true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick sprint 2400"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2405
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            2,
+            "steam[^a-z0-9]+[1-9]"
+          ]
+        }
+      ]
+    }
+  ]
+}

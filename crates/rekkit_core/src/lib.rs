@@ -15,6 +15,7 @@
 //!   [`FrequencyKey`], and [`ChannelOwner`].
 //! - [`multiblock`]: [`MultiblockShape`] validation for solid and hollow 3D structures.
 //! - [`hooks`]: Horizon `NATIVE_HOOKS_API = 40` mirror structs and [`HorizonNativeMod`] trait.
+//! - [`pipe`]: BuildCraft-style item, liquid and power pipes (what joins, what travels) and MJ in a machine.
 //! - [`util`]: Deterministic [`XorShift64`] RNG and [`TickTimer`].
 
 use serde::{Deserialize, Serialize};
@@ -253,7 +254,7 @@ pub mod energy {
         }
     }
 
-    /// Minecraft Joules (`MJ`) energy buffer for BuildRust, Thermal Expansion, Forestry, and Railcraft.
+    /// Minecraft Joules (`MJ`) energy buffer for BuildRust, Thermal Expansion, Forestry, and RustyRails.
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     pub struct MjBuffer {
         pub stored_mj: f64,
@@ -428,7 +429,7 @@ pub mod energy {
     pub enum EnergyUnit {
         /// InrustrialCraft 2 Energy Unit (`1 MJ = 2.5 EU`).
         EU,
-        /// BuildRust / Thermal Expansion / Forestry / Railcraft Minecraft Joule (`1 MJ = 2.5 EU`).
+        /// BuildRust / Thermal Expansion / Forestry / RustyRails Minecraft Joule (`1 MJ = 2.5 EU`).
         MJ,
         /// Applied Energistics Unit (`1 EU = 2 AE`, `1 MJ = 5 AE`).
         AE,
@@ -1574,7 +1575,7 @@ pub mod multiblock {
     #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
     pub enum MultiblockShape {
         /// Every block in `[0..width, 0..height, 0..depth]` must equal `block_id`
-        /// (e.g. Railcraft 3x3x3 Coke Oven, Forestry 3x3x3 Alveary).
+        /// (e.g. RustyRails 3x3x3 Coke Oven, Forestry 3x3x3 Alveary).
         SolidCuboid {
             width: i32,
             height: i32,
@@ -1583,7 +1584,7 @@ pub mod multiblock {
         },
         /// Outer shell blocks must be in `shell_ids`, while interior `[1..width-1, 1..height-1, 1..depth-1]`
         /// must be empty (`None` or `"minecraft:air"`) or in `interior_ids`
-        /// (e.g. Railcraft 3x3x4 Blast Furnace, Iron/Steel Tanks, AE1 Molecular Assembler Chamber).
+        /// (e.g. RustyRails 3x3x4 Blast Furnace, Iron/Steel Tanks, AE1 Molecular Assembler Chamber).
         HollowCuboid {
             width: i32,
             height: i32,
@@ -1906,3 +1907,5 @@ pub mod util {
         }
     }
 }
+
+pub mod pipe;

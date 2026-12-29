@@ -28,6 +28,29 @@ impl<'a> Page<'a> {
         page
     }
 
+    /// As `new`, for a 512 by 512 sheet: the original draws those at half size.
+    pub fn new_half(
+        draw: &'a mut dyn DrawContext,
+        origin: [f32; 2],
+        texture: &'static str,
+        size: [f32; 2],
+    ) -> Self {
+        let mut page = Self {
+            draw,
+            origin,
+            texture,
+        };
+        page.half(texture, size);
+        page
+    }
+
+    /// Lays the top left `size` of another 512 by 512 sheet over the page, at half size.
+    pub fn half(&mut self, texture: &str, [w, h]: [f32; 2]) {
+        let to = [self.origin[0], self.origin[1], w, h];
+        self.draw
+            .sprite(texture, [0.0, 0.0, w * 2.0, h * 2.0], to, None);
+    }
+
     /// The `size` part of the texture at `from`, at `at`.
     pub fn part(&mut self, at: [f32; 2], from: [f32; 2], size: [f32; 2]) {
         self.sprite(self.texture, [from[0], from[1], size[0], size[1]], at, None);

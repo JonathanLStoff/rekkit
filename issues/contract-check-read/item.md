@@ -4,9 +4,9 @@ updated: 2026-12-28
 type: feature
 status: open
 priority: normal
-epic: gravity-gun-2-2
+epic: blood-magic-2
 ---
 
-# contract-check: read contract_b, and report unknown scenario steps
+# contract-check: read contract_b/ or merge it into <id>.contract/
 
-make contract-check reads only <id>.contract, so a contract_b ticket's done condition cannot be checked with it. A step {"no_such_step": 1} in a scenario of an item not yet in the port was not reported.
+contract-check reads only planning/mods/<id>.contract/; the 21 blood_magic contract_b files are not seen by it.

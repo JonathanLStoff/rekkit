@@ -63,9 +63,8 @@ def read_png(path: Path) -> tuple[int, int, list[tuple[int, int, int, int]]]:
             trns = chunk
         elif kind == b"IDAT":
             idat += chunk
-    small = depth in (1, 2, 4) and ctype in (0, 3)  # vanilla's block textures: several pixels in a byte
-    if not (depth == 8 or small) or interlace:
-        raise ValueError(f"{path}: only non-interlaced PNGs of up to 8 bits are supported (bit depth {depth})")
+    if interlace or depth not in ((1, 2, 4, 8) if ctype in (0, 3) else (8,)):
+        raise ValueError(f"{path}: only non-interlaced PNGs of 8 bits (grey and palette: 1, 2, 4 too) are supported (bit depth {depth})")
     channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
     raw = zlib.decompress(idat)
     stride = (width * channels * depth + 7) // 8
@@ -87,10 +86,10 @@ def read_png(path: Path) -> tuple[int, int, list[tuple[int, int, int, int]]]:
                 pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
                 line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         prev = line
-        if small:
-            line = bytearray(line[x * depth // 8] >> (8 - depth - x * depth % 8) & (1 << depth) - 1 for x in range(width))
-            if ctype == 0:
-                line = bytearray(v * 255 // ((1 << depth) - 1) for v in line)
+        if depth < 8:  # packed grey or palette samples: one byte each, grey widened to 0..255
+            scale = 255 // ((1 << depth) - 1) if ctype == 0 else 1
+            line = bytearray(((line[x * depth // 8] >> (8 - depth - x * depth % 8)) & ((1 << depth) - 1)) * scale
+                             for x in range(width))
         rows.append(line)
     pixels = []
     for line in rows:
