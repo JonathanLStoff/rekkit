@@ -1,9 +1,9 @@
 ---
 created: 2026-12-27
-updated: 2026-12-28
+updated: 2026-12-29
 type: epic
 status: in-progress
-priority: normal
+priority: high
 labels:
 - mod
 - mod:blood_magic

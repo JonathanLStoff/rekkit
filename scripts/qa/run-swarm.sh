@@ -235,8 +235,11 @@ priority_name_map = {
     "equivalent exchange 2": "equivalent_rust_2",
     "equivalent rust 2": "equivalent_rust_2",
     "rustyrails": "rustyrails",
+    "railcraft": "rustyrails",
     "thermal expansion": "thermal_expansion",
     "forestry": "forestry",
+    "rustbm (icbm) & voltz/mekanism companions": "icbm",
+    "blood rust (blood magic) & agrarian skies 2 suite": "blood_magic",
 }
 priority_order = []
 prio_file = root / "planning" / "priority.md"
