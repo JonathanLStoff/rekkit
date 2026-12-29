@@ -130,8 +130,8 @@ def build(mods: list[str], tag: str, root: Path) -> tuple[Path | None, str]:
         if odd := next((f"{mod}/{name}" for mod, files in now.items() for name, body in files.items()
                         if name.endswith(".rs") and STILL_INCLUDES.search(body)), None):
             return None, f"{odd} compiles a file in"
-        differs = ""
-        for base in bases:
+        differs, same_code = "", None
+        for base in bases:  # the newest first; an older one that is already right beats another copy
             then = {mod: tree(base / "horizon-native-mods" / mod) for mod in mods}
             changed = next((f"{mod}/{name}" for mod in mods for name in sorted(code(now[mod]).keys() | code(then[mod]).keys())
                             if code(now[mod]).get(name) != code(then[mod]).get(name)), None)
@@ -141,11 +141,13 @@ def build(mods: list[str], tag: str, root: Path) -> tuple[Path | None, str]:
                 os.utime(base / "native-mods.json")
                 return base, "nothing changed since this build"
             else:
-                try:
-                    return refreshed(base, now, root / "data-builds"), f"only data changed: no compile (code from {base.name})"
-                except OSError as exc:  # a full drive, a file in use: a compile still works
-                    return None, f"could not copy {base.name}: {exc}"
-        return None, differs
+                same_code = same_code or base
+        if not same_code:
+            return None, differs
+        try:
+            return refreshed(same_code, now, root / "data-builds"), f"only data changed: no compile (code from {same_code.name})"
+        except OSError as exc:  # a full drive, a file in use: a compile still works
+            return None, f"could not copy {same_code.name}: {exc}"
 
 
 def main() -> int:
