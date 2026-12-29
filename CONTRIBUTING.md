@@ -62,6 +62,18 @@ Live test results, game logs, crash reports and screenshots land in `target/e2e-
 - Conventional commit: `feat(<id>): …`, `fix(<id>): …`.
 - Open a pull request. Never commit Minecraft files (`assets/`, `target/`, `.local/` are ignored for that reason).
 
+## 5. Release a mod, or update one (maintainers)
+
+A new mod and an update go the same way. The release opens one draft pull request per mod on [`horizon-rust/horizon-mods`](https://github.com/horizon-rust/horizon-mods): "Add" if the mod isn't listed there, "Update" (a new version on top of the old ones) if it is.
+
+1. Playtest the mod, then run `python scripts/rename_mod.py <id> --approve`. Approval stays set after that, so playtest every update before you release it.
+2. Put at least one in-game screenshot (PNG or JPG, 1 MiB or less) in `mods/<id>/screenshots/`. `make registry-bundle MOD=<id>` takes them, into `target/registry/<id>/screenshots/`; look at them, then copy the good ones over.
+3. For an update, run `make version-sync MOD=<id>`. A version that is already listed is never published again, even if the build changed. To replace a screenshot in the listing, keep its file name: an update does not add new names to the list.
+4. Merge to `main` with a pull request. This builds the mod and refreshes its GitHub release, but opens no registry pull request.
+5. Create the next `rel-<version>` branch from `main` and push it. This publishes `v<version>` and opens the registry pull requests, or updates the ones still open.
+
+A mod without approval or screenshots is still in the GitHub release, but gets no registry pull request. The repository secret `HORIZON_MODS_PR_TOKEN` must hold a GitHub token that can push to your `horizon-mods` fork and open pull requests; without it the release only writes previews. Never put the token in a file.
+
 ## Working with an AI agent
 
 Any agent works: agy, Claude Code, Codex, Cursor, Copilot, Gemini CLI. Tell it: **"Follow AGENTS.md."** [`AGENTS.md`](AGENTS.md) makes it check the setup, tell you word for word what to download if something needs you, then take the next board row and keep going. In agy (`/agents` → conductor) and Claude Code (`/conductor`) it runs as a fleet of role subagents with hooks that block pushing and signing; other tools play the roles one by one. Each mod goes through 11 steps (spec from the decompiled Java, code written from the spec only, checks, the original's assets, new art only for what it lacks, a recheck, the live harness with every block placed and no warnings, packaging) and ends with `DONE, CHECK OUT THE PROGRESS: make play MOD=<id>`: then it is yours to play, review and push ([`planning/workflow.md`](planning/workflow.md) §2). Progress lives in the issue tracker (`issues/`, managed with `issuectl`): `make fleet-status`, `issuectl dag`, or the generated [board](planning/fleet-board.md). Unattended: `make fleet-next` (it moves to the next model or tool whenever one runs out of quota; the chain is `.agents/models.json`). The fleet is described in [`.agents/fleet-plan.md`](.agents/fleet-plan.md). To change a role or skill, edit `.agents/` and run `make agents`. Agents never push, sign or publish; you do.

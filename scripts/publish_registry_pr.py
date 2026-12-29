@@ -249,11 +249,13 @@ def check_horizon_release_gates(mod_id: str) -> tuple[bool, list[str], list[Path
 
 
 def merge_version_into_existing(existing_toml: str, version: str, sha256: str, version_block: str) -> tuple[str, bool]:
-    """Prepend version_block before the first [[versions]] entry unless this version+sha256 already exists."""
+    """Prepend version_block before the first [[versions]] entry unless this version is already listed."""
     try:
         parsed = tomllib.loads(existing_toml)
         for v in parsed.get("versions", []):
-            if str(v.get("version")) == version and str(v.get("sha256", "")).lower() == sha256.lower():
+            if str(v.get("version")) == version:
+                if str(v.get("sha256", "")).lower() != sha256.lower():
+                    print(f"::warning::{version} is already listed with another sha256; bump the mod's version to publish this build.")
                 return existing_toml, False
     except Exception:
         pass
@@ -436,7 +438,7 @@ def main() -> int:
         return 0
 
     if not changed:
-        print(f"{UPSTREAM_REPO} already lists {mod_id} {version} with sha256 {sha256}; nothing to open.")
+        print(f"{UPSTREAM_REPO} already lists {mod_id} {version}; nothing to open.")
         return 0
 
     if not env.get("GH_TOKEN") and not env.get("HORIZON_MODS_PR_TOKEN"):
