@@ -5,6 +5,8 @@ use std::cell::Cell;
 use mod_api::*;
 use souls::cage::Try;
 
+use crate::told::Told;
+
 const BLAZE: &str = "oxidized_shards:spawned_blaze";
 const SKELETON: &str = "oxidized_shards:spawned_skeleton";
 const WITHER_SKELETON: &str = "oxidized_shards:spawned_wither_skeleton";
@@ -88,6 +90,11 @@ thread_local! {
     static SPAWNING: Cell<bool> = const { Cell::new(false) };
 }
 
+/// The kinds the log was told are not marked.
+static UNMARKED: Told = Told::new();
+/// The kinds the log was told may despawn.
+static MAY_DESPAWN: Told = Told::new();
+
 /// Spawns a marked mob, a slime or magma cube of `slime_size`; with `keep` it never despawns. None
 /// if the game or a mod kept it out.
 pub fn spawn(
@@ -109,13 +116,16 @@ pub fn spawn(
         SPAWNING.set(false);
         made?
     };
-    if let Err(error) = CAGE_MADE.set(host, Holder::Entity(entity.id()), true) {
+    if let Err(error) = CAGE_MADE.set(host, Holder::Entity(entity.id()), true)
+        && UNMARKED.first(kind)
+    {
         log::error!("a cage's {kind} was not marked: {error:?}");
     }
     if keep
         && !host
             .mob(entity)
             .is_some_and(|mob| mob.set_persistence_required(host))
+        && MAY_DESPAWN.first(kind)
     {
         log::error!("a cage's {kind} may despawn");
     }

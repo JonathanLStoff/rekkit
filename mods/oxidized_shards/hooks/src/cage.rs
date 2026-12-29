@@ -14,6 +14,7 @@ use souls::cage::{self as rules, Cage, PLAYER_RANGE, Wave};
 use souls::shard::Soul;
 use souls::spawn_rules::{self, Place};
 
+use crate::told::Told;
 use crate::{shard, spawned_mobs};
 
 const NAME: &str = "soul_cage";
@@ -222,13 +223,18 @@ fn random(game: &mut Game) -> XorShift64 {
     XorShift64::new(seed)
 }
 
+/// The kinds the log was told do not exist.
+static UNKNOWN: Told = Told::new();
+
 /// Makes the mobs of a wave.
 fn run_wave(game: &mut Game, pos: [i32; 3], soul: &Soul, tier: u32, wave: &mut Wave) {
     let kind = spawned_mobs::kind_for(&soul.mob, soul.special);
     let cage = CagePos(pos[0], pos[1], pos[2]);
     let mut rng = random(game);
     let Some(size) = game.host.entity_type_dimensions(kind) else {
-        log::warn!("{ID}: there is no mob {kind}");
+        if UNKNOWN.first(kind) {
+            log::warn!("{ID}: there is no mob {kind}");
+        }
         // Lost like a wave with a full crowd: its tick is not counted either.
         wave.next_try(cage, u32::MAX, &mut rng);
         return;
