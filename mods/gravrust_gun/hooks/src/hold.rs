@@ -8,9 +8,7 @@
 use crate::crossing;
 use crate::flying_block;
 use crate::gun::{is_player, play_at};
-use crate::held::{
-    brought_to, holding, left_behind, measured_position, move_to_hold_point, too_far,
-};
+use crate::held::{brought_to, comes_along, holding, measured_position, move_to_hold_point};
 use crate::held_gun::is_gun;
 use crate::pull;
 use crate::spiders;
@@ -245,10 +243,11 @@ fn brought_along(
     let point = hold_point(eyes, yaw.into(), pitch.into());
     let (who, old) = (holder.uuid(host)?, entity.uuid(host)?);
     let at = measured_position(&*host, entity)?;
-    // Only a teleport takes it further than any turn: then it does not wait.
-    let bring = left_behind(at, point) || (too_far(at, point) && holding().may_bring(who));
+    // Its own statement: the lock must be free again before the game is asked anything.
+    let may_bring = holding().may_bring(who);
+    let frozen = host.tick_rate_is_frozen() == Some(true);
     // One on its way to another level is replaced already.
-    if !bring || crossing::involves(old) {
+    if !comes_along(at, point, may_bring, frozen) || crossing::involves(old) {
         return None;
     }
     let level = entity.level(&*host)?;

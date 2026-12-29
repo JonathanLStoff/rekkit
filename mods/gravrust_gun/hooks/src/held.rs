@@ -218,6 +218,14 @@ pub fn brought_to(eyes: [f64; 3], point: [f64; 3]) -> [f64; 3] {
     std::array::from_fn(|i| from[i] + way[i] * part)
 }
 
+/// Whether a block at `position` is brought to its holder rather than left to fly to `point`.
+/// `may_bring`: none was just brought. In a `frozen` game a block stands still while players
+/// still walk and jump, so it is not taken from under whoever stands on it.
+pub fn comes_along(position: [f64; 3], point: [f64; 3], may_bring: bool, frozen: bool) -> bool {
+    // Only a teleport takes it further than any turn: then it does not wait.
+    left_behind(position, point) || (too_far(position, point) && may_bring && !frozen)
+}
+
 pub fn too_far(position: [f64; 3], point: [f64; 3]) -> bool {
     let squared: f64 = (0..3).map(|i| (position[i] - point[i]).powi(2)).sum();
     squared > HOLD_DISTANCE * HOLD_DISTANCE
@@ -409,6 +417,21 @@ mod tests {
                 assert!((0..3).all(|i| (at[i] - eyes[i]).abs() < 0.6), "{at:?}");
             }
         }
+    }
+
+    #[test]
+    fn a_block_stands_still_in_a_frozen_game() {
+        // Its holder, or someone else, stands on it and looks up a little.
+        let eyes = [0.5, 66.62, 4.5];
+        let under = [0.5, 62.8, 4.8];
+        let point = hold_point(eyes, 0.0, -20.0);
+        assert!(comes_along(under, point, true, false));
+        assert!(!comes_along(under, point, true, true));
+        assert!(!comes_along(under, point, false, false));
+        // One whose holder was teleported far away still goes with them.
+        assert!(comes_along([0.5, 62.8, 40.0], point, false, true));
+        // Within reach it flies.
+        assert!(!comes_along(point, point, true, false));
     }
 
     #[test]
