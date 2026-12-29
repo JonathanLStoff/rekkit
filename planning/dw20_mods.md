@@ -28,7 +28,7 @@
 | 26 | Obsidian Pressure Plates | Pressure plates with specialized activation rules |
 | 27 | OmniTools | Utility tools and wrench functionality |
 | 28 | Portal Gun | Portal-based transportation |
-| 29 | Railcraft | Advanced railway systems |
+| 29 | RustyRails | Advanced railway systems |
 | 30 | RustPower 2 | Wiring, logic, machines, microblocks, and automation |
 | 31 | Rei's Minimap | Minimap and waypoints |
 | 32 | Soul Shards | Mob collection and spawning mechanics |

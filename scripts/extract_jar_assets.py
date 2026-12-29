@@ -258,7 +258,7 @@ def main() -> int:
   python scripts/extract_jar_assets.py --jar assets/direwolf20/mods/computercraft.zip --list --verbose
 
   # Extract only audio files
-  python scripts/extract_jar_assets.py --jar assets/direwolf20/mods/railcraft.jar --ext ogg,wav
+  python scripts/extract_jar_assets.py --jar assets/direwolf20/mods/rustyrails.jar --ext ogg,wav
 """
     )
     parser.add_argument("targets", nargs="*", type=Path, help="Mod JAR/ZIP files or directories containing them")

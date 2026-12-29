@@ -5,8 +5,8 @@ Runs `claude` directly attached to the caller's real terminal/console (no bash `
 which redirects stdin to /dev/null and breaks Windows Console input in Claude Code).
 
 Exit codes:
-  42  usage/rate limit detected in ~/.claude/projects/*.jsonl
-  43  idle timeout reached with no active child processes
+  42  usage/rate limit detected in the log of the session started here
+  43  idle timeout reached with no running shell command
   44  wall-clock stop_epoch reached
   45  stdin is not an interactive terminal/console (caller should fall back to `-p` mode)
   46  max compactions reached (rotate to fresh pass before compaction amnesia)
@@ -27,6 +27,7 @@ import signal
 import subprocess
 import sys
 import time
+import uuid
 
 LIMIT_RE = re.compile(
     r"usage limit|rate limit|out of usage|credit balance|quota exceeded|hit your limit|resets at|too many requests|rate_limit_error|5-hour limit",
@@ -54,28 +55,17 @@ def has_real_console_stdin() -> bool:
     return sys.stdin.isatty()
 
 
-def latest_jsonl(projects_dir: pathlib.Path, since: float) -> tuple[float, pathlib.Path | None]:
-    best_m = 0.0
-    best_p: pathlib.Path | None = None
-    if projects_dir.is_dir():
-        for p in projects_dir.rglob("*.jsonl"):
-            if "subagents" in p.parts:
-                continue
-            try:
-                m = p.stat().st_mtime
-            except OSError:
-                continue
-            if m >= since and m > best_m:
-                best_m, best_p = m, p
-    return best_m, best_p
+def session_jsonl(projects_dir: pathlib.Path, session_id: str) -> pathlib.Path | None:
+    """The log of the session this supervisor started, never another Claude session's."""
+    return next(projects_dir.glob(f"*/{session_id}.jsonl"), None)
 
 
 def subagents_last_mtime(main_log: pathlib.Path) -> float:
-    """Most recent mtime of active subagent JSONLs only (0.0 if none)."""
+    """Most recent mtime of active subagent (including nested) JSONLs only (0.0 if none)."""
     best = 0.0
     sub_dir = main_log.with_suffix("") / "subagents"
     if sub_dir.is_dir():
-        for sp in sub_dir.glob("*.jsonl"):
+        for sp in sub_dir.rglob("*.jsonl"):
             try:
                 m = sp.stat().st_mtime
             except OSError:
@@ -86,8 +76,8 @@ def subagents_last_mtime(main_log: pathlib.Path) -> float:
 
 
 def last_activity_mtime(main_log: pathlib.Path) -> float:
-    """Most recent mtime of the main session JSONL or any of its active subagent JSONLs,
-    so the idle watchdog never kills Opus while background Haiku agents are actively working."""
+    """Most recent mtime of the main session JSONL or any of its active (including nested) subagent JSONLs,
+    so the idle watchdog never kills the orchestrator while background workers or leaves are actively working."""
     best = 0.0
     try:
         best = main_log.stat().st_mtime
@@ -166,20 +156,22 @@ def find_usage_limit_error(path: pathlib.Path, n: int = 25) -> tuple[bool, int |
     return False, None
 
 
-def has_child_processes(pid: int) -> bool:
+def has_running_command(pid: int) -> bool:
+    """True while Claude runs a shell command. MCP and language servers are children for the
+    whole session, so counting every child would mean the idle watchdog never fires."""
     if os.name == "nt":
         try:
             r = subprocess.run(
                 ["powershell", "-NoProfile", "-Command",
-                 f"(Get-CimInstance Win32_Process -Filter 'ParentProcessId={pid}' -ErrorAction SilentlyContinue).Count"],
-                capture_output=True, text=True, timeout=5,
+                 f"(Get-CimInstance Win32_Process -Filter 'ParentProcessId={pid}' -ErrorAction SilentlyContinue).Name"],
+                capture_output=True, text=True, timeout=15,
             )
-            return r.returncode == 0 and int((r.stdout or "0").strip() or "0") > 0
         except Exception:
-            return False
+            return True
+        return bool({"bash.exe", "pwsh.exe", "powershell.exe"} & set(r.stdout.lower().split()))
     if shutil.which("pgrep"):
-        r = subprocess.run(["pgrep", "-P", str(pid)], capture_output=True)
-        return r.returncode == 0
+        r = subprocess.run(["pgrep", "-l", "-P", str(pid)], capture_output=True, text=True)
+        return bool({"bash", "zsh", "sh"} & set(r.stdout.split()))
     return False
 
 
@@ -220,8 +212,8 @@ def main() -> int:
         return 1
 
     projects_dir = pathlib.Path.home() / ".claude" / "projects"
-    pass_start = args.pass_start or int(time.time())
-    proc = subprocess.Popen([claude_bin, *cmd_args])
+    session_id = str(uuid.uuid4())
+    proc = subprocess.Popen([claude_bin, "--session-id", session_id, *cmd_args])
 
     def _on_sig(_signum, _frame):
         stop_proc(proc)
@@ -240,8 +232,8 @@ def main() -> int:
                 stop_proc(proc)
                 return 44
 
-            mtime, log_path = latest_jsonl(projects_dir, pass_start - 5)
-            if log_path is not None and mtime > 0:
+            log_path = session_jsonl(projects_dir, session_id)
+            if log_path is not None:
                 hit, wait_secs = find_usage_limit_error(log_path, 25)
                 if hit:
                     wait_file = pathlib.Path("tmp/qa/.limit-wait-seconds")
@@ -258,7 +250,7 @@ def main() -> int:
                 active_mtime = last_activity_mtime(log_path)
                 sub_mtime = subagents_last_mtime(log_path)
                 sub_quiet = (sub_mtime == 0.0) or ((now - sub_mtime) >= 20)
-                busy = has_child_processes(proc.pid) or (now - active_mtime) < 30
+                busy = has_running_command(proc.pid) or (now - active_mtime) < 30
                 if (now - active_mtime) >= args.idle_seconds and not busy:
                     stop_proc(proc)
                     return 43

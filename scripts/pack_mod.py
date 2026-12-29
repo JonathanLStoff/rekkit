@@ -76,6 +76,8 @@ BLOCK_PROP_KEYS = {
     "light",
     "requires_tool",
     "random_ticks",
+    "occludes",
+    "render_shape",
     "dynamic_light",
     "friction",
     "map_color",
@@ -347,6 +349,11 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                         "bundle's horizon_revision to a newer Horizon.")
                 for item in validate_creative_tab_json(rel, json.loads(raw.decode("utf-8"))):
                     tab_items.append((rel, item))
+            elif sub.startswith("entity_type/") and sub.endswith(".json"):
+                # The game checks the rest of a type's keys when it loads the mod.
+                entity = json.loads(raw.decode("utf-8"))
+                if "/" in sub.removeprefix("entity_type/") or not isinstance(entity.get("template"), str):
+                    raise ValidationError(f"{rel}: an entity type is entity_type/<name>.json with a \"template\"")
             elif sub.startswith("menu/") and sub.endswith(".json"):
                 # Menu types (26.4.1): {"slots": 1-256, "data_slots": 0-256, "results": [slot, ...]}.
                 menu = json.loads(raw.decode("utf-8"))
@@ -366,7 +373,7 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                         declared_ids.add(fluid.get("bucket_item", f"{fluid_id}_bucket"))
             else:
                 raise ValidationError(f"{rel}: data/{mod_id}/horizon/ holds block/, item/, mob_effect/, "
-                                      "creative_tab/, menu/ and fluid/*.json only")
+                                      "creative_tab/, menu/, entity_type/ and fluid/*.json only")
 
     for rel, item in tab_items:
         # Horizon silently leaves out items nobody registers: a typo would just vanish from the tab.

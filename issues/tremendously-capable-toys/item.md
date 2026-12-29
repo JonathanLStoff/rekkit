@@ -6,15 +6,15 @@ status: open
 priority: high
 labels:
 - mod
-- mod:railcraft
+- mod:rustyrails
 - needs:rekkit_core
-- path:mods/railcraft
+- path:mods/rustyrails
 - tier:Hard
 - wave:1
 beads_id: rk-28f
 ---
 
-# railcraft
+# rustyrails
 
 spec exists; gap check
 

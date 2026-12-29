@@ -61,7 +61,7 @@ DEFAULT_CATEGORIES: dict[str, list[str]] = {
     "equivalent_rust_2": ["Magic", "Technology", "Equipment"],
     "inrustrialcraft_2": ["Technology", "Equipment", "World generation"],
     "not_enough_items": ["Utility", "Library"],
-    "railcraft": ["Transportation", "Technology"],
+    "rustyrails": ["Transportation", "Technology"],
     "rustpower_2": ["Technology", "Decoration", "Utility"],
 }
 
@@ -72,7 +72,7 @@ DEFAULT_TAGS: dict[str, list[str]] = {
     "equivalent_rust_2": ["emc", "alchemy", "transmutation", "condenser"],
     "inrustrialcraft_2": ["energy", "eu", "machines", "reactors", "ores"],
     "not_enough_items": ["recipes", "utility", "inventory", "ui"],
-    "railcraft": ["trains", "rails", "transport", "automation"],
+    "rustyrails": ["trains", "rails", "transport", "automation"],
     "rustpower_2": ["logic", "tubes", "frames", "microblocks", "6502"],
 }
 
@@ -83,7 +83,7 @@ QA_PREFIXES: dict[str, tuple[str, ...]] = {
     "equivalent_rust_2": ("ee_", "ee2_", "equivalent_exchange"),
     "inrustrialcraft_2": ("ic_", "ic2_", "industrialcraft"),
     "not_enough_items": ("nei_", "not_enough_items"),
-    "railcraft": ("rc_", "railcraft"),
+    "rustyrails": ("rc_", "rustyrails"),
     "rustpower_2": ("rp_", "rp2_", "redpower"),
 }
 

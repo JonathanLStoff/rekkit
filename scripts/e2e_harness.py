@@ -547,10 +547,12 @@ def shape_probe(shape, bx: int, y: int, bz: int) -> list[dict]:
 
 
 def open_sky(x0: int, y0: int, z0: int, x1: int, z1: int, top: int = 255) -> list[dict]:
-    """Takes away the hill over a patch: under one, a collector gets no sun and wheat falls off its field."""
+    """Takes away the hill over a patch: under one, a collector gets no sun and wheat falls off its field.
+    From the top down: cleared from below, the hill's gravel and sand fall into the patch."""
     layers = max(1, 32768 // ((x1 - x0 + 1) * (z1 - z0 + 1)))  # /fill takes 32768 blocks at most
     return [{"stage": "10_scenario_sky", "cmd": "command",
-             "args": {"command": f"fill {x0} {y} {z0} {x1} {min(y + layers - 1, top)} {z1} minecraft:air"}} for y in range(y0, top + 1, layers)]
+             "args": {"command": f"fill {x0} {y} {z0} {x1} {min(y + layers - 1, top)} {z1} minecraft:air"}}
+            for y in reversed(range(y0, top + 1, layers))]
 
 
 def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) -> list[dict]:
@@ -575,8 +577,9 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "effect clear @s"}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "difficulty peaceful"}},
            {"stage": "10_scenario_floor", "cmd": "fill", "args": {"box": [ox - 2, oy - 1, oz - 2, ox + width - 3, oy - 1, far], "block": "minecraft:stone"}},
-           {"stage": "10_scenario_clear", "cmd": "fill", "args": {"box": [ox - 2, oy, oz - 2, ox + width - 3, oy + height, far], "block": "minecraft:air"}},
+           # The sky first, the patch last: nothing loose is left above the patch when its own blocks go.
            *open_sky(ox - 2, oy + height + 1, oz - 2, ox + width - 3, far),
+           {"stage": "10_scenario_clear", "cmd": "fill", "args": {"box": [ox - 2, oy, oz - 2, ox + width - 3, oy + height, far], "block": "minecraft:air"}},
            # Looking level, south: not wherever the scenario before last aimed.
            tp_step("10_scenario_stand", ox + 0.5, oy, f"{oz - 1.5} 0 0"), {"stage": "10_scenario_settle", "cmd": "wait", "args": {"ticks": 5}},
            # Plants of the cleared hill drop as items: gone before they shift the inventory's slots.
@@ -664,6 +667,10 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
                     step["save"] = s
                     break
     out.append({"stage": "10_scenario_close", "cmd": "close", "args": {}, "allow_kinds": ["state"]})
+    # What it built goes too: a ritual or machine left running drains the same player during the next scenario.
+    out.append({"stage": "10_scenario_cleanup", "cmd": "fill",
+                "args": {"box": [ox - 2, oy, oz - 2, ox + width - 3, oy + height, far], "block": "minecraft:air"},
+                "allow_kinds": ["usage", "state"]})
     # Whatever it summoned (a wither from its altar, a ritual's mob) goes before the next scenario.
     out.append({"stage": "10_scenario_cleanup", "cmd": "command",
                 "args": {"command": f"kill @e[type=!player,x={ox - 2},y={oy - 2},z={oz - 2},dx={width + 2},dy={height + 8},dz={far - oz + 4}]"},

@@ -785,7 +785,7 @@ def inbox() -> str:
         if report.get("files"):
             lines.append("Files: " + ", ".join(report["files"]))
         if report.get("notes"):
-            lines.append(report["notes"])
+            lines.append(report["notes"] if isinstance(report["notes"], str) else json.dumps(report["notes"], ensure_ascii=False))
         progress_path = filing / f"{path.stem}.json"
         steps = json.loads(progress_path.read_text(encoding="utf-8")) if progress_path.exists() else []
 
@@ -801,6 +801,8 @@ def inbox() -> str:
         for i, f in enumerate(report.get("follow_ups", [])):
             if f"follow_up:{i}" in steps:
                 continue
+            if isinstance(f, str):  # a plain sentence instead of {"title", "why"}
+                f = {"title": f[:100].strip(), "why": f}
             kind = f.get("type", "bug") if f.get("type") in ("bug", "feature", "task") else "bug"
             title = f.get("title", "follow-up")
             if title.lower().startswith(("rekkit_core", "core:", "core-needs")) and mod and mod != CORE:

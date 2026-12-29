@@ -8,6 +8,7 @@ pub mod game;
 pub mod machine;
 pub mod model_box;
 pub mod page;
+pub mod pipe;
 pub mod power;
 pub mod rf;
 

@@ -444,6 +444,9 @@ make pull [BRANCH=main]
 make swarm-inf [MOD=<id>] [SWARM_ORCH_MODEL=claude-opus-5-6] [SWARM_AGENT_MODEL=haiku] [REMOTE=auto] [DRY_RUN=1]
                       Continuous Opus 5.6 orchestrator + Haiku subagent swarm (alias: make swam-inf); auto-advances to
                       the next incomplete mod until interrupted or usage limit is hit (tmp/qa/swarm-journal.md)
+make swarm-max [MOD=<id>] [MODS="a b c"] [WORKMAX_MODS=3] [REMOTE=auto] [DRY_RUN=1]
+                      3-tier concurrent swarm: 1 Fable 5.2 high orchestrator -> 3 Opus high workers -> up to 2 Sonnet
+                      high leaves each, running 3 mods concurrently in a shared-time non-blocking pool
 make qa-affected MOD=<id> BINS=<dir> [BASE=HEAD]
                       Run only contract scenarios affected by current git changes (drawn mode: real mouse + photo checks)
 make qa-suite MOD=<id> BINS=<dir> [PREFIX=suite] [JOBS=3]
@@ -456,6 +459,9 @@ make assets-agy-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
                       Same continuous asset-replacement loop powered by agy (scripts/fleet/agy.py)
 make workit [MOD=<id>] [ASSET_TOOL=claude|agy] [DRY_RUN=1]
                       Full contributor pipeline: env check -> make swam-inf -> make rename-mod -> make assets-inf
+make workmax [MOD=<id>] [MODS="a b c"] [WORKMAX_MODS=3] [ASSET_TOOL=claude|agy] [DRY_RUN=1]
+                      Max-speed 3-mod pipeline: Fable 5.2 high orchestrator -> 3x Opus high workers -> up to 2x Sonnet
+                      high leaves each, with inline rename/assets/screenshots and Opus+Sonnet between-pass drain
 CURSEFORGE_API_KEY is optional for Agrarian Skies 2: without a working key it falls back
                       to the public CurseForge download of pack 2.0.6 (file 3016703).
 endef
@@ -474,9 +480,26 @@ SWARM_MAX_SUBAGENTS   ?= 4
 SWARM_MAX_COMPACTIONS ?= 2
 SWARM_MAX_TURNS       ?= 120
 SWARM_PASSES          ?= $(OVERNIGHT_PASSES)
+WORKMAX_ORCH_MODEL           ?= claude-fable-5-2
+WORKMAX_WORKER_MODEL         ?= opus
+WORKMAX_LEAF_MODEL           ?= sonnet
+WORKMAX_EFFORT               ?= high
+WORKMAX_WORKER_EFFORT        ?= high
+WORKMAX_LEAF_EFFORT          ?= high
+WORKMAX_MAX_WORKERS          ?= 3
+WORKMAX_MAX_LEAVES           ?= 2
+WORKMAX_MODS                 ?= 3
+WORKMAX_IDLE_SEC             ?= 300
+WORKMAX_MAX_COMPACTIONS      ?= $(SWARM_MAX_COMPACTIONS)
+WORKMAX_MAX_TURNS            ?= $(SWARM_MAX_TURNS)
+WORKMAX_PASSES               ?= $(SWARM_PASSES)
+WORKMAX_ASSETS_ORCH_MODEL    ?= claude-opus-5-6
+WORKMAX_ASSETS_AGENT_MODEL   ?= sonnet
+WORKMAX_ASSETS_EFFORT        ?= high
+WORKMAX_ASSETS_MAX_SUBAGENTS ?= 3
 DRY_RUN               ?= 0
 
-.PHONY: overnight overnight-inf swarm-inf swam-inf qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit
+.PHONY: overnight overnight-inf swarm-inf swam-inf swarm-max qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit workmax
 overnight:
 	@scripts/qa/run-overnight.sh \
 		--stop-hour $(STOP_HOUR) --stop-minute $(STOP_MINUTE) \
@@ -509,6 +532,28 @@ swarm-inf:
 		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
 
 swam-inf: swarm-inf
+
+swarm-max:
+	@bash scripts/qa/run-swarm.sh \
+		--until-limit \
+		--topology workmax \
+		--max-passes $(WORKMAX_PASSES) --idle-seconds $(WORKMAX_IDLE_SEC) \
+		--orch-model "$(WORKMAX_ORCH_MODEL)" \
+		--worker-model "$(WORKMAX_WORKER_MODEL)" \
+		--leaf-model "$(WORKMAX_LEAF_MODEL)" \
+		--effort "$(WORKMAX_EFFORT)" \
+		--worker-effort "$(WORKMAX_WORKER_EFFORT)" \
+		--leaf-effort "$(WORKMAX_LEAF_EFFORT)" \
+		--max-workers "$(WORKMAX_MAX_WORKERS)" \
+		--max-leaves "$(WORKMAX_MAX_LEAVES)" \
+		--concurrent-mods "$(WORKMAX_MODS)" \
+		--max-compactions "$(WORKMAX_MAX_COMPACTIONS)" \
+		--max-turns "$(WORKMAX_MAX_TURNS)" \
+		--asset-tool "$(ASSET_TOOL)" \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(MODS),--mods "$(MODS)",) \
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,)) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
 
 BINS   ?=
 BASE   ?= HEAD
@@ -547,6 +592,32 @@ workit:
 	@bash scripts/qa/run-workit.sh \
 		--asset-tool "$(ASSET_TOOL)" \
 		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
+
+workmax:
+	@bash scripts/qa/run-workit.sh \
+		--mode workmax \
+		--asset-tool "$(ASSET_TOOL)" \
+		--orch-model "$(WORKMAX_ORCH_MODEL)" \
+		--worker-model "$(WORKMAX_WORKER_MODEL)" \
+		--leaf-model "$(WORKMAX_LEAF_MODEL)" \
+		--effort "$(WORKMAX_EFFORT)" \
+		--worker-effort "$(WORKMAX_WORKER_EFFORT)" \
+		--leaf-effort "$(WORKMAX_LEAF_EFFORT)" \
+		--max-workers "$(WORKMAX_MAX_WORKERS)" \
+		--max-leaves "$(WORKMAX_MAX_LEAVES)" \
+		--concurrent-mods "$(WORKMAX_MODS)" \
+		--idle-seconds "$(WORKMAX_IDLE_SEC)" \
+		--max-compactions "$(WORKMAX_MAX_COMPACTIONS)" \
+		--max-turns "$(WORKMAX_MAX_TURNS)" \
+		--assets-orch-model "$(WORKMAX_ASSETS_ORCH_MODEL)" \
+		--assets-agent-model "$(WORKMAX_ASSETS_AGENT_MODEL)" \
+		--assets-effort "$(WORKMAX_ASSETS_EFFORT)" \
+		--assets-subagent-effort "$(WORKMAX_ASSETS_EFFORT)" \
+		--assets-max-subagents "$(WORKMAX_ASSETS_MAX_SUBAGENTS)" \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(MODS),--mods "$(MODS)",) \
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,)) \
 		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
 
 help:

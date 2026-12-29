@@ -99,6 +99,8 @@ try:
     MAX_SUBAGENTS = max(1, int(os.environ.get("REKKIT_MAX_SUBAGENTS", "2")))
 except ValueError:
     MAX_SUBAGENTS = 2  # subagents working tickets at once; override via REKKIT_MAX_SUBAGENTS (e.g. 4 for Haiku swarm)
+SWARM_TOPOLOGY = os.environ.get("REKKIT_SWARM_TOPOLOGY", "").strip().lower()
+MULTI_MOD = os.environ.get("REKKIT_MULTI_MOD", "0").strip().lower() in ("1", "true", "yes") or SWARM_TOPOLOGY == "workmax"
 WAIT_FOR_REPORTS = 600  # seconds a conductor's turn end waits for running subagents (hook timeout: 900)
 LIVE_WINDOW = 15 * 60  # a session with no tool call for this long is gone (died, out of credits, offline)
 JOURNAL = tracker.STATE_DIR / "journal.jsonl"  # every session's commands, writes and subagent launches
@@ -132,6 +134,11 @@ class Session:
             except ValueError:
                 data = {}
         self.fleet: str | None = data.get("fleet")
+        raw_fleets = data.get("fleets")
+        if isinstance(raw_fleets, list):
+            self.fleets: list[str] = [str(m) for m in raw_fleets if m]
+        else:
+            self.fleets = [self.fleet] if self.fleet else []
         self.tasks: list[str] = data.get("tasks", [])
         self.role: str | None = data.get("role")
         self.touched: set[str] = set(data.get("touched", []))
@@ -156,7 +163,7 @@ class Session:
         if not self.path:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"fleet": self.fleet, "tasks": self.tasks, "role": self.role,
+        self.path.write_text(json.dumps({"fleet": self.fleet, "fleets": self.fleets, "tasks": self.tasks, "role": self.role,
                                          "touched": sorted(self.touched), "idle_stops": self.idle_stops,
                                          "progress": self.progress,
                                          "last_seen": self.last_seen, "reads": self.reads,
@@ -550,8 +557,16 @@ def check_shell(payload: dict) -> str | None:
                 "history rewrites and recursive deletes are for the human. Ask them to run it.")
     session = Session(payload)
     if m := FLEET_START.search(text):
-        if session.fleet != m.group(1):
-            session.fleet, session.idle_stops, session.progress = m.group(1), 0, ""
+        mod_started = m.group(1)
+        if MULTI_MOD:
+            if mod_started not in session.fleets:
+                session.fleets.append(mod_started)
+            if session.fleet != mod_started:
+                session.fleet, session.idle_stops, session.progress = mod_started, 0, ""
+        else:
+            if session.fleet != mod_started:
+                session.fleet, session.idle_stops, session.progress = mod_started, 0, ""
+            session.fleets = [mod_started]
         # A conductor is never a role subagent: drop a bead it took by looking at a brief.
         session.tasks, session.role = [], None
         session.save()
@@ -615,6 +630,14 @@ def check_spawn(payload: dict) -> str | None:
         return None
     prompt = args.get("Prompt") or args.get("prompt") or ""
     role = args.get("TypeName") or args.get("subagent_type") or args.get("Role") or "subagent"
+    if SWARM_TOPOLOGY == "workmax":
+        want = "sonnet-worker" if payload.get("agent_id") else "opus-worker"
+        if str(role).strip().lower() != want:
+            if payload.get("agent_id"):
+                return ("workmax tier guard: opus-worker subagents may only spawn subagent_type='sonnet-worker' "
+                        "(up to 2 concurrent Sonnet high leaf workers; sonnet-worker cannot spawn grandchildren).")
+            return ("workmax tier guard: the Fable 5.2 root orchestrator may only spawn subagent_type='opus-worker' "
+                    "(up to 3 concurrent Opus high workers; each opus-worker spawns its own sonnet-worker leaves).")
     session = Session(payload)
     found = sorted(set(BEAD_ID.findall(prompt)))
     busy = [b for b in running_tasks() if b not in found]
@@ -840,8 +863,9 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
     if session.touched:  # whatever ends this turn, what it changed is one version ahead of the last commit
         version_sync.sync_units(sorted(u.split("/", 1)[1] for u in session.touched))
     if payload.get("terminationReason", "") in AGY_FINAL or STOP_FILE.is_file():
-        if session.fleet:
+        if session.fleet or session.fleets:
             session.fleet = None
+            session.fleets = []
             session.save()
         return None
 
@@ -852,31 +876,37 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
             problems.append(f"Before you stop, report on {', '.join(missing)}: {INBOX_HINT}. Report partial or "
                             "failed work honestly; the conductor decides what happens next.")
     still_running: list[str] = []
-    if session.fleet:
+    active_fleets = list(session.fleets) if session.fleets else ([session.fleet] if session.fleet else [])
+    if active_fleets:
         # Spend the wait here, not in empty turns: return as soon as a report lands.
         still_running = wait_for_reports(payload.get("fullyIdle"))
         waiting = sorted(p.stem for p in tracker.INBOX.glob("*.json")) if tracker.INBOX.is_dir() else []
         if waiting:
             problems.append(f"Unfiled subagent reports ({', '.join(waiting)}): run `make fleet-inbox`, then act on them.")
-        try:
-            st = tracker.mod_status(session.fleet)
-            if not st["finished"]:
-                problems.append(
-                    f"{session.fleet} is not finished (next: {st['next']}). Keep working: do not stop to report "
-                    "progress or to ask whether to continue. Stop only when step 9 Package is closed, when the "
-                    "user tells you to, or when only a person can unblock it: then set the epic to blocked with "
-                    "the reason as a comment.")
-            elif st["epic"]["status"] != "blocked" and (differs := contract_differences(session.fleet)):
-                # Closed in the tracker is not done: the port must be the original, block by block.
-                filed = tracker.contract(session.fleet)
-                problems.append(
-                    f"{session.fleet} is closed in the tracker but differs from the original in {differs} way(s) "
-                    f"(make contract-check MOD={session.fleet}, and the last harness run's screen, shape and "
-                    f"scenario checks). {filed} Work those issues; do not stop.")
-            else:
-                session.fleet = None
-        except tracker.TrackerError as exc:
-            problems.append(f"Could not read {session.fleet} in the tracker: {exc}")
+        remaining_fleets: list[str] = []
+        for mod_id in active_fleets:
+            try:
+                st = tracker.mod_status(mod_id)
+                if not st["finished"]:
+                    remaining_fleets.append(mod_id)
+                    problems.append(
+                        f"{mod_id} is not finished (next: {st['next']}). Keep working: do not stop to report "
+                        "progress or to ask whether to continue. Stop only when step 9 Package is closed, when the "
+                        "user tells you to, or when only a person can unblock it: then set the epic to blocked with "
+                        "the reason as a comment.")
+                elif st["epic"]["status"] != "blocked" and (differs := contract_differences(mod_id)):
+                    # Closed in the tracker is not done: the port must be the original, block by block.
+                    remaining_fleets.append(mod_id)
+                    filed = tracker.contract(mod_id)
+                    problems.append(
+                        f"{mod_id} is closed in the tracker but differs from the original in {differs} way(s) "
+                        f"(make contract-check MOD={mod_id}, and the last harness run's screen, shape and "
+                        f"scenario checks). {filed} Work those issues; do not stop.")
+            except tracker.TrackerError as exc:
+                remaining_fleets.append(mod_id)
+                problems.append(f"Could not read {mod_id} in the tracker: {exc}")
+        session.fleets = remaining_fleets
+        session.fleet = remaining_fleets[0] if remaining_fleets else None
         if still_running and session.fleet and not waiting:
             problems.append(
                 f"Subagents are still working ({', '.join(still_running)}); this stop already waited "
