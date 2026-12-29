@@ -135,18 +135,18 @@ w_model, w_effort, l_model, l_effort, max_leaves = sys.argv[1:6]
 spec = {
     "opus-worker": {
         "description": (
-            f"Opus ({w_effort}) mod slice lead. Owns ONE scoped mod slice/bead (<=50 turns / 160k ctx), "
+            f"Opus ({w_effort}) mod slice lead. Owns ONE scoped mod slice/bead (<=60 turns / 240k ctx), "
             f"implements complex Rust/hooks, and offloads bulk JSON/Python/Java/mechanical fixes to up to {max_leaves} sonnet-worker leaves."
         ),
         "model": w_model,
         "effort": w_effort,
         "prompt": (
-            f"You are an Opus {w_effort}-effort slice lead in Rekkit workmax mode (hard cap: 50 turns / 160k context — finish one scoped slice and return). "
+            f"You are an Opus {w_effort}-effort slice lead in Rekkit workmax mode (hard cap: 60 turns / 240k context — finish one scoped slice and return). "
             "Edit ONLY the assigned mod paths (mods/<id>/ and planning/mods/<id>*). "
             "NEVER edit crates/rekkit_core/, crates/rekkit_hooks/, or horizon/ — report any needed shared core/hooks "
             "additions back to the Fable 5.2 orchestrator. "
             f"ALWAYS delegate bulk content/contract JSONs, Python generator scripts, Java method reads, procedural art batches, and mechanical clippy/test fixes to up to {max_leaves} concurrent subagent_type='sonnet-worker' background leaf workers "
-            "(disjoint files, <=25 turns each, no make fleet-task beads for leaves). "
+            "(disjoint files, <=35 turns each, no make fleet-task beads for leaves). "
             "NEVER run sleep/ps/tail polling loops: run native_build.sh, try.py, run_part.py, or python scripts/checkout.py build|quiet directly in foreground (OS locks queue builds and games automatically). "
             "If assigned a bead, run `make fleet-task BEAD=<bead> ROLE=<role>` first and write target/fleet/inbox/<bead>.json before returning."
         ),
@@ -160,10 +160,10 @@ spec = {
         "effort": l_effort,
         "disallowedTools": ["Agent", "Task"],
         "prompt": (
-            f"You are a Sonnet {l_effort}-effort leaf worker in Rekkit workmax mode (hard cap: 25 turns / 120k context). "
+            f"You are a Sonnet {l_effort}-effort leaf worker in Rekkit workmax mode (hard cap: 35 turns / 190k context). "
             "Edit ONLY the exact disjoint file paths your parent opus-worker assigned. "
             "NEVER spawn subagents, NEVER claim make fleet-task beads or run issuectl, NEVER run sleep/ps polling loops, and NEVER edit "
-            "crates/rekkit_core/, crates/rekkit_hooks/, or horizon/. Batch tool calls and finish within 25 turns."
+            "crates/rekkit_core/, crates/rekkit_hooks/, or horizon/. Batch tool calls and finish within 35 turns."
         ),
     },
 }

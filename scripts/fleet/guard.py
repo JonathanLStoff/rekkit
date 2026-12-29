@@ -250,11 +250,11 @@ TASK_TOKENS = 200_000  # a role subagent's context budget; past it, it reports a
 # performance.md: a "200k" ticket billed 1.5M over 46 turns). So a subagent also wraps up past these.
 TASK_BILLED = int(os.environ.get("REKKIT_TASK_BILLED") or 500_000)
 TASK_TURNS = int(os.environ.get("REKKIT_TASK_TURNS") or 60)  # model calls; context (TASK_TOKENS) is what bloats
-WORKMAX_WORKER_TOKENS = int(os.environ.get("REKKIT_WORKMAX_WORKER_TOKENS") or 160_000)
-WORKMAX_WORKER_BILLED = int(os.environ.get("REKKIT_WORKMAX_WORKER_BILLED") or 600_000)
-WORKMAX_WORKER_TURNS = int(os.environ.get("REKKIT_WORKMAX_WORKER_TURNS") or 50)
-WORKMAX_LEAF_TOKENS = int(os.environ.get("REKKIT_WORKMAX_LEAF_TOKENS") or 120_000)
-WORKMAX_LEAF_TURNS = int(os.environ.get("REKKIT_WORKMAX_LEAF_TURNS") or 25)
+WORKMAX_WORKER_TOKENS = int(os.environ.get("REKKIT_WORKMAX_WORKER_TOKENS") or 240_000)
+WORKMAX_WORKER_BILLED = int(os.environ.get("REKKIT_WORKMAX_WORKER_BILLED") or 1_200_000)
+WORKMAX_WORKER_TURNS = int(os.environ.get("REKKIT_WORKMAX_WORKER_TURNS") or 60)
+WORKMAX_LEAF_TOKENS = int(os.environ.get("REKKIT_WORKMAX_LEAF_TOKENS") or 190_000)
+WORKMAX_LEAF_TURNS = int(os.environ.get("REKKIT_WORKMAX_LEAF_TURNS") or 35)
 SLEEP_POLL = re.compile(
     r"(?:^|[;&|]\s*)sleep\s+\d+(?:\s*(?:&&|;)\s*(?:ps|pgrep|tasklist|tail|head|wc|ls|cat|Get-Process)\b|\s*$)"
     r"|\bwhile\b[^;\n]*\bsleep\s+\d+",
