@@ -273,7 +273,7 @@ None open. Decided by the conductor:
 - Q4. The distance pull obeys the same lists and hardness rule as a near pick up.
 - Q5. With fuel on, creative and `keepInventory` players use the gun free.
 - Q6. Chest-type is chests, trapped chests and ender chests, by tag.
-- Glass is plain glass only, by tag.
+- Glass is plain, stained and tinted glass, by `#minecraft:impermeable`; panes stay refused (the user, 2026-12-29).
 - An unrolled chest that cannot be placed rolls its loot before it spills.
 - Opening a screen ends a pull.
 - Lightning also changes a gun in the off hand.
@@ -343,8 +343,8 @@ Tags (ours, a pack may extend them):
 | Tag | Holds |
 |---|---|
 | `gravrust_gun:chest_type` | chest, trapped chest, ender chest (decided) |
-| `gravrust_gun:grabable_shapes` | glass (plain only, decided), glowstone, cake, TNT, ice, the spawner (a normal cube in 1.4.7, not solid render today), `#minecraft:slabs`, `#minecraft:anvil` |
-| `gravrust_gun:pullable_shapes` | glass, glowstone, cake, TNT, the spawner: the distance pull's shorter list |
+| `gravrust_gun:grabable_shapes` | glass, also stained and tinted (`#minecraft:impermeable`, decided), glowstone, cake, TNT, ice, the spawner (a normal cube in 1.4.7, not solid render today), `#minecraft:slabs`, `#minecraft:anvil` |
+| `gravrust_gun:pullable_shapes` | the same glass, glowstone, cake, TNT, the spawner: the distance pull's shorter list |
 | `gravrust_gun:cannot_grab` | empty, for other mods |
 
 ### Picking up
