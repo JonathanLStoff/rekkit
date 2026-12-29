@@ -129,7 +129,10 @@ p.add_argument("--start-pack", default="", help='start the game with a resource 
 # BINS must hold them all: native_build.sh MOD+A+B. A scenario with "with": [A] is skipped without it.
 p.add_argument("--with", dest="others", default="", help="other mods to load beside MOD, comma-separated; none of their steps run")
 a = p.parse_args()
-k, n = map(int, a.part.split("/"))
+m = re.fullmatch(r"(\d+)/(\d+)", a.part)
+k, n = map(int, m.groups()) if m else (0, 0)
+if not 1 <= k <= n:
+    p.error(f"part {a.part!r}: parts count from 1, so 1/1 is everything and 2/3 the second of three")
 if a.only.startswith("@"):
     a.only = "|".join(re.escape(json.dumps(name)[1:-1]) for name in Path(a.only[1:]).read_text(encoding="utf-8").splitlines() if name)
 

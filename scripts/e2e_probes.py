@@ -44,7 +44,7 @@ STATIONS = {
     "minecraft:smithing_transform": ("minecraft:smithing_table", [300, 301, 302], 303, 4),
 }
 FUEL = "minecraft:coal"
-COMPOUND = {"none", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
+COMPOUND = {"none", "c_tick_step", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
             "c_entity_attr", "c_click_at", "c_click_slot"}
 NUMBER = r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
 
@@ -1109,9 +1109,16 @@ def check(step: dict, reply: dict, variables: dict) -> str | None:
             else:
                 slot = next((d for d in walk(reply) if isinstance(d, dict) and d.get("slot") == c["slot"]), None)
                 slot = (slot or {}).get("stack", slot)  # `menu` nests the item, `inventory` does not
+                none_fits = compare(0.0, c.get("op", "=="), c.get("value", 1), variables)  # "==0": none of that item
+                if none_fits and (not isinstance(reply.get("slots"), list) or c["slot"] >= 200 and reply.get("screen") == "other"):
+                    return f"{what}: no menu is open, so slot {c['slot']} says nothing ({json.dumps(reply)[:200]})"  # empty slots are left out
                 if not slot or not slot.get("item"):
+                    if none_fits:
+                        return None
                     return f"{what}: slot {c['slot']} is empty ({json.dumps(reply)[:200]})"
                 if not re.fullmatch(c["item"], slot["item"]):
+                    if none_fits:
+                        return None
                     return f"{what}: slot {c['slot']} holds {slot['item']}, expected {c['item']}"
                 got = float(slot.get("count", 1))
             if got is None:
@@ -1235,6 +1242,21 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
             return 1, {"error": "the ui has no size", "kind": "unparsed"}
         left, top = ((int(whole) - int(own)) // 2 for whole, own in zip(ui["gui_size"], a["size"]))
         return ctl("click-at", left + a["at"][0], top + a["at"][1], *(["right"] if a.get("right") else []))
+    if cmd == "c_tick_step":
+        def clock():
+            return number_in(ctl("command", "time query gametime")[1], rf"{NUMBER}\D*$")
+        start, ticks = clock(), int(a["command"].split()[-1])
+        code, reply = ctl("command", a["command"])
+        if start is None or "error" in reply or "tepping" not in str(reply.get("chat")):
+            return code, reply  # not frozen, or a game that does not tell its time: as a plain command
+        seen, moved = start, time.time()
+        while (now := clock()) is None or now < start + ticks:
+            if now is not None and now > seen:
+                seen, moved = now, time.time()
+            elif time.time() - moved > 30:
+                return 1, {"error": f"{a['command']}: the game stands still after {seen - start:.0f} ticks", "kind": "state"}
+            time.sleep(0.05)
+        return code, {**reply, "stepped": ticks}
     if cmd == "c_damage":
         _survival(ctl)
         before = _state(ctl)
@@ -1316,6 +1338,8 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
             return code, reply
         code, reply = ctl("attack", ent["id"])
         before, after = _number_near(reply, "before"), _number_near(reply, "after")
+        if after is None:
+            after = reply.get("health")  # {"health": 4.0, "health_before": 10.0}
         if before is not None and after is not None:
             reply = {**reply, "value": before - after}
         return code, reply

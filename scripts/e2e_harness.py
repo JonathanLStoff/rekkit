@@ -578,6 +578,30 @@ def open_sky(x0: int, y0: int, z0: int, x1: int, z1: int, top: int = 255) -> lis
 TAG_PROBES = 30  # blocks one `block_tag` step can try, two high each, between the cleared sky and the build limit
 
 
+def selectors_apart(command: str) -> list[str]:
+    """The command cut into its target selectors (`@e[...]`, brackets inside included) and the text between them."""
+    parts, start = [], 0
+    for m in re.finditer(r"@[a-z]\[", command):
+        if m.start() < start:
+            continue  # inside the selector before
+        depth, end = 0, len(command)
+        for i in range(m.end() - 1, len(command)):
+            depth += {"[": 1, "]": -1}.get(command[i], 0)
+            if depth == 0:
+                end = i + 1
+                break
+        parts += [command[start:m.start()], command[m.start():end]]
+        start = end
+    return parts + [command[start:]]
+
+
+def messages(ctl, n: int) -> tuple[int, dict]:
+    """The newest `n` chat lines (newest first), without the clock's own: a counted tick step asks for it many times."""
+    code, reply = ctl("messages", 90, timeout=180)
+    return code, {k: [m for m in v if "The game time is" not in json.dumps(m)][:n] if isinstance(v, list) else v
+                  for k, v in reply.items()}
+
+
 def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mod_id: str = "") -> list[dict]:
     """A contract scenario's steps at origin (ox, oy, oz), on a cleared stone patch. Its steps:
     {"setblock": [dx, dy, dz, block]}, {"command": text}, {"wait": ticks},
@@ -682,7 +706,9 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
             out += [{"stage": "10_scenario_setblock", "cmd": "setblock", "args": {**at(st["setblock"]), "block": st["setblock"][3]}},
                     {"stage": "10_scenario_lands", "cmd": "wait", "args": {"ticks": 5}}]
         elif "command" in st:
-            out.append({"stage": "10_scenario_command", "cmd": "command", "args": {"command": st["command"]}})
+            # A step ends when its ticks have run, however slowly this computer runs them.
+            cmd = "c_tick_step" if re.fullmatch(r"tick step \d+", st["command"]) else "command"
+            out.append({"stage": "10_scenario_command", "cmd": cmd, "args": {"command": st["command"]}})
         elif "wait" in st:
             out.append({"stage": "10_scenario_wait", "cmd": "wait", "args": {"ticks": int(st["wait"])}})
         elif "use" in st or "interact" in st:
@@ -755,7 +781,8 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
 
     def near(v):
         if isinstance(v, str):
-            return v.replace("sort=nearest", here)
+            # A selector with a distance of its own says where it looks; a second one is refused by the game.
+            return "".join(s if "distance=" in s else s.replace("sort=nearest", here) for s in selectors_apart(v))
         if isinstance(v, list):
             return [near(e) for e in v]
         return {k: near(e) for k, e in v.items()} if isinstance(v, dict) else v
@@ -2054,7 +2081,10 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 code, reply = world.run(step)
             else:
                 words = step_words(step, shots)
-                code, reply = ctl(*words, timeout=180)
+                if step["cmd"] == "messages":
+                    code, reply = messages(ctl, int(words[1]))
+                else:
+                    code, reply = ctl(*words, timeout=180)
                 if step["cmd"] == "close" and "use: respawn" in str(reply.get("error")):
                     ctl("respawn")  # the death fails its own scenario, not every one after it
                     ctl("wait", 20)
