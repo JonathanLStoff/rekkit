@@ -1,8 +1,8 @@
 ---
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-29
 type: epic
-status: needs-info
+status: done
 priority: high
 labels:
 - mod
@@ -12,6 +12,7 @@ labels:
 - tier:Hard
 - wave:1
 beads_id: rk-qst
+closed: 2026-12-29
 ---
 
 # rustpower_2

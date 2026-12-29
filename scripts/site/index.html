@@ -93,6 +93,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row { display: grid; grid-template-columns: minmax(11rem, 1.2fr) minmax(13rem, 1.6fr) 7rem 11rem; gap: .25rem 1.5rem; align-items: center; width: 100%; padding: .7rem 0; text-align: left; border-top: 1px solid #b6c6ee; font-variant-numeric: tabular-nums; }
 .row:hover, .names button:hover { background: #dfe8ff; }
 .row b { font-size: 1.12rem; font-weight: 650; }
+.hbadge { display: inline-block; margin-left: .45rem; padding: .05rem .4rem; font-size: .75rem; font-weight: 650; background: var(--plan); color: #fff; vertical-align: middle; }
 .bar { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
 .bar i { height: 1.3rem; border: 1px solid #5f7dc8; background: linear-gradient(0deg, var(--plan) var(--f), transparent var(--f)); }
 .bar i.skip { border-style: dotted; }
@@ -204,14 +205,16 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STATE = {
+  done: ["Finished", "Finished"],
   approved: ["Approved", "Approved"],
   active: ["Under construction", "Under construction"],
   blocked: ["Blocked", "Blocked, waiting on a fix"],
   started: ["Started, not being worked on", "Started, not being worked on now"],
-  done: ["Finished", "Finished"],
   queued: ["Not started", "Not started"],
   deferred: ["Put off", "Put off for later"],
 };
+const stateInfo = s => STATE[s] || [s, s];
+const HORIZON_LABEL = { released: "On Horizon", pr_open: "Horizon PR open", ready: "Ready for Horizon" };
 let world = JSON.parse($("world").textContent);
 let selected = null, hovered = null;
 
@@ -253,7 +256,7 @@ function drawGroups() {
     const plain = state === "queued" || state === "deferred";
     const body = plain
       ? `<div class="names">${mods.map(m => `<button type="button" data-mod="${esc(m.id)}">${esc(m.name)}</button>`).join("")}</div>`
-      : mods.map(m => `<button type="button" class="row" data-mod="${esc(m.id)}"><b>${esc(m.name)}</b><span class="bar" aria-hidden="true">${
+      : mods.map(m => `<button type="button" class="row" data-mod="${esc(m.id)}"><b>${esc(m.name)}${m.horizon && HORIZON_LABEL[m.horizon] ? `<span class="hbadge">${esc(HORIZON_LABEL[m.horizon])}</span>` : ""}</b><span class="bar" aria-hidden="true">${
           m.floors.map(f => f === null ? `<i class="skip"></i>` : `<i style="--f:${f * 100}%"></i>`).join("")
         }</span><span>${built(m)} of ${planned(m)} floors</span><span class="tix">${m.total && state !== "done" ? `${m.closed} of ${m.total} tickets` : ""}</span></button>`).join("");
     return `<div class="group"><h3>${title} (${mods.length})</h3>${body}</div>`;
@@ -271,7 +274,8 @@ function drawDetail(m) {
   $("detail").innerHTML = `
     <h2 tabindex="-1">${esc(m.name)}</h2>
     <button type="button" id="close" aria-label="Close">×</button>
-    <p>${STATE[m.state][1]}${m.id === "rekkit_core" ? ". The shared code every mod stands on; it grows with them." : ""}</p>
+    <p>${esc(stateInfo(m.state)[1])}${m.id === "rekkit_core" ? ". The shared code every mod stands on; it grows with them." : ""}</p>
+    ${m.horizon && HORIZON_LABEL[m.horizon] ? `<p>${m.horizon_url ? `<a href="${esc(m.horizon_url)}">${esc(HORIZON_LABEL[m.horizon])}</a>` : esc(HORIZON_LABEL[m.horizon])}</p>` : ""}
     ${m.approved ? `<p>Approved ${esc(day(m.approved))}</p>` : ""}
     ${m.original ? `<p>Rebuilds ${esc(m.original)}</p>` : ""}
     ${m.shots.length ? `<img src="${esc(m.shots[0])}" alt="${esc(m.name)} running in the game">` : ""}
@@ -694,20 +698,30 @@ if (!scene) $("scene").hidden = $("labels").hidden = document.querySelector(".vi
 drawPage();
 sync();
 
-/* Follow main: new blocks drop in when a push has been published */
-setInterval(async () => {
-  if (document.hidden || location.protocol === "file:") return;
+/* Follow main dynamically: check immediately on load, on tab focus, and every 15 seconds */
+let refreshing = false;
+async function refresh() {
+  if (refreshing || document.hidden || location.protocol === "file:") return;
+  refreshing = true;
   try {
     const r = await fetch(`world.json?t=${Date.now()}`, { cache: "no-store" });
     if (!r.ok) return;
     const next = await r.json();
-    if (next.meta.sha === world.meta.sha) return;
+    if (next.schema && world.schema && next.schema !== world.schema) {
+      const k = `rekkit-reloaded-${next.schema}`;
+      if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); return; }
+    }
+    if (next.meta.sha === world.meta.sha && next.meta.built_at === world.meta.built_at) return;
     world = next;
     drawPage();
     if (scene) scene.build();
     if (selected && byId(selected)) drawDetail(byId(selected));
-  } catch { /* offline: the page keeps what it has and asks again in a minute */ }
-}, 60000);
+  } catch { /* offline: keep current state and retry next tick */ }
+  finally { refreshing = false; }
+}
+refresh();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+setInterval(refresh, 15000);
 </script>
 </body>
 </html>
