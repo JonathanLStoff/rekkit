@@ -726,7 +726,7 @@
         9,
         44
       ],
-      "text": "TickHandlerClient#worldTick: no screen now or the tick before. The same presses work once the chat is closed.",
+      "text": "TickHandlerClient#worldTick: no screen now or the tick before. The same presses work once the chat is closed. The clicks go to an empty spot of the open screen, as the mouse would; the screen is still open after them.",
       "steps": [
         {
           "command": "tick rate 20"
@@ -790,9 +790,32 @@
         },
         {
           "ctl": [
-            "mouse",
-            "right",
-            "click"
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "click_at": [
+            0,
+            -80
+          ],
+          "size": [
+            2,
+            2
+          ],
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            0,
+            -80
+          ],
+          "size": [
+            2,
+            2
           ]
         },
         {
@@ -800,13 +823,9 @@
         },
         {
           "ctl": [
-            "mouse",
-            "left",
-            "click"
-          ]
-        },
-        {
-          "wait": 5
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
         },
         {
           "key": "escape"
@@ -2060,7 +2079,7 @@
         24,
         10
       ],
-      "text": "TickHandlerClient#worldTick: keys count only while no screen is open now or the tick before (mc.r == null && !hasScreen).",
+      "text": "TickHandlerClient#worldTick: keys count only while no screen is open now or the tick before (mc.r == null && !hasScreen). The clicks go to an empty spot of the open screen, as the mouse would; the screen is still open after them.",
       "steps": [
         {
           "command": "tick rate 20"
@@ -2166,10 +2185,20 @@
         },
         {
           "ctl": [
-            "mouse",
-            "right",
-            "click"
-          ]
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "click_at": [
+            -20,
+            68
+          ],
+          "size": [
+            195,
+            136
+          ],
+          "right": true
         },
         {
           "wait": 15
@@ -2202,10 +2231,13 @@
           "expect_value": "abs($by - $ay) < 0.05"
         },
         {
-          "ctl": [
-            "mouse",
-            "left",
-            "click"
+          "click_at": [
+            -20,
+            68
+          ],
+          "size": [
+            195,
+            136
           ]
         },
         {
@@ -2234,6 +2266,12 @@
         },
         {
           "expect_value": "abs($cz - $az) < 0.1"
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
         },
         {
           "key": "escape"
@@ -2327,7 +2365,7 @@
         24,
         10
       ],
-      "text": "Decided in the spec (2.5), not the Java: the port sends the release when a screen opens; the original goes on pulling until the next press and release. Pulled on, the cow would be held within 40 ticks.",
+      "text": "Decided in the spec (2.5), not the Java: the port sends the release when a screen opens; the original goes on pulling until the next press and release. Pulled on, the cow would be held within 40 ticks. The button is let go only after the screen is closed. A new press then pulls the same cow on within 40 ticks, so it was the screen that stopped it.",
       "steps": [
         {
           "command": "tick rate 20"
@@ -2439,6 +2477,12 @@
           ]
         },
         {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
           "wait": 20
         },
         {
@@ -2499,6 +2543,12 @@
           "expect_value": "$cy - $py < 0.05"
         },
         {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
           "ctl": [
             "mouse",
             "right",
@@ -2506,10 +2556,37 @@
           ]
         },
         {
-          "key": "escape"
+          "wait": 5
         },
         {
-          "wait": 10
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[tag=ggb_cow,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "dz"
+        },
+        {
+          "expect_value": "$cz - $dz > 1"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
         },
         {
           "hold": "minecraft:stick"
