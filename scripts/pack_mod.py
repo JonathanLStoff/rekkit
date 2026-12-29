@@ -809,6 +809,8 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
         print(f"     -> Built {hmod_path} ({hmod_path.stat().st_size} bytes, sha256={hmod_sha[:16]}...)")
 
         if not has_native:
+            print(f"[NOTE] {hmod_path.name} has {mod_id}'s content only, and there is no .hnmod: its code is in hooks/. "
+                  f"The package with the code: make package-mod MOD={mod_id} -> target/package/{mod_id}")
             return
         hnmod_path = out_dir / f"{mod_id}.hnmod"
         hnmod_entries = [("horizon-native.json", native_bytes), *native_files]
