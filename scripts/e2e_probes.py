@@ -1110,6 +1110,8 @@ def check(step: dict, reply: dict, variables: dict) -> str | None:
                 slot = next((d for d in walk(reply) if isinstance(d, dict) and d.get("slot") == c["slot"]), None)
                 slot = (slot or {}).get("stack", slot)  # `menu` nests the item, `inventory` does not
                 none_fits = compare(0.0, c.get("op", "=="), c.get("value", 1), variables)  # "==0": none of that item
+                if none_fits and (not isinstance(reply.get("slots"), list) or c["slot"] >= 200 and reply.get("screen") == "other"):
+                    return f"{what}: no menu is open, so slot {c['slot']} says nothing ({json.dumps(reply)[:200]})"  # empty slots are left out
                 if not slot or not slot.get("item"):
                     if none_fits:
                         return None
