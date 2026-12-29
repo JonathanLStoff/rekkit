@@ -215,7 +215,7 @@ Blocks, block entities, GUIs, commands, key bindings: none. Sounds: `gravrust_gu
 
 | Result | Pattern | Key |
 |---|---|---|
-| `gravrust_gun` | `DEI` / `EGE` / `IEO` | D diamond, E ender pearl, I iron ingot, O obsidian, G glowstone block |
+| `gravity_gun` | `DEI` / `EGE` / `IEO` | D diamond, E ender pearl, I iron ingot, O obsidian, G glowstone block |
 | `supercharged_gravity_gun` | the same | G nether star |
 
 Lightning is the other way to a supercharged gun (2.11).
@@ -401,7 +401,7 @@ What fails is a `horizon:` follow_up, with the kind of entity named.
 
 | Item | Original | Sprite | Tooltip |
 |---|---|---|---|
-| `gravrust_gun` | damage 0 | `gravigun/items.png#0` | none |
+| `gravity_gun` | damage 0 | `gravigun/items.png#0` | none |
 | `supercharged_gravity_gun` | damage 1 | `gravigun/items.png#1` | `Supercharged`, grey, right under the name |
 
 - Both are named "GravRust Gun". Stack size 1, no durability (the damage value was the variant), no rarity, no glint, Tools and Utilities tab, normal gun first.
