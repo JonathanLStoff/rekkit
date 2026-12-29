@@ -17,7 +17,8 @@ pub const GIVES_SOULS: &str = "oxidized_shards:gives_souls";
 const CUSTOM_DATA: &str = "minecraft:custom_data";
 const MOB: &str = "mobtype";
 const SPECIAL: &str = "specialmob";
-const GREY: u32 = 0xAA_AAAA;
+/// A tooltip line's colour, its opacity in the top byte: without it the line is invisible.
+const GREY: u32 = 0xFFAA_AAAA;
 
 static ITEM: OnceLock<ItemKey> = OnceLock::new();
 
@@ -101,6 +102,16 @@ fn name_key(kind: &str) -> String {
     format!("entity.{}", kind.replacen(':', ".", 1))
 }
 
+/// The tooltip of a shard with this many souls: its mob's name, if it has one, then the rules' lines.
+fn lines(soul: Option<&Soul>, souls: u32) -> Vec<(Text, u32)> {
+    let name = soul.map(|soul| Text::translate(name_key(soul.kind()), Vec::new()));
+    let rest = rules::tooltip(souls).into_iter().map(Text::literal);
+    name.into_iter()
+        .chain(rest)
+        .map(|line| (line, GREY))
+        .collect()
+}
+
 /// Whether the shard takes a spawner of `kind`: its base mob's, or its special form's own.
 fn takes(soul: &Soul, kind: &str) -> bool {
     rules::absorbs(soul, kind) || soul.kind() == kind
@@ -128,13 +139,8 @@ impl ItemPart for Shard {
     // it combines two shards by vanilla's rule, as the original's did.
 
     fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
-        if let Some(soul) = read(event.stack) {
-            let name = Text::translate(name_key(soul.kind()), Vec::new());
-            event.lines.push((name, GREY));
-        }
-        for line in rules::tooltip(rules::souls(damage(event.stack))) {
-            event.lines.push((Text::literal(line), GREY));
-        }
+        let souls = rules::souls(damage(event.stack));
+        event.lines.extend(lines(read(event.stack).as_ref(), souls));
     }
 
     fn is_combine_repairable(&self, _: &dyn LoopContext, event: &mut IsCombineRepairableEvent<'_>) {
@@ -293,6 +299,19 @@ mod tests {
             name_key("minecraft:cave_spider"),
             "entity.minecraft.cave_spider"
         );
+    }
+
+    #[test]
+    fn every_tooltip_line_is_opaque() {
+        let pig = Soul::of_kill("minecraft:pig");
+        for souls in [0, 64, 1024] {
+            let (untyped, typed) = (lines(None, souls), lines(Some(&pig), souls));
+            assert!(!untyped.is_empty());
+            assert_eq!(typed.len(), untyped.len() + 1);
+            for (_, colour) in untyped.iter().chain(&typed) {
+                assert_eq!(colour >> 24, 0xFF);
+            }
+        }
     }
 
     #[test]
