@@ -1,0 +1,806 @@
+{
+  "id": "cage_mark",
+  "scenarios": [
+    {
+      "name": "cage-made pigs give no souls, wild ones do",
+      "level": 4,
+      "covers": [
+        "a mob a soul cage made gives no souls when a player kills it, a wild one does"
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:pig,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "remove": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            ">=2"
+          ],
+          "radius": 40
+        },
+        {
+          "give": "oxidized_shards:soul_shard[damage=924,custom_data={mobtype:\"minecraft:pig\"}]",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before == 924"
+        },
+        {
+          "command": "execute as @e[type=minecraft:pig,distance=..40] run damage @s 100 minecraft:player_attack by @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "caged",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$caged == 924"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute as @e[type=minecraft:pig,distance=..40] run damage @s 100 minecraft:player_attack by @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "wild",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$wild == 921"
+        }
+      ]
+    },
+    {
+      "name": "cage-made zombies give no souls, wild ones do",
+      "level": 4,
+      "covers": [
+        "a mob a soul cage made gives no souls when a player kills it, a wild one does"
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=oxidized_shards:spawned_zombie,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:zombie,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "oxidized_shards:spawned_zombie",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombie",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:zombie\"}]",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "remove": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "expect_entity": [
+            "oxidized_shards:spawned_zombie",
+            ">=2"
+          ],
+          "radius": 40
+        },
+        {
+          "give": "oxidized_shards:soul_shard[damage=924,custom_data={mobtype:\"minecraft:zombie\"}]",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before == 924"
+        },
+        {
+          "command": "execute as @e[type=oxidized_shards:spawned_zombie,distance=..40] run damage @s 100 minecraft:player_attack by @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "caged",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$caged == 924"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "oxidized_shards:spawned_zombie",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            5,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute as @e[type=minecraft:zombie,distance=..40] run damage @s 100 minecraft:player_attack by @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "wild",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$wild == 921"
+        }
+      ]
+    },
+    {
+      "name": "cage-made pigs give no souls after a reload",
+      "level": 5,
+      "covers": [
+        "a cage-made mob still gives no souls after its chunk reloads"
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:pig,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "remove": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            ">=2"
+          ],
+          "radius": 40
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            ">=2"
+          ],
+          "radius": 40
+        },
+        {
+          "give": "oxidized_shards:soul_shard[damage=924,custom_data={mobtype:\"minecraft:pig\"}]",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before == 924"
+        },
+        {
+          "command": "execute as @e[type=minecraft:pig,distance=..40] run damage @s 100 minecraft:player_attack by @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "caged",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$caged == 924"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute as @e[type=minecraft:pig,distance=..40] run damage @s 100 minecraft:player_attack by @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "wild",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$wild == 921"
+        }
+      ]
+    },
+    {
+      "name": "small slimes of cage-made ones give souls",
+      "level": 4,
+      "covers": [
+        "the small slimes of a cage-made slime give souls"
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:slime,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:slime",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:slime",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "oxidized_shards:soul_cage"
+          ]
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=0,custom_data={mobtype:\"minecraft:slime\"}]",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "remove": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,distance=..40]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "expect_entity": [
+            "minecraft:slime",
+            ">=2"
+          ],
+          "radius": 40
+        },
+        {
+          "give": "oxidized_shards:soul_shard[damage=924,custom_data={mobtype:\"minecraft:slime\"}]",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before == 924"
+        },
+        {
+          "command": "execute as @e[type=minecraft:slime,distance=..40] run damage @s 100 minecraft:player_attack by @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "caged",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$caged == 924"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:slime,distance=..40]"
+          ],
+          "expect": "Test passed",
+          "save": {
+            "name": "small",
+            "regex": "count: (\\d+)"
+          }
+        },
+        {
+          "command": "execute as @e[type=minecraft:slime,distance=..40] run damage @s 100 minecraft:player_attack by @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "\"damage\"\\s*:\\s*(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == $small"
+        }
+      ]
+    }
+  ]
+}

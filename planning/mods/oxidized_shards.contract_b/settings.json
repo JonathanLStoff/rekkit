@@ -1,0 +1,84 @@
+{
+  "id": "settings",
+  "java": "SoulShards#preinit, ItemShard#a (use on a block)",
+  "scenarios": [
+    {
+      "name": "with the default setting a pig spawner takes a pig shard from 100 to 300 souls",
+      "for": [
+        "settings"
+      ],
+      "level": 4,
+      "covers": [
+        "with between_Tiers at its default a spawner gives a shard 200 souls"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "effect give @s minecraft:resistance 600 4 true"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:spawner{Delay:30000s,SpawnData:{entity:{id:\"minecraft:pig\"}}}"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "oxidized_shards:soul_shard[damage=924,custom_data={mobtype:\"minecraft:pig\"}]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand oxidized_shards:soul_shard[damage=924,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "use": "oxidized_shards:soul_shard[damage=924,custom_data={mobtype:\"minecraft:pig\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=724,custom_data~{mobtype:\"minecraft:pig\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}
