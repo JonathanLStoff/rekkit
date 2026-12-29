@@ -699,7 +699,9 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
             out += [{"stage": "10_scenario_setblock", "cmd": "setblock", "args": {**at(st["setblock"]), "block": st["setblock"][3]}},
                     {"stage": "10_scenario_lands", "cmd": "wait", "args": {"ticks": 5}}]
         elif "command" in st:
-            out.append({"stage": "10_scenario_command", "cmd": "command", "args": {"command": st["command"]}})
+            # A step ends when its ticks have run, however slowly this computer runs them.
+            cmd = "c_tick_step" if re.fullmatch(r"tick step \d+", st["command"]) else "command"
+            out.append({"stage": "10_scenario_command", "cmd": cmd, "args": {"command": st["command"]}})
         elif "wait" in st:
             out.append({"stage": "10_scenario_wait", "cmd": "wait", "args": {"ticks": int(st["wait"])}})
         elif "use" in st or "interact" in st:
