@@ -397,6 +397,62 @@ fn landing(block: &str, there: Option<&str>, replaceable: bool, survives: bool) 
     }
 }
 
+fn is_portal(block: &str) -> bool {
+    matches!(
+        block,
+        "minecraft:nether_portal" | "minecraft:end_portal" | "minecraft:end_gateway"
+    )
+}
+
+/// How far around a portal a block looks for a place: past the rim of the End's exit portal.
+const PORTAL_REACH: i32 = 4;
+
+/// What a cell next to a portal is good for, the best last.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Room {
+    /// The block cannot stand there, but its item can lie there.
+    Item,
+    /// The block can stand there, with nothing under it.
+    Air,
+    Ground,
+}
+
+/// The cells around `pos`, the nearest first.
+fn around(pos: [i32; 3]) -> Vec<[i32; 3]> {
+    let mut offsets = Vec::new();
+    for y in -1..=PORTAL_REACH {
+        for x in -PORTAL_REACH..=PORTAL_REACH {
+            for z in -PORTAL_REACH..=PORTAL_REACH {
+                offsets.push([x, y, z]);
+            }
+        }
+    }
+    offsets.retain(|offset| *offset != [0; 3]);
+    offsets.sort_by_key(|[x, y, z]| x * x + y * y + z * z);
+    let cell = |offset: [i32; 3]| std::array::from_fn(|i| pos[i].saturating_add(offset[i]));
+    offsets.into_iter().map(cell).collect()
+}
+
+/// The nearest of the best of `cells`, and what it is good for.
+fn best_room(
+    cells: Vec<[i32; 3]>,
+    mut room: impl FnMut([i32; 3]) -> Option<Room>,
+) -> Option<([i32; 3], Room)> {
+    let mut best: Option<([i32; 3], Room)> = None;
+    for cell in cells {
+        let found = room(cell);
+        if found == Some(Room::Ground) {
+            return Some((cell, Room::Ground));
+        }
+        if let Some(found) = found
+            && best.is_none_or(|(_, best)| found > best)
+        {
+            best = Some((cell, found));
+        }
+    }
+    best
+}
+
 /// The middle of a block in flight whose feet are at `feet`.
 pub fn middle(feet: [f64; 3]) -> [f64; 3] {
     [feet[0], feet[1] + MIDDLE, feet[2]]
@@ -470,7 +526,56 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     }
 }
 
-/// Sets the block down in the cell of `at`, or drops it and what it holds there.
+/// The name of the block at `pos` and whether another may take its place.
+fn cell(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> (Option<String>, bool) {
+    let name = level.block(host, pos).map(|key| key.id(host).to_string());
+    let state = level.block_state(host, pos);
+    let replaceable = state.and_then(|state| host.block_states().replaceable(state));
+    (name, replaceable == Some(true))
+}
+
+/// What becomes of `block` in the cell `pos`.
+fn landing_at(
+    host: &dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    block: &str,
+    state: BlockState,
+) -> Landing {
+    let (there, replaceable) = cell(host, level, pos);
+    let survives = level.can_survive(host, pos, state) == Ok(true);
+    landing(block, there.as_deref(), replaceable, survives)
+}
+
+/// Where a block that came down inside the portal at `pos` goes instead: it cannot stand in a
+/// portal, and its items would be sent off to the other side at once.
+fn beside_portal(
+    host: &dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    block: &str,
+    state: BlockState,
+) -> Option<([i32; 3], Room)> {
+    best_room(around(pos), |at| {
+        let (_, free) = cell(host, level, at);
+        if !free {
+            return None;
+        }
+        let (under, under_free) = cell(host, level, [at[0], at[1] - 1, at[2]]);
+        // On top of one it would cover it, and an item would fall in.
+        if under.as_deref().is_some_and(is_portal) {
+            return None;
+        }
+        Some(match landing_at(host, level, at, block, state) {
+            Landing::Place if under.is_some() && !under_free => Room::Ground,
+            Landing::Place => Room::Air,
+            _ => Room::Item,
+        })
+    })
+}
+
+/// Sets the block down in the cell of `at`, or drops it and what it holds there. Inside a portal
+/// that is done beside it, and with no room there it stays in flight.
 fn land(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -479,13 +584,22 @@ fn land(
     state: BlockState,
     at: [f64; 3],
 ) {
-    let pos = at.map(|c| c.floor() as i32);
+    let mut at = at;
+    let mut pos = at.map(|c| c.floor() as i32);
     let block = name(carried).unwrap_or_default();
-    let there = level.block_state(&*host, pos);
-    let there_name = level.block(&*host, pos).map(|key| key.id(&*host));
-    let replaceable = there.and_then(|there| host.block_states().replaceable(there)) == Some(true);
-    let survives = level.can_survive(&*host, pos, state) == Ok(true);
-    let landing = landing(&block, there_name.as_deref(), replaceable, survives);
+    let mut landing = landing_at(&*host, level, pos, &block, state);
+    if cell(&*host, level, pos).0.as_deref().is_some_and(is_portal) {
+        let Some((beside, room)) = beside_portal(&*host, level, pos, &block, state) else {
+            return;
+        };
+        log::info!("{block} came down in the portal at {pos:?}: it goes to {beside:?}");
+        pos = beside;
+        at = beside.map(|c| f64::from(c) + 0.5);
+        landing = match room {
+            Room::Item => Landing::Drop,
+            Room::Air | Room::Ground => Landing::Place,
+        };
+    }
     if landing == Landing::Wait {
         return;
     }
@@ -747,6 +861,47 @@ mod tests {
         assert_eq!(at(None, false, false), Landing::Drop);
         let piston = Some("minecraft:moving_piston");
         assert_eq!(at(piston, false, true), Landing::Wait);
+    }
+
+    #[test]
+    fn beside_a_portal_the_nearest_ground_comes_before_air_and_air_before_an_item() {
+        let cells = || around([0, 101, 8]);
+        assert_eq!(cells().len(), 9 * 9 * 6 - 1);
+        assert!(!cells().contains(&[0, 101, 8]));
+        assert!(cells()[..6].contains(&[0, 101, 7]));
+
+        // A wall of portal from 101 to 103 on ground at 100: in front of it, not in it.
+        let wall = |[_, y, z]: [i32; 3]| match (y, z) {
+            (..=100, _) | (_, 8) => None,
+            (101, _) => Some(Room::Ground),
+            _ => Some(Room::Air),
+        };
+        let (at, room) = best_room(cells(), wall).unwrap();
+        assert_eq!((at[0], at[1], (at[2] - 8).abs()), (0, 101, 1));
+        assert_eq!(room, Room::Ground);
+
+        let far = |at: [i32; 3]| match at {
+            [0, 101, 9] => Some(Room::Item),
+            [0, 102, 9] => Some(Room::Air),
+            [4, 101, 12] => Some(Room::Ground),
+            _ => None,
+        };
+        assert_eq!(best_room(cells(), far), Some(([4, 101, 12], Room::Ground)));
+        let no_ground = |at| far(at).filter(|room| *room != Room::Ground);
+        assert_eq!(
+            best_room(cells(), no_ground),
+            Some(([0, 102, 9], Room::Air))
+        );
+        assert_eq!(best_room(cells(), |_| None), None);
+    }
+
+    #[test]
+    fn every_portal_is_known() {
+        for portal in ["nether_portal", "end_portal", "end_gateway"] {
+            assert!(is_portal(&format!("minecraft:{portal}")));
+        }
+        assert!(!is_portal("minecraft:end_portal_frame"));
+        assert!(!is_portal("minecraft:obsidian"));
     }
 
     #[test]
