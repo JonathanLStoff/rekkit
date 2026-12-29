@@ -34,7 +34,7 @@ Settings (base table): `imaginary/fadingSpeed` = 0.0075 (`imaginaryFadingSpeed`)
 
 Colours (`ColorUtils.ColorMeta`, rgb decimal, in ordinal order): black 1973019, red 11743532, green 3887386, brown 5320730, blue 2437522, purple 8073150, cyan 2651799, light gray 11250603 (name `lightGray`, texture `silver`), gray 4408131, pink 14188952, lime 4312372, yellow 14602026, light blue 6719955, magenta 12801229, orange 15435844, white 15790320. Ore names `dyeBlack` ... `dyeWhite` (`c:dyes/<name>`). Same list as `colour_table`.
 
-## Block: imaginary
+### imaginary
 
 - Hardness 0.3. Material `new Material(MapColor.field_151660_b)` (default flags not checked). Sound: cloth, volume 0.5, pitch 1.0, step and place sound `openblocks:crayon.place`. Placement sound (ItemOpenBlock): volume 0.75, pitch 0.8.
 - Render: TESR only (no block model), not opaque, not a normal cube. Block icons (sprites for the drawing): `openblocks:pencilBlock`, `crayonBlock`, `pencilPanel`, `crayonPanel`, `pencilHalfPanel`, `crayonHalfPanel`.
@@ -50,7 +50,7 @@ Colours (`ColorUtils.ColorMeta`, rgb decimal, in ordinal order): black 1973019, 
 - Stairs facing: `BlockUtils.get2dOrientation(player)` = floor(yaw * 4 / 360 + 0.5) & 3: 0 south (yaw -45 up to 45), 1 west (45 to 135), 2 north (135 to 225), 3 east (225 to 315). Yaw is `field_70177_z`.
 - Old `func_149633_g` (selection, client only) and `func_149731_a` (ray trace): the client hits only selectable blocks; the server always hits every block (desync in the original, fixed: the server refuses clicks and breaks the player cannot select).
 
-### Drawing (TileEntityImaginaryRenderer)
+### imaginary_fade
 
 - Shapes drawn: block = 6 quads, each face inset 0.001 (planes 0.001 and 0.999). Panel and half panel = one horizontal quad at y = height (1.0 or 0.5), 1 by 1. Stairs = the half-panel quad rotated by facing (north 0, east -90, south 180, west 90 degrees about y), drawn at lowerPanelHeight and again at upperPanelHeight (translate upper - lower, -0.5 in z).
 - Texture: the block atlas. Blend src alpha / one minus src alpha, lighting off, cull off, alpha test 0.1. Pencil colour white (255, 255, 255); crayon colour from its Color (red = colour >> 16, green >> 8, blue >> 0). Alpha = (byte) (255 * visibility).
@@ -58,7 +58,7 @@ Colours (`ColorUtils.ColorMeta`, rgb decimal, in ordinal order): black 1973019, 
 - Fade: visibility moves towards 1 (visible) or 0 (hidden) by 0.0075 per drawn frame in the original (134 frames either way), clamped 0 to 1. Port: the same total time at 60 frames a second, i.e. 0.45 a second, independent of the frame rate. Draw skipped at visibility <= 0. Visibility is client only, kept per position on the client, dropped when the block goes or the level unloads, never saved.
 - View distance: 64 blocks (vanilla default).
 
-## Block entity: TileEntityImaginary
+### imaginary_block_entity
 
 - No tick. Saved fields: `Color` (int; only for a crayon), `IsInverted` (bool), `Type` (byte: 0 block, 1 panel, 2 stairs), `PanelHeight` (float, panel), `LowerPanelHeight`, `UpperPanelHeight` (float, stairs), `Orientation` (byte, ForgeDirection ordinal, stairs).
 - Pencil = no Color tag. Type to shape: 0 block; 1 with PanelHeight 1.0 panel; 1 with PanelHeight 0.5 half panel; 2 stairs.
@@ -66,7 +66,7 @@ Colours (`ColorUtils.ColorMeta`, rgb decimal, in ordinal order): black 1973019, 
 - Sending: the state goes to clients with the chunk and on every change (`block_entity_update_tag`, `block_entity_sync`); the client merges it (`block_entity_data_received`). The original's sync method was not checked; the port sends the same data.
 - Pick: `clone_item_stack` gives the block's item with its colour and full uses. Creative only, as in vanilla. Survival: nothing is duplicated (the original gave a new item with uses 10 in survival: a dupe, policy 1). The stack's mode: see Open questions.
 
-## Visibility rule: who sees what (imaginary_visibility_rule)
+### imaginary_visibility_rule
 
 One pure function: (helmet, the block: pencil?, inverted?, crayon colour) -> (visible, selectable, solid). The client and the server both call it. Rules in the original (checkBlock):
 
@@ -95,7 +95,24 @@ Crayon glasses are one per colour; a crayon of the glasses' colour is the matchi
 
 Glasses colour: `Color` tag of the glasses (0 when absent).
 
-## Item: imaginary (ItemImaginary)
+### imaginary_walk_through
+
+- Server: the boxes of the blocks near a player that the player is not solid for (the O = . rows of the table), within about 6 blocks of the player; neighbouring cells joined into one box; at most 64 boxes, nearest first. Set with `entity_set_collision_exclusions`. Recomputed when the player moves into another cell, changes its helmet (`living_equipment_change`), or a block near it changes.
+- Client: the same boxes on the local player with `set_collision_exclusions`.
+- Mobs and items: never affected (their shapes are empty, they pass through).
+
+### imaginary_targeting
+
+- Client: `client_set_block` puts the solid_only or ghost variant in place for this client when the helmet does not select the block (S = `.`); `client_reset_block` puts the normal block back when it does. Re-evaluated on a glasses change, `client_block_changed` and a chunk load.
+- Test early in the game: does `client_set_block` change targeting and collision, or only the drawing? If only the drawing, use `player_show_block` (server, sent again after `chunk_sent`) in the same places.
+- Server: a click or a break on a block the player cannot select is refused, with the same rule (the original let the server break what the client could not see: a desync, fixed).
+
+### imaginary_pick
+
+- Middle click on a block: `clone_item_stack` gives the block's item with its colour and full uses; creative only, as in vanilla. Survival: no stack is made (no dupe). The client makes no stack of its own.
+
+### imaginary_item
+
 
 - Two forms by component: pencil (damage 0, no Color) and crayon (damage 1, Color). Stack size 1, has subtypes, no durability bar (max damage 0). Names: crayon `item.openblocks.crayon` when Color is set, else `item.openblocks.pencil`; base `item.openblocks.imaginary`.
 - NBT: `Uses` (float; 0 when absent), `Mode` (byte, 0 to 7), `Color` (int, crayons only). New items: uses 10.0 (`numberOfUses`), mode BLOCK.
@@ -130,7 +147,7 @@ Glasses colour: `Color` tag of the glasses (0 when absent).
 ### crayon_recipes
 - One per colour (16): shapeless, 4 ingredients: dye of the colour (`c:dyes/<colour>`), paper (`Items.paper`), ender eye, slimeball. Result: crayon of the colour, uses 10, count 1.
 
-### crayon_mixing_recipe (CrayonMixingRecipe, custom, `openblocks:crayon_mix`)
+### crayon_mixing_recipe
 - 3x3 grid. Every non-empty slot must be an imaginary crayon (a pencil does not match). Slots with uses < 1 are allowed and not counted. At least 2 counted crayons needed.
 - Result: crayon with Color = integer average of R, G and B over the counted crayons (sum / count per channel), uses = count * 0.9 (float), mode BLOCK, count 1.
 - Remainder: each counted input gives back a copy with uses - 1 (null at 0). Uncounted slots: not checked.
@@ -139,30 +156,39 @@ Glasses colour: `Color` tag of the glasses (0 when absent).
 ### pencil_glasses_recipe
 - Shapeless: a pencil (damage 0, any uses) and paper. Result: pencil_glasses, count 1. The pencil's remainder: uses - 1 (null at 0).
 
-### crayon_glasses_recipe (CrayonGlassesRecipe, custom, `openblocks:crayon_glasses`)
+### crayon_glasses_recipe
 - Paper plus one imaginary item with uses >= 1 (a pencil is allowed: its colour is 0). Result: crayon_glasses with Color = that item's Color (0 for a pencil), count 1. The imaginary item's remainder: uses - 1 (null at 0).
 
-### epic_eraser_recipe (shapeless, and EpicEraserRecipe custom, `openblocks:epic_eraser`)
+### epic_eraser_recipe
+- Custom class: CrayonMixingRecipe is registered as `openblocks:crayon_mix`; CrayonGlassesRecipe as `openblocks:crayon_glasses`; EpicEraserRecipe as `openblocks:epic_eraser`.
 - Shapeless (ore names): lapis (`c:gems/lapis`), slimeball, white wool (metadata 0 only, shapeless). Counts: not checked (Config.java 822).
 - EpicEraserRecipe: one epic eraser and one item with `display.Lore` or `display.SillyLore` (list tags). Result: a copy of that item with Lore and SillyLore removed. Two erasers or two lore items: no match.
 
-## Item: epic_eraser (ItemEpicEraser)
+### epic_eraser
 
 - Stack 1, max damage 15 (durability bar), glint (hasEffect true), creative tab OpenBlocks. Texture `epic_eraser`. func_77630_h false (as the imaginary item).
 - Container: copy with damage + 1, while damage < 14. Fifteen crafts in all: the 15th craft (damage 14) consumes it.
 
-## Glasses: pencil_glasses, crayon_glasses, technicolor_glasses, serious_glasses
+### imaginary_worn_glasses
+
+- Worn in the helmet slot: `local_equipment` shows the glasses to this player; `render_worn_equipment` draws them on every player in view. The worn look is an equipment asset like vanilla armour (texture per kind); the crayon overlay is a dyed layer (its Color).
+- Each kind below is one id: the four glasses are armour of the helmet slot.
+
 
 - ItemImaginationGlasses extends ItemArmor: ArmorMaterial GOLD (durability and enchantability not checked; stack size vanilla armour, not checked), slot helmet, render index 1, creative tab OpenBlocks, no glint.
 - Icons `openblocks:glasses_pencil`, `glasses_crayon`, `glasses_technicolor`, `glasses_admin`. Worn look: an equipment asset like vanilla armour, `openblocks:textures/models/glasses_pencil.png` (crayon, technicolor, admin likewise). Crayon glasses: an overlay layer `openblocks:textures/models/glasses_crayon_overlay.png` dyed by its Color (one render pass per colour; white when absent). One render pass for the others.
 - Creative: pencil glasses (1), crayon glasses (16, one per colour, Color set), technicolor glasses (1), serious glasses (1).
 - Tooltip: crayon glasses: `openblocks.misc.color` with the colour.
-- pencil_glasses: rule as above (pencil XOR inverted). Recipe: see pencil_glasses_recipe.
-- crayon_glasses: rule as above with its colour. Recipe: see crayon_glasses_recipe.
-- technicolor_glasses: visible for all; selectable and solid for inverted blocks. Recipe: none. Loot only (see loot).
-- serious_glasses: sees and holds everything. Recipe: NONE. Loot: NONE. No config gate (soSerious does not gate it). Creative tab and /give only.
+### pencil_glasses
+- Shows pencils not inverted and inverted crayons (rule: pencil XOR inverted). Recipe: see pencil_glasses_recipe.
+### crayon_glasses
+- Shows crayons of its colour not inverted, and inverted crayons of other colours. Recipe: see crayon_glasses_recipe.
+### technicolor_glasses
+- Visible for all; selectable and solid for inverted blocks. Recipe: none. Loot only (see imaginary_loot).
+### serious_glasses
+- Sees and holds everything. Recipe: NONE. Loot: NONE. No config gate (soSerious does not gate it). Creative tab and /give only.
 
-## Loot (imaginary_loot)
+### imaginary_loot
 
 - technicolor_glasses: a random loot entry in `chests/simple_dungeon` and `chests/abandoned_mineshaft` (vanilla chests), min 1, max 2, weight 1. Gated by `loot/technicolorGlasses` (true). Via `loot_table_load`.
 

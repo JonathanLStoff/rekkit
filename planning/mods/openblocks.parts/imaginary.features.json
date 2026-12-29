@@ -1,0 +1,267 @@
+{
+  "blocks": [
+    {
+      "id": "imaginary",
+      "name": "Imaginary",
+      "original": "imaginary",
+      "java": "BlockImaginary",
+      "tile_entity": "TileEntityImaginary",
+      "item": "ItemImaginary",
+      "group": "imaginary",
+      "note": "one block; pencil (no Color) and crayon (Color) are the block entity's data, not the block id",
+      "attributes": [
+        "L1: registered with TileEntityImaginary and block item imaginary, TESR only (no block model), not opaque, hardness 0.3, cloth sound, place sound openblocks:crayon.place",
+        "L1: block state shape (block, panel, half_panel, stairs), facing (stairs), view (normal, solid_only, ghost): 21 states",
+        "L3: no drops; middle-click pick is clone_item_stack (creative only)",
+        "L3: shapes per player come from outline_context_shapes.player and collision_context_shapes.player (view normal); ordinary shape and collision empty",
+        "L4: a player sees, selects and walks into a block by the visibility rule (imaginary_visibility_rule); mobs and items pass through",
+        "L5: saved in the block entity only; bad data clamped or ignored"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "imaginary",
+      "name": "Imaginary (pencil and crayon)",
+      "original": "imaginary",
+      "java": "ItemImaginary",
+      "group": "imaginary",
+      "note": "pencil damage 0 (no Color), crayon damage 1 (Color per colour); stack 1",
+      "attributes": [
+        "L1: registered as the block's item, stack size 1, has subtypes, no durability bar; creative: 1 pencil and 16 crayons, uses 10 each",
+        "L1: name item.openblocks.crayon when Color is set, else item.openblocks.pencil",
+        "L3: eight modes with cost (block 1.0, panel 0.5, half 0.5, stairs 0.75; inverted 1.5, 1.0, 1.0, 1.25); sneak right click in the air cycles the mode",
+        "L3: placing needs uses >= cost; uses fall by cost outside creative; at 0 the stack goes to size 0",
+        "L3: Uses float, Mode 0 to 7, Color int: bad data clamped or ignored, never a crash",
+        "L4: crafting remainder is a copy with uses - 1 (null at 0) through crafting_remainder"
+      ]
+    },
+    {
+      "id": "pencil_glasses",
+      "name": "Pencil Glasses",
+      "original": "pencilGlasses",
+      "java": "ItemImaginationGlasses",
+      "group": "imaginary",
+      "type": "PENCIL",
+      "attributes": [
+        "L1: registered, armour in the helmet slot (GOLD material), creative tab OpenBlocks, icon glasses_pencil",
+        "L3: helmet shows pencils (not inverted) and inverted crayons; the rule in imaginary_visibility_rule",
+        "L3: worn look: equipment texture models/glasses_pencil.png",
+        "L4: recipe: a pencil (any uses) and paper, shapeless (pencil_glasses_recipe)"
+      ]
+    },
+    {
+      "id": "crayon_glasses",
+      "name": "Crayon Glasses",
+      "original": "crayonGlasses",
+      "java": "ItemImaginationGlasses.ItemCrayonGlasses",
+      "group": "imaginary",
+      "attributes": [
+        "L1: registered, one per colour (16 in creative), Color tag of the glasses (0 when absent), tooltip openblocks.misc.color",
+        "L3: helmet shows crayons of its colour (not inverted) and inverted crayons of other colours; the rule in imaginary_visibility_rule",
+        "L3: worn look: texture models/glasses_crayon.png with the overlay models/glasses_crayon_overlay.png dyed by Color",
+        "L4: recipe: paper and one imaginary item with uses >= 1 (a pencil gives Color 0): crayon_glasses_recipe"
+      ]
+    },
+    {
+      "id": "technicolor_glasses",
+      "name": "Technicolor Glasses",
+      "original": "technicolorGlasses",
+      "java": "ItemImaginationGlasses",
+      "group": "imaginary",
+      "type": "TECHNICOLOR",
+      "attributes": [
+        "L1: registered, creative tab OpenBlocks, icon glasses_technicolor, worn texture models/glasses_technicolor.png",
+        "L3: helmet shows every block (visible) and makes inverted blocks selectable and solid",
+        "L4: no recipe; chest loot in chests/simple_dungeon and chests/abandoned_mineshaft (imaginary_loot)"
+      ]
+    },
+    {
+      "id": "serious_glasses",
+      "name": "Serious Glasses",
+      "original": "seriousGlasses",
+      "java": "ItemImaginationGlasses",
+      "group": "imaginary",
+      "type": "BASTARD",
+      "attributes": [
+        "L1: registered, creative tab OpenBlocks, icon glasses_admin, worn texture models/glasses_admin.png",
+        "L3: helmet makes every block visible, selectable and solid",
+        "L4: no recipe, no loot, no config gate (soSerious does not gate it): creative tab and /give only"
+      ]
+    },
+    {
+      "id": "epic_eraser",
+      "name": "Epic Eraser",
+      "original": "epicEraser",
+      "java": "ItemEpicEraser",
+      "group": "imaginary",
+      "attributes": [
+        "L1: registered, stack size 1, max damage 15 (durability bar), glint, creative tab OpenBlocks, texture epic_eraser",
+        "L3: container copy with damage + 1 while damage < 14: fifteen crafts in all",
+        "L4: recipe: lapis, slimeball and white wool, shapeless (epic_eraser_recipe); removes Lore and SillyLore from an item (EpicEraserRecipe)"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "imaginary_visibility_rule",
+      "name": "Visibility rule (who sees what)",
+      "java": "TileEntityImaginary#is, TileEntityImaginary.CollisionType#checkBlock",
+      "group": "imaginary",
+      "attributes": [
+        "L3: one pure function (helmet, pencil?, inverted?, crayon colour, property) -> yes or no; both sides call it",
+        "L3: the table in imaginary.md 'Who sees what' (six block rows, five helmet columns) is the test",
+        "L3: non-player entities: every property false; pencils are always solid for a player",
+        "L3: view: normal when selectable and solid, solid_only when solid only, ghost otherwise",
+        "L5: no helmet or another helmet: inverted rule (pencil plain is solid and not visible: kept)"
+      ]
+    },
+    {
+      "id": "imaginary_modes",
+      "name": "Item modes, uses and colours (pure rules)",
+      "java": "ItemImaginary#PlacementMode, ItemImaginary#afterBlockPlaced, ItemImaginary#onItemRightClick",
+      "group": "imaginary",
+      "attributes": [
+        "L3: mode table: eight modes, cost, shape, inverted (imaginary.md 'Item: imaginary')",
+        "L3: uses arithmetic: 10 uses give 10 block, 20 panel or half, 13 stairs, 6 inverted block, 10 inverted panel or half, 8 inverted stairs placements",
+        "L3: creative keeps uses and the stack; survival subtracts cost and empties at 0",
+        "L5: Uses and Mode clamped; a crayon with no Color is a pencil"
+      ]
+    },
+    {
+      "id": "imaginary_block_entity",
+      "name": "Block entity: state, saving and sending",
+      "java": "TileEntityImaginary#readFromNBT, TileEntityImaginary#writeToNBT",
+      "group": "imaginary",
+      "attributes": [
+        "L3: state: Color (crayon only), IsInverted, Type (block, panel, stairs), PanelHeight, LowerPanelHeight, UpperPanelHeight, Orientation",
+        "L3: sent to clients with the chunk and on change; the client merges it",
+        "L5: an unknown Type is read as block; a missing Color is a pencil; no crash on load"
+      ]
+    },
+    {
+      "id": "imaginary_walk_through",
+      "name": "Walking through blocks (server and client exclusions)",
+      "java": "TileEntityImaginary#addCollisions",
+      "group": "imaginary",
+      "attributes": [
+        "L4: the boxes of the blocks near the player that the player is not solid for (within about 6 blocks, neighbours joined, at most 64, nearest first)",
+        "L4: server sets entity_set_collision_exclusions; the client sets set_collision_exclusions with the same boxes",
+        "L4: updated when the player enters another cell, changes its helmet, or a block there changes"
+      ]
+    },
+    {
+      "id": "imaginary_targeting",
+      "name": "What each client may target (client_set_block)",
+      "java": "BlockImaginary#func_149633_g, BlockImaginary#func_149731_a",
+      "group": "imaginary",
+      "attributes": [
+        "L4: client_set_block puts the solid_only or ghost variant in place for this client when the helmet does not select it; client_reset_block when it does (glasses change, client_block_changed, chunk load)",
+        "L4: fallback player_show_block if a test shows client_set_block does not change targeting and collision",
+        "L4: the server refuses a click or a break on a block the player cannot select"
+      ]
+    },
+    {
+      "id": "imaginary_fade",
+      "name": "Drawing and fade",
+      "java": "TileEntityImaginaryRenderer",
+      "group": "imaginary",
+      "attributes": [
+        "L3: block_entity_submit draws block = 6 quads, panel and half panel = a horizontal quad, stairs = two rotated half quads",
+        "L3: fade towards visible or hidden by 0.0075 a frame in the original: the port uses 0.45 a second at 60 frames, independent of the frame rate, clamped 0 to 1",
+        "L3: alpha 255 * visibility, pencil white, crayon from its Color; translucent pass only",
+        "L5: fade state is client only, kept per position and dropped when the block goes or the level unloads"
+      ]
+    },
+    {
+      "id": "imaginary_pick",
+      "name": "Middle-click pick (clone_item_stack)",
+      "java": "TileEntityImaginary#getPickBlock",
+      "group": "imaginary",
+      "attributes": [
+        "L4: creative pick gives the block's item with its colour and full uses; survival gives nothing new (no dupe)",
+        "L5: the original's pick duplicated the item in survival: fixed"
+      ]
+    },
+    {
+      "id": "imaginary_loot",
+      "name": "Technicolor glasses in chests",
+      "java": "OpenBlocks.java (ChestGenHooks), Config (loot/technicolorGlasses)",
+      "group": "imaginary",
+      "attributes": [
+        "L4: chests/simple_dungeon and chests/abandoned_mineshaft via loot_table_load, min 1, max 2, weight 1",
+        "L4: only when loot/technicolorGlasses is on (true)"
+      ]
+    },
+    {
+      "id": "imaginary_worn_glasses",
+      "name": "Worn glasses (helmet look, others' view)",
+      "java": "ItemImaginationGlasses (renderer), ItemCrayonGlasses",
+      "group": "imaginary",
+      "attributes": [
+        "L3: this player: local_equipment shows the glasses in the helmet slot; others: render_worn_equipment draws the glasses on each player in view",
+        "L3: crayon glasses overlay dyed by Color; the worn texture is an equipment asset like vanilla armour"
+      ]
+    },
+    {
+      "id": "pencil_recipe",
+      "name": "Pencil recipe",
+      "java": "Config (474-475)",
+      "group": "imaginary",
+      "attributes": [
+        "L4: shapeless: coal, stick, ender eye, slimeball; result pencil uses 10"
+      ]
+    },
+    {
+      "id": "crayon_recipes",
+      "name": "Crayon recipes (16 colours)",
+      "java": "Config (477-479)",
+      "group": "imaginary",
+      "attributes": [
+        "L4: shapeless per colour: dye of the colour, paper, ender eye, slimeball; result crayon uses 10 with the colour"
+      ]
+    },
+    {
+      "id": "crayon_mixing_recipe",
+      "name": "Crayon mixing recipe",
+      "java": "CrayonMixingRecipe",
+      "group": "imaginary",
+      "attributes": [
+        "L4: 3x3 grid, every non-empty slot an imaginary crayon; slots with uses < 1 not counted; at least 2 counted",
+        "L4: result: colour = integer average of the counted crayons, uses = count * 0.9, mode BLOCK",
+        "L4: each counted input leaves a copy with uses - 1 (null at 0); no gain"
+      ]
+    },
+    {
+      "id": "pencil_glasses_recipe",
+      "name": "Pencil glasses recipe",
+      "java": "Config (671-676)",
+      "group": "imaginary",
+      "attributes": [
+        "L4: shapeless: a pencil (any uses) and paper; the pencil leaves uses - 1 (null at 0)"
+      ]
+    },
+    {
+      "id": "crayon_glasses_recipe",
+      "name": "Crayon glasses recipe",
+      "java": "CrayonGlassesRecipe",
+      "group": "imaginary",
+      "attributes": [
+        "L4: paper and one imaginary item with uses >= 1 (a pencil allowed): result crayon glasses with that Color (0 for a pencil)",
+        "L4: the imaginary item leaves uses - 1 (null at 0)"
+      ]
+    },
+    {
+      "id": "epic_eraser_recipe",
+      "name": "Epic eraser recipe",
+      "java": "EpicEraserRecipe",
+      "group": "imaginary",
+      "attributes": [
+        "L4: eraser recipe: lapis, slimeball and white wool (metadata 0), shapeless; counts not checked",
+        "L4: EpicEraserRecipe: one eraser and one item with Lore or SillyLore give a copy of that item with both removed; two erasers or two lore items: no match"
+      ]
+    }
+  ],
+  "entities": [],
+  "multiblocks": []
+}
