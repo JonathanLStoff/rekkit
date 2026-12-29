@@ -103,7 +103,7 @@ fn parse(game: &Game, recipe: &mod_api::Recipe) -> Option<Recipe> {
 }
 
 /// Which of a menu slot's stacks go where: the slots tried, and whether from the last one back.
-/// `ContainerSoulForge#b`, which asked only for a vanilla furnace's items and fuels.
+/// `ContainerSoulForge#b`, but that asked for a vanilla furnace's items and fuels, not the forge's.
 fn route(slot: usize, smelts: bool, burns: bool) -> (Range<usize>, bool) {
     if slot == OUTPUT {
         (MAIN.start..HOTBAR.end, true)
@@ -161,18 +161,13 @@ fn player_slot(slot: usize) -> usize {
     }
 }
 
-/// Whether it goes to the input slot, and whether to the fuel slot: what the forge itself takes, and
-/// what a vanilla furnace does, as in the original.
+/// Whether the forge smelts it, and whether the forge burns it.
 fn uses(game: &Game, stack: &ItemStack) -> (bool, bool) {
-    let seen = game.stack(stack);
-    let forged = recipes(game)
+    let item = game.stack(stack).item;
+    let smelts = recipes(game)
         .iter()
-        .any(|recipe| recipe.inputs.contains(seen.item.as_str()));
-    let burns = game.host.item_burn_time(stack.item());
-    (
-        forged || game.smelt(&seen).is_some(),
-        seen.item == FUEL_ITEM || burns.is_some_and(|ticks| ticks > 0),
-    )
+        .any(|recipe| recipe.inputs.contains(item.as_str()));
+    (smelts, item == FUEL_ITEM)
 }
 
 /// Moves what was shift-clicked, all or nothing; true if one of the forge's slots changed.
