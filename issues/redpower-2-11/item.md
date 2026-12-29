@@ -1,8 +1,8 @@
 ---
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-29
 type: task
-status: deferred
+status: done
 priority: normal
 labels:
 - mod
@@ -16,6 +16,7 @@ labels:
 beads_id: rk-qst.11
 epic: redpower-2-3
 blocked_by: ['@redpower-2-10']
+closed: 2026-12-29
 ---
 
 # rustpower_2: 11 Own art

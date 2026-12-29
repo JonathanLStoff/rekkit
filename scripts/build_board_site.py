@@ -20,11 +20,14 @@ import base64
 import datetime
 import html
 import json
+import os
 import re
 import shutil
 import struct
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -37,6 +40,10 @@ MOD_NAMES_PATH = ROOT / "planning" / "mod-names.json"
 README_PATH = ROOT / "README.md"
 TRACKER_TEMPLATE = ROOT / "scripts" / "site" / "index.html"
 FLEET_BOARD_PATH = ROOT / "planning" / "fleet-board.md"
+PRIORITY_PATH = ROOT / "planning" / "priority.md"
+PLAN_MODS_DIR = ROOT / "planning" / "mods"
+HORIZON_MODS_REPO = "horizon-rust/horizon-mods"
+WORLD_SCHEMA = 2
 
 STEPS = [
     (1, "Spec"),
@@ -240,8 +247,91 @@ def load_readme_progress() -> dict[str, dict[str, bool]]:
     return out
 
 
+def load_horizon_provided() -> dict[str, str]:
+    """Parse mods marked 'Provided by Horizon Registry (Do Not Port)' in planning/priority.md."""
+    out: dict[str, str] = {}
+    if not PRIORITY_PATH.is_file():
+        return out
+    text = PRIORITY_PATH.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"##\s+Provided by Horizon Registry[^\n]*\n(.*?)(?=\n##\s|\Z)", text, re.S)
+    if not m:
+        return out
+    orig_by_lower = {v.lower(): k for k, v in ORIGINAL_NAMES.items()}
+    for line in m.group(1).splitlines():
+        if not line.startswith("|") or line.startswith("|---") or "Rekkit Slot" in line:
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        slot = cells[0]
+        repl = re.sub(r"`", "", cells[1]).split()[0] if cells[1] else ""
+        slug = orig_by_lower.get(slot.lower()) or re.sub(r"[^a-z0-9]+", "_", slot.lower()).strip("_")
+        if slug:
+            out[slug] = repl
+    return out
+
+
+def mod_asset_progress(mod_dir: Path) -> tuple[int, int]:
+    """Return (own_assets_count, total_assets_count) matching scripts/release_plan.py::original_assets."""
+    assets = mod_dir / "content" / "assets"
+    if not assets.is_dir():
+        return 0, 0
+    files = sorted(p for p in assets.rglob("*") if p.is_file() and p.suffix.lower() in (".png", ".ogg", ".wav"))
+    if not files:
+        return 0, 0
+    try:
+        amap = json.loads((mod_dir / "asset-map.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        amap = {}
+    own = {
+        e["out"]
+        for key in ("slices", "copies", "generated")
+        for e in amap.get(key, [])
+        if e.get("out") and e.get("origin", "original" if key != "generated" else "generated") != "original"
+    }
+    own_count = sum(1 for p in files if p.relative_to(mod_dir).as_posix() in own)
+    return own_count, len(files)
+
+
+def fetch_horizon_registry_status(mod_ids: set[str]) -> dict[str, dict[str, str]]:
+    """Best-effort lookup of which Rekkit mods are live on Horizon or have an open registry PR."""
+    out: dict[str, dict[str, str]] = {}
+    if not mod_ids:
+        return out
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "rekkit-tracker"}
+    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    if tok:
+        headers["Authorization"] = f"Bearer {tok}"
+
+    def gh_get(url: str) -> Any:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+    try:
+        items = gh_get(f"https://api.github.com/repos/{HORIZON_MODS_REPO}/contents/mods")
+        if isinstance(items, list):
+            live = {str(it.get("name", ""))[:-5] for it in items if str(it.get("name", "")).endswith(".toml")}
+            for mid in mod_ids & live:
+                out[mid] = {"status": "released", "url": f"https://playhorizon.dev/mods/{mid}"}
+    except Exception:
+        pass
+    try:
+        prs = gh_get(f"https://api.github.com/repos/{HORIZON_MODS_REPO}/pulls?state=open&per_page=100")
+        if isinstance(prs, list):
+            for pr in prs:
+                head = str((pr.get("head") or {}).get("ref") or "")
+                if head.startswith("rekkit-"):
+                    mid = head[len("rekkit-") :]
+                    if mid in mod_ids and mid not in out:
+                        out[mid] = {"status": "pr_open", "url": str(pr.get("html_url") or "")}
+    except Exception:
+        pass
+    return out
+
+
 def load_release_metadata() -> dict[str, dict[str, Any]]:
-    """Load mods/*/rekkit-release.json + screenshot counts."""
+    """Load mods/*/rekkit-release.json + screenshot counts + asset replacement counts."""
     out: dict[str, dict[str, Any]] = {}
     if not MODS_DIR.is_dir():
         return out
@@ -264,16 +354,26 @@ def load_release_metadata() -> dict[str, dict[str, Any]]:
                     shots.append(f.name)
         has_hooks = (mod_dir / "hooks" / "Cargo.toml").is_file()
         has_content = (mod_dir / "content" / "horizon-mod.toml").is_file()
+        has_src = (mod_dir / "src").is_dir()
+        has_scaffold = (mod_dir / "Cargo.toml").is_file() or has_content
+        own_assets, total_assets = mod_asset_progress(mod_dir)
+        orig_id = str(rel.get("original_id") or mid)
+        has_spec = (PLAN_MODS_DIR / f"{mid}.md").is_file() or (PLAN_MODS_DIR / f"{orig_id}.md").is_file()
         info = {
             "mod_id": mid,
-            "original_id": str(rel.get("original_id") or mid),
+            "original_id": orig_id,
             "display_name": str(rel.get("display_name") or ""),
             "brand_approved": bool(rel.get("brand_approved", False)),
             "human_approved": bool(rel.get("human_approved", False)),
             "human_approved_at": str(rel.get("human_approved_at") or ""),
             "screenshots": shots,
+            "has_spec": has_spec,
+            "has_scaffold": has_scaffold,
             "has_hooks": has_hooks,
             "has_content": has_content,
+            "has_src": has_src,
+            "own_assets": own_assets,
+            "total_assets": total_assets,
         }
         out[mid] = info
         if info["original_id"] and info["original_id"] != mid:
@@ -297,6 +397,8 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
     mod_names = load_mod_names()
     readme_prog = load_readme_progress()
     rel_meta = load_release_metadata()
+    horizon_provided = load_horizon_provided()
+    horizon_registry = fetch_horizon_registry_status(set(rel_meta.keys()))
 
     # Map both original_id and renamed id -> display_name
     display_by_id: dict[str, str] = {}
@@ -357,6 +459,10 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
 
     mod_cards: list[dict[str, Any]] = []
     for mod_id, ep in canonical_epics.items():
+        # Mods already on Horizon (listed under "Provided by Horizon Registry (Do Not Port)" in priority.md)
+        # are excluded from Rekkit's porting counts so they do not appear as finished Rekkit ports.
+        if mod_id in horizon_provided:
+            continue
         wave = label_val(ep["labels"], "wave:") or ("core" if mod_id == "rekkit_core" else "other")
         tier = label_val(ep["labels"], "tier:") or "—"
         path = label_val(ep["labels"], "path:") or f"mods/{mod_id}"
@@ -407,13 +513,42 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
         rel = rel_meta.get(mod_id, {})
         rm = readme_prog.get(disp.lower(), {})
         shots = rel.get("screenshots") or []
+        own_assets = int(rel.get("own_assets") or 0)
+        total_assets = int(rel.get("total_assets") or 0)
+        orig_remaining = max(total_assets - own_assets, 0)
+        own_art_done = total_assets > 0 and orig_remaining == 0
+        if own_art_done:
+            step_states["11"] = {"name": "Own Art", "status": "closed", "done": total_assets, "total": total_assets}
+        elif total_assets > 0 and (own_assets > 0 or rel.get("human_approved")) and step_states["11"]["status"] != "closed":
+            step_states["11"] = {
+                "name": "Own Art",
+                "status": "in_progress" if own_assets > 0 else "open",
+                "done": own_assets,
+                "total": total_assets,
+            }
+
         # A person approves a mod by playing it (rename_mod.py --approve), so every step up to and including
         # the play test is behind it, whatever its step tickets still say.
-        if rel.get("human_approved") and state != "done":
-            state = "approved"
+        if rel.get("human_approved"):
             for num in range(1, 11):
                 step_states[str(num)]["status"] = "closed"
-        horizon_ready = bool(rel.get("brand_approved") and rel.get("human_approved") and len(shots) > 0)
+        if ep["status"] == "closed" or rm.get("done"):
+            state = "done"
+            for num in range(1, 12):
+                step_states[str(num)]["status"] = "closed"
+        elif rel.get("human_approved"):
+            state = "approved"
+        horizon_ready = bool(
+            rel.get("brand_approved")
+            and rel.get("human_approved")
+            and len(shots) > 0
+            and own_art_done
+            and rel.get("has_hooks")
+            and rel.get("has_content")
+        )
+        hreg = horizon_registry.get(mod_id) or horizon_registry.get(str(rel.get("mod_id") or "")) or {}
+        horizon_status = hreg.get("status") or ("ready" if horizon_ready else "")
+        horizon_url = hreg.get("url") or ""
 
         mod_cards.append(
             {
@@ -439,9 +574,16 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
                     "human_approved": bool(rel.get("human_approved", False)),
                     "human_approved_at": str(rel.get("human_approved_at") or ""),
                     "screenshots": shots,
+                    "has_spec": bool(rel.get("has_spec", False)) or (PLAN_MODS_DIR / f"{mod_id}.md").is_file(),
+                    "has_scaffold": bool(rel.get("has_scaffold", False)),
                     "has_hooks": bool(rel.get("has_hooks", False)),
                     "has_content": bool(rel.get("has_content", False)),
+                    "has_src": bool(rel.get("has_src", False)),
+                    "own_assets": own_assets,
+                    "total_assets": total_assets,
                     "horizon_ready": horizon_ready,
+                    "horizon_status": horizon_status,
+                    "horizon_url": horizon_url,
                 },
             }
         )
@@ -1061,11 +1203,16 @@ def build_world(data: dict[str, Any]) -> dict[str, Any]:
             open_by_mod[t["mod_id"]].append({"id": t["id"], "title": t["title"], "status": t["status"]})
     towers = []
     for m in data["mods"]:
-        # The README table also counts work done before a mod had tickets for its steps.
+        # Combine step tickets with real repo files and the README progress table.
         rm = m["readme"]
+        r = m["release"]
+        code_on_disk = bool(r.get("has_hooks") and r.get("has_content") and r.get("has_src"))
         merged = {
-            "1": rm.get("planning"), "2": rm.get("code"), "3": rm.get("code"),
-            "4": rm.get("parity"), "5": rm.get("assets"),
+            "1": rm.get("planning") or r.get("has_spec"),
+            "2": rm.get("code") or r.get("has_scaffold"),
+            "3": rm.get("code") or code_on_disk,
+            "4": rm.get("parity"),
+            "5": rm.get("assets") or int(r.get("total_assets") or 0) > 0,
         }
         floors: list[float | None] = []
         for num, _ in STEPS:
@@ -1096,12 +1243,15 @@ def build_world(data: dict[str, Any]) -> dict[str, Any]:
                 "closed": m["closed_tickets"],
                 "total": m["total_tickets"],
                 "open": open_by_mod[m["mod_id"]][:5],
-                "approved": m["release"]["human_approved_at"] if m["release"]["human_approved"] else "",
-                "shots": [f"shots/{m['mod_id']}/{s}" for s in m["release"]["screenshots"]],
+                "approved": r["human_approved_at"] if r["human_approved"] else "",
+                "horizon": r.get("horizon_status") or "",
+                "horizon_url": r.get("horizon_url") or "",
+                "shots": [f"shots/{m['mod_id']}/{s}" for s in r["screenshots"]],
                 "tex": mod_textures(m["path"]),
             }
         )
     return {
+        "schema": WORLD_SCHEMA,
         "meta": data["meta"],
         "steps": FLOOR_NAMES,
         "tickets": {"closed": data["summary"]["tickets_closed"], "total": data["summary"]["tickets_total"]},
