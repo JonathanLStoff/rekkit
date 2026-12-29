@@ -85,7 +85,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 75 | gravrust_gun | `mods/gravrust_gun` | 3 | Std | rekkit_core | active | ✓ | ✓ 20/20 | ✓ 52/52 | ✓ 1/1 | ✓ 7/7 | ✓ | ✓ | ✓ 2/2 | ✓ | ✓ | — | rk-8po | gravity-gun |
 | 76 | misc_peripherals | `mods/misc_peripherals` | 3 | Std | computercraft | queued | · | · | · | · | · | · | · | · | · | · | · | rk-k4p | misc-peripherals |
 | 77 | modular_powersuits | `mods/modular_powersuits` | 3 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-1rc | modular-powersuits |
-| 78 | oxidized_pressure_plates | `mods/oxidized_pressure_plates` | 3 | Std | rekkit_core | active | ✓ | ✓ 4/4 | ✓ 17/17 | ✓ | ✓ 9/9 | ✓ | ✓ | ✓ 16/16 | ✓ | · | — | rk-dy0 | obsidian-pressure-plates |
+| 78 | oxidized_pressure_plates | `mods/oxidized_pressure_plates` | 3 | Std | rekkit_core | active | ✓ | ✓ 4/4 | ✓ 17/17 | ✓ | ✓ 9/9 | ✓ | ✓ | ✓ 16/16 | ✓ | ✓ | — | rk-dy0 | obsidian-pressure-plates |
 | 79 | portal_gun | `mods/portal_gun` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-0hi | portal-gun |
 | 80 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-x8u | pretty-right-country |
 | 81 | oxidized_shards | `mods/oxidized_shards` | 3 | Std | rekkit_core | deferred | ✓ | ✓ 17/17 | ✓ 59/59 | ✓ 9/9 | ✓ 12/12 | ✓ | ✓ 4/4 | ✓ 24/24 | ✓ 2/2 | ✓ | — | rk-3d4 | soul-shards |
