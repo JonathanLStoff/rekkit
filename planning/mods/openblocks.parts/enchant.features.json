@@ -20,7 +20,7 @@
         "L3: level 3: jump multiplier 1.0 + min(sqrt(fall), 10.0), jump blast 5.0, armour blast 4.0, destructive only if explosiveEnchantGrief (default true), 4 gunpowder",
         "L3: boots: fall over 4.0 blocks, not sneaking, gunpowder in the main inventory: blast at feet, fall damage cancelled, boots lose 1 durability",
         "L3: helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order",
-        "L4: the jump is client-driven: the client presses jump and multiplies the velocity (horizontal x5m, vertical xm) at the jump event",
+        "L4: the jump boost is applied at the jump by the side that runs it (horizontal x5m, vertical xm); no key is pressed, so none can stick",
         "L5: blast sound and particles are the explosion's own (not checked here)"
       ]
     },
@@ -36,9 +36,9 @@
         "L1: armour enchantment, max level 2, table weight 2; minimum cost 15 (level 1) and 25 (level 2), maximum 25 and 35",
         "L1: books only in the creative list; no recipe",
         "L3: ench = sum of its levels over the four armour pieces (0 to 8)",
-        "L3: when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench) by default (formula text lastStandFormula, variables ench xp hp dmg)",
+        "L3: when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)",
         "L3: if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through",
-        "L4: formula read again when lastStandFormula changes (on-line setting)"
+        "L4: no formula setting in this version: the formula is fixed Rust (conductor's answer)"
       ]
     },
     {
@@ -85,7 +85,7 @@
         "L3: p is 0 at luck 0, 5.7% at -30, 18.2% at -100, 37.5% at -250, 52.9% at -500, 63.3% at -1000; never above 75%",
         "L4: checked every server tick per player (PlayerTickEvent start): about one check every 301 ticks while luck is at or below 30",
         "L3: a successful prank adds |cost| to luck (every prank's cost is negative)",
-        "L5: death and copying the player's data are not checked in these files"
+        "L3: death leaves luck at 0 (the Java copies nothing), as the original; copying the player's data is not checked"
       ]
     },
     {
@@ -114,7 +114,7 @@
         "L3: one argument: reports the player's luck (openblocks.misc.command.luck_current); a player without the luck property reads 0",
         "L3: two arguments: amount parsed as a Java int (not an int -> invalid), added to luck, reports the new value (openblocks.misc.command.luck_added)",
         "L4: tab completion: player names for the first argument only",
-        "L5: the Java int wraps on overflow; the port clamps (decision not in the spec yet)"
+        "L5: the Java int wraps on overflow; the port clamps to the i32 range (conductor's answer)"
       ]
     },
     {
@@ -152,9 +152,9 @@
       "group": "enchant",
       "attributes": [
         "L1: cost -125 (luck +125), weight 100, applies at luck <= -125, safe",
-        "L3: the first main-inventory slot (0-35) with a stack of max size 1, that passes the Java's damage test, and that is not enchanted gets bane of arthropods level 5",
+        "L3: the first main-inventory slot (0-35) with a stack of max size 1 that can NOT be enchanted, is not enchanted, is not a filled bucket, saddle or potion, and is not damaged, gets bane of arthropods level 5",
         "L3: returns false when there is no such stack",
-        "L5: the damage test (func_77956_u) is not checked: damaged or damageable"
+        "L5: none: func_77956_u is the 'can be enchanted' test (conductor's answer)"
       ]
     },
     {
@@ -205,9 +205,9 @@
       "group": "enchant",
       "attributes": [
         "L1: cost -5 (luck +5), weight 50, applies at luck <= -5, safe",
-        "L3: one random sheep within 20 blocks on each side gets fleece colour = its colour + random 0 to 14 (no wrap in the Java)",
+        "L3: one random sheep within 20 blocks on each side gets fleece colour = (its colour + random 0 to 14) mod 16 (conductor's answer)",
         "L3: returns false when no sheep is near",
-        "L5: masking above 15 is vanilla's and not checked; the fleece-colour setter has no hook (gap)"
+        "L5: set with entity_merge_nbt (the Color byte); no gap"
       ]
     },
     {
@@ -298,7 +298,7 @@
         "L1: cost -60 (luck +60), weight 50, applies at luck <= -60, not safe",
         "L3: 15 creepers with explosion radius 0 and the powered flag; each at x +-10, z +-10 and 5 to 10 blocks above the feet",
         "L3: always true",
-        "L5: the powered flag has no setter hook (gap); radius 0 blast effect is vanilla's (not checked)"
+        "L5: spawned with summon, NBT powered 1b and ExplosionRadius 0b (no gap); radius 0 blast effect is vanilla's (not checked)"
       ]
     },
     {
@@ -335,10 +335,10 @@
       "group": "enchant",
       "attributes": [
         "L1: cost -100 (luck +100), weight 150, applies only at luck <= -400, not safe",
-        "L3: skipped in the two dimensions the Java names by flag (not checked which); false there",
-        "L3: platform height H = min(block y of the feet + 150, 250): five ice blocks at (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1); all five must be air or false",
+        "L3: skipped (false) in the Nether and the End, the dimensions with no sky or hell-like (conductor's answer)",
+        "L3: platform height H = min(block y of the feet + 150, build top - 6), build top from level_height: five ice blocks at (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1); all five must be air or false",
         "L3: the player is set to (x + 0.5, H + 1, z + 0.5); the centre cell stays air, so the player drops one block onto the ice",
-        "L4: a player above 250 is moved down to 251; 5 blocks changed per trigger"
+        "L4: a player above build top - 6 is moved down to build top - 5; 5 blocks changed per trigger"
       ]
     }
   ]

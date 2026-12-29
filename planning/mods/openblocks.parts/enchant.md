@@ -2,7 +2,7 @@
 
 Group `enchant` (`planning/mods/openblocks.groups.md`): the enchantments explosive, last stand and flim flam; the player's luck; `/flimflam` and `/luck`; the 17 flim flam pranks and their registry. Java: `target/fleet/parts/openblocks/enchant.txt` (31 files, all read). Original: OpenBlocks 1.6 (1.7.10), `assets/decompiled/OpenBlocks-1.7.10-1.6`.
 
-Not in this part: the lore text generator (`openblocks.rubbish.LoreGenerator`, used by the lore and rename pranks) is the group `gadgets` ticket `gadgets-lore`; the bow torch recipe `common/recipe/TorchBowRecipe.java` is in this part's list but is not an enchantment (see Open questions in the report); the `openblocks.api` flim flam interfaces are not ported (decision 2): the registry is internal to this group.
+Not in this part: the lore text generator (`openblocks.rubbish.LoreGenerator`, used by the lore and rename pranks) is the group `gadgets` ticket `gadgets-lore`; the bow torch recipe `common/recipe/TorchBowRecipe.java` is in this part's list but is not an enchantment; it is never registered in the original, so it is not ported (conductor's answer); the `openblocks.api` flim flam interfaces are not ported (decision 2): the registry is internal to this group.
 
 Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are looked up in `openblocks.names.md`; codes not there are "not checked".
 
@@ -16,8 +16,8 @@ Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are 
   - level 1: 0.1, 5.0, 5.0, 1.0, no, 1
   - level 2: 0.75, 7.5, 10.0, 2.0, no, 2
   - level 3: 1.0, 10.0, 5.0, 4.0, yes only if `explosiveEnchantGrief` (default true), 4
-- Fall (boots, slot 0 of the armour array; `onFall`): a player (sneaking not) who falls more than 4.0 blocks, with a gunpowder stack of at least the level's amount anywhere in the 36 main slots (the first such slot is used). Then: one durability off the boots (not in creative), gunpowder taken (the stack is removed at 0), a blast at the player's position with the jump blast power (server only, destructive per the table), and the fall is cancelled (no fall damage at any level). On the client that is the player, the jump key is held down and the boost is stored for the next jump.
-- Jump (`onJump`, client): multiplier m = base + min(sqrt(fall distance), cap). Horizontal velocity x 5m, vertical velocity x m (the velocity the player already has: standing still, horizontal is 0). The stored boost is removed on the jump.
+- Fall (boots, slot 0 of the armour array; `onFall`): a player (sneaking not) who falls more than 4.0 blocks, with a gunpowder stack of at least the level's amount anywhere in the 36 main slots (the first such slot is used). Then: one durability off the boots (not in creative), gunpowder taken (the stack is removed at 0), a blast at the player's position with the jump blast power (server only, destructive per the table), and the fall is cancelled (no fall damage at any level). The boost is stored on that player for the next jump; no key is pressed or held (conductor's answer).
+- Jump (`onJump`): the side that runs the jump applies multiplier m = base + min(sqrt(fall distance), cap) to the velocity: horizontal x 5m, vertical x m (the velocity the player already has: standing still, horizontal is 0). The stored boost is removed on the jump. Each side moves its own player.
 - Attack (`onDamage`, server, `LivingAttackEvent`): only an `EntityPlayerMP` victim, and the damage type name is `arrow`, `player` or `mob`. The pieces tried are chestplate (index 2), helmet (3), leggings (1), in random order (shuffled each hit). The first piece with the enchantment and enough gunpowder: one durability off it, gunpowder taken, one blast at the victim with the armour blast power (1.0 / 2.0 / 4.0). At most one blast per hit. Boots are not in this list.
 - Recursion guard: the blast's damage type is not in the list (`explosion`, `explosion.player` are not checked, but they are not `arrow`, `player` or `mob`), so a blast cannot trigger another blast.
 - Hazard: the blast hurts the wearer at its centre (nothing excludes them in the Java; vanilla blast damage).
@@ -31,10 +31,10 @@ Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are 
   - `xp required` = the formula below (evaluated with `ench`, `xp`, `hp`, `dmg`).
   - if the player's XP points (openmods `EnchantmentUtils.getPlayerXP`, points not levels) is at least `xp required` (the comparison uses the exact value): health set to 1.0, `(int) xp required` points taken away (truncated, so one point less than the comparison at 12.5 needs 13 points and takes 12), damage set to 0, the hit cancelled.
   - otherwise the hit goes through as normal (the player dies).
-- Default formula (`Config.lastStandEnchantmentFormula`, key `lastStandFormula`, on-line modifiable): `max(1, 50 * (1 - (hp - dmg)) / ench)`. As arithmetic: xp required = max(1, 50 x (1 - (hp - dmg)) / ench).
+- Formula: fixed Rust in this version (groups file, decision 3; reading another formula text is a follow-up). It is the Java's default, `max(1, 50 * (1 - (hp - dmg)) / ench)`. As arithmetic: xp required = max(1, 50 x (1 - (hp - dmg)) / ench).
   - Examples: hp 5, dmg 6, ench 1: 50 x 2 / 1 = 100 points. Same with ench 2: 50. ench 8: 12.5 (needs 13 points, takes 12). hp 0.5, dmg 0.5 (hp - dmg = 0): 50 / ench, so 50 at ench 1, 25 at ench 2. The minimum is 1 point.
-- The Java's fallback (used when the formula gives no value, as the code's second argument reads): the same arithmetic in float.
-- Hazard: an invalid formula text is not checked (whether the evaluator throws is not checked here).
+- The fixed formula is compared exactly; only the points taken are truncated (conductor's answer).
+- Hazard: none from a formula text: no formula text is read in this version.
 
 ### Flim Flam enchantment (EnchantmentFlimFlam, FlimFlamEnchantmentsHandler)
 - Class `openblocks.enchantments.EnchantmentFlimFlam`; id 213 (`flimFlamEnchantmentId`). Above 0 it also registers the handler and the prank registry (`Config.java:847-858`, `OpenBlocks.java:399`).
@@ -44,7 +44,7 @@ Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are 
 
 ### Player luck (FlimFlamEnchantmentsHandler.Luck)
 - Every `EntityPlayer` gets the property at construction (`EntityConstructing`), key `OpenBlocks-Luck`. Fields: `luck` (int, 0), `cooldown` (int, 0), `forceNext` (bool, false).
-- Saved: `luck` only, as an int under the key. `cooldown` and `forceNext` are not saved (they start at 0 and false). Death and copying the player's data: not checked (no handler in these files).
+- Saved: `luck` only, as an int under the key. `cooldown` and `forceNext` are not saved (they start at 0 and false). Death: the Java copies nothing, so luck starts at 0 after a death, as the original (conductor's answer). Copying the player's data is not checked.
 - Changes (all on the server):
   - Hit by a player (`onDamage`, `LivingHurtEvent`, attacker is a different player): `diff = (victim's armour total flim flam levels) / 3 (integer) - (attacker's held item's level)`. diff > 0: the attacker gets diff rolls. diff < 0: the victim gets -diff rolls. diff 0: nothing. Each roll is d20 (1 to 20): a 20 sets `forceNext`; the roll is taken off `luck`. Afterwards `luck < -30` sets `forceNext`. Range of diff: armour total up to 16 (5 after /3), held item 0 to 4, so -4 to 5.
   - Prank: a prank that works takes its cost off: `luck -= cost`. All 17 costs are negative, so luck rises by |cost|.
@@ -71,7 +71,7 @@ Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are 
 - Usage `/luck <player> [<amount>]`. Permission level 4. Zero arguments or more than two: `openblocks.misc.command.invalid`.
 - One argument: `openblocks.misc.command.luck_current` with the player's luck. A player without the property reads 0.
 - Two arguments: `amount` parsed as a Java int (not an int: invalid), added to `luck`, then `openblocks.misc.command.luck_added` with the new value. Without the property the result is 0 and nothing changes.
-- Overflow: the Java int wraps. The port clamps to the i32 range (decision for the conductor; not checked in the spec yet).
+- Overflow: the Java int wraps; the port clamps to the i32 range (conductor's answer).
 - Tab completion: player names for the first argument.
 - Unknown player: openmods `CommandUtils.getPlayer` error (text not checked).
 
@@ -121,7 +121,7 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 - One item per trigger.
 
 ### Prank: bane (BaneFlimFlam)
-- The first main-inventory slot (0 to 35) whose stack has a max stack size of 1, passes the Java's damage test (`func_77956_u` false, name not checked: damaged or damageable), and is not enchanted (`func_77948_v` false) gets bane of arthropods (`field_77336_l`) level 5.
+- The first main-inventory slot (0 to 35) whose stack has a max stack size of 1 and that can NOT be enchanted (`func_77956_u` false, 'can be enchanted'), is not enchanted (`func_77948_v` false, 'is enchanted'), is not a filled bucket, a saddle or a potion, and is not damaged, gets bane of arthropods (`field_77336_l`) level 5 (conductor's answer).
 - Returns false when no stack qualifies. Armour is not in the main slots, so it is not chosen.
 
 ### Prank: epic-lore (LoreFlimFlam)
@@ -142,8 +142,7 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 - One squid per trigger. Whether it is removed later is not checked.
 
 ### Prank: sheep-dye (SheepDyeFlimFlam)
-- Sheep within 20 blocks on each side: one at random gets fleece colour = its colour + random 0 to 14.
-- The Java does not wrap the value: a sheep on colour 15 can get 15 to 29. Whether the game masks it to 0 to 15 is vanilla's (not checked).
+- Sheep within 20 blocks on each side: one at random gets fleece colour = (its colour + random 0 to 14) mod 16 (conductor's answer; the Java does not wrap, the port does). Set with `entity_merge_nbt` (the sheep's `Color` byte).
 - Returns false when no sheep is near.
 
 ### Prank: invisible-mobs (InvisibleMobsFlimFlam)
@@ -157,7 +156,7 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 
 ### Prank: snowballs (SnowballsFlimFlam)
 - 200 snowballs, each at the player's x, feet y + 4, z; velocity x and z Gaussian x 0.05, y 1.0 (up). Always true.
-- The cap is the 200 per trigger. Triggers are limited by the luck check (about every 15 s per player while luck is at or below 30). A server-wide cap is not in the Java (see the hazards).
+- The cap is the 200 per trigger. Triggers are limited by the luck check (about every 15 s per player while luck is at or below 30). There is no server-wide cap (conductor's answer).
 
 ### Prank: teleport (TeleportFlimFlam)
 - An ender pearl owned by the player (`EntityEnderPearl(world, target)`) at the player's x, feet y + 1, z; velocity x and z Gaussian (standard deviation 1.0), y 0.5. Always true.
@@ -174,8 +173,8 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 - Only air cells are changed, to dirt (`minecraft:dirt`), up to 33 dirt and 1 torch. Breaks nothing, drops nothing. Always true (even when nothing is placed).
 
 ### Prank: creepers (DummyCreepersFlimFlam)
-- 15 creepers: explosion radius 0, the powered (charged) flag set (DataWatcher index 17 to 1). Each at x +-10, z +-10 from the player and 5 to 10 blocks above the feet. Always true.
-- The powered flag has no setter hook in the engine (gap, see Hooks). A radius-0 blast does nothing by the Java's numbers; the vanilla effect is not checked.
+- 15 creepers spawned with `summon` (`minecraft:creeper`, NBT `powered: 1b`, `ExplosionRadius: 0b`; no engine gap, conductor's answer). Each at x +-10, z +-10 from the player and 5 to 10 blocks above the feet. Always true.
+- A radius-0 blast does nothing by the Java's numbers; the vanilla effect is not checked.
 - 15 entities per trigger.
 
 ### Prank: disarm (ItemDropFlimFlam)
@@ -195,26 +194,26 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 
 ### Prank: skyblock (SkyblockFlimFlam)
 - Only at luck at or below -400 (range), cost -100.
-- Skipped (false) in the two dimensions the Java tests by their flags (`field_76576_e`, `field_76575_d`; which dimensions is not checked).
-- H = min(feet block y + 150, 250). Five ice blocks (`minecraft:ice`, `field_150432_aD`): (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1). All five cells must be air, else false.
-- The player is set to (x + 0.5, H + 1, z + 0.5). The centre cell (x, H, z) stays air, so the player falls one block onto the ice. A player above 250 is moved down to 251.
+- Skipped (false) where the dimension has no sky (`field_76576_e`) or is hell-like (`field_76575_d`): the Nether and the End (conductor's answer).
+- H = min(feet block y + 150, build top - 6), the build top from `level_height` (lowest y + height; 250 was the same distance from the old top of 256). Five ice blocks (`minecraft:ice`, `field_150432_aD`): (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1). All five cells must be air, else false.
+- The player is set to (x + 0.5, H + 1, z + 0.5). The centre cell (x, H, z) stays air, so the player falls one block onto the ice. A player above the cap (build top - 6) is moved down to build top - 5 (as 251 was above 250).
 - Five blocks per trigger.
 
 ## Recipes
 
-- Flim flam books (Config.java:851-857, shapeless): `minecraft:book` + `c:gems/emerald` x1 = enchanted book (flim flam 1); x2 = level 2; x4 = level 3; x8 = level 4. The emerald tag name is the pattern of `gemLapis` (`c:gems/lapis`), not checked in names.md.
+- Flim flam books (Config.java:851-857, shapeless): `minecraft:book` + `c:gems/emerald` x1 = enchanted book (flim flam 1); x2 = level 2; x4 = level 3; x8 = level 4. The emerald tag is `c:gems/emerald` (conductor's answer).
 - Explosive and last stand: no recipe. Their books come from the creative list and the enchanting table only.
 - The gunpowder cost of explosive is the vanilla item `minecraft:gunpowder`.
 
 ## Hazards
 
 - Empty registry and `/flimflam` with no effect: null dereference in the Java (crash). Port: error message.
-- Snowballs (200) and creepers (15) per trigger: each player's checks are limited, but there is no server-wide cap in the Java. The port adds a cap (decision).
+- Snowballs (200) and creepers (15) per trigger: a player's own delay limits them; there is no server-wide cap (conductor's answer). A forced check skips the delay, so at most one prank per player and tick check.
 - Luck overflow with `/luck` wraps in the Java; the port clamps.
-- Explosive's jump key: the client presses jump at the fall and releases it at the jump event. If no jump event comes, the key stays down. The port must release it (not checked whether vanilla does).
+- Explosive's jump: no key is pressed or held, so none can stick (conductor's answer).
 - The armour blast hurts the wearer (no exclusion in the Java).
 - Last Stand: an invalid formula text is not checked (the evaluator's behaviour).
-- Skyblock: the 250 cap and the dimension flags are the Java's own; the world's build height is not checked.
+- Skyblock: the cap follows the build top (`level_height`); the dimension flags are the Java's own (the Nether and the End).
 
 ## Hooks
 
@@ -229,10 +228,10 @@ Engine names found with `make hook-find` (after the list "Engine features alread
 - Luck store: `player_persistent_data` and `player_set_persistent_data` (host), saved with the player.
 - Per-tick check: `server_tick` (hook, listen) for the player list, or `entity_tick_post` for kind `minecraft:player`.
 - Commands: `register_commands`, `registered_player_command` (cancel), `command_info`.
-- Prank hosts: `player_play_sound` (the sound), `level_spawn_entity` and `spawn_projectile_from_rotation` (snowballs, pearl), `projectile_set_owner` (the pearl's owner), `ender_pearl_teleport` (hook, the pearl's teleport), `entity_start_riding` and `entity_mount` (mount, squid), `living_add_effect` (effects), `level_spawn_mob` (creepers), `entity_spawn_at_location` (the dropped tool, at the feet), `player_drop_stack` (disarm), `level_set_block` (encase, skyblock), `entity_teleport_to` (skyblock), `entity_set_custom_name` (rename), `living_potion_affected` (read).
+- Prank hosts: `player_play_sound` (the sound), `level_spawn_entity` and `spawn_projectile_from_rotation` (snowballs, pearl), `projectile_set_owner` (the pearl's owner), `ender_pearl_teleport` (hook, the pearl's teleport), `entity_start_riding` and `entity_mount` (mount, squid), `living_add_effect` (effects), `summon` (creepers, with NBT), `entity_spawn_at_location` (the dropped tool, at the feet), `player_drop_stack` (disarm), `level_set_block` (encase, skyblock), `entity_teleport_to` (skyblock), `entity_set_custom_name` (rename), `living_potion_affected` (read).
 - Tooltip (lore): `item_tooltip` (listen) or `tooltip` (item part) for the lore lines.
 - Enchantments as items: `supports_enchantment` (which armour takes which enchantment), `item_has_enchantment_effect`, `player_enchant_item` and `prepare_item_enchant` (the table).
-- Gaps (three wordings each, reported as follow-ups): a setter for the creeper's powered flag (`powered`, `charged`, `lightning` only find `creeper_power`, a listener); a setter for a sheep's fleece colour (`sheep`, `fleece`, `wool color`: none).
+- No gap: the creeper's charge and the sheep's colour are set through NBT, with `summon` and `entity_merge_nbt` (conductor's answer; no follow-up).
 
 ## For base
 
@@ -243,7 +242,7 @@ For base's files (`en_us.json`, the creative tab, `asset-map.json`, the tag file
 - Sounds in the jar's `sounds.json`: `openblocks:annoying.mosquito`, `openblocks:annoying.alarmclock`, `openblocks:annoying.vibrate`, `openblocks:best.feature.ever.fart`. The other eight of the sound prank are vanilla ids (`game.tnt.primed`, `random.explode`, `random.break`, `mob.blaze.breathe`, `mob.endermen.stare`, `mob.ghast.charge`, `mob.zombiepig.zpigangry`, `mob.creeper.say`).
 - Creative list: the enchanted books of the three enchantments (`OpenBlocks.java:255-263`, `addAllBooks`; which levels: the library's rule, not checked here).
 - Items: `minecraft:enchanted_book`, `minecraft:book`, `minecraft:gunpowder`, `minecraft:dirt`, `minecraft:torch`, `minecraft:ice`, `minecraft:snowball`, `minecraft:ender_pearl`, `minecraft:creeper` (entities) and the vanilla item ids the useless-tool prank drops (all vanilla, no mod item).
-- Tags: `c:gems/emerald` for the flim flam book recipes (pattern, not checked in names.md).
+- Tags: `c:gems/emerald` for the flim flam book recipes.
 - Config rows: the table in `openblocks.parts/base.md` (tomfoolery and features rows, enchant column) already lists the eleven keys of this group.
 - No textures or models belong to this part.
 

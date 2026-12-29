@@ -165,6 +165,7 @@ Notation: "grave" = the grave's inventory; "world" = item entities in the world;
 | H. requiresGraveInInv, grave item found, placed | grave: as A; one grave block item removed (consumed, not returned) | as A | the grave item is the cost of the rule |
 | I. As H, but no place is found or the placing fails | world: the loot and the consumed grave item, at the death spot (path C) | `grave` file as C | fixed: the grave item drops too (the original lost both) |
 | J. The placing callback runs later | the callback holds its own stacks and death position (no weak references); it places the grave (A or H) or drops them (C or I). Nothing is discarded | as the path it takes | fixed (the original lost them when the player or world was gone) |
+| J2. The server stops between the death and the placing | the queue is emptied before the last save: A or C | as the path it takes | fixed (the original lost them) |
 | K. Creative placer puts a grave down (`onBlockPlacedBy`) | grave holds a copy of the placer's 36 main stacks; the placer keeps theirs (a copy by design) | none | kept (O2) |
 | L. Break the grave (owner, another player, explosion or any removal) | world: the inventory, each stack once (via `OpenBlock`); the block item: none | none | the same for every breaker |
 | M. Shovel rob (`robGrave`) | world: every stack once; the grave is left empty | none | once |

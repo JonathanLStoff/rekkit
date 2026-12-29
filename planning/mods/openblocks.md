@@ -709,6 +709,7 @@ Notation: "grave" = the grave's inventory; "world" = item entities in the world;
 | H. requiresGraveInInv, grave item found, placed | grave: as A; one grave block item removed (consumed, not returned) | as A | the grave item is the cost of the rule |
 | I. As H, but no place is found or the placing fails | world: the loot and the consumed grave item, at the death spot (path C) | `grave` file as C | fixed: the grave item drops too (the original lost both) |
 | J. The placing callback runs later | the callback holds its own stacks and death position (no weak references); it places the grave (A or H) or drops them (C or I). Nothing is discarded | as the path it takes | fixed (the original lost them when the player or world was gone) |
+| J2. The server stops between the death and the placing | the queue is emptied before the last save: A or C | as the path it takes | fixed (the original lost them) |
 | K. Creative placer puts a grave down (`onBlockPlacedBy`) | grave holds a copy of the placer's 36 main stacks; the placer keeps theirs (a copy by design) | none | kept (O2) |
 | L. Break the grave (owner, another player, explosion or any removal) | world: the inventory, each stack once (via `OpenBlock`); the block item: none | none | the same for every breaker |
 | M. Shovel rob (`robGrave`) | world: every stack once; the grave is left empty | none | once |
@@ -994,7 +995,7 @@ Shared files that base owns (the decor data tickets do not edit them):
 
 Group `enchant` (`planning/mods/openblocks.groups.md`): the enchantments explosive, last stand and flim flam; the player's luck; `/flimflam` and `/luck`; the 17 flim flam pranks and their registry. Java: `target/fleet/parts/openblocks/enchant.txt` (31 files, all read). Original: OpenBlocks 1.6 (1.7.10), `assets/decompiled/OpenBlocks-1.7.10-1.6`.
 
-Not in this part: the lore text generator (`openblocks.rubbish.LoreGenerator`, used by the lore and rename pranks) is the group `gadgets` ticket `gadgets-lore`; the bow torch recipe `common/recipe/TorchBowRecipe.java` is in this part's list but is not an enchantment (see Open questions in the report); the `openblocks.api` flim flam interfaces are not ported (decision 2): the registry is internal to this group.
+Not in this part: the lore text generator (`openblocks.rubbish.LoreGenerator`, used by the lore and rename pranks) is the group `gadgets` ticket `gadgets-lore`; the bow torch recipe `common/recipe/TorchBowRecipe.java` is in this part's list but is not an enchantment; it is never registered in the original, so it is not ported (conductor's answer); the `openblocks.api` flim flam interfaces are not ported (decision 2): the registry is internal to this group.
 
 Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are looked up in `openblocks.names.md`; codes not there are "not checked".
 
@@ -1008,8 +1009,8 @@ Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are 
   - level 1: 0.1, 5.0, 5.0, 1.0, no, 1
   - level 2: 0.75, 7.5, 10.0, 2.0, no, 2
   - level 3: 1.0, 10.0, 5.0, 4.0, yes only if `explosiveEnchantGrief` (default true), 4
-- Fall (boots, slot 0 of the armour array; `onFall`): a player (sneaking not) who falls more than 4.0 blocks, with a gunpowder stack of at least the level's amount anywhere in the 36 main slots (the first such slot is used). Then: one durability off the boots (not in creative), gunpowder taken (the stack is removed at 0), a blast at the player's position with the jump blast power (server only, destructive per the table), and the fall is cancelled (no fall damage at any level). On the client that is the player, the jump key is held down and the boost is stored for the next jump.
-- Jump (`onJump`, client): multiplier m = base + min(sqrt(fall distance), cap). Horizontal velocity x 5m, vertical velocity x m (the velocity the player already has: standing still, horizontal is 0). The stored boost is removed on the jump.
+- Fall (boots, slot 0 of the armour array; `onFall`): a player (sneaking not) who falls more than 4.0 blocks, with a gunpowder stack of at least the level's amount anywhere in the 36 main slots (the first such slot is used). Then: one durability off the boots (not in creative), gunpowder taken (the stack is removed at 0), a blast at the player's position with the jump blast power (server only, destructive per the table), and the fall is cancelled (no fall damage at any level). The boost is stored on that player for the next jump; no key is pressed or held (conductor's answer).
+- Jump (`onJump`): the side that runs the jump applies multiplier m = base + min(sqrt(fall distance), cap) to the velocity: horizontal x 5m, vertical x m (the velocity the player already has: standing still, horizontal is 0). The stored boost is removed on the jump. Each side moves its own player.
 - Attack (`onDamage`, server, `LivingAttackEvent`): only an `EntityPlayerMP` victim, and the damage type name is `arrow`, `player` or `mob`. The pieces tried are chestplate (index 2), helmet (3), leggings (1), in random order (shuffled each hit). The first piece with the enchantment and enough gunpowder: one durability off it, gunpowder taken, one blast at the victim with the armour blast power (1.0 / 2.0 / 4.0). At most one blast per hit. Boots are not in this list.
 - Recursion guard: the blast's damage type is not in the list (`explosion`, `explosion.player` are not checked, but they are not `arrow`, `player` or `mob`), so a blast cannot trigger another blast.
 - Hazard: the blast hurts the wearer at its centre (nothing excludes them in the Java; vanilla blast damage).
@@ -1023,10 +1024,10 @@ Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are 
   - `xp required` = the formula below (evaluated with `ench`, `xp`, `hp`, `dmg`).
   - if the player's XP points (openmods `EnchantmentUtils.getPlayerXP`, points not levels) is at least `xp required` (the comparison uses the exact value): health set to 1.0, `(int) xp required` points taken away (truncated, so one point less than the comparison at 12.5 needs 13 points and takes 12), damage set to 0, the hit cancelled.
   - otherwise the hit goes through as normal (the player dies).
-- Default formula (`Config.lastStandEnchantmentFormula`, key `lastStandFormula`, on-line modifiable): `max(1, 50 * (1 - (hp - dmg)) / ench)`. As arithmetic: xp required = max(1, 50 x (1 - (hp - dmg)) / ench).
+- Formula: fixed Rust in this version (groups file, decision 3; reading another formula text is a follow-up). It is the Java's default, `max(1, 50 * (1 - (hp - dmg)) / ench)`. As arithmetic: xp required = max(1, 50 x (1 - (hp - dmg)) / ench).
   - Examples: hp 5, dmg 6, ench 1: 50 x 2 / 1 = 100 points. Same with ench 2: 50. ench 8: 12.5 (needs 13 points, takes 12). hp 0.5, dmg 0.5 (hp - dmg = 0): 50 / ench, so 50 at ench 1, 25 at ench 2. The minimum is 1 point.
-- The Java's fallback (used when the formula gives no value, as the code's second argument reads): the same arithmetic in float.
-- Hazard: an invalid formula text is not checked (whether the evaluator throws is not checked here).
+- The fixed formula is compared exactly; only the points taken are truncated (conductor's answer).
+- Hazard: none from a formula text: no formula text is read in this version.
 
 ### Flim Flam enchantment (EnchantmentFlimFlam, FlimFlamEnchantmentsHandler)
 - Class `openblocks.enchantments.EnchantmentFlimFlam`; id 213 (`flimFlamEnchantmentId`). Above 0 it also registers the handler and the prank registry (`Config.java:847-858`, `OpenBlocks.java:399`).
@@ -1036,7 +1037,7 @@ Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are 
 
 ### Player luck (FlimFlamEnchantmentsHandler.Luck)
 - Every `EntityPlayer` gets the property at construction (`EntityConstructing`), key `OpenBlocks-Luck`. Fields: `luck` (int, 0), `cooldown` (int, 0), `forceNext` (bool, false).
-- Saved: `luck` only, as an int under the key. `cooldown` and `forceNext` are not saved (they start at 0 and false). Death and copying the player's data: not checked (no handler in these files).
+- Saved: `luck` only, as an int under the key. `cooldown` and `forceNext` are not saved (they start at 0 and false). Death: the Java copies nothing, so luck starts at 0 after a death, as the original (conductor's answer). Copying the player's data is not checked.
 - Changes (all on the server):
   - Hit by a player (`onDamage`, `LivingHurtEvent`, attacker is a different player): `diff = (victim's armour total flim flam levels) / 3 (integer) - (attacker's held item's level)`. diff > 0: the attacker gets diff rolls. diff < 0: the victim gets -diff rolls. diff 0: nothing. Each roll is d20 (1 to 20): a 20 sets `forceNext`; the roll is taken off `luck`. Afterwards `luck < -30` sets `forceNext`. Range of diff: armour total up to 16 (5 after /3), held item 0 to 4, so -4 to 5.
   - Prank: a prank that works takes its cost off: `luck -= cost`. All 17 costs are negative, so luck rises by |cost|.
@@ -1063,7 +1064,7 @@ Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are 
 - Usage `/luck <player> [<amount>]`. Permission level 4. Zero arguments or more than two: `openblocks.misc.command.invalid`.
 - One argument: `openblocks.misc.command.luck_current` with the player's luck. A player without the property reads 0.
 - Two arguments: `amount` parsed as a Java int (not an int: invalid), added to `luck`, then `openblocks.misc.command.luck_added` with the new value. Without the property the result is 0 and nothing changes.
-- Overflow: the Java int wraps. The port clamps to the i32 range (decision for the conductor; not checked in the spec yet).
+- Overflow: the Java int wraps; the port clamps to the i32 range (conductor's answer).
 - Tab completion: player names for the first argument.
 - Unknown player: openmods `CommandUtils.getPlayer` error (text not checked).
 
@@ -1113,7 +1114,7 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 - One item per trigger.
 
 ### Prank: bane (BaneFlimFlam)
-- The first main-inventory slot (0 to 35) whose stack has a max stack size of 1, passes the Java's damage test (`func_77956_u` false, name not checked: damaged or damageable), and is not enchanted (`func_77948_v` false) gets bane of arthropods (`field_77336_l`) level 5.
+- The first main-inventory slot (0 to 35) whose stack has a max stack size of 1 and that can NOT be enchanted (`func_77956_u` false, 'can be enchanted'), is not enchanted (`func_77948_v` false, 'is enchanted'), is not a filled bucket, a saddle or a potion, and is not damaged, gets bane of arthropods (`field_77336_l`) level 5 (conductor's answer).
 - Returns false when no stack qualifies. Armour is not in the main slots, so it is not chosen.
 
 ### Prank: epic-lore (LoreFlimFlam)
@@ -1134,8 +1135,7 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 - One squid per trigger. Whether it is removed later is not checked.
 
 ### Prank: sheep-dye (SheepDyeFlimFlam)
-- Sheep within 20 blocks on each side: one at random gets fleece colour = its colour + random 0 to 14.
-- The Java does not wrap the value: a sheep on colour 15 can get 15 to 29. Whether the game masks it to 0 to 15 is vanilla's (not checked).
+- Sheep within 20 blocks on each side: one at random gets fleece colour = (its colour + random 0 to 14) mod 16 (conductor's answer; the Java does not wrap, the port does). Set with `entity_merge_nbt` (the sheep's `Color` byte).
 - Returns false when no sheep is near.
 
 ### Prank: invisible-mobs (InvisibleMobsFlimFlam)
@@ -1149,7 +1149,7 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 
 ### Prank: snowballs (SnowballsFlimFlam)
 - 200 snowballs, each at the player's x, feet y + 4, z; velocity x and z Gaussian x 0.05, y 1.0 (up). Always true.
-- The cap is the 200 per trigger. Triggers are limited by the luck check (about every 15 s per player while luck is at or below 30). A server-wide cap is not in the Java (see the hazards).
+- The cap is the 200 per trigger. Triggers are limited by the luck check (about every 15 s per player while luck is at or below 30). There is no server-wide cap (conductor's answer).
 
 ### Prank: teleport (TeleportFlimFlam)
 - An ender pearl owned by the player (`EntityEnderPearl(world, target)`) at the player's x, feet y + 1, z; velocity x and z Gaussian (standard deviation 1.0), y 0.5. Always true.
@@ -1166,8 +1166,8 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 - Only air cells are changed, to dirt (`minecraft:dirt`), up to 33 dirt and 1 torch. Breaks nothing, drops nothing. Always true (even when nothing is placed).
 
 ### Prank: creepers (DummyCreepersFlimFlam)
-- 15 creepers: explosion radius 0, the powered (charged) flag set (DataWatcher index 17 to 1). Each at x +-10, z +-10 from the player and 5 to 10 blocks above the feet. Always true.
-- The powered flag has no setter hook in the engine (gap, see Hooks). A radius-0 blast does nothing by the Java's numbers; the vanilla effect is not checked.
+- 15 creepers spawned with `summon` (`minecraft:creeper`, NBT `powered: 1b`, `ExplosionRadius: 0b`; no engine gap, conductor's answer). Each at x +-10, z +-10 from the player and 5 to 10 blocks above the feet. Always true.
+- A radius-0 blast does nothing by the Java's numbers; the vanilla effect is not checked.
 - 15 entities per trigger.
 
 ### Prank: disarm (ItemDropFlimFlam)
@@ -1187,26 +1187,26 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 
 ### Prank: skyblock (SkyblockFlimFlam)
 - Only at luck at or below -400 (range), cost -100.
-- Skipped (false) in the two dimensions the Java tests by their flags (`field_76576_e`, `field_76575_d`; which dimensions is not checked).
-- H = min(feet block y + 150, 250). Five ice blocks (`minecraft:ice`, `field_150432_aD`): (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1). All five cells must be air, else false.
-- The player is set to (x + 0.5, H + 1, z + 0.5). The centre cell (x, H, z) stays air, so the player falls one block onto the ice. A player above 250 is moved down to 251.
+- Skipped (false) where the dimension has no sky (`field_76576_e`) or is hell-like (`field_76575_d`): the Nether and the End (conductor's answer).
+- H = min(feet block y + 150, build top - 6), the build top from `level_height` (lowest y + height; 250 was the same distance from the old top of 256). Five ice blocks (`minecraft:ice`, `field_150432_aD`): (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1). All five cells must be air, else false.
+- The player is set to (x + 0.5, H + 1, z + 0.5). The centre cell (x, H, z) stays air, so the player falls one block onto the ice. A player above the cap (build top - 6) is moved down to build top - 5 (as 251 was above 250).
 - Five blocks per trigger.
 
 ## Recipes
 
-- Flim flam books (Config.java:851-857, shapeless): `minecraft:book` + `c:gems/emerald` x1 = enchanted book (flim flam 1); x2 = level 2; x4 = level 3; x8 = level 4. The emerald tag name is the pattern of `gemLapis` (`c:gems/lapis`), not checked in names.md.
+- Flim flam books (Config.java:851-857, shapeless): `minecraft:book` + `c:gems/emerald` x1 = enchanted book (flim flam 1); x2 = level 2; x4 = level 3; x8 = level 4. The emerald tag is `c:gems/emerald` (conductor's answer).
 - Explosive and last stand: no recipe. Their books come from the creative list and the enchanting table only.
 - The gunpowder cost of explosive is the vanilla item `minecraft:gunpowder`.
 
 ## Hazards
 
 - Empty registry and `/flimflam` with no effect: null dereference in the Java (crash). Port: error message.
-- Snowballs (200) and creepers (15) per trigger: each player's checks are limited, but there is no server-wide cap in the Java. The port adds a cap (decision).
+- Snowballs (200) and creepers (15) per trigger: a player's own delay limits them; there is no server-wide cap (conductor's answer). A forced check skips the delay, so at most one prank per player and tick check.
 - Luck overflow with `/luck` wraps in the Java; the port clamps.
-- Explosive's jump key: the client presses jump at the fall and releases it at the jump event. If no jump event comes, the key stays down. The port must release it (not checked whether vanilla does).
+- Explosive's jump: no key is pressed or held, so none can stick (conductor's answer).
 - The armour blast hurts the wearer (no exclusion in the Java).
 - Last Stand: an invalid formula text is not checked (the evaluator's behaviour).
-- Skyblock: the 250 cap and the dimension flags are the Java's own; the world's build height is not checked.
+- Skyblock: the cap follows the build top (`level_height`); the dimension flags are the Java's own (the Nether and the End).
 
 ## Hooks
 
@@ -1221,10 +1221,10 @@ Engine names found with `make hook-find` (after the list "Engine features alread
 - Luck store: `player_persistent_data` and `player_set_persistent_data` (host), saved with the player.
 - Per-tick check: `server_tick` (hook, listen) for the player list, or `entity_tick_post` for kind `minecraft:player`.
 - Commands: `register_commands`, `registered_player_command` (cancel), `command_info`.
-- Prank hosts: `player_play_sound` (the sound), `level_spawn_entity` and `spawn_projectile_from_rotation` (snowballs, pearl), `projectile_set_owner` (the pearl's owner), `ender_pearl_teleport` (hook, the pearl's teleport), `entity_start_riding` and `entity_mount` (mount, squid), `living_add_effect` (effects), `level_spawn_mob` (creepers), `entity_spawn_at_location` (the dropped tool, at the feet), `player_drop_stack` (disarm), `level_set_block` (encase, skyblock), `entity_teleport_to` (skyblock), `entity_set_custom_name` (rename), `living_potion_affected` (read).
+- Prank hosts: `player_play_sound` (the sound), `level_spawn_entity` and `spawn_projectile_from_rotation` (snowballs, pearl), `projectile_set_owner` (the pearl's owner), `ender_pearl_teleport` (hook, the pearl's teleport), `entity_start_riding` and `entity_mount` (mount, squid), `living_add_effect` (effects), `summon` (creepers, with NBT), `entity_spawn_at_location` (the dropped tool, at the feet), `player_drop_stack` (disarm), `level_set_block` (encase, skyblock), `entity_teleport_to` (skyblock), `entity_set_custom_name` (rename), `living_potion_affected` (read).
 - Tooltip (lore): `item_tooltip` (listen) or `tooltip` (item part) for the lore lines.
 - Enchantments as items: `supports_enchantment` (which armour takes which enchantment), `item_has_enchantment_effect`, `player_enchant_item` and `prepare_item_enchant` (the table).
-- Gaps (three wordings each, reported as follow-ups): a setter for the creeper's powered flag (`powered`, `charged`, `lightning` only find `creeper_power`, a listener); a setter for a sheep's fleece colour (`sheep`, `fleece`, `wool color`: none).
+- No gap: the creeper's charge and the sheep's colour are set through NBT, with `summon` and `entity_merge_nbt` (conductor's answer; no follow-up).
 
 ## For base
 
@@ -1235,7 +1235,7 @@ For base's files (`en_us.json`, the creative tab, `asset-map.json`, the tag file
 - Sounds in the jar's `sounds.json`: `openblocks:annoying.mosquito`, `openblocks:annoying.alarmclock`, `openblocks:annoying.vibrate`, `openblocks:best.feature.ever.fart`. The other eight of the sound prank are vanilla ids (`game.tnt.primed`, `random.explode`, `random.break`, `mob.blaze.breathe`, `mob.endermen.stare`, `mob.ghast.charge`, `mob.zombiepig.zpigangry`, `mob.creeper.say`).
 - Creative list: the enchanted books of the three enchantments (`OpenBlocks.java:255-263`, `addAllBooks`; which levels: the library's rule, not checked here).
 - Items: `minecraft:enchanted_book`, `minecraft:book`, `minecraft:gunpowder`, `minecraft:dirt`, `minecraft:torch`, `minecraft:ice`, `minecraft:snowball`, `minecraft:ender_pearl`, `minecraft:creeper` (entities) and the vanilla item ids the useless-tool prank drops (all vanilla, no mod item).
-- Tags: `c:gems/emerald` for the flim flam book recipes (pattern, not checked in names.md).
+- Tags: `c:gems/emerald` for the flim flam book recipes.
 - Config rows: the table in `openblocks.parts/base.md` (tomfoolery and features rows, enchant column) already lists the eleven keys of this group.
 - No textures or models belong to this part.
 
@@ -1694,6 +1694,204 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 - `field_70122_E` on ground, `func_70090_H` in water, `func_70608_bn` sleeping, `field_70181_x` / `field_70159_w` / `field_70179_y` motion y / x / z, `field_70143_R` fall distance, `field_70759_as` head yaw, `field_70761_aq` body yaw, `field_71093_bK` dimension (0 the Overworld).
 - The deployed flag: the server sends it to the trackers when it changes (`add_payload`), with the owner's id at the start.
 - Two-layer noise, Java's random and the flight are pure Rust with unit tests.
+
+### guide
+
+# OpenBlocks: group `guide` (part guide)
+
+Two blocks, one block entity each, one item class, one shape system, two renderers. `builder_guide` extends `guide`. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack); OpenModsLib 1.7.10-0.10.1 for `Orientation`, `RotationHelper`, the shape generators (`openmods.shapes`, `openmods.geometry.GeometryUtils`). Java paths are under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`. Registry in `OpenBlocks.java` 457-460: `guide` with `TileEntityGuide`, `builder_guide` with `TileEntityBuilderGuide` (texture name `guide`). Vanilla names: none used here.
+
+The features of this group are in `openblocks.parts/guide.features.json`. Items: both blocks use `ItemGuide` as their block item (`ItemOpenBlock`, the tooltip reads the stored values).
+
+Not checked in this part (see Open questions): the item stack size, the creative tab name, the display-name lines of `en_US.lang`, the exact axis mapping of the builder's orbit, the turn direction table of the rotation buttons.
+
+## Shared shape and click rules (both blocks)
+
+### guide
+- Class `BlockGuide` (extends `OpenBlock`, implements `ISelectionAware`). Registry name `guide`. Tile entity `TileEntityGuide`. Block item `ItemGuide`.
+- Material rock. Not opaque (`func_149662_c` false), renders as a normal cube (`func_149686_d` true), render id 1. Light level 0.6 (`setLightLevel`). Hardness and step sound: `OpenBlock` defaults (hardness 1.0, stone), not overridden here.
+- Rotation: `THREE_FOUR_DIRECTIONS`, 12 valid orientations (`BlockRotationMode`). Placement on a surface (`SURFACE`). The orientation is the block's own state (not the vanilla facing).
+- Centre icon (`getCenterIconName`): `guide_center_normal`.
+- Textures (`func_149651_a` registers them): `openblocks:guide` (the marker texture, drawn by the shape renderer), `guide_top_new` (UP and DOWN faces), `guide_side_new` (north, south, east and west faces), `guide_center_normal` (the centre cube).
+- Selection box (`func_149633_g`): the whole block cell, drawn as the selection of a clicked button (`onSelected`, client only). No selection when the buttons are inactive.
+- No tick (`func_149734_b` is the display tick only): smoke and flame particles at the block's y + 0.7.
+- Recipe: see Recipes.
+
+### builder_guide
+- Class `BlockBuilderGuide` (extends `BlockGuide`, 36 lines). Registry name `builder_guide`. Tile entity `TileEntityBuilderGuide`. Block item `ItemGuide`.
+- Everything from `guide` above, except: centre icon `guide_center_ender`; texture set keeps `guide` as its texture name (`getCenterIconName`/`textureName guide`).
+- Buttons are inactive while the held item is an `ItemBlock` (`areButtonsActive`): a player holding a block can click the guide to place it, not to change the shape.
+- Display ticks: smoke at y + 0.8 and a cyan flame (colour 0, 1, 1) at y + 0.7.
+
+### Click areas (both blocks, `BlockGuide#createNSWESide`, `#createTopBottomSide`, `#addButton`)
+Texture coordinates in 1/16 units as (left, top, width, height); each side's box is 16 units wide, a button's hit box is inset by 1/16 (the overbox) and is 0.01 deep on each side of the face (`SELECTION_BOX_DEPTH`).
+- North, south, east and west faces (their texture is rotated for each face):
+  - top strip: (4, 1, 3, 3) decrement the POS_Y half axis; (9, 1, 3, 3) increment POS_Y; (6, 4, 4, 2) copy: NEG_Y takes POS_Y's value.
+  - right: (12, 4, 3, 3) decrement the half axis on that side; (12, 9, 3, 3) increment; (10, 6, 2, 4) copy.
+  - bottom: (9, 12, 3, 3) decrement NEG_Y; (4, 12, 3, 3) increment NEG_Y; (6, 10, 4, 2) copy: POS_Y takes NEG_Y's value.
+  - left: (1, 9, 3, 3) decrement; (1, 4, 3, 3) increment; (4, 6, 2, 4) copy.
+  - A copy sets the opposite half axis to this one (`createHalfAxisCopier`, copies the value, negated for the other half).
+- Up and down faces (`createTopBottomSide`):
+  - (1, 3, 4, 11): rotate around NEG_Y (`createRotationManipulator`, which calls `RotationHelper.rotateAroundAxis`).
+  - (11, 3, 4, 11): rotate around POS_Y.
+  - (5, 2, 6, 3): increment the mode (next shape); (5, 8, 6, 3): decrement the mode.
+- A rotation whose new orientation is not valid for the mode is refused and logged; nothing changes (`RotationHelper.rotateAroundAxis`). The turn direction (which way the button turns the block) comes from the library's `Orientation.rotateAround` table: not transcribed here (open question 1).
+- Hit test (`findClickBox`, the click handler `func_149727_a`): the clicked point is mapped to the block's local space through the block's orientation (`BlockSpaceTransform`). A click on a button runs its manipulator and returns its result (the server decides). Otherwise, when the held stack is not empty, `onItemUse` gives the colour (see the block entity). The click always returns true to the server.
+- Dimension change (`incrementHalfAxis`, `decrementHalfAxis`): see the block entity: each change regenerates the shape and sends chat lines.
+
+## Block entity (both blocks)
+
+### TileEntityGuide (460 lines)
+- Six sizes, one per side: `negX`, `negY`, `negZ`, `posX`, `posY`, `posZ`. Each a `SyncableVarInt` default 8.
+- `mode`: a `SyncableEnum` of the shape (default `Sphere`, see Shapes).
+- `colour`: a `SyncableInt`, default 16777215 (white). Stored as `colour & 0xFFFFFF`.
+- `active`: a `SyncableBoolean`, default false (the redstone state, see Redstone).
+- Saved and dropped (`@StoreOnDrop`): names `PosX`, `PosY`, `PosZ`, `NegX`, `NegY`, `NegZ`, `Mode`, `Color`. Breaking the block puts these into the dropped item's stored values (`ItemGuide` reads them back: the tooltip shows the box and colour). The shape itself is not stored: it is made again from the sizes and mode (see Regenerating the shape).
+- Half axes: each value is a half axis. The box runs x from -negX to +posX, y from -negY to +posY, z from -negZ to +posZ, both ends included.
+- Limit (new, rule 2): a half axis goes from 0 to `guide.maxHalfAxis` (setting, default 64, allowed 1 to 128). An increment at the cap does nothing and sends no message. A loaded or placed item's value above the cap is cut to it. The original has no upper cap (`incrementHalfAxis` modifies by 1 with no check): a huge box froze the server and the client when the shape was made.
+- `decrementHalfAxis` stops at 0 (only when the value is above 0).
+- Each size or mode change: recreate the shape, sync to clients, then chat: `openblocks.misc.change_box_size` with the six values (negX .. posZ), then `openblocks.misc.total_blocks` with the shape's cell count. A mode change sends `openblocks.misc.change_mode` (the localised shape name) and then the total.
+- `setSize` (scripts): each value must be above 0 in the original (Preconditions). Port: each value is checked against its own axis (0 is allowed, as the click lets it reach 0). Original bug: the PosY and PosZ messages check negY and negZ (a typo). Port: each message names its own axis.
+- Colour (`onItemUse` with a held stack): the stack is turned to a colour through the ore names of the dyes (`ColorUtils.stackToColor`: a random one when the stack gives several). The colour is set and synced. A held stack that gives no colour changes nothing. The 16 colours are the table in `openblocks.names.md` (`colour_table`).
+- Animation: a sync change of any size or the mode sets `timeSinceChange` to 0 (`onSync`). On each client tick it adds 0.1 until it reaches 1.0 (10 ticks). The renderer draws the new shape at scale t and the previous one at scale 1 - t; the previous shape is deleted after its drawing.
+- Render distance (`getMaxRenderDistanceSquared`): `guideRenderRangeSq`, default 65536.0 (256 blocks).
+- Client only: the shape draws in the translucent pass, and only when `shouldRender` (see Redstone).
+
+### Regenerating the shape (both blocks; once per change on each side, never per frame)
+- `generateShape` calls the mode's generator with (-negX, -negY, -negZ, posX, posY, posZ), collects the unique coordinates (`canAddCoord` filter), sorts them with `COORD_COMPARATOR` (y ascending, then atan2(z, x) ascending, then radius squared descending, then x ascending, then z ascending), and rotates each one by the block's orientation (`transformX`, `transformY`, `transformZ`).
+- `recreateShape` runs it on each change and when the block entity loads from its save.
+- The shape is a list of cells relative to the block. Its size is the number of cells (used in the chat line).
+
+### Redstone (`TileEntityGuide`, `updateRedstone`)
+- Runs on block placement and on each neighbour change, and only when `guideRedstone != 0`. `active` = the block is powered by the world (the exact world read: open question 6).
+- `shouldRender` = (guideRedstone == 0) OR ((guideRedstone < 0) XOR active). Default `guideRedstone` 1: the shape shows only while powered. 0: always shows. Below 0: shows only while not powered.
+- Port decision (conductor): `guideRedstone` 0 keeps the original: the guide always shows; the builder guide places only while powered, and with 0 the powered flag is never set, so it never places. Below 0 the shape shows without power, and the builder still places with power. The setting's comment says so.
+
+### Colour and drops
+- The colour is the only thing a dye changes. Clicking with a dye on any face of the guide (not on a button) sets its colour (see Click areas).
+- A dropped guide keeps its sizes, mode and colour in its item's stored values; placing that item restores them (the set-placed-by step reads the stored values).
+
+### TileEntityBuilderGuide (107 lines)
+- Its shape is the same generator output, with one change: `canAddCoord` leaves out the 3x3x3 centre (it keeps only cells where max(|x|, |y|, |z|) > 1), so the builder never places on its own block or the cells next to it.
+- Placing runs only while `active` (powered). It needs a held `ItemBlock`.
+- Creative mode (`player.capabilities.isCreativeMode`) AND an obsidian block directly above the guide (y + 1): every shape cell is set to the held block with its metadata (flag 3, no cost, no item used). Port: unloaded cells are skipped (the loaded-chunk rule); the original's creative path is not checked for that (open question 5). Existing blocks in the shape are replaced (kept as the original does it; open question 8).
+- Survival: the shape cells are walked in sorted order. The first cell that is loaded and is air gets the held block through the player's normal click on that cell (`tryUseItemOnBlock`: vanilla placement, costs one item, the vanilla reach applies, no range check beyond the loaded-chunk check). It places one block and returns.
+- After the placement the server sends a particle trigger to clients (`trigger(x, y, z, "blockdust_<blockid>_<meta>")`): a line from the guide to the cell, and per cell 5 portal particles and 5 particles of the placed block's dust, each jittered by 0.3 on each axis.
+- No item is lost or doubled: survival costs exactly the one item the placement uses; creative costs none.
+
+### Builder renderer (`TileEntityBuilderGuideRenderer`, the one under `client/renderer/tileentity/guide/`)
+- Pass 0 (always drawn): three cubes, side 0.06 (half 0.03), orbit radius 0.4, colour RGB (6, 35, 32), no texture, no lighting. Each cube is put at (theta, phi) with theta = 360 * sin(a * time + b) and phi = 360 * sin(c * time + d), time = ticks + partial tick:
+  - cube 1: a = 0.0413, b = 0.5423 (theta); c = 0.0765, d = 0.4241 (phi);
+  - cube 2: a = 0.0543, b = 0.1295 (theta); c = 0.0914, d = 0.6532 (phi);
+  - cube 3: a = 0.0624, b = 0.6243 (theta); c = 0.0351, d = 0.7635 (phi).
+- The axis mapping from (theta, phi) to x, y, z and the centre of the orbit: not checked (the renderer's own method, open question 3).
+- Pass 1: the shape renderer (below).
+- The old `openblocks.client.renderer.tileentity.TileEntityGuideRenderer` and `TileEntityBuilderGuideRenderer` are not registered (leftovers): not ported.
+
+### Shape renderer (both blocks; `GuideRendererSelector`)
+- One path only (conductor): the batched/instanced one. `useAdvancedRenderer` is left out (no meaning in the port). The original's legacy path is the same drawing made of one display list per cell.
+- Marker: a box 0.05 .. 0.95 on each axis (`renderBlocks.func_147782_a`) drawn with the six faces of the guide block using the marker texture `openblocks:guide`, light value 200 (full bright), at the cell (x + 0.5, y, z + 0.5) block offset -0.5, 0, -0.5 for each cell.
+- Colour: the block's colour times the marker texture (`uColor` from the colour bytes / 255).
+- Scale: the new shape at t, the previous at 1 - t (see Animation).
+- Blend: additive in the original (GL blend 770 / 1, lighting off). The port's world quads are alpha-blended (open question 4).
+- Drawn in the translucent pass only while `shouldRender` is true (see Redstone).
+
+### BlockGuideRenderer (block model)
+- A 3D model of the base cube with a centre cube 0.375 .. 0.625 on each axis carrying the centre icon (`guide_center_normal` for `guide`, `guide_center_ender` for `builder_guide`). In the inventory: the centre cube and the base with no bounds.
+- Wrapped in `RotatedBlockRenderer` (the orientation turns the model): how the port turns the model is not checked (open question 11).
+
+### ItemGuide (both blocks' block item)
+- Class `ItemGuide` extends `ItemOpenBlock(block)`. Tooltip (`func_77624_a`): if the stored values have all six sizes, the line `openblocks.misc.box` with negX .. negZ and posX .. posZ; else the width and height lines from the stored values. Then the depth line, the colour line and the mode's name.
+- Stack size and icon: not checked (open question 2).
+
+## Shapes (`GuideShape`, 11 values; ordinal = the mode value)
+
+Each generator takes the box (-negX, -negY, -negZ) .. (posX, posY, posZ), both ends included.
+
+- `Sphere` (`ShapeSphereGenerator`): the ellipsoid shell over all octants. Centre (min + max) / 2, radii (max - min) / 2, plus 1 and skip-middle on an odd difference (`GeometryUtils` 49-129).
+- `Cylinder` (`ShapeCylinderGenerator`): the ellipse shell in x and z over all quadrants, from y min to y max.
+- `Cuboid` (`ShapeCuboidGenerator`, `Elements.EDGES`): the 8 corners and the 12 edges of the box. No walls.
+- `FullCuboid` (`Elements.WALLS`): corners, edges and the 6 walls of the box.
+- `Dome` (sphere, `Octant.SOUTH`): the half of the sphere with z >= 0.
+- `Triangle`, `Pentagon`, `Hexagon`, `Octagon` (`ShapeEquilateral2dGenerator` with 3, 5, 6 and 8 sides): a regular polygon outline in x and z, extruded over y. Vertices round(mid + r cos, mid + r sin). Symmetry by side count: TwoFold, FourFold or EightFold (sides mod 4, mod 2); angle limit PI, PI / 2 or PI / 4; mirrored last point (`ShapeEquilateral2dGenerator` 9-175).
+- `Axes` (`ShapeAxesGenerator`): the three axis lines through (0, 0, 0) across the box (`makeLine`).
+- `Planes` (`ShapePlanesGenerator`): the three planes x = 0, y = 0 and z = 0 through the box (`makePlane`).
+- Line and ellipse rules (`GeometryUtils` 131-189 and 236-260, `ShapeCuboidGenerator` 25-63): used by the above.
+
+Cell counts and the symmetry (mirror in each axis) are the unit-test checks of the generator tickets; the numbers are not given here.
+
+## Hooks and host calls (`make hook-find`)
+
+| Need | Hook or host call | Blocks |
+|---|---|---|
+| Click on a button or with a dye | `use_without_item` (empty hand), `use_item_on_block` (held item, server decides) | guide, builder_guide |
+| Placement orientation from the surface (12 orientations) | `state_for_placement` (block part); the orientation is the block's own state, written with the game handle | guide, builder_guide |
+| Neighbour change (redstone) | `neighbor_changed` (block part, server); power read: `level_direct_signal_to` or `level_has_neighbor_signal` (open question 6) | guide, builder_guide |
+| Block entity tick (server) | `block_entity_tick`, `block_entity_ticks` (block_entity part) | builder_guide (placement; trigger not checked, open question 3) |
+| Client tick (animation) | `block_entity_client_tick`, `block_entity_client_ticks` (set true) | guide, builder_guide |
+| Display particles | `block_animate_tick` (client) | guide, builder_guide |
+| Draw the shape and the builder's cubes | `block_entity_submit` (with `BlockEntityDrawContext`) for the cubes; `render_level_stage` with `WorldDrawContext`, `quads` (alpha-blended, no additive: open question 4) for the shape | guide, builder_guide |
+| Render distance 256 blocks | `block_entity_view_distance` (client) | guide, builder_guide |
+| Selection of a clicked button | `block_highlight` (client; the box drawn as the selection, the add-only form not checked) | guide, builder_guide |
+| Stored values on the dropped item and the tooltip | `custom_data`, `set_custom_data` (bridge); tooltip `tooltip` (item part) | guide, builder_guide |
+| Creative placement | `player_is_creative` (host) | builder_guide |
+| Survival placement by the player's click | `level_use_item_on_block` (host, the player's normal use on the cell) | builder_guide |
+| Placement particles | a particle send from the server to the clients (name not checked) | builder_guide |
+| Dye colours | colour table (`colour_table`); item tags `c:dyes/<colour>` | guide, builder_guide |
+| Loaded-chunk check of a cell | not checked (the game handle's cell read) | builder_guide |
+
+Nothing else is needed from the engine; the shape and the renderers are the mod's own code.
+
+## Recipes (port terms)
+
+| Output | Config.java | Inputs |
+|---|---|---|
+| guide x1 | 386-398 | shaped `grg / gtg / grg`: g = `c:glass_blocks` (`blockGlass`), t = `minecraft:torch`, r = `c:dusts/redstone` (`dustRedstone`) |
+| builder_guide x1 | 386-398 | shaped `grg / ete / grg`: g, r as above, e = `minecraft:ender_pearl` |
+
+Result count: not checked. Both shaped, so a glass block matches by its tag (any colour of glass if the tag holds more than one).
+
+## Hazards
+
+- Unbounded sizes (rule 2): the original's `incrementHalfAxis` has no cap, and a big box froze the server and the client when the shape was made. Port: `guide.maxHalfAxis` (default 64, allowed 1 to 128); an increment at the cap does nothing; a stored value above the cap is cut to it.
+- Typo in `setSize`: the PosY and PosZ checks test negY and negZ. Port: each value is checked against its own axis.
+- Builder with `guideRedstone` 0 never places (the original's rule, kept): the setting's comment says so.
+- Placement loops over the shape for each placement: the shape is made once per change, and its cell count is bounded by the cap; the placement walks the sorted list and stops after one block (survival) or runs once (creative).
+- Creative placement replaces every shape cell, existing blocks included (the original's rule, kept; open question 8).
+- The shape is regenerated on each side from the stored values; a sync resets the animation only (no particle or chat storm beyond one line per change).
+- No item is duplicated: survival uses one item per block placed; the drop keeps the values but the item is the only copy (the block entity is not kept).
+
+## Settings (Config.java)
+
+| Key (category, name) | Default | Live | Used by |
+|---|---|---|---|
+| guide, guideRedstone (`guide/redstoneSensitivity`) | 1 | yes | guide, builder_guide. Comment: 0 = always shows, builder never places; below 0 = shows while unpowered and builder places while powered; above 0 = shows and places while powered |
+| guide, guideRenderRangeSq (`guide/renderDistanceSq`) | 65536.0 | yes | guide, builder_guide (render distance 256 blocks) |
+| guide, maxHalfAxis (new; port only) | 64 (allowed 1 to 128) | yes | guide, builder_guide (the cap on each half axis) |
+| guide, useAdvancedRenderer (`guide/useAdvancedRenderer`) | true | left out | no meaning in the port (one drawing path) |
+
+## For base
+
+Shared files that base owns (the data tickets do not edit them):
+- `en_us.json` display names: `guide` "Guide", `builder_guide` "Builder Guide" (names as the features file has them; the lang value is not checked here; base copies the original's lang line).
+- Creative tab: both blocks in the OpenBlocks tab as the other OpenBlocks blocks are (tab placement not checked).
+- `mods/openblocks/asset-map.json`: `openblocks:guide` (marker), `guide_top_new` (UP and DOWN faces), `guide_side_new` (north, south, east and west faces), `guide_center_normal` (the centre cube of `guide`), `guide_center_ender` (the centre cube of `builder_guide`). Sounds: none found in the classes of this part (not checked for the blocks' own sounds).
+- Config: the `guide` rows of the settings table above, including the new `guide.maxHalfAxis` row, in base's Config.
+- No tag files: the blocks have no harvest tool in the Java (not checked for the default `OpenBlock` tool).
+
+## Open questions
+
+1. Turn direction of the rotation buttons: the library's `Orientation.rotateAround` table (`openmods/geometry/Orientation.java`) decides which way each button turns the block. Not transcribed here; the code ticket for the controls reads it.
+2. Item stack size of `ItemGuide` (inherits `ItemOpenBlock`): not checked.
+3. When the builder's placement runs (every server tick while powered, or on a rising edge) and the orbit's axis mapping and centre: not checked in `TileEntityBuilderGuide` and `TileEntityBuilderGuideRenderer`; the tickets read them.
+4. Additive blend for the shape: the original blends additively (GL 770 / 1). The engine's world quads are alpha-blended (`quads`), and `make hook-find TEXT=additive` finds nothing. Port: alpha-blended with the colour; a horizon follow-up `horizon: additive blend for world quads` is needed for the exact look.
+5. The creative path's loaded-chunk check: not checked in the original; the port skips unloaded cells.
+6. The world power read for `active`: which host call (`level_direct_signal_to`, `level_has_neighbor_signal`, or the strongest signal) the original's world check maps to; not checked, the redstone ticket picks one and tests it.
+7. The colour pick when a stack gives several colours is random in the original; the port uses the game's random source at the same place.
+8. Creative placement replacing existing blocks inside the shape: kept as the original. Confirm: a player could clear a built area by accident.
+9. The highlight of a clicked button uses the block's selection (`onSelected`, client); the add-only form of `block_highlight` is not checked.
+10. Textures and sounds of `ItemGuide` (its icon): not checked.
+11. The block model turns with the orientation (`RotatedBlockRenderer`, 12 orientations): whether the port uses 12 model variants or one rotated model: the block ticket decides; not checked.
 
 ### luggage
 
