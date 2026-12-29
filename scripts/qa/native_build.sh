@@ -21,7 +21,7 @@ L="$BUILD_ROOT/horizon-target/debug/horizon-launcher$EXE"
 # The launcher is a workspace of its own (horizon/launcher); its build goes outside horizon/, which stays untouched.
 [ -x "$L" ] || t cargo build --locked --manifest-path "$("$PY" scripts/checkout.py path horizon)/launcher/Cargo.toml" -p horizon-launcher --target-dir "$BUILD_ROOT/horizon-target" || exit 1
 mkdir -p $HORIZON_LAUNCHER_HOME $HORIZON_HOME tmp/qa
-"$L" versions --installed | grep -q "$TAG" || t "$L" install "$TAG" || exit 1
+"$L" versions --installed | grep "$TAG" > /dev/null || t "$L" install "$TAG" || exit 1
 [ -f $HORIZON_LAUNCHER_HOME/prepared-$TAG ] || { t "$L" prepare --version "$TAG" && touch $HORIZON_LAUNCHER_HOME/prepared-$TAG; } || exit 1
 FOLDER="target/package/$MOD"
 [ "${MOD#*+}" = "$MOD" ] || { FOLDER="target/package_sets/$MOD"; rm -r "$FOLDER" 2>/dev/null; mkdir -p "$FOLDER"; }
@@ -39,4 +39,6 @@ OUT=$(t "$PY" scripts/checkout.py build -- "$L" native-build "$FOLDER" --version
 echo "$OUT"
 [ $R = 0 ] || exit $R
 # The suite and the probes read which build to run from here.
-echo "$HORIZON_LAUNCHER_HOME/versions/$(grep -oE '^native-[0-9a-f-]+ built' <<< "$OUT" | cut -d' ' -f1)" > "tmp/qa/bins_$MOD.txt"
+BUILT=$(grep -oE '^native-[0-9a-f-]+ built' <<< "$OUT" | cut -d' ' -f1)
+[ -n "$BUILT" ] || { echo "native_build: the launcher did not say which build it made"; exit 1; }
+echo "$HORIZON_LAUNCHER_HOME/versions/$BUILT" > "tmp/qa/bins_$MOD.txt"
