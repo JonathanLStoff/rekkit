@@ -1618,6 +1618,11 @@ class OpenWorld:
         spots = {b: (x + i // TAG_PROBES, y + 1 + 2 * (i % TAG_PROBES), z)
                  for i, b in enumerate(dict.fromkeys(b for _, b in cases))}
 
+        def through(t: str) -> str:
+            """A tag of the pack's own that holds just `t`. Horizon's commands know a mod's own tags only as
+            they were at launch (command_block_state_matches), but these as the last /reload left them."""
+            return f"{self.PACK}:{t.replace(':', '/')}"
+
         def has(t: str, b: str) -> bool:
             _, reply = self.ctl("command", "execute if block {} {} {} #{}".format(*spots[b], t), timeout=60)
             return "Test passed" in json.dumps(reply)  # a tag that does not exist (yet) is an error
@@ -1638,12 +1643,15 @@ class OpenWorld:
                     self.tags[t] = {**self.tags.get(t, {}), **{b: had[t, b] for b in new}}
                 else:
                     file.unlink(missing_ok=True)
+                probe = pack / "data" / self.PACK / "tags" / "block" / space / f"{path}.json"
+                probe.parent.mkdir(parents=True, exist_ok=True)
+                probe.write_text(json.dumps({"values": [{"id": f"#{t}", "required": False}]}), encoding="utf-8")
             (pack / "pack.mcmeta").write_text(json.dumps({"pack": {
                 "description": "Rekkit's test tags", "pack_format": DATA_FORMAT,
                 "min_format": [DATA_FORMAT, 0], "max_format": [DATA_FORMAT, 0]}}), encoding="utf-8")
             self.reload((x, y - 1, z))
             deadline = time.time() + 30
-            while wrong := [(t, b) for t, b in cases if has(t, b) != (b in wanted[t] or had[t, b])]:
+            while wrong := [(t, b) for t, b in cases if has(through(t), b) != (b in wanted[t] or had[t, b])]:
                 if time.time() > deadline:
                     raise StepFailed("block_tag: 30 s after /reload " + "; ".join(
                         f"{b} is {'not in' if b in wanted[t] else 'still in'} #{t}" for t, b in wrong))
