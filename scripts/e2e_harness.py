@@ -332,8 +332,8 @@ def build_action_plan(spec: dict, plot_index: int = 0) -> list[dict]:
                   "args": {"box": [base_x - 2, base_y - 1, base_z - 4, plot_x2, base_y - 1, base_z + 6], "block": "minecraft:stone"}})
     steps.append({"stage": "2_peaceful", "cmd": "command", "args": {"command": "difficulty peaceful"}})
     steps.append({"stage": "2_day", "cmd": "command", "args": {"command": "time set day"}})
-    steps.append({"stage": "2_no_daylight", "cmd": "command", "args": {"command": "gamerule doDaylightCycle false"}})
-    steps.append({"stage": "2_no_mob_spawning", "cmd": "command", "args": {"command": "gamerule doMobSpawning false"}})
+    steps.append({"stage": "2_no_daylight", "cmd": "command", "args": {"command": "gamerule advance_time false"}})
+    steps.append({"stage": "2_no_mob_spawning", "cmd": "command", "args": {"command": "gamerule spawn_mobs false"}})
     steps.append({"stage": "2_plot_ready", "cmd": "wait", "args": {"ticks": 10}})
     steps.append(
         tp_step("2_teleport_plot", base_x + 0.5, base_y, base_z - 2.5)
@@ -578,6 +578,10 @@ def open_sky(x0: int, y0: int, z0: int, x1: int, z1: int, top: int = 255) -> lis
 TAG_PROBES = 30  # blocks one `block_tag` step can try, two high each, between the cleared sky and the build limit
 
 
+# The steps that hold the world still for a session: a part of the plan needs them too (qa/run_part.py).
+WORLD_RULES = ("2_peaceful", "2_day", "2_no_daylight", "2_no_mob_spawning")
+
+
 def selectors_apart(command: str) -> list[str]:
     """The command cut into its target selectors (`@e[...]`, brackets inside included) and the text between them."""
     parts, start = [], 0
@@ -593,6 +597,13 @@ def selectors_apart(command: str) -> list[str]:
         parts += [command[start:m.start()], command[m.start():end]]
         start = end
     return parts + [command[start:]]
+
+
+def messages(ctl, n: int) -> tuple[int, dict]:
+    """The newest `n` chat lines (newest first), without the clock's own: a counted tick step asks for it many times."""
+    code, reply = ctl("messages", 90, timeout=180)
+    return code, {k: [m for m in v if "The game time is" not in json.dumps(m)][:n] if isinstance(v, list) else v
+                  for k, v in reply.items()}
 
 
 def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mod_id: str = "") -> list[dict]:
@@ -699,7 +710,9 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
             out += [{"stage": "10_scenario_setblock", "cmd": "setblock", "args": {**at(st["setblock"]), "block": st["setblock"][3]}},
                     {"stage": "10_scenario_lands", "cmd": "wait", "args": {"ticks": 5}}]
         elif "command" in st:
-            out.append({"stage": "10_scenario_command", "cmd": "command", "args": {"command": st["command"]}})
+            # A step ends when its ticks have run, however slowly this computer runs them.
+            cmd = "c_tick_step" if re.fullmatch(r"tick step \d+", st["command"]) else "command"
+            out.append({"stage": "10_scenario_command", "cmd": cmd, "args": {"command": st["command"]}})
         elif "wait" in st:
             out.append({"stage": "10_scenario_wait", "cmd": "wait", "args": {"ticks": int(st["wait"])}})
         elif "use" in st or "interact" in st:
@@ -760,6 +773,13 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
     out.append({"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "difficulty peaceful"}})
     # Rain one scenario made dims the light of the next.
     out.append({"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "weather clear"}})
+    # The clock stands still, so a night one scenario set would last for all that follow.
+    said = " | ".join(json.dumps(step.get("args", {})) for step in out)
+    for pattern, command in ((r"\btime (set|add)\b", "time set day"),
+                             (r"\bgamerule (minecraft:)?advance_time\b", "gamerule advance_time false"),
+                             (r"\bgamerule (minecraft:)?spawn_mobs\b", "gamerule spawn_mobs false")):
+        if re.search(pattern, said):
+            out.append({"stage": "10_scenario_reset", "cmd": "command", "args": {"command": command}})
     out.append({"stage": "10_scenario_unpin", "cmd": "command", "args": {"command": f"forceload remove {ox - 2} {oz - 2} {ox + width} {far}"},
                 "allow_kinds": ["usage", "state"]})
     for step in out:
@@ -2072,7 +2092,10 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 code, reply = world.run(step)
             else:
                 words = step_words(step, shots)
-                code, reply = ctl(*words, timeout=180)
+                if step["cmd"] == "messages":
+                    code, reply = messages(ctl, int(words[1]))
+                else:
+                    code, reply = ctl(*words, timeout=180)
                 if step["cmd"] == "close" and "use: respawn" in str(reply.get("error")):
                     ctl("respawn")  # the death fails its own scenario, not every one after it
                     ctl("wait", 20)
@@ -2091,7 +2114,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 pass
             elif "error" in reply and reply.get("kind") not in step.get("allow_kinds", []):
                 problem = reply
-            elif step.get("scenario") and any("<--[HERE]" in str(line) for line in reply.get("chat") or []):
+            elif any("<--[HERE]" in str(line) for line in reply.get("chat") or []):
                 problem = f"the game cannot read this command: {' '.join(reply['chat'])[:300]}"
             elif step.get("check"):
                 problem = probes.check(step, reply, variables)

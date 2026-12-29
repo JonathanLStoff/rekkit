@@ -53,6 +53,7 @@ The kind says what a hook may do: `listen` hears of it, `cancel` returns `Flow`,
 - **Read-only hooks.** Some hooks get a level they may only read (`&dyn LevelHost`): note the position, bounded, and do the work in `server_tick`. Clear the notes in `server_stopped`, or they leak into the next world. `mods/rusty_nether_ores/hooks/src/hazards.rs` does this.
 - **Another mod's item or block may be missing.** Ask `ctx.mods().ids()` once in `register` and keep the answer (`settings.rs` there).
 - **Registries.** Take keys (`r.block_key`, `r.item_key`) in `register`, never by name each tick.
+- **Text colours carry their opacity in the top byte**: `0xFFAA_AAAA` is grey, `0xAA_AAAA` draws nothing (`u32::MAX` keeps a tooltip line's own colour). A photo of the tooltip is the proof.
 - **No panics and no log lines in normal play**: any WARN or ERROR fails the live harness.
 - Settings are the original's config defaults as constants; one that is off by default is not written.
 
