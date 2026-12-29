@@ -37,13 +37,17 @@ The gun uses your attack and use keys, whatever they are bound to, while it is i
 
 - Thrown things hurt what they hit, and themselves when they land.
 - A block you let go falls and becomes a block again, with its contents: chests, spawners and machines can be carried. If it cannot be placed where it lands, it drops as an item and its contents spill.
+- What you hold follows you through a portal to another dimension, and back. If the thing itself is sent to another dimension, by `/tp` for example, you let go of it and it stays there.
+- A block you let go inside a portal is set down beside it, with its contents.
 - Blocks that cannot be broken, such as bedrock, cannot be picked up. Most blocks that are not full cubes cannot either.
 - A zombie holding a gun uses it too. It takes blocks only when the `mobGriefing` game rule is on.
 - On 25 December, spiders you let go of spin in the air.
 
 ## Settings
 
-A saved change takes effect within a second or two, without a restart. A bad value falls back to its default.
+A saved change takes effect within a second or two, without a restart. A bad value falls back to its default, and a warning goes to `logs/latest.log`.
+
+An item, block, state or tag that does not exist gets a warning there too, but the name is kept and matches nothing. These names are checked only while a world runs on this computer: someone who only joins servers gets no such line.
 
 `config/gravrust_gun-common.toml` (the rules; the server's file counts):
 
@@ -91,12 +95,13 @@ With fuel on, a pick up costs 1 glowstone dust, a launch 3, and pulling 1 every 
 - The Christmas spiders go by the server's date, not each player's.
 - The two guns are separate items, not one item with a damage value.
 - Block names and tags replace the numbered block ids. `customFuelMetadata` is still accepted but does nothing.
+- A block in flight is shown by a `minecraft:block_display` beside it. Selectors without a type, such as `@e`, count both.
 
 ## What is left out
 
 - The link with Portal Gun, which is not ported yet.
 - The original's interface for other mods. The `gravrust_gun:cannot_grab` tag takes its place.
-- The shadow under a block in flight: Horizon does not draw one for this kind of entity.
+- The shadow under a block in flight. Horizon does not draw entities that a mod adds, and offers no shadow for them.
 - The `itemId` setting and the packets that sent item ids, settings and held things to each player. Ids are names now and the server applies the rules.
 
 The original's archive holds no licence, so a person must decide whether its art and sounds may be used.
@@ -108,3 +113,7 @@ make play MOD=gravrust_gun
 ```
 
 This opens Horizon in a window with the mod and a showcase world.
+
+## Tests
+
+The 316 scenarios in `planning/mods/gravrust_gun.contract/` were played in the running game on 2026-12-29, except two that need a second player: `grabablePlayers` 1 and 0.
