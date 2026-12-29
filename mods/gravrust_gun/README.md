@@ -81,9 +81,9 @@ With fuel on, a pick up costs 1 glowstone dust, a launch 3, and pulling 1 every 
 | Tag | What it does | Holds |
 |---|---|---|
 | `gravrust_gun:cannot_grab` | Always refused, whatever the settings say | Nothing; it is for packs and other mods |
-| `gravrust_gun:chest_type` | Taken while `grabChestTypeAllowed` is 1 | Chest, trapped chest, ender chest |
-| `gravrust_gun:grabable_shapes` | Can be picked up although not a normal full cube | Glass (also stained and tinted, not panes), glowstone, cake, TNT, spawner, ice, slabs, anvils |
-| `gravrust_gun:pullable_shapes` | The same, for the supercharged gun's pull from a distance | Glass (the same), glowstone, cake, TNT, spawner |
+| `gravrust_gun:chest_type` | Taken while `grabChestTypeAllowed` is 1 | Chest, trapped chest, ender chest, copper chests, shulker boxes |
+| `gravrust_gun:grabable_shapes` | Can be picked up although not a normal full cube | Glass (also stained and tinted, not panes), glowstone, cake (also with a candle), TNT, spawner, ice (also frosted and brittle), slabs, anvils, slime, honey, copper grates, mangrove roots |
+| `gravrust_gun:pullable_shapes` | The same, for the supercharged gun's pull from a distance | Glass, cakes, slime, honey, copper grates and mangrove roots as above, glowstone, TNT, spawner |
 
 ## What differs from the original
 
@@ -93,7 +93,7 @@ With fuel on, a pick up costs 1 glowstone dust, a launch 3, and pulling 1 every 
 - Opening a screen ends a pull. In the original the pull went on.
 - Lightning also changes a gun in the off hand, which 1.4.7 did not have.
 - The Christmas spiders go by the server's date, not each player's.
-- Stained and tinted glass can be picked up and pulled like plain glass. They are newer than the original.
+- Newer blocks are treated like their old counterparts: stained and tinted glass, copper chests, shulker boxes, slime, honey, copper grates, mangrove roots, cakes with a candle, frosted and brittle ice. Trial spawners, vaults and chorus flowers cannot be picked up.
 - The two guns are separate items, not one item with a damage value.
 - Block names and tags replace the numbered block ids. `customFuelMetadata` is still accepted but does nothing.
 - A block in flight is shown by a `minecraft:block_display` beside it. Selectors without a type, such as `@e`, count both.
