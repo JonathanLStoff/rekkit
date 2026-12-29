@@ -16,7 +16,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 6 | inrustrialcraft_2 | `mods/inrustrialcraft_2` | 1 | Hard | rekkit_core | blocked | ✓ | ✓ | ✓ | · | ✓ | · | · | · | · | · | — | rk-x3e | industrialcraft-2 |
 | 7 | railcraft | `mods/railcraft` | 1 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-28f | profoundly-pastoral-force |
 | 8 | rustpower_2 | `mods/rustpower_2` | 1 | Hard | rekkit_core | blocked | ✓ 4/4 | ✓ 2/2 | ✓ 503/503 | ✓ 12/12 | ✓ 225/225 | ✓ 89/89 | ✓ | ✓ 337/337 | ✓ | · | — | domain (`src/lib.rs`) + unit tests (`tests/mod_tests.rs`) written; content subagents authoring 42 blocks, 29 items, 15 recipes | redpower-2-3 |
-| 9 | rekkit_core | `crates/rekkit_core` | core | Hard | — | growing: 24 for buildrust, equivalent_rust_2, inrustrialcraft_2, rustpower_2 | · | · | · | · | · | · | · | · | · | · | · | shared library complete (`crates/rekkit_core` v0.1.0) | rekkit-core-3 |
+| 9 | rekkit_core | `crates/rekkit_core` | core | Hard | — | growing: 25 for buildrust, equivalent_rust_2, inrustrialcraft_2, oxidized_shards, rustpower_2 | · | · | · | · | · | · | · | · | · | · | · | shared library complete (`crates/rekkit_core` v0.1.0) | rekkit-core-3 |
 | 10 | enderstorage | `mods/enderstorage` | 1 | Std | rekkit_core | done | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | rk-0av | seriously-plastic-glass |
 | 11 | thermal_expansion | `mods/thermal_expansion` | 1 | Std | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-6xj | thermal-expansion |
 | 12 | mffs | `mods/mffs` | 2 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-avs | acceptably-demonic-door |
@@ -88,7 +88,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 78 | obsidian_pressure_plates | `mods/obsidian_pressure_plates` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-dy0 | obsidian-pressure-plates |
 | 79 | portal_gun | `mods/portal_gun` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-0hi | portal-gun |
 | 80 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-x8u | pretty-right-country |
-| 81 | oxidized_shards | `mods/oxidized_shards` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-3d4 | soul-shards |
+| 81 | oxidized_shards | `mods/oxidized_shards` | 3 | Std | rekkit_core | deferred | ✓ | ✓ 17/17 | ✓ 59/59 | ✓ 9/9 | ✓ 12/12 | ✓ | ✓ 4/4 | ✓ 24/24 | ✓ 2/2 | · | — | rk-3d4 | soul-shards |
 | 82 | steves_carts_2 | `mods/steves_carts_2` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-aip | steves-carts-2 |
 | 83 | thaumcraft_3 | `mods/thaumcraft_3` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-hic | thaumcraft-3 |
 | 84 | thaumic_bees | `mods/thaumic_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-4be | thaumic-bees |
