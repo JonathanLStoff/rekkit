@@ -41,8 +41,25 @@ fn decode_mark(nbt: &Compound) -> Option<bool> {
     }
 }
 
-/// Attaches this module's parts.
-pub fn register(_: &mut dyn Registrar) {}
+/// The cage's own types, by path, and the game's type each one copies.
+const TEMPLATES: [(&str, &str); 5] = [
+    ("spawned_blaze", "minecraft:blaze"),
+    ("spawned_skeleton", "minecraft:skeleton"),
+    ("spawned_wither_skeleton", "minecraft:wither_skeleton"),
+    ("spawned_zombie", "minecraft:zombie"),
+    ("spawned_zombie_villager", "minecraft:zombie_villager"),
+];
+
+/// Declares the attributes of the cage's own types, all as their templates have them. A type that
+/// only a content file defines has none in the live attribute map, so its equipment cannot change
+/// them.
+pub fn register(r: &mut dyn Registrar) {
+    for (path, template) in TEMPLATES {
+        if let Err(error) = r.declare_entity_attributes(path, template, vec![]) {
+            log::error!("oxidized_shards:{path}: {error:?}");
+        }
+    }
+}
 
 /// The type a cage spawns for a shard's mob; `special` picks the wither skeleton and the zombie villager.
 pub fn kind_for(mob: &str, special: bool) -> &str {
