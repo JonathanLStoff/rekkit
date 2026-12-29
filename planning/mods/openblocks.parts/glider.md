@@ -173,3 +173,13 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 2. The velocity guard value for the horizontal push and the upward target (policy rule 2). Default: none chosen; the ticket must pick one from the base's guard and report it.
 3. The deployed flag's sync (see gaps): a mod packet, or the owner's engine state? Default: derive from the owner's ground, water and sleeping state, which every client has.
 4. The three body fields (`field_70754_ba`, `field_70722_aY`, `field_70721_aZ`): their meaning must be found before the pose ticket writes them.
+
+## Conductor's answers (they win over "not checked" above)
+
+- `world.func_83015_S()` is `World.getCurrentDate()`, a `Calendar`; `get(6)` is `DAY_OF_YEAR`. The thermals' noise is seeded with the real day of the year (1 to 366), so the lift lies elsewhere every real day, the same in every world. Server and clients each take their own date in the Java; the port's server sends its day with the glider, so both sides agree.
+- `NoiseGeneratorPerlin(random, 2)` is two layers of 2D simplex noise (Gustavson's, factor 70, a permutation table shuffled by `java.util.Random`, no offsets in the 2D sum): `noise(x, z) = s0(x, z) + s1(x / 2, z / 2) * 2`. Each layer is within -1..1, so the sum is within -3..3 and after the division by 4 within -0.75..0.75: the strong case (above 0.7) is rare. The generator makes three doubles before each permutation table (the unused offsets): they are drawn from the random too.
+- No velocity guard: the push is at most 0.1 a tick against the game's own air drag (0.91), so the speed stays near 1.1 blocks a tick.
+- `field_70754_ba` limb swing, `field_70721_aZ` limb swing amount, `field_70722_aY` its previous value: the legs hang still while gliding.
+- `field_70122_E` on ground, `func_70090_H` in water, `func_70608_bn` sleeping, `field_70181_x` / `field_70159_w` / `field_70179_y` motion y / x / z, `field_70143_R` fall distance, `field_70759_as` head yaw, `field_70761_aq` body yaw, `field_71093_bK` dimension (0 the Overworld).
+- The deployed flag: the server sends it to the trackers when it changes (`add_payload`), with the owner's id at the start.
+- Two-layer noise, Java's random and the flight are pure Rust with unit tests.

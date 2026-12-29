@@ -540,6 +540,273 @@ Work moved out of base (decision 2 and the owners). Each row is taken out of bas
 
 - Item stacks, config reading and tags. The `OnLineModifiable` config reader is not checked in rekkit_core (open question for the config ticket).
 
+### death
+
+# OpenBlocks: group `death` (part death)
+
+The grave (block, tile entity, drawing), the search for its place when a player dies, what stops a grave, the store of dead players' inventories on disk, and `/ob_inventory`. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack). Java paths are under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`. Library classes: `assets/decompiled/OpenModsLib-1.7.10-0.10.1/openmods/`. Vanilla names: `planning/mods/openblocks.names.md`.
+
+Source map: `common/block/BlockGrave.java` (17-60), `common/tileentity/TileEntityGrave.java` (37-200), `common/PlayerDeathHandler.java` (52-456), `common/PlayerInventoryStore.java` (43-313), `common/CommandInventory.java` (21-221), `client/model/ModelGrave.java` (8-52), `client/renderer/tileentity/TileEntityGraveRenderer.java` (12-49), `common/GameRuleManager.java` (21-22). The two API events (`api/GraveDropsEvent.java`, `api/GraveSpawnEvent.java`) are not ported (decision 2): their defaults are written below.
+
+Settings: the table in `base.md` (rows `debug/gravesDebug` ... `graves/*`, `additional/dumpDeadPlayersInventories`). Defaults used here: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249, dumpStiffsStuff true.
+
+## Overview: a death, start to end
+
+Order of the events on a player's death (the port's order is the same; the hook is named in the last section):
+
+1. **Death dump** (`PlayerInventoryStore.onPlayerDeath`, `LivingDeathEvent`, priority HIGH, line 282-298). If `dumpStiffsStuff` is on and the dead player is a real `EntityPlayerMP` (not a fake player), the 36 main stacks are written to a `death` file before anything drops. Nothing is removed from the player. Its message is logged (`Log.info`); a failure is logged (`Log.severe`) and changes nothing else.
+2. **Drops** (`PlayerDeathHandler.onPlayerDrops`, `PlayerDropsEvent`, priority LOW, receiveCanceled true, line 92-165). The grave decision, see "What stops a grave" for each early exit.
+3. **Grave placement, next tick** (`GraveCallable`, line 233-409, scheduled through `DelayedActionTickHandler`; the tick it runs in is not checked). It finds the place, places the grave, writes the backup file, or, when no place is found, drops the stacks where the player died.
+
+## Blocks and items
+
+### grave
+- Class `BlockGrave` (extends `OpenBlock`), registry name `grave`, tile entity `TileEntityGrave`, default item block (the grave item: no own class). Registry `OpenBlocks.java` 469-470.
+- Material ground (`field_151578_c`). Hardness: not set here, so 1.0 (`OpenBlock` default, names fact). Blast resistance 2000 (`func_149752_b(2000.0F)`). Step sound: stone (OpenBlock default).
+- Not opaque (`func_149662_c` false). Render mode TESR_ONLY: no block model; the whole look is the tile entity's drawing (see below). The block item is drawn by the same tile entity's model in the port (`block_entity_submit`).
+- Rotation: four directions (`BlockRotationMode.FOUR_DIRECTIONS`); not rotatable with the tool (`canRotateWithTool` false). Placement mode: the `OpenBlock` default (`ENTITY_ANGLE`, the placer's look).
+- Bounds (`func_149676_a(0, 0, 0, 1, 0.2, 1)`): a full square of 1 x 1 blocks and 0.2 high. The same box is the collision and the selection.
+- Quantity dropped (`func_149745_a`): 0. Breaking the block itself drops no grave item (see "Breaking" below for what does drop).
+- `canEntityDestroy` false: no entity (a mob, a wither, a dragon) breaks it.
+- Logs only: `func_149749_a`, `removedByPlayer` and `func_149723_a` (explosion) write a debug line with the position and dimension (level INFO when debugGraves, else DEBUG). Not ported beyond the port's own log.
+
+### grave: how it is placed (port: `set_placed_by`)
+- Placed by a real player (not fake; server side only, line 91): the username is the held stack's custom display name when the stack is renamed, else the placer's name (`PlayerName`). The username is `perishedUsername` (a synced string).
+- If the placer is in creative (`player.capabilities.isCreativeMode`): the grave's inventory is set to a **copy** of the placer's 36 main stacks (`setLoot(player.inventory)`); the placer keeps theirs. See open question O2.
+- Then `updateBlockBelow` (`onSoil`, see below) and `sync()` to the client.
+
+### grave: the soil flag
+- `onSoil` is true when the block one below is dirt (`Blocks.field_150346_d`) or grass (`field_150349_c`). Only dirt and grass count: mycelium, podzol, sand and the rest are false. Checked on: placement (`onBlockPlacedBy`), `onAdded` (line 135), and every neighbour change (`onNeighbourChanged`, line 139-142, which also syncs). The flag is synced to the client; it changes the drawing only (see "Drawing").
+
+## Tile entity: what it holds
+
+`TileEntityGrave` (extends `SyncedTileEntity`, implements the placer, inventory provider, neighbour, activate and add interfaces).
+- **Inventory**: `GenericInventory("grave", false, 1)`, registered as an inventory callback. The slot count is set to the loot's count on placement: `clearAndSetSlotCount(invent.size)` then `copyFrom`. So a grave has exactly as many slots as the loot inventory it was given (one per loot entry, see "Placement at the place"). Empty slots are kept (null).
+- **Username** (`perishedUsername`, synced string; default empty). **Death message** (`deathMessage`, an `IChatComponent`, saved as JSON under `Message`; not saved when null). **onSoil** (synced boolean, default true before the first update).
+- **Save** (`writeToNBT`, line 108-115): the inventory (`writeToNBT`), then `Message` when set. **Load** (line 117-124): the inventory, then `Message` when the tag is not empty. The username is not written in this class: it is a synced field, saved by `SyncedTileEntity`'s base (not checked).
+- **Gauges**: none. No progress bar, no store. The grave has no screen.
+- **Ticks** (server only, `func_145845_h`, line 49-67): see "Skeletons and bats".
+
+### grave: what the right click does (`onBlockActivated`, line 151-167; server side only)
+- Holding an item whose tool class is `shovel`: `robGrave` (below) and the click is used. Port: test by the item tag `minecraft:shovels` (base's tag file; the engine has no tool-class test: see the follow-ups).
+- Otherwise, if the grave has a death message: the message is sent to the player in chat (`player.sendMessage`). The click is always used, so a grave with no message and no shovel does nothing at all.
+- Port: `use_without_item` sends the message; `use_item_on_block` with a shovel rob.
+
+### grave: robbing with a shovel (`robGrave`, line 169-190)
+1. Every non-empty slot's stack is dropped at the grave's block position (`BlockUtils.dropItemStackInWorld`: one item entity per stack; spread offset not checked). Every slot is cleared, the inventory is 0 slots afterwards.
+2. Only if something was dropped: break event 2001 at the block with the dirt block's id (the dirt break particles and sound); the held shovel takes 2 damage (`held.damageItem(2, player)`); then, with chance `graveSpecialAction` (default 0.03, one roll per robbery that dropped something): `ohNoes`.
+3. `ohNoes` (line 192-199): the rob sound `openblocks:grave.rob` at the player (volume 1.0, pitch 1.0). The world goes to rain and thunder for 700 ticks (rain time 700, thunder time 700, raining true, thundering true). Port: `level_set_weather` with 700 ticks of rain and thunder.
+- The grave block stays, empty, with its username and death message. An empty grave with a shovel does nothing: no damage, no message, no sound.
+- Item count: every stack goes to the world exactly once (the slots are cleared in the same step). Nothing is doubled.
+
+### grave: breaking (`OpenBlock` base; names fact)
+- Breaking the block (by a player, an explosion, or any other removal) drops the tile entity's inventory into the world: each stack once (`OpenBlock.getTileBreakDrops`, OpenModsLib `openmods/block/OpenBlock.java` 203-211 and 213-230). The grave's block item is not dropped (quantity 0). The username and the death message go with the tile entity: nothing is kept.
+- Port: `block_drops` (server cancel) builds the drops from the inventory; the grave's own item is not in the list.
+- Not checked: whether a creative-mode break also drops the inventory (the `OpenBlock` branch on the player's mode is not read).
+
+### grave: explosions
+- Blast resistance 2000 (above). The vanilla blast rule of the engine decides; the port declares resistance 2000 (`block_state_explosion_resistance`). With that number no ordinary blast removes it. If one does, it breaks as above (inventory dropped, nothing lost).
+
+## Drawing
+
+`ModelGrave` (8-52) and `TileEntityGraveRenderer` (12-49). Model units are 1/16 of a block (the renderer scales by 0.0625).
+- Texture: `openblocks:textures/models/grave.png`, model texture size 128 x 32.
+- **Stone** (`stone`): a box 12 x 15 x 2 (x, y, z), texture offset (64, 0), mirrored. Origin (0, 15.5, 6) when on soil, (0, 16.5, 6) when not. Rotation: x -0.0743572 rad (about -4.26 degrees), z +0.0371786 rad (about +2.13 degrees), y 0. So it leans and sits a pixel higher when not on soil.
+- **Floor** (`floor`): a box 16 x 1 x 16, texture offset (0, 0), origin (0, 15, 0), no rotation. Drawn only when on soil.
+- The renderer first translates to (x + 0.5, y + 1.0, z + 0.5), flips about x by 180 degrees, then turns about y by minus the block's orientation angle (`BlockUtils.getRotationFromOrientation`, the four facings: 0, 90, 180, 270 degrees).
+- **Name text** (`func_147500_a`): the username. Scale = min(0.5 / text width in font units, 0.02) (so a short name is 0.02 per unit; the 0.5 is the stone's width in blocks). On soil: translated to (-(scale x width)/2, 0.3, 0.36). Not on soil: (-(scale x width)/2, 0.35, 0.34). Then rotated -5 degrees about x and 2 degrees about z. Depth writes off while drawing; no shadow.
+- A block's own bounding box for render: 1 x 1 x 1 from its position (`getRenderBoundingBox`).
+- Port: `block_entity_submit` with `BlockEntityDrawContext` for the two parts (`model_part`, `kept_model`, `rotate_about`) and the rotation above. **The name text has no engine place**: `BlockEntityDrawContext` has no text draw (follow-up `horizon: text on a block entity`). The name is drawn by the port's text hook only when the engine gains it; until then the grave shows no name.
+
+## Skeletons and bats (`func_145845_h`, line 49-67; server only)
+- Every server tick the grave rolls once (`nextDouble() < skeletonSpawnRate`, default 0.002: on average one roll that hits every 500 ticks, about 25 seconds). Only when `spawnSkeletons` is on (default true) and the difficulty is not peaceful.
+- Box: the grave's own box grown 7 blocks in every direction (`getBB().expand(7, 7, 7)`), so 15 x 15 x 15 block cells around the grave (the box is 1 wide, grown on both sides). Hostile mobs (`IMob`) in the box are counted. Only when fewer than 5 are there.
+- Kind: a random roll below 0.5 gives a skeleton (`EntitySkeleton`), else a bat (`EntityBat`). Position: (x + 0.5, y + 0.5, z + 0.5) of the grave's block, yaw random 0 to 360, pitch 0. Spawned only when the new mob's `getCanSpawnHere` (the vanilla rule) is true.
+- **Port cap (policy 2)**: as the code is written, bats are not `IMob`, so they never count against the 5: bats accumulate without a limit. The port counts bats in the same box with the same 5 limit. (Whether `EntityBat` implements `IMob` in 1.7.10 is not checked here; the port counts them either way.)
+- Port: `block_entity_tick` (server listen) and `level_spawn_entity`.
+
+## Grave placement: the search for a place
+
+Start, `GraveCallable` constructor (line 243-254): the player's position is floored: X = floor(x), Y = floor(y), Z = floor(z), taken at the moment of death (the drops event), not at the callback.
+
+`findLocation` (line 360-370):
+1. **Polite pass**: `findLocation(world, player, POLITE)` (line 342-358) with the search below and the checker `POLITE` (line 67-72). If it finds a cell, use it.
+2. **Brutal pass**: only when the polite pass found nothing and `destructiveGraves` is on (default off). The checker `BRUTAL` (line 73-78).
+3. Otherwise no location: the grave is not placed (see "No place found").
+
+Search (line 342-358):
+- Y is first clamped into the height limits: `limitedPosY = min(max(posY, minGraveY), maxGraveY)`: the default limits are 6 and 249. So a death below 6 (in the void) starts at y = 6, and a death above 249 starts at y = 249.
+- The search size is `graveSpawnRange / 2` (integer division; default 10 gives 5). The cells are all (dx, dy, dz) with each of dx, dy, dz from -size to +size: 11 x 11 x 11 = 1331 cells at the default.
+- Order (`SearchOrder`, `SEARCH_COMPARATOR`, line 52-65 and 431-455): by the sum |dx| + |dy| + |dz| ascending (nearest first, a diamond); ties by the largest of |dx|, |dy|, |dz| first. The list is sorted once per size and cached (`getSearchOrder`, line 80-86).
+- Each cell: y = limitedPosY + dy; the cell is skipped when y is above maxGraveY or below minGraveY. Else x = posX + dx, z = posZ + dz, and the checker runs on (x, y, z).
+- Cells are never searched above or below the height limits: the search is a cube clipped to 6..249 (default), in the player's own dimension. No special case for other dimensions (the nether, the end): the same 6..249 limit applies there; whether those dimensions' heights differ is not checked.
+
+`POLITE` (line 415-426, the shared checker): the cell must be loaded (`world.blockExists`, a chunk exists), the player must be allowed to mine there (`canMineBlock`, the spawn protection and claim rule), and the block there must be air or replaceable (`isReplaceable`). Port: air or the engine's `canBeReplaced` (air, grass, water, snow layers; `block_state_replaceable`). Water is therefore a place: the grave replaces the water. Lava is not replaceable in the engine list, so lava is not a place in the polite pass. The original's `isReplaceable` for liquids is not checked.
+
+`BRUTAL` (line 73-78): the cell must be loaded and mineable, the block's hardness must be 0 or more (`getBlockHardness >= 0`: bedrock, hardness -1, is excluded, air at 0 is in), and there must be no tile entity at the cell (chests, furnaces, other mods' machines are excluded). Then the cell is replaced: what was there is not dropped (liquids and plants are removed as they are). Lava's and water's hardness are not checked here.
+
+"Void": a death below 6 is searched from y = 6 upward only (the cube's bottom is clamped to 6, see above); cells below 6 are never chosen.
+
+## Placement at the place (`trySpawnGrave`, `tryPlaceGrave`, `backupGrave`; line 311-379)
+
+1. The `GraveSpawnEvent` (API, not ported) gives the default: the found location (or none). Its default is "no cancel". Port: the same.
+2. No location: no grave (see "No place found").
+3. Base (`graveBase`, default true): when `canSpawnBase` is true for the cell one below (y - 1: loaded, air, mineable by the player), the cell one below is set to dirt (`Blocks.dirt`, no flags). So the grave stands on dirt, and its `onSoil` is true.
+4. The grave: `setBlock(grave, meta 0, flags 3)` at the location. If the tile entity is there: (a) if `backupGraves` (default true): the `grave` backup file is written first (a copy of the loot, see the store section; `Placed` true; `GraveLocation` = the cell); (b) the username is set to the player's name; (c) the loot is set into the grave (`setLoot`, a copy); (d) the death message is set (the cause and the day, below). Returns true.
+5. The tile entity missing: a warning and false. The block stays in the world without its tile entity: not checked what the original does with it. Then the stacks are dropped as below.
+
+The death message (`GraveCallable` constructor, line 250-252): the lang key `openblocks.misc.grave_msg` with the death cause (the player's last damage message component) and the day: the world time in days, `world.getWorldTime / 24000` formatted "%.1f", white, bold. The lang text is not checked (base). Port: the same two values; the text comes from the port's lang entry copied by `base-content`.
+
+The username (grave name) is the player's name (`gravestoneText`), or the event's override (API, not ported).
+
+## No place found, or the grave is not placed
+
+When `trySpawnGrave` returns false (no location, the event cancelled, or the tile entity missing), `run()` (line 382-408) does:
+1. If `backupGraves`: a fresh copy of the loot into a `grave` file with `Placed` false (no `GraveLocation`).
+2. Every loot stack (the `EntityItem`s of the loot list, not copies) is spawned into the world at its own position (the death spot, since the drops were at the player): `world.spawnEntityInWorld`.
+
+So with the backup on, the stacks are in the world and in the file (a copy: O1). With it off, the world only.
+
+If the callback finds the player or the world gone (both held by a weak reference, line 240-241): a warning, and **nothing is placed, spawned or stored: the stacks are lost** (original bug, policy 1). Port: the port holds the stacks strongly and, when the world is gone, there is nothing to put them into; the port must not lose them (see the port rule in "Every stack").
+
+## What stops a grave (every early exit, in order)
+
+`onPlayerDrops`, line 93-165. Each exit leaves the drops to vanilla unless stated.
+
+| # | Condition | Result |
+|---|---|---|
+| 1 | Client side | Nothing (the event runs on the server) |
+| 2 | Grave block not registered (`OpenBlocks.Blocks.grave == null`) | Nothing; vanilla drops |
+| 3 | Fake player (`FakePlayer`) | Nothing; vanilla drops |
+| 4 | Drops event cancelled (`event.isCanceled()`) | Nothing; warning; vanilla drops |
+| 5 | No drops (`drops` empty) | Nothing |
+| 6 | Game rule `keepInventory` on (`gameRules.getGameRuleBooleanValue("keepInventory")`) | Nothing; vanilla keeps the inventory. The death dump still runs (it is not gated by the rule) |
+| 7 | Game rule `openblocks:spawn_graves` off | Nothing; vanilla drops. The death dump still runs |
+| 8 | `GraveDropsEvent` (API) cancelled | Nothing; warning; vanilla drops |
+| 9 | Stacks left in the store list after the event: none | No grave (`graveLoot` empty); the DROP stacks drop as vanilla |
+| 10 | `requiresGraveInInv` on, the player not in creative, and no grave block item in the drops | **No grave; the stacks in the store list are lost** (original bug, see "Every stack") |
+| 11 | `requiresGraveInInv` on and a grave block item found | One grave block item is removed (from the store list first, then the drops); the grave goes ahead |
+| 12 | All the checks pass | The grave callback is scheduled for the next tick (line 156) |
+
+`requiresGraveInInv` (default false): the grave item is only "consumed" when the rule is on; in creative mode the rule is skipped (`player.capabilities.isCreativeMode`).
+
+`GraveDropsEvent` default (no listener, the port's rule): every stack is `STORE`. The API's `DELETE` (the stack is gone) and `DROP` (the stack is dropped as vanilla) are other mods' tools and are not ported.
+
+Game rules: `keepInventory` is the vanilla rule (`minecraft:keep_inventory` in the engine; `level_game_rule`). `openblocks:spawn_graves` is the mod's rule: declared and set to true on each world load when it is not set (`GameRuleManager`, base owns the declaration; port: `game_rule_bool` with default true). Read here: `level_game_rule_bool`.
+
+## Every stack: where it ends up (each path)
+
+Notation: "grave" = the grave's inventory; "world" = item entities in the world; "file" = a store file (a copy, see the store section). A file is a copy by design, so every path that writes one has a second copy; O1 says what the port does with them.
+
+| Path | Stacks end up in | Copies left in files | Port rule |
+|---|---|---|---|
+| A. Death, grave placed (default settings) | grave (once; the loot copies, the store-list items are not spawned) | `death` file (main 36, dump); `grave` file (main copy, Placed true) | grave once; files are records (O1) |
+| B. Death, grave placed, backup off | grave once | `death` file only | same |
+| C. No place found, backup on | world once (at the death spot) | `grave` file (Placed false) | world once; file a record (O1) |
+| D. No place found, backup off | world once | none | world once |
+| E. Tile entity missing after placement (step 5) | world once (the loot is dropped; the bare block stays in the original, not checked what it does) | `grave` file | world once; the port does not leave a bare grave block (conductor may confirm) |
+| F. Early exit 2 to 8, keepInventory, gamerule off, fake player | world once (vanilla drop) | `death` file if dumpStiffsStuff (not for fake players) | vanilla |
+| G. requiresGraveInInv, no grave item (exit 10) | **original: lost.** Port: world once, at the death spot, as vanilla | `death` file | fix (policy 1) |
+| H. requiresGraveInInv, grave item found, placed | grave once; one grave block item removed (not returned) | as A | the grave block item is the cost of the rule |
+| I. As H, but no place is found | world once (the loot); the consumed grave block item is **lost** (original). Port: the port drops one grave block item at the death spot with the loot | `grave` file | fix (policy 1) |
+| J. Callback finds the player or world gone (weak refs) | **original: lost.** Port: the callback holds the stacks itself (no weak references) and places or drops them; a stack is never discarded | none | fix (policy 1) |
+| K. Creative placer puts a grave down (`onBlockPlacedBy`) | grave holds a copy of the placer's 36 main stacks; the placer keeps theirs (doubled by design) | none | O2 |
+| L. Break the grave (any cause) | world once (the inventory, via `OpenBlock`); the block item: none | none | world once |
+| M. Shovel rob (`robGrave`) | world once (every stack); grave empty | none | world once |
+| N. `/ob_inventory restore` into a player | player's slots 0-35 once (overwrite; a stack already in the slot is **lost**, original); the file stays | the file | displaced stacks dropped at the player's feet (fix, policy 1); file rule O1 |
+| O. `/ob_inventory spawn` | world once per spawn (at the sender's block); the file stays | the file | O1 |
+| P. `/ob_inventory store` | file (a copy of the player's 36 main stacks; the player keeps them) | the file | a snapshot; O1 for restores |
+
+Armour is not in any store file: the store writes the 36 main slots only (`player.inventory`'s 36). Armour and the death drops reach the grave (path A) or the world (paths C to G) only. Restore does not put armour back.
+
+## The store on disk (`PlayerInventoryStore`)
+
+**When written**:
+- `death`: on the player's death, in the death dump (step 1 above; every death of a real player when `dumpStiffsStuff` is on, default true, even with keepInventory and grave off).
+- `grave`: in `tryPlaceGrave` (the grave is placed; `backupGraves` on, default true), or in `run()` when no grave is placed (`backupGraves` on).
+- `command`: on `/ob_inventory store`.
+
+**File name**: `inventory-<player>-<yyyy-MM-dd_HH.mm.ss>-<type>-<n>` plus `.dat` (`getNewDumpFile`, line 58-71). `<player>` is the player's name with each character that is not `A-Z a-z 0-9 _ -` replaced by `_` (`SAFE_CHARS`, applied in `storeInventory`). The date is the server's local time (`SimpleDateFormat`, the default zone; not checked whether the server uses UTC). `<type>` is `death`, `grave` or `command`. `<n>` starts at 0 and counts up until the name is free (a second death in the same second gets `-1`). The folder is the save's data folder (the world's map storage; the `.dat` suffix is the vanilla map-file rule, not checked further). Port: `world_data_files` (`horizon-mod-data/openblocks/`, copied and deleted with the save), the same names; the folder is the port's choice.
+
+**Contents** (gzipped NBT, `CompressedStreamTools`):
+- `Inventory`: the 36 main stacks, by slot (the grave's loot for `grave` files, a copy of the 36 main slots for the others). Null slots are not written.
+- `Created`: a long, milliseconds since the epoch. `Type`: the type string.
+- `PlayerName`, `PlayerUUID` (the UUID as text) for every file.
+- `Location` (`death` and `command` files): the player's position as three doubles (`TagUtils.store`).
+- `SubInventories`: a compound; for other mods' sub-inventories, from the `InventoryEvent.Store` event (API, not ported: the port writes an empty compound). `grave` files have no `SubInventories`.
+- `grave` files: `PlayerLocation` (the position as ints, `TagUtils.store` of ints), `Placed` (boolean), and `GraveLocation` (the grave's cell, ints) only when placed.
+
+**Reading** (`loadInventories`, line 234-250; `loadInventoryTag`, line 192-207): the file is `inventory-` + the id with `inventory-` and `.dat` removed (`stripFilename`, case-insensitive). A missing or unreadable file gives a warning and no data. A file with no `Inventory` tag gives no main inventory (the restore then reports success with nothing restored: a gap, see the command).
+
+**Listing** (`getMatchedDumps`, line 209-227): the names of the files in the folder that start with the typed text (with `inventory-` added when missing; the match is case-sensitive, the `inventory-` check is not). The name shown is the file name without `inventory-` and without the last 4 characters (`.dat`).
+
+## `/ob_inventory` (`CommandInventory`)
+
+- Name `ob_inventory`, no aliases. Usage (the text the command gives): `ob_inventory store <player> OR ob_inventory restore <player> <file without 'inventory-' and '.dat'> OR ob_inventory spawn <file without 'inventory-' and '.dat'> [<sub_inventory OR 'main'>, [<index of item>]]`.
+- **Who may use it**: `canCommandSenderUseCommand(4, "ob_inventory")`: permission level 4 (the op level 4, and the console). Port: `register_commands` with the usage and level 4 (`Command::op`), `run_mod_command` to run it.
+- Arguments (`args` includes the sub-command word): wrong counts give a syntax error (the usage).
+
+| Sub-command | Args | What it does | Replies (lang keys) |
+|---|---|---|---|
+| `store <player>` | exactly 2 | The player's 36 main stacks to a `command` file (a copy; the player keeps them) | `openblocks.misc.stored_inventory` with the absolute path; on failure `openblocks.misc.cant_store` with the name |
+| `restore <player> <file>` | exactly 3 | The file's 36 main stacks into the player's main slots 0-35 by index, overwriting; the sub-inventories `Load` event (API, none here). Returns "restored" even when the file has no main inventory (gap) | `openblocks.misc.restored_inventory` with the name; on failure (no player, no file, unreadable, or exception) `openblocks.misc.cant_restore_player` with the name |
+| `spawn <file> [target] [index]` | 2 to 4 (the sub-command word included in the count: `spawn` plus 1 to 3) | Loads the file. `target` is `main` (the default) or a sub-inventory key. `index` is a slot number; with it, only that slot's stack is dropped, else every stack of the target. Each stack is dropped in the world at the sender's block position (`BlockUtils.dropItemStackInWorld`). No success message | errors: `openblocks.misc.cant_restore_inventory` (no file, or no main inventory), `openblocks.misc.invalid_sub_inventory` (no such key), `openblocks.misc.invalid_index` (not a number), `openblocks.misc.empty_slot` (the slot is empty) |
+
+- Player argument: `CommandUtils.getPlayer` (the named player must be online; the exact error text is not checked).
+- `spawn`'s index: a negative or too-large index is not checked in the original (an uncaught array error on the main inventory: the port returns the empty-slot error instead).
+- Tab completion (line 172-216): arg 1 completes the sub-commands (`store`, `restore`, `spawn`); for `store` and `restore`, arg 2 completes player names; `restore` arg 3 completes the store files; `spawn` arg 2 completes the store files, and arg 3 completes `main` plus the file's sub-inventory keys.
+- Usernames (`isUsernameIndex`, line 218-220): argument index 1 is a player name for every sub-command except `spawn`.
+- Duplicates (O1): `restore` and `spawn` leave the file as it is, so running either again gives the same stacks again. `store` is a snapshot.
+
+## Port rules (decided here; the conductor may change them)
+
+- **Stacks once (policy 1)**: every stack of paths G, I, J and N's displaced stacks is kept (see the table). A stack is never dropped twice and never lost.
+- **Store files (O1, open)**: a store file's stacks exist in the file and also in the grave, the world or the player. Restoring or spawning them again doubles them. Recommended: `restore` and `spawn` take the stacks out of the file (each stack leaves the file once) and `store` stays a snapshot. The conductor decides; until then the port follows the recommendation.
+- **Creative grave (O2, open)**: the copy into a creative placer's grave is kept (creative mode gives items freely, so no item comes from outside the game). Recommended: keep, and say so in the spec's notes.
+- **Skeletons**: the 5-mob cap counts hostile mobs and bats (port cap, above).
+- **Death dump and grave backup are records** (not spawned, not restorable as live items without O1).
+
+## Hooks (for the engine)
+
+Feature names from `make hook-find` (the rule: engine features already found are not gaps).
+
+- Death dump: `living_death` (the death before the drops; read the player's main stacks, write `world_data_files`).
+- Drops: `living_drops` (server cancel: the whole drop list, nothing spawned until it returns; the grave takes the store list, the rest are the drops).
+- Next-tick callback: `server_tick` (listen): a queue of the placements, run at the next tick (the port's delayed action; the engine has no delayed-callback hook: `delayed` finds nothing, so the queue is the port's own).
+- Store: `world_data_files`, `world_dir` (the folder), `player_inventory` (read the 36 main stacks).
+- Game rules: `level_game_rule` (`keep_inventory`), `game_rule_bool` (declare `openblocks:spawn_graves`, default true), `level_game_rule_bool` (read it).
+- Grave placement: `set_placed_by`, `neighbor_changed`, `block_entity`, `block_entity_tick` (skeletons), `block_state_replaceable` (polite test), `chunk_loaded` (blockExists), `player_is_creative`, `player_is_fake`.
+- Break and rob: `block_drops` (server cancel), `drop_at` (host: a stack at a block's middle), `use_without_item` (the message), `use_item_on_block` (the shovel rob), `level_set_weather` (the curse), `play_level_sound_at_position` (the rob sound), `block_entity_data` (save).
+- Spawns: `level_spawn_entity` (skeleton, bat, item entities), `item_spawn` (listen).
+- Explosion: `block_state_explosion_resistance` (2000).
+- Drawing: `block_entity_submit` with `BlockEntityDrawContext` (`model_part`, `kept_model`, `rotate_about`).
+- Command: `register_commands`, `run_mod_command`, `player_command`, `console_command` (the sender).
+
+## Gaps for the engine (follow-ups)
+
+- `horizon: text on a block entity` (the grave's name): three wordings found nothing (`text`, `block entity text`, `label`); `drawn_text` is for the Tab list, the sidebar and text displays only.
+- `horizon: a tool-class test for an item` (shovel): `tool class` and `shovel tag` find nothing. The port uses the item tag `minecraft:shovels`; the engine needs a test for an item's tag (not checked which exists).
+- `horizon: write a player's main inventory slot` (restore): `set slot` finds only the screen's slot and the selected slot.
+- `horizon: a server system message to one player` (the death message, the `/ob_inventory` replies): `system message` finds only the client's `chat_line`; `component message` nothing else.
+
+## Mod-level notes
+
+- The grave has no recipe: `Config.java` has no reference to the grave (`java-find` of `grave` names no Config line). It comes from death, the creative tab and `/give`-style commands only.
+- Creative tab: the grave is in `tabOpenBlocks` (base's list).
+
+## For base
+
+What base's shared files must carry (read by `base-content` and `base-textures`):
+
+- Display names (en_us): the block `grave` (the lang key `tile.openblocks:grave` or the block's name in the jar: not checked, copy the original's).
+- Lang texts of the messages this group sends (not checked; copy the original's lang file): `openblocks.misc.grave_msg` (the death message, with the cause and the day), `openblocks.misc.stored_inventory`, `openblocks.misc.cant_store`, `openblocks.misc.restored_inventory`, `openblocks.misc.cant_restore_player`, `openblocks.misc.cant_restore_inventory`, `openblocks.misc.invalid_sub_inventory`, `openblocks.misc.invalid_index`, `openblocks.misc.empty_slot`.
+- Textures (asset map, jar names not checked): `assets/openblocks/textures/models/grave.png` (texture size 128 x 32, the model's texture).
+- Sounds: `openblocks:grave.rob` (the rob sound; the sound file is in the jar, name not checked).
+- Tags: the item tag `minecraft:shovels` (base's tag file, for the shovel test). Not in any ticket of this group.
+- Game rule: `openblocks:spawn_graves` declared with default true (base owns the declaration; `GameRuleManager`, line 7-23).
+- Creative tab: the grave block item, placed in `tabOpenBlocks` in base's order.
+- Config table: the death keys are in base's table already (rows `debug/gravesDebug` to `graves/requiresGraveInInv`, `graves/canSpawnBase`, `graves/minimalPosY`, `graves/maximalPosY`, and `additional/dumpDeadPlayersInventories`). Nothing to add.
+
 ### decor
 
 # OpenBlocks: group `decor` (part decor)
@@ -550,7 +817,7 @@ Port ids (base's list, `openblocks.parts/base.md`): `flag`, `sky`, `trophy`, `do
 
 Colour and variant items (decision 6): flag keeps its 16 colours as block state, trophy keeps its 25 kinds as a component, sky keeps normal and inverted as state. One id each; the item list shows every variant (see each block).
 
-Not checked in this part: display names (the jar's `en_US.lang`, base copies them), the mob skins and model parts of the 25 trophies, the GUI texture file, the fog colour's value at run time.
+Not checked in this part: display names (the jar's `en_US.lang`, base copies them), the mob skins' texture file names of the 25 trophies (vanilla mob textures; the trophy tickets find them), the GUI texture file, the fog colour's value at run time.
 
 ### flag
 - Class `BlockFlag` (extends `OpenBlock`), tile entity `TileEntityFlag` (extends `SyncedTileEntity`, no tick: `canUpdate` false), item `ItemFlagBlock` (extends `ItemOpenBlock`). Registry `flag`, textureName `[none]`; the block's icon is vanilla `planks_oak` (`func_149651_a`).
@@ -576,7 +843,7 @@ Not checked in this part: display names (the jar's `en_US.lang`, base copies the
 - Power (`func_149695_a`, neighbour update, server): if the block's powered state (`hasNeighborSignal`, the powered bit, value 2) differs from the powered bit of the stored state, it schedules a tick 1 tick later. The tick (`func_149674_a`) writes powered | inverted with flags 3 (no other effect). So one redstone signal turns the block active (or inactive when inverted), and the state follows the signal with one tick of delay.
 - Map colour (`func_149635_D`): the client's fog colour (`RenderUtils.getFogColor`). Not checked in the engine: see open questions.
 - Tile entity: `shouldRenderInPass` for both passes; render distance 65536 (always drawn); no tick.
-- Renderer, active (`TileEntitySkyRenderer`): when active, draws a cube the size of the block in the fog colour, and cuts a stencil hole in the world with the stencil bit it allocates from a pool (`StencilSkyRenderer` then draws the sky behind it, once per frame, with the fog set up at -1). The hole lets the sky show through the block. Port: gap, see below.
+- Renderer, active (`TileEntitySkyRenderer`): when active, draws a cube the size of the block in the fog colour, and cuts a stencil hole in the world with the stencil bit it allocates from a pool (`StencilSkyRenderer` then draws the sky behind it, once per frame, with the fog set up at -1). The hole lets the sky show through the block. Port: no gap. A mod pipeline with `writes_depth()` and nothing visible (alpha 0), its quads drawn at `RenderLevelStage::AfterSky` (names.md facts): the world behind it fails the depth test and the sky shows through. Its drawing is ticket `decor-sky-draw`.
 - Item variants: normal (meta 0) and inverted (meta 1); the creative list shows both (`ItemSkyBlock.getSubItems`).
 - Recipes (Config.java 602-611):
   - normal x6: shaped `geg` / `gsg` / `geg`: `g` = `c:glass/colorless` (`blockGlassColorless`), `e` = `minecraft:ender_eye` (`field_151061_bv`), `s` = `minecraft:end_stone` (`field_150377_bs`).
@@ -594,7 +861,7 @@ Not checked in this part: display names (the jar's `en_US.lang`, base copies the
   - Harvest (`suppressNormalHarvestDrops` true): drops the trophy item with the current cooldown written into its NBT. Pick block gives the trophy item. So a trophy keeps its cooldown when it is picked up and placed again (the classic behaviour, not a dupe: the item comes back once).
 - Item (`ItemTrophyBlock`): the stack holds NBT `entity` = trophy name. Display name: `entity.<Trophy>.name` inside the item's name key `…entity.name` (base's lang).
 - Renderer (`TileEntityTrophyRenderer`): if a trophy is set, draws the mob's own model at the block centre: translate y + vertical offset + 0.2, turn by the facing angle, scale by the trophy's scale, then the mob's renderer is called on a dummy entity of that type (the mob's skin and model come from the mob). Item renderer (`ItemRendererTrophy`): draws the block in the inventory (`getInventoryRenderMetadata(0)`), then the trophy model at (0, -0.5, 0) turned 270 degrees; in hand the item is moved to (0.5, 0.7, 0.5) first.
-- Port: the mob models are per-mob content (25 model part sets, not checked here), drawn by `block_entity_submit` with `model_part` (`BlockEntityDrawContext`). Per trophy: the scale and offset of the table below.
+- Port: no engine host draws a living mob's model in the world (`entity` draws living entities in GUI pixels only; `make hook-find` found no other). So each trophy's mob is boxes with the vanilla mob texture, drawn by `block_entity_submit` with `model` (`BlockEntityDrawContext`, one standalone model per kind; `rekkit_hooks::model_box` turns the boxes into quads). Per trophy: the scale and offset of the table below. Five ticket groups of five mobs write the boxes.
 
 Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown ticks returned on a click):
 
@@ -643,17 +910,19 @@ Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown tick
 - Container: one slot at (30, 30) for the input; the player's inventory at y 90.
 - Renderer: `ModelPiggy` (64 x 64, texture `textures/models/piggy.png`, the standing piggy of the block). Translate to (x + 0.5, y + 1.0, z + 0.5), turn 180 degrees around x, then turn by minus the facing angle around y. Piggy boxes (1/16 block per pixel, pivots in pixels): body 10 x 10 x 11 at (-5, 2, -5); head 7 x 7 x 3 at (-3.5, -2, -3) pivot (0, 4, -5); snout 4 x 4 x 1 at (-2, 0, -4), same pivot; two ears 3 x 3 x 1 with tilts (0.436, -0.052, ±0.611) at pivot (0, 4, -5); four legs 3 x 5 x 3 with pivots (-3, 11, 3), (-3, 11, -3), (3, 11, -3), (3, 11, 3) and tilts (0, 0, 0.122), (0, 0, 0.122), (0, 0, -0.227), (0, 0, -0.175); tail 1 x 3 x 2 pivot (0, 1, 5), turn (0, 0.262, 0.227).
 - GUI (`GuiDonationStation`): label with the mod name at (55, 31), width 100; authors label at (55, 42), width 200, scale 0.5, joined with `,`; a button at (31, 60), 115 x 13, text `Donate to the author`. Each frame: with an item in the slot, the mod name is the item's mod (its id's namespace, `ModIdentifier`), or `Vanilla / Unknown` when there is none; the authors come from the mod's metadata; with no item, all three are empty and the button is off. The button's click opens the mod's donation address (`DonationUrlManager`, through `Desktop.browse` or the confirm screen).
-- Port: the donation station opens no web address (groups decision). The screen keeps its layout: the name, the authors and the button; the button never opens anything. See open questions for the button and for the authors.
+- Port: the donation station opens no web address (groups decision). The screen keeps its layout: the name, the authors and the button. The button stays at (31, 60), 115 x 13, and its text says that no address is opened (decor's own lang key); clicking it does nothing. See open question 3 for the authors.
 - Donation URL table (`DonationUrlManager`, 40 mod ids to addresses, plus the `donateUrl` IMC at Config 421-431): not ported.
 - Recipe (Config.java 561-568): shaped, 1 donation station from `ppp` / `pcp` / `ppp`: `p` = `minecraft:porkchop` (`field_151147_al`), `c` = `c:chests/wooden` (`chestWood`).
-- Loot: `loot/donationStation` (`donationStationLoot`, default false): when on, a chest entry of one station, weight 2, min 1, max 1 (Config.java 561-567; the insert is base's loot list).
-- Settings: `loot/donationStation` (base's Config table).
+- Loot: `loot/donationStation` (`donationStationLoot`, default false): when on, a chest entry of one station, weight 2, min 1, max 1 (Config.java 561-567; the insert is decor's own: the donation_station ticket adds the chest entry through `loot_table_load` when the setting is on).
+- Settings: `loot/donationStation` is decor's own (base's table lists it under decor).
 
 ## Hooks and host calls (`make hook-find`)
 
 | Need | Hook or host call | Blocks |
 |---|---|---|
-| Draw a tile entity (flag cloth and pole, trophy mob, piggy, sky hole) | `block_entity_submit` (block_entity part, client); `model_part` and `block` (`BlockEntityDrawContext`) | flag, trophy, donation_station, sky (active) |
+| Draw a tile entity (flag cloth and pole, piggy) | `block_entity_submit` (block_entity part, client); `model_part` and `block` (`BlockEntityDrawContext`) | flag, trophy, donation_station |
+| Trophy mob boxes (standalone model under the block's pose) | `model` (host `BlockEntityDrawContext`), inside `block_entity_submit` | trophy |
+| Active sky: see-through and its cube | mod pipeline with `writes_depth()` at `RenderLevelStage::AfterSky` (names.md facts) | sky |
 | Draw distance of a tile entity | `block_entity_view_distance` (block_entity part, client; 64 unless answered) | sky (65536 in the original: always drawn; port answers large) |
 | Right click on a block with no tool (trophy click, flag turn) | `default_block_use` (block part, server; host `player_trigger_block_use` fires it) | trophy, flag |
 | Placement, the player's facing and the stored data | `set_placed_by` (block part, server); `on_block_placed_by` (item part) | flag (colour, angle), trophy (trophy name and cooldown from the stack) |
@@ -672,10 +941,7 @@ Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown tick
 | Chat line to a player (witch) | `player_hide_messages` (host, for hiding only); sending a line: not checked | trophy |
 | Random ticks of a block | none needed | none |
 
-Gaps, filed (follow-ups, not part of the first version):
-- `horizon: see-through block that shows the sky (stencil hole in the world, for the sky block)`: no host or hook for a stencil or cut-out of the world was found (`stencil`, `cut a hole`, `hide the world behind`, `see through sky`). The port draws the active sky as its empty box with no hole. Decision needed (open question 1).
-- `horizon: spawn an arrow or an ender pearl at a position with a velocity`: `spawn_projectile_from_rotation` spawns thrown items from the owner's eyes; no arrow spawn at a point, and no pearl at the block with a given velocity (Skeleton and Enderman trophies). Two follow-up lines or one: `horizon: spawn a projectile at a point with a velocity`.
-- Mob models per trophy: `block_entity_submit` with `model_part` draws parts; 25 part sets are content, not an engine gap.
+Gaps: none. The sky's see-through is the mod pipeline at `AfterSky` (names.md facts). The skeleton's arrow and the enderman's ender pearl are `summon` with their compound (`Motion`, `Owner`), as names.md says. The trophy mobs are standalone models (`model`), not an entity draw.
 
 ## Recipes (port terms)
 
@@ -705,15 +971,15 @@ Shared files that base owns (the decor data tickets do not edit them):
 - `mods/openblocks/asset-map.json`: flag textures `textures/models/flagpole.png`, `textures/models/flag.png`, block icon vanilla `planks_oak`; sky `sky_inactive`; donation station `donationstation` (block side), `textures/models/piggy.png`; trophy: the 25 mob skins (vanilla mob textures; not checked which files), the trophy block's own texture (not set in the Java, not checked); sounds `mob.chicken.plop`, `random.bow`, `random.fizz` (vanilla names) and the vanilla living sound of each mob.
 - Event handler: `TrophyHandler` (the `living_drops` handler) is decor's.
 
-## Open questions
+## Open questions (answered by the conductor, 2026-12-29)
 
-1. Sky: the original draws the world through a stencil hole for the active sky. No engine hook for it (gap above). Until it is filed, the active sky draws nothing (empty box, no model). Conductor: accept a follow-up or a simpler sky?
-2. Donation station: keep the button drawn and disabled (name and authors still shown), or drop the button? This part keeps it disabled, since it opens nothing.
-3. Donation station: authors and the mod name come from the item's namespace and the mod's metadata. The port has no mod metadata, so authors show empty. Accept?
-4. Trophy: arrow and ender pearl spawns at a point (gap above). Until it is filed, the skeleton and enderman clicks run their sound and cooldown only.
-5. Trophy mob models: 25 model part sets, content for the trophy ticket. Their skins are not checked here.
-6. Trophy: the creeper explosion's block damage (its last argument is false) is not checked; the port uses `level_explode` with the flags the contract states.
-7. Donation station loot insert lines (Config 563-567) are base's.
+1. Sky: answered, no engine gap. The active sky is drawn by a mod pipeline that writes depth at `RenderLevelStage::AfterSky` (alpha 0), so the world behind it fails the depth test and the sky shows through. Ticket `decor-sky-draw`.
+2. Donation station: answered. The button stays drawn at its place and size; its text says that no address is opened; clicking it does nothing (no address is ever opened).
+3. Donation station authors: still open. The mod name and authors come from the item's namespace and the mod's metadata; the port has no mod metadata, so the authors line shows empty. Conductor to accept or decide.
+4. Trophy arrow and ender pearl: answered, no gap. Both are spawned with `summon` (the skeleton's arrow with `Motion`, the enderman's pearl with `Owner` and `Motion`), as names.md says. Tickets `decor-trophy-behaviours-creeper-skeleton` and `decor-trophy-behaviours-enderman`.
+5. Trophy mob models: answered. `make hook-find` shows no world draw of a living mob (`entity` is GUI-only). Each mob is boxes with the vanilla texture, five mobs per model ticket (`decor-trophy-models-1` to `-5`); the drawing is `decor-trophy-draw`.
+6. Trophy creeper explosion: answered. The explosion breaks no blocks: the Java's last argument is false and was not read as block damage, so the port's `level_explode` does no block damage.
+7. Donation station loot: answered. The setting `loot/donationStation` and its chest entry are decor's own (ticket `decor-donation_station`).
 
 ### gadgets
 
@@ -970,6 +1236,194 @@ Every item below has two contract tickets, a data ticket `gadgets-<name>-content
 - The devnull's protected slot, insert depth 7 and achievement depth 5 are exact.
 - The brick key is edge-triggered: one BOO per press.
 
+### glider
+
+# OpenBlocks: group `glider` (part glider)
+
+The hang glider item, the entity it opens (ridden by its player, not a mount), the thermal lift and the variometer (client sound and three keys), the body tilt while flying and the glider's draw. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack). Java paths are under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`:
+
+- `common/item/ItemHangGlider.java` (14-45), `common/entity/EntityHangGlider.java` (25-258), `common/IVarioController.java`, `common/Vario.java` (3-154), `common/BeepGenerator.java` (11-218)
+- `client/bindings/KeyInputHandler.java` (13-78), `client/GliderPlayerRenderHandler.java` (9-20), `client/ClientTickHandler.java` (11-37, the per-frame update), `client/renderer/entity/EntityHangGliderRenderer.java` (12-90), `client/renderer/item/ItemRendererHangGlider.java` (15-55)
+- Registry: `OpenBlocks.java` 554-555 (item `hangglider`), 343 (entity `Hang Glider`, id 701, tracking range 64, update frequency 1, velocity updates on). Recipe: `Config.java` 650. Setting: `Config.java` 368-374.
+
+Side notation: **owner** = the player who has the glider out, on that player's own client; **server**; **other** = every other client. The entity's tick (`func_70071_h_`) has no side check: it runs on every side and moves that side's copy of the player.
+
+Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written as their code, marked "not in names.md".
+
+### hangglider
+- Class `ItemHangGlider` (extends `Item`). Registry name `hangglider`, creative tab `tabOpenBlocks`. No durability, no tool, no max stack size set (the item class default, not checked).
+- Right click (`func_77659_a`, `onItemRightClick`, server only; the stack is returned unchanged, never used up):
+  - if the server has a glider out for this player (`spawnedGlidersMap`), it is removed;
+  - else one is spawned at the player's position with the player's pitch and yaw, and added to the world.
+- Recipe (`Config.java` 650): shaped, one hangglider from `openblocks:gliderwing` (the base group's material, one id), `c:rods/wooden`, `openblocks:gliderwing`, as one row `wsw`.
+- In the hand: no own draw while a glider of the holder is out (see hang glider render, the hand part).
+- Settings: none of its own (the thermal setting is on the entity's feature).
+- Not kept on save and reload: the glider is not written (`hang_glider`).
+
+### hang_glider
+- Class `EntityHangGlider` (extends `Entity`, implements the spawn-data interface). Registry name `hang_glider`, display name `Hang Glider`, id 701, tracking range 64, update frequency 1, velocity updates on.
+- No `setSize` in the Java: the hitbox is the engine's default (not checked). Not pickable and not collidable: the Java does not override either (engine general-entity default off, matches).
+- Who owns it: `player` is set by the item's spawn (server) or by the spawn data on other clients (`readSpawnData`, the player's entity id, an int; the id -42 is written when the owner is null and logs a warning). Clients keep a map from player to glider (weak keys and values in the Java; the port uses explicit removal, see Decisions).
+- Spawn data: the entity writes the owner's id only. On a client, `readSpawnData` acquires the variometer controller only when the owner is the local player; an unknown id kills the entity at once.
+- Attributes that are not saved: `func_70037_a` and `func_70014_b` are empty and the save check (`func_70039_c`, name not in names.md) returns false, so no glider is written to the world.
+- Validity (`isGliderValid`, every tick on every side, and every frame on clients): valid while the owner is not dead, the glider is not dead, the owner's held item (`func_70694_bm`, the main hand) is a `hangglider`, and the owner's dimension (`field_73011_w.field_76574_g`) equals the glider's. Otherwise the glider removes itself (`func_70106_y`).
+- Removal (`func_70106_y`): removes the player's record, and when the variometer controller is valid, kills its watchdog and releases it, clearing the vario counters.
+
+#### Follow (where the glider sits)
+- Server, each tick (`fixPositions(player, false)`): copies the owner's previous and current position, sets its position to the owner's position, then raises it by 1.2 blocks (`field_70163_u` and the previous and last-tick y, plus 1.2). Copies the owner's previous body yaw (`field_70760_ar`) and body yaw (`field_70761_aq`) to its previous and current yaw, and the owner's pitch (`field_70125_A`); none of these codes is in names.md. Sets its velocity to the owner's position change this tick.
+- Owner's client, each rendered frame (`updateGliders`, from `ClientTickHandler.onRenderTickStart`, phase START, when a world exists): the same copy, but with no 1.2 offset for the local player (the owner's own glider sits at the feet). For other players the 1.2 offset applies, as on the server.
+- A glider whose validity fails in the frame is removed on that client too.
+
+#### Deployed (flying)
+- Deployed = the owner is not on the ground (`field_70122_E`, not in names.md), not in water (`func_70090_H`) and not sleeping (`func_70608_bn`). Evaluated every tick on the server, written to the synced flag (watcher slot 17, a byte: 1 deployed, 0 not), and read by every client through that flag.
+- Default flag value before any tick: 1 (deployed), so a new glider reads as deployed on the clients until the first server tick.
+- The flag is server-set and read on each client; the port has no hook for a mod entity's own synced value (see gaps).
+
+#### Flight, per tick while deployed (see `flight` for the numbers)
+- Runs on every side (no side check). The numbers move the owner's copy of the player. The owner's client moves the owner (predicted); the server moves its copy with the same numbers (the Java's authority). Other clients run the same tick on a remote player, where the packets overwrite the change.
+- The gate: the owner's vertical motion is below the glider's last target (`lastMotionY`, starts at 0). Only then does the flight act. Rising or slower falls are left alone.
+
+### flight
+- Vertical target = max(base + noise * coef, -0.32), in blocks a tick:
+  - base -0.052 normal, -0.176 sneaking (the owner's sneak state, `func_70093_af`);
+  - coef 0.4 when noise >= 0, 0.32 when noise < 0;
+  - floor -0.32 in both cases. No ceiling in the Java.
+- With thermal off, or noise 0: normal fall -0.052 a tick (-1.04 blocks a second), sneak -0.176 a tick, terminal -0.32.
+- The target is written to the owner's vertical motion (`field_70181_x`, not in names.md) and to the glider's vertical motion, and kept as `lastMotionY`.
+- Horizontal push added to the owner's horizontal motion (`field_70159_w`, `field_70179_y`, not in names.md), on top of what the game already does (vanilla air drag not checked here):
+  - speed 0.03 blocks a tick normal, 0.1 sneaking;
+  - x = cos(radians(head yaw + 90)) * speed, z = sin(radians(head yaw + 90)) * speed, where the head yaw is `field_70759_as` (not in names.md). The +90 makes it the facing direction.
+- Fall distance (`field_70143_R`, not in names.md) set to 0 on each such tick, so the landing does not hurt after a glide. Not on a tick that does not pass the gate.
+- Each such tick counts toward the variometer's five-tick window (`ticksSinceLastVarioUpdate`); the window's sum of the target values is kept (`verticalMotionSinceLastVarioUpdate`).
+- Not deployed: the variometer's counters are cleared and its frequencies set to 0 and 0 (silent), when the controller is valid.
+- Horizontal motion is not capped in the Java. Policy rule 2 (`planning/classic-bug-policy.md`) asks for a velocity guard: the port adds one (open question for its value).
+
+### thermal lift
+- Setting `Config.hanggliderEnableThermal` (category `hangglider`, key `enableThermal`, default `true`, on-line modifiable; `Config.java` 368-374). Off: noise 0 at every tick, so the flight is the no-lift one. It is read live each tick, while the variometer keys are registered only at client start (see variometer keys).
+- Noise (`getNoise`, every tick, both sides):
+  1. v = 2-octave perlin (`NoiseGeneratorPerlin`, built once per glider from `new Random(world seed element 6)`) at (posX/20, posZ/20) as floats, divided by 4. The perlin algorithm and the seed element (`func_83015_S().get(6)`) are not checked: vanilla 1.7.10 class, not in the decompiled jar, and `func_83015_S` is not in names.md. The port uses its own two-octave perlin on the world seed (`level_seed`) and says so.
+  2. strong = v > 0.7 (checked before the envelopes; the perlin range is not checked, so strong may be rare or never).
+  3. Height envelope: v *= min(max(y - 70, 0)/40, 1), then v *= min(max(136 + bonus - y, 0)/(26 + bonus/4), 1), bonus 100 when strong else 0. The constants `THERMAL_HEIGTH_MIN` 70, `_OPT` 110, `_MAX` 136, `_STRONG_BONUS_HEIGTH` 100 exist in the Java; the code uses the literals, so the numbers are the same.
+  4. Day envelope on t = world time mod 24000 (`func_72820_D`, not in names.md): v *= min(t/1000, 1), then v *= min(max(12000 - t, 0)/1000, 1). Zero at t = 0, full from 1000 to 11000, zero from 12000 to 24000. Engine: `level_day_time` keeps counting past 24000; the port takes the modulus itself.
+  5. Dimension: if the owner's dimension is not 0 (`field_71093_bK`), the noise is 0 (not checked beyond the overworld rule).
+  6. Else, if it rains (`func_72896_J`, `level_is_raining`) and not strong: v = -0.5 where the biome at the owner's block column rains (`biomeRain > 0`, the biome's int rainfall, `func_76744_g`, not in names.md; the port uses `level_precipitation_at` = Rain), else 0. This replaces the value, it is not multiplied.
+- Clients and server both compute the noise from their own copy of the weather and the time; the Java has no sync for them (a desync risk, kept as the port's default: the port reads the server's weather value via the level hooks).
+- Height numbers, worked: noise 0 below y 70; full at y 110; zero at 136 (not strong). Strong: full from 110 to 185, zero from 236.
+
+### variometer
+- Class `Vario` (singleton, client only), with `BeepGenerator` (the sound) and `IVarioController` (the glider's handle: setFrequencies, keepAlive, kill, isValid, release; a null controller `NULL` does nothing).
+- State: enabled (default false), volume counter `varioVolume` (default 8, range 2 to 20 by 2), one controller per local glider; a new glider releases the old controller.
+- Enabling: the switch key toggles it. Enabled and a controller: each flying tick calls `keepAlive` (the watchdog ping, `resetWatchdog` starts a watchdog thread when enabled and not running).
+- Watchdog thread: wakes every 50 ms; each wake adds one to the missed count, and after 11 wakes with no ping (about 0.55 s) it stops and silences the beeper. It also ends when the variometer is disabled or the glider is killed.
+- Update rule (`func_70071_h_`, flying tick, valid controller): the flying tick counter goes up and the target is summed; when the counter is above 4 (every fifth flying tick), the variometer receives the sum divided by 4.0 (the Java's `/ 4.0`, kept as is), then both counters reset.
+- Frequencies (`updateVario`, v = that average):
+  - v <= 0: v = max(v, -0.32); tone = (v + 0.32)/0.32 * 300 + 300 Hz (300 at -0.32, 600 at 0); beep rate 0.
+  - v > 0: v = min(v, 0.4); tone = v/0.4 * 1400 + 600 Hz (600 at 0, 2000 at 0.4); beep rate = v/0.4 * 20 + 4 (4 at 0, 24 at 0.4).
+  - The Java's `FREQ_MAX` 2000 and `BEEP_RATE_MAX` 24 are the upper ends of the same formulas.
+- Beeper (`BeepGenerator`, a thread per start, the Java's audio line):
+  - format 44100 Hz, 16-bit signed, mono, big-endian; one buffer is 5512 samples (0.12498866 s), written when the line has room (the Java's check compares the byte count `available()` with 5512, then writes 11024 bytes); the writer thread polls every 100 ms;
+  - tone glide: the current tone moves toward the target by at most 50 Hz per buffer (`limit`), and within a buffer the frequency is linear from the buffer's start to its end (sweep rate k = (f1 - f0)/0.12498866). Phase is continued from buffer to buffer and kept modulo 2 pi;
+  - sample = (short)(amplitude * sin(phase)), amplitude = max(volume * master sound, 2), where volume is the beeper's short (2560 at start; `varioVolume << 8` after a volume key: 2048 at 8, 512 at 2, 5120 at 20); master sound level 0 gives a zero buffer; both tones 0 give a zero buffer;
+  - beep gate: samplesPerBeep N = (int)(44100 / beep rate), 0 when the rate is 0 (no gate, continuous tone). With N > 0: samples are on while the gate counter is below N, off after, and the counter resets after 2N (so the gate is on about N samples and off about N, a rate of about (beep rate)/2 gates a second);
+  - start with no audio line available: a warning only; the variometer stays silent.
+- Volume (keys): volume up adds 2 to `varioVolume` (max 20), volume down subtracts 2 (min 2); each sets the beeper volume (`varioVolume << 8`) at once. The starting beeper volume is 2560 (10 << 8) before any key, not 2048 (the counter's default of 8).
+- Nothing on the server. Nothing for other players: the controller is acquired only for the owner's own glider.
+
+### variometer keys
+- Registered at client setup (`KeyInputHandler.setup`), each only when `Config.hanggliderEnableThermal` is true at that time, in the category `openblocks.keybind.category`:
+  - `openblocks.keybind.vario_switch`, code 47 (LWJGL key code; the letter it maps to is not checked against the engine's key names);
+  - `openblocks.keybind.vario_vol_up`, code 0 (no key by default);
+  - `openblocks.keybind.vario_vol_down`, code 0 (no key by default).
+- Handled on `KeyInputEvent` (the Java's event bus) with an edge flag per key: a press (held state changes from up to down) fires once; holding does not repeat.
+  - switch: toggles the variometer enabled flag;
+  - volume up: `incVolume`; volume down: `decVolume` (the numbers above).
+- The keys are not in the brick group: the brick key (`drop_brick`, code 48) is gadgets.
+- Re-enabling the setting while running does not register the keys (setup runs once); turning the setting off does not unregister them (the noise is read live). The port matches this: keys at start, noise live.
+
+### glider pose
+- `GliderPlayerRenderHandler.onPlayerBodyRender` (`PlayerBodyRenderEvent`, the body draw of each player): if the player's glider is deployed (`EntityHangGlider.isGliderDeployed`, any player in the client's glider map), then:
+  - three player fields are zeroed (`field_70754_ba`, `field_70722_aY`, `field_70721_aZ`; names not in names.md: not checked, and the port must find their meaning before it writes them);
+  - the body is turned by glRotatef 75 with the axis (-1, 0, 0), that is a 75 degree lean about the x axis, forward for the player.
+- Client only. Not drawn in plain first person (the 1.7.10 first-person view has no body model; in 26.x the `render_first_person_body` hook decides, not checked for this case).
+- Engine: `set_player_pose` (client, listen: pose a player's body each frame) is the place for the lean; `set_local_body_yaw` and `set_local_body_yaw_previous` exist for the body yaw. Not decided here: see the hooks in the features file.
+
+### hang glider render
+- Renderer `EntityHangGliderRenderer` (per entity draw, client). Owner: `glider.getPlayer()`; skipped when the owner is null.
+- Owner local flag: owner is the local player. First person: `gameSettings.thirdPersonView == 0`. Deployed: the glider's flag.
+- Drawn when `!isLocalPlayer || !isFpp || isDeployed`: so the owner in first person sees it only while deployed.
+- Transform: translate (x, y, z) of the entity; rotate 180 - yaw about y, where yaw = prev yaw to yaw interpolated by the partial tick, wrapped to [-180, 180).
+- Offsets (after the yaw rotation):
+  - owner, not deployed: (0, -0.2, 0.3); owner, first person, deployed: (0, 0.2, 0); owner, third person, deployed: (0, -0.8, -1.0);
+  - other player, not deployed: (0, 0.2, 0.3); other player, deployed: (0, -0.5, -1.0).
+- Not deployed: rotate 90 about x, scale x and z by 0.4 (y by 1). Deployed: no change.
+- Geometry: one quad in the y = 0 plane, vertices (2.4, 0, 2.4), (-2.4, 0, 2.4), (-2.4, 0, -2.4), (2.4, 0, -2.4), UVs (1,1), (0,1), (0,0), (1,0); culling off while it is compiled (`glDisable 2884`, restored after); white colour. Compiled once into a display list (the port draws it as a mesh).
+- Texture `openblocks:textures/models/hangglider.png` (path from the Java; the file is in the jar, the asset map is base's).
+
+### hand item (the hang glider in the hand)
+- `ItemRendererHangGlider.renderItem` (equipped and equipped first person only; `shouldUseRenderHelper` true): when no glider of the holder is out (`isEntityHoldingGlider` is false), the item's icon is drawn: translate (0, -0.3, 0), scale 1.5, rotate 50 about y, rotate 335 about z, translate (-0.9375, -0.0625, 0), then one 3D icon quad of thickness 0.0625. Terrain sheet when the stack's sprite number is 0, else the item sheet.
+- While the glider is out, nothing of the item is drawn in the hand (the arm is not part of this renderer).
+
+## For base
+- Display names (`assets/openblocks/lang/en_US.lang` in the jar, not checked here): item `item.openblocks:hangglider` and the entity's name `Hang Glider` (EntityRegistry name, the Java's own). The keys `openblocks.keybind.vario_switch`, `openblocks.keybind.vario_vol_up`, `openblocks.keybind.vario_vol_down`, and the category `openblocks.keybind.category` (names not checked).
+- Creative tab: `tabOpenBlocks`, the item's tab place.
+- Textures: `openblocks:textures/models/hangglider.png` (the entity quad) and the item icon sprite `hangglider` (name of the jar's item texture not checked: base-textures reads the jar).
+- Setting `hanggliderEnableThermal` (category `hangglider`, default true, on-line modifiable): a row of the base settings table (`base-config`).
+- Material: `openblocks:gliderwing` (base's `base-materials-content-1`).
+- No sounds in the jar for the variometer: it is synthesised (`open_audio_stream`).
+
+## Engine features already found (do not report these as gaps)
+`make hook-find TEXT="<name>"` prints each one's text.
+- Right click with the item, no target: `use_without_item`. Spawn an entity: `level_spawn_entity` for a declared general entity (`declare_general_entity`, collidable off by default: `set_general_entity_collidable` is opt-in).
+- Position each tick and read it: `entity_teleport_to` (the follow), `entity_position`, `entity_eye_position`, `entity_previous_position`; the entity's own tick: `general_entity_tick` (server).
+- The owner's motion: on the owner's client `set_local_player_velocity` (predicted, no packet: the flight); on the server `player_set_velocity` (sends the change to the owner) and `entity_set_velocity` (the glider's own velocity).
+- Fall distance: `entity_reset_fall_distance` and `entity_set_fall_distance` (server); `reset_local_fall_distance` (client).
+- Body lean and body yaw: `set_player_pose` (client, listen), `set_local_body_yaw` and `set_local_body_yaw_previous`, `local_body_yaw`, `entity_set_rotation_for` (one viewer).
+- Drawing: `register_entity_renderers`, `render_player_pre` and `render_player_post`, `render_hand` (client cancel, the held item), `render_first_person_body`, `camera_pose`, `render_needs`.
+- Flags: `entity_is_shift_key_down` (sneaking, the client's live state), `level_day_time` (time of day past 24000), `level_is_raining`, `level_is_raining_at`, `level_precipitation_at` (the biome's rain, for the thermal's rain rule), `dimension` (for the overworld check).
+- Keys: `register_key_mapping` (client, the three mappings), `set_keybind` (rebinding).
+- Sound: `open_audio_stream` (continuous PCM, 16-bit, up to 32 streams): the beeper's output; `play_local_pcm` is a short-sample alternative.
+- Passengers: `entity_passengers` and `entity_is_passenger` exist; the Java does not ride the glider (no `startRiding`): it copies the position, so the port does the same and does not mount.
+- Seed for the perlin: `level_seed` (the world's seed; the Java's element `get(6)` is not checked).
+
+## Gaps (filed as follow-ups in the report)
+- `horizon: a mod entity's own synced value` (server writes it; every client reads it on that entity): the glider's deployed flag is one. Three wordings searched: "synced field", "sync", "entity data", "entity_state": only block entities, menus, mobs' flags and `player_send_entity_data` (one viewer) came up. Until the engine has one, the port sends the deployed state in a mod packet or derives it from the owner's ground, water and sleeping state, which every client gets from the engine.
+
+## Numbers not checked (never guessed)
+- The 1.7.10 `NoiseGeneratorPerlin` algorithm and its range (vanilla class, not in the jar); the world-seed element `func_83015_S().get(6)`.
+- The biome's int rainfall (`func_76744_g`) and its threshold (`> 0`).
+- Names not in names.md: `field_70181_x`, `field_70179_y`, `field_70159_w`, `field_70143_R`, `field_70122_E`, `field_70090_H`, `func_70608_bn`, `field_70759_as`, `field_70761_aq`, `field_70125_A`, `field_70163_u`, `field_70167_r`, `field_70137_T`, `field_70126_B`, `field_70177_z`, `field_70754_ba`, `field_70722_aY`, `field_70721_aZ`, `field_71093_bK`, `field_73011_w.field_76574_g`, `func_70039_c`, `func_72820_D`, `func_72896_J`, `field_70180_af` (the synced data).
+- The perlin's real output range, so whether `strong` ever happens.
+- The entity's default hitbox (no `setSize` in the Java).
+- The item's max stack size (class default, not set here).
+- The lang names of the item, the entity and the keys (in the jar, not read).
+- Key code 47's letter in the engine's key names.
+
+## Decisions and port notes
+1. Flight on both sides: the owner's client moves the owner in predicted movement (`set_local_player_velocity`); the server mirrors with `player_set_velocity`. Same numbers.
+2. Glider record: an explicit per-player record, removed when the glider is removed (item toggle, invalid, dead, logout). The Java's weak maps (`gliderMap`, `spawnedGlidersMap`) hold the glider until the garbage collector runs, so a right click after a glider ended can do nothing once (the item's stale entry). The port clears the record at once: the toggle then spawns on the next click. This is a fix (classic-bug policy: leaks and stale state are fixed), not a preserved quirk.
+3. Velocity guard: the Java has no ceiling on the horizontal push and no ceiling above on the vertical target. The port caps both at a guard value (open question 2).
+4. Keep the Java's variometer quirks: the five-tick window divided by 4.0, the beeper's starting volume 2560, the watchdog's 11 missed wakes (about 0.55 s) before silence, the buffer check in bytes.
+5. Thermal weather: the port takes rain from the engine's level state (`level_is_raining`, `level_precipitation_at`), so both sides agree; the Java lets each side read its own.
+6. The lean and the three body fields are in the pose hook, client only.
+7. The glider is not saved: nothing is persisted (kept from the Java).
+8. The variometer is client only and the keys exist only if the setting is on at start.
+
+## Open questions
+1. The perlin: port the vanilla 1.7.10 algorithm (needs its source, not in the jar), or use the port's own two-octave noise on the world seed and report the difference? Default: own noise, reported.
+2. The velocity guard value for the horizontal push and the upward target (policy rule 2). Default: none chosen; the ticket must pick one from the base's guard and report it.
+3. The deployed flag's sync (see gaps): a mod packet, or the owner's engine state? Default: derive from the owner's ground, water and sleeping state, which every client has.
+4. The three body fields (`field_70754_ba`, `field_70722_aY`, `field_70721_aZ`): their meaning must be found before the pose ticket writes them.
+
+## Conductor's answers (they win over "not checked" above)
+
+- `world.func_83015_S()` is `World.getCurrentDate()`, a `Calendar`; `get(6)` is `DAY_OF_YEAR`. The thermals' noise is seeded with the real day of the year (1 to 366), so the lift lies elsewhere every real day, the same in every world. Server and clients each take their own date in the Java; the port's server sends its day with the glider, so both sides agree.
+- `NoiseGeneratorPerlin(random, 2)` is two layers of 2D simplex noise (Gustavson's, factor 70, a permutation table shuffled by `java.util.Random`, no offsets in the 2D sum): `noise(x, z) = s0(x, z) + s1(x / 2, z / 2) * 2`. Each layer is within -1..1, so the sum is within -3..3 and after the division by 4 within -0.75..0.75: the strong case (above 0.7) is rare. The generator makes three doubles before each permutation table (the unused offsets): they are drawn from the random too.
+- No velocity guard: the push is at most 0.1 a tick against the game's own air drag (0.91), so the speed stays near 1.1 blocks a tick.
+- `field_70754_ba` limb swing, `field_70721_aZ` limb swing amount, `field_70722_aY` its previous value: the legs hang still while gliding.
+- `field_70122_E` on ground, `func_70090_H` in water, `func_70608_bn` sleeping, `field_70181_x` / `field_70159_w` / `field_70179_y` motion y / x / z, `field_70143_R` fall distance, `field_70759_as` head yaw, `field_70761_aq` body yaw, `field_71093_bK` dimension (0 the Overworld).
+- The deployed flag: the server sends it to the trackers when it changes (`add_payload`), with the owner's id at the start.
+- Two-layer noise, Java's random and the flight are pure Rust with unit tests.
+
 ### luggage
 
 # OpenBlocks: group `luggage` (part luggage)
@@ -1176,6 +1630,12 @@ Shared files that base owns (the data tickets do not edit them):
 3. Sound and particle ids: the port's ids for `random.pop`, `random.chestopen` and `portal` are base's choice.
 4. The item's special look (inventory size from the stack tag): depends on `GenericInventory.readFromNBT`, not in this dump.
 
+## Conductor's answers (they win over the open questions above)
+
+- `func_70903_f(true)` is `setTamed(true)`, not sitting: the luggage follows its owner from the start.
+- Never despawning, the invulnerable item and the owner: see "Engine features already found" in openblocks.names.md; no engine gap.
+- In the game the mob's id is `openblocks:luggage_mob`; the item keeps `openblocks:luggage`.
+
 ### machines
 
 # OpenBlocks: group `machines` (part machines)
@@ -1326,6 +1786,255 @@ Block entities and blocks: `block_entity_tick`, `block_entity_client_tick`, `blo
 Decided here (the conductor's answers, written in the sections above): the tool item `field_151046_w` is the diamond pickaxe; the auto enchanting table's level is clamped to 1..30; vacuumed XP that does not fit stays as an orb with its leftover points; a sprinkler rate of 0 and a chance of 0 mean never; the anvil result and level cost are pure Rust from vanilla's rules of today, given to other mods by `anvil_update_server`; enchanting rolls with `item_resource_enchant_randomly` (the hook-find neighbour `enchant_item` is the event, not the roll).
 
 Still open (checked in the tickets, not here): the starting values of the side sets and auto flags (the content or block entity ticket reads the constructors); the XP points of levels 30 and 45 and the tank sizes come from xp.md's formula and are checked when `xp-juice` lands; the exact vanilla numbers for the anvil's repair share and enchantment merge (the autoanvil pure ticket checks them against vanilla's current rules).
+
+### maps
+
+# OpenBlocks: group `maps` (part maps)
+
+The height map projector (block, screen, light, hologram), the empty map and the height map items, the cartographer (item and flying entity), the map data (how heights and colours are read, stored, sent) and the recipes of all of them. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2). Java paths are under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`. Vanilla names are in `planning/mods/openblocks.names.md`; `field_151061_bv` is `ender_eye` there.
+
+Registry: `OpenBlocks.java:523` projector (`@RegisterBlock`, tile entity `TileEntityProjector`), `:586` height_map, `:588` empty_map, `:590` cartographer, `:347` the cartographer's entity (id 705). Recipes: `Config.java:583-596` (projector), `:762-773` (empty map, with the two map recipes and their `RecipeSorter` lines `:764-769`), `:775-777` (cartographer). Settings: `Config.java:262-265` (cartographer), `:288-309` (projector); base's table has the defaults. The map update tick is `common/ServerTickHandler.java:12-33` (listed under base's "For the other groups").
+
+Map materials used here (base's, see `## For base`): `map_memory` (empty map recipe, resize recipe), `map_controller` (empty map recipe), `assistant_base` (cartographer recipe).
+
+## Corrections to the map outline
+
+- The outline's "2 map recipes" are `MapCloneRecipe` and `MapResizeRecipe`. The projector recipes, the empty map recipe and the cartographer recipe are in `Config.register`; they belong to this group too and are written below.
+- The outline's cartographer tracking "8" is right: `EntityRegistry.registerModEntity(..., 705, ..., 64, 8, true)`: range 64 blocks, update frequency 8, velocity updates on.
+- `EntityViewportController` (`client/entity`) is not referenced by any other class in the decompile (`java-find`): it is not ported (no block, item or feature uses it).
+- `Config.litWhenDisplayingMap` (`lightUpWhenWorking`, default true) is never read: `BlockProjector.getLightValue` lights the block by its active bit only. See Hazards.
+- `ItemHeightMap` sets no creative tab and its creative list is empty: a height map is never in the creative tab. Only the empty map and the cartographer are listed there.
+- `AdapterProjector` (`integration`) is a ComputerCraft adapter: left out with the integration group.
+
+## The projector (block, tile entity, screen, hologram)
+
+### projector (block)
+- Class `BlockProjector` (extends `OpenBlock`, which is not ported: the port's block is its own). Registry name `projector`, tile entity `TileEntityProjector`.
+- Material iron (`field_151573_f`). Hardness not set in the class: the `OpenBlock` default applies (hardness 1.0, stone step sound, `planning/mods/openblocks.names.md` facts). Breaking drops the tile entity's inventory (the one map slot; `OpenBlock` rule).
+- Shape: a half-height block: box 0,0,0 to 1,0.5,1 (`setBlockBounds` at `:27`). Not opaque, not a normal cube, not rendered as a normal block (`func_149662_c`, `func_149637_q`, `func_149686_d` all false). Render: custom, `setRenderMode(BOTH)`; render pass 1 (`func_149701_w` returns 1); `canRenderInPass` true for every pass. The vanilla names of `func_149750_m` and `func_149637_q` are not in the names file (not checked; behaviour as written: not a cube, not opaque).
+- Textures: north, south, east and west faces `stone_slab_side`; top and bottom `stone_slab_top` (the block's default icon). Cone sprite `openblocks:projector_cone`, or `openblocks:projector_cone_grid` when `renderHoloGrid` is on.
+- Meta: bit 0 is "active" (the tile entity's map id is 0 or more). No other meta bits. The rotation is not in the meta.
+- Light: `getLightValue` = `clamp(projectorLightLevelValue, 0, 15)` when active, 0 when not. Default `projectorLightLevelValue` 10. The light depends on the active state only (see the `litWhenDisplayingMap` correction).
+- Redstone: none. Sounds and particles: none in these classes.
+- Right click opens the screen (`canOpenGui` true, server and client screens below).
+
+### projector cone (pass 1, the hologram's light beam)
+- Drawn by `BlockProjectorRenderer.renderWorldBlock` in render pass 1 only, when `renderHoloCone` is on (default true) and the active bit is set. Pass 0 draws the slab (standard block render).
+- Origin: the block's centre x and z, at local height 0.5 (the slab top) rising to 1.5. Four faces (north, west, south, east), each two quads (the `renderXFace` functions). Per face: the bottom edge sits 0.25 in from the block's side (z = 0.25 for north, x = 0.25 for west, z = 0.75 for south, x = 0.75 for east) and spans `CONE_BEGIN` to `CONE_END`; the top edge sits on the block's side (z = 0 for north) and spans 0 to 1 at local height 1.0 (1 block above the slab top).
+- `CONE_BEGIN` and `CONE_END`: 0.25 and 0.75 when the grid is off (a 0.5 wide bottom edge); 0.0 and 1.0 when the grid is on (a 1.0 wide bottom edge, the grid texture).
+- UV: the cone sprite's minU, minV, maxU, maxV; the corners use the fixed pairs of the Java (the top edge at maxV, the bottom at minV for the cone's sprite corners; the bottom-inner corners at maxV).
+- Brightness: when `coneBrightness` is not -1 it is clamped to 0..255 and used for the cone; at -1 the world brightness of the position is used (the Java: light blue in day, dark blue at night). `coneBrightness` default -1.
+- Drawn at the block's position (`tex.setTranslation(x, y + 0.5, z)`), then the translation is undone.
+
+### projector (tile entity)
+- Class `TileEntityProjector` (`SyncedTileEntity`, `IHasGui`, `IInventoryProvider`, `ISyncListener`, `IRotatable`). `canUpdate` false: no tick.
+- Inventory: one slot (`"openblocks.projector"`, size 1, stack limit 1). It accepts only an `ItemHeightMap` or an `ItemEmptyMap` (`isItemValidForSlot`).
+- Slot changes (server only, `onInventoryChanged`): a count-1 height map sets the map id to the stack's damage (the map id); a count-1 empty map is replaced in the slot by `ItemEmptyMap.upgradeToMap` (a new map id; see items); anything else sets the id to -1. Then `sync()`, the block's active bit is set to (id >= 0), and if the bit changed the block is re-set and light-updated (`setBlockMetadataWithNotify` and the light refresh call; name not checked).
+- Synced fields: `rotation` (a byte, 0 by default; `rotate(delta)` sets `(rotation + delta) & 3`, then `sync()`) and `mapId` (an int, -1 by default). Whether the save keeps the sync fields is not checked: the tile entity's own NBT writes only the inventory (`writeToNBT` calls `inventory.writeToNBT`). See Hazards.
+- `onSync`: when the map id changes to 0 or more and the map is empty on this client, `MapDataManager.requestMapData` asks the server for it.
+- `getMap()`: the map record for the id, or null with no world or a negative id.
+- `markMapDirty()`: `MapDataManager.instance.markDataUpdated(world, id)`, with the guard noted under Hazards.
+- Render bounding box: 1 x 5 x 1 blocks above the block (the hologram height).
+- Render passes: `shouldRenderInPass` true for passes 0 and 1.
+
+### projector (screen): `GuiProjector` and `ContainerProjector`
+- Screen 176 x 234 px, texture `openblocks:textures/gui/projector.png`. Player inventory at (8,152) (`addPlayerInventorySlots`).
+- One restricted slot at (79,130): a height map or an empty map, one item. `getMapId` is the height map's damage, or null.
+- Two buttons 13 x 13 px: left at (7,130) from sheet (176,0); right at (152,130) from sheet (189,0), drawn with width -13 (mirrored). A click calls `rotate(-1)` and `rotate(+1)` (the `IRotatable` remote call to the server). Each click turns the hologram 90 degrees (`rotation()` times 90 about Y).
+- View: a 160 x 138 px rectangle at (left+8, top+8), cleared to black with a depth trick. The map is drawn only when the id is not null and the record is valid (not a stub).
+- Map centre on screen: (left+88, top+77). Scale: 90 px per block (`scale` = 90). The view is a trackball (`TrackballWrapper(1, 150)`): it starts from the player's view yaw on the first frame, and again on a middle mouse press; the mouse drag turns it.
+- Height marker `mapHeight`: starts at 2.0, changes by mouse wheel / 1000 per wheel unit, clamped to -5.0 .. 10.0. The guide draws five green square outlines at heights 0 to 4 and a red outline at `mapHeight` (a guide, not a clip).
+
+### projector (hologram: `HeightMapRenderer`)
+- Client only. One cache entry per map id (`MapRenderData`), created on first draw and never removed. The entry rebuilds when the record object changes (identity hash differs from the last drawn object).
+- Build: for layer 0 (terrain) then layer 1 (liquid), each pixel with colour id not 0: its height h (0 to 255, unsigned) selects a plane `levels[h]` (a 64 x 64 int array, allocated on first use); the pixel gets the MapColor's RGB with alpha `layer.alpha << 24`. Terrain alpha -1 is opaque; liquid alpha -128 gives 0x80 alpha. Where terrain and liquid both sit on the same height and pixel, the liquid (layer 1) wins.
+- One plane per height that has any pixel: an XZ quad from (0, h/64, 0) to (1, h/64, 1) (`PLANE_HEIGHT` 0.015625 per height unit). A height of 255 is 3.98 blocks up. Texture: one 64 x 64 cell of a `DynamicTextureAtlas` per plane (`atlas` cell size 64); pixel column = map X, pixel row = map Y (the cell's U runs with world x, V with world z). The atlas capacity is not checked (the number of planes can reach 256).
+- The display list is compiled once per rebuild (GL list, `GL_COMPILE`, lighting off, culling off, blending on, white vertex colour). Draw: bind the atlas and call the list.
+- Placement in the projector: the map is drawn at local y + 1.0 (translate 0,1,0) in pass 1 and later, inside the block's rotation (90 degrees x rotation, about Y) and its 0.5 centring.
+- Memory: see Hazards (the cache and its GL objects are never freed).
+
+### projector (model and animation): `ModelProjector` and `TileEntityProjectorRenderer`
+- Texture `openblocks:textures/models/projector.png`, texture size 32 x 32. Model units are 1/16 block.
+- `base1`: plate 8 x 1 x 8 px at (-4,0,-4), pivot (4,0,4) px. Four arms (`makeOuterArm`): each 1 x 5 x 1 px at (-0.5,-0.5,-0.5), pivot (posX, 1, posZ) with posX and posZ in +-3 px, yaw +-45 degrees (`DEG_45`), texture offsets (4i, 14).
+- `base2`: plate 4 x 1 x 4 px at pivot (4,0,4), with four posts 1 x 2 x 1 px at the plate's corners (offsets (0,20), (4,20), (8,20), (12,20)).
+- Renderer: translate (x+0.5, y, z+0.5), rotate 90 x rotation about Y, translate (-0.5, 0, -0.5). Then the model at (0.25, 0.5, 0.25).
+- Animation, when the map id is 0 or more (active): `base1` yaw = ticks x 0.01 rad, `base2` yaw = ticks x 0.3 rad, arm angle = 0.25 x sin(ticks x 0.005) + 0.25 rad (0 to 0.5). Ticks are the world's tick count (`OpenMods.proxy.getTicks`). Not active: all zero.
+
+## The empty map and the height map (items)
+
+### empty_map (item)
+- Class `ItemEmptyMap`. Tab `tabOpenBlocks`. Stack size not set (the vanilla default; not checked). No subtypes; the meta is 0 and the data is the NBT tag `Scale` (a byte, 0 to 4).
+- Creative list: four stacks, scales 0, 1, 2, 3 (`MAX_SCALE` 4 is not used by the list).
+- Tooltip (client): `Scale: 1:N` with N = 2 to the power of `Scale` (1, 2, 4 or 8 for the creative entries).
+- Upgrade (`upgradeToMap(world, stack)`): `MapDataManager.createNewMap(world, scale)` makes a new map id, and the result is a `height_map` stack (count 1) with damage = the new id. Happens in the projector slot and when the cartographer takes the empty map in.
+- Recipes: see Recipes.
+
+### height_map (item)
+- Class `ItemHeightMap`. No tab (not in the creative tab). Subtypes on; max damage 0 (no durability). The damage is the map id (`map id = stack.damage`). Stack size not set (the vanilla default; not checked).
+- Tooltip (client): when the record is valid: `Center X: %d`, `Center Z: %d` (the record's chunk-aligned centre, in blocks) and `Scale: 1:N` with N = 2 to the power of the record's scale. When the record is empty (no record on this client): `MapDataManager.requestMapData` for its id (the request is made only then; the stub that follows stops repeats).
+- Recipes: the map clone recipe makes two of them from one (see Recipes).
+
+### The map record (`HeightMapData`, the world's saved data)
+- Saved as one world data entry named `height_map_<id>` (`getMapName`). The id comes from the world's unique id counter for `height_map` (`createNewMap`).
+- Fields: `layers` (an array; 2 after `resetMap`, 0 right after `createNewMap`), `dimension` (int), `centerX` and `centerZ` (ints, chunk aligned: `x >> 4 << 4`), `scale` (a byte, 0 to 4).
+- Layer: `alpha` (a byte: -1 for the terrain, -128 for the liquid), `heightMap` (byte[4096], 0 to 255 unsigned), `colorMap` (byte[4096], a MapColor id 0 to 61; 0 means nothing there).
+- Pixel index = 64 x row + column: row = map Y (world z direction), column = map X (world x direction).
+- NBT: `Dimension`, `CenterX`, `CenterZ`, `Scale`, `Layers` (a list of compounds: `Alpha`, `Height` and `Color` as byte arrays).
+- Stream (network): int dimension, int centerX, int centerZ, byte scale, VLI layer count, then per layer: byte alpha, 4096 height bytes, 4096 colour bytes. One layer is 8193 bytes; two layers with the 13-byte header and the count is 16,400 bytes raw (sent compressed; the compressed size is not checked).
+- Record states: VALID (a real record, `isValid` true); STUB (the client's placeholder after a request, `isValid` false, `isEmpty` false); EMPTY (no record: the shared `HeightMapData.EMPTY`, `isEmpty` true); INVALID (a negative id: the shared `HeightMapData.INVALID`, `isValid` false, `isEmpty` false).
+
+### Map size and scale (all numbers)
+- Scale s, 0 to 4. Blocks per pixel: 2^s (1, 2, 4, 8, 16). Pixels per chunk: 16 / 2^s (16, 8, 4, 2, 1). Chunks per side: 4 x 2^s (4, 8, 16, 32, 64). Chunks in the map (the bits): 16, 64, 256, 1024, 4096. Blocks per side: 64 x 2^s (64, 128, 256, 512, 1024).
+- Coverage: the centre is chunk aligned; the map covers from centre - 32 x 2^s to centre + 32 x 2^s - 1 on x and on z. The map is always 64 x 64 pixels, whatever the scale.
+- Scale up: only an empty map (the resize recipe, up to 4). A height map keeps its scale; a resized empty map becomes a new height map (a new id) when upgraded.
+
+## Map data: how it is read, stored and sent
+
+### The builder (`MapDataBuilder`)
+- Created per map id. `loadMap` reads the record (resume). `resetMap(world, x, z)` (start): the centre is `x >> 4 << 4`, `z >> 4 << 4`; `dimension` = the world's dimension id; `layers` becomes 2 if it is not 2 (new arrays where missing); terrain alpha -1; liquid alpha -128; the record is marked dirty. Old colour and height bytes are kept (they are overwritten chunk by chunk).
+- `size()` = 4 x 2^s chunks per side (4, 8, 16, 32, 64). `neededBits()` = size squared. `resizeIfNeeded` resizes the progress bit set when it is too small; `resize` always resizes it to the needed bits.
+- `createJobs(bits)`: the chunks of the map in order (chunk x outer, chunk z inner), bit number i = chunk index. Every chunk whose bit is not set becomes a job, with its pixel corner (mapMinX, mapMinY).
+- Job choice (`doNextChunk`): all jobs are sorted by squared distance to the cartographer's (x, z); the first job whose chunk exists in the world (`chunk exists`) is mapped (the chunk is then loaded with `provideChunk`). When no chunk exists, nothing happens. The distance uses the cartographer's block coordinates against chunk coordinates (see Hazards).
+- Mapping one chunk (`ChunkJob.mapChunk`): for each pixel of the chunk (pixelsPerChunk squared), the `BlockCount.average` of the blocks under the pixel (2^s by 2^s columns, from the chunk's block corner), then `colorMap` and `heightMap` are written for the terrain layer (ground) and the liquid layer, and the record is marked dirty.
+- Column scan (`BlockCount.average`), for each column of the pixel, from y 255 down to 0:
+  - A block is valid when it is not air, its material's MapColor id is not 0, and it is not in the map blacklist (`Config.mapBlacklist`, default `Natura:Cloud`; entries `mod:block`, read on first use; a bad entry logs a warning, a missing block is a warning, reconfig clears the cache).
+  - Ground: the first valid non-liquid block from the top. Its y is the height, its colour is its MapColor (from the block's metadata at that y).
+  - Liquid: the first valid liquid block from the top, recorded only when it is above the ground (the scan stops at the ground). With no ground the scan runs to y 0.
+  - Ground colour: the most common colour among the pixel's columns (ties go to the lower colour id). Ground height: the sum of the ground heights divided by the column count (2^s squared, integer division); columns with no ground add 0 but count.
+  - Liquid colour: only when more than half of the columns (count > 2^s squared / 2) have liquid: the most common liquid colour; liquid height: the sum of the liquid heights over those columns divided by their count. Otherwise the liquid colour and height stay 0.
+- Heights are stored as bytes (the cast of an int 0 to 255).
+- Speed: one chunk per cartographer job (see the cartographer). Cost per chunk is not measured.
+
+### The manager (`MapDataManager`, server and client)
+- `getMapData(world, id)`: a negative id gives INVALID; no record gives EMPTY; else the record.
+- `createNewMap(world, scale)`: a new id, a new record with that scale, marked dirty and saved.
+- `markDataUpdated(world, id)`: marks the record dirty and adds the id to `mapsToUpdate` (a set, server only). Called for every chunk mapped, every reset, and the projector's marker.
+- `requestMapData` (client only): sends `MapDataRequestEvent` with the id, then stores a STUB record for the id in the client's world (so the request is not repeated).
+- Packets:
+  - `MapDataRequestEvent` (client to server): VLI count, then VLI ids.
+  - `MapDataResponseEvent` (server to the requester only, compressed): VLI count of VALID maps, then per map VLI id and the map stream. Invalid maps are skipped.
+  - `MapUpdatesEvent` (server to all players): VLI count, then VLI ids.
+- The send loop (`ServerTickHandler`): on each server tick start, the counter goes up; when it is above 10 (every 11th tick) and the server is running, it resets and calls `sendUpdates`: when `mapsToUpdate` is not empty, one `MapUpdatesEvent` with all its ids goes to every player, and the set is cleared. So at most one update per 11 ticks.
+- The client reacts to `MapUpdatesEvent` (`onMapUpdates`): for each id it asks the server for the map (a `MapDataRequestEvent` of all those ids). The check that the map is not null never fails, so every named id is requested.
+- The server answers a request (`onMapDataRequest`): every id with a record that is not EMPTY is sent; the rest are missing. Missing ids are logged (`Player %s asked for non-existent maps`) unless `alwaysReportInvalidMapRequests` is off, every missing id is below 16 and NotEnoughItems is loaded.
+- The client stores each response record in its world (`onMapDataResponse`); the new object changes the renderer's identity check, so the hologram rebuilds.
+- Other requests: the projector's `onSync` (the id is set and the client's record is EMPTY), and the height map tooltip (EMPTY only).
+- The response is `compressed` (the compression is the engine's; ratio not checked).
+
+## The cartographer (item and flying entity)
+
+### cartographer (item)
+- Class `ItemCartographer`. Max stack 1 (`setMaxStackSize(1)`), no durability (max damage 0), subtypes on, tab `tabOpenBlocks`. The meta is the assistant type's ordinal; the only type is `CARTOGRAPHER` (0). Creative list: one stack.
+- Icon: `openblocks:assistant_cartographer` (the type's icon, base's texture).
+- Use (`onItemRightClick`): in creative the stack is kept, else one is taken. On the server only, a new `EntityCartographer(world, player, stack)` is spawned in the world. Its NBT is read from the stack's tag.
+- Recipe: see Recipes.
+
+### cartographer (entity): `EntityCartographer` (extends `EntityAssistant`, which extends `EntitySmoothMove` extends `Entity`)
+- Registered as entity id 705, name `Cartographer`, tracking range 64 blocks, update frequency 8, velocity updates on (`OpenBlocks.java:347`). Renderer: `EntityCartographerRenderer`; selection overlay: `EntityCartographerRenderer.Selection` (the "look at" outline, client only).
+- Size: 0.2 x 0.2 blocks (`setSize`). Collidable (`canBeCollidedWith` true). No rendering on fire (client flag, name not checked).
+- Spawn position (`setSpawnPosition`): the player's x + 1.0, y + the player's eye height, z.
+- Owner: the player's name (`Owner` in NBT, sent in the spawn data). Found each tick by name in the world (`player_by_name`), cached weakly. No owner found: the owner is absent (see Lost).
+- Damage (`attacked`, any source, server only, not already dead): drops `toItemStack()` at 0.5 blocks up (the item with the whole state: the map and progress), then dies. A second hit does nothing (dead already). Health: none (any hit kills it).
+- Interact (`interact`, server only): the player must be sneaking and within 3.0 blocks. Empty hand and a map in the cartographer: the map is given to the player's hand (slot 0), the map is cleared, mapping stops (`stopMapping`). Held empty map or height map and no map in the cartographer: one is taken from the stack (count 1; the hand is cleared when empty), `mappingDimension` = the entity's dimension, `isMapping` is turned on, an empty map is upgraded to a height map (a new id), and `startMapping` runs at the chunk corner of the cartographer's position (x and z with the low 4 bits cleared). Any other case is not handled (returns false). Map records are never cleared by a pick up.
+
+### Following and flying (`EntityAssistant` and `EntitySmoothMove`)
+- Each server tick the target is set when the owner is found: x = owner x + offsetX, y = owner y + owner eye height + offsetY (0), z = owner z + offsetZ. The offsets are `(sin(-yaw), 0, cos(-yaw))` with yaw in radians from the owner's yaw, so it hovers 1 block from the owner at eye height, on the side the owner faces away from. While mapping, the yaw is a random angle (2 pi x random) that is picked every 35 ticks (`MOVE_DELAY`), so it moves around the owner. With no owner the yaw is 0 (offset x 0, z 1), and the target is not changed.
+- Smoothing (`MoveSmoother`), server values: damp 0.5, cutoff 5.0 blocks, panic 128 blocks, minimal 0.01 block. Each tick: when the distance to the target is over 128 blocks or under 0.01 block, the entity is teleported to the target and its velocity is zeroed. Otherwise the step is the target difference, capped to 5 blocks in length, times 0.5, moved with collision (so it stops at walls). Maximum speed 2.5 blocks per tick; it closes half the distance per tick when near.
+- Client values (the position the client shows): damp 0.25, cutoff 1.0, panic 8.0, minimal 0.01.
+- Lost (no owner in the world: logged out, another dimension, or no name match): the target is not updated, so it keeps hovering where it was last. It keeps mapping in place if it is in the mapping dimension. It is not removed.
+
+### Mapping (`EntityCartographer.MapJobs`, `isMapping`)
+- Each server tick: when the entity is in the mapping dimension, mapping is on, and the countdown (starts at 5, `MAP_JOB_DELAY`) reaches 0, `runJob(world, floor x, floor z)` maps one chunk (the job nearest to the entity, see Hazards) and the countdown is set to 5. The countdown only goes down in the mapping dimension.
+- Progress: `bits` (one per chunk, set when mapped), `size` (chunks per side, 4 x 2^s). Synced to clients with the entity's sync map (changed fields; the sync rule is not checked).
+- Time to map a map (all chunks loaded): one chunk per 5 ticks: scale 0 is 16 chunks (80 ticks), scale 1 is 64 (320 ticks), scale 2 is 256 (1,280 ticks), scale 3 is 1,024 (5,120 ticks), scale 4 is 4,096 (20,480 ticks).
+- `startMapping`: a new builder reset at the centre, bits resized to the needed count, jobs for every chunk (none set), size set. `resumeMapping` (from NBT or the spawn): loads the record, resizes if needed, jobs for the chunks not set. `stopMapping`: jobs cleared, bits resized to 0, size 0: the progress is lost; the map record stays (a later start maps it again).
+- `scale`: a synced int, 2 by default. It is never read or changed in the Java (not used).
+- Client render (`EntityCartographerRenderer`): the body is `ModelCartographer` (texture `openblocks:textures/models/cartographer.png`, 32 x 32): the body is a cube 5 x 2 x 5 px at (-2.5,-1.5,-2.5); the base is 3 x 1 x 3 px at (-1.5, 0.5, -1.5) and two arms 1 x 4 x 1 px at (-0.5, 0.5, -2.5) and (-0.5, 0.5, 1.5). The base turns by `eyeYaw`. The eye is the vanilla ender eye (sprite 13 x 13 px, uv from 2 to 15) drawn as a flat quad of 0.1875 x 0.1875 blocks, 0.0625 thick, turned by yaw and pitch.
+- Eye motion: client only. Each frame the eye moves 1/50 of the difference to a random target (yaw and pitch from a random pick when it arrives, within 1e-4).
+- Selection overlay (when the player looks at it): drawn on 9 frames of 10 (one frame in ten is skipped at random: `RANDOM.nextFloat() < 0.1`). Parts: a 0.09 x 0.09 block square at z -0.15635; a translucent cyan cone (alpha 0.125) from (0,0,-0.075) to a 0.25 x 0.25 square at z -0.3. Rotated to the viewer's side.
+- Mapping view: a 64 x 64 dynamic texture, one cell per chunk (row x size + column): green (ARGB 0xFF00FF19) when the chunk is mapped, dark green (0xFF00600B) when not, drawn as a 0.16 x 0.16 block quad.
+- Not mapping: a 0.25 x 0.25 block quad (texture `cartographer.png` uv 0 to 0.5) and the centre text `x,z` (the chunk-aligned centre): scaled to fit 12 of 16 units wide, at most 0.5.
+
+### Lost, saved and picked up again
+- Save (`writeOwnDataToNBT`): the sync map (isMapping, bits, size, scale), and when there is a map: `MapItem` (the stack's NBT) and `Dimension`. The owner is saved by `EntityAssistant` (`Owner`).
+- Load: `readOwnDataFromNBT` reads the sync map first, then when a `MapItem` tag is there it reads the stack and, when mapping, resumes the job set; `mappingDimension` comes from `Dimension`.
+- Drop: `toItemStack()` writes the same NBT onto the cartographer item (`writeOwnDataToNBT`). Using the item again (`ItemCartographer.onItemRightClick`) builds a new entity from that tag, so mapping resumes with the same bits. (The original's use item also writes a new stack; the item's NBT carries the map.)
+
+## Recipes
+
+### projector (block, two shaped recipes, `Config.java:583-596`)
+- Output 1 projector in both: `grl / iri / srs` and `lrg / iri / srs` (mirror order of g and l). s = stone slab (`Blocks.field_150333_U`, any slab metadata: a shaped block ingredient, any stone slab), r = `c:dusts/redstone`, g = `c:dusts/glowstone`, i = `c:ingots/iron`, l = `c:gems/lapis`.
+
+### empty_map (shaped, `Config.java:772`)
+- Pattern ` m ` / `mcm` / ` m `: m = `map_memory` (4 of them), c = `map_controller` (1). Output: `empty_map` with `Scale` 0, count 1.
+
+### map_clone (`MapCloneRecipe`, two slots, shapeless, `Config.java:764-765`)
+- Matches when the grid holds exactly two items: one empty map and one height map. The height map's record must be valid (not EMPTY, not a stub). Both scales must be equal (the empty map's `Scale` and the record's scale). Any other item makes it not match.
+- Result: a copy of the height map (same id), count 2. The empty map and the height map are used up: one empty map and one height map give two height maps sharing one record. Recipe size 2. No remainder item.
+- Registered in `RecipeSorter` as shapeless, after `minecraft:shapeless`. Only when the height map item exists (always, in this group).
+
+### map_resize (`MapResizeRecipe`, shaped 3 x 3, `Config.java:768-769`)
+- Shown pattern (the recipe's JSON): ` e ` / `eme` / ` e `, e = `map_memory`, m = an empty map with scale 0; output an empty map at scale 1.
+- Matches (the code, `func_77569_a`): the four corners are empty; and some column i (0, 1 or 2) has `map_memory` in row 0, an empty map with `Scale` below 4 in row 1, and `map_memory` in row 2. Other cells are not checked (the original's loose match; see Hazards).
+- Result: a copy of the middle empty map, count 1, `Scale` = min(scale + 1, 4). A scale-4 map does not resize.
+- Registered in `RecipeSorter` as shaped, after `minecraft:shaped`.
+
+### cartographer (shapeless, `Config.java:775-777`)
+- `assistant_base` (meta 0 only: `MetasGeneric.assistantBase`) + `minecraft:ender_eye` (`field_151061_bv`) -> cartographer, count 1.
+
+## Hazards and fixes
+
+The port follows the original except where the policy says otherwise (crashes, corruption, desyncs, leaks and dupes are fixed).
+
+1. Crash (fix): `MapJobs.stopMapping` calls `jobs.clear()`, and `jobs` is null after a load that did not resume (`runJob` logs "STOP ABUSING CARTOGRAPHER RIGHT NOW! YOU BROKE IT!" when it finds null). Fix: `jobs` is never null (empty on load); stop is safe on any state.
+2. Crash (fix): a map record that is missing (the id has no saved record) resolves to the shared EMPTY, whose `layers` array is empty. `mapChunk` then reads `layers[0]` and fails with an index error during a resume. Fix: a missing record is recreated with its two layers before mapping, or its job is dropped with a log.
+3. Corruption (fix): `resetMap` and `markDataUpdated` write into the shared `HeightMapData.EMPTY` (and INVALID) when the id has no record. Those constants then carry state and the data is lost on save. Fix: never write into the shared constants; create the record.
+4. Leak (fix): `HeightMapRenderer` keeps one `MapRenderData` per map id it has ever drawn, and frees its GL display lists only in `finalize` of the singleton (never run). Fix: free the display list and the atlas when the record is replaced or unloaded (chunk or world unload), and bound the cache.
+5. Logic slip (no crash): `TileEntityProjector.markMapDirty` tests `world != null || mapId < 0` (the intent is `&&`). With a negative id it marks id -1 for a send. Port: mark only with a world and an id of 0 or more.
+6. Mapping order (open question, see the report): `doNextChunk` compares chunk coordinates (chunk index) with the cartographer's block coordinates (16 times larger). The job chosen is therefore not the nearest chunk. Mapping still completes once every chunk is loaded and there is no stall, so it is not a fix under the policy. Port choice pending: keep the original's comparison, or compare in chunk units (the evident intent).
+7. Unused setting (open question): `Config.litWhenDisplayingMap` is never read. The original lights the projector by its active bit only. Port: as the original (light follows the active bit); the setting's fate is open.
+8. Rotation (open question): the projector's `rotation` is a synced field, and its own NBT writes the inventory only. If the sync fields are not saved, the turn is lost on reload. Check the save of `SyncedTileEntity` before writing the port's save.
+9. Atlas capacity (not checked): one map can have up to 256 height planes, each one atlas cell. The atlas capacity is not in the Java; the port must not fail when a map needs many cells.
+10. Map resize (original's loose match, not a fix): the resize recipe checks only the corners and one column; other cells are used up by the craft and not compared to the recipe. Not a dupe (no extra output). Port: as the original, unless the reviewer asks for the strict shape.
+11. Item dupes: none found. The clone recipe makes two height maps from one empty map and one height map (the design); the cartographer hands back exactly what it took; a second hit on the cartographer drops nothing (already dead).
+12. Map updates to all players every 11 ticks are not per dimension or per distance: every dirty map goes to every player (the original's behaviour; bandwidth not checked).
+13. Dead overlay code: `EntityViewportController` is unreferenced (not ported).
+
+## Hooks
+
+Each feature checked with `make hook-find` (the first match is the one named):
+- Light by block state: `block_state_light_emission` (0 to 15 from the state; the projector's state bit gives 10 or 0).
+- Block state at a position (the chunk scan): `level_block_state`; the fluid at a position: `level_fluid_state`; a block's map colour (0 to 61): `map_color` (block part); the air flag: `block_state_is_air`; the chunk's surface heights are not needed (the scan reads every y).
+- Map ids and storage: `level_new_map` (a new vanilla map id); the record's bytes as the map's custom data, `level_set_map_custom_data` and `level_map_custom_data` (server: memory or `data/minecraft/maps/<id>.dat`; client: the synced copy). The custom data size (about 16 KB per map) is not checked: if the engine caps it, file a follow-up `horizon: ...`.
+- Entity: spawn `level_spawn_entity` (`EntitySpawn`, family); move with collision `entity_move_self` (the smoother's step); teleport `entity_teleport_to` (the panic snap); damage `entity_hurt` (the death); drop the item `entity_spawn_at_location`; discard `entity_discard` (not used: the death uses the drop); player by name `player_by_name`; the sync of changed fields is the engine's (not checked).
+- Use the item in the air: `use_item` (the cartographer spawns when used). Use a block with an item: `use_item_on` (the projector's slot is a screen, so `use_without_item` opens the projector's menu; the menu is `player_open_mod_menu` with `player_back_mod_menu_slots`). The projector's one slot: `item_container` is not needed (the slot is a plain slot).
+- Drawing: a block entity `block_entity_submit` with `BlockEntityDrawContext` (`block`, `model_part`, `keep`, quads) for the projector's model and the hologram planes; the cone (transparent quads in pass 1): `render_level_stage` (`WorldDrawContext`, `pipeline_quads`) or a block part quad set (choose at writing time; `light` for the cone's light).
+- Tooltips: `tooltip` (item part) for the height map and the empty map lines.
+- Server tick: `server_tick` (listen) for the 11-tick map update; `player_tick` is not needed here.
+- Engine gaps: none found for this group. Three wordings were tried for each feature that the group needs and the first matches are named above.
+
+## For base
+
+What base's shared files must carry (read by `base-content` and `base-textures`):
+
+- Display names (the original's lang file, `assets/openblocks/lang/en_US.lang` in the jar: keys not read here): `projector` "Projector", `empty_map` "Empty Map", `height_map` "Height Map", `cartographer` "Cartographer". The keys are copied by `base-content`; the port's english names are the lang file's.
+- Creative tab `tabOpenBlocks`: `projector`, `empty_map` (scales 0 to 3 as four stacks, `Scale` tag), `cartographer` (one stack). `height_map` is not in the tab.
+- Textures in `asset-map.json`: `stone_slab_side`, `stone_slab_top` (vanilla, for the projector's faces); `openblocks:projector_cone` and `openblocks:projector_cone_grid` (the cone sprites, from the jar's `textures/blocks/`); `openblocks:textures/models/projector.png` (32 x 32); `openblocks:textures/gui/projector.png` (the 176 x 234 screen); `empty_map` and `height_map` item sprites (the texture names are the registry names: `empty_map`, `height_map`, from `RegisterItem`); `openblocks:assistant_cartographer` (the cartographer item's icon); `openblocks:textures/models/cartographer.png` (32 x 32, the body and base). The ender eye is the vanilla `minecraft:ender_eye` sprite.
+- Sounds: none in this group.
+- Tags: none in this group.
+- The map materials (used by this group's recipes, made by base): `map_memory` (the empty map recipe, the resize recipe), `map_controller` (the empty map recipe), `assistant_base` (the cartographer recipe).
+- Config: the settings of this group are in base's table: `cartographer/blockBlacklist` (`mapBlacklist`, default `["Natura:Cloud"]`), `cartographer/reportInvalidRequest` (`alwaysReportInvalidMapRequests`, false), `projector/lightUpWhenWorking` (`litWhenDisplayingMap`, true: unused in the original), `projector/renderHolographicCone` (`renderHoloCone`, true), `projector/brightness` (`coneBrightness`, -1), `projector/lightLevel` (`projectorLightLevelValue`, 10), `projector/renderHolographicGrid` (`renderHoloGrid`, false).
+- The map update tick (every 11 server ticks) is this group's; it is not in base.
+
+## Conductor's answers (they win over the open questions above)
+
+- The library's `SyncedTileEntity` writes and reads every synced field in the save: the projector's turn, a grave's text and so on are kept.
+- Order of the chunks (hazard 6): the original's comparison is kept, it decides the path the cartographer is seen to fly.
+- `litWhenDisplayingMap` does nothing in the original; the port gives it the meaning of its comment: off, the projector gives no light.
+- Heights: today's world goes from -64 to 319. A height is kept in 16 bits; below 0 counts as 0, above 255 is kept as it is (the hologram is up to 5 blocks high instead of 4).
+- Atlas: the port draws a map's height planes as quads coloured by cell or from one texture per map; no fixed number of planes.
+- A map's record is the mod's own saved data by map id (not a vanilla map), sent in pieces when it is larger than a payload may be.
+- Dirty maps go to every player as in the original, but only the ids; the data goes to who asks.
 
 ### paint
 

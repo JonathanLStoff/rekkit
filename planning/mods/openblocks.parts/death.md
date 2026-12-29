@@ -1,0 +1,273 @@
+# OpenBlocks: group `death` (part death)
+
+The grave (block, tile entity, drawing), the search for its place when a player dies, what stops a grave, the store of dead players' inventories on disk, and `/ob_inventory`. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack). Java paths are under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`. Library classes: `assets/decompiled/OpenModsLib-1.7.10-0.10.1/openmods/`. Vanilla names: `planning/mods/openblocks.names.md`.
+
+Source map: `common/block/BlockGrave.java` (17-60), `common/tileentity/TileEntityGrave.java` (37-200), `common/PlayerDeathHandler.java` (52-456), `common/PlayerInventoryStore.java` (43-313), `common/CommandInventory.java` (21-221), `client/model/ModelGrave.java` (8-52), `client/renderer/tileentity/TileEntityGraveRenderer.java` (12-49), `common/GameRuleManager.java` (21-22). The two API events (`api/GraveDropsEvent.java`, `api/GraveSpawnEvent.java`) are not ported (decision 2): their defaults are written below.
+
+Settings: the table in `base.md` (rows `debug/gravesDebug` ... `graves/*`, `additional/dumpDeadPlayersInventories`). Defaults used here: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249, dumpStiffsStuff true.
+
+## Overview: a death, start to end
+
+Order of the events on a player's death (the port's order is the same; the hook is named in the last section):
+
+1. **Death dump** (`PlayerInventoryStore.onPlayerDeath`, `LivingDeathEvent`, priority HIGH, line 282-298). If `dumpStiffsStuff` is on and the dead player is a real `EntityPlayerMP` (not a fake player), the 36 main stacks are written to a `death` file before anything drops. Nothing is removed from the player. Its message is logged (`Log.info`); a failure is logged (`Log.severe`) and changes nothing else.
+2. **Drops** (`PlayerDeathHandler.onPlayerDrops`, `PlayerDropsEvent`, priority LOW, receiveCanceled true, line 92-165). The grave decision, see "What stops a grave" for each early exit.
+3. **Grave placement, next tick** (`GraveCallable`, line 233-409, scheduled through `DelayedActionTickHandler`; the tick it runs in is not checked). It finds the place, places the grave, writes the backup file, or, when no place is found, drops the stacks where the player died.
+
+## Blocks and items
+
+### grave
+- Class `BlockGrave` (extends `OpenBlock`), registry name `grave`, tile entity `TileEntityGrave`, default item block (the grave item: no own class). Registry `OpenBlocks.java` 469-470.
+- Material ground (`field_151578_c`). Hardness: not set here, so 1.0 (`OpenBlock` default, names fact). Blast resistance 2000 (`func_149752_b(2000.0F)`). Step sound: stone (OpenBlock default).
+- Not opaque (`func_149662_c` false). Render mode TESR_ONLY: no block model; the whole look is the tile entity's drawing (see below). The block item is drawn by the same tile entity's model in the port (`block_entity_submit`).
+- Rotation: four directions (`BlockRotationMode.FOUR_DIRECTIONS`); not rotatable with the tool (`canRotateWithTool` false). Placement mode: the `OpenBlock` default (`ENTITY_ANGLE`, the placer's look).
+- Bounds (`func_149676_a(0, 0, 0, 1, 0.2, 1)`): a full square of 1 x 1 blocks and 0.2 high. The same box is the collision and the selection.
+- Quantity dropped (`func_149745_a`): 0. Breaking the block itself drops no grave item (see "Breaking" below for what does drop).
+- `canEntityDestroy` false: no entity (a mob, a wither, a dragon) breaks it.
+- Logs only: `func_149749_a`, `removedByPlayer` and `func_149723_a` (explosion) write a debug line with the position and dimension (level INFO when debugGraves, else DEBUG). Not ported beyond the port's own log.
+
+### grave: how it is placed (port: `set_placed_by`)
+- Placed by a real player (not fake; server side only, line 91): the username is the held stack's custom display name when the stack is renamed, else the placer's name (`PlayerName`). The username is `perishedUsername` (a synced string).
+- If the placer is in creative (`player.capabilities.isCreativeMode`): the grave's inventory is set to a **copy** of the placer's 36 main stacks (`setLoot(player.inventory)`); the placer keeps theirs. See open question O2.
+- Then `updateBlockBelow` (`onSoil`, see below) and `sync()` to the client.
+
+### grave: the soil flag
+- `onSoil` is true when the block one below is dirt (`Blocks.field_150346_d`) or grass (`field_150349_c`). Only dirt and grass count: mycelium, podzol, sand and the rest are false. Checked on: placement (`onBlockPlacedBy`), `onAdded` (line 135), and every neighbour change (`onNeighbourChanged`, line 139-142, which also syncs). The flag is synced to the client; it changes the drawing only (see "Drawing").
+
+## Tile entity: what it holds
+
+`TileEntityGrave` (extends `SyncedTileEntity`, implements the placer, inventory provider, neighbour, activate and add interfaces).
+- **Inventory**: `GenericInventory("grave", false, 1)`, registered as an inventory callback. The slot count is set to the loot's count on placement: `clearAndSetSlotCount(invent.size)` then `copyFrom`. So a grave has exactly as many slots as the loot inventory it was given (one per loot entry, see "Placement at the place"). Empty slots are kept (null).
+- **Username** (`perishedUsername`, synced string; default empty). **Death message** (`deathMessage`, an `IChatComponent`, saved as JSON under `Message`; not saved when null). **onSoil** (synced boolean, default true before the first update).
+- **Save** (`writeToNBT`, line 108-115): the inventory (`writeToNBT`), then `Message` when set. **Load** (line 117-124): the inventory, then `Message` when the tag is not empty. The username is not written in this class: it is a synced field, saved by `SyncedTileEntity`'s base (not checked).
+- **Gauges**: none. No progress bar, no store. The grave has no screen.
+- **Ticks** (server only, `func_145845_h`, line 49-67): see "Skeletons and bats".
+
+### grave: what the right click does (`onBlockActivated`, line 151-167; server side only)
+- Holding an item whose tool class is `shovel`: `robGrave` (below) and the click is used. Port: test by the item tag `minecraft:shovels` (base's tag file; the engine has no tool-class test: see the follow-ups).
+- Otherwise, if the grave has a death message: the message is sent to the player in chat (`player.sendMessage`). The click is always used, so a grave with no message and no shovel does nothing at all.
+- Port: `use_without_item` sends the message; `use_item_on_block` with a shovel rob.
+
+### grave: robbing with a shovel (`robGrave`, line 169-190)
+1. Every non-empty slot's stack is dropped at the grave's block position (`BlockUtils.dropItemStackInWorld`: one item entity per stack; spread offset not checked). Every slot is cleared, the inventory is 0 slots afterwards.
+2. Only if something was dropped: break event 2001 at the block with the dirt block's id (the dirt break particles and sound); the held shovel takes 2 damage (`held.damageItem(2, player)`); then, with chance `graveSpecialAction` (default 0.03, one roll per robbery that dropped something): `ohNoes`.
+3. `ohNoes` (line 192-199): the rob sound `openblocks:grave.rob` at the player (volume 1.0, pitch 1.0). The world goes to rain and thunder for 700 ticks (rain time 700, thunder time 700, raining true, thundering true). Port: `level_set_weather` with 700 ticks of rain and thunder.
+- The grave block stays, empty, with its username and death message. An empty grave with a shovel does nothing: no damage, no message, no sound.
+- Item count: every stack goes to the world exactly once (the slots are cleared in the same step). Nothing is doubled.
+
+### grave: breaking (`OpenBlock` base; names fact)
+- Breaking the block (by a player, an explosion, or any other removal) drops the tile entity's inventory into the world: each stack once (`OpenBlock.getTileBreakDrops`, OpenModsLib `openmods/block/OpenBlock.java` 203-211 and 213-230). The grave's block item is not dropped (quantity 0). The username and the death message go with the tile entity: nothing is kept.
+- Port: `block_drops` (server cancel) builds the drops from the inventory; the grave's own item is not in the list.
+- Not checked: whether a creative-mode break also drops the inventory (the `OpenBlock` branch on the player's mode is not read).
+
+### grave: explosions
+- Blast resistance 2000 (above). The vanilla blast rule of the engine decides; the port declares resistance 2000 (`block_state_explosion_resistance`). With that number no ordinary blast removes it. If one does, it breaks as above (inventory dropped, nothing lost).
+
+## Drawing
+
+`ModelGrave` (8-52) and `TileEntityGraveRenderer` (12-49). Model units are 1/16 of a block (the renderer scales by 0.0625).
+- Texture: `openblocks:textures/models/grave.png`, model texture size 128 x 32.
+- **Stone** (`stone`): a box 12 x 15 x 2 (x, y, z), texture offset (64, 0), mirrored. Origin (0, 15.5, 6) when on soil, (0, 16.5, 6) when not. Rotation: x -0.0743572 rad (about -4.26 degrees), z +0.0371786 rad (about +2.13 degrees), y 0. So it leans and sits a pixel higher when not on soil.
+- **Floor** (`floor`): a box 16 x 1 x 16, texture offset (0, 0), origin (0, 15, 0), no rotation. Drawn only when on soil.
+- The renderer first translates to (x + 0.5, y + 1.0, z + 0.5), flips about x by 180 degrees, then turns about y by minus the block's orientation angle (`BlockUtils.getRotationFromOrientation`, the four facings: 0, 90, 180, 270 degrees).
+- **Name text** (`func_147500_a`): the username. Scale = min(0.5 / text width in font units, 0.02) (so a short name is 0.02 per unit; the 0.5 is the stone's width in blocks). On soil: translated to (-(scale x width)/2, 0.3, 0.36). Not on soil: (-(scale x width)/2, 0.35, 0.34). Then rotated -5 degrees about x and 2 degrees about z. Depth writes off while drawing; no shadow.
+- A block's own bounding box for render: 1 x 1 x 1 from its position (`getRenderBoundingBox`).
+- Port: `block_entity_submit` with `BlockEntityDrawContext` for the two parts (`model_part`, `kept_model`, `rotate_about`) and the rotation above. **The name text has no engine place**: `BlockEntityDrawContext` has no text draw (follow-up `horizon: text on a block entity`). The name is drawn by the port's text hook only when the engine gains it; until then the grave shows no name.
+
+## Skeletons and bats (`func_145845_h`, line 49-67; server only)
+- Every server tick the grave rolls once (`nextDouble() < skeletonSpawnRate`, default 0.002: on average one roll that hits every 500 ticks, about 25 seconds). Only when `spawnSkeletons` is on (default true) and the difficulty is not peaceful.
+- Box: the grave's own box grown 7 blocks in every direction (`getBB().expand(7, 7, 7)`), so 15 x 15 x 15 block cells around the grave (the box is 1 wide, grown on both sides). Hostile mobs (`IMob`) in the box are counted. Only when fewer than 5 are there.
+- Kind: a random roll below 0.5 gives a skeleton (`EntitySkeleton`), else a bat (`EntityBat`). Position: (x + 0.5, y + 0.5, z + 0.5) of the grave's block, yaw random 0 to 360, pitch 0. Spawned only when the new mob's `getCanSpawnHere` (the vanilla rule) is true.
+- **Port cap (policy 2)**: as the code is written, bats are not `IMob`, so they never count against the 5: bats accumulate without a limit. The port counts bats in the same box with the same 5 limit. (Whether `EntityBat` implements `IMob` in 1.7.10 is not checked here; the port counts them either way.)
+- Port: `block_entity_tick` (server listen) and `level_spawn_entity`.
+
+## Grave placement: the search for a place
+
+Start, `GraveCallable` constructor (line 243-254): the player's position is floored: X = floor(x), Y = floor(y), Z = floor(z), taken at the moment of death (the drops event), not at the callback.
+
+`findLocation` (line 360-370):
+1. **Polite pass**: `findLocation(world, player, POLITE)` (line 342-358) with the search below and the checker `POLITE` (line 67-72). If it finds a cell, use it.
+2. **Brutal pass**: only when the polite pass found nothing and `destructiveGraves` is on (default off). The checker `BRUTAL` (line 73-78).
+3. Otherwise no location: the grave is not placed (see "No place found").
+
+Search (line 342-358):
+- Y is first clamped into the height limits: `limitedPosY = min(max(posY, minGraveY), maxGraveY)`: the default limits are 6 and 249. So a death below 6 (in the void) starts at y = 6, and a death above 249 starts at y = 249.
+- The search size is `graveSpawnRange / 2` (integer division; default 10 gives 5). The cells are all (dx, dy, dz) with each of dx, dy, dz from -size to +size: 11 x 11 x 11 = 1331 cells at the default.
+- Order (`SearchOrder`, `SEARCH_COMPARATOR`, line 52-65 and 431-455): by the sum |dx| + |dy| + |dz| ascending (nearest first, a diamond); ties by the largest of |dx|, |dy|, |dz| first. The list is sorted once per size and cached (`getSearchOrder`, line 80-86).
+- Each cell: y = limitedPosY + dy; the cell is skipped when y is above maxGraveY or below minGraveY. Else x = posX + dx, z = posZ + dz, and the checker runs on (x, y, z).
+- Cells are never searched above or below the height limits: the search is a cube clipped to 6..249 (default), in the player's own dimension. No special case for other dimensions (the nether, the end): the same 6..249 limit applies there; whether those dimensions' heights differ is not checked.
+
+`POLITE` (line 415-426, the shared checker): the cell must be loaded (`world.blockExists`, a chunk exists), the player must be allowed to mine there (`canMineBlock`, the spawn protection and claim rule), and the block there must be air or replaceable (`isReplaceable`). Port: air or the engine's `canBeReplaced` (air, grass, water, snow layers; `block_state_replaceable`). Water is therefore a place: the grave replaces the water. Lava is not replaceable in the engine list, so lava is not a place in the polite pass. The original's `isReplaceable` for liquids is not checked.
+
+`BRUTAL` (line 73-78): the cell must be loaded and mineable, the block's hardness must be 0 or more (`getBlockHardness >= 0`: bedrock, hardness -1, is excluded, air at 0 is in), and there must be no tile entity at the cell (chests, furnaces, other mods' machines are excluded). Then the cell is replaced: what was there is not dropped (liquids and plants are removed as they are). Lava's and water's hardness are not checked here.
+
+"Void": a death below 6 is searched from y = 6 upward only (the cube's bottom is clamped to 6, see above); cells below 6 are never chosen.
+
+## Placement at the place (`trySpawnGrave`, `tryPlaceGrave`, `backupGrave`; line 311-379)
+
+1. The `GraveSpawnEvent` (API, not ported) gives the default: the found location (or none). Its default is "no cancel". Port: the same.
+2. No location: no grave (see "No place found").
+3. Base (`graveBase`, default true): when `canSpawnBase` is true for the cell one below (y - 1: loaded, air, mineable by the player), the cell one below is set to dirt (`Blocks.dirt`, no flags). So the grave stands on dirt, and its `onSoil` is true.
+4. The grave: `setBlock(grave, meta 0, flags 3)` at the location. If the tile entity is there: (a) if `backupGraves` (default true): the `grave` backup file is written first (a copy of the loot, see the store section; `Placed` true; `GraveLocation` = the cell); (b) the username is set to the player's name; (c) the loot is set into the grave (`setLoot`, a copy); (d) the death message is set (the cause and the day, below). Returns true.
+5. The tile entity missing: a warning and false. The block stays in the world without its tile entity: not checked what the original does with it. Then the stacks are dropped as below.
+
+The death message (`GraveCallable` constructor, line 250-252): the lang key `openblocks.misc.grave_msg` with the death cause (the player's last damage message component) and the day: the world time in days, `world.getWorldTime / 24000` formatted "%.1f", white, bold. The lang text is not checked (base). Port: the same two values; the text comes from the port's lang entry copied by `base-content`.
+
+The username (grave name) is the player's name (`gravestoneText`), or the event's override (API, not ported).
+
+## No place found, or the grave is not placed
+
+When `trySpawnGrave` returns false (no location, the event cancelled, or the tile entity missing), `run()` (line 382-408) does:
+1. If `backupGraves`: a fresh copy of the loot into a `grave` file with `Placed` false (no `GraveLocation`).
+2. Every loot stack (the `EntityItem`s of the loot list, not copies) is spawned into the world at its own position (the death spot, since the drops were at the player): `world.spawnEntityInWorld`.
+
+So with the backup on, the stacks are in the world and in the file (a copy: O1). With it off, the world only.
+
+If the callback finds the player or the world gone (both held by a weak reference, line 240-241): a warning, and **nothing is placed, spawned or stored: the stacks are lost** (original bug, policy 1). Port: the port holds the stacks strongly and, when the world is gone, there is nothing to put them into; the port must not lose them (see the port rule in "Every stack").
+
+## What stops a grave (every early exit, in order)
+
+`onPlayerDrops`, line 93-165. Each exit leaves the drops to vanilla unless stated.
+
+| # | Condition | Result |
+|---|---|---|
+| 1 | Client side | Nothing (the event runs on the server) |
+| 2 | Grave block not registered (`OpenBlocks.Blocks.grave == null`) | Nothing; vanilla drops |
+| 3 | Fake player (`FakePlayer`) | Nothing; vanilla drops |
+| 4 | Drops event cancelled (`event.isCanceled()`) | Nothing; warning; vanilla drops |
+| 5 | No drops (`drops` empty) | Nothing |
+| 6 | Game rule `keepInventory` on (`gameRules.getGameRuleBooleanValue("keepInventory")`) | Nothing; vanilla keeps the inventory. The death dump still runs (it is not gated by the rule) |
+| 7 | Game rule `openblocks:spawn_graves` off | Nothing; vanilla drops. The death dump still runs |
+| 8 | `GraveDropsEvent` (API) cancelled | Nothing; warning; vanilla drops |
+| 9 | Stacks left in the store list after the event: none | No grave (`graveLoot` empty); the DROP stacks drop as vanilla |
+| 10 | `requiresGraveInInv` on, the player not in creative, and no grave block item in the drops | **No grave; the stacks in the store list are lost** (original bug, see "Every stack") |
+| 11 | `requiresGraveInInv` on and a grave block item found | One grave block item is removed (from the store list first, then the drops); the grave goes ahead |
+| 12 | All the checks pass | The grave callback is scheduled for the next tick (line 156) |
+
+`requiresGraveInInv` (default false): the grave item is only "consumed" when the rule is on; in creative mode the rule is skipped (`player.capabilities.isCreativeMode`).
+
+`GraveDropsEvent` default (no listener, the port's rule): every stack is `STORE`. The API's `DELETE` (the stack is gone) and `DROP` (the stack is dropped as vanilla) are other mods' tools and are not ported.
+
+Game rules: `keepInventory` is the vanilla rule (`minecraft:keep_inventory` in the engine; `level_game_rule`). `openblocks:spawn_graves` is the mod's rule: declared and set to true on each world load when it is not set (`GameRuleManager`, base owns the declaration; port: `game_rule_bool` with default true). Read here: `level_game_rule_bool`.
+
+## Every stack: where it ends up (each path)
+
+Notation: "grave" = the grave's inventory; "world" = item entities in the world; "file" = a store file (a copy, see the store section). A file is a copy by design, so every path that writes one has a second copy; O1 says what the port does with them.
+
+| Path | Stacks end up in | Copies left in files | Port rule |
+|---|---|---|---|
+| A. Death, grave placed (default settings) | grave (once; the loot copies, the store-list items are not spawned) | `death` file (main 36, dump); `grave` file (main copy, Placed true) | grave once; files are records (O1) |
+| B. Death, grave placed, backup off | grave once | `death` file only | same |
+| C. No place found, backup on | world once (at the death spot) | `grave` file (Placed false) | world once; file a record (O1) |
+| D. No place found, backup off | world once | none | world once |
+| E. Tile entity missing after placement (step 5) | world once (the loot is dropped; the bare block stays in the original, not checked what it does) | `grave` file | world once; the port does not leave a bare grave block (conductor may confirm) |
+| F. Early exit 2 to 8, keepInventory, gamerule off, fake player | world once (vanilla drop) | `death` file if dumpStiffsStuff (not for fake players) | vanilla |
+| G. requiresGraveInInv, no grave item (exit 10) | **original: lost.** Port: world once, at the death spot, as vanilla | `death` file | fix (policy 1) |
+| H. requiresGraveInInv, grave item found, placed | grave once; one grave block item removed (not returned) | as A | the grave block item is the cost of the rule |
+| I. As H, but no place is found | world once (the loot); the consumed grave block item is **lost** (original). Port: the port drops one grave block item at the death spot with the loot | `grave` file | fix (policy 1) |
+| J. Callback finds the player or world gone (weak refs) | **original: lost.** Port: the callback holds the stacks itself (no weak references) and places or drops them; a stack is never discarded | none | fix (policy 1) |
+| K. Creative placer puts a grave down (`onBlockPlacedBy`) | grave holds a copy of the placer's 36 main stacks; the placer keeps theirs (doubled by design) | none | O2 |
+| L. Break the grave (any cause) | world once (the inventory, via `OpenBlock`); the block item: none | none | world once |
+| M. Shovel rob (`robGrave`) | world once (every stack); grave empty | none | world once |
+| N. `/ob_inventory restore` into a player | player's slots 0-35 once (overwrite; a stack already in the slot is **lost**, original); the file stays | the file | displaced stacks dropped at the player's feet (fix, policy 1); file rule O1 |
+| O. `/ob_inventory spawn` | world once per spawn (at the sender's block); the file stays | the file | O1 |
+| P. `/ob_inventory store` | file (a copy of the player's 36 main stacks; the player keeps them) | the file | a snapshot; O1 for restores |
+
+Armour is not in any store file: the store writes the 36 main slots only (`player.inventory`'s 36). Armour and the death drops reach the grave (path A) or the world (paths C to G) only. Restore does not put armour back.
+
+## The store on disk (`PlayerInventoryStore`)
+
+**When written**:
+- `death`: on the player's death, in the death dump (step 1 above; every death of a real player when `dumpStiffsStuff` is on, default true, even with keepInventory and grave off).
+- `grave`: in `tryPlaceGrave` (the grave is placed; `backupGraves` on, default true), or in `run()` when no grave is placed (`backupGraves` on).
+- `command`: on `/ob_inventory store`.
+
+**File name**: `inventory-<player>-<yyyy-MM-dd_HH.mm.ss>-<type>-<n>` plus `.dat` (`getNewDumpFile`, line 58-71). `<player>` is the player's name with each character that is not `A-Z a-z 0-9 _ -` replaced by `_` (`SAFE_CHARS`, applied in `storeInventory`). The date is the server's local time (`SimpleDateFormat`, the default zone; not checked whether the server uses UTC). `<type>` is `death`, `grave` or `command`. `<n>` starts at 0 and counts up until the name is free (a second death in the same second gets `-1`). The folder is the save's data folder (the world's map storage; the `.dat` suffix is the vanilla map-file rule, not checked further). Port: `world_data_files` (`horizon-mod-data/openblocks/`, copied and deleted with the save), the same names; the folder is the port's choice.
+
+**Contents** (gzipped NBT, `CompressedStreamTools`):
+- `Inventory`: the 36 main stacks, by slot (the grave's loot for `grave` files, a copy of the 36 main slots for the others). Null slots are not written.
+- `Created`: a long, milliseconds since the epoch. `Type`: the type string.
+- `PlayerName`, `PlayerUUID` (the UUID as text) for every file.
+- `Location` (`death` and `command` files): the player's position as three doubles (`TagUtils.store`).
+- `SubInventories`: a compound; for other mods' sub-inventories, from the `InventoryEvent.Store` event (API, not ported: the port writes an empty compound). `grave` files have no `SubInventories`.
+- `grave` files: `PlayerLocation` (the position as ints, `TagUtils.store` of ints), `Placed` (boolean), and `GraveLocation` (the grave's cell, ints) only when placed.
+
+**Reading** (`loadInventories`, line 234-250; `loadInventoryTag`, line 192-207): the file is `inventory-` + the id with `inventory-` and `.dat` removed (`stripFilename`, case-insensitive). A missing or unreadable file gives a warning and no data. A file with no `Inventory` tag gives no main inventory (the restore then reports success with nothing restored: a gap, see the command).
+
+**Listing** (`getMatchedDumps`, line 209-227): the names of the files in the folder that start with the typed text (with `inventory-` added when missing; the match is case-sensitive, the `inventory-` check is not). The name shown is the file name without `inventory-` and without the last 4 characters (`.dat`).
+
+## `/ob_inventory` (`CommandInventory`)
+
+- Name `ob_inventory`, no aliases. Usage (the text the command gives): `ob_inventory store <player> OR ob_inventory restore <player> <file without 'inventory-' and '.dat'> OR ob_inventory spawn <file without 'inventory-' and '.dat'> [<sub_inventory OR 'main'>, [<index of item>]]`.
+- **Who may use it**: `canCommandSenderUseCommand(4, "ob_inventory")`: permission level 4 (the op level 4, and the console). Port: `register_commands` with the usage and level 4 (`Command::op`), `run_mod_command` to run it.
+- Arguments (`args` includes the sub-command word): wrong counts give a syntax error (the usage).
+
+| Sub-command | Args | What it does | Replies (lang keys) |
+|---|---|---|---|
+| `store <player>` | exactly 2 | The player's 36 main stacks to a `command` file (a copy; the player keeps them) | `openblocks.misc.stored_inventory` with the absolute path; on failure `openblocks.misc.cant_store` with the name |
+| `restore <player> <file>` | exactly 3 | The file's 36 main stacks into the player's main slots 0-35 by index, overwriting; the sub-inventories `Load` event (API, none here). Returns "restored" even when the file has no main inventory (gap) | `openblocks.misc.restored_inventory` with the name; on failure (no player, no file, unreadable, or exception) `openblocks.misc.cant_restore_player` with the name |
+| `spawn <file> [target] [index]` | 2 to 4 (the sub-command word included in the count: `spawn` plus 1 to 3) | Loads the file. `target` is `main` (the default) or a sub-inventory key. `index` is a slot number; with it, only that slot's stack is dropped, else every stack of the target. Each stack is dropped in the world at the sender's block position (`BlockUtils.dropItemStackInWorld`). No success message | errors: `openblocks.misc.cant_restore_inventory` (no file, or no main inventory), `openblocks.misc.invalid_sub_inventory` (no such key), `openblocks.misc.invalid_index` (not a number), `openblocks.misc.empty_slot` (the slot is empty) |
+
+- Player argument: `CommandUtils.getPlayer` (the named player must be online; the exact error text is not checked).
+- `spawn`'s index: a negative or too-large index is not checked in the original (an uncaught array error on the main inventory: the port returns the empty-slot error instead).
+- Tab completion (line 172-216): arg 1 completes the sub-commands (`store`, `restore`, `spawn`); for `store` and `restore`, arg 2 completes player names; `restore` arg 3 completes the store files; `spawn` arg 2 completes the store files, and arg 3 completes `main` plus the file's sub-inventory keys.
+- Usernames (`isUsernameIndex`, line 218-220): argument index 1 is a player name for every sub-command except `spawn`.
+- Duplicates (O1): `restore` and `spawn` leave the file as it is, so running either again gives the same stacks again. `store` is a snapshot.
+
+## Port rules (decided here; the conductor may change them)
+
+- **Stacks once (policy 1)**: every stack of paths G, I, J and N's displaced stacks is kept (see the table). A stack is never dropped twice and never lost.
+- **Store files (O1, open)**: a store file's stacks exist in the file and also in the grave, the world or the player. Restoring or spawning them again doubles them. Recommended: `restore` and `spawn` take the stacks out of the file (each stack leaves the file once) and `store` stays a snapshot. The conductor decides; until then the port follows the recommendation.
+- **Creative grave (O2, open)**: the copy into a creative placer's grave is kept (creative mode gives items freely, so no item comes from outside the game). Recommended: keep, and say so in the spec's notes.
+- **Skeletons**: the 5-mob cap counts hostile mobs and bats (port cap, above).
+- **Death dump and grave backup are records** (not spawned, not restorable as live items without O1).
+
+## Hooks (for the engine)
+
+Feature names from `make hook-find` (the rule: engine features already found are not gaps).
+
+- Death dump: `living_death` (the death before the drops; read the player's main stacks, write `world_data_files`).
+- Drops: `living_drops` (server cancel: the whole drop list, nothing spawned until it returns; the grave takes the store list, the rest are the drops).
+- Next-tick callback: `server_tick` (listen): a queue of the placements, run at the next tick (the port's delayed action; the engine has no delayed-callback hook: `delayed` finds nothing, so the queue is the port's own).
+- Store: `world_data_files`, `world_dir` (the folder), `player_inventory` (read the 36 main stacks).
+- Game rules: `level_game_rule` (`keep_inventory`), `game_rule_bool` (declare `openblocks:spawn_graves`, default true), `level_game_rule_bool` (read it).
+- Grave placement: `set_placed_by`, `neighbor_changed`, `block_entity`, `block_entity_tick` (skeletons), `block_state_replaceable` (polite test), `chunk_loaded` (blockExists), `player_is_creative`, `player_is_fake`.
+- Break and rob: `block_drops` (server cancel), `drop_at` (host: a stack at a block's middle), `use_without_item` (the message), `use_item_on_block` (the shovel rob), `level_set_weather` (the curse), `play_level_sound_at_position` (the rob sound), `block_entity_data` (save).
+- Spawns: `level_spawn_entity` (skeleton, bat, item entities), `item_spawn` (listen).
+- Explosion: `block_state_explosion_resistance` (2000).
+- Drawing: `block_entity_submit` with `BlockEntityDrawContext` (`model_part`, `kept_model`, `rotate_about`).
+- Command: `register_commands`, `run_mod_command`, `player_command`, `console_command` (the sender).
+
+## Gaps for the engine (follow-ups)
+
+- `horizon: text on a block entity` (the grave's name): three wordings found nothing (`text`, `block entity text`, `label`); `drawn_text` is for the Tab list, the sidebar and text displays only.
+- `horizon: a tool-class test for an item` (shovel): `tool class` and `shovel tag` find nothing. The port uses the item tag `minecraft:shovels`; the engine needs a test for an item's tag (not checked which exists).
+- `horizon: write a player's main inventory slot` (restore): `set slot` finds only the screen's slot and the selected slot.
+- `horizon: a server system message to one player` (the death message, the `/ob_inventory` replies): `system message` finds only the client's `chat_line`; `component message` nothing else.
+
+## Mod-level notes
+
+- The grave has no recipe: `Config.java` has no reference to the grave (`java-find` of `grave` names no Config line). It comes from death, the creative tab and `/give`-style commands only.
+- Creative tab: the grave is in `tabOpenBlocks` (base's list).
+
+## For base
+
+What base's shared files must carry (read by `base-content` and `base-textures`):
+
+- Display names (en_us): the block `grave` (the lang key `tile.openblocks:grave` or the block's name in the jar: not checked, copy the original's).
+- Lang texts of the messages this group sends (not checked; copy the original's lang file): `openblocks.misc.grave_msg` (the death message, with the cause and the day), `openblocks.misc.stored_inventory`, `openblocks.misc.cant_store`, `openblocks.misc.restored_inventory`, `openblocks.misc.cant_restore_player`, `openblocks.misc.cant_restore_inventory`, `openblocks.misc.invalid_sub_inventory`, `openblocks.misc.invalid_index`, `openblocks.misc.empty_slot`.
+- Textures (asset map, jar names not checked): `assets/openblocks/textures/models/grave.png` (texture size 128 x 32, the model's texture).
+- Sounds: `openblocks:grave.rob` (the rob sound; the sound file is in the jar, name not checked).
+- Tags: the item tag `minecraft:shovels` (base's tag file, for the shovel test). Not in any ticket of this group.
+- Game rule: `openblocks:spawn_graves` declared with default true (base owns the declaration; `GameRuleManager`, line 7-23).
+- Creative tab: the grave block item, placed in `tabOpenBlocks` in base's order.
+- Config table: the death keys are in base's table already (rows `debug/gravesDebug` to `graves/requiresGraveInInv`, `graves/canSpawnBase`, `graves/minimalPosY`, `graves/maximalPosY`, and `additional/dumpDeadPlayersInventories`). Nothing to add.
+
+## Conductor's answers (they win over the open questions above)
+
+- O1: the store on disk is a backup for operators. `/ob_inventory restore` and `spawn` make copies and leave the file, as in the original (an operator's command, like /give). `restore` puts what lay in a slot back into the inventory or drops it at the player: nothing is overwritten and lost.
+- O2: a grave placed in creative mode holds a copy of the placer's main inventory, as in the original.
+- `requiresGraveInInv` on and no grave carried: the items drop as they would without the mod (the original deletes them; policy: fixed).
+- The grave is placed in the same server tick or the next with owned data, never by a weak reference; no place found, or the placing fails: every stack drops where the player died, the used grave item too.
+- Engine: text on a block entity is `BlockEntityDrawContext::text`; a player's slot is `player_set_inventory_slot`, `player_inventory_slots`; a line to one player is `rekkit_hooks::game::Game::native_chat`, a command answers through its own source; a shovel is the item tag `minecraft:shovels`.
+- Heights: `minimalPosY` 6 and `maximalPosY` 249 were chosen for a world from 0 to 255. The port's defaults are the same distances from today's bottom and top: -58 and 313.

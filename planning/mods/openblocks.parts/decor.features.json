@@ -29,12 +29,12 @@
       "group": "decor",
       "attributes": [
         "L1: registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)",
-        "L3: material iron; not a redstone conductor; inverted items show the tooltip for inverted",
+        "L3: material iron; inverted items show the tooltip for inverted",
         "L3: active = powered XOR inverted; an active block has an empty selection box and no model; an inactive one is an ordinary cube with texture sky_inactive",
         "L4: a redstone signal to the block flips it: a neighbour update schedules a tick one tick later, the tick writes the powered bit; the state follows the signal",
         "L3: recipe: 6 normal from glass, ender eye and end stone in the shape geg / gsg / geg",
         "L3: recipe: normal and inverted flip with a redstone torch (shapeless, both ways)",
-        "L3: the active sky shows the world's sky through a hole: no engine hook for this (gap, follow-up horizon)"
+        "L3: the active sky shows the world's sky through it: a mod pipeline writes depth at RenderLevelStage::AfterSky with alpha 0 (no engine gap)"
       ]
     },
     {
@@ -49,9 +49,9 @@
         "L1: 25 kinds kept as a component of the item (NBT entity = trophy name); the block's trophy is read on placement, default PigZombie",
         "L3: collision box 0.2..0.8 wide and 0.8 tall; selection box to 1.0 tall; not opaque",
         "L3: picking the block or harvesting it gives the trophy item back, with the current cooldown in the item's NBT; normal drops suppressed",
-        "L3: each kind draws its mob's model at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing",
+        "L3: each kind draws its mob as boxes with the vanilla mob texture at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing",
         "L4: click (server) plays the mob's living sound and runs the kind's behaviour when the cooldown is zero; the cooldown is set to the behaviour's return value",
-        "L3: each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton, gap), ender pearl (enderman, gap), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
+        "L3: each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton, summon), ender pearl (enderman, summon), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
         "L4: the tick behaviour runs on the server every tick and counts the cooldown down to zero"
       ]
     },
@@ -67,9 +67,9 @@
         "L3: one input slot at (30, 30) in the screen; the player's inventory at y 90; the slot's item is kept in NBT",
         "L3: drawn as a standing piggy (10 boxes, texture textures/models/piggy.png) over the block; not opaque; no block model",
         "L3: the screen shows the mod name of the item's namespace, or Vanilla / Unknown; the authors line; both empty with no item",
-        "L3: the Donate button is drawn but never opens an address (groups decision 2 and the task's rule); open question on keeping it",
+        "L3: the Donate button stays at (31, 60), its text says that no address is opened, and clicking it does nothing",
         "L4: no web address is opened and no donation URL table is ported (DonationUrlManager and the donateUrl IMC are not ported)",
-        "L3: the optional loot entry (loot/donationStation, default off) is base's chest list"
+        "L3: the optional loot entry (loot/donationStation, default off) is decor's own: the setting and its chest entry"
       ]
     }
   ],
@@ -92,30 +92,30 @@
       "java": "openblocks.trophy.* (ITrophyBehavior and its 10 classes; TrophyHandler.Trophy enum)",
       "attributes": [
         "L3: item drop behaviour: chicken (egg, cooldown 10000), cow (leather, 20000), pig zombie (gold nugget, 20000), pig (porkchop, 20000), with a sound for the chicken",
-        "L3: creeper: explosion at the block, power 2.0; skeleton: arrow upward (gap: no arrow spawn host)",
+        "L3: creeper: explosion at the block, power 2.0, no block damage; skeleton: arrow upward, spawned with summon (Motion, Owner)",
         "L3: blaze: the player on fire for 4 seconds; cave spider: poison 200 ticks, amplifier 3; witch: blindness 70 ticks, amplifier 1, and a chat line",
-        "L3: enderman: an ender pearl thrown from the block (gap: no pearl spawn at a point with a velocity), cooldown 10",
+        "L3: enderman: an ender pearl owned by the player, spawned with summon (Owner, Motion) from the block centre, cooldown 10",
         "L3: squid: water in the player's head cell (air only), a sound in the Nether; mooshroom: 9 brown mushrooms in a 3 x 3 square where air; snowman: 9 snow layers with random 0..3 where air",
         "L4: every behaviour is bounded (no loop longer than the 3 x 3 square)"
       ]
     },
     {
       "id": "sky_see_through",
-      "name": "Active sky shows the world through it (stencil hole and sky draw)",
+      "name": "Active sky shows the world through it (mod pipeline at AfterSky)",
       "java": "openblocks.client.renderer.tileentity.TileEntitySkyRenderer and openblocks.client.StencilSkyRenderer",
       "attributes": [
-        "L4: needs a stencil or cut-out of the world that the engine does not have (gap, filed as follow-up horizon)",
-        "L3: until the gap is filed, an active sky draws nothing (empty box, no model)"
+        "L4: a mod pipeline with writes_depth() and nothing visible (alpha 0), drawn at RenderLevelStage::AfterSky: the world behind the active sky fails the depth test and the sky shows through",
+        "L3: an inactive sky is an ordinary cube with texture sky_inactive; the active sky's quads are drawn by the pipeline"
       ]
     },
     {
       "id": "donation_station_screen",
-      "name": "Donation Station screen (name, authors, disabled donate button)",
+      "name": "Donation Station screen (name, authors, donate button that opens nothing)",
       "java": "openblocks.client.gui.GuiDonationStation and openblocks.common.container.ContainerDonationStation",
       "attributes": [
         "L3: 176 x 172 screen; mod name label (55, 31) width 100; authors label (55, 42) width 200, scale 0.5; donate button (31, 60) 115 x 13",
         "L3: one input slot at (30, 30) and the player inventory at y 90",
-        "L3: the donate button opens no address in the port"
+        "L3: the donate button stays and says that no address is opened; clicking it does nothing"
       ]
     }
   ],

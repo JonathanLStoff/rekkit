@@ -201,3 +201,9 @@ Shared files that base owns (the data tickets do not edit them):
 2. The follow task's teleport: vanilla 1.7.10 `EntityAIFollowOwner` is not in this dump. Its distance and teleport rule is "not checked"; the port states it after checking the vanilla class.
 3. Sound and particle ids: the port's ids for `random.pop`, `random.chestopen` and `portal` are base's choice.
 4. The item's special look (inventory size from the stack tag): depends on `GenericInventory.readFromNBT`, not in this dump.
+
+## Conductor's answers (they win over the open questions above)
+
+- `func_70903_f(true)` is `setTamed(true)`, not sitting: the luggage follows its owner from the start.
+- Never despawning, the invulnerable item and the owner: see "Engine features already found" in openblocks.names.md; no engine gap.
+- In the game the mob's id is `openblocks:luggage_mob`; the item keeps `openblocks:luggage`.

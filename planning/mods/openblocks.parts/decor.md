@@ -6,7 +6,7 @@ Port ids (base's list, `openblocks.parts/base.md`): `flag`, `sky`, `trophy`, `do
 
 Colour and variant items (decision 6): flag keeps its 16 colours as block state, trophy keeps its 25 kinds as a component, sky keeps normal and inverted as state. One id each; the item list shows every variant (see each block).
 
-Not checked in this part: display names (the jar's `en_US.lang`, base copies them), the mob skins and model parts of the 25 trophies, the GUI texture file, the fog colour's value at run time.
+Not checked in this part: display names (the jar's `en_US.lang`, base copies them), the mob skins' texture file names of the 25 trophies (vanilla mob textures; the trophy tickets find them), the GUI texture file, the fog colour's value at run time.
 
 ### flag
 - Class `BlockFlag` (extends `OpenBlock`), tile entity `TileEntityFlag` (extends `SyncedTileEntity`, no tick: `canUpdate` false), item `ItemFlagBlock` (extends `ItemOpenBlock`). Registry `flag`, textureName `[none]`; the block's icon is vanilla `planks_oak` (`func_149651_a`).
@@ -32,7 +32,7 @@ Not checked in this part: display names (the jar's `en_US.lang`, base copies the
 - Power (`func_149695_a`, neighbour update, server): if the block's powered state (`hasNeighborSignal`, the powered bit, value 2) differs from the powered bit of the stored state, it schedules a tick 1 tick later. The tick (`func_149674_a`) writes powered | inverted with flags 3 (no other effect). So one redstone signal turns the block active (or inactive when inverted), and the state follows the signal with one tick of delay.
 - Map colour (`func_149635_D`): the client's fog colour (`RenderUtils.getFogColor`). Not checked in the engine: see open questions.
 - Tile entity: `shouldRenderInPass` for both passes; render distance 65536 (always drawn); no tick.
-- Renderer, active (`TileEntitySkyRenderer`): when active, draws a cube the size of the block in the fog colour, and cuts a stencil hole in the world with the stencil bit it allocates from a pool (`StencilSkyRenderer` then draws the sky behind it, once per frame, with the fog set up at -1). The hole lets the sky show through the block. Port: gap, see below.
+- Renderer, active (`TileEntitySkyRenderer`): when active, draws a cube the size of the block in the fog colour, and cuts a stencil hole in the world with the stencil bit it allocates from a pool (`StencilSkyRenderer` then draws the sky behind it, once per frame, with the fog set up at -1). The hole lets the sky show through the block. Port: no gap. A mod pipeline with `writes_depth()` and nothing visible (alpha 0), its quads drawn at `RenderLevelStage::AfterSky` (names.md facts): the world behind it fails the depth test and the sky shows through. Its drawing is ticket `decor-sky-draw`.
 - Item variants: normal (meta 0) and inverted (meta 1); the creative list shows both (`ItemSkyBlock.getSubItems`).
 - Recipes (Config.java 602-611):
   - normal x6: shaped `geg` / `gsg` / `geg`: `g` = `c:glass/colorless` (`blockGlassColorless`), `e` = `minecraft:ender_eye` (`field_151061_bv`), `s` = `minecraft:end_stone` (`field_150377_bs`).
@@ -50,7 +50,7 @@ Not checked in this part: display names (the jar's `en_US.lang`, base copies the
   - Harvest (`suppressNormalHarvestDrops` true): drops the trophy item with the current cooldown written into its NBT. Pick block gives the trophy item. So a trophy keeps its cooldown when it is picked up and placed again (the classic behaviour, not a dupe: the item comes back once).
 - Item (`ItemTrophyBlock`): the stack holds NBT `entity` = trophy name. Display name: `entity.<Trophy>.name` inside the item's name key `…entity.name` (base's lang).
 - Renderer (`TileEntityTrophyRenderer`): if a trophy is set, draws the mob's own model at the block centre: translate y + vertical offset + 0.2, turn by the facing angle, scale by the trophy's scale, then the mob's renderer is called on a dummy entity of that type (the mob's skin and model come from the mob). Item renderer (`ItemRendererTrophy`): draws the block in the inventory (`getInventoryRenderMetadata(0)`), then the trophy model at (0, -0.5, 0) turned 270 degrees; in hand the item is moved to (0.5, 0.7, 0.5) first.
-- Port: the mob models are per-mob content (25 model part sets, not checked here), drawn by `block_entity_submit` with `model_part` (`BlockEntityDrawContext`). Per trophy: the scale and offset of the table below.
+- Port: no engine host draws a living mob's model in the world (`entity` draws living entities in GUI pixels only; `make hook-find` found no other). So each trophy's mob is boxes with the vanilla mob texture, drawn by `block_entity_submit` with `model` (`BlockEntityDrawContext`, one standalone model per kind; `rekkit_hooks::model_box` turns the boxes into quads). Per trophy: the scale and offset of the table below. Five ticket groups of five mobs write the boxes.
 
 Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown ticks returned on a click):
 
@@ -99,17 +99,19 @@ Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown tick
 - Container: one slot at (30, 30) for the input; the player's inventory at y 90.
 - Renderer: `ModelPiggy` (64 x 64, texture `textures/models/piggy.png`, the standing piggy of the block). Translate to (x + 0.5, y + 1.0, z + 0.5), turn 180 degrees around x, then turn by minus the facing angle around y. Piggy boxes (1/16 block per pixel, pivots in pixels): body 10 x 10 x 11 at (-5, 2, -5); head 7 x 7 x 3 at (-3.5, -2, -3) pivot (0, 4, -5); snout 4 x 4 x 1 at (-2, 0, -4), same pivot; two ears 3 x 3 x 1 with tilts (0.436, -0.052, ±0.611) at pivot (0, 4, -5); four legs 3 x 5 x 3 with pivots (-3, 11, 3), (-3, 11, -3), (3, 11, -3), (3, 11, 3) and tilts (0, 0, 0.122), (0, 0, 0.122), (0, 0, -0.227), (0, 0, -0.175); tail 1 x 3 x 2 pivot (0, 1, 5), turn (0, 0.262, 0.227).
 - GUI (`GuiDonationStation`): label with the mod name at (55, 31), width 100; authors label at (55, 42), width 200, scale 0.5, joined with `,`; a button at (31, 60), 115 x 13, text `Donate to the author`. Each frame: with an item in the slot, the mod name is the item's mod (its id's namespace, `ModIdentifier`), or `Vanilla / Unknown` when there is none; the authors come from the mod's metadata; with no item, all three are empty and the button is off. The button's click opens the mod's donation address (`DonationUrlManager`, through `Desktop.browse` or the confirm screen).
-- Port: the donation station opens no web address (groups decision). The screen keeps its layout: the name, the authors and the button; the button never opens anything. See open questions for the button and for the authors.
+- Port: the donation station opens no web address (groups decision). The screen keeps its layout: the name, the authors and the button. The button stays at (31, 60), 115 x 13, and its text says that no address is opened (decor's own lang key); clicking it does nothing. See open question 3 for the authors.
 - Donation URL table (`DonationUrlManager`, 40 mod ids to addresses, plus the `donateUrl` IMC at Config 421-431): not ported.
 - Recipe (Config.java 561-568): shaped, 1 donation station from `ppp` / `pcp` / `ppp`: `p` = `minecraft:porkchop` (`field_151147_al`), `c` = `c:chests/wooden` (`chestWood`).
-- Loot: `loot/donationStation` (`donationStationLoot`, default false): when on, a chest entry of one station, weight 2, min 1, max 1 (Config.java 561-567; the insert is base's loot list).
-- Settings: `loot/donationStation` (base's Config table).
+- Loot: `loot/donationStation` (`donationStationLoot`, default false): when on, a chest entry of one station, weight 2, min 1, max 1 (Config.java 561-567; the insert is decor's own: the donation_station ticket adds the chest entry through `loot_table_load` when the setting is on).
+- Settings: `loot/donationStation` is decor's own (base's table lists it under decor).
 
 ## Hooks and host calls (`make hook-find`)
 
 | Need | Hook or host call | Blocks |
 |---|---|---|
-| Draw a tile entity (flag cloth and pole, trophy mob, piggy, sky hole) | `block_entity_submit` (block_entity part, client); `model_part` and `block` (`BlockEntityDrawContext`) | flag, trophy, donation_station, sky (active) |
+| Draw a tile entity (flag cloth and pole, piggy) | `block_entity_submit` (block_entity part, client); `model_part` and `block` (`BlockEntityDrawContext`) | flag, trophy, donation_station |
+| Trophy mob boxes (standalone model under the block's pose) | `model` (host `BlockEntityDrawContext`), inside `block_entity_submit` | trophy |
+| Active sky: see-through and its cube | mod pipeline with `writes_depth()` at `RenderLevelStage::AfterSky` (names.md facts) | sky |
 | Draw distance of a tile entity | `block_entity_view_distance` (block_entity part, client; 64 unless answered) | sky (65536 in the original: always drawn; port answers large) |
 | Right click on a block with no tool (trophy click, flag turn) | `default_block_use` (block part, server; host `player_trigger_block_use` fires it) | trophy, flag |
 | Placement, the player's facing and the stored data | `set_placed_by` (block part, server); `on_block_placed_by` (item part) | flag (colour, angle), trophy (trophy name and cooldown from the stack) |
@@ -128,10 +130,7 @@ Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown tick
 | Chat line to a player (witch) | `player_hide_messages` (host, for hiding only); sending a line: not checked | trophy |
 | Random ticks of a block | none needed | none |
 
-Gaps, filed (follow-ups, not part of the first version):
-- `horizon: see-through block that shows the sky (stencil hole in the world, for the sky block)`: no host or hook for a stencil or cut-out of the world was found (`stencil`, `cut a hole`, `hide the world behind`, `see through sky`). The port draws the active sky as its empty box with no hole. Decision needed (open question 1).
-- `horizon: spawn an arrow or an ender pearl at a position with a velocity`: `spawn_projectile_from_rotation` spawns thrown items from the owner's eyes; no arrow spawn at a point, and no pearl at the block with a given velocity (Skeleton and Enderman trophies). Two follow-up lines or one: `horizon: spawn a projectile at a point with a velocity`.
-- Mob models per trophy: `block_entity_submit` with `model_part` draws parts; 25 part sets are content, not an engine gap.
+Gaps: none. The sky's see-through is the mod pipeline at `AfterSky` (names.md facts). The skeleton's arrow and the enderman's ender pearl are `summon` with their compound (`Motion`, `Owner`), as names.md says. The trophy mobs are standalone models (`model`), not an entity draw.
 
 ## Recipes (port terms)
 
@@ -161,12 +160,12 @@ Shared files that base owns (the decor data tickets do not edit them):
 - `mods/openblocks/asset-map.json`: flag textures `textures/models/flagpole.png`, `textures/models/flag.png`, block icon vanilla `planks_oak`; sky `sky_inactive`; donation station `donationstation` (block side), `textures/models/piggy.png`; trophy: the 25 mob skins (vanilla mob textures; not checked which files), the trophy block's own texture (not set in the Java, not checked); sounds `mob.chicken.plop`, `random.bow`, `random.fizz` (vanilla names) and the vanilla living sound of each mob.
 - Event handler: `TrophyHandler` (the `living_drops` handler) is decor's.
 
-## Open questions
+## Open questions (answered by the conductor, 2026-12-29)
 
-1. Sky: the original draws the world through a stencil hole for the active sky. No engine hook for it (gap above). Until it is filed, the active sky draws nothing (empty box, no model). Conductor: accept a follow-up or a simpler sky?
-2. Donation station: keep the button drawn and disabled (name and authors still shown), or drop the button? This part keeps it disabled, since it opens nothing.
-3. Donation station: authors and the mod name come from the item's namespace and the mod's metadata. The port has no mod metadata, so authors show empty. Accept?
-4. Trophy: arrow and ender pearl spawns at a point (gap above). Until it is filed, the skeleton and enderman clicks run their sound and cooldown only.
-5. Trophy mob models: 25 model part sets, content for the trophy ticket. Their skins are not checked here.
-6. Trophy: the creeper explosion's block damage (its last argument is false) is not checked; the port uses `level_explode` with the flags the contract states.
-7. Donation station loot insert lines (Config 563-567) are base's.
+1. Sky: answered, no engine gap. The active sky is drawn by a mod pipeline that writes depth at `RenderLevelStage::AfterSky` (alpha 0), so the world behind it fails the depth test and the sky shows through. Ticket `decor-sky-draw`.
+2. Donation station: answered. The button stays drawn at its place and size; its text says that no address is opened; clicking it does nothing (no address is ever opened).
+3. Donation station authors: still open. The mod name and authors come from the item's namespace and the mod's metadata; the port has no mod metadata, so the authors line shows empty. Conductor to accept or decide.
+4. Trophy arrow and ender pearl: answered, no gap. Both are spawned with `summon` (the skeleton's arrow with `Motion`, the enderman's pearl with `Owner` and `Motion`), as names.md says. Tickets `decor-trophy-behaviours-creeper-skeleton` and `decor-trophy-behaviours-enderman`.
+5. Trophy mob models: answered. `make hook-find` shows no world draw of a living mob (`entity` is GUI-only). Each mob is boxes with the vanilla texture, five mobs per model ticket (`decor-trophy-models-1` to `-5`); the drawing is `decor-trophy-draw`.
+6. Trophy creeper explosion: answered. The explosion breaks no blocks: the Java's last argument is false and was not read as block damage, so the port's `level_explode` does no block damage.
+7. Donation station loot: answered. The setting `loot/donationStation` and its chest entry are decor's own (ticket `decor-donation_station`).

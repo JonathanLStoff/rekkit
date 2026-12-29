@@ -1,0 +1,90 @@
+{
+  "blocks": [
+    {
+      "id": "grave",
+      "name": "Grave",
+      "java": "openblocks.common.block.BlockGrave + openblocks.common.tileentity.TileEntityGrave",
+      "attributes": [
+        "L1: registered as grave with its tile entity, default item block (the grave item), creative tab tabOpenBlocks",
+        "L1: not opaque, TESR-only render (no block model), four-direction rotation, not rotatable with the tool",
+        "L3: bounds 1 x 0.2 x 1 (collision and selection), hardness 1.0, resistance 2000, step sound stone, ground material",
+        "L3: drops no block item on break; breaking drops the tile entity's inventory once (OpenBlock)",
+        "L3: no entity destroys it (canEntityDestroy false)",
+        "L3: tile entity holds one GenericInventory of as many slots as the loot entries it was given; username, death message and onSoil are saved and synced",
+        "L3: onSoil is true only when the block below is dirt or grass; it changes the drawing only",
+        "L3: drawing: stone 12 x 15 x 2 at texture offset (64, 0) with a lean (-0.0743572, 0, 0.0371786 rad), at y 15.5 on soil or 16.5 off soil; floor 16 x 1 x 16 at (0, 0), on soil only; texture 128 x 32; name text scaled to at most 0.02, at (0.3, 0.36) on soil or (0.35, 0.34) off soil",
+        "L4: right click without a shovel shows the death message to the clicking player; the click is always used",
+        "L4: right click with a shovel (item tag minecraft:shovels) drops every stack once and clears the inventory; damages the shovel by 2 only when something dropped",
+        "L4: each robbery that drops something rolls graveSpecialAction (0.03): rain and thunder for 700 ticks, sound openblocks:grave.rob; the grave stays",
+        "L4: server tick roll, chance skeletonSpawnRate (0.002) per tick when not peaceful, spawns a skeleton (below 0.5) or a bat (else) at the grave's block centre when fewer than 5 hostile mobs are within 7 blocks on each side and the mob can spawn there; bats are capped too (port rule)",
+        "L4: set_placed_by: username is the held stack's custom name or the placer's name; a creative placer gets a copy of their 36 main stacks (open question O2)"
+      ]
+    }
+  ],
+  "items": [],
+  "entities": [],
+  "features": [
+    {
+      "id": "player_death",
+      "name": "Death drops and what stops a grave",
+      "java": "openblocks.common.PlayerDeathHandler#onPlayerDrops, tryConsumeGrave",
+      "attributes": [
+        "L1: death dump of the 36 main stacks to a death store file runs at LivingDeathEvent (HIGH) when dumpStiffsStuff is on (default true), for real players, even when no grave is made",
+        "L3: no grave when the server is client-side, the grave block is missing, the player is a fake player, the drops event is cancelled, the drop list is empty, keepInventory is on, or openblocks:spawn_graves is off: vanilla drops everything",
+        "L3: each drop is STORE by default (the API's DELETE and DROP are not ported); STORE stacks go to the grave, DROP stacks drop as vanilla",
+        "L4: requiresGraveInInv (default false, creative exempt): one grave block item is taken from the store list or the drops; without one the STORE stacks are lost in the original (port: dropped at the death spot, policy 1)",
+        "L4: the grave is placed one tick later from a callback holding the death position (floored), the stacks (no weak references in the port)"
+      ]
+    },
+    {
+      "id": "grave_search",
+      "name": "Grave place search",
+      "java": "openblocks.common.PlayerDeathHandler#findLocation, POLITE, BRUTAL, SearchOrder",
+      "attributes": [
+        "L3: the start Y is clamped to 6..249 (minGraveY, maxGraveY); cells outside that band are skipped",
+        "L3: search cube of half-size graveSpawnRange/2 (default 5: 11 x 11 x 11 = 1331 cells) around the floored player X and Z, sorted by |dx|+|dy|+|dz| ascending, ties by largest max(|dx|,|dy|,|dz|) first",
+        "L3: polite test: loaded, mineable by the player, and air or replaceable (port: the engine's canBeReplaced: air, grass, water, snow layers; lava is not)",
+        "L4: destructiveGraves (default false) adds a second pass: loaded, mineable, hardness 0 or more (bedrock out), no tile entity; any such block is replaced and not dropped",
+        "L4: base: with graveBase (default true) and air one below, the cell below becomes dirt; the grave then stands on soil",
+        "L4: no place: the backup file (Placed false) is written and every loot stack is spawned in the world at its own position; with the rule of a lost callback (weak refs) fixed in the port"
+      ]
+    },
+    {
+      "id": "player_inventory_store",
+      "name": "Dead players' inventory store on disk",
+      "java": "openblocks.common.PlayerInventoryStore",
+      "attributes": [
+        "L1: store files are written as gzipped NBT in the save's data folder (port: world_data_files, horizon-mod-data/openblocks/), name inventory-<player>-<yyyy-MM-dd_HH.mm.ss>-<type>-<n>.dat, <n> from 0 up to a free name",
+        "L3: types death (LivingDeathEvent dump, when dumpStiffsStuff), grave (the placed or unplaced grave backup, when backupGraves, default true) and command (/ob_inventory store)",
+        "L3: contents: Inventory (36 main stacks; grave files hold the loot), Created (ms), Type, PlayerName, PlayerUUID; death and command files add Location (doubles) and SubInventories (empty in the port); grave files add PlayerLocation (ints), Placed, and GraveLocation when placed",
+        "L3: armour is never stored; the store is a copy and removes nothing",
+        "L4: restore and spawn read a file by its id (the name without inventory- and .dat); a missing file gives an error to the command, a file with no Inventory tag restores nothing and still reports success (the port reports it)",
+        "L4: open question O1: stacks in a store file exist again in the grave, world or player; restore and spawn must take them out of the file (recommended) so each stack exists once"
+      ]
+    },
+    {
+      "id": "inventory_command",
+      "name": "Command /ob_inventory",
+      "java": "openblocks.common.CommandInventory",
+      "attributes": [
+        "L1: name ob_inventory, no aliases, permission level 4 (operators and the console), usage text as in the original",
+        "L3: store <player> (2 args): a command file of the player's 36 main stacks; reply openblocks.misc.stored_inventory with the path, else cant_store",
+        "L3: restore <player> <file> (3 args): main stacks into slots 0 to 35 by index, overwriting (port: a displaced stack is dropped at the player's feet, policy 1); reply restored_inventory, else cant_restore_player",
+        "L3: spawn <file> [main or sub-inventory key] [slot index] (2 to 4 args): drops the chosen stacks at the sender's block; no success reply; errors cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot",
+        "L4: tab completion: sub-commands, player names (store, restore arg 2), store files (restore arg 3, spawn arg 2), main plus sub-inventory keys (spawn arg 3); the username is argument 1 for every sub-command except spawn",
+        "L4: open question O1: restore and spawn may be run again and give the same stacks again"
+      ]
+    },
+    {
+      "id": "game_rule_spawn_graves",
+      "name": "Game rules and settings for graves",
+      "java": "openblocks.common.GameRuleManager#GameRule.SPAWN_GRAVES, openblocks.common.PlayerDeathHandler (Config reads)",
+      "attributes": [
+        "L1: openblocks:spawn_graves declared as a boolean game rule, default true, set on each world load when not set (base declares it, death reads it)",
+        "L3: keepInventory (minecraft:keep_inventory) on: no grave and no drops; the death dump still runs",
+        "L3: settings: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249, dumpStiffsStuff true"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

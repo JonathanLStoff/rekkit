@@ -129,7 +129,22 @@
    "original": "grave",
    "java": "BlockGrave",
    "tile_entity": "TileEntityGrave",
-   "group": "death"
+   "group": "death",
+   "attributes": [
+    "L1: registered as grave with its tile entity, default item block (the grave item), creative tab tabOpenBlocks",
+    "L1: not opaque, TESR-only render (no block model), four-direction rotation, not rotatable with the tool",
+    "L3: bounds 1 x 0.2 x 1 (collision and selection), hardness 1.0, resistance 2000, step sound stone, ground material",
+    "L3: drops no block item on break; breaking drops the tile entity's inventory once (OpenBlock)",
+    "L3: no entity destroys it (canEntityDestroy false)",
+    "L3: tile entity holds one GenericInventory of as many slots as the loot entries it was given; username, death message and onSoil are saved and synced",
+    "L3: onSoil is true only when the block below is dirt or grass; it changes the drawing only",
+    "L3: drawing: stone 12 x 15 x 2 at texture offset (64, 0) with a lean (-0.0743572, 0, 0.0371786 rad), at y 15.5 on soil or 16.5 off soil; floor 16 x 1 x 16 at (0, 0), on soil only; texture 128 x 32; name text scaled to at most 0.02, at (0.3, 0.36) on soil or (0.35, 0.34) off soil",
+    "L4: right click without a shovel shows the death message to the clicking player; the click is always used",
+    "L4: right click with a shovel (item tag minecraft:shovels) drops every stack once and clears the inventory; damages the shovel by 2 only when something dropped",
+    "L4: each robbery that drops something rolls graveSpecialAction (0.03): rain and thunder for 700 ticks, sound openblocks:grave.rob; the grave stays",
+    "L4: server tick roll, chance skeletonSpawnRate (0.002) per tick when not peaceful, spawns a skeleton (below 0.5) or a bat (else) at the grave's block centre when fewer than 5 hostile mobs are within 7 blocks on each side and the mob can spawn there; bats are capped too (port rule)",
+    "L4: set_placed_by: username is the held stack's custom name or the placer's name; a creative placer gets a copy of their 36 main stacks (open question O2)"
+   ]
   },
   {
    "id": "flag",
@@ -198,7 +213,9 @@
     "L3: each kind draws its mob's model at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing",
     "L4: click (server) plays the mob's living sound and runs the kind's behaviour when the cooldown is zero; the cooldown is set to the behaviour's return value",
     "L3: each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton, gap), ender pearl (enderman, gap), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
-    "L4: the tick behaviour runs on the server every tick and counts the cooldown down to zero"
+    "L4: the tick behaviour runs on the server every tick and counts the cooldown down to zero",
+    "L3: each kind draws its mob as boxes with the vanilla mob texture at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing",
+    "L3: each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton, summon), ender pearl (enderman, summon), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
    ]
   },
   {
@@ -589,7 +606,9 @@
     "L3: the screen shows the mod name of the item's namespace, or Vanilla / Unknown; the authors line; both empty with no item",
     "L3: the Donate button is drawn but never opens an address (groups decision 2 and the task's rule); open question on keeping it",
     "L4: no web address is opened and no donation URL table is ported (DonationUrlManager and the donateUrl IMC are not ported)",
-    "L3: the optional loot entry (loot/donationStation, default off) is base's chest list"
+    "L3: the optional loot entry (loot/donationStation, default off) is base's chest list",
+    "L3: the Donate button stays at (31, 60), its text says that no address is opened, and clicking it does nothing",
+    "L3: the optional loot entry (loot/donationStation, default off) is decor's own: the setting and its chest entry"
    ],
    "item": "openblocks.common.block.BlockDonationStation (default item block)"
   },
@@ -706,7 +725,9 @@
     "L4: a redstone signal to the block flips it: a neighbour update schedules a tick one tick later, the tick writes the powered bit; the state follows the signal",
     "L3: recipe: 6 normal from glass, ender eye and end stone in the shape geg / gsg / geg",
     "L3: recipe: normal and inverted flip with a redstone torch (shapeless, both ways)",
-    "L3: the active sky shows the world's sky through a hole: no engine hook for this (gap, follow-up horizon)"
+    "L3: the active sky shows the world's sky through a hole: no engine hook for this (gap, follow-up horizon)",
+    "L3: material iron; inverted items show the tooltip for inverted",
+    "L3: the active sky shows the world's sky through it: a mod pipeline writes depth at RenderLevelStage::AfterSky with alpha 0 (no engine gap)"
    ]
   },
   {
@@ -1198,14 +1219,6 @@
  ],
  "entities": [
   {
-   "id": "luggage",
-   "name": "Luggage",
-   "original": "Luggage",
-   "java": "EntityLuggage",
-   "entity_id": 702,
-   "group": "luggage"
-  },
-  {
    "id": "xp_orb_no_fly",
    "name": "XP Orb No Fly",
    "original": "XPOrbNoFly",
@@ -1371,7 +1384,15 @@
    "id": "inventory_command",
    "name": "/ob_inventory command",
    "java": "CommandInventory",
-   "group": "death"
+   "group": "death",
+   "attributes": [
+    "L1: name ob_inventory, no aliases, permission level 4 (operators and the console), usage text as in the original",
+    "L3: store <player> (2 args): a command file of the player's 36 main stacks; reply openblocks.misc.stored_inventory with the path, else cant_store",
+    "L3: restore <player> <file> (3 args): main stacks into slots 0 to 35 by index, overwriting (port: a displaced stack is dropped at the player's feet, policy 1); reply restored_inventory, else cant_restore_player",
+    "L3: spawn <file> [main or sub-inventory key] [slot index] (2 to 4 args): drops the chosen stacks at the sender's block; no success reply; errors cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot",
+    "L4: tab completion: sub-commands, player names (store, restore arg 2), store files (restore arg 3, spawn arg 2), main plus sub-inventory keys (spawn arg 3); the username is argument 1 for every sub-command except spawn",
+    "L4: open question O1: restore and spawn may be run again and give the same stacks again"
+   ]
   },
   {
    "id": "elevator_rules",
@@ -1395,19 +1416,40 @@
    "id": "player_death",
    "name": "Player death handler",
    "java": "PlayerDeathHandler",
-   "group": "death"
+   "group": "death",
+   "attributes": [
+    "L1: death dump of the 36 main stacks to a death store file runs at LivingDeathEvent (HIGH) when dumpStiffsStuff is on (default true), for real players, even when no grave is made",
+    "L3: no grave when the server is client-side, the grave block is missing, the player is a fake player, the drops event is cancelled, the drop list is empty, keepInventory is on, or openblocks:spawn_graves is off: vanilla drops everything",
+    "L3: each drop is STORE by default (the API's DELETE and DROP are not ported); STORE stacks go to the grave, DROP stacks drop as vanilla",
+    "L4: requiresGraveInInv (default false, creative exempt): one grave block item is taken from the store list or the drops; without one the STORE stacks are lost in the original (port: dropped at the death spot, policy 1)",
+    "L4: the grave is placed one tick later from a callback holding the death position (floored), the stacks (no weak references in the port)"
+   ]
   },
   {
    "id": "player_inventory_store",
    "name": "Player inventory store",
    "java": "PlayerInventoryStore",
-   "group": "death"
+   "group": "death",
+   "attributes": [
+    "L1: store files are written as gzipped NBT in the save's data folder (port: world_data_files, horizon-mod-data/openblocks/), name inventory-<player>-<yyyy-MM-dd_HH.mm.ss>-<type>-<n>.dat, <n> from 0 up to a free name",
+    "L3: types death (LivingDeathEvent dump, when dumpStiffsStuff), grave (the placed or unplaced grave backup, when backupGraves, default true) and command (/ob_inventory store)",
+    "L3: contents: Inventory (36 main stacks; grave files hold the loot), Created (ms), Type, PlayerName, PlayerUUID; death and command files add Location (doubles) and SubInventories (empty in the port); grave files add PlayerLocation (ints), Placed, and GraveLocation when placed",
+    "L3: armour is never stored; the store is a copy and removes nothing",
+    "L4: restore and spawn read a file by its id (the name without inventory- and .dat); a missing file gives an error to the command, a file with no Inventory tag restores nothing and still reports success (the port reports it)",
+    "L4: open question O1: stacks in a store file exist again in the grave, world or player; restore and spawn must take them out of the file (recommended) so each stack exists once"
+   ]
   },
   {
    "id": "luggage_drop",
    "name": "Luggage drop handler",
    "java": "LuggageDropHandler",
-   "group": "luggage"
+   "group": "luggage",
+   "attributes": [
+    "L1: active only when the luggage item exists",
+    "L3: a dropped luggage item with a tag is made invulnerable when it joins the world (no hook: gap)",
+    "L3: at expiry (6000 ticks) it gets 19880127 extra ticks and the expiry is cancelled (no hook to cancel: gap)",
+    "L3: a recipe luggage has no tag and expires as any item; a mob's luggage always has one"
+   ]
   },
   {
    "id": "bucket_whitelist",
@@ -1541,7 +1583,10 @@
     "L1: on every world load the rule openblocks:spawn_graves is added with value true when not already set",
     "L3: a world with the rule already set keeps its value",
     "L4: read by the grave code (death group)",
-    "L1: on every world load the rule openblocks:spawn_graves is set to true when not already set"
+    "L1: on every world load the rule openblocks:spawn_graves is set to true when not already set",
+    "L1: openblocks:spawn_graves declared as a boolean game rule, default true, set on each world load when not set (base declares it, death reads it)",
+    "L3: keepInventory (minecraft:keep_inventory) on: no grave and no drops; the death dump still runs",
+    "L3: settings: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249, dumpStiffsStuff true"
    ]
   },
   {
@@ -1747,7 +1792,9 @@
     "L3: blaze: the player on fire for 4 seconds; cave spider: poison 200 ticks, amplifier 3; witch: blindness 70 ticks, amplifier 1, and a chat line",
     "L3: enderman: an ender pearl thrown from the block (gap: no pearl spawn at a point with a velocity), cooldown 10",
     "L3: squid: water in the player's head cell (air only), a sound in the Nether; mooshroom: 9 brown mushrooms in a 3 x 3 square where air; snowman: 9 snow layers with random 0..3 where air",
-    "L4: every behaviour is bounded (no loop longer than the 3 x 3 square)"
+    "L4: every behaviour is bounded (no loop longer than the 3 x 3 square)",
+    "L3: creeper: explosion at the block, power 2.0, no block damage; skeleton: arrow upward, spawned with summon (Motion, Owner)",
+    "L3: enderman: an ender pearl owned by the player, spawned with summon (Owner, Motion) from the block centre, cooldown 10"
    ]
   },
   {
@@ -1756,7 +1803,9 @@
    "java": "openblocks.client.renderer.tileentity.TileEntitySkyRenderer and openblocks.client.StencilSkyRenderer",
    "attributes": [
     "L4: needs a stencil or cut-out of the world that the engine does not have (gap, filed as follow-up horizon)",
-    "L3: until the gap is filed, an active sky draws nothing (empty box, no model)"
+    "L3: until the gap is filed, an active sky draws nothing (empty box, no model)",
+    "L4: a mod pipeline with writes_depth() and nothing visible (alpha 0), drawn at RenderLevelStage::AfterSky: the world behind the active sky fails the depth test and the sky shows through",
+    "L3: an inactive sky is an ordinary cube with texture sky_inactive; the active sky's quads are drawn by the pipeline"
    ]
   },
   {
@@ -1766,7 +1815,8 @@
    "attributes": [
     "L3: 176 x 172 screen; mod name label (55, 31) width 100; authors label (55, 42) width 200, scale 0.5; donate button (31, 60) 115 x 13",
     "L3: one input slot at (30, 30) and the player inventory at y 90",
-    "L3: the donate button opens no address in the port"
+    "L3: the donate button opens no address in the port",
+    "L3: the donate button stays and says that no address is opened; clicking it does nothing"
    ]
   },
   {
@@ -1888,17 +1938,6 @@
    ]
   },
   {
-   "id": "luggage_drop_protection",
-   "name": "Luggage item never despawns on the ground (LuggageDropHandler)",
-   "java": "openblocks.common.LuggageDropHandler",
-   "attributes": [
-    "L1: active only when the luggage item exists",
-    "L3: a dropped luggage item with a tag is made invulnerable when it joins the world (no hook: gap)",
-    "L3: at expiry (6000 ticks) it gets 19880127 extra ticks and the expiry is cancelled (no hook to cancel: gap)",
-    "L3: a recipe luggage has no tag and expires as any item; a mob's luggage always has one"
-   ]
-  },
-  {
    "id": "luggage_special_form",
    "name": "Luggage special form (lightning)",
    "java": "openblocks.common.entity.EntityLuggage",
@@ -1926,6 +1965,67 @@
     "L3: sneak click (server): the item goes to the player's inventory only when it all fits; the mob is then removed",
     "L3: client sneak click: 50 portal particles at the top of the mob",
     "L4: the item form is the same whichever way it came back (use or pick up): no duplicate, no loss"
+   ]
+  },
+  {
+   "id": "death_drops",
+   "name": "Death drops and what stops a grave",
+   "java": "openblocks.common.PlayerDeathHandler#onPlayerDrops, tryConsumeGrave",
+   "attributes": [
+    "L1: death dump of the 36 main stacks to a death store file runs at LivingDeathEvent (HIGH) when dumpStiffsStuff is on (default true), for real players, even when no grave is made",
+    "L3: no grave when the server is client-side, the grave block is missing, the player is a fake player, the drops event is cancelled, the drop list is empty, keepInventory is on, or openblocks:spawn_graves is off: vanilla drops everything",
+    "L3: each drop is STORE by default (the API's DELETE and DROP are not ported); STORE stacks go to the grave, DROP stacks drop as vanilla",
+    "L4: requiresGraveInInv (default false, creative exempt): one grave block item is taken from the store list or the drops; without one the STORE stacks are lost in the original (port: dropped at the death spot, policy 1)",
+    "L4: the grave is placed one tick later from a callback holding the death position (floored), the stacks (no weak references in the port)"
+   ]
+  },
+  {
+   "id": "grave_search",
+   "name": "Grave place search",
+   "java": "openblocks.common.PlayerDeathHandler#findLocation, POLITE, BRUTAL, SearchOrder",
+   "attributes": [
+    "L3: the start Y is clamped to 6..249 (minGraveY, maxGraveY); cells outside that band are skipped",
+    "L3: search cube of half-size graveSpawnRange/2 (default 5: 11 x 11 x 11 = 1331 cells) around the floored player X and Z, sorted by |dx|+|dy|+|dz| ascending, ties by largest max(|dx|,|dy|,|dz|) first",
+    "L3: polite test: loaded, mineable by the player, and air or replaceable (port: the engine's canBeReplaced: air, grass, water, snow layers; lava is not)",
+    "L4: destructiveGraves (default false) adds a second pass: loaded, mineable, hardness 0 or more (bedrock out), no tile entity; any such block is replaced and not dropped",
+    "L4: base: with graveBase (default true) and air one below, the cell below becomes dirt; the grave then stands on soil",
+    "L4: no place: the backup file (Placed false) is written and every loot stack is spawned in the world at its own position; with the rule of a lost callback (weak refs) fixed in the port"
+   ]
+  },
+  {
+   "id": "death_store",
+   "name": "Dead players' inventory store on disk",
+   "java": "openblocks.common.PlayerInventoryStore",
+   "attributes": [
+    "L1: store files are written as gzipped NBT in the save's data folder (port: world_data_files, horizon-mod-data/openblocks/), name inventory-<player>-<yyyy-MM-dd_HH.mm.ss>-<type>-<n>.dat, <n> from 0 up to a free name",
+    "L3: types death (LivingDeathEvent dump, when dumpStiffsStuff), grave (the placed or unplaced grave backup, when backupGraves, default true) and command (/ob_inventory store)",
+    "L3: contents: Inventory (36 main stacks; grave files hold the loot), Created (ms), Type, PlayerName, PlayerUUID; death and command files add Location (doubles) and SubInventories (empty in the port); grave files add PlayerLocation (ints), Placed, and GraveLocation when placed",
+    "L3: armour is never stored; the store is a copy and removes nothing",
+    "L4: restore and spawn read a file by its id (the name without inventory- and .dat); a missing file gives an error to the command, a file with no Inventory tag restores nothing and still reports success (the port reports it)",
+    "L4: open question O1: stacks in a store file exist again in the grave, world or player; restore and spawn must take them out of the file (recommended) so each stack exists once"
+   ]
+  },
+  {
+   "id": "ob_inventory",
+   "name": "Command /ob_inventory",
+   "java": "openblocks.common.CommandInventory",
+   "attributes": [
+    "L1: name ob_inventory, no aliases, permission level 4 (operators and the console), usage text as in the original",
+    "L3: store <player> (2 args): a command file of the player's 36 main stacks; reply openblocks.misc.stored_inventory with the path, else cant_store",
+    "L3: restore <player> <file> (3 args): main stacks into slots 0 to 35 by index, overwriting (port: a displaced stack is dropped at the player's feet, policy 1); reply restored_inventory, else cant_restore_player",
+    "L3: spawn <file> [main or sub-inventory key] [slot index] (2 to 4 args): drops the chosen stacks at the sender's block; no success reply; errors cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot",
+    "L4: tab completion: sub-commands, player names (store, restore arg 2), store files (restore arg 3, spawn arg 2), main plus sub-inventory keys (spawn arg 3); the username is argument 1 for every sub-command except spawn",
+    "L4: open question O1: restore and spawn may be run again and give the same stacks again"
+   ]
+  },
+  {
+   "id": "grave_rules",
+   "name": "Game rules and settings for graves",
+   "java": "openblocks.common.GameRuleManager#GameRule.SPAWN_GRAVES, openblocks.common.PlayerDeathHandler (Config reads)",
+   "attributes": [
+    "L1: openblocks:spawn_graves declared as a boolean game rule, default true, set on each world load when not set (base declares it, death reads it)",
+    "L3: keepInventory (minecraft:keep_inventory) on: no grave and no drops; the death dump still runs",
+    "L3: settings: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249, dumpStiffsStuff true"
    ]
   }
  ],
