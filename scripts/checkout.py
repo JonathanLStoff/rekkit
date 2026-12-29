@@ -291,6 +291,13 @@ def playing(fn):
     return run
 
 
+def run(command: list[str]) -> int:
+    """Run a command with this one's output; its exit code."""
+    # Named, because Windows hands them to a windowed program (Horizon's launcher) only then: it would print nothing.
+    # which: Windows would otherwise find System32's bash (WSL) before Git's
+    return subprocess.run([shutil.which(command[0]) or command[0], *command[1:]], stdout=sys.stdout, stderr=sys.stderr).returncode
+
+
 def main() -> int:
     args = sys.argv[1:]
     if len(args) == 2 and args[0] == "path":
@@ -301,15 +308,14 @@ def main() -> int:
         return 0
     if len(args) > 3 and args[0] == "lock" and args[2] == "--":
         with machine_lock(args[1]):
-            # which: Windows would otherwise find System32's bash (WSL) before Git's
-            return subprocess.run([shutil.which(args[3]) or args[3], *args[4:]]).returncode
+            return run(args[3:])
     if len(args) > 2 and args[0] == "build" and args[1] == "--":
         with machine_lock("horizon"):
             give_way()
-            return subprocess.run([shutil.which(args[2]) or args[2], *args[3:]]).returncode
+            return run(args[2:])
     if len(args) > 2 and args[0] == "quiet" and args[1] == "--":
         with quiet():
-            return subprocess.run([shutil.which(args[2]) or args[2], *args[3:]]).returncode
+            return run(args[2:])
     print(__doc__, file=sys.stderr)
     return 2
 
