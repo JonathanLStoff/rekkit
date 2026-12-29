@@ -11,20 +11,30 @@ const BORDER: f64 = 0.1;
 /// The same for a fireball, which is easier to aim at.
 const FIREBALL_BORDER: f64 = 1.0;
 
-/// The entities, projectiles apart, that a look passes through.
-const NOT_PICKED: [&str; 11] = [
+/// The entities, projectiles and displays apart, that a look passes through.
+const NOT_PICKED: [&str; 8] = [
     "minecraft:area_effect_cloud",
-    "minecraft:block_display",
     "minecraft:evoker_fangs",
     "minecraft:experience_orb",
     "minecraft:eye_of_ender",
     "minecraft:item",
-    "minecraft:item_display",
     "minecraft:lightning_bolt",
     "minecraft:marker",
     "minecraft:ominous_item_spawner",
-    "minecraft:text_display",
 ];
+
+/// Whether `kind` is a display. The original knows none, and some are only the picture of a
+/// block in flight: the gun acts as if there were none.
+pub fn is_display(kind: &str) -> bool {
+    matches!(
+        kind,
+        "minecraft:block_display" | "minecraft:item_display" | "minecraft:text_display"
+    )
+}
+
+fn is_picked(kind: &str) -> bool {
+    !is_display(kind) && !NOT_PICKED.contains(&kind)
+}
 
 /// What a look ends at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -59,7 +69,7 @@ fn inside(point: [f64; 3], [low, high]: [[f64; 3]; 2], border: f64) -> bool {
 pub fn border(host: &dyn ServerHost, entity: EntityRef) -> Option<f64> {
     let kind = entity.kind(host)?.id(host);
     // The dragon itself is not hit, its parts are. They share its type.
-    if NOT_PICKED.contains(&kind.as_str()) || entity.is_multipart(host)? {
+    if !is_picked(&kind) || entity.is_multipart(host)? {
         return None;
     }
     if host.projectile(entity).is_none() || kind == "minecraft:shulker_bullet" {
@@ -138,6 +148,7 @@ pub fn can_grab(host: &dyn ServerHost, entity: EntityRef) -> bool {
 
 fn grabbable(kind: &str, living: bool, settings: &Settings) -> bool {
     match kind {
+        _ if is_display(kind) => false,
         // The dragon's parts have its type.
         "minecraft:painting" | "minecraft:ender_dragon" => false,
         "minecraft:player" if !settings.grab_players => false,
@@ -183,6 +194,20 @@ mod tests {
     fn nothing_is_not_a_block() {
         assert_eq!(nearest::<&str>(None, []), Target::Nothing);
         assert_eq!(nearest::<&str>(Some((WALL, 3.0)), []), Target::Block(WALL));
+    }
+
+    #[test]
+    fn displays_are_neither_seen_nor_taken() {
+        for kind in ["block_display", "item_display", "text_display"] {
+            let kind = format!("minecraft:{kind}");
+            assert!(!is_picked(&kind), "{kind}");
+            for mode in [EntityMode::Most, EntityMode::Living] {
+                assert!(!grabbable(&kind, false, &with_mode(mode)), "{kind}");
+            }
+        }
+        assert!(is_picked(FLYING_BLOCK));
+        assert!(is_picked("minecraft:pig"));
+        assert!(!is_picked("minecraft:item"));
     }
 
     #[test]

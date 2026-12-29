@@ -1,9 +1,10 @@
 //! A block in flight: the `gravrust_gun:block` entity.
 //!
-//! It is the block while it is out of the world: its state is synced, for the client draws
-//! it, and its block entity's data stays on the server. `take_block` makes one, its tick
+//! It is the block while it is out of the world: it carries its state, which `block_look`
+//! shows, and its block entity's data, which stays on the server. `take_block` makes one, its tick
 //! moves it and sets it down again.
 
+use crate::block_look;
 use crate::crossing;
 use crate::held::holding;
 use crate::settings::{BlockMode, settings};
@@ -83,7 +84,8 @@ static FLYING: AttachmentType<Flying> = AttachmentType {
 };
 
 /// The block state it carries, as a structure file has it: `Name`, and `Properties` if the
-/// block has any. Empty until it is set. The client has it too: its renderer reads it here.
+/// block has any. Empty until it is set. The client is sent it too, for a renderer once the engine
+/// asks one of a declared entity.
 pub static BLOCK_STATE: AttachmentType<Compound> = AttachmentType {
     namespace: "gravrust_gun",
     name: "block_state",
@@ -186,6 +188,7 @@ pub fn take_block(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> 
     });
     let entity = entity.ok()?;
     if entity.position(&*host).is_some() {
+        block_look::in_flight(entity, level);
         return Some(entity);
     }
     // Another mod kept it out of the world, which only shows now.
@@ -235,7 +238,9 @@ pub fn spawn_copy(
         }
     });
     // Another mod may have kept it out of the world, which only shows now.
-    copy.ok().filter(|copy| copy.position(&*host).is_some())
+    let copy = copy.ok().filter(|copy| copy.position(&*host).is_some())?;
+    block_look::in_flight(copy, level);
+    Some(copy)
 }
 
 /// Replaces the block in flight `entity` by one like it in the same `level`, the one in place, its
@@ -392,11 +397,15 @@ fn landing(block: &str, there: Option<&str>, replaceable: bool, survives: bool) 
     }
 }
 
-fn middle(feet: [f64; 3]) -> [f64; 3] {
+/// The middle of a block in flight whose feet are at `feet`.
+pub fn middle(feet: [f64; 3]) -> [f64; 3] {
     [feet[0], feet[1] + MIDDLE, feet[2]]
 }
 
 fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
+    if let Some(level) = entity.level(&*host) {
+        block_look::in_flight(entity, level);
+    }
     let uuid = entity.uuid(host);
     if uuid.is_some_and(crossing::frozen) {
         return;
@@ -639,10 +648,9 @@ fn read_stack(host: &dyn ServerHost, item: &Compound) -> Option<ItemStack> {
     Some(stack)
 }
 
-/// The block state `entity` carries, as the client got it from the server; None until then.
-pub fn carried_state(host: &dyn ClientHost, entity: EntityRef) -> Option<Compound> {
-    let states = host.query(&BLOCK_STATE).ok()?;
-    let state = states.get(AttachmentHolder::Entity(entity)).ok()??;
+/// The block state `entity` carries, as a structure file has it; None when it has none.
+pub fn carried(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Compound> {
+    let state = BLOCK_STATE.get(host, Holder::Entity(entity.id())).ok()?;
     (!state.is_empty()).then_some(state)
 }
 

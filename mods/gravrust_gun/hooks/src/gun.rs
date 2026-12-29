@@ -3,7 +3,7 @@
 use crate::flying_block::{ran_into_something, take_block};
 use crate::held::{Thrown, holding, measured_position};
 use crate::settings::settings;
-use crate::targeting::{Target, can_grab, look_target};
+use crate::targeting::{Target, can_grab, is_display, look_target};
 use gravity::rules::{block_allowed, fuel_cost, fuel_plan, launch_velocity};
 use mod_api::*;
 
@@ -347,7 +347,11 @@ fn entity_to_hold(
     entity: EntityRef,
 ) -> Option<EntityRef> {
     let held = entity_or_mount(living, living.vehicle(host), entity, entity.vehicle(host))?;
-    can_grab(host, entity).then_some(held)
+    // Something may ride a display, which is not to be held.
+    let on_display = held
+        .kind(host)
+        .is_some_and(|kind| is_display(&kind.id(host)));
+    (can_grab(host, entity) && !on_display).then_some(held)
 }
 
 /// `entity`, or its `mount` when it has one. None when `living` and `entity` ride one

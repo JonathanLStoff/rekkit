@@ -37,14 +37,6 @@ impl mod_api::Hooks for GravityGun {
         travel::register(r, ctx);
     }
 
-    fn register_entity_renderers(
-        &self,
-        _: &RegistrationContext,
-        event: &mut RegisterEntityRenderersEvent<'_>,
-    ) {
-        block_look::register_entity_renderers(event);
-    }
-
     fn register_configs(&self, _: HostSide<'_>, event: &mut RegisterConfigsEvent<'_>) {
         settings::register_configs(event);
     }
@@ -123,6 +115,15 @@ impl mod_api::Hooks for GravityGun {
         block_look::client_tick(host);
     }
 
+    fn render_non_living_pre(
+        &self,
+        _: &dyn ClientHost,
+        event: &mut RenderNonLivingPreEvent<'_>,
+    ) -> Flow {
+        block_look::render_non_living_pre(event);
+        Flow::Continue
+    }
+
     fn item_model_property(&self, _: &dyn ClientHost, event: &mut ItemModelPropertyEvent<'_>) {
         held_model::item_model_property(event);
     }
@@ -138,6 +139,8 @@ impl mod_api::Hooks for GravityGun {
     fn level_tick_post(&self, host: HostSide, event: &mut LevelTickPostEvent) {
         if let HostSide::Server(host) = host {
             hold::level_tick_post(host, event.level);
+            // After whatever moves the blocks in flight.
+            block_look::level_tick(host, event.level);
         }
     }
 
@@ -164,11 +167,22 @@ impl mod_api::Hooks for GravityGun {
         Flow::Continue
     }
 
+    fn entity_join_level(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityJoinLevelEvent<'_>,
+    ) -> Flow {
+        block_look::entity_join_level(host, event)
+    }
+
     fn entity_travel_to_dimension(
         &self,
         host: &mut dyn ServerHost,
         event: &mut EntityTravelToDimensionEvent<'_>,
     ) -> Flow {
+        if block_look::is_ours(event.entity) {
+            return Flow::Cancel;
+        }
         travel::entity_travel_to_dimension(host, event)
     }
 
@@ -195,5 +209,6 @@ impl mod_api::Hooks for GravityGun {
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         held::server_stopped();
         spiders::server_stopped();
+        block_look::server_stopped();
     }
 }
