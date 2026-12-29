@@ -118,7 +118,7 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 - **Force Fields overwriting/destroying blocks:** **FIX** — prevent Force Fields from destroying unbreakable or protected blocks (still blocks players/mobs/projectiles normally).
 
 ### 24. Chunk Loaders, Logistics & Remaining Utility Mods
-Applies to: `enderstorage`, `chickenchunks`, `dimensional_anchors`, `additional_pipes`, `tubestuff`, `wireless_redstone_cbe`, `iron_chests`, `balkons_weaponmod`, `misc_peripherals`, `ccsensors`, `omnitools`, `obsidian_pressure_plates`, `extrabiomes_xl`.
+Applies to: `enderstorage`, `chickenchunks`, `dimensional_anchors`, `additional_pipes`, `tubestuff`, `wireless_redstone_cbe`, `iron_chests`, `balkons_weaponmod`, `misc_peripherals`, `ccsensors`, `omnitools`, `oxidized_pressure_plates`, `extrabiomes_xl`.
 - **Bugs, dupes & leaks to FIX:** Tubestuff auto-crafting tool-preservation glitch, EnderStorage cross-dimension concurrent-access crashes, ChickenChunks memory leaks & region corruption, Iron Chests/OmniTools/MiscPeripherals/ccSensors dupes & crashes.
 - **Authentic mechanics to LEAVE LIKE ORIGINAL:** Additional Pipes Teleport Pipe energy loss over distance, EnderStorage public-until-diamond-locked color frequencies, free ChickenChunks chunk loaders (and Dimensional Anchors default config), classic Wireless Redstone / Balkon's WeaponMod / Obsidian Pressure Plates / ExtraBiomesXL behavior.
 
