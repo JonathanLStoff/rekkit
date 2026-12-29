@@ -5,6 +5,7 @@ pub mod component_text;
 pub mod conduit;
 pub mod eu;
 pub mod game;
+pub mod logging;
 pub mod machine;
 pub mod model_box;
 pub mod page;
