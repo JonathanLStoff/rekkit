@@ -2,11 +2,11 @@
 # native_build.sh MOD [TAG]: build MOD's 26.4.1 package with the launcher, in a launcher home of its own
 # MOD may be several joined with + (rustpower_2+buildrust): one game with all of them.
 # (X:/rekkit-build/launcher), so the player's Horizon and its instances are never touched.
-# A worktree uses the main checkout's launcher home, and one build or game runs at a time on the machine
+# A worktree uses the main checkout's launcher home, and one build runs at a time on the machine, beside the games
 # (scripts/checkout.py). REKKIT_BUILD_ROOT overrides the home.
 set -u; cd "$(dirname "$0")/../.."
 PY=$(scripts/fleet/python.sh) || { echo "Python 3.11+ is needed (scripts/fleet/python.sh)"; exit 1; }  # plain `python` can be older
-case ",${REKKIT_LOCKS_HELD:-}," in *,horizon,*) ;; *) exec "$PY" scripts/checkout.py lock horizon -- bash scripts/qa/native_build.sh "$@" ;; esac
+case ",${REKKIT_LOCKS_HELD:-}," in *,horizon,*) ;; *) exec "$PY" scripts/checkout.py build -- bash scripts/qa/native_build.sh "$@" ;; esac
 t(){ s=$SECONDS; echo "## $*"; "$@"; r=$?; echo "## exit=$r $((SECONDS-s))s"; return $r; }
 MOD=${1:?Usage: scripts/qa/native_build.sh MOD [TAG]}
 BUILD_ROOT="${REKKIT_BUILD_ROOT:-$([ -d /x/rekkit-build ] && echo "X:/rekkit-build" || "$PY" scripts/checkout.py path target/rekkit-build)}"
@@ -35,7 +35,7 @@ done
 for D in "$HORIZON_LAUNCHER_HOME"/rust/*-pc-windows-gnu/mingw64/x86_64-w64-mingw32/lib; do
   [ -d "$D" ] && export LIBRARY_PATH="$(cygpath -m "$D")"
 done
-OUT=$(t "$L" native-build "$FOLDER" --version "$TAG" --trust-native-code 2>&1); R=$?
+OUT=$(t "$PY" scripts/checkout.py build -- "$L" native-build "$FOLDER" --version "$TAG" --trust-native-code 2>&1); R=$?
 echo "$OUT"
 [ $R = 0 ] || exit $R
 # The suite and the probes read which build to run from here.

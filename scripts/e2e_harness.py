@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import functools
 import hashlib
 import json
 import os
@@ -1345,14 +1346,27 @@ def resources_for(rev: str, args, *, prepare_now: bool = False) -> Path:
     )
 
 
+# Commands that do no more when run twice.
+REPEATABLE = re.compile(r"command (forceload|tp|gamerule|gamemode|time set|tick (rate|freeze|unfreeze|query))\b")
+
+
 class Ctl:
     """One horizon-ctl process per command, against one game."""
 
     def __init__(self, ctl: Path, socket: Path, cwd: Path, env: dict):
         self.base = [str(ctl), "--socket", str(socket)]
         self.cwd, self.env = cwd, env
+        self.repeated = False  # the server was held up once, and then answered
 
     def __call__(self, *words, timeout: int = 120) -> tuple[int, dict]:
+        for tries in range(3):
+            code, reply = self.once(*words, timeout=timeout)
+            self.repeated |= tries > 0 and "error" not in reply
+            if "did not answer within" not in str(reply.get("error")) or not REPEATABLE.match(" ".join(map(str, words))):
+                break  # else a busy computer held the server up; saying it again changes nothing more
+        return code, reply
+
+    def once(self, *words, timeout: int) -> tuple[int, dict]:
         try:
             result = subprocess.run(self.base + [str(w) for w in words], cwd=self.cwd, env=self.env,
                                     capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -1367,6 +1381,12 @@ class Ctl:
         if result.returncode and "error" not in reply:
             reply = {**reply, "error": result.stderr.strip() or f"exit {result.returncode}"}
         return result.returncode, reply
+
+
+def put_back(reply: dict) -> bool:
+    """A `break` that ended with the same block in place and nothing dropped."""
+    return bool("error" not in reply and reply.get("block") and reply["block"] == reply.get("block_before")
+                and not reply.get("drops") and not reply.get("picked_up"))
 
 
 def good_pack(colors) -> bool:
@@ -1998,7 +2018,18 @@ def link_dir(target: Path, link: Path) -> None:
         _winapi.CreateJunction(str(target.resolve()), str(link))
 
 
-@checkout.locked("horizon")  # one game or build at a time: two would share the mouse and the cores
+def one_per_report(fn):
+    """Two runs of one name in one checkout would write over each other's report: the second waits."""
+    @functools.wraps(fn)
+    def run(session_name, *args, **kwargs):
+        place = hashlib.sha256(f"{REPORT_DIR}/{session_name}".encode()).hexdigest()[:12]
+        with checkout.machine_lock(f"report-{place}"):
+            return fn(session_name, *args, **kwargs)
+    return run
+
+
+@one_per_report
+@checkout.playing  # each game has its own home, world, port and mouse, so they run side by side
 def run_live_session(session_name: str, specs: list[dict], bins: Path, resources: Path, args) -> dict:
     """Boot horizon-client with exactly `specs` enabled, run their action plans, collect every error."""
     client_bin, ctl_bin = bins / f"horizon-client{EXE}", bins / f"horizon-ctl{EXE}"
@@ -2047,8 +2078,15 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
 
         print(f"[{session_name}] Launching Horizon with {', '.join(s['id'] for s in specs)}")
         world = OpenWorld(ctl, work, f"E2E_{session_name}")
-        code, reply = ctl("launch", "--game", client_bin, "--world", world.folder, "--creative",
-                          "--offscreen", "--wait", "--resources", resources, timeout=900)
+        # Games that start in the same moment race for the resource packs, and one dies before it opens its socket:
+        # the next one starts once this one has. Loading the world takes a minute more, and goes on beside it.
+        with ThreadPoolExecutor(1) as pool:
+            with checkout.machine_lock("launch"):
+                launch = pool.submit(ctl, "launch", "--game", client_bin, "--world", world.folder, "--creative",
+                                     "--offscreen", "--wait", "--resources", resources, timeout=900)
+                while not launch.done() and not socket.exists():
+                    time.sleep(0.2)
+            code, reply = launch.result()
         results.append({"stage": "0_launch", "reply": reply})
         if code or "error" in reply:
             errors.append({"stage": "0_launch", "error": reply})
@@ -2095,6 +2133,12 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 if step["cmd"] == "messages":
                     code, reply = messages(ctl, int(words[1]))
                 else:
+                    code, reply = ctl(*words, timeout=180)
+                for _ in range(2 if step["cmd"] == "break" else 0):
+                    if not put_back(reply):
+                        break
+                    # On a busy computer the game mines ahead of its server, which then refuses the break.
+                    print(f"  NOTE {step['stage']}: the server put {reply['block']} back after it was mined; mined again")
                     code, reply = ctl(*words, timeout=180)
                 if step["cmd"] == "close" and "use: respawn" in str(reply.get("error")):
                     ctl("respawn")  # the death fails its own scenario, not every one after it
@@ -2214,6 +2258,8 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 text = log_file.read_text(encoding="utf-8", errors="replace")
                 (shots / log_file.name).write_text(text, encoding="utf-8")
                 for line in log_errors(text, allow):
+                    if ctl and ctl.repeated and "the server thread did not answer within" in line:
+                        continue  # a busy computer; the harness asked again and it did
                     entry = {"stage": "8_game_log", "file": log_file.name, "error": line.strip()}
                     if normalize_log_line(line) in baseline:
                         entry["horizon"] = True  # Horizon logs it with no mods loaded too

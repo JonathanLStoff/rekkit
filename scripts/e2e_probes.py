@@ -1244,10 +1244,12 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
         return ctl("click-at", left + a["at"][0], top + a["at"][1], *(["right"] if a.get("right") else []))
     if cmd == "c_tick_step":
         def clock():
-            return number_in(ctl("command", "time query gametime")[1], rf"{NUMBER}\D*$")
+            # The server's own clock. `time query` would write in the chat, and says nothing with command feedback off.
+            told = ctl("simulation")[1].get("game_time")
+            return told if told is not None else number_in(ctl("command", "time query gametime")[1], rf"{NUMBER}\D*$")
         start, ticks = clock(), int(a["command"].split()[-1])
         code, reply = ctl("command", a["command"])
-        if start is None or "error" in reply or "tepping" not in str(reply.get("chat")):
+        if start is None or "error" in reply or reply.get("chat") and "tepping" not in str(reply["chat"]):
             return code, reply  # not frozen, or a game that does not tell its time: as a plain command
         seen, moved = start, time.time()
         while (now := clock()) is None or now < start + ticks:
