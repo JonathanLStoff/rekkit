@@ -1,18 +1,11 @@
-name: Deploy ticket board (GitHub Pages)
+name: Deploy tracker (GitHub Pages)
 
 on:
   push:
     branches:
       - main
-    paths:
-      - "issues/**"
-      - "planning/mod-names.json"
-      - "planning/fleet-board.md"
-      - "mods/*/rekkit-release.json"
-      - "mods/*/screenshots/**"
-      - "README.md"
-      - "scripts/build_board_site.py"
-      - ".github/workflows/pages-board.yml"
+      - 'claims/**'
+  delete:
   workflow_dispatch:
 
 permissions:
@@ -26,11 +19,19 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      github.event_name != 'delete' ||
+      startsWith(github.event.ref, 'claims/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 50 # the page lists the latest commits
 
-      - name: Build static board site
+      - name: Build tracker site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/build_board_site.py --out site --repo "${{ github.repository }}"
 
       - uses: actions/upload-pages-artifact@v3
