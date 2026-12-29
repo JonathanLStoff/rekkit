@@ -43,7 +43,7 @@ pub fn read(config: &ConfigFile) {
     *in_force = Arc::new(settings);
     drop(in_force);
     for problem in problems {
-        log::warn!("{MOD_ID}: {}: {problem}", config.file);
+        log::warn!("{}: {problem}", config.file);
     }
     if matches!(config.kind, ConfigKind::Common) {
         UNCHECKED.store(true, Ordering::Release);
@@ -79,7 +79,7 @@ pub fn check_names(host: &dyn ServerHost) {
             .unwrap_or_else(PoisonError::into_inner)
             .insert(problem.clone());
         if new {
-            log::warn!("{MOD_ID}: {problem}");
+            log::warn!("{problem}");
         }
     }
 }

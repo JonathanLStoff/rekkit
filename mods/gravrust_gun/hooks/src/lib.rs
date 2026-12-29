@@ -32,7 +32,7 @@ pub struct GravityGun;
 #[mod_api::horizon_mod]
 impl mod_api::Hooks for GravityGun {
     fn register(&self, r: &mut dyn Registrar, ctx: &RegistrationContext) {
-        logging::register();
+        rekkit_hooks::logging::register();
         targeting::register(r, ctx);
         flying_block::register(r, ctx);
         gun::register(r, ctx);
@@ -138,7 +138,7 @@ impl mod_api::Hooks for GravityGun {
     fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
         hold::server_tick(host, event);
         settings::check_names(host);
-        logging::write_down(host);
+        rekkit_hooks::logging::write_down(host);
     }
 
     fn level_tick_post(&self, host: HostSide, event: &mut LevelTickPostEvent) {
@@ -210,7 +210,7 @@ impl mod_api::Hooks for GravityGun {
 
     fn server_stopping(&self, host: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
         travel::server_stopping(host);
-        logging::write_down(host);
+        rekkit_hooks::logging::write_down(host);
     }
 
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
