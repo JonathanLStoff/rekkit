@@ -1,0 +1,123 @@
+{
+  "blocks": [
+    {
+      "id": "flag",
+      "name": "Flag (display name from the jar, base copies it)",
+      "java": "openblocks.common.block.BlockFlag",
+      "tile_entity": "openblocks.common.tileentity.TileEntityFlag",
+      "item": "openblocks.common.item.ItemFlagBlock",
+      "group": "decor",
+      "attributes": [
+        "L1: registered, placeable on a surface in six directions, creative tab with 16 colour items",
+        "L1: 16 colours kept as state (colour index = metadata & 15); the item list shows all 16",
+        "L3: no collision; selection box 1/16 wide post when standing, 5/16 deep on a wall facing north or south, 5/16 wide on east or west",
+        "L3: placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails",
+        "L3: right click on a standing flag (not sneaking) turns it 10 degrees per click and uses the click; sneaking uses nothing",
+        "L3: placed with the player's yaw when standing, with the face's rotation when on a wall",
+        "L3: use in the air on the item cycles the colour (metadata + 1 mod 16); sneaking with use on a block does not place it",
+        "L3: not opaque, no model: drawn by the tile entity (pole 1/16 wide, cloth 1 x 1 block, double sided, tinted)",
+        "L3: recipe: 3 flags from carpet (any colour) and a wooden rod in the shape scc / sc / s",
+        "L4: a flag's colour and angle survive save and load (tile entity sync fields)"
+      ]
+    },
+    {
+      "id": "sky",
+      "name": "Sky (normal and inverted; display names from the jar, base copies them)",
+      "java": "openblocks.common.block.BlockSky",
+      "tile_entity": "openblocks.common.tileentity.TileEntitySky",
+      "item": "openblocks.common.item.ItemSkyBlock",
+      "group": "decor",
+      "attributes": [
+        "L1: registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)",
+        "L3: material iron; not a redstone conductor; inverted items show the tooltip for inverted",
+        "L3: active = powered XOR inverted; an active block has an empty selection box and no model; an inactive one is an ordinary cube with texture sky_inactive",
+        "L4: a redstone signal to the block flips it: a neighbour update schedules a tick one tick later, the tick writes the powered bit; the state follows the signal",
+        "L3: recipe: 6 normal from glass, ender eye and end stone in the shape geg / gsg / geg",
+        "L3: recipe: normal and inverted flip with a redstone torch (shapeless, both ways)",
+        "L3: the active sky shows the world's sky through a hole: no engine hook for this (gap, follow-up horizon)"
+      ]
+    },
+    {
+      "id": "trophy",
+      "name": "Trophy (25 kinds; names from the jar, base copies them)",
+      "java": "openblocks.common.block.BlockTrophy",
+      "tile_entity": "openblocks.common.tileentity.TileEntityTrophy",
+      "item": "openblocks.common.item.ItemTrophyBlock",
+      "group": "decor",
+      "attributes": [
+        "L1: registered, four directions, creative only (no recipe), creative list shows all 25 kinds",
+        "L1: 25 kinds kept as a component of the item (NBT entity = trophy name); the block's trophy is read on placement, default PigZombie",
+        "L3: collision box 0.2..0.8 wide and 0.8 tall; selection box to 1.0 tall; not opaque",
+        "L3: picking the block or harvesting it gives the trophy item back, with the current cooldown in the item's NBT; normal drops suppressed",
+        "L3: each kind draws its mob's model at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing",
+        "L4: click (server) plays the mob's living sound and runs the kind's behaviour when the cooldown is zero; the cooldown is set to the behaviour's return value",
+        "L3: each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton, gap), ender pearl (enderman, gap), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
+        "L4: the tick behaviour runs on the server every tick and counts the cooldown down to zero"
+      ]
+    },
+    {
+      "id": "donation_station",
+      "name": "Donation Station (display name from the jar, base copies it)",
+      "java": "openblocks.common.block.BlockDonationStation",
+      "tile_entity": "openblocks.common.tileentity.TileEntityDonationStation",
+      "item": "openblocks.common.block.BlockDonationStation (default item block)",
+      "group": "decor",
+      "attributes": [
+        "L1: registered, four directions, creative tab, recipe from porkchop around a wooden chest",
+        "L3: one input slot at (30, 30) in the screen; the player's inventory at y 90; the slot's item is kept in NBT",
+        "L3: drawn as a standing piggy (10 boxes, texture textures/models/piggy.png) over the block; not opaque; no block model",
+        "L3: the screen shows the mod name of the item's namespace, or Vanilla / Unknown; the authors line; both empty with no item",
+        "L3: the Donate button is drawn but never opens an address (groups decision 2 and the task's rule); open question on keeping it",
+        "L4: no web address is opened and no donation URL table is ported (DonationUrlManager and the donateUrl IMC are not ported)",
+        "L3: the optional loot entry (loot/donationStation, default off) is base's chest list"
+      ]
+    }
+  ],
+  "items": [],
+  "entities": [],
+  "features": [
+    {
+      "id": "trophy_drop_rule",
+      "name": "Trophy drop on a mob's death",
+      "java": "openblocks.common.TrophyHandler#onLivingDrops",
+      "attributes": [
+        "L3: only when the mob was recently hit by a player and the doMobLoot game rule is on",
+        "L3: the default formula gives a chance of (looting + 0.125) * 0.001 per death; the trophy item of the mob drops with pickup delay 10",
+        "L3: only the 25 mob kinds get a trophy; their drop is the trophy item for that kind"
+      ]
+    },
+    {
+      "id": "trophy_behaviours",
+      "name": "Trophy click behaviours (25 kinds, 10 behaviour classes)",
+      "java": "openblocks.trophy.* (ITrophyBehavior and its 10 classes; TrophyHandler.Trophy enum)",
+      "attributes": [
+        "L3: item drop behaviour: chicken (egg, cooldown 10000), cow (leather, 20000), pig zombie (gold nugget, 20000), pig (porkchop, 20000), with a sound for the chicken",
+        "L3: creeper: explosion at the block, power 2.0; skeleton: arrow upward (gap: no arrow spawn host)",
+        "L3: blaze: the player on fire for 4 seconds; cave spider: poison 200 ticks, amplifier 3; witch: blindness 70 ticks, amplifier 1, and a chat line",
+        "L3: enderman: an ender pearl thrown from the block (gap: no pearl spawn at a point with a velocity), cooldown 10",
+        "L3: squid: water in the player's head cell (air only), a sound in the Nether; mooshroom: 9 brown mushrooms in a 3 x 3 square where air; snowman: 9 snow layers with random 0..3 where air",
+        "L4: every behaviour is bounded (no loop longer than the 3 x 3 square)"
+      ]
+    },
+    {
+      "id": "sky_see_through",
+      "name": "Active sky shows the world through it (stencil hole and sky draw)",
+      "java": "openblocks.client.renderer.tileentity.TileEntitySkyRenderer and openblocks.client.StencilSkyRenderer",
+      "attributes": [
+        "L4: needs a stencil or cut-out of the world that the engine does not have (gap, filed as follow-up horizon)",
+        "L3: until the gap is filed, an active sky draws nothing (empty box, no model)"
+      ]
+    },
+    {
+      "id": "donation_station_screen",
+      "name": "Donation Station screen (name, authors, disabled donate button)",
+      "java": "openblocks.client.gui.GuiDonationStation and openblocks.common.container.ContainerDonationStation",
+      "attributes": [
+        "L3: 176 x 172 screen; mod name label (55, 31) width 100; authors label (55, 42) width 200, scale 0.5; donate button (31, 60) 115 x 13",
+        "L3: one input slot at (30, 30) and the player inventory at y 90",
+        "L3: the donate button opens no address in the port"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

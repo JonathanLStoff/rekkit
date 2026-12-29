@@ -53,3 +53,13 @@ field_76424_c 1 speed, field_76421_d 2 slowness, field_76419_f 4 mining_fatigue,
 - Is a place in a village: `level_is_village` (yes or no only; the village's own numbers no longer exist in the game).
 - Take a picked-up stack away (`/dev/null`): `item_picked_up` is asked as the player touches the item, before the pickup; with `item_entity_set_never_pickup` or by changing the item entity there.
 - A click on a block: `use_without_item` (empty or any hand), `use_item_on_block` (with the held item, as a dye on an elevator); both sides ask it, the server decides.
+- A tag on a stack (the pointer's and the cursor's stored place, a map's number, a luggage's contents): `rekkit_hooks::bridge::{custom_data, set_custom_data, remove_custom_data}`.
+
+## The project's own shared code (use it, do not write it again)
+
+- `crates/rekkit_core` (pure Rust): `fluid` (`FluidTank`, `FluidStack`), `inventory`, `side` (which side gives or takes), `multiblock`, `util`.
+- `crates/rekkit_hooks`: `game::Game` (one handle on the world: read and set blocks and their properties, drops, slots of a container, fluids in and out, sounds, light, time, the player's look and held stack), `machine` (`load`, `store`, `get`, `put`, `tank`, `set_tanks`: a block entity's own state in its save), `model_box` (`ModelBox::new(at, size, offset)`: the originals' `addBox` turned into quads for a block entity renderer; `block_box`), `page::Page` (a screen over its own texture: parts, sprites, text, buttons, fluid gauges), `bridge` (stacks and their tags), `logging`.
+- Shapes to copy for a whole small mod: `mods/oxidized_shards` (block entity, screen, tag on an item, drops), `mods/oxidized_pressure_plates` (plain blocks), `mods/thermal_expansion/hooks/src` (machines with sides, tanks and screens).
+- A villager profession and its trades: `register_villager_professions` (the radio villager is `openblocks:radio`, the setting radioVillagerId only turns it off at -1).
+- A block that shows the sky through the world (the sky block): a mod pipeline with `writes_depth()` and nothing visible (alpha 0), its quads drawn at `RenderLevelStage::AfterSky`: terrain and entities behind it then fail the depth test and the sky stays. Needs a look in the game early.
+- Any vanilla entity at a point with motion and an owner (an arrow, an ender pearl, a skeleton with a helmet): `summon` with its compound (`Motion`, `Owner`, `equipment` ...), as the /summon command takes it. Read and change one: `entity_nbt`, `entity_merge_nbt`.

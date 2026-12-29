@@ -1,0 +1,246 @@
+{
+  "tickets": [
+    {
+      "key": "glider-hangglider-contract-a",
+      "title": "hangglider and hang_glider: contract (writer A)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 60,
+      "covers": ["hangglider", "hang_glider"],
+      "files": [
+        "planning/mods/openblocks.contract/hangglider.json",
+        "planning/mods/openblocks.contract/hang_glider.json"
+      ],
+      "spec": ["hangglider", "hang_glider"],
+      "java": [
+        "ItemHangGlider#func_77659_a",
+        "ItemHangGlider#spawnGlider",
+        "EntityHangGlider#isGliderValid",
+        "EntityHangGlider#func_70071_h_"
+      ],
+      "after": [],
+      "description": "Write one contract file per name from the Java: item shape and stack, creative tab, recipe (Config.java 650, one row wsw), the right click toggle, the entity's id 701, tracking 64 and update 1, follow offset 1.2, the validity rule, not saved. A scenario per attribute of planning/mods/openblocks.features.json (items hangglider, entities hang_glider). Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "glider-hangglider-contract-b",
+      "title": "hangglider and hang_glider: contract (writer B)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 60,
+      "covers": ["hangglider", "hang_glider"],
+      "files": [
+        "planning/mods/openblocks.contract_b/hangglider.json",
+        "planning/mods/openblocks.contract_b/hang_glider.json"
+      ],
+      "spec": ["hangglider", "hang_glider"],
+      "java": [
+        "ItemHangGlider#func_77659_a",
+        "ItemHangGlider#spawnGlider",
+        "EntityHangGlider#isGliderValid",
+        "EntityHangGlider#func_70071_h_"
+      ],
+      "after": [],
+      "description": "Write one contract file per name from the Java, as writer A does, without reading writer A's files. A scenario per attribute of planning/mods/openblocks.features.json (items hangglider, entities hang_glider). Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "glider-flight",
+      "title": "Glider flight numbers (pure Rust, unit tests)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": ["glider_flight"],
+      "files": [
+        "mods/openblocks/src/glider/flight.rs",
+        "mods/openblocks/src/glider/mod.rs"
+      ],
+      "spec": ["flight", "hang_glider"],
+      "java": ["EntityHangGlider#func_70071_h_", "EntityHangGlider#fixPositions"],
+      "after": [
+        "base-scaffold",
+        "glider-hangglider-contract-a",
+        "glider-hangglider-contract-b"
+      ],
+      "description": "Pure Rust, no engine types: the vertical target (base -0.052 normal, -0.176 sneaking, coefficient 0.4 when the noise is at least 0 else 0.32, floor -0.32), the horizontal push (0.03 normal, 0.1 sneaking, along head yaw plus 90 degrees), the gate (the owner's vertical motion below the last target), the fall-distance reset on a gated tick, and the five-tick vario window counters as plain data. Unit tests for every number of the flight section, the gate both ways, and the no-lift case (noise 0). Owns src/glider/mod.rs: it declares flight only; later glider tickets add their own line after this one. Done: cargo test passes for flight.rs; the level-3 scenarios of glider_flight pass at their level."
+    },
+    {
+      "key": "glider-thermal",
+      "title": "Thermal lift: noise, envelopes, rain and setting (pure Rust, unit tests)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": ["thermal_lift"],
+      "files": [
+        "mods/openblocks/src/glider/thermal.rs",
+        "mods/openblocks/src/glider/mod.rs"
+      ],
+      "spec": ["thermal lift", "hang_glider"],
+      "java": ["EntityHangGlider#getNoise", "EntityHangGlider#func_70071_h_"],
+      "after": [
+        "base-scaffold",
+        "base-config",
+        "glider-flight",
+        "glider-hangglider-contract-a",
+        "glider-hangglider-contract-b"
+      ],
+      "description": "Pure Rust: the noise value from a two-octave perlin on the world seed (sampled at x/20, z/20, divided by 4; the port's own perlin, reported as a difference from the vanilla one), the strong flag at 0.7, the height envelope (70, 110, 136, bonus 100 and its divisors), the day envelope on time mod 24000, the overworld-only rule, the rain rule (-0.5 in rain biomes, replacing the value, not when strong), and the setting (off gives 0). Unit tests for each envelope at its edges (69, 70, 110, 136, 236, 999, 1000, 11000, 12000), the strong and rain cases, and the setting off. Adds its line to src/glider/mod.rs after flight. Done: cargo test passes for thermal.rs; the level-3 scenarios of thermal_lift pass at their level."
+    },
+    {
+      "key": "glider-vario",
+      "title": "Variometer: frequencies, averaging, beeper samples (pure Rust, unit tests)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": ["variometer_sound"],
+      "files": [
+        "mods/openblocks/src/glider/vario.rs",
+        "mods/openblocks/src/glider/beeper.rs",
+        "mods/openblocks/src/glider/mod.rs"
+      ],
+      "spec": ["variometer"],
+      "java": [
+        "EntityHangGlider#updateVario",
+        "Vario#incVolume",
+        "Vario#resetWatchdog",
+        "BeepGenerator#generateSamplesWithSweep",
+        "BeepGenerator#setBeepFrequency"
+      ],
+      "after": [
+        "base-scaffold",
+        "glider-flight",
+        "glider-hangglider-contract-a",
+        "glider-hangglider-contract-b"
+      ],
+      "description": "Pure Rust: vario.rs holds the average-to-frequency rule (sink: 300 to 600 Hz, beep rate 0; lift: 600 to 2000 Hz, beep rate 4 to 24), the five-tick window with its divide by 4.0, the volume steps (start 2560, then varioVolume << 8, range 2 to 20 by 2), and the watchdog rule (11 missed wakes of 50 ms). beeper.rs holds the sample rule: 44100 Hz 16-bit mono, 5512-sample buffers, the 50 Hz per buffer glide, the linear sweep within a buffer, the phase kept between buffers, the amplitude max(volume * master, 2), the gate (N = 44100 / rate, none at rate 0). Unit tests for each frequency edge, the window, the volume steps and clamps, the watchdog count, and the gate and the continuous tone. Adds its line to src/glider/mod.rs after flight. Done: cargo test passes for vario.rs and beeper.rs; the level-3 scenarios of variometer_sound pass at their level."
+    },
+    {
+      "key": "glider-hangglider-content",
+      "title": "hangglider: item data (model, recipe)",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 40,
+      "covers": ["hangglider"],
+      "files": [
+        "mods/openblocks/content/items/hangglider.json",
+        "mods/openblocks/content/models/item/hangglider.json",
+        "mods/openblocks/content/recipes/hangglider.json"
+      ],
+      "spec": ["hangglider", "For base"],
+      "java": ["Config:650-650", "ItemHangGlider:14-19"],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "base-materials-content-1",
+        "glider-hangglider-contract-a",
+        "glider-hangglider-contract-b"
+      ],
+      "description": "The item file (id hangglider, creative tab tabOpenBlocks, max stack size left at the class default, no durability), its item model using the sprite named by base's asset map, and the recipe: shaped, one hangglider, one row with openblocks:gliderwing, c:rods/wooden, openblocks:gliderwing (pattern wsw). Done: the files are valid and the scenarios for the recipe and the item attributes of hangglider pass at level 1 and 2."
+    },
+    {
+      "key": "glider-hang-glider-entity",
+      "title": "hang_glider entity: spawn, follow, validity, deployed flag, motion on both sides",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": ["hang_glider"],
+      "files": [
+        "mods/openblocks/src/glider/entity.rs",
+        "mods/openblocks/src/glider/mod.rs",
+        "mods/openblocks/hooks/src/glider/entity.rs"
+      ],
+      "spec": ["hang_glider", "flight"],
+      "java": [
+        "EntityHangGlider#fixPositions",
+        "EntityHangGlider#func_70071_h_",
+        "EntityHangGlider#readSpawnData",
+        "EntityHangGlider#func_70106_y",
+        "EntityHangGlider#isGliderValid",
+        "ClientTickHandler#preRenderTick"
+      ],
+      "after": [
+        "base-scaffold",
+        "glider-flight",
+        "glider-thermal",
+        "glider-hangglider-content",
+        "glider-hangglider-contract-a",
+        "glider-hangglider-contract-b"
+      ],
+      "description": "The entity, through declare_general_entity under the id hang_glider (name Hang Glider, tracking 64, update 1, not pickable, not collidable, not saved). src/glider/entity.rs holds the owner, the per-player record (explicitly removed on every end, see the outline's decision 2), the validity rule (held item, dimension, alive), the follow (server: owner position plus 1.2 up, body yaw and pitch; owner's client: the same per frame with no offset for the local player), the deployed rule (not on the ground, not in water, not sleeping), and the tick that calls flight.rs and thermal.rs. hooks/src/glider/entity.rs registers the entity and the tick, moves the owner with set_local_player_velocity on the owner's client and player_set_velocity on the server, resets fall distance with entity_reset_fall_distance, and sends the deployed state through the port's chosen route (open question 3). Done: make contract-check clean for hangglider and hang_glider; the level-3 and level-4 scenarios of hang_glider pass at their level."
+    },
+    {
+      "key": "glider-hangglider-item",
+      "title": "hangglider item: right click toggle and the stale-record fix",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 100,
+      "covers": ["hangglider"],
+      "files": [
+        "mods/openblocks/src/glider/item.rs",
+        "mods/openblocks/hooks/src/glider/item.rs"
+      ],
+      "spec": ["hangglider"],
+      "java": [
+        "ItemHangGlider#func_77659_a",
+        "ItemHangGlider#despawnGlider",
+        "ItemHangGlider#spawnGlider"
+      ],
+      "after": [
+        "glider-hang-glider-entity",
+        "glider-hangglider-content",
+        "glider-hangglider-contract-a",
+        "glider-hangglider-contract-b"
+      ],
+      "description": "The item's use_without_item on the server: toggle (remove the owner's glider when one is out, else spawn one at the owner's position with the owner's pitch and yaw), never consuming the stack, and clearing the record at once when a glider ends (decision 2 of the outline). The item is not in the hand while its glider is out (the hand draw is in the render ticket, this one only reports the state). Done: make contract-check clean for hangglider's behaviour attributes; the level-3 scenarios of hangglider (toggle, not used up, dimension and held item rule) pass at their level."
+    },
+    {
+      "key": "glider-vario-hooks",
+      "title": "Variometer keys and audio stream",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 120,
+      "covers": ["variometer_keys", "variometer_sound"],
+      "files": [
+        "mods/openblocks/hooks/src/glider/keys.rs",
+        "mods/openblocks/hooks/src/glider/audio.rs"
+      ],
+      "spec": ["variometer", "variometer keys"],
+      "java": [
+        "KeyInputHandler#setup",
+        "KeyInputHandler#onKeyInput",
+        "Vario#toggle",
+        "BeepGenerator#writeSample"
+      ],
+      "after": [
+        "base-config",
+        "base-textures",
+        "glider-vario",
+        "glider-hang-glider-entity"
+      ],
+      "description": "keys.rs registers the three mappings at client start only when hanggliderEnableThermal is on (vario_switch code 47, vol_up and vol_down unbound), with the edge rule per key and the toggle and volume calls into vario.rs. audio.rs opens one open_audio_stream of 44100 Hz 16-bit mono and feeds beeper.rs's samples in 5512-sample buffers while the variometer is enabled and the owner's glider is out; a failed open is a warning, never a crash. The watchdog stops the feed when the glider or the switch goes off. Done: the scenarios of variometer_keys (levels 1 and 3) and variometer_sound (levels 1 and 3) pass; make contract-check clean for them."
+    },
+    {
+      "key": "glider-render",
+      "title": "Hang glider draw, owner's lean and the hand item",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": ["hang_glider_render", "glider_pose"],
+      "files": [
+        "mods/openblocks/src/glider/render.rs",
+        "mods/openblocks/hooks/src/glider/render.rs",
+        "mods/openblocks/hooks/src/glider/pose.rs",
+        "mods/openblocks/hooks/src/glider/hand.rs"
+      ],
+      "spec": ["hang glider render", "glider pose", "hand item (the hang glider in the hand)"],
+      "java": [
+        "EntityHangGliderRenderer#func_76986_a",
+        "EntityHangGliderRenderer#interpolateRotation",
+        "GliderPlayerRenderHandler#onPlayerBodyRender",
+        "ItemRendererHangGlider#renderItem"
+      ],
+      "after": [
+        "base-textures",
+        "glider-hang-glider-entity",
+        "glider-hangglider-contract-a",
+        "glider-hangglider-contract-b"
+      ],
+      "description": "render.rs holds the numbers: the 4.8-block quad (half 2.4), the yaw interpolation with the wrap, the offset table for owner and others, first and third person, deployed and not, the 0.4 fold when not deployed, and the first-person visibility rule. hooks/src/glider/render.rs draws the quad through register_entity_renderers and the transforms in that order. pose.rs applies the 75 degree lean (and the three body fields once open question 4 names them) through set_player_pose for each player whose glider is deployed, client only. hand.rs hides the item in the hand while a glider is out and draws the icon transform (0, -0.3, 0; 1.5; 50; 335; -0.9375, -0.0625, 0; thickness 0.0625) otherwise. Done: the level-3 scenarios of hang_glider_render and glider_pose pass; the quad and transforms match the ou

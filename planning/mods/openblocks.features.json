@@ -1,1618 +1,1933 @@
 {
-  "blocks": [
-    {
-      "id": "ladder",
-      "name": "Ladder",
-      "original": "ladder",
-      "java": "BlockLadder",
-      "tile_entity": null,
-      "group": "simple",
-      "not_vanilla": "Jaded Ladder: a different block from minecraft:ladder, recipe ladder + Blocks field_150468_ap + field_150415_aT (vanilla names not checked)",
-      "attributes": [
-        "L1: registered, placeable on a face, creative tab",
-        "L3: metadata shape: open panel on the facing side (4 facings), closed plate at top or bottom",
-        "L3: climbable only while open (isLadder = bit 4)",
-        "L3: right click toggles open/closed as a trapdoor (inherited behaviour, to check in the contract)",
-        "L3: hardness 3.0, wood sound, not opaque, normal render",
-        "L3: climbable only while open (is_ladder = bit 4)",
-        "L3: right click toggles open/closed as a trapdoor (inherited from BlockTrapDoor)",
-        "L3: hardness 3.0, wood step sound, not opaque, normal render"
-      ]
-    },
-    {
-      "id": "guide",
-      "name": "Guide",
-      "original": "guide",
-      "java": "BlockGuide",
-      "tile_entity": "TileEntityGuide",
-      "item": "ItemGuide",
-      "group": "guide"
-    },
-    {
-      "id": "builder_guide",
-      "name": "Builder Guide",
-      "original": "builder_guide",
-      "java": "BlockBuilderGuide",
-      "tile_entity": "TileEntityBuilderGuide",
-      "item": "ItemGuide",
-      "group": "guide"
-    },
-    {
-      "id": "elevator",
-      "name": "Elevator",
-      "original": "elevator",
-      "java": "BlockElevator",
-      "tile_entity": null,
-      "item": "ItemElevator",
-      "group": "transport",
-      "attributes": [
-        "L1: registered as elevator, block item ItemElevator with 16 colour subtypes in the creative tab",
-        "L1: colour is the block metadata 0-15; item tint follows the colour",
-        "L3: right click with a colour-giving stack sets its colour (random pick when several); other stacks do nothing",
-        "L3: getRotation is always NONE: a teleport never turns the player",
-        "L3: drops keep the colour as item damage",
-        "L4: teleports the player to the nearest same-colour elevator within elevatorTravelDistance (20) on jump (up) or sneak (down)",
-        "L4: stops at ABORT blocks; counts solid blocks in the way up to elevatorMaxBlockPassCount (4)",
-        "L4: a teleport needs head room at the target (canTeleportPlayer)",
-        "L4: plays openblocks:elevator.activate on teleport",
-        "L4: free by default (elevatorXpDrainRatio 0.0); a non-zero ratio takes XP unless creative",
-        "L5: colour survives save and reload (metadata)",
-        "L1: registered as elevator, block item ItemElevator with 16 colour subtypes (metadata 0-15) in the creative tab",
-        "L1: material rock; colour tint is ColorMeta COLORS[~meta & 15].rgb for the block and the item",
-        "L3: right click with a dye stack (ore names dyeBlack..dyeWhite, one picked at random when several) sets its colour; other stacks do nothing",
-        "L3: recipe shaped 8 wool (any colour) around 1 ender pearl gives metadata 0 (WHITE)",
-        "L4: a player's jump key press (rising edge, client) sends a payload; the server teleports the player up to the nearest same-colour elevator within elevatorTravelDistance (20); sneak sends down",
-        "L4: stops at ABORT blocks; counts solid blocks in the way up to elevatorMaxBlockPassCount (4); also limited by the world's height",
-        "L4: plays openblocks:elevator.activate at the player's position (range 16) on teleport",
-        "L5: colour survives save and reload (block state)"
-      ]
-    },
-    {
-      "id": "elevator_rotating",
-      "name": "Rotating Elevator",
-      "original": "elevator_rotating",
-      "java": "BlockElevatorRotating",
-      "tile_entity": "TileEntityElevatorRotating",
-      "item": "ItemElevator",
-      "group": "transport",
-      "attributes": [
-        "L1: registered as elevator_rotating, block item ItemElevator, tile entity holds the colour",
-        "L1: rotation mode FOUR_DIRECTIONS; top face texture openblocks:elevator_rot, other faces elevator",
-        "L3: colour stored in the tile entity (SyncableEnum ColorMeta, default BLACK), set from the placed stack's metadata",
-        "L3: right click with a colour-giving stack sets the colour and syncs; other stacks do nothing",
-        "L3: harvest and pick block give the item with the colour as damage; normal drops suppressed",
-        "L3: getRotation is the block's north-facing direction (NORTH, SOUTH, EAST, WEST); a teleport turns the player to it",
-        "L4: is a teleport target and source for elevator (same colour matches)",
-        "L4: recolourBlock on the server sets the colour and syncs",
-        "L5: colour and facing survive save and reload (tile entity and metadata)",
-        "L3: colour stored in the tile entity (SyncableEnum ColorMeta, default BLACK), set from the placed stack's metadata (WHITE for metadata 0)",
-        "L3: right click with a dye stack sets the colour and syncs on the server; other stacks do nothing",
-        "L3: recipes: shaped wool/iron ingot/ender pearl; shapeless white elevator plus 2 iron ingots gives a white rotating elevator (metadata 0)",
-        "L4: is a teleport source and target for an elevator of the same colour"
-      ]
-    },
-    {
-      "id": "heal",
-      "name": "Heal Block",
-      "original": "heal",
-      "java": "BlockHeal",
-      "tile_entity": "TileEntityHealBlock",
-      "group": "simple",
-      "attributes": [
-        "L1: registered, default item block, not replaced by leaves, not flammable",
-        "L3: tile entity ticks on the server; every 20 world ticks players standing in the 1x2x1 column above get regeneration (1 tick, amplifier 10) and effect 23 (1 tick), creative players excluded",
-        "L1: no recipe (creative only)",
-        "L3: tile entity ticks on the server; the box is the block's own cell up one: x..x+1, y..y+2, z..z+1",
-        "L3: every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
-      ]
-    },
-    {
-      "id": "target",
-      "name": "Target",
-      "original": "target",
-      "java": "BlockTarget",
-      "tile_entity": "TileEntityTarget",
-      "group": "redstone",
-      "attributes": [
-        "L1: sits on top of a solid block, FOUR_DIRECTIONS rotation; a 1 by 1 by 0.1 board when powered, a flat 1 by 0.1 by 1 plate when not; the model's board turns 0 or -90 degrees",
-        "L3: enabled exactly when powered (neighbour changes and placement); the enable sends openblocks:target.open, the disable openblocks:target.close, volume 0.5",
-        "L3: an arrow that enters the board counts on its second collision in a row; strength 15 - min(15, floor(distance * 32)) from the bullseye, 0 at 0.47 blocks or more",
-        "L3: strength is weak and strong power on all sides for 10 ticks after a hit, then 0",
-        "L3: arrows stuck in the target drop as items when it closes (the fake player collects them first; a failed collision drops an arrow item)",
-        "L4: a target hit powers a neighbouring lamp or door through bluewire for its 10 ticks",
-        "L5: enabled state, strength and the board's rotation save and sync to clients"
-      ]
-    },
-    {
-      "id": "grave",
-      "name": "Grave",
-      "original": "grave",
-      "java": "BlockGrave",
-      "tile_entity": "TileEntityGrave",
-      "group": "death"
-    },
-    {
-      "id": "flag",
-      "name": "Flag",
-      "original": "flag",
-      "java": "BlockFlag",
-      "tile_entity": "TileEntityFlag",
-      "item": "ItemFlagBlock",
-      "group": "decor"
-    },
-    {
-      "id": "tank",
-      "name": "Tank",
-      "original": "tank",
-      "java": "BlockTank",
-      "tile_entity": "TileEntityTank",
-      "item": "ItemTankBlock",
-      "group": "xp",
-      "attributes": [
-        "L1: placed by setblock and by a player as a full cube, not opaque",
-        "L1: joined tanks draw no frame between them (edges drawn only where neighbours do not connect)",
-        "L3: holds 16000 mB of one fluid (16 buckets); accepts only its own fluid or empty",
-        "L3: right-click with a held xp bucket fills it; a full tank still uses the click and keeps the bucket",
-        "L3: right-click with an empty hand gives the player xp juice as points, up to the next level, 20 mB per point",
-        "L3: an empty bucket used on a tank with 1000 mB or more of xp juice returns a filled xp bucket",
-        "L3: comparator reads 0 when empty, else max(1, 15 x fill ratio)",
-        "L3: emits light 10 while it holds xp juice (tanksEmitLight)",
-        "L4: fluid falls into the tank below first, then balances sideways with the four horizontal neighbours",
-        "L4: a tank above is drained first, a tank below is filled first (column order)",
-        "L6: every face takes and gives fluid (sides ignored)",
-        "L5: keeps its fluid when its chunk reloads"
-      ],
-      "shape": "full",
-      "facing": "none",
-      "faces": {
-        "all": "openblocks texture 'tank' (block icon; registry name)"
-      },
-      "gui": null,
-      "energy": null
-    },
-    {
-      "id": "trophy",
-      "name": "Trophy",
-      "original": "trophy",
-      "java": "BlockTrophy",
-      "tile_entity": "TileEntityTrophy",
-      "item": "ItemTrophyBlock",
-      "group": "decor"
-    },
-    {
-      "id": "bear_trap",
-      "name": "Bear Trap",
-      "original": "beartrap",
-      "java": "BlockBearTrap",
-      "tile_entity": "TileEntityBearTrap",
-      "group": "redstone"
-    },
-    {
-      "id": "sprinkler",
-      "name": "Sprinkler",
-      "original": "sprinkler",
-      "java": "BlockSprinkler",
-      "tile_entity": "TileEntitySprinkler",
-      "group": "machines"
-    },
-    {
-      "id": "cannon",
-      "name": "Cannon",
-      "original": "cannon",
-      "java": "BlockCannon",
-      "tile_entity": "TileEntityCannon",
-      "group": "world",
-      "attributes": [
-        "L1: registered, placed only on top of a solid block (canPlaceBlockOnSide = on top of a solid block), not opaque, tile entity renders through TESR only (no block model)",
-        "L3: no collision box (getCollisionBoundingBox returns null); its own selection bounds 0.3..0.6 x 0.0..0.7 x 0.3..0.7",
-        "L3: state: pitch starts 45.0, yaw 0.0, speed 1.4; pitch eases 1/20 of the gap per tick, speed eases 1/20, yaw turns 3 degrees a tick and snaps when within 3",
-        "L4: every 20 game ticks while it has a redstone signal, takes one stack from the first neighbour inventory (all six sides, InventoryUtils) that has one and fires it",
-        "L4: fires an EntityItemProjectile (entity_item_projectile) at block centre (+0.5, +0.5, +0.5) with pickup delay 20 and the motion from pitch, yaw and speed",
-        "L3: with no stack found, nothing happens; no own storage; no energy, no fluid",
-        "L3: pointing: a player holding the pointer (MetasGenericUnstackable.pointer) and clicking the cannon sets its target: the lob scale is 5 + horizontal + 4 x vertical distance clamped to 20..75; pitch, yaw and speed come from the trajectory",
-        "L3: pointer start message openblocks.misc.selected_cannon, end message openblocks.misc.pointed_cannon",
-        "L4: fire plays sound openblocks:cannon.activate (volume 0.2, pitch 1.0) at the block centre and sends 20 smoke particles (4 are large) to the client, sets the recoil timer to 0",
-        "L1: recipe shaped ' d ', ' f ', 'iri': d field_150367_z (dispenser, name not checked), f iron block (field_150411_aY), i ingot iron, r redstone block",
-        "L3: render range 32 blocks beyond its own box; the aim line (200 points, gravity 0.04 a tick) draws only while the player holds the pointer",
-        "L5: model and aim line: four parts drawn with texture openblocks:textures/models/cannon.png (body, shooter, base, wheel; the wheel draws six times with 30 and 180 degree turns); recoil over 12 ticks with keyframes 0.0, 0.5, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0; the shooter moves back 3 x ease and pitches by ease/2; the model turns to 180 - yaw; the aim line is the cannon's trajectory (200 points)",
-        "L1: registered, placed only on top of a solid block (canPlaceBlockOnSide = on top of a solid block), not opaque, rock material, tile entity renders through TESR only (no block model)",
-        "L4: every 20 game ticks while it has a redstone signal, takes the whole first stack of the first neighbour inventory (all six sides) that has one and fires it",
-        "L3: pointing: the pointer item (base's) calls onPointingStart and onPointingEnd; the end sets the target: the lob scale is 5 + horizontal + 4 x vertical distance clamped to 20..75; pitch, yaw and speed come from the trajectory",
-        "L3: the speed is clamped to 0..6.0 blocks a tick (the largest the aim asks for: floor scale 20, target 128 blocks straight below); pitch to -90..90, yaw to -360..360; NaN resets as the tick does",
-        "L3: targets more than 128 blocks from the cannon are refused (the target stays as it was)",
-        "L1: recipe shaped ' d ', ' f ', 'iri': d dispenser (field_150367_z), f iron bars (field_150411_aY), i ingot iron, r block of redstone"
-      ]
-    },
-    {
-      "id": "vacuumhopper",
-      "name": "Vacuum Hopper",
-      "original": "vacuumhopper",
-      "java": "BlockVacuumHopper",
-      "tile_entity": "TileEntityVacuumHopper",
-      "group": "machines"
-    },
-    {
-      "id": "sponge",
-      "name": "Sponge",
-      "original": "sponge",
-      "java": "BlockSponge",
-      "tile_entity": null,
-      "group": "simple",
-      "not_vanilla": "OpenBlocks sponge: shapeless wool + slimeball, not vanilla minecraft:sponge",
-      "attributes": [
-        "L1: registered, full cube, axe harvest level 1",
-        "L3: on placement, on neighbour update and on its scheduled tick (100 to 104 ticks): removes all liquid in the cube by setting air",
-        "L3: lava removed: block event dries it to the vanilla sponge after 20 smoke particles on the client",
-        "L3: range from Config.spongeRange (default 3)",
-        "L4: neighbour chains between sponges are capped (rule 2)",
-        "L3: placement and every tick (scheduled or random) clear all liquid in the cube by setting air, then schedule the next tick 100 + 0..4 ticks later",
-        "L3: neighbour update clears liquid only and schedules nothing",
-        "L3: lava removed: block event replaces the sponge with fire (client: 20 large smoke particles)",
-        "L4: clearing is capped at the 7x7x7 cube; no neighbour chain"
-      ]
-    },
-    {
-      "id": "bigbutton",
-      "name": "Big Button",
-      "original": "bigbutton",
-      "java": "BlockBigButton",
-      "tile_entity": "TileEntityBigButton",
-      "group": "redstone",
-      "attributes": [
-        "L1: placed on a wall face (SURFACE placement, FOUR_DIRECTIONS rotation), only where the wall behind is solid; not opaque, not a cube; box 0.0625 to 0.9375 wide, 0.125 deep raised and 0.0625 pressed",
-        "L3: right-click presses it for getTickTime() ticks (its one slot's stack count, 1 when empty; a 0 count must hold 1 tick, see the bug note); click sounds random.click 0.3 at 0.6 and 0.5",
-        "L3: weak power 15 on every side while pressed; strong power 15 only on the wall side",
-        "L3: sneak + right-click opens the screen (canOpenGui is false, so the screen opens only through sneak)",
-        "L4: powers the block it is attached to and the wire beside it through bluewire while pressed",
-        "L5: the slot's contents and the pressed state save and sync to clients"
-      ],
-      "screen": "bigbutton_screen"
-    },
-    {
-      "id": "imaginary",
-      "name": "Imaginary",
-      "original": "imaginary",
-      "java": "BlockImaginary",
-      "tile_entity": "TileEntityImaginary",
-      "item": "ItemImaginary",
-      "group": "imaginary",
-      "note": "meta 0 pencil, meta 1 crayon (per colour)"
-    },
-    {
-      "id": "fan",
-      "name": "Fan",
-      "original": "fan",
-      "java": "BlockFan",
-      "tile_entity": "TileEntityFan",
-      "group": "transport",
-      "attributes": [
-        "L1: registered as fan with a tile entity, default item, placed only on top of a solid block",
-        "L1: not opaque; box x and z 0.2-0.8, y 0-1; TESR-only render (no block model)",
-        "L1: renderer draws the stand, base, 8 outline parts and the blade (ModelFan) from openblocks:textures/models/fan.png",
-        "L3: angle set from the placer's head yaw on placement (synced); the model turns by it",
-        "L3: power 0-15 from redstone (neighbour power) when redstoneActivatedFan is true, else 15",
-        "L3: blade turns by power/15 per tick; speed is power/15",
-        "L4: each server tick pushes entities in the cone (half aperture 0.6 rad) up to fanRange (10) blocks, force (1 - d/range) * fanForce(0.05) * power/15",
-        "L4: the push changes x and z velocity only; creative players are skipped",
-        "L4: power 0 pushes nothing",
-        "L5: the angle and power survive save and reload and sync to the client",
-        "L5: a velocity guard on the push is added by the port (the original has none beyond the linear decay)",
-        "L1: material circuits; not opaque; box x and z 0.2-0.8, y 0-1; TESR-only render (no block model)",
-        "L1: recipe shaped column: iron bars, iron ingot, stone slab (Config.java line 488)",
-        "L3: power 0-15 from neighbour redstone (level_best_neighbor_signal) when redstoneActivatedFan is true, else 15",
-        "L3: blade turns by power/15 per tick; blade speed is power/15",
-        "L4: each server tick pushes every non-player entity in the cone (half aperture 0.6 rad) up to fanRange (10), force (1 - d/range) * fanForce (0.05) * power/15, on x and z only",
-        "L4: each client tick pushes its own local player with the same cone and force (push_player); players are never pushed by the server",
-        "L4: power 0 pushes nothing; creative players are skipped",
-        "L5: a velocity cap on the push is added by the port (the original has none beyond the linear decay; the cap value is a spec decision)"
-      ],
-      "item": "default block item (no itemBlock in the registry)"
-    },
-    {
-      "id": "xpbottler",
-      "name": "XP Bottler",
-      "original": "xpbottler",
-      "java": "BlockXPBottler",
-      "tile_entity": "TileEntityXPBottler",
-      "group": "machines"
-    },
-    {
-      "id": "village_highlighter",
-      "name": "Village Highlighter",
-      "original": "village_highlighter",
-      "java": "BlockVillageHighlighter",
-      "tile_entity": "TileEntityVillageHighlighter",
-      "group": "redstone",
-      "attributes": [
-        "L1: FOUR_DIRECTIONS rotation, default placement, not opaque, drawn by its block entity with ModelVillage (main 16 by 14 by 14, step, roof)",
-        "L3: scans its villages every 10 server ticks: radius, centre offset, door count, villager count and identity hash, synced to clients",
-        "L3: redstone signal 15 (weak and strong) while a village it stands in can breed (villagers below 0.35 times its doors), else 0; the neighbours update when this changes",
-        "L3: the client draws each village while powered: a 1500-point sphere at its radius and a 16 by 6 by 16 box at its centre, in the colour of its identity hash",
-        "L4: powers a comparator, wire or door beside it through bluewire while villagers can breed",
-        "L5: the village list syncs to clients every 10 ticks; the view distance is 256 blocks"
-      ]
-    },
-    {
-      "id": "path",
-      "name": "Path",
-      "original": "path",
-      "java": "BlockPath",
-      "tile_entity": null,
-      "group": "simple",
-      "attributes": [
-        "L1: registered, placeable only on a side-solid block below",
-        "L3: no collision (entities walk through), thin selection box 0.1 tall",
-        "L3: neighbour update: drops and removes itself when the block below stops being side-solid",
-        "L3: procedural render: up to 10 non-overlapping sub-boxes per block, seeded from its position (path is not a cube): the engine hook is a gap, see the part's open questions",
-        "L3: not opaque",
-        "L3: drawing: up to 10 non-overlapping sub-boxes per block seeded from its position; baked as model variants picked by position (not a plain cube or a single box)"
-      ]
-    },
-    {
-      "id": "autoanvil",
-      "name": "Auto Anvil",
-      "original": "autoanvil",
-      "java": "BlockAutoAnvil",
-      "tile_entity": "TileEntityAutoAnvil",
-      "group": "machines"
-    },
-    {
-      "id": "autoenchantmenttable",
-      "name": "Auto Enchantment Table",
-      "original": "autoenchantmenttable",
-      "java": "BlockAutoEnchantmentTable",
-      "tile_entity": "TileEntityAutoEnchantmentTable",
-      "group": "machines"
-    },
-    {
-      "id": "xpdrain",
-      "name": "XP Drain",
-      "original": "xpdrain",
-      "java": "BlockXPDrain",
-      "tile_entity": "TileEntityXPDrain",
-      "group": "xp",
-      "attributes": [
-        "L1: placed as a 1/16 tall plate at the bottom of its cell, facing by player",
-        "L4: finds the first fluid tank below it (scan every 100 ticks, stops at an opaque block)",
-        "L4: an orb in its bottom 0.3 block is taken into the tank when the whole value fits (20 mB per point)",
-        "L4: a player standing in its cell loses up to 4 XP points per tick into the tank",
-        "L5: holds no state of its own"
-      ],
-      "shape": [
-        0,
-        0,
-        0,
-        16,
-        1,
-        16
-      ],
-      "facing": "horizontal",
-      "faces": {
-        "all": "xpdrain registry-name texture (default block texture, path not checked)"
-      },
-      "gui": null,
-      "energy": null
-    },
-    {
-      "id": "blockbreaker",
-      "name": "Block Breaker",
-      "original": "blockbreaker",
-      "java": "BlockBlockBreaker",
-      "tile_entity": "TileEntityBlockBreaker",
-      "group": "world",
-      "attributes": [
-        "L1: registered, tile entity attached, placed with its facing (OpenBlock rotation), creative tab",
-        "L3: textures: UP blockBreaker, UP while activated blockBreaker_active, DOWN blockBreaker_bottom, EAST/WEST/NORTH/SOUTH blockBreaker_side (faces are the unrotated ones, then rotated by facing)",
-        "L3: target block is the one on the side `getOrientation().up()` points to; nothing happens when that cell is not loaded",
-        "L3: a rising redstone edge breaks the target once; a falling edge does nothing; the active texture shows for 5 ticks after the edge",
-        "L3: refuses air, bedrock (Blocks field_150357_h, name not checked) and blocks with hardness -1 (unbreakable)",
-        "L4: breaks as a player does (tool effects, the block's own break events) through a connectionless player for the level",
-        "L4: drops go into the inventory on the side opposite the target (one neighbour inventory); what does not fit stays in the world as item entities",
-        "L3: the one-slot inventory refuses every stack: nothing can be put in by hand or by a pipe",
-        "L1: recipe shaped iron ingot, cobblestone, redstone dust, field_151046_w (name not checked): 'icc', 'src', 'icc'",
-        "L3: no energy, no fluid, no GUI, no sound of its own beyond the piston sound on each break (tile.piston.in, 0.5 volume, pitch 0.6 to 0.75)",
-        "L1: registered, tile entity attached, placed with its facing (OpenBlock rotation), the mod's creative tab",
-        "L3: a rising redstone edge (neighbor_changed, server) breaks the target once; a falling edge does nothing; the active texture shows for 5 ticks after the edge",
-        "L3: refuses air, bedrock (field_150357_h) and blocks with hardness -1 (unbreakable)",
-        "L4: breaks as a player does with a diamond pickaxe in its hand (field_151046_w): the break event (a cancel breaks nothing), harvest by that pickaxe gives the drops, the break sound and event",
-        "L1: recipe shaped iron ingot, cobblestone, redstone dust, diamond_pickaxe: 'icc', 'src', 'icc'"
-      ]
-    },
-    {
-      "id": "block_placer",
-      "name": "Block Placer",
-      "original": "blockPlacer",
-      "java": "BlockBlockPlacer",
-      "tile_entity": "TileEntityBlockPlacer",
-      "group": "world",
-      "attributes": [
-        "L1: registered, tile entity with a 9-slot inventory, creative tab",
-        "L3: textures: UP blockPlacer, EAST/WEST/NORTH/SOUTH blockPlacer_side, DOWN blockPlacer_bottom",
-        "L3: on a rising redstone edge (and only then) it uses the first non-empty slot, scanning slot 0 upward",
-        "L3: target is the cell `getOrientation().up()` points to; the placement does nothing when that cell holds a block that is not air and not replaceable",
-        "L4: uses the held stack as a survival player beside the target face would (level_use_item_on_block): a bucket empties, a block item places its block, the returned stack replaces the slot",
-        "L3: an empty slot set does nothing; a refused use leaves the stack where it was",
-        "L1: recipe shaped iron ingot, cobblestone, redstone dust, field_150331_J (piston, name not checked): 'icc', 'src', 'icc'",
-        "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.blockplacer",
-        "L3: no energy, no fluid, no tick (canUpdate-style: it acts from its redstone input only)",
-        "L1: registered, tile entity with a 9-slot inventory, the mod's creative tab",
-        "L3: on a rising redstone edge (neighbor_changed, server, and only then) it uses the first non-empty slot, scanning slot 0 upward",
-        "L4: uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket empties, a block item places its block, the returned stack replaces the slot",
-        "L1: recipe shaped iron ingot, cobblestone, redstone dust, piston: 'icc', 'src', 'icc'",
-        "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.blockplacer; slots at (62, 18) step 18 in a 3 x 3 grid, player inventory at (8, 85) and hotbar at (8, 143)",
-        "L3: no energy, no fluid, no tick (it acts from its redstone input only)"
-      ]
-    },
-    {
-      "id": "item_dropper",
-      "name": "Item Dropper",
-      "original": "itemDropper",
-      "java": "BlockItemDropper",
-      "tile_entity": "TileEntityItemDropper",
-      "group": "world",
-      "attributes": [
-        "L1: registered, tile entity with a 9-slot inventory, creative tab",
-        "L3: textures: DOWN itemDropper_down; the other faces: not checked (the OpenBlock default)",
-        "L3: on a rising redstone edge it drops one item from the first non-empty slot (slot 0 upward), splitting one from the stack",
-        "L3: the item is dropped at the block's own position, pushed DOWN (dropItemAt with ForgeDirection.DOWN); exact offset and motion: not checked",
-        "L3: an empty inventory does nothing on an edge; the dropper never runs a per-tick update (canUpdate false)",
-        "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.itemdropper",
-        "L1: recipe shaped iron ingot, cobblestone, redstone dust, field_150438_bZ (hopper, per the spec's vacuum hopper row): 'icc', 'src', 'icc'",
-        "L3: no energy, no fluid, no side config (this class does not expose its inventory to pipes; the inventory callback is the only hook)",
-        "L1: registered, tile entity with a 9-slot inventory, the mod's creative tab",
-        "L3: on a rising redstone edge (neighbor_changed, server) it drops one item from the first non-empty slot (slot 0 upward), splitting one from the stack",
-        "L3: the item is dropped one block below the dropper (a fake player at x + 0.5, y - 1.5, z + 0.5 looking down, OpenModsFakePlayer#dropItemAt), with zero motion; the eye offset of the drop: not checked",
-        "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.itemdropper; slots as the placer's",
-        "L1: recipe shaped iron ingot, cobblestone, redstone dust, hopper: 'icc', 'src', 'icc'"
-      ]
-    },
-    {
-      "id": "ropeladder",
-      "name": "Rope Ladder",
-      "original": "ropeladder",
-      "java": "BlockRopeLadder",
-      "tile_entity": null,
-      "group": "simple",
-      "attributes": [
-        "L1: registered, placeable on a surface in four directions",
-        "L3: flat double-sided quad render, 1/64 thick, on the facing side (not a cube)",
-        "L3: collision slab 1/16 thick: a living entity collides only from its facing side; non-living always",
-        "L3: climbable from every side (isLadder always true)",
-        "L4: placing on a surface places more ropeladders down the column, one item each unless infinite mode",
-        "L4: breaking drops the rope below as well, down the chain (depth capped)",
-        "L3: neighbour update breaks it when the cell in front is air and the block above is not a rope",
-        "L3: drops 1 item, 0 in infinite mode",
-        "L3: climbable from every side (is_ladder always true)",
-        "L4: placing on a surface places more ropeladders down the column, one item each unless infinite mode; stops at the world bottom and at the depth bound"
-      ]
-    },
-    {
-      "id": "donation_station",
-      "name": "Donation Station",
-      "original": "donationStation",
-      "java": "BlockDonationStation",
-      "tile_entity": "TileEntityDonationStation",
-      "group": "decor"
-    },
-    {
-      "id": "paintmixer",
-      "name": "Paint Mixer",
-      "original": "paintmixer",
-      "java": "BlockPaintMixer",
-      "tile_entity": "TileEntityPaintMixer",
-      "group": "paint",
-      "attributes": [
-        "L1: registered, not opaque, rock material, placeable in four directions, drawn by the block entity renderer",
-        "L1: crafted from obsidian (ring of three) and iron ingots (shaped ooo / i i / iii)",
-        "L3: six inventory slots: paint (a paint can with damage 0 or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots",
-        "L3: each dye is worth 1.0 of its ink level; a level at or below 1.0 takes one dye from its slot per tick on the server",
-        "L3: a mix starts from the GUI's Mix button and runs 300 ticks; a missing paint input or missing ink resets the progress with nothing consumed",
-        "L3: on finish, the four CYMK parts of the colour are taken from the levels and the paint slot is overwritten with a full can of that colour (the original's behaviour, kept)",
-        "L3: the colour picker follows the paint slot's can colour while idle; milk shows white",
-        "L3: the model draws seven boxes and the can; while mixing the can jitters and its top fades from the old to the new colour over progress / 300",
-        "L4: inventory, sync fields and levels are saved with the block and its drop"
-      ]
-    },
-    {
-      "id": "canvas",
-      "name": "Canvas",
-      "original": "canvas",
-      "java": "BlockCanvas",
-      "tile_entity": "TileEntityCanvas",
-      "group": "paint",
-      "attributes": [
-        "L1: registered, sponge material, hardness 1.0, a block item, crafted from paper and oak fences (ppp / pfp / ppp, nine results)",
-        "L3: looks like the block it was made from (painted block, meta kept): each face takes that block's texture; with no painted block it shows the canvas texture",
-        "L3: per side it stores a stack of layers; each layer has a colour, a rotation (0 to 3) and an optional stencil cover on top",
-        "L3: applyPaint on a side with a cover moves the cover to a new top layer and colours the layer under it; otherwise the side's layers are cleared and the base colour is set",
-        "L3: removePaint drops the top stencil of each painted side as a stencil item and clears the side; when every side is clean the block returns to its painted block",
-        "L3: useStencil on a side with a cover returns false for the same stencil, else drops the old stencil and takes the new one; with no cover pushes a new one",
-        "L3: plain click on a cover rotates it, sneak click removes it; any side with a cover drops its stencil when the block breaks",
-        "L3: layers per side capped at 127: the use that would add a 128th changes nothing",
-        "L3: a layer with an unknown or missing stencil name is skipped on load; the rest of the canvas loads",
-        "L4: harvest drops are the painted block's drops when the painted block is valid"
-      ]
-    },
-    {
-      "id": "paintcan",
-      "name": "Paint Can",
-      "original": "paintcan",
-      "java": "BlockPaintCan",
-      "tile_entity": "TileEntityPaintCan",
-      "item": "ItemPaintCan",
-      "group": "paint",
-      "attributes": [
-        "L1: registered, not opaque, hardness 0.0, rock material, placeable with entity angle in four directions",
-        "L3: model is a can: sides and bottom in white, the top (lid) in the colour, faces east right, west left, north back, south front, up top, down bottom",
-        "L3: colour and amount are kept on the item (one id, colour and amount as item components); the placed block drops that item",
-        "L3: right click with a paint brush in hand, amount above 0: the brush takes the can's colour and resets its damage, the can loses one unit; at 0 the can becomes a bucket and goes",
-        "L3: right click with an empty can (amount 0) removes it at the next click, no GUI",
-        "L3: item max stack 1, durability 30, damage shown = 30 - amount; tooltip shows the colour as #RRGGBB",
-        "L3: creative lists 16 stacks, one per colour, each at amount 30",
-        "L4: made only by the paint mixer (no recipe of its own)"
-      ]
-    },
-    {
-      "id": "canvasglass",
-      "name": "Glass Canvas",
-      "original": "canvasglass",
-      "java": "BlockCanvasGlass",
-      "tile_entity": "TileEntityCanvas",
-      "group": "paint",
-      "attributes": [
-        "L1: registered, glass material, glass sound, not opaque, not drawn against the same block or vanilla glass",
-        "L1: hidden from the creative tab and from NEI (no creative entry)",
-        "L3: same block entity and rules as the canvas (see canvas)",
-        "L3: only made by replacing a glass block with a brush or stencil use (no recipe)"
-      ]
-    },
-    {
-      "id": "projector",
-      "name": "Projector",
-      "original": "projector",
-      "java": "BlockProjector",
-      "tile_entity": "TileEntityProjector",
-      "group": "maps"
-    },
-    {
-      "id": "drawingtable",
-      "name": "Drawing Table",
-      "original": "drawingtable",
-      "java": "BlockDrawingTable",
-      "tile_entity": "TileEntityDrawingTable",
-      "group": "paint",
-      "attributes": [
-        "L1: registered, wood material, placeable in four directions, top and front textures drawn",
-        "L1: crafted from planks, a crafting table, an unprepared stencil and a sketching pencil (sks / pcp / ppp)",
-        "L3: one slot accepts an empty slot or an unprepared stencil",
-        "L3: the Draw button turns the slot's unprepared stencil into a stencil of the chosen pattern, same count, pattern as damage",
-        "L3: with an empty or non-stencil slot the Draw button does nothing",
-        "L3: the GUI's left and right buttons step the pattern through the 15 stencils, wrapping at both ends",
-        "L4: the stencil made here is the same item a canvas drops and a stencil use places"
-      ]
-    },
-    {
-      "id": "sky",
-      "name": "Sky",
-      "original": "sky",
-      "java": "BlockSky",
-      "tile_entity": "TileEntitySky",
-      "item": "ItemSkyBlock",
-      "group": "decor",
-      "note": "meta 0 inverted, meta 1 normal (original recipe comments: not checked)"
-    },
-    {
-      "id": "xpshower",
-      "name": "XP Shower",
-      "original": "xpshower",
-      "java": "BlockXPShower",
-      "tile_entity": "TileEntityXPShower",
-      "group": "xp",
-      "attributes": [
-        "L1: placed as a 2x2 pixel pipe reaching 9 pixels out from the wall at its back, rotated by facing",
-        "L3: unpowered: pulls fluid from the block behind it into a 1000 mB buffer every 3 ticks",
-        "L3: spawns XP orbs (no-fly) of the buffer's xp at its own cell, 20 mB per point, rounded down",
-        "L3: any redstone signal stops it",
-        "L4: needs a tank (or any fluid handler) behind it to fill from",
-        "L4: a liquid spray of xp juice shows while it spawns orbs",
-        "L5: keeps its buffer when its chunk reloads"
-      ],
-      "shape": [
-        7,
-        7,
-        0,
-        9,
-        9,
-        9
-      ],
-      "facing": "horizontal",
-      "faces": {
-        "all": "textures/models/xpshower.png (32x32, drawn by the TESR ModelXPShower)"
-      },
-      "gui": null,
-      "energy": null
-    },
-    {
-      "id": "goldenegg",
-      "name": "Golden Egg",
-      "original": "goldenegg",
-      "java": "BlockGoldenEgg",
-      "tile_entity": "TileEntityGoldenEgg",
-      "group": "egg"
-    },
-    {
-      "id": "scaffolding",
-      "name": "Scaffolding",
-      "original": "scaffolding",
-      "java": "BlockScaffolding",
-      "tile_entity": null,
-      "group": "simple",
-      "attributes": [
-        "L1: registered, not opaque, hardness 0.1",
-        "L3: random tick: removes itself and drops one item with chance 1/scaffoldingDespawnRate (0 breaks at once)",
-        "L3: a face is not drawn against another scaffolding",
-        "L3: not climbable",
-        "L3: fuel: burns for 100 ticks (cooking-fuel burn time of the item)",
-        "L3: tick (random or scheduled): drops one item and removes itself with chance 1/scaffoldingDespawnRate (0 breaks at once)"
-      ],
-      "not_vanilla": "decays on random ticks and drops one item; the vanilla scaffolding climbs and does not decay"
-    },
-    {
-      "id": "beartrap",
-      "name": "Bear Trap",
-      "java": "openblocks.common.block.BlockBearTrap",
-      "tile_entity": "openblocks.common.tileentity.TileEntityBearTrap",
-      "attributes": [
-        "L1: sits on top of a solid block, TWO_DIRECTIONS rotation; outline 0.1 to 0.9 wide and 0.4 high; the walk-on box is the whole top 0.1 high; not opaque, not a cube",
-        "L3: a mob (EntityCreature only) that walks onto it, while unlocked, shut and past 15 ticks since opening, closes it on its UUID: sound openblocks:beartrap.close 0.5",
-        "L3: while shut, the mob is pinned to the block centre with zero velocity and fall distance every server tick; a dead or unloaded mob opens the trap",
-        "L3: right-click opens it (openblocks:beartrap.open 0.5); redstone power locks it open, and a locked trap does not close",
-        "L3: comparator output 1 + the trapped mob's creature attribute ordinal, 0 when empty; no redstone power out",
-        "L3: the jaws open over 15 ticks (1.4 radians shut, max(0, 1.4 - ticks/15) open) and draw open in the inventory",
-        "L5: shut state, trapped UUID and lock save and sync (saving not checked, see open questions)"
-      ]
-    }
-  ],
-  "items": [
-    {
-      "id": "hangglider",
-      "name": "Hang Glider",
-      "original": "hangglider",
-      "java": "ItemHangGlider",
-      "group": "glider"
-    },
-    {
-      "id": "luggage",
-      "name": "Luggage",
-      "original": "luggage",
-      "java": "ItemLuggage",
-      "group": "luggage"
-    },
-    {
-      "id": "sonicglasses",
-      "name": "Sonic Glasses",
-      "original": "sonicglasses",
-      "java": "ItemSonicGlasses",
-      "group": "gadgets",
-      "attributes": [
-        "L1: registered, armour in the helmet slot only, iron material, render index 2, creative tab OpenBlocks",
-        "L3: worn helmet draws the glasses model with texture glasses.png",
-        "L3: loot into the dungeon chest when sonicGlassesLoot is on (weight 2)",
-        "L4: worn glasses drive the sound overlay (sound_overlay feature)",
-        "L5: recipe ihi / oso / blank with ingotIron, iron_helmet, obsidian and wooden stick",
-        "L4: worn glasses drive the sound events (sound_events feature)"
-      ]
-    },
-    {
-      "id": "pencil_glasses",
-      "name": "Pencil Glasses",
-      "original": "pencilGlasses",
-      "java": "ItemImaginationGlasses",
-      "group": "imaginary",
-      "type": "PENCIL"
-    },
-    {
-      "id": "crayon_glasses",
-      "name": "Crayon Glasses",
-      "original": "crayonGlasses",
-      "java": "ItemImaginationGlasses.ItemCrayonGlasses",
-      "group": "imaginary"
-    },
-    {
-      "id": "technicolor_glasses",
-      "name": "Technicolor Glasses",
-      "original": "technicolorGlasses",
-      "java": "ItemImaginationGlasses",
-      "group": "imaginary",
-      "type": "TECHNICOLOR"
-    },
-    {
-      "id": "serious_glasses",
-      "name": "Serious Glasses",
-      "original": "seriousGlasses",
-      "java": "ItemImaginationGlasses",
-      "group": "imaginary",
-      "type": "BASTARD"
-    },
-    {
-      "id": "crane_control",
-      "name": "Crane Control",
-      "original": "craneControl",
-      "java": "ItemCraneControl",
-      "group": "crane"
-    },
-    {
-      "id": "crane_backpack",
-      "name": "Crane Backpack",
-      "original": "craneBackpack",
-      "java": "ItemCraneBackpack",
-      "group": "crane"
-    },
-    {
-      "id": "slimalyzer",
-      "name": "Slimalyzer",
-      "original": "slimalyzer",
-      "java": "ItemSlimalyzer",
-      "group": "gadgets",
-      "attributes": [
-        "L1: registered, creative tab OpenBlocks, texture slimeoff, two icons (off for damage 0, on otherwise)",
-        "L3: server inventory tick: one chunk in ten reads on (damage 1), same for every stack in that chunk",
-        "L3: damage goes 0 to 1 plays openblocks:slimalyzer.signal at the holder, not on the way back",
-        "L3: no holder sets damage 0",
-        "L5: recipe igi / isi / iri with ingotIron, paneGlass, slimeball, dustRedstone"
-      ]
-    },
-    {
-      "id": "filledbucket",
-      "name": "Filled Bucket",
-      "original": "filledbucket",
-      "java": "ItemFilledBucket",
-      "group": "xp",
-      "attributes": [
-        "L2: holds 1000 mB xp juice; stack of 1",
-        "L2: right-click on a tank fills it; the empty bucket comes back when used up",
-        "L2: the contained fluid shows in the item model (contained_fluid)"
-      ],
-      "sprite": "not checked (MetaGeneric 'xpbucket' texture name, set by the meta item, not in these files)",
-      "max_stack": 1,
-      "durability": null,
-      "use": "right-click a tank: fills it with 1000 mB xp juice and the bucket is used up (the empty bucket comes back)"
-    },
-    {
-      "id": "sleeping_bag",
-      "name": "Sleeping Bag",
-      "original": "sleepingBag",
-      "java": "ItemSleepingBag",
-      "group": "sleep"
-    },
-    {
-      "id": "paint_brush",
-      "name": "Paint Brush",
-      "original": "paintBrush",
-      "java": "ItemPaintBrush",
-      "group": "paint",
-      "attributes": [
-        "L1: registered, stack size 1, max damage 24, no repair, creative tab",
-        "L1: two render passes: the item in its own texture, and the paint layer in the colour (tinted)",
-        "L3: plain brush (no colour) does nothing on use but takes the click; a coloured brush (one id, colour as component) paints",
-        "L3: use on a canvas side (sneak: all six sides) applies the colour through the canvas; use on another block recolours it to the nearest of the 16 colours (tolerance 16), or to nothing when none is near",
-        "L3: each change plays the slime sound and costs one damage (Unbreaking respected); at 24 uses the colour is removed and damage reset: plain again, never gone",
-        "L3: creative players are not charged; breaking a block with the brush does nothing",
-        "L3: tooltip shows the colour as #RRGGBB when coloured",
-        "L4: crafted from wool and wooden rods (w / s), and 16 shapeless recipes: any brush plus one dye of a colour gives that colour",
-        "L4: optional loot in four chests, off by default (paintBrushLoot)"
-      ]
-    },
-    {
-      "id": "stencil",
-      "name": "Stencil",
-      "original": "stencil",
-      "java": "ItemStencil",
-      "group": "paint",
-      "attributes": [
-        "L1: registered, creative tab, one id with the pattern as a component; the creative list shows 15 stacks, one per pattern",
-        "L3: icon is the pattern's cover; a pattern index out of range shows the default icon (bounds checked, a crash fix)",
-        "L3: use on a canvas side puts the pattern on that side (replacing the same pattern returns false); the stack loses one; a use on a canvas returns true even when nothing changed",
-        "L3: use on a non-canvas block returns false",
-        "L4: not crafted: the drawing table makes it, a canvas drops it, optional loot in two chests (stencilLoot, off by default)"
-      ]
-    },
-    {
-      "id": "squeegee",
-      "name": "Squeegee",
-      "original": "squeegee",
-      "java": "ItemSqueegee",
-      "group": "paint",
-      "attributes": [
-        "L1: registered, default stack size 64, no metadata",
-        "L3: use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use",
-        "L3: use on any other block does nothing (default behaviour)",
-        "L4: crafted from sponge (or slime ball when no sponge is registered) and wooden rods (sss / ' w ' / ' w ')"
-      ]
-    },
-    {
-      "id": "height_map",
-      "name": "Height Map",
-      "original": "heightMap",
-      "java": "ItemHeightMap",
-      "group": "maps"
-    },
-    {
-      "id": "empty_map",
-      "name": "Empty Map",
-      "original": "emptyMap",
-      "java": "ItemEmptyMap",
-      "group": "maps"
-    },
-    {
-      "id": "cartographer",
-      "name": "Cartographer",
-      "original": "cartographer",
-      "java": "ItemCartographer",
-      "group": "maps"
-    },
-    {
-      "id": "tasty_clay",
-      "name": "Tasty Clay",
-      "original": "tastyClay",
-      "java": "ItemTastyClay",
-      "group": "gadgets",
-      "attributes": [
-        "L1: registered, food 1 with saturation 0.1, not wolf food, always edible, texture yum_yum",
-        "L3: eaten, the player's brick count goes up by one",
-        "L5: recipe shapeless clay_ball + milk_bucket + brown dye, yields 2"
-      ]
-    },
-    {
-      "id": "golden_eye",
-      "name": "Golden Eye",
-      "original": "goldenEye",
-      "java": "ItemGoldenEye",
-      "group": "eye"
-    },
-    {
-      "id": "cursor",
-      "name": "Cursor",
-      "original": "cursor",
-      "java": "ItemCursor",
-      "group": "gadgets",
-      "note": "MetasGeneric.cursor is disabled; the item is registered only if its config is on (not checked)",
-      "attributes": [
-        "L1: registered, creative tab OpenBlocks, use duration 50 ticks",
-        "L3: use on a block stores dimension, x, y, z and side in the stack's tag",
-        "L3: right click in air activates the stored block from afar when it is loaded, in the same dimension and within the distance (64, cut at 128)",
-        "L3: survival costs max(0, distance - 10) experience points and refuses when short; creative is free",
-        "L3: while held, containers open through the cursor (container_opened allow)",
-        "L5: recipe w  / www / www with white wool, 7 cells"
-      ]
-    },
-    {
-      "id": "info_book",
-      "name": "Info Book",
-      "original": "infoBook",
-      "java": "ItemInfoBook",
-      "group": "gadgets",
-      "attributes": [
-        "L1: registered, creative tab OpenBlocks, texture info_book",
-        "L3: right click opens the book screen on the client only",
-        "L4: the book's pages: intro, credits, contents, sections blocks/items/misc; changelog left out",
-        "L3: given once on first join when spamInfoBook is on (info_book_join ticket)",
-        "L5: recipe shapeless clay_ball + book"
-      ]
-    },
-    {
-      "id": "devnull",
-      "name": "Dev Null",
-      "original": "devnull",
-      "java": "ItemDevNull",
-      "group": "gadgets",
-      "attributes": [
-        "L1: registered, max stack 1, creative tab OpenBlocks, three icons (transparent, full, overload)",
-        "L3: holds one stack in its own tag; absorbs matching pickups (item, damage, NBT) and zeroes them when all fit",
-        "L3: insert only at nesting depth below 7; depth above 5 gives the stack achievement",
-        "L3: right click in air opens the screen only when sneaking (devNullSneakGui)",
-        "L3: protected hotbar slot cannot be taken or dropped from the container",
-        "L4: a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face",
-        "L4: renderer draws the held stack; recursion stops at depth 5 with the overload icon",
-        "L5: recipe shapeless cobblestone + apple"
-      ]
-    },
-    {
-      "id": "spongeonastick",
-      "name": "Sponge on a Stick",
-      "original": "spongeonastick",
-      "java": "ItemSpongeOnAStick",
-      "group": "simple",
-      "attributes": [
-        "L1: registered, stack size 1, creative tab",
-        "L1: durability Config.spongeMaxDamage (default 256)",
-        "L3: use on a block soaks up every liquid in a cube of radius Config.spongeStickRange (default 3) around it; use in the air soaks up around the player",
-        "L3: each liquid block removed costs one damage; at the limit the stack is destroyed",
-        "L3: lava among the removed blocks destroys the stack and sets the player on fire for 6 seconds",
-        "L4: recipe: sponge on top of two sticks (shaped)",
-        "L3: use on a block (use_on) soaks up every liquid in a cube of radius Config.spongeStickRange (default 3) around it; use in the air (use_item) around the player"
-      ]
-    },
-    {
-      "id": "pedometer",
-      "name": "Pedometer",
-      "original": "pedometer",
-      "java": "ItemPedometer",
-      "group": "gadgets",
-      "attributes": [
-        "L1: registered, max stack 1, creative tab OpenBlocks, icons moving and still",
-        "L3: icon is moving when velocity squared is above 0.01",
-        "L3: right click starts tracking; sneak right click resets; running right click shows the data lines",
-        "L3: the server plays openblocks:pedometer.use at the player; the lines are chat on the client only",
-        "L4: client tick updates the state for a stack in hotbar slots 0-8",
-        "L5: recipe www / rcr / www with plankWood, dustRedstone and a clock"
-      ]
-    },
-    {
-      "id": "epic_eraser",
-      "name": "Epic Eraser",
-      "original": "epicEraser",
-      "java": "ItemEpicEraser",
-      "group": "imaginary"
-    },
-    {
-      "id": "wrench",
-      "name": "Wrench",
-      "original": "wrench",
-      "java": "ItemWrench",
-      "group": "gadgets",
-      "attributes": [
-        "L1: registered, max stack 1, held full 3D, creative tab OpenBlocks",
-        "L3: right click on a block rotates it about the clicked face when it has that rotation; the player swings",
-        "L3: lever, button and chest need sneaking to be turned by the wrench",
-        "L3: sneaking bypasses the block's own use",
-        "L5: recipe iii / iii with ingotIron"
-      ]
-    },
-    {
-      "id": "tank_item",
-      "name": "Tank (item)",
-      "java": "ItemTankBlock",
-      "sprite": "the tank block's own sprite (block item)",
-      "max_stack": "not checked (ItemOpenBlock does not set it; Item default 64 expected)",
-      "durability": null,
-      "use": "placed as the tank block; keeps its fluid in the NBT tag 'tank' through place, pick block and break",
-      "attributes": [
-        "L2: holds the fluid of its tag 'tank' (capacity 16000 mB); a plain tank has no tag",
-        "L2: name is '<fluid name> filled tank' when it holds fluid",
-        "L2: tooltip shows '<amount> mB (<percent>%)' when it holds fluid",
-        "L2: a stack of n tanks shares the fluid: each holds 1/n, the total is amount x n, rounded down per tank",
-        "L5: a placed filled tank keeps its fluid; a broken one drops the same tank item with its fluid"
-      ]
-    },
-    {
-      "id": "gliderwing",
-      "name": "Glider Wing",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.gliderWing)",
-      "attributes": [
-        "L1: registered as gliderwing, creative tab tabOpenBlocks, max stack 64, sprite gliderwing",
-        "L4: recipe, two mirrored shapes, result 1: \" sl/sll/lll\" and \"ls /lls/lll\"; s = c:rods/wooden, l = minecraft:leather"
-      ]
-    },
-    {
-      "id": "beam",
-      "name": "Beam",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.beam)",
-      "attributes": [
-        "L1: registered as beam, creative tab tabOpenBlocks, max stack 64, sprite beam",
-        "L4: recipe, two mirrored shapes, result 2: \"iii/b y/iii\" and \"iii/y b/iii\"; i = c:ingots/iron, b = c:dyes/black, y = c:dyes/yellow"
-      ]
-    },
-    {
-      "id": "crane_engine",
-      "name": "Crane Engine",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.craneEngine)",
-      "attributes": [
-        "L1: registered as crane_engine, creative tab tabOpenBlocks, max stack 64, sprite crane_engine",
-        "L4: recipe \"iii/isi/iri\", result 1; i = c:ingots/iron, s = c:rods/wooden, r = c:dusts/redstone"
-      ]
-    },
-    {
-      "id": "crane_magnet",
-      "name": "Crane Magnet",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.craneMagnet)",
-      "attributes": [
-        "L1: registered as crane_magnet, creative tab tabOpenBlocks, max stack 64, sprite crane_magnet",
-        "L4: recipe, two mirrored shapes, result 1: \"biy/iri\" and \"yib/iri\"; i = c:ingots/iron, r = c:dusts/redstone, b = c:dyes/black, y = c:dyes/yellow"
-      ]
-    },
-    {
-      "id": "line",
-      "name": "Line",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.line)",
-      "attributes": [
-        "L1: registered as line, creative tab tabOpenBlocks, max stack 64, sprite line",
-        "L4: recipe \"sss/bbb/sss\", result 2; s = minecraft:string, b = c:slime_balls"
-      ]
-    },
-    {
-      "id": "map_controller",
-      "name": "Map Controller",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.mapController)",
-      "attributes": [
-        "L1: registered as map_controller, creative tab tabOpenBlocks, max stack 64, sprite map_controller",
-        "L4: recipe \" r /rgr/ r \", result 1; r = c:dusts/redstone, g = c:ingots/gold"
-      ]
-    },
-    {
-      "id": "map_memory",
-      "name": "Map Memory",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.mapMemory)",
-      "attributes": [
-        "L1: registered as map_memory, creative tab tabOpenBlocks, max stack 64, sprite map_memory",
-        "L4: recipe \"rg/rg/rg\", result 2; g = c:nuggets/gold, r = c:dusts/redstone"
-      ]
-    },
-    {
-      "id": "assistant_base",
-      "name": "Assistant Base",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.assistantBase)",
-      "attributes": [
-        "L1: registered as assistant_base, creative tab tabOpenBlocks, max stack 64, sprite assistant_base",
-        "L4: recipe \"iei/iri\", result 1; i = c:ingots/iron, e = minecraft:ender_pearl, r = c:dusts/redstone"
-      ]
-    },
-    {
-      "id": "unprepared_stencil",
-      "name": "Unprepared Stencil",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.unpreparedStencil)",
-      "attributes": [
-        "L1: registered as unprepared_stencil, creative tab tabOpenBlocks, max stack 64, sprite unprepared_stencil",
-        "L4: recipe \" p /pip/ p \", result 1; p = minecraft:paper, i = c:ingots/iron"
-      ]
-    },
-    {
-      "id": "sketching_pencil",
-      "name": "Sketching Pencil",
-      "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.sketchingPencil)",
-      "attributes": [
-        "L1: registered as sketching_pencil, creative tab tabOpenBlocks, max stack 64, sprite sketching_pencil",
-        "L4: recipe \"c  / s / s\" (shape as the Java), result 1; c = minecraft:coals (coal of any metadata), s = c:rods/wooden"
-      ]
-    },
-    {
-      "id": "pointer",
-      "name": "Pointer",
-      "java": "openblocks.common.item.ItemOBGenericUnstackable (MetaPointer)",
-      "attributes": [
-        "L1: registered as pointer, creative tab tabOpenBlocks, max stack 1, sprite pointer",
-        "L4: recipe \"w  /ww /w  \", result 1; w = minecraft:white_wool (metadata 0 only)",
-        "L3: sneaking right click on air ray-casts 10 blocks from the eye; on an IPointable tile it stores lastPoint (x, y, z, dimension) and calls onPointingStart",
-        "L3: sneaking right click on a block with a stored lastPoint in the same dimension and a loaded chunk calls onPointingEnd on the stored tile with the hit position",
-        "L3: the stored point is never cleared (a dimension change makes it inert); server side only"
-      ]
-    }
-  ],
-  "entities": [
-    {
-      "id": "luggage",
-      "name": "Luggage",
-      "original": "Luggage",
-      "java": "EntityLuggage",
-      "entity_id": 702,
-      "group": "luggage"
-    },
-    {
-      "id": "xp_orb_no_fly",
-      "name": "XP Orb No Fly",
-      "original": "XPOrbNoFly",
-      "java": "EntityXPOrbNoFly",
-      "entity_id": 709,
-      "group": "xp",
-      "note": "group by name, not checked",
-      "attributes": [
-        "L3: an experience orb of its value that does not fly to players (no follow target)",
-        "L3: falls, bounces on the ground (vy x -0.9), drags 0.98 in air",
-        "L3: rises in lava at vy 0.2 with a fizz sound",
-        "L3: despawns at 6000 ticks",
-        "L4: a player touching it takes its value after the pickup delay (vanilla pickup)"
-      ],
-      "attributes_values": {}
-    },
-    {
-      "id": "hang_glider",
-      "name": "Hang Glider",
-      "original": "Hang Glider",
-      "java": "EntityHangGlider",
-      "entity_id": 701,
-      "group": "glider"
-    },
-    {
-      "id": "magnet",
-      "name": "Magnet",
-      "original": "Magnet",
-      "java": "EntityMagnet",
-      "entity_id": 703,
-      "group": "crane"
-    },
-    {
-      "id": "mounted_block",
-      "name": "Mounted Block",
-      "original": "MountedBlock",
-      "java": "EntityMountedBlock",
-      "entity_id": 704,
-      "group": "crane",
-      "note": "group by name, not checked"
-    },
-    {
-      "id": "player_magnet",
-      "name": "Player Magnet",
-      "original": "Player-Magnet",
-      "java": "EntityMagnet.PlayerBound",
-      "entity_id": 708,
-      "group": "crane"
-    },
-    {
-      "id": "cartographer",
-      "name": "Cartographer",
-      "original": "Cartographer",
-      "java": "EntityCartographer",
-      "entity_id": 705,
-      "group": "maps"
-    },
-    {
-      "id": "entity_item_projectile",
-      "name": "Item Projectile",
-      "original": "EntityItemProjectile",
-      "java": "EntityItemProjectile",
-      "entity_id": 706,
-      "group": "world",
-      "note": "the cannon's flying item",
-      "attributes": [
-        "L1: registered as entity_item_projectile, a flying item that is an EntityItem subclass (3 constructors: world, world and position, world and position and stack)",
-        "L3: each tick the stack's own onEntityItemUpdate runs first; a stack that answers true ends the tick there",
-        "L3: gravity 0.04 a tick downwards; moves with collision; a water cell bounces it up at 0.2 with a fizz sound and random sideways motion",
-        "L3: on ground: horizontal motion x 0.588 x block slipperiness x 0.98, vertical motion x -0.5",
-        "L3: merges with other item entities within 0.5 horizontally (searchForOtherItemsNearby, server only)",
-        "L4: on ground on the server, it becomes a normal item entity with the same tag, then removes itself (the item is not duplicated: one of each)",
-        "L3: lifespan from the item entity's base lifespan (not checked here); an item expire event may extend it; a stack at size 0 or below removes it",
-        "L3: its pickup delay is set to 20 by the cannon at fire time (not by the entity itself)",
-        "L5: rendered as an item (renderer not checked in this group's Java)",
-        "L3: gravity 0.04 a tick downwards; moves with collision; a water cell (field_151586_h) bounces it up at 0.2 with a fizz sound and random sideways motion"
-      ],
-      "registry_id": 706,
-      "tracking": "range 64, update frequency 1 (EntityRegistry.registerModEntity, spec table)"
-    },
-    {
-      "id": "golden_eye",
-      "name": "Golden Eye",
-      "original": "GoldenEye",
-      "java": "EntityGoldenEye",
-      "entity_id": 707,
-      "group": "eye"
-    },
-    {
-      "id": "mini_me",
-      "name": "Mini Me",
-      "original": "MiniMe",
-      "java": "EntityMiniMe",
-      "entity_id": 710,
-      "group": "egg"
-    }
-  ],
-  "features": [
-    {
-      "id": "explosive_enchantment",
-      "name": "Explosive enchantment",
-      "java": "EnchantmentExplosive, ExplosiveEnchantmentsHandler",
-      "group": "enchant"
-    },
-    {
-      "id": "last_stand_enchantment",
-      "name": "Last Stand enchantment",
-      "java": "EnchantmentLastStand, LastStandEnchantmentsHandler",
-      "group": "enchant"
-    },
-    {
-      "id": "flim_flam_enchantment",
-      "name": "Flim Flam enchantment",
-      "java": "EnchantmentFlimFlam, FlimFlamEnchantmentsHandler",
-      "group": "enchant"
-    },
-    {
-      "id": "flim_flam_registry",
-      "name": "Flim Flam pranks (17 registered in OpenBlocks#postInit)",
-      "java": "FlimFlamRegistry, openblocks.enchantments.flimflams.*",
-      "group": "enchant",
-      "note": "groups.md says 18; the Java registers 17"
-    },
-    {
-      "id": "flim_flam_command",
-      "name": "/flimflam command",
-      "java": "CommandFlimFlam",
-      "group": "enchant"
-    },
-    {
-      "id": "luck_command",
-      "name": "/luck command",
-      "java": "CommandLuck",
-      "group": "enchant"
-    },
-    {
-      "id": "inventory_command",
-      "name": "/ob_inventory command",
-      "java": "CommandInventory",
-      "group": "death"
-    },
-    {
-      "id": "elevator_rules",
-      "name": "Elevator block rules and actions",
-      "java": "ElevatorBlockRules, ElevatorActionHandler, ElevatorActionEvent",
-      "group": "transport"
-    },
-    {
-      "id": "map_data",
-      "name": "Map data manager and network events",
-      "java": "MapDataManager, MapDataRequestEvent, MapDataResponseEvent, MapUpdatesEvent",
-      "group": "maps"
-    },
-    {
-      "id": "magnet_whitelists",
-      "name": "Magnet whitelists",
-      "java": "MagnetWhitelists",
-      "group": "crane"
-    },
-    {
-      "id": "player_death",
-      "name": "Player death handler",
-      "java": "PlayerDeathHandler",
-      "group": "death"
-    },
-    {
-      "id": "player_inventory_store",
-      "name": "Player inventory store",
-      "java": "PlayerInventoryStore",
-      "group": "death"
-    },
-    {
-      "id": "luggage_drop",
-      "name": "Luggage drop handler",
-      "java": "LuggageDropHandler",
-      "group": "luggage"
-    },
-    {
-      "id": "bucket_whitelist",
-      "name": "Tank bucket-fill whitelist",
-      "java": "BucketFillHandler (TileEntityTank)",
-      "group": "xp"
-    },
-    {
-      "id": "trophy_handler",
-      "name": "Trophy handler",
-      "java": "TrophyHandler",
-      "group": "decor"
-    },
-    {
-      "id": "donation_urls",
-      "name": "Donation URLs (IMC donateUrl)",
-      "java": "DonationUrlManager",
-      "group": "decor"
-    },
-    {
-      "id": "sound_events",
-      "name": "Sound events and glasses overlay",
-      "java": "SoundEventsManager",
-      "group": "gadgets",
-      "attributes": [
-        "L3: worn in the helmet slot, sounds started are recorded with an icon from SoundIconRegistry",
-        "L3: first person only; world dimmed by sonicGlassesOpacity or the glasses texture",
-        "L3: each recorded sound is drawn as an icon at its position and removed when it dies",
-        "L4: icon table SoundIconRegistry defaults"
-      ]
-    },
-    {
-      "id": "crayon_mixing_recipe",
-      "name": "Crayon mixing recipe",
-      "java": "CrayonMixingRecipe",
-      "group": "imaginary"
-    },
-    {
-      "id": "crayon_glasses_recipe",
-      "name": "Crayon glasses recipe",
-      "java": "CrayonGlassesRecipe",
-      "group": "imaginary"
-    },
-    {
-      "id": "epic_eraser_recipe",
-      "name": "Epic eraser recipe",
-      "java": "EpicEraserRecipe",
-      "group": "imaginary"
-    },
-    {
-      "id": "map_clone_recipe",
-      "name": "Map clone recipe",
-      "java": "MapCloneRecipe",
-      "group": "maps"
-    },
-    {
-      "id": "map_resize_recipe",
-      "name": "Map resize recipe",
-      "java": "MapResizeRecipe",
-      "group": "maps"
-    },
-    {
-      "id": "golden_eye_recharge_recipe",
-      "name": "Golden eye recharge recipe",
-      "java": "GoldenEyeRechargeRecipe",
-      "group": "eye"
-    },
-    {
-      "id": "brick_manager",
-      "name": "Dropped brick prank and achievements",
-      "java": "BrickManager (OpenBlocks achievements brickAchievement, stackAchievement, brickStat)",
-      "group": "unassigned",
-      "note": "not in groups.md",
-      "attributes": [
-        "L3: per-player brickCount saved as Bricks, created on player construction",
-        "L3: death drops min(brickCount, 16) bricks",
-        "L3: BOO action plays openblocks:best.feature.ever.fart, and when canDropBrick drops one brick with pickup delay 20, achievement and stat +1",
-        "L3: brick drop moved 0.75 ahead along yaw with velocity 0.5 forward and 0.2 up",
-        "L4: creative players drop without taking a brick off the count"
-      ]
-    },
-    {
-      "id": "radio_villager",
-      "name": "Radio villager trades",
-      "java": "RadioVillagerTradeManager",
-      "group": "unassigned",
-      "note": "not in groups.md",
-      "attributes": [
-        "L1: profession id 6156 (config radioVillagerId; -1 disables) with a trade handler",
-        "L3: each villager gets (a) with chance 0.01 per music record (ore dictionary 'record'): buy 7-14 emeralds for the record, when radioVillagerRecords is true; (b) with chance above 0.5: buy 1 emerald for vanilla block field_150323_B (name not checked); (c) with chance above 0.25 or an empty list: buy 3-6 emeralds for vanilla block field_150421_aI (name not checked)",
-        "L4: the port has no villager profession ids; the question is in base.md Open questions",
-        "L1: profession id 6156 (config radioVillagerId; -1 disables) with a trade handler on the engine's villager hook",
-        "L3: per villager, (a) with chance 0.01 per music disc, buy 7-14 emeralds for the disc when radioVillagerRecords is true; (b) with chance above 0.5, buy 1 emerald for note_block; (c) with chance above 0.25 or an empty list, buy 3-6 emeralds for jukebox",
-        "L4: the port has no villager profession ids; the profession question is an open question in base.md"
-      ]
-    },
-    {
-      "id": "creative_tab",
-      "name": "Creative tab",
-      "java": "OpenBlocks.tabOpenBlocks",
-      "group": "base",
-      "attributes": [
-        "L1: one tab, label tabOpenBlocks",
-        "L1: icon is the flag block, or vanilla grass when the flag is missing",
-        "L1: lists every block and item of the mod (through OpenBlock, ItemOBGeneric, ItemOBGenericUnstackable and each group's items)",
-        "L3: client list adds the enchanted books of explosive, lastStand and flimFlam when their enchantments exist",
-        "L1: one tab, label tabOpenBlocks, icon item openblocks:flag (grass until the flag exists)",
-        "L1: lists every block and item of the mod, the eleven materials after the Items block in table order",
-        "L3: the client list adds the enchanted books of explosive, lastStand and flimFlam when their enchantments exist (enchant group)"
-      ]
-    },
-    {
-      "id": "config_table",
-      "name": "Config table (whole mod)",
-      "java": "openblocks.Config",
-      "attributes": [
-        "L1: 91 config keys with the defaults listed in base.md 'Config table'; each key's group is in the table",
-        "L3: online-modifiable keys (OnLineModifiable) take effect without restart; the rest need restart (not checked which in the port)",
-        "L3: sponge stick range is its own key spongeStickRange (default 3); the block keeps spongeRange (default 3)",
-        "L3: cursorMaxDistance, projector lightLevel, elevator ignoreAllBlocks and the two formula strings are capped by policy 2 (see base.md Hazards)",
-        "L1: 87 config keys: the 91 rows of the table less the 4 turtle keys left out; defaults as the table, the sponge stick range has its own key spongeStickRange (default 3)",
-        "L3: online-modifiable keys take effect without restart; the rest need a restart (not checked which in the port)",
-        "L3: cursorMaxDistance (cut at 128), projector lightLevel (clamped 0..15), elevator ignoreAllBlocks (world height) and the two formula strings (default written as Rust) keep the policy caps of base.md Hazards"
-      ]
-    },
-    {
-      "id": "game_rule_spawn_graves",
-      "name": "Game rule openblocks:spawn_graves",
-      "java": "openblocks.common.GameRuleManager",
-      "attributes": [
-        "L1: on every world load the rule openblocks:spawn_graves is added with value true when not already set",
-        "L3: a world with the rule already set keeps its value",
-        "L4: read by the grave code (death group)",
-        "L1: on every world load the rule openblocks:spawn_graves is set to true when not already set"
-      ]
-    },
-    {
-      "id": "elevator_teleport",
-      "name": "Elevator teleport (ElevatorActionHandler)",
-      "java": "openblocks.common.ElevatorActionHandler",
-      "attributes": [
-        "L4: JUMP moves a riding-free player up to the next same-colour elevator; SNEAK moves down",
-        "L4: search steps up to elevatorTravelDistance blocks; ABORT stops; solid blocks counted up to elevatorMaxBlockPassCount",
-        "L4: target feet at level + 1.1; centred on the block when elevatorCenter is set",
-        "L4: a rising edge of the jump key (client, movement_input) sends a payload; the server moves the player up to the next same-colour elevator; sneak moves down",
-        "L4: search steps up to elevatorTravelDistance blocks and the world's height; ABORT stops; solid blocks counted up to elevatorMaxBlockPassCount"
-      ]
-    },
-    {
-      "id": "elevator_block_rules",
-      "name": "Elevator block rules (ElevatorBlockRules)",
-      "java": "openblocks.common.ElevatorBlockRules",
-      "attributes": [
-        "L3: actions IGNORE, ABORT, INCREMENT from the specialBlockRules config (entries modId:blockName:action), empty by default",
-        "L3: default for a block with no rule: IGNORE for half blocks when elevatorIgnoreHalfBlocks is set, else INCREMENT"
-      ]
-    },
-    {
-      "id": "elevator_event",
-      "name": "Elevator action event (ElevatorActionEvent, IElevatorBlock)",
-      "java": "openblocks.events.ElevatorActionEvent",
-      "attributes": [
-        "L4: the client sends the event (position and JUMP or SNEAK) when the block under the player's feet is an elevator",
-        "L4: the server handles it only for an elevator at that position and a player not riding",
-        "L4: the client sends one payload per rising edge of jump or sneak (send_payload_to_server, declared with add_payload)",
-        "L4: the server handles it only for an IElevatorBlock under the player's feet and a player not riding (entity_is_passenger)"
-      ]
-    },
-    {
-      "id": "fan_push",
-      "name": "Fan push (TileEntityFan)",
-      "java": "openblocks.common.tileentity.TileEntityFan",
-      "attributes": [
-        "L4: pushes entities in the cone each server tick, the force linear in distance and power",
-        "L4: only the horizontal velocity changes",
-        "L4: the server pushes non-player entities in the cone each tick (entity_push); the client pushes the local player (push_player)",
-        "L4: the force is linear in distance and in power; only the horizontal velocity changes"
-      ]
-    },
-    {
-      "id": "arrow_target_hit",
-      "name": "Arrow hit on a target",
-      "java": "openblocks.common.block.BlockTarget#func_149670_a, onTargetHit",
-      "attributes": [
-        "L3: a hit's strength falls with its distance from the bullseye; the last-hit record is per block position in the port (the Java shares one field)"
-      ]
-    },
-    {
-      "id": "village_scan",
-      "name": "Village scan for a block",
-      "java": "openblocks.common.tileentity.TileEntityVillageHighlighter#func_145845_h, canVillagersBreed",
-      "attributes": [
-        "L3: every 10 server ticks, the villages around the block by its containment test; needs the village records hook (open question 1)"
-      ]
-    },
-    {
-      "id": "mob_pin",
-      "name": "Pin a mob in a trap",
-      "java": "openblocks.common.tileentity.TileEntityBearTrap#immobilizeEntity",
-      "attributes": [
-        "L3: a shut trap keeps its mob at the block centre every server tick; needs an absolute entity position write (open question 2)"
-      ]
-    },
-    {
-      "id": "village_draw",
-      "name": "Village sphere and box drawing",
-      "java": "openblocks.client.renderer.tileentity.TileEntityVillageHighlighterRenderer#func_147500_a, drawBox",
-      "attributes": [
-        "L3: client only, drawn while powered; needs a line primitive in the block entity draw (open question 3)"
-      ]
-    },
-    {
-      "id": "world_fake_player_actions",
-      "name": "Machines act as a player: break, place, drop",
-      "java": "openblocks.common.tileentity.TileEntityBlockBreaker, TileEntityBlockPlacer$1, TileEntityItemDropper (FakePlayerPool and OpenModsFakePlayer, OpenModsLib: not in this decompile)",
-      "attributes": [
-        "L4: the breaker and the dropper act through a connectionless player (FakePlayerPool); the placer uses UseItemAction through the same pool",
-        "L4: the port's equivalent: player_destroy_block (with into_inventory) for the break, level_use_item_on_block for the placement, level_spawn_item_with_motion for the drop",
-        "L3: FakePlayerPool.executeOnPlayer runs only on a WorldServer: the original never acts on the client",
-        "L4: the breaker acts through a connectionless player with a diamond pickaxe (BreakBlockAction); the placer uses the item use through the same pool; the dropper drops at a player's place below its cell (OpenModsFakePlayer#dropItemAt)"
-      ]
-    },
-    {
-      "id": "pedometer_tracker",
-      "name": "Pedometer tracker",
-      "java": "openblocks.common.PedometerHandler",
-      "attributes": [
-        "L3: per-player state under the key Pedometer, created on demand",
-        "L3: totalTime in ticks; average, straight line and last check speeds divide by ticks, 0 at 0 ticks",
-        "L3: update never moves lastCheckPos or lastCheckTime (as read)",
-        "L4: state lives on the client only"
-      ]
-    },
-    {
-      "id": "bricks",
-      "name": "Dropped brick",
-      "java": "openblocks.rubbish.BrickManager",
-      "attributes": [
-        "L3: per-player brickCount saved as Bricks, created on player construction",
-        "L3: death drops min(brickCount, 16) bricks",
-        "L3: BOO action plays openblocks:best.feature.ever.fart, and when canDropBrick drops one brick with pickup delay 20, achievement and stat +1",
-        "L3: brick drop moved 0.75 ahead along yaw with velocity 0.5 forward and 0.2 up",
-        "L4: creative players drop without taking a brick off the count"
-      ]
-    },
-    {
-      "id": "brick_key",
-      "name": "Brick key",
-      "java": "openblocks.client.bindings.KeyInputHandler",
-      "attributes": [
-        "L1: key mapping openblocks.keybind.drop_brick, default key code 48 (B), category openblocks.keybind.category",
-        "L3: edge triggered: one BOO per press, re-armed when the key is up",
-        "L3: sends the BOO event only when nasty stuff is allowed (not soSerious; fartTypying or no screen open)"
-      ]
-    },
-    {
-      "id": "info_book_join",
-      "name": "Info book first join",
-      "java": "openblocks.common.EntityEventHandler",
-      "attributes": [
-        "L3: server side, players only, when spamInfoBook is on",
-        "L3: once per player through the persistent tag OpenBlocks / givenManual",
-        "L3: book into the inventory, or dropped at the player's feet when full"
-      ]
-    },
-    {
-      "id": "lore_generator",
-      "name": "Lore generator",
-      "java": "openblocks.rubbish.LoreGenerator",
-      "attributes": [
-        "L3: generateName gives a capitalised hero-style name with no parameters",
-        "L3: generateLore fills player and item into the lore grammar",
-        "L3: output runs of whitespace cut to one space and first letter capitalised",
-        "L4: used by LoreFlimFlam (SillyLore, 30-character lines) and RenameFlimFlam (64 characters)"
-      ]
-    },
-    {
-      "id": "sound_overlay",
-      "name": "Sonic glasses sound overlay",
-      "java": "openblocks.client.SoundEventsManager",
-      "attributes": [
-        "L3: worn in the helmet slot, sounds started are recorded with an icon from SoundIconRegistry",
-        "L3: first person only; world dimmed by sonicGlassesOpacity or the glasses texture",
-        "L3: each recorded sound is drawn as an icon at its position and removed when it dies",
-        "L4: icon table SoundIconRegistry defaults"
-      ]
-    },
-    {
-      "id": "xpjuice",
-      "name": "XP Juice fluid (tank-only, luminosity 10, density 800, viscosity 1500)",
-      "spec": "xp",
-      "attributes": [
-        "L3: a tank-only fluid, stored in tanks, never a world fluid",
-        "L2: bucket and tanks hold it; its still and flowing textures are openblocks:xpjuicestill and openblocks:xpjuiceflowing"
-      ]
-    },
-    {
-      "id": "liquid_xp_conversion",
-      "name": "Liquid XP conversion (LiquidXpUtils)",
-      "spec": "xp",
-      "attributes": [
-        "L3: 20 mB per XP point (features.xpToLiquidRatio); mB to XP rounds down",
-        "L3: level tank sizes: getLiquidForLevel(level) = 20 x the points for that level"
-      ]
-    },
-    {
-      "id": "mob_blacklist",
-      "name": "Mob blacklist (additional/disableMobNames)",
-      "java": "openblocks.common.EntityEventHandler (blacklist part)",
-      "attributes": [
-        "L1: entities whose class or registered name matches an entry of additional/disableMobNames are removed on join and the join is cancelled",
-        "L3: a name that matches nothing is logged as a warning and ignored",
-        "L3: the list is rebuilt when additional/disableMobNames changes"
-      ]
-    },
-    {
-      "id": "colour_table",
-      "name": "the 16 OpenModsLib colours",
-      "java": "openmods.utils.ColorUtils#findNearestColor",
-      "attributes": [
-        "L1: 16 colours in ordinal order, rgb as in ColorUtils.ColorMeta (black 1973019 ... white 15790320), ore names dyeBlack ... dyeWhite (c:dyes/<name>)",
-        "L3: nearest colour lookup: squared distance under 3 * 16 * 16 counts as a match, else none",
-        "L3: vanilla block id to colour is ~id & 15; vanilla dye id to colour is id & 15",
-        "L4: used by the brush (recolour), the mixer's palette and the paint can's tooltip"
-      ]
-    },
-    {
-      "id": "canvas_layers",
-      "name": "paint layers and stencil patterns (SyncableBlockLayers, Stencil)",
-      "java": "openblocks.common.block.SyncableBlockLayers",
-      "attributes": [
-        "L1: 15 stencil patterns (creeperface, border, stripes, corner, corner2, corner3, hole, spiral, thickstripes, splat, storage, heart, heart2, music, balloon), ordinal as the item damage",
-        "L3: an ordered layer list per side (bottom first); each layer has colour, rotation 0 to 3 (wraps at 4) and an optional stencil with a cover flag",
-        "L3: operations: set colour of the top layer, set or push the top stencil, move the cover to a new top layer, remove the cover, rotate the cover, clear",
-        "L3: writes to the network stream and to NBT; reads skip a bad stencil byte (layer kept, no stencil) and skip a layer with an unknown stencil name",
-        "L3: at most 127 layers per side; an add that would exceed it is refused",
-        "L4: the canvas's render queries (colour, texture and rotation per layer) read this list"
-      ]
-    }
-  ],
-  "multiblocks": []
+ "blocks": [
+  {
+   "id": "ladder",
+   "name": "Ladder",
+   "original": "ladder",
+   "java": "BlockLadder",
+   "tile_entity": null,
+   "group": "simple",
+   "not_vanilla": "Jaded Ladder: a different block from minecraft:ladder, recipe ladder + Blocks field_150468_ap + field_150415_aT (vanilla names not checked)",
+   "attributes": [
+    "L1: registered, placeable on a face, creative tab",
+    "L3: metadata shape: open panel on the facing side (4 facings), closed plate at top or bottom",
+    "L3: climbable only while open (isLadder = bit 4)",
+    "L3: right click toggles open/closed as a trapdoor (inherited behaviour, to check in the contract)",
+    "L3: hardness 3.0, wood sound, not opaque, normal render",
+    "L3: climbable only while open (is_ladder = bit 4)",
+    "L3: right click toggles open/closed as a trapdoor (inherited from BlockTrapDoor)",
+    "L3: hardness 3.0, wood step sound, not opaque, normal render"
+   ]
+  },
+  {
+   "id": "guide",
+   "name": "Guide",
+   "original": "guide",
+   "java": "BlockGuide",
+   "tile_entity": "TileEntityGuide",
+   "item": "ItemGuide",
+   "group": "guide"
+  },
+  {
+   "id": "builder_guide",
+   "name": "Builder Guide",
+   "original": "builder_guide",
+   "java": "BlockBuilderGuide",
+   "tile_entity": "TileEntityBuilderGuide",
+   "item": "ItemGuide",
+   "group": "guide"
+  },
+  {
+   "id": "elevator",
+   "name": "Elevator",
+   "original": "elevator",
+   "java": "BlockElevator",
+   "tile_entity": null,
+   "item": "ItemElevator",
+   "group": "transport",
+   "attributes": [
+    "L1: registered as elevator, block item ItemElevator with 16 colour subtypes in the creative tab",
+    "L1: colour is the block metadata 0-15; item tint follows the colour",
+    "L3: right click with a colour-giving stack sets its colour (random pick when several); other stacks do nothing",
+    "L3: getRotation is always NONE: a teleport never turns the player",
+    "L3: drops keep the colour as item damage",
+    "L4: teleports the player to the nearest same-colour elevator within elevatorTravelDistance (20) on jump (up) or sneak (down)",
+    "L4: stops at ABORT blocks; counts solid blocks in the way up to elevatorMaxBlockPassCount (4)",
+    "L4: a teleport needs head room at the target (canTeleportPlayer)",
+    "L4: plays openblocks:elevator.activate on teleport",
+    "L4: free by default (elevatorXpDrainRatio 0.0); a non-zero ratio takes XP unless creative",
+    "L5: colour survives save and reload (metadata)",
+    "L1: registered as elevator, block item ItemElevator with 16 colour subtypes (metadata 0-15) in the creative tab",
+    "L1: material rock; colour tint is ColorMeta COLORS[~meta & 15].rgb for the block and the item",
+    "L3: right click with a dye stack (ore names dyeBlack..dyeWhite, one picked at random when several) sets its colour; other stacks do nothing",
+    "L3: recipe shaped 8 wool (any colour) around 1 ender pearl gives metadata 0 (WHITE)",
+    "L4: a player's jump key press (rising edge, client) sends a payload; the server teleports the player up to the nearest same-colour elevator within elevatorTravelDistance (20); sneak sends down",
+    "L4: stops at ABORT blocks; counts solid blocks in the way up to elevatorMaxBlockPassCount (4); also limited by the world's height",
+    "L4: plays openblocks:elevator.activate at the player's position (range 16) on teleport",
+    "L5: colour survives save and reload (block state)"
+   ]
+  },
+  {
+   "id": "elevator_rotating",
+   "name": "Rotating Elevator",
+   "original": "elevator_rotating",
+   "java": "BlockElevatorRotating",
+   "tile_entity": "TileEntityElevatorRotating",
+   "item": "ItemElevator",
+   "group": "transport",
+   "attributes": [
+    "L1: registered as elevator_rotating, block item ItemElevator, tile entity holds the colour",
+    "L1: rotation mode FOUR_DIRECTIONS; top face texture openblocks:elevator_rot, other faces elevator",
+    "L3: colour stored in the tile entity (SyncableEnum ColorMeta, default BLACK), set from the placed stack's metadata",
+    "L3: right click with a colour-giving stack sets the colour and syncs; other stacks do nothing",
+    "L3: harvest and pick block give the item with the colour as damage; normal drops suppressed",
+    "L3: getRotation is the block's north-facing direction (NORTH, SOUTH, EAST, WEST); a teleport turns the player to it",
+    "L4: is a teleport target and source for elevator (same colour matches)",
+    "L4: recolourBlock on the server sets the colour and syncs",
+    "L5: colour and facing survive save and reload (tile entity and metadata)",
+    "L3: colour stored in the tile entity (SyncableEnum ColorMeta, default BLACK), set from the placed stack's metadata (WHITE for metadata 0)",
+    "L3: right click with a dye stack sets the colour and syncs on the server; other stacks do nothing",
+    "L3: recipes: shaped wool/iron ingot/ender pearl; shapeless white elevator plus 2 iron ingots gives a white rotating elevator (metadata 0)",
+    "L4: is a teleport source and target for an elevator of the same colour"
+   ]
+  },
+  {
+   "id": "heal",
+   "name": "Heal Block",
+   "original": "heal",
+   "java": "BlockHeal",
+   "tile_entity": "TileEntityHealBlock",
+   "group": "simple",
+   "attributes": [
+    "L1: registered, default item block, not replaced by leaves, not flammable",
+    "L3: tile entity ticks on the server; every 20 world ticks players standing in the 1x2x1 column above get regeneration (1 tick, amplifier 10) and effect 23 (1 tick), creative players excluded",
+    "L1: no recipe (creative only)",
+    "L3: tile entity ticks on the server; the box is the block's own cell up one: x..x+1, y..y+2, z..z+1",
+    "L3: every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
+   ]
+  },
+  {
+   "id": "target",
+   "name": "Target",
+   "original": "target",
+   "java": "BlockTarget",
+   "tile_entity": "TileEntityTarget",
+   "group": "redstone",
+   "attributes": [
+    "L1: sits on top of a solid block, FOUR_DIRECTIONS rotation; a 1 by 1 by 0.1 board when powered, a flat 1 by 0.1 by 1 plate when not; the model's board turns 0 or -90 degrees",
+    "L3: enabled exactly when powered (neighbour changes and placement); the enable sends openblocks:target.open, the disable openblocks:target.close, volume 0.5",
+    "L3: an arrow that enters the board counts on its second collision in a row; strength 15 - min(15, floor(distance * 32)) from the bullseye, 0 at 0.47 blocks or more",
+    "L3: strength is weak and strong power on all sides for 10 ticks after a hit, then 0",
+    "L3: arrows stuck in the target drop as items when it closes (the fake player collects them first; a failed collision drops an arrow item)",
+    "L4: a target hit powers a neighbouring lamp or door through bluewire for its 10 ticks",
+    "L5: enabled state, strength and the board's rotation save and sync to clients"
+   ]
+  },
+  {
+   "id": "grave",
+   "name": "Grave",
+   "original": "grave",
+   "java": "BlockGrave",
+   "tile_entity": "TileEntityGrave",
+   "group": "death"
+  },
+  {
+   "id": "flag",
+   "name": "Flag",
+   "original": "flag",
+   "java": "BlockFlag",
+   "tile_entity": "TileEntityFlag",
+   "item": "ItemFlagBlock",
+   "group": "decor",
+   "attributes": [
+    "L1: registered, placeable on a surface in six directions, creative tab with 16 colour items",
+    "L1: 16 colours kept as state (colour index = metadata & 15); the item list shows all 16",
+    "L3: no collision; selection box 1/16 wide post when standing, 5/16 deep on a wall facing north or south, 5/16 wide on east or west",
+    "L3: placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails",
+    "L3: right click on a standing flag (not sneaking) turns it 10 degrees per click and uses the click; sneaking uses nothing",
+    "L3: placed with the player's yaw when standing, with the face's rotation when on a wall",
+    "L3: use in the air on the item cycles the colour (metadata + 1 mod 16); sneaking with use on a block does not place it",
+    "L3: not opaque, no model: drawn by the tile entity (pole 1/16 wide, cloth 1 x 1 block, double sided, tinted)",
+    "L3: recipe: 3 flags from carpet (any colour) and a wooden rod in the shape scc / sc / s",
+    "L4: a flag's colour and angle survive save and load (tile entity sync fields)"
+   ]
+  },
+  {
+   "id": "tank",
+   "name": "Tank",
+   "original": "tank",
+   "java": "BlockTank",
+   "tile_entity": "TileEntityTank",
+   "item": "ItemTankBlock",
+   "group": "xp",
+   "attributes": [
+    "L1: placed by setblock and by a player as a full cube, not opaque",
+    "L1: joined tanks draw no frame between them (edges drawn only where neighbours do not connect)",
+    "L3: holds 16000 mB of one fluid (16 buckets); accepts only its own fluid or empty",
+    "L3: right-click with a held xp bucket fills it; a full tank still uses the click and keeps the bucket",
+    "L3: right-click with an empty hand gives the player xp juice as points, up to the next level, 20 mB per point",
+    "L3: an empty bucket used on a tank with 1000 mB or more of xp juice returns a filled xp bucket",
+    "L3: comparator reads 0 when empty, else max(1, 15 x fill ratio)",
+    "L3: emits light 10 while it holds xp juice (tanksEmitLight)",
+    "L4: fluid falls into the tank below first, then balances sideways with the four horizontal neighbours",
+    "L4: a tank above is drained first, a tank below is filled first (column order)",
+    "L6: every face takes and gives fluid (sides ignored)",
+    "L5: keeps its fluid when its chunk reloads"
+   ],
+   "shape": "full",
+   "facing": "none",
+   "faces": {
+    "all": "openblocks texture 'tank' (block icon; registry name)"
+   },
+   "gui": null,
+   "energy": null
+  },
+  {
+   "id": "trophy",
+   "name": "Trophy",
+   "original": "trophy",
+   "java": "BlockTrophy",
+   "tile_entity": "TileEntityTrophy",
+   "item": "ItemTrophyBlock",
+   "group": "decor",
+   "attributes": [
+    "L1: registered, four directions, creative only (no recipe), creative list shows all 25 kinds",
+    "L1: 25 kinds kept as a component of the item (NBT entity = trophy name); the block's trophy is read on placement, default PigZombie",
+    "L3: collision box 0.2..0.8 wide and 0.8 tall; selection box to 1.0 tall; not opaque",
+    "L3: picking the block or harvesting it gives the trophy item back, with the current cooldown in the item's NBT; normal drops suppressed",
+    "L3: each kind draws its mob's model at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing",
+    "L4: click (server) plays the mob's living sound and runs the kind's behaviour when the cooldown is zero; the cooldown is set to the behaviour's return value",
+    "L3: each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton, gap), ender pearl (enderman, gap), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
+    "L4: the tick behaviour runs on the server every tick and counts the cooldown down to zero"
+   ]
+  },
+  {
+   "id": "bear_trap",
+   "name": "Bear Trap",
+   "original": "beartrap",
+   "java": "BlockBearTrap",
+   "tile_entity": "TileEntityBearTrap",
+   "group": "redstone",
+   "attributes": [
+    "L1: sits on top of a solid block, TWO_DIRECTIONS rotation; outline 0.1 to 0.9 wide and 0.4 high; the walk-on box is the whole top 0.1 high; not opaque, not a cube",
+    "L3: a mob (EntityCreature only) that walks onto it, while unlocked, shut and past 15 ticks since opening, closes it on its UUID: sound openblocks:beartrap.close 0.5",
+    "L3: while shut, the mob is pinned to the block centre with zero velocity and fall distance every server tick; a dead or unloaded mob opens the trap",
+    "L3: right-click opens it (openblocks:beartrap.open 0.5); redstone power locks it open, and a locked trap does not close",
+    "L3: comparator output 1 + the trapped mob's creature attribute ordinal, 0 when empty; no redstone power out",
+    "L3: the jaws open over 15 ticks (1.4 radians shut, max(0, 1.4 - ticks/15) open) and draw open in the inventory",
+    "L5: shut state, trapped UUID and lock save and sync (saving not checked, see open questions)"
+   ]
+  },
+  {
+   "id": "sprinkler",
+   "name": "Sprinkler",
+   "original": "sprinkler",
+   "java": "BlockSprinkler",
+   "tile_entity": "TileEntitySprinkler",
+   "group": "machines",
+   "attributes": [
+    "L1: registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material",
+    "L3: 9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar",
+    "L4: fills its 50 mB tank from the block below (water or xpJuice) when empty",
+    "L4: drains 1 mB every 20 ticks while watered; the spray runs while enabled and the nozzle swings by sin(ticks x 0.02) x 30 degrees",
+    "L4: every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1",
+    "L3: client spray particles FXLiquidSpray, spacing and fill by particle setting 0 to 2",
+    "L3: saves the 9-slot inventory; tank, enabled flag and counter must be saved too",
+    "L3: recipe shaped iron, iron bars, redstone torch"
+   ]
+  },
+  {
+   "id": "cannon",
+   "name": "Cannon",
+   "original": "cannon",
+   "java": "BlockCannon",
+   "tile_entity": "TileEntityCannon",
+   "group": "world",
+   "attributes": [
+    "L1: registered, placed only on top of a solid block (canPlaceBlockOnSide = on top of a solid block), not opaque, tile entity renders through TESR only (no block model)",
+    "L3: no collision box (getCollisionBoundingBox returns null); its own selection bounds 0.3..0.6 x 0.0..0.7 x 0.3..0.7",
+    "L3: state: pitch starts 45.0, yaw 0.0, speed 1.4; pitch eases 1/20 of the gap per tick, speed eases 1/20, yaw turns 3 degrees a tick and snaps when within 3",
+    "L4: every 20 game ticks while it has a redstone signal, takes one stack from the first neighbour inventory (all six sides, InventoryUtils) that has one and fires it",
+    "L4: fires an EntityItemProjectile (entity_item_projectile) at block centre (+0.5, +0.5, +0.5) with pickup delay 20 and the motion from pitch, yaw and speed",
+    "L3: with no stack found, nothing happens; no own storage; no energy, no fluid",
+    "L3: pointing: a player holding the pointer (MetasGenericUnstackable.pointer) and clicking the cannon sets its target: the lob scale is 5 + horizontal + 4 x vertical distance clamped to 20..75; pitch, yaw and speed come from the trajectory",
+    "L3: pointer start message openblocks.misc.selected_cannon, end message openblocks.misc.pointed_cannon",
+    "L4: fire plays sound openblocks:cannon.activate (volume 0.2, pitch 1.0) at the block centre and sends 20 smoke particles (4 are large) to the client, sets the recoil timer to 0",
+    "L1: recipe shaped ' d ', ' f ', 'iri': d field_150367_z (dispenser, name not checked), f iron block (field_150411_aY), i ingot iron, r redstone block",
+    "L3: render range 32 blocks beyond its own box; the aim line (200 points, gravity 0.04 a tick) draws only while the player holds the pointer",
+    "L5: model and aim line: four parts drawn with texture openblocks:textures/models/cannon.png (body, shooter, base, wheel; the wheel draws six times with 30 and 180 degree turns); recoil over 12 ticks with keyframes 0.0, 0.5, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0; the shooter moves back 3 x ease and pitches by ease/2; the model turns to 180 - yaw; the aim line is the cannon's trajectory (200 points)",
+    "L1: registered, placed only on top of a solid block (canPlaceBlockOnSide = on top of a solid block), not opaque, rock material, tile entity renders through TESR only (no block model)",
+    "L4: every 20 game ticks while it has a redstone signal, takes the whole first stack of the first neighbour inventory (all six sides) that has one and fires it",
+    "L3: pointing: the pointer item (base's) calls onPointingStart and onPointingEnd; the end sets the target: the lob scale is 5 + horizontal + 4 x vertical distance clamped to 20..75; pitch, yaw and speed come from the trajectory",
+    "L3: the speed is clamped to 0..6.0 blocks a tick (the largest the aim asks for: floor scale 20, target 128 blocks straight below); pitch to -90..90, yaw to -360..360; NaN resets as the tick does",
+    "L3: targets more than 128 blocks from the cannon are refused (the target stays as it was)",
+    "L1: recipe shaped ' d ', ' f ', 'iri': d dispenser (field_150367_z), f iron bars (field_150411_aY), i ingot iron, r block of redstone"
+   ]
+  },
+  {
+   "id": "vacuumhopper",
+   "name": "Vacuum Hopper",
+   "original": "vacuumhopper",
+   "java": "BlockVacuumHopper",
+   "tile_entity": "TileEntityVacuumHopper",
+   "group": "machines",
+   "attributes": [
+    "L1: registered (OpenBlocks.java 483), placeable on any side, rock material, TESR-only render, not opaque",
+    "L3: collision cube 0.01 to 0.99, selection cube 0.25 to 0.75",
+    "L4: pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)",
+    "L4: an item goes into a 10-slot inventory; an XP orb fills its xpJuice tank at 20 mB per point (orb removed even when the tank takes only part)",
+    "L4: every 10 ticks distributes 50 mB xpJuice to the XP faces and moves one inventory slot (up to 64) to one item face",
+    "L3: sneak plus right click with an empty hand toggles the disabled flag; disabled does nothing",
+    "L3: 1700 mB tank by xp.md's points for level 5 (computed)",
+    "L3: six-face item and XP side sets, GUI side selectors and a tank bar",
+    "L3: model draws body and valves per side set (valve: items, XP or both)",
+    "L3: saves the 10-slot inventory; tank, side sets and disabled flag must be saved too",
+    "L3: client portal particle each tick while enabled"
+   ]
+  },
+  {
+   "id": "sponge",
+   "name": "Sponge",
+   "original": "sponge",
+   "java": "BlockSponge",
+   "tile_entity": null,
+   "group": "simple",
+   "not_vanilla": "OpenBlocks sponge: shapeless wool + slimeball, not vanilla minecraft:sponge",
+   "attributes": [
+    "L1: registered, full cube, axe harvest level 1",
+    "L3: on placement, on neighbour update and on its scheduled tick (100 to 104 ticks): removes all liquid in the cube by setting air",
+    "L3: lava removed: block event dries it to the vanilla sponge after 20 smoke particles on the client",
+    "L3: range from Config.spongeRange (default 3)",
+    "L4: neighbour chains between sponges are capped (rule 2)",
+    "L3: placement and every tick (scheduled or random) clear all liquid in the cube by setting air, then schedule the next tick 100 + 0..4 ticks later",
+    "L3: neighbour update clears liquid only and schedules nothing",
+    "L3: lava removed: block event replaces the sponge with fire (client: 20 large smoke particles)",
+    "L4: clearing is capped at the 7x7x7 cube; no neighbour chain"
+   ]
+  },
+  {
+   "id": "bigbutton",
+   "name": "Big Button",
+   "original": "bigbutton",
+   "java": "BlockBigButton",
+   "tile_entity": "TileEntityBigButton",
+   "group": "redstone",
+   "attributes": [
+    "L1: placed on a wall face (SURFACE placement, FOUR_DIRECTIONS rotation), only where the wall behind is solid; not opaque, not a cube; box 0.0625 to 0.9375 wide, 0.125 deep raised and 0.0625 pressed",
+    "L3: right-click presses it for getTickTime() ticks (its one slot's stack count, 1 when empty; a 0 count must hold 1 tick, see the bug note); click sounds random.click 0.3 at 0.6 and 0.5",
+    "L3: weak power 15 on every side while pressed; strong power 15 only on the wall side",
+    "L3: sneak + right-click opens the screen (canOpenGui is false, so the screen opens only through sneak)",
+    "L4: powers the block it is attached to and the wire beside it through bluewire while pressed",
+    "L5: the slot's contents and the pressed state save and sync to clients"
+   ],
+   "screen": "bigbutton_screen"
+  },
+  {
+   "id": "imaginary",
+   "name": "Imaginary",
+   "original": "imaginary",
+   "java": "BlockImaginary",
+   "tile_entity": "TileEntityImaginary",
+   "item": "ItemImaginary",
+   "group": "imaginary",
+   "note": "meta 0 pencil, meta 1 crayon (per colour)"
+  },
+  {
+   "id": "fan",
+   "name": "Fan",
+   "original": "fan",
+   "java": "BlockFan",
+   "tile_entity": "TileEntityFan",
+   "group": "transport",
+   "attributes": [
+    "L1: registered as fan with a tile entity, default item, placed only on top of a solid block",
+    "L1: not opaque; box x and z 0.2-0.8, y 0-1; TESR-only render (no block model)",
+    "L1: renderer draws the stand, base, 8 outline parts and the blade (ModelFan) from openblocks:textures/models/fan.png",
+    "L3: angle set from the placer's head yaw on placement (synced); the model turns by it",
+    "L3: power 0-15 from redstone (neighbour power) when redstoneActivatedFan is true, else 15",
+    "L3: blade turns by power/15 per tick; speed is power/15",
+    "L4: each server tick pushes entities in the cone (half aperture 0.6 rad) up to fanRange (10) blocks, force (1 - d/range) * fanForce(0.05) * power/15",
+    "L4: the push changes x and z velocity only; creative players are skipped",
+    "L4: power 0 pushes nothing",
+    "L5: the angle and power survive save and reload and sync to the client",
+    "L5: a velocity guard on the push is added by the port (the original has none beyond the linear decay)",
+    "L1: material circuits; not opaque; box x and z 0.2-0.8, y 0-1; TESR-only render (no block model)",
+    "L1: recipe shaped column: iron bars, iron ingot, stone slab (Config.java line 488)",
+    "L3: power 0-15 from neighbour redstone (level_best_neighbor_signal) when redstoneActivatedFan is true, else 15",
+    "L3: blade turns by power/15 per tick; blade speed is power/15",
+    "L4: each server tick pushes every non-player entity in the cone (half aperture 0.6 rad) up to fanRange (10), force (1 - d/range) * fanForce (0.05) * power/15, on x and z only",
+    "L4: each client tick pushes its own local player with the same cone and force (push_player); players are never pushed by the server",
+    "L4: power 0 pushes nothing; creative players are skipped",
+    "L5: a velocity cap on the push is added by the port (the original has none beyond the linear decay; the cap value is a spec decision)"
+   ],
+   "item": "default block item (no itemBlock in the registry)"
+  },
+  {
+   "id": "xpbottler",
+   "name": "XP Bottler",
+   "original": "xpbottler",
+   "java": "BlockXPBottler",
+   "tile_entity": "TileEntityXPBottler",
+   "group": "machines",
+   "attributes": [
+    "L1: registered (OpenBlocks.java 493), four-direction rotation, opaque cube with five face textures",
+    "L3: input slot takes only glass bottles; output slot holds XP bottles up to the stack limit",
+    "L4: fills its 160 mB xpJuice tank from neighbours on the XP faces, 10 mB per tick",
+    "L4: 40-tick bottling needs a glass bottle, output space and a full tank; then one XP bottle, the tank emptied, sound openblocks:bottler.signal",
+    "L3: three side sets and three auto flags (input, output, XP) with GUI tabs",
+    "L3: progress bar at (72, 33) and tank bar at (140, 18)",
+    "L3: saves the 2-slot inventory; progress, tank, side sets and flags must be saved too",
+    "L3: recipe shaped iron, glass bottle"
+   ]
+  },
+  {
+   "id": "village_highlighter",
+   "name": "Village Highlighter",
+   "original": "village_highlighter",
+   "java": "BlockVillageHighlighter",
+   "tile_entity": "TileEntityVillageHighlighter",
+   "group": "redstone",
+   "attributes": [
+    "L1: FOUR_DIRECTIONS rotation, default placement, not opaque, drawn by its block entity with ModelVillage (main 16 by 14 by 14, step, roof)",
+    "L3: scans its villages every 10 server ticks: radius, centre offset, door count, villager count and identity hash, synced to clients",
+    "L3: redstone signal 15 (weak and strong) while a village it stands in can breed (villagers below 0.35 times its doors), else 0; the neighbours update when this changes",
+    "L3: the client draws each village while powered: a 1500-point sphere at its radius and a 16 by 6 by 16 box at its centre, in the colour of its identity hash",
+    "L4: powers a comparator, wire or door beside it through bluewire while villagers can breed",
+    "L5: the village list syncs to clients every 10 ticks; the view distance is 256 blocks",
+    "L3: every 10 server ticks marks the chunk sections around it (at most 9 by 5 by 9) that level_is_village calls villages, synced to clients (the port's one difference: no village records)",
+    "L3: redstone signal 15 (weak and strong) while the block stands in a village, else 0; the neighbours update when this changes",
+    "L3: the client draws the outer edges of each marked section as thin boxes while powered, one colour",
+    "L4: powers a comparator, wire or door beside it through bluewire while the block stands in a village",
+    "L5: the marked sections sync to clients every 10 ticks; the view distance is 256 blocks"
+   ]
+  },
+  {
+   "id": "path",
+   "name": "Path",
+   "original": "path",
+   "java": "BlockPath",
+   "tile_entity": null,
+   "group": "simple",
+   "attributes": [
+    "L1: registered, placeable only on a side-solid block below",
+    "L3: no collision (entities walk through), thin selection box 0.1 tall",
+    "L3: neighbour update: drops and removes itself when the block below stops being side-solid",
+    "L3: procedural render: up to 10 non-overlapping sub-boxes per block, seeded from its position (path is not a cube): the engine hook is a gap, see the part's open questions",
+    "L3: not opaque",
+    "L3: drawing: up to 10 non-overlapping sub-boxes per block seeded from its position; baked as model variants picked by position (not a plain cube or a single box)"
+   ]
+  },
+  {
+   "id": "autoanvil",
+   "name": "Auto Anvil",
+   "original": "autoanvil",
+   "java": "BlockAutoAnvil",
+   "tile_entity": "TileEntityAutoAnvil",
+   "group": "machines",
+   "attributes": [
+    "L1: registered (OpenBlocks.java 499), two-direction rotation, TESR-only render, not opaque",
+    "L3: four stacked model parts always drawn, texture autoanvil.png, turned by the block's orientation",
+    "L3: 3-slot inventory: tool (damageable or enchanted book), modifier (any), output (take only)",
+    "L4: every 40 ticks (counter below zero) repairs the tool in slot 0 with the modifier in slot 1, if the tank holds the exact XP cost of the level",
+    "L4: fills its tank (49 800 mB, level 45 by xp.md's points, computed) from neighbours on the XP faces, 100 mB per tick",
+    "L3: four side sets (tool, modifier, output, XP) and four auto flags with GUI tabs",
+    "L3: sound random.anvil_use on repair",
+    "L3: saves the 3-slot inventory; tank, side sets, flags and counter must be saved too"
+   ]
+  },
+  {
+   "id": "autoenchantmenttable",
+   "name": "Auto Enchantment Table",
+   "original": "autoenchantmenttable",
+   "java": "BlockAutoEnchantmentTable",
+   "tile_entity": "TileEntityAutoEnchantmentTable",
+   "group": "machines",
+   "attributes": [
+    "L1: registered (OpenBlocks.java 501), 0.75 tall, render mode BOTH (block model and book), not opaque",
+    "L3: 2-slot inventory: input (non-enchanted items only), output (take only)",
+    "L3: target level slider 1 to 30 (synced int, default 1), max level shown from power and enchantability",
+    "L4: enchants one input item to the target level when the tank holds the level's XP (16 500 mB at level 30 by xp.md's points, computed); drains that amount, output gets the enchanted copy",
+    "L4: fills its tank from neighbours on the XP faces, 80 mB per tick",
+    "L3: three side sets (input, output, XP) and three auto flags with GUI tabs",
+    "L3: client bookshelf particles (enchantmenttable) and the floating book renderer that turns to a player within 3 blocks",
+    "L3: saves the 2-slot inventory; tank, sides, flags and target level must be saved too"
+   ]
+  },
+  {
+   "id": "xpdrain",
+   "name": "XP Drain",
+   "original": "xpdrain",
+   "java": "BlockXPDrain",
+   "tile_entity": "TileEntityXPDrain",
+   "group": "xp",
+   "attributes": [
+    "L1: placed as a 1/16 tall plate at the bottom of its cell, facing by player",
+    "L4: finds the first fluid tank below it (scan every 100 ticks, stops at an opaque block)",
+    "L4: an orb in its bottom 0.3 block is taken into the tank when the whole value fits (20 mB per point)",
+    "L4: a player standing in its cell loses up to 4 XP points per tick into the tank",
+    "L5: holds no state of its own"
+   ],
+   "shape": [
+    0,
+    0,
+    0,
+    16,
+    1,
+    16
+   ],
+   "facing": "horizontal",
+   "faces": {
+    "all": "xpdrain registry-name texture (default block texture, path not checked)"
+   },
+   "gui": null,
+   "energy": null
+  },
+  {
+   "id": "blockbreaker",
+   "name": "Block Breaker",
+   "original": "blockbreaker",
+   "java": "BlockBlockBreaker",
+   "tile_entity": "TileEntityBlockBreaker",
+   "group": "world",
+   "attributes": [
+    "L1: registered, tile entity attached, placed with its facing (OpenBlock rotation), creative tab",
+    "L3: textures: UP blockBreaker, UP while activated blockBreaker_active, DOWN blockBreaker_bottom, EAST/WEST/NORTH/SOUTH blockBreaker_side (faces are the unrotated ones, then rotated by facing)",
+    "L3: target block is the one on the side `getOrientation().up()` points to; nothing happens when that cell is not loaded",
+    "L3: a rising redstone edge breaks the target once; a falling edge does nothing; the active texture shows for 5 ticks after the edge",
+    "L3: refuses air, bedrock (Blocks field_150357_h, name not checked) and blocks with hardness -1 (unbreakable)",
+    "L4: breaks as a player does (tool effects, the block's own break events) through a connectionless player for the level",
+    "L4: drops go into the inventory on the side opposite the target (one neighbour inventory); what does not fit stays in the world as item entities",
+    "L3: the one-slot inventory refuses every stack: nothing can be put in by hand or by a pipe",
+    "L1: recipe shaped iron ingot, cobblestone, redstone dust, field_151046_w (name not checked): 'icc', 'src', 'icc'",
+    "L3: no energy, no fluid, no GUI, no sound of its own beyond the piston sound on each break (tile.piston.in, 0.5 volume, pitch 0.6 to 0.75)",
+    "L1: registered, tile entity attached, placed with its facing (OpenBlock rotation), the mod's creative tab",
+    "L3: a rising redstone edge (neighbor_changed, server) breaks the target once; a falling edge does nothing; the active texture shows for 5 ticks after the edge",
+    "L3: refuses air, bedrock (field_150357_h) and blocks with hardness -1 (unbreakable)",
+    "L4: breaks as a player does with a diamond pickaxe in its hand (field_151046_w): the break event (a cancel breaks nothing), harvest by that pickaxe gives the drops, the break sound and event",
+    "L1: recipe shaped iron ingot, cobblestone, redstone dust, diamond_pickaxe: 'icc', 'src', 'icc'"
+   ]
+  },
+  {
+   "id": "block_placer",
+   "name": "Block Placer",
+   "original": "blockPlacer",
+   "java": "BlockBlockPlacer",
+   "tile_entity": "TileEntityBlockPlacer",
+   "group": "world",
+   "attributes": [
+    "L1: registered, tile entity with a 9-slot inventory, creative tab",
+    "L3: textures: UP blockPlacer, EAST/WEST/NORTH/SOUTH blockPlacer_side, DOWN blockPlacer_bottom",
+    "L3: on a rising redstone edge (and only then) it uses the first non-empty slot, scanning slot 0 upward",
+    "L3: target is the cell `getOrientation().up()` points to; the placement does nothing when that cell holds a block that is not air and not replaceable",
+    "L4: uses the held stack as a survival player beside the target face would (level_use_item_on_block): a bucket empties, a block item places its block, the returned stack replaces the slot",
+    "L3: an empty slot set does nothing; a refused use leaves the stack where it was",
+    "L1: recipe shaped iron ingot, cobblestone, redstone dust, field_150331_J (piston, name not checked): 'icc', 'src', 'icc'",
+    "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.blockplacer",
+    "L3: no energy, no fluid, no tick (canUpdate-style: it acts from its redstone input only)",
+    "L1: registered, tile entity with a 9-slot inventory, the mod's creative tab",
+    "L3: on a rising redstone edge (neighbor_changed, server, and only then) it uses the first non-empty slot, scanning slot 0 upward",
+    "L4: uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket empties, a block item places its block, the returned stack replaces the slot",
+    "L1: recipe shaped iron ingot, cobblestone, redstone dust, piston: 'icc', 'src', 'icc'",
+    "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.blockplacer; slots at (62, 18) step 18 in a 3 x 3 grid, player inventory at (8, 85) and hotbar at (8, 143)",
+    "L3: no energy, no fluid, no tick (it acts from its redstone input only)"
+   ]
+  },
+  {
+   "id": "item_dropper",
+   "name": "Item Dropper",
+   "original": "itemDropper",
+   "java": "BlockItemDropper",
+   "tile_entity": "TileEntityItemDropper",
+   "group": "world",
+   "attributes": [
+    "L1: registered, tile entity with a 9-slot inventory, creative tab",
+    "L3: textures: DOWN itemDropper_down; the other faces: not checked (the OpenBlock default)",
+    "L3: on a rising redstone edge it drops one item from the first non-empty slot (slot 0 upward), splitting one from the stack",
+    "L3: the item is dropped at the block's own position, pushed DOWN (dropItemAt with ForgeDirection.DOWN); exact offset and motion: not checked",
+    "L3: an empty inventory does nothing on an edge; the dropper never runs a per-tick update (canUpdate false)",
+    "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.itemdropper",
+    "L1: recipe shaped iron ingot, cobblestone, redstone dust, field_150438_bZ (hopper, per the spec's vacuum hopper row): 'icc', 'src', 'icc'",
+    "L3: no energy, no fluid, no side config (this class does not expose its inventory to pipes; the inventory callback is the only hook)",
+    "L1: registered, tile entity with a 9-slot inventory, the mod's creative tab",
+    "L3: on a rising redstone edge (neighbor_changed, server) it drops one item from the first non-empty slot (slot 0 upward), splitting one from the stack",
+    "L3: the item is dropped one block below the dropper (a fake player at x + 0.5, y - 1.5, z + 0.5 looking down, OpenModsFakePlayer#dropItemAt), with zero motion; the eye offset of the drop: not checked",
+    "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.itemdropper; slots as the placer's",
+    "L1: recipe shaped iron ingot, cobblestone, redstone dust, hopper: 'icc', 'src', 'icc'"
+   ]
+  },
+  {
+   "id": "ropeladder",
+   "name": "Rope Ladder",
+   "original": "ropeladder",
+   "java": "BlockRopeLadder",
+   "tile_entity": null,
+   "group": "simple",
+   "attributes": [
+    "L1: registered, placeable on a surface in four directions",
+    "L3: flat double-sided quad render, 1/64 thick, on the facing side (not a cube)",
+    "L3: collision slab 1/16 thick: a living entity collides only from its facing side; non-living always",
+    "L3: climbable from every side (isLadder always true)",
+    "L4: placing on a surface places more ropeladders down the column, one item each unless infinite mode",
+    "L4: breaking drops the rope below as well, down the chain (depth capped)",
+    "L3: neighbour update breaks it when the cell in front is air and the block above is not a rope",
+    "L3: drops 1 item, 0 in infinite mode",
+    "L3: climbable from every side (is_ladder always true)",
+    "L4: placing on a surface places more ropeladders down the column, one item each unless infinite mode; stops at the world bottom and at the depth bound"
+   ]
+  },
+  {
+   "id": "donation_station",
+   "name": "Donation Station",
+   "original": "donationStation",
+   "java": "BlockDonationStation",
+   "tile_entity": "TileEntityDonationStation",
+   "group": "decor",
+   "attributes": [
+    "L1: registered, four directions, creative tab, recipe from porkchop around a wooden chest",
+    "L3: one input slot at (30, 30) in the screen; the player's inventory at y 90; the slot's item is kept in NBT",
+    "L3: drawn as a standing piggy (10 boxes, texture textures/models/piggy.png) over the block; not opaque; no block model",
+    "L3: the screen shows the mod name of the item's namespace, or Vanilla / Unknown; the authors line; both empty with no item",
+    "L3: the Donate button is drawn but never opens an address (groups decision 2 and the task's rule); open question on keeping it",
+    "L4: no web address is opened and no donation URL table is ported (DonationUrlManager and the donateUrl IMC are not ported)",
+    "L3: the optional loot entry (loot/donationStation, default off) is base's chest list"
+   ],
+   "item": "openblocks.common.block.BlockDonationStation (default item block)"
+  },
+  {
+   "id": "paintmixer",
+   "name": "Paint Mixer",
+   "original": "paintmixer",
+   "java": "BlockPaintMixer",
+   "tile_entity": "TileEntityPaintMixer",
+   "group": "paint",
+   "attributes": [
+    "L1: registered, not opaque, rock material, placeable in four directions, drawn by the block entity renderer",
+    "L1: crafted from obsidian (ring of three) and iron ingots (shaped ooo / i i / iii)",
+    "L3: six inventory slots: paint (a paint can with damage 0 or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots",
+    "L3: each dye is worth 1.0 of its ink level; a level at or below 1.0 takes one dye from its slot per tick on the server",
+    "L3: a mix starts from the GUI's Mix button and runs 300 ticks; a missing paint input or missing ink resets the progress with nothing consumed",
+    "L3: on finish, the four CYMK parts of the colour are taken from the levels and the paint slot is overwritten with a full can of that colour (the original's behaviour, kept)",
+    "L3: the colour picker follows the paint slot's can colour while idle; milk shows white",
+    "L3: the model draws seven boxes and the can; while mixing the can jitters and its top fades from the old to the new colour over progress / 300",
+    "L4: inventory, sync fields and levels are saved with the block and its drop"
+   ]
+  },
+  {
+   "id": "canvas",
+   "name": "Canvas",
+   "original": "canvas",
+   "java": "BlockCanvas",
+   "tile_entity": "TileEntityCanvas",
+   "group": "paint",
+   "attributes": [
+    "L1: registered, sponge material, hardness 1.0, a block item, crafted from paper and oak fences (ppp / pfp / ppp, nine results)",
+    "L3: looks like the block it was made from (painted block, meta kept): each face takes that block's texture; with no painted block it shows the canvas texture",
+    "L3: per side it stores a stack of layers; each layer has a colour, a rotation (0 to 3) and an optional stencil cover on top",
+    "L3: applyPaint on a side with a cover moves the cover to a new top layer and colours the layer under it; otherwise the side's layers are cleared and the base colour is set",
+    "L3: removePaint drops the top stencil of each painted side as a stencil item and clears the side; when every side is clean the block returns to its painted block",
+    "L3: useStencil on a side with a cover returns false for the same stencil, else drops the old stencil and takes the new one; with no cover pushes a new one",
+    "L3: plain click on a cover rotates it, sneak click removes it; any side with a cover drops its stencil when the block breaks",
+    "L3: layers per side capped at 127: the use that would add a 128th changes nothing",
+    "L3: a layer with an unknown or missing stencil name is skipped on load; the rest of the canvas loads",
+    "L4: harvest drops are the painted block's drops when the painted block is valid"
+   ]
+  },
+  {
+   "id": "paintcan",
+   "name": "Paint Can",
+   "original": "paintcan",
+   "java": "BlockPaintCan",
+   "tile_entity": "TileEntityPaintCan",
+   "item": "ItemPaintCan",
+   "group": "paint",
+   "attributes": [
+    "L1: registered, not opaque, hardness 0.0, rock material, placeable with entity angle in four directions",
+    "L3: model is a can: sides and bottom in white, the top (lid) in the colour, faces east right, west left, north back, south front, up top, down bottom",
+    "L3: colour and amount are kept on the item (one id, colour and amount as item components); the placed block drops that item",
+    "L3: right click with a paint brush in hand, amount above 0: the brush takes the can's colour and resets its damage, the can loses one unit; at 0 the can becomes a bucket and goes",
+    "L3: right click with an empty can (amount 0) removes it at the next click, no GUI",
+    "L3: item max stack 1, durability 30, damage shown = 30 - amount; tooltip shows the colour as #RRGGBB",
+    "L3: creative lists 16 stacks, one per colour, each at amount 30",
+    "L4: made only by the paint mixer (no recipe of its own)"
+   ]
+  },
+  {
+   "id": "canvasglass",
+   "name": "Glass Canvas",
+   "original": "canvasglass",
+   "java": "BlockCanvasGlass",
+   "tile_entity": "TileEntityCanvas",
+   "group": "paint",
+   "attributes": [
+    "L1: registered, glass material, glass sound, not opaque, not drawn against the same block or vanilla glass",
+    "L1: hidden from the creative tab and from NEI (no creative entry)",
+    "L3: same block entity and rules as the canvas (see canvas)",
+    "L3: only made by replacing a glass block with a brush or stencil use (no recipe)"
+   ]
+  },
+  {
+   "id": "projector",
+   "name": "Projector",
+   "original": "projector",
+   "java": "BlockProjector",
+   "tile_entity": "TileEntityProjector",
+   "group": "maps"
+  },
+  {
+   "id": "drawingtable",
+   "name": "Drawing Table",
+   "original": "drawingtable",
+   "java": "BlockDrawingTable",
+   "tile_entity": "TileEntityDrawingTable",
+   "group": "paint",
+   "attributes": [
+    "L1: registered, wood material, placeable in four directions, top and front textures drawn",
+    "L1: crafted from planks, a crafting table, an unprepared stencil and a sketching pencil (sks / pcp / ppp)",
+    "L3: one slot accepts an empty slot or an unprepared stencil",
+    "L3: the Draw button turns the slot's unprepared stencil into a stencil of the chosen pattern, same count, pattern as damage",
+    "L3: with an empty or non-stencil slot the Draw button does nothing",
+    "L3: the GUI's left and right buttons step the pattern through the 15 stencils, wrapping at both ends",
+    "L4: the stencil made here is the same item a canvas drops and a stencil use places"
+   ]
+  },
+  {
+   "id": "sky",
+   "name": "Sky",
+   "original": "sky",
+   "java": "BlockSky",
+   "tile_entity": "TileEntitySky",
+   "item": "ItemSkyBlock",
+   "group": "decor",
+   "note": "meta 0 inverted, meta 1 normal (original recipe comments: not checked)",
+   "attributes": [
+    "L1: registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)",
+    "L3: material iron; not a redstone conductor; inverted items show the tooltip for inverted",
+    "L3: active = powered XOR inverted; an active block has an empty selection box and no model; an inactive one is an ordinary cube with texture sky_inactive",
+    "L4: a redstone signal to the block flips it: a neighbour update schedules a tick one tick later, the tick writes the powered bit; the state follows the signal",
+    "L3: recipe: 6 normal from glass, ender eye and end stone in the shape geg / gsg / geg",
+    "L3: recipe: normal and inverted flip with a redstone torch (shapeless, both ways)",
+    "L3: the active sky shows the world's sky through a hole: no engine hook for this (gap, follow-up horizon)"
+   ]
+  },
+  {
+   "id": "xpshower",
+   "name": "XP Shower",
+   "original": "xpshower",
+   "java": "BlockXPShower",
+   "tile_entity": "TileEntityXPShower",
+   "group": "xp",
+   "attributes": [
+    "L1: placed as a 2x2 pixel pipe reaching 9 pixels out from the wall at its back, rotated by facing",
+    "L3: unpowered: pulls fluid from the block behind it into a 1000 mB buffer every 3 ticks",
+    "L3: spawns XP orbs (no-fly) of the buffer's xp at its own cell, 20 mB per point, rounded down",
+    "L3: any redstone signal stops it",
+    "L4: needs a tank (or any fluid handler) behind it to fill from",
+    "L4: a liquid spray of xp juice shows while it spawns orbs",
+    "L5: keeps its buffer when its chunk reloads"
+   ],
+   "shape": [
+    7,
+    7,
+    0,
+    9,
+    9,
+    9
+   ],
+   "facing": "horizontal",
+   "faces": {
+    "all": "textures/models/xpshower.png (32x32, drawn by the TESR ModelXPShower)"
+   },
+   "gui": null,
+   "energy": null
+  },
+  {
+   "id": "goldenegg",
+   "name": "Golden Egg",
+   "original": "goldenegg",
+   "java": "BlockGoldenEgg",
+   "tile_entity": "TileEntityGoldenEgg",
+   "group": "egg"
+  },
+  {
+   "id": "scaffolding",
+   "name": "Scaffolding",
+   "original": "scaffolding",
+   "java": "BlockScaffolding",
+   "tile_entity": null,
+   "group": "simple",
+   "attributes": [
+    "L1: registered, not opaque, hardness 0.1",
+    "L3: random tick: removes itself and drops one item with chance 1/scaffoldingDespawnRate (0 breaks at once)",
+    "L3: a face is not drawn against another scaffolding",
+    "L3: not climbable",
+    "L3: fuel: burns for 100 ticks (cooking-fuel burn time of the item)",
+    "L3: tick (random or scheduled): drops one item and removes itself with chance 1/scaffoldingDespawnRate (0 breaks at once)"
+   ],
+   "not_vanilla": "decays on random ticks and drops one item; the vanilla scaffolding climbs and does not decay"
+  }
+ ],
+ "items": [
+  {
+   "id": "hangglider",
+   "name": "Hang Glider",
+   "original": "hangglider",
+   "java": "ItemHangGlider",
+   "group": "glider",
+   "attributes": [
+    "L1: registered as hangglider, creative tab tabOpenBlocks, no durability, no tool class; max stack size not set in the Java (item class default, not checked)",
+    "L2: recipe (Config.java 650): shaped, 1 hangglider from `openblocks:gliderwing`, `c:rods/wooden`, `openblocks:gliderwing` in one row (pattern 'wsw')",
+    "L3: right click on the server toggles the glider: spawns one for the player when none is out, removes it when one is; the stack is never used up",
+    "L3: while a glider of the holder is out, the item is not drawn in the hand (hand_item)",
+    "L3: the glider is valid only while this item is the held item (main hand) and the player is in the same dimension",
+    "L5: no save: the glider is not written to the world, a reload leaves none out"
+   ]
+  },
+  {
+   "id": "luggage",
+   "name": "Luggage",
+   "original": "luggage",
+   "java": "ItemLuggage",
+   "group": "luggage",
+   "attributes": [
+    "L1: registered, stack size 1, creative tab",
+    "L1: recipe (Config.java 653-654): shaped sds / scs / sss, s = c:rods/wooden, d = c:gems/diamond, c = c:chests/wooden",
+    "L1: item drawn as the 3D bag in every place (no flat icon); the special look follows the contents' size (not checked)",
+    "L3: right click in the air (server only) spawns the mob 2 blocks ahead of the player, owned by the player, with the stack's contents, tag and name; the stack loses one",
+    "L4: the spawned mob is the luggage_mob entity; mob to item and back keeps contents, extra tag, name and special form"
+   ]
+  },
+  {
+   "id": "sonicglasses",
+   "name": "Sonic Glasses",
+   "original": "sonicglasses",
+   "java": "ItemSonicGlasses",
+   "group": "gadgets",
+   "attributes": [
+    "L1: registered, armour in the helmet slot only, iron material, render index 2, creative tab OpenBlocks",
+    "L3: worn helmet draws the glasses model with texture glasses.png",
+    "L3: loot into the dungeon chest when sonicGlassesLoot is on (weight 2)",
+    "L4: worn glasses drive the sound overlay (sound_overlay feature)",
+    "L5: recipe ihi / oso / blank with ingotIron, iron_helmet, obsidian and wooden stick",
+    "L4: worn glasses drive the sound events (sound_events feature)"
+   ]
+  },
+  {
+   "id": "pencil_glasses",
+   "name": "Pencil Glasses",
+   "original": "pencilGlasses",
+   "java": "ItemImaginationGlasses",
+   "group": "imaginary",
+   "type": "PENCIL"
+  },
+  {
+   "id": "crayon_glasses",
+   "name": "Crayon Glasses",
+   "original": "crayonGlasses",
+   "java": "ItemImaginationGlasses.ItemCrayonGlasses",
+   "group": "imaginary"
+  },
+  {
+   "id": "technicolor_glasses",
+   "name": "Technicolor Glasses",
+   "original": "technicolorGlasses",
+   "java": "ItemImaginationGlasses",
+   "group": "imaginary",
+   "type": "TECHNICOLOR"
+  },
+  {
+   "id": "serious_glasses",
+   "name": "Serious Glasses",
+   "original": "seriousGlasses",
+   "java": "ItemImaginationGlasses",
+   "group": "imaginary",
+   "type": "BASTARD"
+  },
+  {
+   "id": "crane_control",
+   "name": "Crane Control",
+   "original": "craneControl",
+   "java": "ItemCraneControl",
+   "group": "crane"
+  },
+  {
+   "id": "crane_backpack",
+   "name": "Crane Backpack",
+   "original": "craneBackpack",
+   "java": "ItemCraneBackpack",
+   "group": "crane"
+  },
+  {
+   "id": "slimalyzer",
+   "name": "Slimalyzer",
+   "original": "slimalyzer",
+   "java": "ItemSlimalyzer",
+   "group": "gadgets",
+   "attributes": [
+    "L1: registered, creative tab OpenBlocks, texture slimeoff, two icons (off for damage 0, on otherwise)",
+    "L3: server inventory tick: one chunk in ten reads on (damage 1), same for every stack in that chunk",
+    "L3: damage goes 0 to 1 plays openblocks:slimalyzer.signal at the holder, not on the way back",
+    "L3: no holder sets damage 0",
+    "L5: recipe igi / isi / iri with ingotIron, paneGlass, slimeball, dustRedstone"
+   ]
+  },
+  {
+   "id": "filledbucket",
+   "name": "Filled Bucket",
+   "original": "filledbucket",
+   "java": "ItemFilledBucket",
+   "group": "xp",
+   "attributes": [
+    "L2: holds 1000 mB xp juice; stack of 1",
+    "L2: right-click on a tank fills it; the empty bucket comes back when used up",
+    "L2: the contained fluid shows in the item model (contained_fluid)"
+   ],
+   "sprite": "not checked (MetaGeneric 'xpbucket' texture name, set by the meta item, not in these files)",
+   "max_stack": 1,
+   "durability": null,
+   "use": "right-click a tank: fills it with 1000 mB xp juice and the bucket is used up (the empty bucket comes back)"
+  },
+  {
+   "id": "sleeping_bag",
+   "name": "Sleeping Bag",
+   "original": "sleepingBag",
+   "java": "ItemSleepingBag",
+   "group": "sleep"
+  },
+  {
+   "id": "paint_brush",
+   "name": "Paint Brush",
+   "original": "paintBrush",
+   "java": "ItemPaintBrush",
+   "group": "paint",
+   "attributes": [
+    "L1: registered, stack size 1, max damage 24, no repair, creative tab",
+    "L1: two render passes: the item in its own texture, and the paint layer in the colour (tinted)",
+    "L3: plain brush (no colour) does nothing on use but takes the click; a coloured brush (one id, colour as component) paints",
+    "L3: use on a canvas side (sneak: all six sides) applies the colour through the canvas; use on another block recolours it to the nearest of the 16 colours (tolerance 16), or to nothing when none is near",
+    "L3: each change plays the slime sound and costs one damage (Unbreaking respected); at 24 uses the colour is removed and damage reset: plain again, never gone",
+    "L3: creative players are not charged; breaking a block with the brush does nothing",
+    "L3: tooltip shows the colour as #RRGGBB when coloured",
+    "L4: crafted from wool and wooden rods (w / s), and 16 shapeless recipes: any brush plus one dye of a colour gives that colour",
+    "L4: optional loot in four chests, off by default (paintBrushLoot)"
+   ]
+  },
+  {
+   "id": "stencil",
+   "name": "Stencil",
+   "original": "stencil",
+   "java": "ItemStencil",
+   "group": "paint",
+   "attributes": [
+    "L1: registered, creative tab, one id with the pattern as a component; the creative list shows 15 stacks, one per pattern",
+    "L3: icon is the pattern's cover; a pattern index out of range shows the default icon (bounds checked, a crash fix)",
+    "L3: use on a canvas side puts the pattern on that side (replacing the same pattern returns false); the stack loses one; a use on a canvas returns true even when nothing changed",
+    "L3: use on a non-canvas block returns false",
+    "L4: not crafted: the drawing table makes it, a canvas drops it, optional loot in two chests (stencilLoot, off by default)"
+   ]
+  },
+  {
+   "id": "squeegee",
+   "name": "Squeegee",
+   "original": "squeegee",
+   "java": "ItemSqueegee",
+   "group": "paint",
+   "attributes": [
+    "L1: registered, default stack size 64, no metadata",
+    "L3: use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use",
+    "L3: use on any other block does nothing (default behaviour)",
+    "L4: crafted from sponge (or slime ball when no sponge is registered) and wooden rods (sss / ' w ' / ' w ')"
+   ]
+  },
+  {
+   "id": "height_map",
+   "name": "Height Map",
+   "original": "heightMap",
+   "java": "ItemHeightMap",
+   "group": "maps"
+  },
+  {
+   "id": "empty_map",
+   "name": "Empty Map",
+   "original": "emptyMap",
+   "java": "ItemEmptyMap",
+   "group": "maps"
+  },
+  {
+   "id": "cartographer",
+   "name": "Cartographer",
+   "original": "cartographer",
+   "java": "ItemCartographer",
+   "group": "maps"
+  },
+  {
+   "id": "tasty_clay",
+   "name": "Tasty Clay",
+   "original": "tastyClay",
+   "java": "ItemTastyClay",
+   "group": "gadgets",
+   "attributes": [
+    "L1: registered, food 1 with saturation 0.1, not wolf food, always edible, texture yum_yum",
+    "L3: eaten, the player's brick count goes up by one",
+    "L5: recipe shapeless clay_ball + milk_bucket + brown dye, yields 2"
+   ]
+  },
+  {
+   "id": "golden_eye",
+   "name": "Golden Eye",
+   "original": "goldenEye",
+   "java": "ItemGoldenEye",
+   "group": "eye"
+  },
+  {
+   "id": "cursor",
+   "name": "Cursor",
+   "original": "cursor",
+   "java": "ItemCursor",
+   "group": "gadgets",
+   "note": "MetasGeneric.cursor is disabled; the item is registered only if its config is on (not checked)",
+   "attributes": [
+    "L1: registered, creative tab OpenBlocks, use duration 50 ticks",
+    "L3: use on a block stores dimension, x, y, z and side in the stack's tag",
+    "L3: right click in air activates the stored block from afar when it is loaded, in the same dimension and within the distance (64, cut at 128)",
+    "L3: survival costs max(0, distance - 10) experience points and refuses when short; creative is free",
+    "L3: while held, containers open through the cursor (container_opened allow)",
+    "L5: recipe w  / www / www with white wool, 7 cells"
+   ]
+  },
+  {
+   "id": "info_book",
+   "name": "Info Book",
+   "original": "infoBook",
+   "java": "ItemInfoBook",
+   "group": "gadgets",
+   "attributes": [
+    "L1: registered, creative tab OpenBlocks, texture info_book",
+    "L3: right click opens the book screen on the client only",
+    "L4: the book's pages: intro, credits, contents, sections blocks/items/misc; changelog left out",
+    "L3: given once on first join when spamInfoBook is on (info_book_join ticket)",
+    "L5: recipe shapeless clay_ball + book"
+   ]
+  },
+  {
+   "id": "devnull",
+   "name": "Dev Null",
+   "original": "devnull",
+   "java": "ItemDevNull",
+   "group": "gadgets",
+   "attributes": [
+    "L1: registered, max stack 1, creative tab OpenBlocks, three icons (transparent, full, overload)",
+    "L3: holds one stack in its own tag; absorbs matching pickups (item, damage, NBT) and zeroes them when all fit",
+    "L3: insert only at nesting depth below 7; depth above 5 gives the stack achievement",
+    "L3: right click in air opens the screen only when sneaking (devNullSneakGui)",
+    "L3: protected hotbar slot cannot be taken or dropped from the container",
+    "L4: a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face",
+    "L4: renderer draws the held stack; recursion stops at depth 5 with the overload icon",
+    "L5: recipe shapeless cobblestone + apple"
+   ]
+  },
+  {
+   "id": "spongeonastick",
+   "name": "Sponge on a Stick",
+   "original": "spongeonastick",
+   "java": "ItemSpongeOnAStick",
+   "group": "simple",
+   "attributes": [
+    "L1: registered, stack size 1, creative tab",
+    "L1: durability Config.spongeMaxDamage (default 256)",
+    "L3: use on a block soaks up every liquid in a cube of radius Config.spongeStickRange (default 3) around it; use in the air soaks up around the player",
+    "L3: each liquid block removed costs one damage; at the limit the stack is destroyed",
+    "L3: lava among the removed blocks destroys the stack and sets the player on fire for 6 seconds",
+    "L4: recipe: sponge on top of two sticks (shaped)",
+    "L3: use on a block (use_on) soaks up every liquid in a cube of radius Config.spongeStickRange (default 3) around it; use in the air (use_item) around the player"
+   ]
+  },
+  {
+   "id": "pedometer",
+   "name": "Pedometer",
+   "original": "pedometer",
+   "java": "ItemPedometer",
+   "group": "gadgets",
+   "attributes": [
+    "L1: registered, max stack 1, creative tab OpenBlocks, icons moving and still",
+    "L3: icon is moving when velocity squared is above 0.01",
+    "L3: right click starts tracking; sneak right click resets; running right click shows the data lines",
+    "L3: the server plays openblocks:pedometer.use at the player; the lines are chat on the client only",
+    "L4: client tick updates the state for a stack in hotbar slots 0-8",
+    "L5: recipe www / rcr / www with plankWood, dustRedstone and a clock"
+   ]
+  },
+  {
+   "id": "epic_eraser",
+   "name": "Epic Eraser",
+   "original": "epicEraser",
+   "java": "ItemEpicEraser",
+   "group": "imaginary"
+  },
+  {
+   "id": "wrench",
+   "name": "Wrench",
+   "original": "wrench",
+   "java": "ItemWrench",
+   "group": "gadgets",
+   "attributes": [
+    "L1: registered, max stack 1, held full 3D, creative tab OpenBlocks",
+    "L3: right click on a block rotates it about the clicked face when it has that rotation; the player swings",
+    "L3: lever, button and chest need sneaking to be turned by the wrench",
+    "L3: sneaking bypasses the block's own use",
+    "L5: recipe iii / iii with ingotIron"
+   ]
+  },
+  {
+   "id": "tank_item",
+   "name": "Tank (item)",
+   "java": "ItemTankBlock",
+   "sprite": "the tank block's own sprite (block item)",
+   "max_stack": "not checked (ItemOpenBlock does not set it; Item default 64 expected)",
+   "durability": null,
+   "use": "placed as the tank block; keeps its fluid in the NBT tag 'tank' through place, pick block and break",
+   "attributes": [
+    "L2: holds the fluid of its tag 'tank' (capacity 16000 mB); a plain tank has no tag",
+    "L2: name is '<fluid name> filled tank' when it holds fluid",
+    "L2: tooltip shows '<amount> mB (<percent>%)' when it holds fluid",
+    "L2: a stack of n tanks shares the fluid: each holds 1/n, the total is amount x n, rounded down per tank",
+    "L5: a placed filled tank keeps its fluid; a broken one drops the same tank item with its fluid"
+   ]
+  },
+  {
+   "id": "gliderwing",
+   "name": "Glider Wing",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.gliderWing)",
+   "attributes": [
+    "L1: registered as gliderwing, creative tab tabOpenBlocks, max stack 64, sprite gliderwing",
+    "L4: recipe, two mirrored shapes, result 1: \" sl/sll/lll\" and \"ls /lls/lll\"; s = c:rods/wooden, l = minecraft:leather"
+   ]
+  },
+  {
+   "id": "beam",
+   "name": "Beam",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.beam)",
+   "attributes": [
+    "L1: registered as beam, creative tab tabOpenBlocks, max stack 64, sprite beam",
+    "L4: recipe, two mirrored shapes, result 2: \"iii/b y/iii\" and \"iii/y b/iii\"; i = c:ingots/iron, b = c:dyes/black, y = c:dyes/yellow"
+   ]
+  },
+  {
+   "id": "crane_engine",
+   "name": "Crane Engine",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.craneEngine)",
+   "attributes": [
+    "L1: registered as crane_engine, creative tab tabOpenBlocks, max stack 64, sprite crane_engine",
+    "L4: recipe \"iii/isi/iri\", result 1; i = c:ingots/iron, s = c:rods/wooden, r = c:dusts/redstone"
+   ]
+  },
+  {
+   "id": "crane_magnet",
+   "name": "Crane Magnet",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.craneMagnet)",
+   "attributes": [
+    "L1: registered as crane_magnet, creative tab tabOpenBlocks, max stack 64, sprite crane_magnet",
+    "L4: recipe, two mirrored shapes, result 1: \"biy/iri\" and \"yib/iri\"; i = c:ingots/iron, r = c:dusts/redstone, b = c:dyes/black, y = c:dyes/yellow"
+   ]
+  },
+  {
+   "id": "line",
+   "name": "Line",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.line)",
+   "attributes": [
+    "L1: registered as line, creative tab tabOpenBlocks, max stack 64, sprite line",
+    "L4: recipe \"sss/bbb/sss\", result 2; s = minecraft:string, b = c:slime_balls"
+   ]
+  },
+  {
+   "id": "map_controller",
+   "name": "Map Controller",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.mapController)",
+   "attributes": [
+    "L1: registered as map_controller, creative tab tabOpenBlocks, max stack 64, sprite map_controller",
+    "L4: recipe \" r /rgr/ r \", result 1; r = c:dusts/redstone, g = c:ingots/gold"
+   ]
+  },
+  {
+   "id": "map_memory",
+   "name": "Map Memory",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.mapMemory)",
+   "attributes": [
+    "L1: registered as map_memory, creative tab tabOpenBlocks, max stack 64, sprite map_memory",
+    "L4: recipe \"rg/rg/rg\", result 2; g = c:nuggets/gold, r = c:dusts/redstone"
+   ]
+  },
+  {
+   "id": "assistant_base",
+   "name": "Assistant Base",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.assistantBase)",
+   "attributes": [
+    "L1: registered as assistant_base, creative tab tabOpenBlocks, max stack 64, sprite assistant_base",
+    "L4: recipe \"iei/iri\", result 1; i = c:ingots/iron, e = minecraft:ender_pearl, r = c:dusts/redstone"
+   ]
+  },
+  {
+   "id": "unprepared_stencil",
+   "name": "Unprepared Stencil",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.unpreparedStencil)",
+   "attributes": [
+    "L1: registered as unprepared_stencil, creative tab tabOpenBlocks, max stack 64, sprite unprepared_stencil",
+    "L4: recipe \" p /pip/ p \", result 1; p = minecraft:paper, i = c:ingots/iron"
+   ]
+  },
+  {
+   "id": "sketching_pencil",
+   "name": "Sketching Pencil",
+   "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.sketchingPencil)",
+   "attributes": [
+    "L1: registered as sketching_pencil, creative tab tabOpenBlocks, max stack 64, sprite sketching_pencil",
+    "L4: recipe \"c  / s / s\" (shape as the Java), result 1; c = minecraft:coals (coal of any metadata), s = c:rods/wooden"
+   ]
+  },
+  {
+   "id": "pointer",
+   "name": "Pointer",
+   "java": "openblocks.common.item.ItemOBGenericUnstackable (MetaPointer)",
+   "attributes": [
+    "L1: registered as pointer, creative tab tabOpenBlocks, max stack 1, sprite pointer",
+    "L4: recipe \"w  /ww /w  \", result 1; w = minecraft:white_wool (metadata 0 only)",
+    "L3: sneaking right click on air ray-casts 10 blocks from the eye; on an IPointable tile it stores lastPoint (x, y, z, dimension) and calls onPointingStart",
+    "L3: sneaking right click on a block with a stored lastPoint in the same dimension and a loaded chunk calls onPointingEnd on the stored tile with the hit position",
+    "L3: the stored point is never cleared (a dimension change makes it inert); server side only"
+   ]
+  }
+ ],
+ "entities": [
+  {
+   "id": "luggage",
+   "name": "Luggage",
+   "original": "Luggage",
+   "java": "EntityLuggage",
+   "entity_id": 702,
+   "group": "luggage"
+  },
+  {
+   "id": "xp_orb_no_fly",
+   "name": "XP Orb No Fly",
+   "original": "XPOrbNoFly",
+   "java": "EntityXPOrbNoFly",
+   "entity_id": 709,
+   "group": "xp",
+   "note": "group by name, not checked",
+   "attributes": [
+    "L3: an experience orb of its value that does not fly to players (no follow target)",
+    "L3: falls, bounces on the ground (vy x -0.9), drags 0.98 in air",
+    "L3: rises in lava at vy 0.2 with a fizz sound",
+    "L3: despawns at 6000 ticks",
+    "L4: a player touching it takes its value after the pickup delay (vanilla pickup)"
+   ],
+   "attributes_values": {}
+  },
+  {
+   "id": "hang_glider",
+   "name": "Hang Glider",
+   "original": "Hang Glider",
+   "java": "EntityHangGlider",
+   "entity_id": 701,
+   "group": "glider",
+   "attributes": [
+    "L1: registered entity 'Hang Glider', id 701, tracking range 64, update frequency 1, velocity updates sent (OpenBlocks.java 343)",
+    "L3: follows its player every tick: server places it at the player's position plus 1.2 blocks up and copies the player's body yaw and pitch; the owner's client copies the position without the 1.2 each drawn frame",
+    "L3: deployed (flying) when the player is off the ground, not in water and not sleeping; the deployed flag reaches every client (synced flag, default 1 before the first tick)",
+    "L3: removed when invalid (not held, other dimension, player dead, toggled off by the item, or entity dead); the player's record is cleared on removal",
+    "L3: no collision and not pickable: the Java sets neither (engine general-entity default off, not checked against 1.7.10)",
+    "L4: the flight (feature glider_flight) moves the player: vertical and forward numbers on the owner's client and the server copy",
+    "L5: not saved (the save check returns false, the NBT methods are empty): gone after a reload"
+   ]
+  },
+  {
+   "id": "magnet",
+   "name": "Magnet",
+   "original": "Magnet",
+   "java": "EntityMagnet",
+   "entity_id": 703,
+   "group": "crane"
+  },
+  {
+   "id": "mounted_block",
+   "name": "Mounted Block",
+   "original": "MountedBlock",
+   "java": "EntityMountedBlock",
+   "entity_id": 704,
+   "group": "crane",
+   "note": "group by name, not checked"
+  },
+  {
+   "id": "player_magnet",
+   "name": "Player Magnet",
+   "original": "Player-Magnet",
+   "java": "EntityMagnet.PlayerBound",
+   "entity_id": 708,
+   "group": "crane"
+  },
+  {
+   "id": "cartographer",
+   "name": "Cartographer",
+   "original": "Cartographer",
+   "java": "EntityCartographer",
+   "entity_id": 705,
+   "group": "maps"
+  },
+  {
+   "id": "entity_item_projectile",
+   "name": "Item Projectile",
+   "original": "EntityItemProjectile",
+   "java": "EntityItemProjectile",
+   "entity_id": 706,
+   "group": "world",
+   "note": "the cannon's flying item",
+   "attributes": [
+    "L1: registered as entity_item_projectile, a flying item that is an EntityItem subclass (3 constructors: world, world and position, world and position and stack)",
+    "L3: each tick the stack's own onEntityItemUpdate runs first; a stack that answers true ends the tick there",
+    "L3: gravity 0.04 a tick downwards; moves with collision; a water cell bounces it up at 0.2 with a fizz sound and random sideways motion",
+    "L3: on ground: horizontal motion x 0.588 x block slipperiness x 0.98, vertical motion x -0.5",
+    "L3: merges with other item entities within 0.5 horizontally (searchForOtherItemsNearby, server only)",
+    "L4: on ground on the server, it becomes a normal item entity with the same tag, then removes itself (the item is not duplicated: one of each)",
+    "L3: lifespan from the item entity's base lifespan (not checked here); an item expire event may extend it; a stack at size 0 or below removes it",
+    "L3: its pickup delay is set to 20 by the cannon at fire time (not by the entity itself)",
+    "L5: rendered as an item (renderer not checked in this group's Java)",
+    "L3: gravity 0.04 a tick downwards; moves with collision; a water cell (field_151586_h) bounces it up at 0.2 with a fizz sound and random sideways motion"
+   ],
+   "registry_id": 706,
+   "tracking": "range 64, update frequency 1 (EntityRegistry.registerModEntity, spec table)"
+  },
+  {
+   "id": "golden_eye",
+   "name": "Golden Eye",
+   "original": "GoldenEye",
+   "java": "EntityGoldenEye",
+   "entity_id": 707,
+   "group": "eye"
+  },
+  {
+   "id": "mini_me",
+   "name": "Mini Me",
+   "original": "MiniMe",
+   "java": "EntityMiniMe",
+   "entity_id": 710,
+   "group": "egg"
+  },
+  {
+   "id": "luggage_mob",
+   "name": "Luggage (mob; registry name Luggage)",
+   "java": "openblocks.common.entity.EntityLuggage",
+   "attributes": [
+    "L1: registered as a mob with tracking range 64, update every tick, velocity sent (id 702)",
+    "L1: size 0.5 x 0.5, AI move speed 0.7, no breeding",
+    "L3: inventory 27 slots normal, 54 special; synced to the client by its size; usable by a player within 8 blocks",
+    "L3: never despawns (persistence required); damage does not lower its health; no drops",
+    "L3: plain click opens its screen (sound random.chestopen); a name tag in hand passes through to naming",
+    "L3: sneak click gives the item (contents, tag, name) to the player and removes the mob only when the whole item fits; plays random.pop either way; creative middle-click copies the item and keeps the mob",
+    "L3: lightning (once per strike) makes it special: 54 slots, the special texture, blue body tint, creeper overlay on pass 1 when named with an owner",
+    "L3: saved as shiny (special), the inventory and ItemTag; load sets special before the contents",
+    "L3: walk sound openblocks:luggage.walk on each step (volume 0.3, pitch 0.7 to 1.2)",
+    "L4: follows its owner (speed 0.7; start 10 blocks, stop 2 blocks), swims, and collects items within 11 blocks (see the features)"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "id": "explosive_enchantment",
+   "name": "Explosive enchantment",
+   "java": "EnchantmentExplosive, ExplosiveEnchantmentsHandler",
+   "group": "enchant"
+  },
+  {
+   "id": "last_stand_enchantment",
+   "name": "Last Stand enchantment",
+   "java": "EnchantmentLastStand, LastStandEnchantmentsHandler",
+   "group": "enchant"
+  },
+  {
+   "id": "flim_flam_enchantment",
+   "name": "Flim Flam enchantment",
+   "java": "EnchantmentFlimFlam, FlimFlamEnchantmentsHandler",
+   "group": "enchant"
+  },
+  {
+   "id": "flim_flam_registry",
+   "name": "Flim Flam pranks (17 registered in OpenBlocks#postInit)",
+   "java": "FlimFlamRegistry, openblocks.enchantments.flimflams.*",
+   "group": "enchant",
+   "note": "groups.md says 18; the Java registers 17"
+  },
+  {
+   "id": "flim_flam_command",
+   "name": "/flimflam command",
+   "java": "CommandFlimFlam",
+   "group": "enchant"
+  },
+  {
+   "id": "luck_command",
+   "name": "/luck command",
+   "java": "CommandLuck",
+   "group": "enchant"
+  },
+  {
+   "id": "inventory_command",
+   "name": "/ob_inventory command",
+   "java": "CommandInventory",
+   "group": "death"
+  },
+  {
+   "id": "elevator_rules",
+   "name": "Elevator block rules and actions",
+   "java": "ElevatorBlockRules, ElevatorActionHandler, ElevatorActionEvent",
+   "group": "transport"
+  },
+  {
+   "id": "map_data",
+   "name": "Map data manager and network events",
+   "java": "MapDataManager, MapDataRequestEvent, MapDataResponseEvent, MapUpdatesEvent",
+   "group": "maps"
+  },
+  {
+   "id": "magnet_whitelists",
+   "name": "Magnet whitelists",
+   "java": "MagnetWhitelists",
+   "group": "crane"
+  },
+  {
+   "id": "player_death",
+   "name": "Player death handler",
+   "java": "PlayerDeathHandler",
+   "group": "death"
+  },
+  {
+   "id": "player_inventory_store",
+   "name": "Player inventory store",
+   "java": "PlayerInventoryStore",
+   "group": "death"
+  },
+  {
+   "id": "luggage_drop",
+   "name": "Luggage drop handler",
+   "java": "LuggageDropHandler",
+   "group": "luggage"
+  },
+  {
+   "id": "bucket_whitelist",
+   "name": "Tank bucket-fill whitelist",
+   "java": "BucketFillHandler (TileEntityTank)",
+   "group": "xp"
+  },
+  {
+   "id": "trophy_handler",
+   "name": "Trophy handler",
+   "java": "TrophyHandler",
+   "group": "decor"
+  },
+  {
+   "id": "donation_urls",
+   "name": "Donation URLs (IMC donateUrl)",
+   "java": "DonationUrlManager",
+   "group": "decor"
+  },
+  {
+   "id": "sound_events",
+   "name": "Sound events and glasses overlay",
+   "java": "SoundEventsManager",
+   "group": "gadgets",
+   "attributes": [
+    "L3: worn in the helmet slot, sounds started are recorded with an icon from SoundIconRegistry",
+    "L3: first person only; world dimmed by sonicGlassesOpacity or the glasses texture",
+    "L3: each recorded sound is drawn as an icon at its position and removed when it dies",
+    "L4: icon table SoundIconRegistry defaults"
+   ]
+  },
+  {
+   "id": "crayon_mixing_recipe",
+   "name": "Crayon mixing recipe",
+   "java": "CrayonMixingRecipe",
+   "group": "imaginary"
+  },
+  {
+   "id": "crayon_glasses_recipe",
+   "name": "Crayon glasses recipe",
+   "java": "CrayonGlassesRecipe",
+   "group": "imaginary"
+  },
+  {
+   "id": "epic_eraser_recipe",
+   "name": "Epic eraser recipe",
+   "java": "EpicEraserRecipe",
+   "group": "imaginary"
+  },
+  {
+   "id": "map_clone_recipe",
+   "name": "Map clone recipe",
+   "java": "MapCloneRecipe",
+   "group": "maps"
+  },
+  {
+   "id": "map_resize_recipe",
+   "name": "Map resize recipe",
+   "java": "MapResizeRecipe",
+   "group": "maps"
+  },
+  {
+   "id": "golden_eye_recharge_recipe",
+   "name": "Golden eye recharge recipe",
+   "java": "GoldenEyeRechargeRecipe",
+   "group": "eye"
+  },
+  {
+   "id": "brick_manager",
+   "name": "Dropped brick prank and achievements",
+   "java": "BrickManager (OpenBlocks achievements brickAchievement, stackAchievement, brickStat)",
+   "group": "unassigned",
+   "note": "not in groups.md",
+   "attributes": [
+    "L3: per-player brickCount saved as Bricks, created on player construction",
+    "L3: death drops min(brickCount, 16) bricks",
+    "L3: BOO action plays openblocks:best.feature.ever.fart, and when canDropBrick drops one brick with pickup delay 20, achievement and stat +1",
+    "L3: brick drop moved 0.75 ahead along yaw with velocity 0.5 forward and 0.2 up",
+    "L4: creative players drop without taking a brick off the count"
+   ]
+  },
+  {
+   "id": "radio_villager",
+   "name": "Radio villager trades",
+   "java": "RadioVillagerTradeManager",
+   "group": "unassigned",
+   "note": "not in groups.md",
+   "attributes": [
+    "L1: profession id 6156 (config radioVillagerId; -1 disables) with a trade handler",
+    "L3: each villager gets (a) with chance 0.01 per music record (ore dictionary 'record'): buy 7-14 emeralds for the record, when radioVillagerRecords is true; (b) with chance above 0.5: buy 1 emerald for vanilla block field_150323_B (name not checked); (c) with chance above 0.25 or an empty list: buy 3-6 emeralds for vanilla block field_150421_aI (name not checked)",
+    "L4: the port has no villager profession ids; the question is in base.md Open questions",
+    "L1: profession id 6156 (config radioVillagerId; -1 disables) with a trade handler on the engine's villager hook",
+    "L3: per villager, (a) with chance 0.01 per music disc, buy 7-14 emeralds for the disc when radioVillagerRecords is true; (b) with chance above 0.5, buy 1 emerald for note_block; (c) with chance above 0.25 or an empty list, buy 3-6 emeralds for jukebox",
+    "L4: the port has no villager profession ids; the profession question is an open question in base.md"
+   ]
+  },
+  {
+   "id": "creative_tab",
+   "name": "Creative tab",
+   "java": "OpenBlocks.tabOpenBlocks",
+   "group": "base",
+   "attributes": [
+    "L1: one tab, label tabOpenBlocks",
+    "L1: icon is the flag block, or vanilla grass when the flag is missing",
+    "L1: lists every block and item of the mod (through OpenBlock, ItemOBGeneric, ItemOBGenericUnstackable and each group's items)",
+    "L3: client list adds the enchanted books of explosive, lastStand and flimFlam when their enchantments exist",
+    "L1: one tab, label tabOpenBlocks, icon item openblocks:flag (grass until the flag exists)",
+    "L1: lists every block and item of the mod, the eleven materials after the Items block in table order",
+    "L3: the client list adds the enchanted books of explosive, lastStand and flimFlam when their enchantments exist (enchant group)"
+   ]
+  },
+  {
+   "id": "config_table",
+   "name": "Config table (whole mod)",
+   "java": "openblocks.Config",
+   "attributes": [
+    "L1: 91 config keys with the defaults listed in base.md 'Config table'; each key's group is in the table",
+    "L3: online-modifiable keys (OnLineModifiable) take effect without restart; the rest need restart (not checked which in the port)",
+    "L3: sponge stick range is its own key spongeStickRange (default 3); the block keeps spongeRange (default 3)",
+    "L3: cursorMaxDistance, projector lightLevel, elevator ignoreAllBlocks and the two formula strings are capped by policy 2 (see base.md Hazards)",
+    "L1: 87 config keys: the 91 rows of the table less the 4 turtle keys left out; defaults as the table, the sponge stick range has its own key spongeStickRange (default 3)",
+    "L3: online-modifiable keys take effect without restart; the rest need a restart (not checked which in the port)",
+    "L3: cursorMaxDistance (cut at 128), projector lightLevel (clamped 0..15), elevator ignoreAllBlocks (world height) and the two formula strings (default written as Rust) keep the policy caps of base.md Hazards"
+   ]
+  },
+  {
+   "id": "game_rule_spawn_graves",
+   "name": "Game rule openblocks:spawn_graves",
+   "java": "openblocks.common.GameRuleManager",
+   "attributes": [
+    "L1: on every world load the rule openblocks:spawn_graves is added with value true when not already set",
+    "L3: a world with the rule already set keeps its value",
+    "L4: read by the grave code (death group)",
+    "L1: on every world load the rule openblocks:spawn_graves is set to true when not already set"
+   ]
+  },
+  {
+   "id": "elevator_teleport",
+   "name": "Elevator teleport (ElevatorActionHandler)",
+   "java": "openblocks.common.ElevatorActionHandler",
+   "attributes": [
+    "L4: JUMP moves a riding-free player up to the next same-colour elevator; SNEAK moves down",
+    "L4: search steps up to elevatorTravelDistance blocks; ABORT stops; solid blocks counted up to elevatorMaxBlockPassCount",
+    "L4: target feet at level + 1.1; centred on the block when elevatorCenter is set",
+    "L4: a rising edge of the jump key (client, movement_input) sends a payload; the server moves the player up to the next same-colour elevator; sneak moves down",
+    "L4: search steps up to elevatorTravelDistance blocks and the world's height; ABORT stops; solid blocks counted up to elevatorMaxBlockPassCount"
+   ]
+  },
+  {
+   "id": "elevator_block_rules",
+   "name": "Elevator block rules (ElevatorBlockRules)",
+   "java": "openblocks.common.ElevatorBlockRules",
+   "attributes": [
+    "L3: actions IGNORE, ABORT, INCREMENT from the specialBlockRules config (entries modId:blockName:action), empty by default",
+    "L3: default for a block with no rule: IGNORE for half blocks when elevatorIgnoreHalfBlocks is set, else INCREMENT"
+   ]
+  },
+  {
+   "id": "elevator_event",
+   "name": "Elevator action event (ElevatorActionEvent, IElevatorBlock)",
+   "java": "openblocks.events.ElevatorActionEvent",
+   "attributes": [
+    "L4: the client sends the event (position and JUMP or SNEAK) when the block under the player's feet is an elevator",
+    "L4: the server handles it only for an elevator at that position and a player not riding",
+    "L4: the client sends one payload per rising edge of jump or sneak (send_payload_to_server, declared with add_payload)",
+    "L4: the server handles it only for an IElevatorBlock under the player's feet and a player not riding (entity_is_passenger)"
+   ]
+  },
+  {
+   "id": "fan_push",
+   "name": "Fan push (TileEntityFan)",
+   "java": "openblocks.common.tileentity.TileEntityFan",
+   "attributes": [
+    "L4: pushes entities in the cone each server tick, the force linear in distance and power",
+    "L4: only the horizontal velocity changes",
+    "L4: the server pushes non-player entities in the cone each tick (entity_push); the client pushes the local player (push_player)",
+    "L4: the force is linear in distance and in power; only the horizontal velocity changes"
+   ]
+  },
+  {
+   "id": "arrow_target_hit",
+   "name": "Arrow hit on a target",
+   "java": "openblocks.common.block.BlockTarget#func_149670_a, onTargetHit",
+   "attributes": [
+    "L3: a hit's strength falls with its distance from the bullseye; the last-hit record is per block position in the port (the Java shares one field)"
+   ]
+  },
+  {
+   "id": "village_scan",
+   "name": "Village scan for a block",
+   "java": "openblocks.common.tileentity.TileEntityVillageHighlighter#func_145845_h, canVillagersBreed",
+   "attributes": [
+    "L3: every 10 server ticks, the villages around the block by its containment test; needs the village records hook (open question 1)",
+    "L3: every 10 server ticks, the chunk sections around the block (9 by 5 by 9 at most) that level_is_village marks; no village records are read"
+   ]
+  },
+  {
+   "id": "mob_pin",
+   "name": "Pin a mob in a trap",
+   "java": "openblocks.common.tileentity.TileEntityBearTrap#immobilizeEntity",
+   "attributes": [
+    "L3: a shut trap keeps its mob at the block centre every server tick; needs an absolute entity position write (open question 2)",
+    "L3: a shut trap keeps its mob at the block centre every server tick (entity_teleport_to, entity_set_velocity zero)"
+   ]
+  },
+  {
+   "id": "village_draw",
+   "name": "Village sphere and box drawing",
+   "java": "openblocks.client.renderer.tileentity.TileEntityVillageHighlighterRenderer#func_147500_a, drawBox",
+   "attributes": [
+    "L3: client only, drawn while powered; needs a line primitive in the block entity draw (open question 3)",
+    "L3: client only, drawn while powered; the outer edges of each marked section as thin boxes"
+   ]
+  },
+  {
+   "id": "world_fake_player_actions",
+   "name": "Machines act as a player: break, place, drop",
+   "java": "openblocks.common.tileentity.TileEntityBlockBreaker, TileEntityBlockPlacer$1, TileEntityItemDropper (FakePlayerPool and OpenModsFakePlayer, OpenModsLib: not in this decompile)",
+   "attributes": [
+    "L4: the breaker and the dropper act through a connectionless player (FakePlayerPool); the placer uses UseItemAction through the same pool",
+    "L4: the port's equivalent: player_destroy_block (with into_inventory) for the break, level_use_item_on_block for the placement, level_spawn_item_with_motion for the drop",
+    "L3: FakePlayerPool.executeOnPlayer runs only on a WorldServer: the original never acts on the client",
+    "L4: the breaker acts through a connectionless player with a diamond pickaxe (BreakBlockAction); the placer uses the item use through the same pool; the dropper drops at a player's place below its cell (OpenModsFakePlayer#dropItemAt)"
+   ]
+  },
+  {
+   "id": "pedometer_tracker",
+   "name": "Pedometer tracker",
+   "java": "openblocks.common.PedometerHandler",
+   "attributes": [
+    "L3: per-player state under the key Pedometer, created on demand",
+    "L3: totalTime in ticks; average, straight line and last check speeds divide by ticks, 0 at 0 ticks",
+    "L3: update never moves lastCheckPos or lastCheckTime (as read)",
+    "L4: state lives on the client only"
+   ]
+  },
+  {
+   "id": "brick_key",
+   "name": "Brick key",
+   "java": "openblocks.client.bindings.KeyInputHandler",
+   "attributes": [
+    "L1: key mapping openblocks.keybind.drop_brick, default key code 48 (B), category openblocks.keybind.category",
+    "L3: edge triggered: one BOO per press, re-armed when the key is up",
+    "L3: sends the BOO event only when nasty stuff is allowed (not soSerious; fartTypying or no screen open)"
+   ]
+  },
+  {
+   "id": "info_book_join",
+   "name": "Info book first join",
+   "java": "openblocks.common.EntityEventHandler",
+   "attributes": [
+    "L3: server side, players only, when spamInfoBook is on",
+    "L3: once per player through the persistent tag OpenBlocks / givenManual",
+    "L3: book into the inventory, or dropped at the player's feet when full"
+   ]
+  },
+  {
+   "id": "lore_generator",
+   "name": "Lore generator",
+   "java": "openblocks.rubbish.LoreGenerator",
+   "attributes": [
+    "L3: generateName gives a capitalised hero-style name with no parameters",
+    "L3: generateLore fills player and item into the lore grammar",
+    "L3: output runs of whitespace cut to one space and first letter capitalised",
+    "L4: used by LoreFlimFlam (SillyLore, 30-character lines) and RenameFlimFlam (64 characters)"
+   ]
+  },
+  {
+   "id": "xpjuice",
+   "name": "XP Juice fluid (tank-only, luminosity 10, density 800, viscosity 1500)",
+   "spec": "xp",
+   "attributes": [
+    "L3: a tank-only fluid, stored in tanks, never a world fluid",
+    "L2: bucket and tanks hold it; its still and flowing textures are openblocks:xpjuicestill and openblocks:xpjuiceflowing"
+   ]
+  },
+  {
+   "id": "liquid_xp_conversion",
+   "name": "Liquid XP conversion (LiquidXpUtils)",
+   "spec": "xp",
+   "attributes": [
+    "L3: 20 mB per XP point (features.xpToLiquidRatio); mB to XP rounds down",
+    "L3: level tank sizes: getLiquidForLevel(level) = 20 x the points for that level"
+   ]
+  },
+  {
+   "id": "mob_blacklist",
+   "name": "Mob blacklist (additional/disableMobNames)",
+   "java": "openblocks.common.EntityEventHandler (blacklist part)",
+   "attributes": [
+    "L1: entities whose class or registered name matches an entry of additional/disableMobNames are removed on join and the join is cancelled",
+    "L3: a name that matches nothing is logged as a warning and ignored",
+    "L3: the list is rebuilt when additional/disableMobNames changes"
+   ]
+  },
+  {
+   "id": "colour_table",
+   "name": "the 16 OpenModsLib colours",
+   "java": "openmods.utils.ColorUtils#findNearestColor",
+   "attributes": [
+    "L1: 16 colours in ordinal order, rgb as in ColorUtils.ColorMeta (black 1973019 ... white 15790320), ore names dyeBlack ... dyeWhite (c:dyes/<name>)",
+    "L3: nearest colour lookup: squared distance under 3 * 16 * 16 counts as a match, else none",
+    "L3: vanilla block id to colour is ~id & 15; vanilla dye id to colour is id & 15",
+    "L4: used by the brush (recolour), the mixer's palette and the paint can's tooltip"
+   ]
+  },
+  {
+   "id": "canvas_layers",
+   "name": "paint layers and stencil patterns (SyncableBlockLayers, Stencil)",
+   "java": "openblocks.common.block.SyncableBlockLayers",
+   "attributes": [
+    "L1: 15 stencil patterns (creeperface, border, stripes, corner, corner2, corner3, hole, spiral, thickstripes, splat, storage, heart, heart2, music, balloon), ordinal as the item damage",
+    "L3: an ordered layer list per side (bottom first); each layer has colour, rotation 0 to 3 (wraps at 4) and an optional stencil with a cover flag",
+    "L3: operations: set colour of the top layer, set or push the top stencil, move the cover to a new top layer, remove the cover, rotate the cover, clear",
+    "L3: writes to the network stream and to NBT; reads skip a bad stencil byte (layer kept, no stencil) and skip a layer with an unknown stencil name",
+    "L3: at most 127 layers per side; an add that would exceed it is refused",
+    "L4: the canvas's render queries (colour, texture and rotation per layer) read this list"
+   ]
+  },
+  {
+   "id": "trophy_drop_rule",
+   "name": "Trophy drop on a mob's death",
+   "java": "openblocks.common.TrophyHandler#onLivingDrops",
+   "attributes": [
+    "L3: only when the mob was recently hit by a player and the doMobLoot game rule is on",
+    "L3: the default formula gives a chance of (looting + 0.125) * 0.001 per death; the trophy item of the mob drops with pickup delay 10",
+    "L3: only the 25 mob kinds get a trophy; their drop is the trophy item for that kind"
+   ]
+  },
+  {
+   "id": "trophy_behaviours",
+   "name": "Trophy click behaviours (25 kinds, 10 behaviour classes)",
+   "java": "openblocks.trophy.* (ITrophyBehavior and its 10 classes; TrophyHandler.Trophy enum)",
+   "attributes": [
+    "L3: item drop behaviour: chicken (egg, cooldown 10000), cow (leather, 20000), pig zombie (gold nugget, 20000), pig (porkchop, 20000), with a sound for the chicken",
+    "L3: creeper: explosion at the block, power 2.0; skeleton: arrow upward (gap: no arrow spawn host)",
+    "L3: blaze: the player on fire for 4 seconds; cave spider: poison 200 ticks, amplifier 3; witch: blindness 70 ticks, amplifier 1, and a chat line",
+    "L3: enderman: an ender pearl thrown from the block (gap: no pearl spawn at a point with a velocity), cooldown 10",
+    "L3: squid: water in the player's head cell (air only), a sound in the Nether; mooshroom: 9 brown mushrooms in a 3 x 3 square where air; snowman: 9 snow layers with random 0..3 where air",
+    "L4: every behaviour is bounded (no loop longer than the 3 x 3 square)"
+   ]
+  },
+  {
+   "id": "sky_see_through",
+   "name": "Active sky shows the world through it (stencil hole and sky draw)",
+   "java": "openblocks.client.renderer.tileentity.TileEntitySkyRenderer and openblocks.client.StencilSkyRenderer",
+   "attributes": [
+    "L4: needs a stencil or cut-out of the world that the engine does not have (gap, filed as follow-up horizon)",
+    "L3: until the gap is filed, an active sky draws nothing (empty box, no model)"
+   ]
+  },
+  {
+   "id": "donation_station_screen",
+   "name": "Donation Station screen (name, authors, disabled donate button)",
+   "java": "openblocks.client.gui.GuiDonationStation and openblocks.common.container.ContainerDonationStation",
+   "attributes": [
+    "L3: 176 x 172 screen; mod name label (55, 31) width 100; authors label (55, 42) width 200, scale 0.5; donate button (31, 60) 115 x 13",
+    "L3: one input slot at (30, 30) and the player inventory at y 90",
+    "L3: the donate button opens no address in the port"
+   ]
+  },
+  {
+   "id": "glider_flight",
+   "name": "Glider flight",
+   "java": "EntityHangGlider#func_70071_h_",
+   "group": "glider",
+   "attributes": [
+    "L3: deployed and falling faster than the glider's last target: vertical speed set to the target, the target applied on both sides (owner client moves the player, server mirrors it)",
+    "L3: normal target: max(-0.052 + noise*coef, -0.32) blocks a tick; sneaking: max(-0.176 + noise*coef, -0.32); coef 0.4 when noise >= 0, else 0.32",
+    "L3: forward push added to the player's horizontal motion each such tick: 0.03 blocks a tick normal, 0.1 sneaking, along the head yaw plus 90 degrees (cos and sin)",
+    "L3: the player's fall distance is set to 0 on each such tick (no fall damage while gliding)",
+    "L3: the gate is the player's own vertical motion below the glider's last target (lastMotionY starts at 0), not a timer",
+    "L4: runs in the player's movement on the owner's client (not a packet) and on the server; the server copy is the authority",
+    "L4: horizontal motion is not capped in the Java: a velocity guard is needed (open question)"
+   ]
+  },
+  {
+   "id": "thermal_lift",
+   "name": "Thermal lift",
+   "java": "EntityHangGlider#getNoise",
+   "group": "glider",
+   "attributes": [
+    "L2: the setting hanggliderEnableThermal (category hangglider, key enableThermal, default true, on-line modifiable): off makes the noise 0 every tick, so the flight numbers are the no-lift ones",
+    "L3: noise = 2-octave perlin sampled at (posX/20, posZ/20) divided by 4 (perlin algorithm not checked: vanilla 1.7.10 class, not in the jar)",
+    "L3: strong when the divided value is above 0.7: the height top grows by 100 (bonus)",
+    "L3: height envelope: multiply by min(max(y - 70, 0)/40, 1), then by min(max(136 + bonus - y, 0)/(26 + bonus/4), 1): zero below 70, full at 110, zero from 136 (strong: full to 185, zero from 236)",
+    "L3: day envelope on worldTime = time % 24000: multiply by min(t/1000, 1) and min(max(12000 - t, 0)/1000, 1): zero at 0, full 1000 to 11000, zero from 12000",
+    "L3: overworld only (player dimension 0); in any other dimension the noise is 0",
+    "L3: rain (not strong): noise is -0.5 where the biome rains, 0 elsewhere (replaces the value)",
+    "L4: the noise is read by the flight on both sides; the variometer reads the owner's copy only"
+   ]
+  },
+  {
+   "id": "variometer_sound",
+   "name": "Variometer sound",
+   "java": "Vario, BeepGenerator, EntityHangGlider#updateVario",
+   "group": "glider",
+   "attributes": [
+    "L1: client only: one Vario singleton, one controller per local glider (acquired when the spawn data names the local player)",
+    "L3: starts disabled; the switch key toggles it; disabled means silent, and the watchdog thread stops it within about 0.55 s",
+    "L3: every fifth flying tick the average vertical speed is sent: the five-tick sum is divided by 4.0 (kept from the Java)",
+    "L3: sink (average <= 0): clamped at -0.32, tone 300 Hz at -0.32 up to 600 Hz at 0, beep rate 0 (continuous tone)",
+    "L3: lift (average > 0): clamped at 0.4, tone 600 Hz at 0 up to 2000 Hz at 0.4, beep rate 4 to 24 (the gate is rate/2 per second, half on and half off)",
+    "L3: output 44100 Hz, 16-bit signed mono big-endian; each 5512-sample buffer (0.125 s), tone gliding at most 50 Hz per buffer, phase kept across buffers",
+    "L3: amplitude max(volume * master sound, 2): volume 2560 at start, then varioVolume << 8 after a volume key (varioVolume starts at 8, steps 2, range 2 to 20); master 0 is silent",
+    "L3: no beeping thread when the audio line cannot open: a warning only, no crash"
+   ]
+  },
+  {
+   "id": "variometer_keys",
+   "name": "Variometer keys",
+   "java": "KeyInputHandler#setup, KeyInputHandler#onKeyInput",
+   "group": "glider",
+   "attributes": [
+    "L1: three key mappings, registered at client start only when hanggliderEnableThermal is on: openblocks.keybind.vario_switch (code 47), vario_vol_up (code 0, unbound), vario_vol_down (code 0, unbound), category openblocks.keybind.category",
+    "L3: switch key: each press (edge, not held) toggles the variometer on or off",
+    "L3: volume up: +2 on press, to 20 at most; volume down: -2, to 2 at least; each sets the beeper volume at once",
+    "L4: the keys do nothing to the glider itself; the sound follows them while a glider is out"
+   ]
+  },
+  {
+   "id": "glider_pose",
+   "name": "Glider pose",
+   "java": "GliderPlayerRenderHandler#onPlayerBodyRender",
+   "group": "glider",
+   "attributes": [
+    "L3: while a player's glider is deployed, that player's body is drawn tilted 75 degrees about the x axis (glRotatef 75 with axis -1,0,0), for every player, the local one included",
+    "L3: the same draw zeroes three player body fields (field_70754_ba, field_70722_aY, field_70721_aZ; names not in names.md: not checked)",
+    "L2: client only: nothing on the server; the event is PlayerBodyRenderEvent (OpenMods, fired by the body draw)"
+   ]
+  },
+  {
+   "id": "hang_glider_render",
+   "name": "Hang glider render",
+   "java": "EntityHangGliderRenderer#func_76986_a, ItemRendererHangGlider#renderItem",
+   "group": "glider",
+   "attributes": [
+    "L2: a double-sided quad in the horizontal plane, half-size 2.4 (4.8 blocks square), white, texture openblocks:textures/models/hangglider.png, UV (1,1),(0,1),(0,0),(1,0)",
+    "L3: yaw = interpolated body yaw of the glider (previous to current by the partial tick, wrapped at 180), drawn as rotate 180 - yaw about y",
+    "L3: offsets for the owner in first person when deployed (0, 0.2, 0); owner in third person deployed (0, -0.8, -1.0); owner not deployed (0, -0.2, 0.3); others not deployed (0, 0.2, 0.3); others deployed (0, -0.5, -1.0)",
+    "L3: not deployed: rotate 90 about x and scale x and z by 0.4 (folded on the back)",
+    "L3: the owner in first person sees the quad only while deployed",
+    "L3: hand: the hang glider item icon is drawn in equipped hands only while no glider is out for the holder (translate 0, -0.3, 0; scale 1.5; rotate 50 about y and 335 about z; translate -0.9375, -0.0625, 0; thickness 0.0625)"
+   ]
+  },
+  {
+   "id": "luggage_screen",
+   "name": "Luggage screen (GuiLuggage, ContainerLuggage)",
+   "java": "openblocks.client.gui.GuiLuggage",
+   "attributes": [
+    "L1: opens from the mob's plain click, on the server through the GUI handler case luggage, with the entity id",
+    "L3: 9 columns at (8, 18) for the mob's inventory; player inventory at y 85 (27 slots) or 139 (54 slots)",
+    "L3: screen 176 wide; 167 high (27 slots) or 221 high (54 slots)",
+    "L3: title is the custom name, else the lang key openblocks.gui.luggage",
+    "L3: valid while the mob is alive and the player is within 8 blocks"
+   ]
+  },
+  {
+   "id": "luggage_collect_items",
+   "name": "Luggage collects dropped items (EntityAICollectItem)",
+   "java": "openblocks.common.entity.ai.EntityAICollectItem",
+   "attributes": [
+    "L1: task at priority 3",
+    "L3: starts only when the navigator is idle; searches 11 blocks each way for alive, grounded, not-in-water item entities the inventory takes part of; the closest wins",
+    "L3: moves to the item at path speed 0.4; within 1.0 block, inserts what fits (partial allowed); removes the item when empty",
+    "L3: eat sound openblocks:luggage.eat.food for food, openblocks:luggage.eat.item otherwise, at most once per 15 ticks",
+    "L4: takes any item, including another luggage item; bounded to one search per tick"
+   ]
+  },
+  {
+   "id": "luggage_follow_owner",
+   "name": "Luggage follows its owner (vanilla follow task, priority 2)",
+   "java": "openblocks.common.entity.EntityLuggage",
+   "attributes": [
+    "L1: task at priority 2 with move speed 0.7, start distance 10 blocks, stop distance 2 blocks",
+    "L3: follows the owner by its UUID; whether it runs while the sit flag is set is an open question",
+    "L4: teleport when far: the vanilla rule, not checked in this dump"
+   ]
+  },
+  {
+   "id": "luggage_drop_protection",
+   "name": "Luggage item never despawns on the ground (LuggageDropHandler)",
+   "java": "openblocks.common.LuggageDropHandler",
+   "attributes": [
+    "L1: active only when the luggage item exists",
+    "L3: a dropped luggage item with a tag is made invulnerable when it joins the world (no hook: gap)",
+    "L3: at expiry (6000 ticks) it gets 19880127 extra ticks and the expiry is cancelled (no hook to cancel: gap)",
+    "L3: a recipe luggage has no tag and expires as any item; a mob's luggage always has one"
+   ]
+  },
+  {
+   "id": "luggage_special_form",
+   "name": "Luggage special form (lightning)",
+   "java": "openblocks.common.entity.EntityLuggage",
+   "attributes": [
+    "L3: a lightning strike sets the special flag: inventory becomes 54 slots, the texture changes, the body tints blue",
+    "L3: the special form stays on save and load, and on the item it takes back (size above 27)",
+    "L4: the special look shows on the mob's model and the item's model alike"
+   ]
+  },
+  {
+   "id": "luggage_item_form",
+   "name": "Luggage mob and item change form (convertToItem, restoreFromStack)",
+   "java": "openblocks.common.entity.EntityLuggage",
+   "attributes": [
+    "L3: mob to item: a new luggage with the inventory, the ItemTag and the name; always carries a tag",
+    "L3: item to mob: the inventory from the tag, special above 27 slots, the rest of the tag as ItemTag, the stack's name as the mob's name",
+    "L4: round trip keeps contents, extra tag, name and special form"
+   ]
+  },
+  {
+   "id": "luggage_sneak_pickup",
+   "name": "Luggage sneak click picks it up",
+   "java": "openblocks.common.entity.EntityLuggage",
+   "attributes": [
+    "L3: sneak click (server): the item goes to the player's inventory only when it all fits; the mob is then removed",
+    "L3: client sneak click: 50 portal particles at the top of the mob",
+    "L4: the item form is the same whichever way it came back (use or pick up): no duplicate, no loss"
+   ]
+  }
+ ],
+ "multiblocks": []
 }

@@ -1,236 +1,506 @@
-{"tickets": [
-  {
-    "key": "redstone-bigbutton-contract",
-    "title": "Big button: contract from the Java",
-    "role": "test-smith",
-    "step": 2,
-    "effort_k": 40,
-    "covers": ["bigbutton"],
-    "files": ["planning/mods/openblocks.contract/bigbutton.json"],
-    "spec": ["bigbutton"],
-    "java": ["BlockBigButton#func_149719_a", "BlockBigButton#func_149709_b", "BlockBigButton#func_149748_c", "TileEntityBigButton#onBlockActivated", "TileEntityBigButton#func_145845_h"],
-    "after": [],
-    "description": "Write the contract for bigbutton from the Java and the spec section: placement (SURFACE, FOUR_DIRECTIONS, the wall behind must be solid), box sizes raised and pressed, weak and strong power, the hold time from the slot's count, sneak to open the screen, the click sounds and pitches. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for bigbutton."
-  },
-  {
-    "key": "redstone-bigbutton-contract-b",
-    "title": "Big button: second contract from the Java",
-    "role": "test-smith",
-    "step": 2,
-    "effort_k": 40,
-    "covers": ["bigbutton"],
-    "files": ["planning/mods/openblocks.contract_b/bigbutton.json"],
-    "spec": ["bigbutton"],
-    "java": ["BlockBigButton#func_149719_a", "BlockBigButton#func_149709_b", "TileEntityBigButton#func_145845_h", "TileEntityBigButton#onSync"],
-    "after": [],
-    "description": "Write the second contract for bigbutton, from the same Java and spec section, independently: the released state after the hold ends, the redstone update on press and release, the screen's one slot. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for bigbutton."
-  },
-  {
-    "key": "redstone-bigbutton-content",
-    "title": "Big button: block, blockstate, models, loot and recipe files",
-    "role": "content-author",
-    "step": 3,
-    "effort_k": 60,
-    "covers": ["bigbutton"],
-    "files": ["mods/openblocks/content/bigbutton/block.json", "mods/openblocks/content/bigbutton/blockstate.json", "mods/openblocks/content/bigbutton/model.json", "mods/openblocks/content/bigbutton/item_model.json", "mods/openblocks/content/bigbutton/loot_table.json", "mods/openblocks/content/bigbutton/recipe.json"],
-    "spec": ["bigbutton", "For base"],
-    "java": ["BlockBigButton#func_149683_g", "BlockBigButton#func_149719_a"],
-    "after": ["base-scaffold", "base-content", "redstone-bigbutton-contract", "redstone-bigbutton-contract-b"],
-    "description": "Write the data of the big button: block.json (id bigbutton, hardness 1.0, stone sound, drops its slot on break), blockstate.json (FOUR_DIRECTIONS, SURFACE; raised and pressed variants), model.json (the raised and pressed boxes from the spec, one texture per side named by base's asset map), item_model.json (the block item), loot_table.json (the block itself), recipe.json (shaped: bb / bb with stone_button, 4 of them, output 1). Textures and the lang key come from base. Done: make contract-check is clean for the data the contract covers."
-  },
-  {
-    "key": "redstone-bigbutton",
-    "title": "Big button: block, block entity, redstone",
-    "role": "domain-builder",
-    "step": 3,
-    "effort_k": 120,
-    "covers": ["bigbutton"],
-    "files": ["mods/openblocks/src/redstone/bigbutton.rs", "mods/openblocks/hooks/src/redstone/bigbutton.rs"],
-    "spec": ["bigbutton"],
-    "java": ["BlockBigButton#canPlaceBlock", "BlockBigButton#func_149719_a", "TileEntityBigButton#onBlockActivated", "TileEntityBigButton#func_145845_h", "TileEntityBigButton#onSync", "TileEntityBigButton#getTickTime"],
-    "after": ["redstone-bigbutton-content", "redstone-bigbutton-contract", "redstone-bigbutton-contract-b"],
-    "description": "Write the block and its block entity state in src/redstone/bigbutton.rs and its hooks in hooks/src/redstone/bigbutton.rs. Hooks: block_signal and is_signal_source (weak and strong power), use_without_item (press; sneak opens the screen), block_entity_tick (hold countdown), block_entity_sync (client state), level_play_sound (click sounds), level_update_neighbors (on change), state_for_placement and the surface check. Every hook checks its own openblocks: namespace first. Fix the stuck-on bug: a 0 count holds 1 tick. Done: make contract-check is clean for bigbutton; its level 1, 3 and 5 scenarios pass."
-  },
-  {
-    "key": "redstone-bigbutton-screen",
-    "title": "Big button: screen and one-slot container",
-    "role": "domain-builder",
-    "step": 3,
-    "effort_k": 90,
-    "covers": ["bigbutton screen"],
-    "files": ["mods/openblocks/src/redstone/bigbutton_screen.rs", "mods/openblocks/hooks/src/redstone/bigbutton_screen.rs"],
-    "spec": ["bigbutton screen", "bigbutton"],
-    "java": ["GuiBigButton", "ContainerBigButton", "TileEntityBigButton#getServerGui"],
-    "after": ["redstone-bigbutton", "redstone-bigbutton-content"],
-    "description": "Write the screen (176 by 142, texture openblocks.gui.bigbutton from base) with one slot at (80, 23) and the player inventory at y 60, in src/redstone/bigbutton_screen.rs; its menu hooks in hooks/src/redstone/bigbutton_screen.rs: menu_slot_changed (the slot's count sets the hold), screen_slot, and open through player_open_mod_menu. The slot's inventory is the localized name bigbutton and is usable within 8 blocks. Every hook checks its openblocks: namespace first. Done: the screen opens by sneak-right-click, the slot's count is the hold time, and make contract-check is clean for bigbutton."
-  },
-  {
-    "key": "redstone-target-contract",
-    "title": "Target: contract from the Java",
-    "role": "test-smith",
-    "step": 2,
-    "effort_k": 40,
-    "covers": ["target"],
-    "files": ["planning/mods/openblocks.contract/target.json"],
-    "spec": ["target"],
-    "java": ["BlockTarget#func_149719_a", "BlockTarget#onTargetHit", "TileEntityTarget#updateRedstone", "TileEntityTarget#getTargetRotation"],
-    "after": [],
-    "description": "Write the contract for target: the board when powered (1 by 1 by 0.1) and flat when not (1 by 0.1 by 1), surface on top of a solid block, FOUR_DIRECTIONS, the hit strength formula, the 10 tick hold, weak and strong output, the open and close sounds, the arrow drop on close. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for target."
-  },
-  {
-    "key": "redstone-target-contract-b",
-    "title": "Target: second contract from the Java",
-    "role": "test-smith",
-    "step": 2,
-    "effort_k": 40,
-    "covers": ["target"],
-    "files": ["planning/mods/openblocks.contract_b/target.json"],
-    "spec": ["target"],
-    "java": ["BlockTarget#func_149670_a", "TileEntityTarget#predictOtherProjectiles", "TileEntityTarget#func_145845_h"],
-    "after": [],
-    "description": "Write the second contract for target, from the same Java and spec section, independently: the two-collision rule for an arrow, the per-position last hit (the Java's shared field is fixed in the port), the projectile prediction each tick, the board's rotation. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for target."
-  },
-  {
-    "key": "redstone-target-content",
-    "title": "Target: block, blockstate, models, loot and recipe files",
-    "role": "content-author",
-    "step": 3,
-    "effort_k": 60,
-    "covers": ["target"],
-    "files": ["mods/openblocks/content/target/block.json", "mods/openblocks/content/target/blockstate.json", "mods/openblocks/content/target/model.json", "mods/openblocks/content/target/item_model.json", "mods/openblocks/content/target/loot_table.json", "mods/openblocks/content/target/recipe.json"],
-    "spec": ["target", "For base"],
-    "java": ["ModelTarget#render", "ModelTarget#setRotationAngles"],
-    "after": ["base-scaffold", "base-content", "redstone-target-contract", "redstone-target-contract-b"],
-    "description": "Write the data of the target: block.json (id target, hardness 1.0, light 0.3, rock material), blockstate.json (FOUR_DIRECTIONS; enabled and disabled), model.json (board 16 by 15 by 1 hinged at the bottom, two stands 16 by 1 by 1 at z 7 and -8, texture 64 by 32, one texture per side from base), item_model.json, loot_table.json, recipe.json (shaped: www / www / s s with wool of any colour and c:rods/wooden, output 1). Done: make contract-check is clean for the data the contract covers."
-  },
-  {
-    "key": "redstone-target",
-    "title": "Target: block, block entity, arrows and redstone",
-    "role": "domain-builder",
-    "step": 3,
-    "effort_k": 140,
-    "covers": ["target"],
-    "files": ["mods/openblocks/src/redstone/target.rs", "mods/openblocks/hooks/src/redstone/target.rs"],
-    "spec": ["target"],
-    "java": ["BlockTarget#func_149670_a", "BlockTarget#onTargetHit", "TileEntityTarget#updateRedstone", "TileEntityTarget#func_145845_h", "TileEntityTarget#dropArrowsAsItems", "TileEntityTarget#predictOtherProjectiles", "BlockTarget#func_149719_a"],
-    "after": ["redstone-target-content", "redstone-target-contract", "redstone-target-contract-b"],
-    "description": "Write the target and its block entity in src/redstone/target.rs and its hooks in hooks/src/redstone/target.rs. Hooks: entity_inside (arrow collision), level_entities_in and level_ray_trace_entities (projectile prediction in a 20 by 20 by 20 box), block_signal (strength out, weak and strong), level_update_neighbors, fake_player and level_item_entities (arrow pickup and drop), level_play_sound (open and close), block_entity_tick (the 10 tick hold), model_part for the board's turn. Every hook checks its openblocks: namespace first. The Flans class is not ported: the set stays empty. Keep the last hit per position. Done: make contract-check is clean for target; its level 1, 3 and 5 scenarios pass."
-  },
-  {
-    "key": "redstone-beartrap-contract",
-    "title": "Bear trap: contract from the Java",
-    "role": "test-smith",
-    "step": 2,
-    "effort_k": 40,
-    "covers": ["beartrap"],
-    "files": ["planning/mods/openblocks.contract/beartrap.json"],
-    "spec": ["beartrap"],
-    "java": ["BlockBearTrap#func_149719_a", "BlockBearTrap#func_149668_a", "TileEntityBearTrap#onEntityCollided", "TileEntityBearTrap#getComparatorLevel"],
-    "after": [],
-    "description": "Write the contract for beartrap: TWO_DIRECTIONS on top of a solid block, the 0.4 high outline and 0.1 walk-on box, closing only for mobs past 15 ticks, the pinning, the power lock, the comparator value, the 15 tick jaw opening. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for beartrap."
-  },
-  {
-    "key": "redstone-beartrap-contract-b",
-    "title": "Bear trap: second contract from the Java",
-    "role": "test-smith",
-    "step": 2,
-    "effort_k": 40,
-    "covers": ["beartrap"],
-    "files": ["planning/mods/openblocks.contract_b/beartrap.json"],
-    "spec": ["beartrap"],
-    "java": ["TileEntityBearTrap#immobilizeEntity", "TileEntityBearTrap#open", "TileEntityBearTrap#updateRedstone", "ModelBearTrap#renderAll"],
-    "after": [],
-    "description": "Write the second contract for beartrap, from the same Java and spec section, independently: a dead or unloaded trapped mob opens the trap, a right-click opens it, the sounds, the locked trap stays open. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for beartrap."
-  },
-  {
-    "key": "redstone-beartrap-content",
-    "title": "Bear trap: block, blockstate, models, loot and recipe files",
-    "role": "content-author",
-    "step": 3,
-    "effort_k": 70,
-    "covers": ["beartrap"],
-    "files": ["mods/openblocks/content/beartrap/block.json", "mods/openblocks/content/beartrap/blockstate.json", "mods/openblocks/content/beartrap/model.json", "mods/openblocks/content/beartrap/item_model.json", "mods/openblocks/content/beartrap/loot_table.json", "mods/openblocks/content/beartrap/recipe.json"],
-    "spec": ["beartrap", "For base"],
-    "java": ["ModelBearTrap#renderAll", "TileEntityBearTrapRenderer#func_147500_a"],
-    "after": ["base-scaffold", "base-content", "redstone-beartrap-contract", "redstone-beartrap-contract-b"],
-    "description": "Write the data of the bear trap: block.json (id beartrap, rock material, not opaque), blockstate.json (TWO_DIRECTIONS; shut and open), model.json (base, the two jaws of spikes and sides, the trigger, one texture per side from base), item_model.json, loot_table.json, recipe.json (shaped: fif / fif / fif with iron_bars and c:ingots/iron, output 1). The jaw animation (1.4 radians shut, max(0, 1.4 - ticks/15) open) is code: the model names its jaw parts. Done: make contract-check is clean for the data the contract covers."
-  },
-  {
-    "key": "redstone-beartrap",
-    "title": "Bear trap: block, block entity, pinning and lock",
-    "role": "domain-builder",
-    "step": 3,
-    "effort_k": 130,
-    "covers": ["beartrap"],
-    "files": ["mods/openblocks/src/redstone/beartrap.rs", "mods/openblocks/hooks/src/redstone/beartrap.rs"],
-    "spec": ["beartrap"],
-    "java": ["BlockBearTrap#func_149670_a", "TileEntityBearTrap#onEntityCollided", "TileEntityBearTrap#immobilizeEntity", "TileEntityBearTrap#close", "TileEntityBearTrap#updateRedstone", "TileEntityBearTrap#getComparatorLevel"],
-    "after": ["redstone-beartrap-content", "redstone-beartrap-contract", "redstone-beartrap-contract-b"],
-    "description": "Write the bear trap and its block entity in src/redstone/beartrap.rs and its hooks in hooks/src/redstone/beartrap.rs. Hooks: entity_inside (a mob walks on), entity_position and entity_set_velocity (pin; the absolute move is an open question, use entity_move_self until horizon answers), entity_move_by, block_entity_tick (pinning each server tick), analog_output and has_analog_output (comparator), level_play_sound, block_entity_sync, model_part for the jaws. Every hook checks its openblocks: namespace first. Done: make contract-check is clean for beartrap; its level 1, 3 and 5 scenarios pass."
-  },
-  {
-    "key": "redstone-village_highlighter-contract",
-    "title": "Village highlighter: contract from the Java",
-    "role": "test-smith",
-    "step": 2,
-    "effort_k": 40,
-    "covers": ["village_highlighter"],
-    "files": ["planning/mods/openblocks.contract/village_highlighter.json"],
-    "spec": ["village_highlighter"],
-    "java": ["BlockVillageHighlighter#func_149709_b", "TileEntityVillageHighlighter#func_145845_h", "TileEntityVillageHighlighter#canVillagersBreed", "TileEntityVillageHighlighter#getSignalStrength"],
-    "after": [],
-    "description": "Write the contract for village_highlighter: FOUR_DIRECTIONS, the 15 signal when villagers can breed (below 0.35 times the doors), the 10 tick scan and sync, the neighbour update on change, the powered-only draw, the 256 block view distance. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for village_highlighter."
-  },
-  {
-    "key": "redstone-village_highlighter-contract-b",
-    "title": "Village highlighter: second contract from the Java",
-    "role": "test-smith",
-    "step": 2,
-    "effort_k": 40,
-    "covers": ["village_highlighter"],
-    "files": ["planning/mods/openblocks.contract_b/village_highlighter.json"],
-    "spec": ["village_highlighter"],
-    "java": ["TileEntityVillageHighlighterRenderer#func_147500_a", "TileEntityVillageHighlighterRenderer#drawBox", "ModelVillage#render"],
-    "after": [],
-    "description": "Write the second contract for village_highlighter, from the same Java and spec section, independently: the client draw while powered (sphere at the village radius, box 16 by 6 by 16 at its centre, colour from the identity hash), the model parts, the render box. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for village_highlighter."
-  },
-  {
-    "key": "redstone-village_highlighter-content",
-    "title": "Village highlighter: block, blockstate, models, loot and recipe files",
-    "role": "content-author",
-    "step": 3,
-    "effort_k": 60,
-    "covers": ["village_highlighter"],
-    "files": ["mods/openblocks/content/village_highlighter/block.json", "mods/openblocks/content/village_highlighter/blockstate.json", "mods/openblocks/content/village_highlighter/model.json", "mods/openblocks/content/village_highlighter/item_model.json", "mods/openblocks/content/village_highlighter/loot_table.json", "mods/openblocks/content/village_highlighter/recipe.json"],
-    "spec": ["village_highlighter", "For base"],
-    "java": ["ModelVillage#render"],
-    "after": ["base-scaffold", "base-content", "redstone-village_highlighter-contract", "redstone-village_highlighter-contract-b"],
-    "description": "Write the data of the village highlighter: block.json (id village_highlighter, rock material, not opaque), blockstate.json (FOUR_DIRECTIONS), model.json (main 16 by 14 by 14 at y 2, step 4 by 1 by 2 at (0, 15, -8), roof 12 by 2 by 10 at y 0; texture 128 by 64 from base), item_model.json, loot_table.json, recipe.json (shaped: www / wew / ccc with minecraft:planks, minecraft:emerald and c:cobblestones, output 1). Done: make contract-check is clean for the data the contract covers."
-  },
-  {
-    "key": "redstone-village_highlighter",
-    "title": "Village highlighter: block, block entity, scan and signal",
-    "role": "domain-builder",
-    "step": 3,
-    "effort_k": 150,
-    "covers": ["village_highlighter"],
-    "files": ["mods/openblocks/src/redstone/village_highlighter.rs", "mods/openblocks/hooks/src/redstone/village_highlighter.rs"],
-    "spec": ["village_highlighter"],
-    "java": ["TileEntityVillageHighlighter#func_145845_h", "TileEntityVillageHighlighter#canVillagersBreed", "TileEntityVillageHighlighter#getSignalStrength", "BlockVillageHighlighter#func_149709_b"],
-    "after": ["redstone-village_highlighter-content", "redstone-village_highlighter-contract", "redstone-village_highlighter-contract-b"],
-    "description": "Write the block and its block entity in src/redstone/village_highlighter.rs and its hooks in hooks/src/redstone/village_highlighter.rs. Hooks: level_is_village (inside a village), block_signal (15 out, weak and strong), level_update_neighbors on change, block_entity_tick (the 10 tick scan), block_entity_sync (village list to clients), block_entity_view_distance (256 blocks), block_entity_render_bounding_box (plus 200 each way). The village records (centre, radius, doors, villagers) are missing: file `horizon: village records` as a follow_up and use the gap until it lands. Colour by village position, not identity hash. Every hook checks its openblocks: namespace first. Done: make contract-check is clean for village_highlighter; its level 1, 3 and 5 scenarios pass."
-  },
-  {
-    "key": "redstone-village_highlighter-draw",
-    "title": "Village highlighter: sphere and box draw (client)",
-    "role": "domain-builder",
-    "step": 3,
-    "effort_k": 110,
-    "covers": ["village_highlighter"],
-    "files": ["mods/openblocks/src/redstone/village_highlighter_draw.rs", "mods/openblocks/hooks/src/redstone/village_highlighter_draw.rs"],
-    "spec": ["village_highlighter"],
-    "java": ["TileEntityVillageHighlighterRenderer#func_147500_a", "TileEntityVillageHighlighterRenderer#drawBox"],
-    "after": ["redstone-village_highlighter", "redstone-village_highlighter-content", "redstone-village_highlighter-contract-b"],
-    "description": "Write the client draw of the village highlighter in src/redstone/village_highlighter_draw.rs and its hooks in hooks/src/redstone/village_highlighter_draw.rs: block_entity_submit only while powered, a 1500-point sphere per village at its radius, the box 16 by 6 by 16 at its centre as three line loops. Lines need a line primitive: none was found, so file the follow_up `horizon: line primitive in block entity draw`; until it lands, draw the box as models and report the sphere as blocked. Done: the draw matches the contract's draw scenarios where the engine allows, and the gap is filed."
-  }
-]}
+{
+  "tickets": [
+    {
+      "key": "redstone-bigbutton-contract",
+      "title": "Big button: contract from the Java",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 40,
+      "covers": [
+        "bigbutton"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract/bigbutton.json"
+      ],
+      "spec": [
+        "bigbutton"
+      ],
+      "java": [
+        "BlockBigButton#func_149719_a",
+        "BlockBigButton#func_149709_b",
+        "BlockBigButton#func_149748_c",
+        "TileEntityBigButton#onBlockActivated",
+        "TileEntityBigButton#func_145845_h"
+      ],
+      "after": [],
+      "description": "Write the contract for bigbutton from the Java and the spec section: placement (SURFACE, FOUR_DIRECTIONS, the wall behind must be solid), box sizes raised and pressed, weak and strong power, the hold time from the slot's count, sneak to open the screen, the click sounds and pitches. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for bigbutton."
+    },
+    {
+      "key": "redstone-bigbutton-contract-b",
+      "title": "Big button: second contract from the Java",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 40,
+      "covers": [
+        "bigbutton"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract_b/bigbutton.json"
+      ],
+      "spec": [
+        "bigbutton"
+      ],
+      "java": [
+        "BlockBigButton#func_149719_a",
+        "BlockBigButton#func_149709_b",
+        "TileEntityBigButton#func_145845_h",
+        "TileEntityBigButton#onSync"
+      ],
+      "after": [],
+      "description": "Write the second contract for bigbutton, from the same Java and spec section, independently: the released state after the hold ends, the redstone update on press and release, the screen's one slot. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for bigbutton."
+    },
+    {
+      "key": "redstone-bigbutton-content",
+      "title": "Big button: block, blockstate, models, loot and recipe files",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "bigbutton"
+      ],
+      "files": [
+        "mods/openblocks/content/bigbutton/block.json",
+        "mods/openblocks/content/bigbutton/blockstate.json",
+        "mods/openblocks/content/bigbutton/model.json",
+        "mods/openblocks/content/bigbutton/item_model.json",
+        "mods/openblocks/content/bigbutton/loot_table.json",
+        "mods/openblocks/content/bigbutton/recipe.json"
+      ],
+      "spec": [
+        "bigbutton",
+        "For base"
+      ],
+      "java": [
+        "BlockBigButton#func_149683_g",
+        "BlockBigButton#func_149719_a"
+      ],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "redstone-bigbutton-contract",
+        "redstone-bigbutton-contract-b"
+      ],
+      "description": "Write the data of the big button: block.json (id bigbutton, hardness 1.0, stone sound, drops its slot on break), blockstate.json (FOUR_DIRECTIONS, SURFACE; raised and pressed variants), model.json (the raised and pressed boxes from the spec, one texture per side named by base's asset map), item_model.json (the block item), loot_table.json (the block itself), recipe.json (shaped: bb / bb with stone_button, 4 of them, output 1). Textures and the lang key come from base. Done: make contract-check is clean for the data the contract covers."
+    },
+    {
+      "key": "redstone-bigbutton",
+      "title": "Big button: block, block entity, redstone",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "bigbutton"
+      ],
+      "files": [
+        "mods/openblocks/src/redstone/bigbutton.rs",
+        "mods/openblocks/hooks/src/redstone/bigbutton.rs"
+      ],
+      "spec": [
+        "bigbutton"
+      ],
+      "java": [
+        "BlockBigButton#canPlaceBlock",
+        "BlockBigButton#func_149719_a",
+        "TileEntityBigButton#onBlockActivated",
+        "TileEntityBigButton#func_145845_h",
+        "TileEntityBigButton#onSync",
+        "TileEntityBigButton#getTickTime"
+      ],
+      "after": [
+        "redstone-bigbutton-content",
+        "redstone-bigbutton-contract",
+        "redstone-bigbutton-contract-b"
+      ],
+      "description": "Write the block and its block entity state in src/redstone/bigbutton.rs and its hooks in hooks/src/redstone/bigbutton.rs. Hooks: block_signal and is_signal_source (weak and strong power), use_without_item (press; sneak opens the screen), block_entity_tick (hold countdown), block_entity_sync (client state), level_play_sound (click sounds), level_update_neighbors (on change), state_for_placement and the surface check. Every hook checks its own openblocks: namespace first. Fix the stuck-on bug: a 0 count holds 1 tick. Done: make contract-check is clean for bigbutton; its level 1, 3 and 5 scenarios pass."
+    },
+    {
+      "key": "redstone-bigbutton-screen",
+      "title": "Big button: screen and one-slot container",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": [
+        "bigbutton"
+      ],
+      "files": [
+        "mods/openblocks/src/redstone/bigbutton_screen.rs",
+        "mods/openblocks/hooks/src/redstone/bigbutton_screen.rs"
+      ],
+      "spec": [
+        "bigbutton screen",
+        "bigbutton"
+      ],
+      "java": [
+        "GuiBigButton",
+        "ContainerBigButton",
+        "TileEntityBigButton#getServerGui"
+      ],
+      "after": [
+        "redstone-bigbutton",
+        "redstone-bigbutton-content"
+      ],
+      "description": "Write the screen (176 by 142, texture openblocks.gui.bigbutton from base) with one slot at (80, 23) and the player inventory at y 60, in src/redstone/bigbutton_screen.rs; its menu hooks in hooks/src/redstone/bigbutton_screen.rs: menu_slot_changed (the slot's count sets the hold), screen_slot, and open through player_open_mod_menu. The slot's inventory is the localized name bigbutton and is usable within 8 blocks. Every hook checks its openblocks: namespace first. Done: the screen opens by sneak-right-click, the slot's count is the hold time, and make contract-check is clean for bigbutton."
+    },
+    {
+      "key": "redstone-target-contract",
+      "title": "Target: contract from the Java",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 40,
+      "covers": [
+        "target"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract/target.json"
+      ],
+      "spec": [
+        "target"
+      ],
+      "java": [
+        "BlockTarget#func_149719_a",
+        "BlockTarget#onTargetHit",
+        "TileEntityTarget#updateRedstone",
+        "TileEntityTarget#getTargetRotation"
+      ],
+      "after": [],
+      "description": "Write the contract for target: the board when powered (1 by 1 by 0.1) and flat when not (1 by 0.1 by 1), surface on top of a solid block, FOUR_DIRECTIONS, the hit strength formula, the 10 tick hold, weak and strong output, the open and close sounds, the arrow drop on close. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for target."
+    },
+    {
+      "key": "redstone-target-contract-b",
+      "title": "Target: second contract from the Java",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 40,
+      "covers": [
+        "target"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract_b/target.json"
+      ],
+      "spec": [
+        "target"
+      ],
+      "java": [
+        "BlockTarget#func_149670_a",
+        "TileEntityTarget#predictOtherProjectiles",
+        "TileEntityTarget#func_145845_h"
+      ],
+      "after": [],
+      "description": "Write the second contract for target, from the same Java and spec section, independently: the two-collision rule for an arrow, the per-position last hit (the Java's shared field is fixed in the port), the projectile prediction each tick, the board's rotation. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for target."
+    },
+    {
+      "key": "redstone-target-content",
+      "title": "Target: block, blockstate, models, loot and recipe files",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "target"
+      ],
+      "files": [
+        "mods/openblocks/content/target/block.json",
+        "mods/openblocks/content/target/blockstate.json",
+        "mods/openblocks/content/target/model.json",
+        "mods/openblocks/content/target/item_model.json",
+        "mods/openblocks/content/target/loot_table.json",
+        "mods/openblocks/content/target/recipe.json"
+      ],
+      "spec": [
+        "target",
+        "For base"
+      ],
+      "java": [
+        "ModelTarget#render",
+        "ModelTarget#setRotationAngles"
+      ],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "redstone-target-contract",
+        "redstone-target-contract-b"
+      ],
+      "description": "Write the data of the target: block.json (id target, hardness 1.0, light 0.3, rock material), blockstate.json (FOUR_DIRECTIONS; enabled and disabled), model.json (board 16 by 15 by 1 hinged at the bottom, two stands 16 by 1 by 1 at z 7 and -8, texture 64 by 32, one texture per side from base), item_model.json, loot_table.json, recipe.json (shaped: www / www / s s with wool of any colour and c:rods/wooden, output 1). Done: make contract-check is clean for the data the contract covers."
+    },
+    {
+      "key": "redstone-target",
+      "title": "Target: block, block entity, arrows and redstone",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 140,
+      "covers": [
+        "target",
+        "arrow_target_hit"
+      ],
+      "files": [
+        "mods/openblocks/src/redstone/target.rs",
+        "mods/openblocks/hooks/src/redstone/target.rs"
+      ],
+      "spec": [
+        "target"
+      ],
+      "java": [
+        "BlockTarget#func_149670_a",
+        "BlockTarget#onTargetHit",
+        "TileEntityTarget#updateRedstone",
+        "TileEntityTarget#func_145845_h",
+        "TileEntityTarget#dropArrowsAsItems",
+        "TileEntityTarget#predictOtherProjectiles",
+        "BlockTarget#func_149719_a"
+      ],
+      "after": [
+        "redstone-target-content",
+        "redstone-target-contract",
+        "redstone-target-contract-b"
+      ],
+      "description": "Write the target and its block entity in src/redstone/target.rs and its hooks in hooks/src/redstone/target.rs. Hooks: entity_inside (arrow collision), level_entities_in and level_ray_trace_entities (projectile prediction in a 20 by 20 by 20 box), block_signal (strength out, weak and strong), level_update_neighbors, fake_player and level_item_entities (arrow pickup and drop), level_play_sound (open and close), block_entity_tick (the 10 tick hold), model_part for the board's turn. Every hook checks its openblocks: namespace first. The Flans class is not ported: the set stays empty. Keep the last hit per position. Done: make contract-check is clean for target; its level 1, 3 and 5 scenarios pass."
+    },
+    {
+      "key": "redstone-bear_trap-contract",
+      "title": "Bear trap: contract from the Java",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 40,
+      "covers": [
+        "bear_trap"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract/bear_trap.json"
+      ],
+      "spec": [
+        "bear_trap"
+      ],
+      "java": [
+        "BlockBearTrap#func_149719_a",
+        "BlockBearTrap#func_149668_a",
+        "TileEntityBearTrap#onEntityCollided",
+        "TileEntityBearTrap#getComparatorLevel"
+      ],
+      "after": [],
+      "description": "Write the contract for bear_trap: TWO_DIRECTIONS on top of a solid block, the 0.4 high outline and 0.1 walk-on box, closing only for mobs past 15 ticks, the pinning, the power lock, the comparator value, the 15 tick jaw opening. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for bear_trap."
+    },
+    {
+      "key": "redstone-bear_trap-contract-b",
+      "title": "Bear trap: second contract from the Java",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 40,
+      "covers": [
+        "bear_trap"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract_b/bear_trap.json"
+      ],
+      "spec": [
+        "bear_trap"
+      ],
+      "java": [
+        "TileEntityBearTrap#immobilizeEntity",
+        "TileEntityBearTrap#open",
+        "TileEntityBearTrap#updateRedstone",
+        "ModelBearTrap#renderAll"
+      ],
+      "after": [],
+      "description": "Write the second contract for bear_trap, from the same Java and spec section, independently: a dead or unloaded trapped mob opens the trap, a right-click opens it, the sounds, the locked trap stays open. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for bear_trap."
+    },
+    {
+      "key": "redstone-bear_trap-content",
+      "title": "Bear trap: block, blockstate, models, loot and recipe files",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 70,
+      "covers": [
+        "bear_trap"
+      ],
+      "files": [
+        "mods/openblocks/content/bear_trap/block.json",
+        "mods/openblocks/content/bear_trap/blockstate.json",
+        "mods/openblocks/content/bear_trap/model.json",
+        "mods/openblocks/content/bear_trap/item_model.json",
+        "mods/openblocks/content/bear_trap/loot_table.json",
+        "mods/openblocks/content/bear_trap/recipe.json"
+      ],
+      "spec": [
+        "bear_trap",
+        "For base"
+      ],
+      "java": [
+        "ModelBearTrap#renderAll",
+        "TileEntityBearTrapRenderer#func_147500_a"
+      ],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "redstone-bear_trap-contract",
+        "redstone-bear_trap-contract-b"
+      ],
+      "description": "Write the data of the bear trap: block.json (id bear_trap, rock material, not opaque), blockstate.json (TWO_DIRECTIONS; shut and open), model.json (base, the two jaws of spikes and sides, the trigger, one texture per side from base), item_model.json, loot_table.json, recipe.json (shaped: fif / fif / fif with iron_bars and c:ingots/iron, output 1). The jaw animation (1.4 radians shut, max(0, 1.4 - ticks/15) open) is code: the model names its jaw parts. Done: make contract-check is clean for the data the contract covers."
+    },
+    {
+      "key": "redstone-bear_trap",
+      "title": "Bear trap: block, block entity, pinning and lock",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 130,
+      "covers": [
+        "bear_trap",
+        "mob_pin"
+      ],
+      "files": [
+        "mods/openblocks/src/redstone/bear_trap.rs",
+        "mods/openblocks/hooks/src/redstone/bear_trap.rs"
+      ],
+      "spec": [
+        "bear_trap"
+      ],
+      "java": [
+        "BlockBearTrap#func_149670_a",
+        "TileEntityBearTrap#onEntityCollided",
+        "TileEntityBearTrap#immobilizeEntity",
+        "TileEntityBearTrap#close",
+        "TileEntityBearTrap#updateRedstone",
+        "TileEntityBearTrap#getComparatorLevel"
+      ],
+      "after": [
+        "redstone-bear_trap-content",
+        "redstone-bear_trap-contract",
+        "redstone-bear_trap-contract-b"
+      ],
+      "description": "Write the bear trap and its block entity in src/redstone/bear_trap.rs and its hooks in hooks/src/redstone/bear_trap.rs. Hooks: entity_inside (a mob walks on), entity_teleport_to (the block centre) and entity_set_velocity (zero, pin each server tick), entity_position (read), block_entity_tick (the pin each server tick), analog_output and has_analog_output (comparator), level_play_sound, block_entity_sync, model_part for the jaws. Every hook checks its openblocks: namespace first. Done: make contract-check is clean for bear_trap; its level 1, 3 and 5 scenarios pass."
+    },
+    {
+      "key": "redstone-village_highlighter-contract",
+      "title": "Village highlighter: contract from the Java",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 40,
+      "covers": [
+        "village_highlighter"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract/village_highlighter.json"
+      ],
+      "spec": [
+        "village_highlighter"
+      ],
+      "java": [
+        "BlockVillageHighlighter#func_149709_b",
+        "TileEntityVillageHighlighter#func_145845_h",
+        "TileEntityVillageHighlighter#getSignalStrength"
+      ],
+      "after": [],
+      "description": "Write the contract for village_highlighter: FOUR_DIRECTIONS, the 15 signal while the block stands in a village (level_is_village at its position), the 10 tick scan of at most 9 by 5 by 9 chunk sections and its sync, the neighbour update on change, the powered-only draw of section edges, the 256 block view distance. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for village_highlighter."
+    },
+    {
+      "key": "redstone-village_highlighter-contract-b",
+      "title": "Village highlighter: second contract from the Java",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 40,
+      "covers": [
+        "village_highlighter"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract_b/village_highlighter.json"
+      ],
+      "spec": [
+        "village_highlighter"
+      ],
+      "java": [
+        "TileEntityVillageHighlighterRenderer#func_147500_a",
+        "TileEntityVillageHighlighterRenderer#drawBox",
+        "ModelVillage#render"
+      ],
+      "after": [],
+      "description": "Write the second contract for village_highlighter, from the same Java and spec section, independently: the client draw while powered (thin boxes on the outer edges of each marked section, one colour), the model parts, the render box. One scenario per attribute. Do not read the other contract. Done: the file exists and make contract-check is clean for village_highlighter."
+    },
+    {
+      "key": "redstone-village_highlighter-content",
+      "title": "Village highlighter: block, blockstate, models, loot and recipe files",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "village_highlighter"
+      ],
+      "files": [
+        "mods/openblocks/content/village_highlighter/block.json",
+        "mods/openblocks/content/village_highlighter/blockstate.json",
+        "mods/openblocks/content/village_highlighter/model.json",
+        "mods/openblocks/content/village_highlighter/item_model.json",
+        "mods/openblocks/content/village_highlighter/loot_table.json",
+        "mods/openblocks/content/village_highlighter/recipe.json"
+      ],
+      "spec": [
+        "village_highlighter",
+        "For base"
+      ],
+      "java": [
+        "ModelVillage#render"
+      ],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "redstone-village_highlighter-contract",
+        "redstone-village_highlighter-contract-b"
+      ],
+      "description": "Write the data of the village highlighter: block.json (id village_highlighter, rock material, not opaque), blockstate.json (FOUR_DIRECTIONS), model.json (main 16 by 14 by 14 at y 2, step 4 by 1 by 2 at (0, 15, -8), roof 12 by 2 by 10 at y 0; texture 128 by 64 from base), item_model.json, loot_table.json, recipe.json (shaped: www / wew / ccc with minecraft:planks, minecraft:emerald and c:cobblestones, output 1). Done: make contract-check is clean for the data the contract covers."
+    },
+    {
+      "key": "redstone-village_highlighter",
+      "title": "Village highlighter: block, block entity, section scan and signal",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "village_highlighter",
+        "village_scan"
+      ],
+      "files": [
+        "mods/openblocks/src/redstone/village_highlighter.rs",
+        "mods/openblocks/hooks/src/redstone/village_highlighter.rs"
+      ],
+      "spec": [
+        "village_highlighter"
+      ],
+      "java": [
+        "TileEntityVillageHighlighter#func_145845_h",
+        "TileEntityVillageHighlighter#getSignalStrength",
+        "BlockVillageHighlighter#func_149709_b"
+      ],
+      "after": [
+        "redstone-village_highlighter-content",
+        "redstone-village_highlighter-contract",
+        "redstone-village_highlighter-contract-b"
+      ],
+      "description": "Write the block and its block entity in src/redstone/village_highlighter.rs and its hooks in hooks/src/redstone/village_highlighter.rs. Hooks: level_is_village (inside a village, and for each chunk section of the scan: at most 9 by 5 by 9 sections around the block's section, every 10 ticks), block_signal (15 out while it stands in a village, weak and strong), level_update_neighbors on change, block_entity_tick (the 10 tick scan), block_entity_sync (the marked sections to clients), block_entity_view_distance (256 blocks), block_entity_render_bounding_box (plus 200 each way). No village records are read: the port's one difference. Every hook checks its openblocks: namespace first. Done: make contract-check is clean for village_highlighter; its level 1, 3 and 5 scenarios pass."
+    },
+    {
+      "key": "redstone-village_highlighter-draw",
+      "title": "Village highlighter: section edges draw (client)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 110,
+      "covers": [
+        "village_highlighter",
+        "village_draw"
+      ],
+      "files": [
+        "mods/openblocks/src/redstone/village_highlighter_draw.rs",
+        "mods/openblocks/hooks/src/redstone/village_highlighter_draw.rs"
+      ],
+      "spec": [
+        "village_highlighter"
+      ],
+      "java": [
+        "TileEntityVillageHighlighterRenderer#func_147500_a",
+        "TileEntityVillageHighlighterRenderer#drawBox"
+      ],
+      "after": [
+        "redstone-village_highlighter",
+        "redstone-village_highlighter-content",
+        "redstone-village_highlighter-contract-b"
+      ],
+      "description": "Write the client draw of the village highlighter in src/redstone/village_highlighter_draw.rs and its hooks in hooks/src/redstone/village_highlighter_draw.rs: block_entity_submit only while powered, and for each marked section its outer edges as thin boxes (a line is a thin box or quad: BlockEntityDrawContext quad, or WorldDrawContext pipeline_quads), one colour. Done: make contract-check is clean for village_highlighter and its draw scenarios at L3 pass."
+    }
+  ]
+}

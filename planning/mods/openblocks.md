@@ -540,6 +540,181 @@ Work moved out of base (decision 2 and the owners). Each row is taken out of bas
 
 - Item stacks, config reading and tags. The `OnLineModifiable` config reader is not checked in rekkit_core (open question for the config ticket).
 
+### decor
+
+# OpenBlocks: group `decor` (part decor)
+
+Four blocks (flag, sky, trophy, donation station), their block entities, renderers, one GUI, one container, the trophy behaviours and the trophy drop rule. No own registered items: each block's item form is its block item (`ItemFlagBlock`, `ItemSkyBlock`, `ItemTrophyBlock`; the donation station uses the default item block). Source: OpenBlocks 1.7.10-1.6. Java paths are under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`. Registry in `OpenBlocks.java`: donationStation 513-514, sky 527-534, flag 471-472, trophy 475-476. Recipes in `Config.java`: flag 422-426, trophy none (creative only; `Config.java` 434-436 registers the drop handler), sky 602-611, donation station 561-568. Vanilla names: `planning/mods/openblocks.names.md`.
+
+Port ids (base's list, `openblocks.parts/base.md`): `flag`, `sky`, `trophy`, `donation_station`. Original names `donationStation` and the others as in the registry.
+
+Colour and variant items (decision 6): flag keeps its 16 colours as block state, trophy keeps its 25 kinds as a component, sky keeps normal and inverted as state. One id each; the item list shows every variant (see each block).
+
+Not checked in this part: display names (the jar's `en_US.lang`, base copies them), the mob skins and model parts of the 25 trophies, the GUI texture file, the fog colour's value at run time.
+
+### flag
+- Class `BlockFlag` (extends `OpenBlock`), tile entity `TileEntityFlag` (extends `SyncedTileEntity`, no tick: `canUpdate` false), item `ItemFlagBlock` (extends `ItemOpenBlock`). Registry `flag`, textureName `[none]`; the block's icon is vanilla `planks_oak` (`func_149651_a`).
+- Material circuits (`field_151594_q`). Not opaque (`func_149662_c` false); never a strong power source (`func_149747_d` false). No collision (`func_149668_a` null). Render mode TESR only: no block model, the tile entity draws it.
+- Rotation: six directions (`SIX_DIRECTIONS`), placed on a surface (`SURFACE`), not rotatable with the tool. Inventory orientation XN_YN.
+- Shape (`func_149719_a`, from the tile entity's orientation, the face it stands on: `down()`): standing (on the floor, `DOWN`): a 1/16 x 1 x 1/16 post in the centre. On a wall facing north/south: 1/16 wide in x, 5/16 deep in z. On a wall facing east/west: 5/16 wide in x, 1/16 deep in z.
+- Placement (`canPlaceBlock` / `checkBlock`): orientation XN_YN never. XP_YP needs a fence (`field_150422_aJ`) below, or another flag below that is standing. Every other orientation needs the block on the `down()` face to be solid (`isNeighborBlockSolid`).
+- Neighbour update (`func_149695_a`, server): if `checkBlock` fails, the flag breaks and drops (`func_147480_a(..., true)`).
+- Tile entity state: `angle` (synced float, the flag's turn in degrees), `colorIndex` (synced byte, `colorIndex & 15` picks the colour).
+  - On placement (`onBlockPlacedBy`): colour = the stack's metadata & 15. Angle: the placing player's yaw when standing; otherwise `-rotation(side.opposite)` of the face it was placed on.
+  - Right click on a standing flag, not sneaking, server side: angle += 10.0 degrees, sync, and the click returns false (nothing else runs). Sneaking, or any other flag, returns true.
+  - Angle has no wrap in the original (a float that grows by 10 each click). Kept.
+- Item `ItemFlagBlock`: use on a block while sneaking does not place (returns false). Use in the air cycles the colour: metadata = (metadata + 1) % 16 (returns a copy). Item variants: 16 colours.
+- Colours (`BlockFlag.COLORS`, index = colour, RGB as the original gives): 0 (20,198,0), 1 (41,50,156), 2 (221,0,0), 3 (255,174,201), 4 (185,122,87), 5 (181,230,29), 6 (0,162,232), 7 (128,0,64), 8 (255,242,0), 9 (255,127,39), 10 (255,45,45), 11 (255,23,151), 12 (195,195,195), 13 (163,73,164), 14 (0,0,0), 15 (255,255,255). Names: not in the Java; the port's lang keys come from the jar (base).
+- Render (`TileEntityFlagRenderer`): translate to the block centre, rotate by -angle around y. If not standing: rotate 45 degrees around x and translate (0, -0.2, -0.7). Pole: `ModelFlag`, one box 1 x 16 x 1 pixels (1/16 block wide, 1 block tall), texture `textures/models/flagpole.png`. Cloth: one quad 1 x 1 block, double sided (the front and the back, the back at z -0.001), texture `textures/models/flag.png`, tinted with the colour (`glColor3ub` r,g,b).
+- Recipe (Config.java 422-426): shaped, 3 flags from `scc` / `sc ` / `s  `: `c` = carpet, any colour (shaped: any metadata, `field_150404_cg`), `s` = `c:rods/wooden` (`stickWood`).
+- Settings: none.
+
+### sky
+- Class `BlockSky` (extends `OpenBlock`), tile entity `TileEntitySky` (extends `OpenTileEntity`, no tick), item `ItemSkyBlock` (extends `ItemBlock`, `setHasSubtypes`; `getMetadata` = damage). Registry `sky`, textureName `sky_inactive`, unlocalized `sky.normal`.
+- Material iron (`field_151573_f`). Metadata bit 0 = inverted (`isInverted`), bit 1 = powered (a redstone signal reached it: the scheduled tick writes it). Item metadata 0 = normal, 1 = inverted; the inverted stack's tooltip adds `openblocks.misc.inverted` (`ItemSkyBlock.addInformation`).
+- Active = powered XOR inverted (`isActive`). Active sky is see-through: its selection box is empty (`func_149633_g` returns a zero box). Inactive: an ordinary cube (`BlockSkyRenderer`: the standard block draw, only when not active).
+- Power (`func_149695_a`, neighbour update, server): if the block's powered state (`hasNeighborSignal`, the powered bit, value 2) differs from the powered bit of the stored state, it schedules a tick 1 tick later. The tick (`func_149674_a`) writes powered | inverted with flags 3 (no other effect). So one redstone signal turns the block active (or inactive when inverted), and the state follows the signal with one tick of delay.
+- Map colour (`func_149635_D`): the client's fog colour (`RenderUtils.getFogColor`). Not checked in the engine: see open questions.
+- Tile entity: `shouldRenderInPass` for both passes; render distance 65536 (always drawn); no tick.
+- Renderer, active (`TileEntitySkyRenderer`): when active, draws a cube the size of the block in the fog colour, and cuts a stencil hole in the world with the stencil bit it allocates from a pool (`StencilSkyRenderer` then draws the sky behind it, once per frame, with the fog set up at -1). The hole lets the sky show through the block. Port: gap, see below.
+- Item variants: normal (meta 0) and inverted (meta 1); the creative list shows both (`ItemSkyBlock.getSubItems`).
+- Recipes (Config.java 602-611):
+  - normal x6: shaped `geg` / `gsg` / `geg`: `g` = `c:glass/colorless` (`blockGlassColorless`), `e` = `minecraft:ender_eye` (`field_151061_bv`), `s` = `minecraft:end_stone` (`field_150377_bs`).
+  - flip: shapeless, normal + `minecraft:redstone_torch` gives inverted, and inverted + redstone torch gives normal (two recipes, shapeless on metadata: normal is metadata 0, inverted metadata 1, as in the Java's own use of the stacks).
+- Settings: none.
+
+### trophy
+- Class `BlockTrophy` (extends `OpenBlock`), tile entity `TileEntityTrophy` (extends `SyncedTileEntity`, ticks on the server), item `ItemTrophyBlock` (extends `ItemOpenBlock`), handler `TrophyHandler` (the drop rule, event bus), behaviours in `openblocks.trophy.*`. Registry `trophy`, no textureName set (the block's icon is not checked).
+- Material rock (`field_151576_e`). Not opaque. Collision box 0.2..0.8 x, 0..0.8 y, 0.2..0.8 z. Selection box the same, up to y 1.0. Rotation: four directions. Render mode BOTH (block plus tile entity draw).
+- No recipe. Creative only (its item is given by the creative list: `ItemTrophyBlock.getSubItems` gives one stack per trophy, all 25). Drops are the only source: the drop rule below.
+- Tile entity state: `trophy` (synced enum, default `PigZombie`), `cooldown` (int, saved in NBT as `cooldown`).
+  - Placement (`onBlockPlacedBy`): the trophy is read from the stack's NBT `entity` (name of the enum); cooldown is read from the stack's NBT `cooldown` if present.
+  - Tick (server, every tick): run the trophy's tick behaviour (none of the 25 has one), then cooldown -= 1 while > 0.
+  - Click (`onBlockActivated`, server): play the mob's living sound at the block (`playSound`, only for living mobs), then if cooldown <= 0: cooldown = the behaviour's return value (0 when it returns nothing). Returns true, so the click is used by the block.
+  - Harvest (`suppressNormalHarvestDrops` true): drops the trophy item with the current cooldown written into its NBT. Pick block gives the trophy item. So a trophy keeps its cooldown when it is picked up and placed again (the classic behaviour, not a dupe: the item comes back once).
+- Item (`ItemTrophyBlock`): the stack holds NBT `entity` = trophy name. Display name: `entity.<Trophy>.name` inside the item's name key `…entity.name` (base's lang).
+- Renderer (`TileEntityTrophyRenderer`): if a trophy is set, draws the mob's own model at the block centre: translate y + vertical offset + 0.2, turn by the facing angle, scale by the trophy's scale, then the mob's renderer is called on a dummy entity of that type (the mob's skin and model come from the mob). Item renderer (`ItemRendererTrophy`): draws the block in the inventory (`getInventoryRenderMetadata(0)`), then the trophy model at (0, -0.5, 0) turned 270 degrees; in hand the item is moved to (0.5, 0.7, 0.5) first.
+- Port: the mob models are per-mob content (25 model part sets, not checked here), drawn by `block_entity_submit` with `model_part` (`BlockEntityDrawContext`). Per trophy: the scale and offset of the table below.
+
+Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown ticks returned on a click):
+
+| Trophy | Scale | Y offset | Click behaviour | Cooldown |
+|---|---|---|---|---|
+| Wolf | 0.4 | 0 | none | 0 |
+| Chicken | 0.4 | 0 | drops one egg (`field_151110_aK`), sound `mob.chicken.plop` | 10000 |
+| Cow | 0.4 | 0 | drops one leather (`field_151116_aA`) | 20000 |
+| Creeper | 0.4 | 0 | explosion, power 2.0, at the block, the player as source | 0 |
+| Skeleton | 0.4 | 0 | an arrow (damage 0.1) from the block's top (y+1) upward at speed 40, sideways random -5..+4 in x and z (`nextInt(10) - 5`), sound `random.bow` | 0 |
+| PigZombie | 0.4 | 0 | drops one gold nugget (`field_151074_bl`) | 20000 |
+| Bat | 1.0 | -0.3 | none | 0 |
+| Zombie | 0.4 | 0 | none | 0 |
+| Witch | 0.35 | 0 | the player gets blindness (`field_76440_q`, id 15) for 70 ticks at amplifier 1; chat line `openblocks.misc.get_witched` | 0 |
+| Villager | 0.4 | 0 | none | 0 |
+| Ozelot | 0.4 | 0 | none (the mob is made tamed when the dummy is created) | 0 |
+| Sheep | 0.4 | 0 | none | 0 |
+| Blaze | 0.4 | 0 | the player is set on fire for 4 seconds | 0 |
+| Silverfish | 0.4 | 0 | none | 0 |
+| Spider | 0.4 | 0 | none | 0 |
+| CaveSpider | 0.4 | 0 | the player gets poison (`field_76436_u`, id 19) for 200 ticks at amplifier 3 | 0 |
+| Slime | 0.6 | 0 | none (the dummy is size 1) | 0 |
+| Ghast | 0.1 | 0.3 | none | 0 |
+| Enderman | 0.3 | 0 | an ender pearl owned by the player, from the block centre, with random x and z velocity (gaussian), up 1.0 | 10 |
+| LavaSlime | 0.6 | 0 | none (the dummy is size 1) | 0 |
+| Squid | 0.3 | 0.5 | at the player's head cell (floor of y + 1), water is placed if that cell is air; in the Nether (`field_76575_d`) it plays `random.fizz` instead | 10 |
+| MushroomCow | 0.4 | 0 | brown mushroom (`field_150338_P`) placed in each of the 9 cells of the 3 x 3 square at the block's own level, where the cell is air and the mushroom can stay | 100 |
+| VillagerGolem | 0.3 | 0 | none | 0 |
+| SnowMan | 0.4 | 0 | snow layers (`field_150431_aC`) with a random metadata 0..3 in each of the 9 cells of the 3 x 3 square where the cell is air and the snow can stay | 10 |
+| Pig | 0.4 | 0 | drops one porkchop (`field_151147_al`) | 20000 |
+
+- Default scale 0.4 and offset 0 where the table says so. The skeleton, creeper, witch, blaze, cave spider and squid rows are the click effects; nothing else runs on a tick.
+- Mushroom cells: 3 x 3 square, height as the block. Snow: 3 x 3 square, height as the block. Both bounded (9 cells).
+
+### trophy drop rule (`TrophyHandler`)
+- On a living entity's drops (`LivingDropsEvent`, server): only when the entity was recently hit by a player (`recentlyHit`) and the world's `doMobLoot` game rule is on.
+- Chance: the formula `Config.trophyDropChanceFormula` (default below) gives a result; a trophy drops when the result is above 0. Symbols: `looting` (the looting level), `chance` (= `trophyDropChance`, default 0.001), `specialDrop` (not used by the default).
+- Default formula as plain arithmetic: with `bias` = rand / 4 (uniform 0..0.25) and `selection` = rand (uniform 0..1), a trophy drops when `(looting + bias) * 0.001 - selection > 0`. Its chance: `(looting + 0.125) * 0.001`, because `bias` averages 0.125 (exact while the value stays under 1; for looting 0 it is 0.000125, for looting 3 it is 0.003125).
+- The drop: the mob's trophy stack (its name in the 25 table), an item entity with pickup delay 10, added to the event's drops. Only mobs whose entity name is one of the 25 get a trophy (`TYPES` keyed by enum name, which is the entity name).
+- Fallback: the formula evaluator's failure case uses the same arithmetic with Java randoms; the port uses the engine's random.
+
+### donation_station
+- Class `BlockDonationStation` (extends `OpenBlock`), tile entity `TileEntityDonationStation` (extends `OpenTileEntity`, `IHasGui`, `IInventoryProvider`), container `ContainerDonationStation`, screen `GuiDonationStation` (176 x 172, title key `openblocks.gui.donationstation`), renderer `TileEntityDonationStationRenderer`. Registry `donationStation` (port id `donation_station`), textureName `donationstation`.
+- Material rock (`field_151576_e`). Not opaque. Rotation: four directions. Selection box 0.2..0.8 x, 0.25..0.85 y, 0.2..0.8 z. Render mode TESR only: the block has no model of its own, the piggy is the drawing.
+- Tile entity: one input slot (`Slots.input`), inventory name `donationstation`, saved and loaded in NBT. `canOpenGui` always true. No tick.
+- Container: one slot at (30, 30) for the input; the player's inventory at y 90.
+- Renderer: `ModelPiggy` (64 x 64, texture `textures/models/piggy.png`, the standing piggy of the block). Translate to (x + 0.5, y + 1.0, z + 0.5), turn 180 degrees around x, then turn by minus the facing angle around y. Piggy boxes (1/16 block per pixel, pivots in pixels): body 10 x 10 x 11 at (-5, 2, -5); head 7 x 7 x 3 at (-3.5, -2, -3) pivot (0, 4, -5); snout 4 x 4 x 1 at (-2, 0, -4), same pivot; two ears 3 x 3 x 1 with tilts (0.436, -0.052, ±0.611) at pivot (0, 4, -5); four legs 3 x 5 x 3 with pivots (-3, 11, 3), (-3, 11, -3), (3, 11, -3), (3, 11, 3) and tilts (0, 0, 0.122), (0, 0, 0.122), (0, 0, -0.227), (0, 0, -0.175); tail 1 x 3 x 2 pivot (0, 1, 5), turn (0, 0.262, 0.227).
+- GUI (`GuiDonationStation`): label with the mod name at (55, 31), width 100; authors label at (55, 42), width 200, scale 0.5, joined with `,`; a button at (31, 60), 115 x 13, text `Donate to the author`. Each frame: with an item in the slot, the mod name is the item's mod (its id's namespace, `ModIdentifier`), or `Vanilla / Unknown` when there is none; the authors come from the mod's metadata; with no item, all three are empty and the button is off. The button's click opens the mod's donation address (`DonationUrlManager`, through `Desktop.browse` or the confirm screen).
+- Port: the donation station opens no web address (groups decision). The screen keeps its layout: the name, the authors and the button; the button never opens anything. See open questions for the button and for the authors.
+- Donation URL table (`DonationUrlManager`, 40 mod ids to addresses, plus the `donateUrl` IMC at Config 421-431): not ported.
+- Recipe (Config.java 561-568): shaped, 1 donation station from `ppp` / `pcp` / `ppp`: `p` = `minecraft:porkchop` (`field_151147_al`), `c` = `c:chests/wooden` (`chestWood`).
+- Loot: `loot/donationStation` (`donationStationLoot`, default false): when on, a chest entry of one station, weight 2, min 1, max 1 (Config.java 561-567; the insert is base's loot list).
+- Settings: `loot/donationStation` (base's Config table).
+
+## Hooks and host calls (`make hook-find`)
+
+| Need | Hook or host call | Blocks |
+|---|---|---|
+| Draw a tile entity (flag cloth and pole, trophy mob, piggy, sky hole) | `block_entity_submit` (block_entity part, client); `model_part` and `block` (`BlockEntityDrawContext`) | flag, trophy, donation_station, sky (active) |
+| Draw distance of a tile entity | `block_entity_view_distance` (block_entity part, client; 64 unless answered) | sky (65536 in the original: always drawn; port answers large) |
+| Right click on a block with no tool (trophy click, flag turn) | `default_block_use` (block part, server; host `player_trigger_block_use` fires it) | trophy, flag |
+| Placement, the player's facing and the stored data | `set_placed_by` (block part, server); `on_block_placed_by` (item part) | flag (colour, angle), trophy (trophy name and cooldown from the stack) |
+| Item-side use, colour cycle in the air, no place while sneaking | `use_item` (item part) for the flag cycle; `use_on` (item part) for sneaking | flag |
+| Neighbour update, placement check, breaking when unsupported | `neighbor_changed` (block part, server) | flag, sky |
+| Redstone signal reading | `level_has_neighbor_signal` (host) | sky |
+| Scheduled tick (sky flip) | `tick_block` (block part, server) | sky |
+| Tile entity tick (trophy cooldown and tick behaviour) | `block_entity_tick` (block_entity part, server) | trophy |
+| Shape by state (flag by orientation, sky active is empty) | block shape by state (`state_for_placement` and shape of the block) | flag, sky |
+| Drop on a living entity's death (trophy drop) | `living_drops` (hook server, cancel) and `entity_roll_death_loot` (host, not needed by the rule) | trophy |
+| Explosion at a point (creeper trophy) | `level_explode` (host) | trophy |
+| Set on fire for a player (blaze trophy) | `entity_set_remaining_fire_ticks` (host, EntitiesBackendMut) | trophy |
+| Poison and blindness on a player (cave spider, witch) | `mob_effect_added` (hook, listen) observes; adding: the living host's add-effect (name not checked; simple's `addEffect` note applies) | trophy |
+| Give the player an item (trophy drop from click) | `level_spawn_item` (host) for an item entity; the player pickup path is the player host (name not checked) | trophy |
+| Sound at the block | `play_level_sound_at_position` (hook, may cancel) observes; playing: the level sound host (name not checked) | trophy |
+| Chat line to a player (witch) | `player_hide_messages` (host, for hiding only); sending a line: not checked | trophy |
+| Random ticks of a block | none needed | none |
+
+Gaps, filed (follow-ups, not part of the first version):
+- `horizon: see-through block that shows the sky (stencil hole in the world, for the sky block)`: no host or hook for a stencil or cut-out of the world was found (`stencil`, `cut a hole`, `hide the world behind`, `see through sky`). The port draws the active sky as its empty box with no hole. Decision needed (open question 1).
+- `horizon: spawn an arrow or an ender pearl at a position with a velocity`: `spawn_projectile_from_rotation` spawns thrown items from the owner's eyes; no arrow spawn at a point, and no pearl at the block with a given velocity (Skeleton and Enderman trophies). Two follow-up lines or one: `horizon: spawn a projectile at a point with a velocity`.
+- Mob models per trophy: `block_entity_submit` with `model_part` draws parts; 25 part sets are content, not an engine gap.
+
+## Recipes (port terms)
+
+| Output | Config.java | Inputs |
+|---|---|---|
+| flag x3 | 422-426 | shaped: `c:rods/wooden` (stick), carpet any colour (`minecraft:carpets`) |
+| sky normal x6 | 602-608 | shaped: `c:glass/colorless`, `minecraft:ender_eye`, `minecraft:end_stone` |
+| sky inverted, sky normal (flip) | 609-610 | shapeless: normal or inverted sky (metadata 0 and 1) + `minecraft:redstone_torch` |
+| donation_station x1 | 561-568 | shaped: `minecraft:porkchop` (8, edge), `c:chests/wooden` (centre) |
+| trophy (25) | none | creative only, drops from mobs |
+
+## Settings (Config.java)
+
+| Key (category, name) | Default | Live | Used by |
+|---|---|---|---|
+| trophy, trophyDropChance | 0.001 (legacy) | yes | trophy drop rule |
+| trophy, trophyDropChanceFormula | `let([bias=rand()/4, selection=rand()], (looting + bias) * chance - selection)` (written as Rust, decision 3) | yes | trophy drop rule |
+| loot, donationStation (`donationStationLoot`) | false | no | donation_station loot (base's table) |
+
+## For base
+
+Shared files that base owns (the decor data tickets do not edit them):
+- Display names: `flag`, `sky` (normal; inverted has its own name key `sky.normal`, the inverted variant's name not checked), `trophy` (the name of the block; the trophy stack's name is `entity.<Trophy>.name` with the 25 trophy names), `donation_station`: the original's own from the jar's `en_US.lang` (not read by this part).
+- Creative tab OpenBlocks: `flag` (16 colours; the tab icon is the flag, per base), `sky` (normal and inverted), `trophy` (all 25 trophies), `donation_station`. The trophy has no recipe, so it is in the tab as creative only.
+- Trophy is missing from base's registration list (`openblocks.parts/base.md` around line 226 names the flag, sky and donation station of decor but not `trophy`): base must add it to the registration order.
+- Tags: the recipes use `c:rods/wooden`, `c:glass/colorless`, `c:chests/wooden` and `minecraft:carpets`, `minecraft:porkchop`, `minecraft:redstone_torch`, `minecraft:ender_eye`, `minecraft:end_stone`. No new tag files.
+- `mods/openblocks/asset-map.json`: flag textures `textures/models/flagpole.png`, `textures/models/flag.png`, block icon vanilla `planks_oak`; sky `sky_inactive`; donation station `donationstation` (block side), `textures/models/piggy.png`; trophy: the 25 mob skins (vanilla mob textures; not checked which files), the trophy block's own texture (not set in the Java, not checked); sounds `mob.chicken.plop`, `random.bow`, `random.fizz` (vanilla names) and the vanilla living sound of each mob.
+- Event handler: `TrophyHandler` (the `living_drops` handler) is decor's.
+
+## Open questions
+
+1. Sky: the original draws the world through a stencil hole for the active sky. No engine hook for it (gap above). Until it is filed, the active sky draws nothing (empty box, no model). Conductor: accept a follow-up or a simpler sky?
+2. Donation station: keep the button drawn and disabled (name and authors still shown), or drop the button? This part keeps it disabled, since it opens nothing.
+3. Donation station: authors and the mod name come from the item's namespace and the mod's metadata. The port has no mod metadata, so authors show empty. Accept?
+4. Trophy: arrow and ender pearl spawns at a point (gap above). Until it is filed, the skeleton and enderman clicks run their sound and cooldown only.
+5. Trophy mob models: 25 model part sets, content for the trophy ticket. Their skins are not checked here.
+6. Trophy: the creeper explosion's block damage (its last argument is false) is not checked; the port uses `level_explode` with the flags the contract states.
+7. Donation station loot insert lines (Config 563-567) are base's.
+
 ### gadgets
 
 # OpenBlocks: group `gadgets` (part gadgets)
@@ -795,6 +970,212 @@ Every item below has two contract tickets, a data ticket `gadgets-<name>-content
 - The devnull's protected slot, insert depth 7 and achievement depth 5 are exact.
 - The brick key is edge-triggered: one BOO per press.
 
+### luggage
+
+# OpenBlocks: group `luggage` (part luggage)
+
+One item (`ItemLuggage`), one mob (`EntityLuggage`, a tameable with a 27 or 54 slot inventory), its screen (`GuiLuggage`, `ContainerLuggage`), its model and renderers, its two AI tasks, and the drop handler that keeps a luggage item from despawning on the ground. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack). Java under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`.
+
+Registrations (`OpenBlocks.java`): item `luggage` at 558-559 (default texture, the item's own name); entity `EntityRegistry.registerModEntity(EntityLuggage.class, "Luggage", 702, ...)` at 341 (tracking range 64, update every 1 tick, velocity sent); spawn-egg name read at 368-369 for the MineFactory Reloaded auto-spawner blacklist (another mod's interface: left out); drop handler registered at 370-372 when the item exists. Client (`ClientProxy.java` 181-183): item renderer `ItemRendererLuggage`, entity renderer `EntityLuggageRenderer`. Screen: `OpenBlocksGuiHandler` 20-25 (container) and 56-59 (GUI); the mob opens it with its entity id. Recipe: `Config.java` 653-654, only when the item exists.
+
+Vanilla names: no field or method of this group is in `openblocks.names.md`; the ones the code needs are listed under "Names not checked" below.
+
+## Overview of the parts
+
+- Item `luggage`: a bag you place. Right click spawns the mob.
+- Mob `luggage_mob`: owned by the player who placed it. Sneak click puts it back into the item. Plain click opens its screen. Lightning changes it to the special form.
+- Screen: 27 slots, or 54 for the special form.
+- AI: swims, follows its owner, collects dropped items near it.
+- Drop handler: a luggage item with a saved tag on the ground is invulnerable and never expires.
+
+## luggage (item)
+
+### luggage
+- Class `ItemLuggage` (extends `Item`). Registry name `luggage`, creative tab OpenBlocks, stack size 1 (`func_77625_d(1)`).
+- Recipe (Config.java 653-654, shaped, result 1): `"sds" / "scs" / "sss"`. `s` = `c:rods/wooden` (`stickWood`), `d` = `c:gems/diamond` (`gemDiamond`; the ore-name table in the groups file does not list it: standard common tag, base confirms), `c` = `c:chests/wooden` (`chestWood`).
+- Use in the air (`func_77659_a`, onItemRightClick), server side only; the client returns the stack unchanged:
+  - Position: the player's feet position plus the look vector times 2; x and z each get +0.5; y is the feet height, not the eye. Yaw 0, pitch 0.
+  - A new `EntityLuggage` is made at that spot, its owner is set to the player's UUID (text form), `restoreFromStack(stack)` gives it the contents and name, it is added to the world, and the stack count goes down by one. The stack is returned. No check for a block in the way: classic, kept.
+- Durability: none. Max stack 1 means it cannot be stacked.
+
+## luggage_mob (entity)
+
+### luggage_mob: shape, speed, owner
+- Class `EntityLuggage` (extends `EntityTameable`, implements the inventory provider and the spawn-data interface).
+- Size 0.5 x 0.5 (`func_70105_a(0.5F, 0.5F)`). Height a rider sits at: 0.825 (`func_70042_X`; when a rider is possible is not checked here).
+- AI move speed 0.7 (`func_70659_e(0.7F)`). Two navigator flags set to true (`func_70661_as().func_75491_a(true)` and `func_75495_e(true)`: names not checked).
+- Owner: set by the item (text UUID of the player). Breeding: none (`func_90011_a` returns null: no child).
+- Never despawns: the despawn checks return "no despawn required" and "cannot despawn" (`func_70650_aV` true, the protected `func_70692_ba` false). Port: persistence required on the mob, which cannot be cleared.
+- Health: `setHealth` (`func_70606_j`) is empty. Damage does not lower the health; the invulnerable flag (`func_85032_ar`, returns true) is set. Lightning (`func_70077_a`) does not call the base class; it only changes the form.
+- Sitting flag set to true in the constructor (`func_70903_f(true)`). If that is the tameable's "sit" setter, the vanilla follow task does not run while sitting. Open question 1.
+- Steps: plays `openblocks:luggage.walk` at volume 0.3 and pitch 0.7 to 1.2 on each step (`func_145780_a`, playStepSound).
+- Ticks (`func_70636_d`, every tick, both sides): on the client, when the synced inventory size (data watcher slot 18) differs from its inventory, the inventory is rebuilt with the new size. On both sides `lastSound` counts up by one each tick (no cap: wraps only after 2^31 ticks, harmless).
+
+### luggage_mob: inventory
+- One `GenericInventory` named `luggage`, 27 slots normal (3 rows of 9), 54 slots special (6 rows of 9). Accepts any item. Usable by a player who is alive and within 8 blocks (`player.getDistanceSq < 64`, `func_70300_a`).
+- Size goes to the synced data (slot 18) on the server, so the client sees it: `setSpecial()` copies the old contents into the new 54-slot inventory and writes the new size.
+- `isSpecial()`: on the client, inventory size above 27; on the server, the flag.
+- Spawn data (`writeSpawnData` / `readSpawnData`): one int, the inventory size; the client builds the inventory from it at spawn.
+
+### luggage_mob: special form
+- Lightning (`func_70077_a`, `onStruckByLightning`): calls `setSpecial()`, once per strike, and nothing else (no damage, no fire check by this class).
+- The special form has: a 54-slot inventory; the special body texture `textures/models/luggage_special.png` instead of `luggage.png`; a blue tint on the body, `(0.6 + 0.4 * a, 0.6 + 0.4 * a, 1.0)` with `a = |sin((age + partial tick) * 0.05)|`; and the creeper armour overlay on render pass 1 (see the renderer).
+- Special is kept in the save (`shiny` flag) and comes back on load; the load calls `setSpecial()` before it reads the contents.
+
+### luggage_mob: saving
+- Writes (`func_70014_b`, writeEntityToNBT): `shiny` (the special flag), the inventory (`writeToNBT`: its item list and size), and `ItemTag` when the item tag is set (the extra NBT the item carried in; see the item form).
+- Reads (`func_70037_a`, readEntityFromNBT): `shiny` first (calls `setSpecial()`), then the inventory, then `ItemTag` (null when the key is absent).
+- Port: the save writes the same three things; the inventory size is 54 when `shiny` is set.
+
+### luggage_mob: plain click (screen) and sneak click (pick up)
+- `func_70085_c` (`interact`), per click, not dead:
+  - Held item is a name tag: returns false at once, so the name tag names the luggage (vanilla naming). Port: the name-tag use passes through.
+  - Client, sneak held: 50 `portal` particles at the top of the mob, spread over its width, falling at -1 in y (`spawnPickupParticles`). Client, no sneak: nothing.
+  - Server, sneak held: makes the item (below) and adds it to the player's inventory (`addItemStackToInventory`). The mob is removed only when the whole item fits (one stack of one: all or nothing). Plays `random.pop` at volume 0.5 and pitch 0.9 to 1.0 on every sneak click, fit or not.
+  - Server, no sneak: plays `random.chestopen` at volume 0.5 and pitch 0.9 to 1.0, then opens the screen (the GUI id `luggage`, with the mob's entity id).
+  - Returns true in every case except the name tag, so the click is used up.
+- Dupe check: the item is a copy taken from the inventory before removal, the mob is removed only after the copy is in the inventory, and a copy that does not fit is thrown away with the mob kept. No duplicate.
+- Creative middle-click (`getPickedResult`, `entity_pick_result`): gives the same item as a sneak pick, without removing the mob. Creative only (vanilla's entity pick is creative only). Kept.
+
+### luggage_mob: item form (both ways)
+- Mob to item (`convertToItem`, private): a new `luggage` item; its tag is a copy of `ItemTag` (or empty) with the inventory written in (`writeToNBT`); a custom name on the mob becomes the item's custom name. Always has a tag, even when empty: this matters to the drop handler.
+- Item to mob (`restoreFromStack`, public, called by the item's use): reads the inventory from the stack tag; when it holds more than 27 slots the mob becomes special; keeps the rest of the tag (minus `size` and `Items`) as `ItemTag` (null when nothing is left); a custom name on the stack becomes the mob's name.
+- Round trip: contents, the extra tag and the name survive a mob-to-item-to-mob cycle. The special form survives too, from the inventory size.
+
+## Screen
+
+### screen (GuiLuggage, ContainerLuggage)
+- The screen opens on the server through the GUI handler (case `luggage`): the entity with the id sent is looked up in the world; if it is a luggage the container is made, else no screen.
+- Container (`ContainerLuggage`): the mob's inventory as a grid of 9 columns at (8, 18); the player's inventory at y 85 (normal, 27 slots) or y 139 (special, 54 slots). The player's hotbar follows the inventory grid (base's helper).
+- Valid for the player while the mob is alive and the player is within 8 blocks (`func_75145_c`).
+- Screen size: width 176; height 167 (normal, 3 rows) or 221 (special, 6 rows).
+- Title: the mob's custom name if it has one, else the lang key `openblocks.gui.luggage` (the lang text is in the jar's `en_US.lang`, not read here; base copies it).
+- Server decides every slot change; the client draws. No extra buttons, no tabs.
+
+## Model and renderers
+
+### model (ModelLuggage)
+- Texture size 128 x 64. Coordinates in 1/16 block; the model origin is the mob's feet.
+- Body: box 16 x 7 x 8 at (-8, 0, -4) from the point (0, 13, 0), texture offset (0, 0).
+- Lid: box 16 x 2 x 8 at (-8, -2, -8) from the point (0, 13, 4), texture offset (0, 23). Its pitch while walking: `min(0, cos(walk * 0.6662) * 1.4 * speed)`, so the lid only lifts, never drops below the body.
+- Legs: a 1 x 4 x 1 box, texture offset (0, 41), drawn 21 times: x from -6 to 6 in steps of 2 and z from -2 to 2 in steps of 2 (a 7 x 3 grid) at height 20. Each leg's pitch is `cos(walk + x * z * 0.6662) * 1.4 * speed`.
+- Mirror flag set on all three parts (`field_78809_i`: true), no other rotation.
+
+### entity renderer (EntityLuggageRenderer)
+- Shadow radius 0.5. Model: the luggage model above.
+- Texture: `openblocks:textures/models/luggage.png` normal, `luggage_special.png` special.
+- Special form, pass 1 only when special and the mob has an owner name (`func_152113_b`, name not checked): draws the creeper armour texture `textures/entity/creeper/creeper_armor.png` over the body with the model again, scrolled by `age * 0.01` in x and y, grey 0.5 colour, additive blend, lighting off. Pass 2 restores the state. Other passes: none.
+- Tint of the body when special: see the special form.
+- No extra render passes (`func_77035_b` returns -1).
+
+### item renderer (ItemRendererLuggage)
+- Draws every item type (handle and helper both true): the mob model in the item's place, translated by 0.5 in x and z, with a fresh mob whose inventory is cleared to 27 slots and then read from the stack's tag. The lightmap is turned off after the draw.
+- So the item never has a flat icon: it is the 3D bag in every place (hand, slot, ground).
+- The special look of the item depends on the size its tag gives after the read (not checked here: the inventory's read is not in this dump).
+
+## AI
+
+### follow owner (vanilla task, priority 2)
+- `EntityAIFollowOwner(this, moveSpeed, 10.0F, 2.0F)`: the arguments give a start distance of 10 blocks and a stop distance of 2 blocks, at the mob's AI move speed (0.7).
+- The task is vanilla 1.7.10 (`EntityAIFollowOwner`, not in this dump): its teleport to the owner when far is not checked here. Open question 2.
+
+### swim (vanilla task, priority 1)
+- `EntityAISwimming`: floats in water. Vanilla, nothing to port beyond the task.
+
+### collect items (`EntityAICollectItem`, priority 3, `luggage/collect`)
+- Starts only when the navigator is idle (no path).
+- Search: the luggage's box grown by 1 and then by 10 on each side, so 11 blocks each way (a 23 x 23 x 23 region, bounded).
+- Candidates: an item entity that is alive, on the ground (`onGround`), not in water, and that the inventory takes at least part of (`testInventoryInsertion > 0`). The closest wins; the first found wins a tie.
+- Moves to the item's position at path speed 0.4.
+- Continues while the luggage is alive, its path is not idle and the target is alive.
+- Each tick within 1.0 block of the target (server only): inserts the item's stack into the inventory (`insertItemIntoInventory`, partial inserts allowed; the rest stays on the ground). When anything went in: a sound if more than 15 ticks passed since the last one (`openblocks:luggage.eat.food` for food, `openblocks:luggage.eat.item` otherwise; volume 0.5; pitch 1.0 + random * 0.2), then `lastSound` is reset to 0. When the stack is empty the item entity is removed.
+- Stop: the path stops and the target clears.
+- Takes any item, including other players' drops and another luggage item (a luggage can hold a luggage). Bounded: one search per tick, 23^3 region.
+
+## Drop handler (`LuggageDropHandler`, only when the item exists)
+
+- A dropped item whose stack is a luggage with a tag (`hasTagCompound`) is made invulnerable on joining the world (`EntityUtils.setEntityInvulnerable(entity, true)`): fire, lava and explosions do not hurt it.
+- When it would expire (the default 6000 ticks, `ItemExpireEvent`), the same stacks get 19880127 extra ticks and the expiry is cancelled. Each expiry adds another 19880127 ticks (about 11.5 days at 20 ticks a second): effectively never.
+- A new luggage from a recipe has no tag, so it expires like any item. Any luggage made from a mob has a tag (the item form always writes one), so it is kept.
+- Port: the invulnerable flag is set (host `entity_set_invulnerable`). The join check has no engine hook (see Hooks). The expiry cannot be cancelled or extended (`item_expire` only listens). Gap: follow-up to horizon.
+
+## Recipes
+
+| Output | Config.java | Inputs |
+|---|---|---|
+| luggage x1 | 653-654 | shaped `sds / scs / sss`: `c:rods/wooden`, `c:gems/diamond`, `c:chests/wooden` |
+
+The mob has no recipe. Its item is the only way to get it (and the mob's spawn is by the item only).
+
+## Hazards
+
+- Lightning makes the mob special and never reverts. Classic, kept.
+- The mob cannot be killed by damage or by lightning's damage; the only exits are the sneak pick (to the item) and whatever removes entities outside damage (void, `/kill`: not checked). Not a dupe: an unpicked mob keeps its contents.
+- Creative middle-click gives a copy of the contents while the mob keeps them. Creative only, as vanilla's entity pick. Not a survival dupe; the conductor should know.
+- Items are held by any luggage in range: other players' drops end up inside the bag. Classic, kept.
+- Luggage placed on a block in the way is not checked: it is spawned in place (classic, kept).
+- The collect search, the follow task and the lightning are all bounded; no recursion; nested luggage is data, not a loop.
+
+## Hooks and engine features (`make hook-find`)
+
+| Need | Hook or host call |
+|---|---|
+| Entity kind with goals (follow, swim, collect) | `entity_part_with_state` (registrar: each mob keeps its own `P::Data`), its `register_goals` |
+| Goal add and remove | `mob_add_goal`, `mob_remove_goal` (host) |
+| Persistence (never despawn) | `mob_set_persistence_required` (host; cannot clear) |
+| Invulnerable, no damage | `living_incoming_damage` (hook server cancel) for the damage; `living_set_health` (host) |
+| Invulnerable item (drop protection) | `entity_set_invulnerable` (host, on the item entity) |
+| Lightning on the mob | `entity_struck_by_lightning` (hook server cancel; before the bolt hits) |
+| Right click on the mob | `entity_interact` (hook both replace), `entity_interact_specific` (hook server cancel, with the point) |
+| Name tag passes through | the same hook: returns without handling when the held item is a name tag |
+| Open the screen on the mob | `player_open_mod_menu` (host, with the mob's id), `player_back_mod_menu_slots` (for storage that is not a block entity) |
+| Entity's inventory slots | `entity_container_size` (host ItemsBackend) |
+| Sneak state of the player | `entity_is_shift_key_down` (host), `player_set_sneaking` (host, not needed) |
+| Put the item in the player's inventory | the item's own add and the player's inventory host (not checked: name not in this dump) |
+| Item right click in the air | `use_item` (item part) |
+| Spawn the mob from the item | `level_spawn_entity` (host) |
+| Owner of the mob | `living_owner` (host read) only; no set. Gap, see below |
+| Tame flag | `living_set_tamed` (host) |
+| Sounds on each step | `entity_footstep` (hook client cancel, play a replacement) |
+| Pickup particles | `level_send_particles` (host) |
+| Item stack from the mob (middle click) | `entity_pick_result` (host) |
+| Stack's tag (the item's extra data) | the item's data components (engine) |
+| Entity save and load of mod data | `entity_part_with_state` (typed state saved with the entity; the save hook name not checked) |
+| Entity renderer and layers (the creeper overlay) | `register_entity_renderers` (client), `register_entity_layers` (client), `living_model_posed` (client) |
+| Item model (draw the mob in the item's place) | `register_special_model_renderer` (client) |
+| Item entity expiry | `item_expire` (listen only: cannot cancel or extend). Gap |
+| Item joins the world | no hook found: `make hook-find` "item join" gave nothing. Gap |
+
+Gaps (follow-ups to horizon):
+1. Item expiry: cancel it or extend the item's lifetime (the `ItemExpireEvent` cancel and extra life). The drop handler needs it.
+2. Item join: a hook when a dropped item enters the level, to set its invulnerable flag at once.
+3. Owner set: a host call to set a tameable's owner (`living_owner` is read only). The item sets the owner on spawn.
+
+## Names not checked (not in `openblocks.names.md`)
+
+Not read by name here; the port uses the behaviour, and the names are checked before a ticket codes them:
+- `func_70657_f(0.0F)`, `func_110163_bv()`, `func_70903_f(true)`, `func_70661_as` flag setters, `func_152115_b` (owner set), `func_152113_b` (owner read), `func_94057_bL` / `func_94058_c` (custom name read and write), `func_82837_s` / `func_82833_r` (item name).
+- `func_85032_ar` (returns true: read as invulnerable), `func_70650_aV` and `func_70692_ba` (no-despawn pair).
+- `func_70042_X` (mount height 0.825).
+- `ItemDistribution.testInventoryInsertion` and `insertItemIntoInventory`, `GenericInventory.readFromNBT` / `writeToNBT` (the `size` and `Items` keys: read from the code that removes them, the library is not in this dump).
+- Vanilla sounds `random.pop`, `random.chestopen`, and the particle `portal` (their port ids are not in the table).
+- The follow task's teleport (vanilla class).
+
+## For base
+
+Shared files that base owns (the data tickets do not edit them):
+- `en_us.json`: `luggage` display name (the lang text of the jar's `en_US.lang`, base copies it); the screen title key `openblocks.gui.luggage`; the mob's name "Luggage" (the registry name; the display text from the lang, not read here).
+- Creative tab OpenBlocks: the item `luggage` (one entry, stack size 1).
+- `mods/openblocks/asset-map.json`: textures `luggage.png`, `luggage_special.png`, `textures/entity/creeper/creeper_armor.png` (vanilla path, the port's copy), the item's own texture (the default name `luggage`, not checked in the jar), and the sounds `openblocks:luggage.walk`, `openblocks:luggage.eat.food`, `openblocks:luggage.eat.item`.
+- Tags: the recipe's inputs use `c:rods/wooden`, `c:gems/diamond`, `c:chests/wooden` (base's tag rules).
+
+## Open questions
+
+1. `func_70903_f(true)` in the constructor: if it is the tameable's sit setter, the vanilla follow task does not run while sitting, which would stop the following the mob is meant to do. Check the vanilla name before the follow task is coded; the port follows its owner by the vanilla rule.
+2. The follow task's teleport: vanilla 1.7.10 `EntityAIFollowOwner` is not in this dump. Its distance and teleport rule is "not checked"; the port states it after checking the vanilla class.
+3. Sound and particle ids: the port's ids for `random.pop`, `random.chestopen` and `portal` are base's choice.
+4. The item's special look (inventory size from the stack tag): depends on `GenericInventory.readFromNBT`, not in this dump.
+
 ### machines
 
 # OpenBlocks: group `machines` (part machines)
@@ -816,7 +1197,7 @@ Common to the five: a block entity that ticks on the server, a sided item and XP
   - both sides: the entities in the block's box grown 3 blocks on every side (`getEntitiesWithinAABB`) that pass the selector: an item projectile that is not rising (`motionY < 0.01`), an item the inventory can take (`testInventoryInsertion > 0`), an XP orb while the tank has space (`getSpace() > 0`). For each one, at centre distance `d` from the block centre:
     - `d < 1.1`: collect (below).
     - otherwise, while `1 - d/15 > 0`: the entity's velocity gains (dx/d, dy/d, dz/d) x (1 - d/15)^2 x (0.05 horizontal, 0.2 vertical). The pull is strongest near the block and fades to nothing at 15 blocks, but only entities inside the 3-block box are pulled at all.
-  - server only: collect at `d < 1.1`. An item: a copy goes into the inventory (`insertItemIntoInventory`); the entity is removed when the copy is empty, otherwise its stack is set to the rest. An XP orb (only while the tank has space): `xpToLiquidRatio(orb value)` mB is filled into the tank (`fill`, true) and the orb is removed. The fill's return value is not read, so a partly full tank takes the whole orb and the rest is lost (a loss of XP, not a duplication; see Hazards).
+  - server only: collect at `d < 1.1`. An item: a copy goes into the inventory (`insertItemIntoInventory`); the entity is removed when the copy is empty, otherwise its stack is set to the rest. An XP orb (only while the tank has space): `xpToLiquidRatio(orb value)` mB is filled into the tank (`fill`, true) and the orb is removed. The fill's return value is read: a partly full tank takes what fits, and the orb stays in the world with the points that did not fit (never lost; decided, see Open questions).
 - Output, server only, every 10 game ticks (`ticks % 10 == 0`): if the tank needs a neighbour update, update it; distribute 50 mB of xpJuice to the tank's neighbours on the XP output faces; then move the first non-empty inventory slot (lowest index) into one item-output neighbour: the output faces are shuffled, the first that takes items gets up to 64 of the slot's stack (`moveItemInto` 64). One slot per 10 ticks. The block syncs when this tick ran or when an item or orb was taken.
 - Disable: sneak plus right click with an empty held item (`player.isSneaking` and the main hand empty) toggles `vacuumDisabled`. Nothing else happens; the state is not shown to other players except through the synced flag. A disabled hopper does nothing in its tick (no pull, no collect, no output, no particle).
 - Sounds: none. Particles: "portal" (client, per tick, above).
@@ -825,7 +1206,7 @@ Common to the five: a block entity that ticks on the server, a sided item and XP
 - Renderer `TileEntityVacuumHopperRenderer`: texture `openblocks:textures/models/vacuumhopper.png` (the model's texture is 64 x 32). Draws the body at (x + 0.5, y + 1, z + 0.5), rotated 180 degrees about x (so the model is upside down in the world space). Model `ModelVacuumHopper`: the body is an 8 x 8 x 8 cube (`middle`, -4 to 4) at y 8. Six valve stacks, one per face, drawn only where the face is on a side set: a base plate (5 x 1 x 5, `output2`) and a 3 x 3 x 3 valve cap, which is `outputBoth` when the face is both an item and an XP output, `outputItems` for items only, `outputXP` for XP only. Face rotations: UP none, DOWN 180 degrees x, EAST 90 degrees z, WEST -90 z, NORTH -90 x, SOUTH 90 x. So the valves follow the GUI's side settings live.
 - Recipe (Config 459-461): shapeless, 1 vacuumhopper from `minecraft:hopper` (field `field_150438_bZ`), `minecraft:obsidian` (`field_150343_Z`), `minecraft:ender_eye` (`field_151061_bv`).
 - Settings: none of its own. The pull, the 3-block box, the 1.1 collect distance, the 15 fade, the 10-tick output, the 50 mB, the 64 items and the 5-level tank are constants in the Java (not in `Config`). The XP conversion is `Config.xpToLiquidRatio` (xp.md).
-- Hazards: an XP orb is removed even when the tank takes only part of it (the fill's result is not read): XP is lost at a full tank, never made. The entity selector accepts an item projectile that is falling; the rising ones pass (the world group's cannon leaves its flying items alone).
+- Hazards: a partly full tank takes only what fits; the orb keeps the points left over (decided: never lost, never made). The entity selector accepts an item projectile that is falling; the rising ones pass (the world group's cannon leaves its flying items alone).
 
 ### xpbottler
 - Block `BlockXPBottler` (extends `OpenBlock`), block entity `TileEntityXPBottler` (inventory provider, GUI, configurable slots, neighbour-aware). Registry name `xpbottler`, field `OpenBlocks.Blocks.xpBottler`, texture name `xpbottler_front`.
@@ -850,7 +1231,7 @@ Common to the five: a block entity that ticks on the server, a sided item and XP
 - Material anvil (`field_151574_g`). Sound: anvil step (`field_149788_p`). Rotation: two directions (`TWO_DIRECTIONS`). Render mode TESR only: the block is drawn by its entity's model. Not opaque (`func_149662_c` false); not a full-cube light blocker (`func_149747_d` false: no side is solid). Default block bounds (the block class sets none; the port's box is the model's box, not checked).
 - Model `ModelAutoAnvil` (texture `openblocks:textures/models/autoanvil.png`, 128 x 32): four stacked parts, always all drawn: base 16 x 6 x 10 at y 0, neck 8 x 5 x 4 at y 6, top 10 x 1 x 8 at y 11, cap 14 x 4 x 12 at y 12. The renderer moves it up 1 block and centres it, turns it 180 degrees about x, then rotates it by minus the block's orientation about y. No state changes the shape.
 - Inventory: 3 slots. Slot 0 (tool): accepts a damageable item (the method `func_77616_k`; its name is not in the names table, not checked) or the item `field_151134_bR` (enchanted book per names table). Slot 1 (modifier): any item. Slot 2 (output): not accepted from outside (`func_94041_b` false for slot 2). Container: tool at (14, 40), modifier at (56, 40), output at (110, 40), all restricted slots; the player inventory from y 93; GUI 176 x 175.
-- GUI: decorative hammer sprite at (80, 34) and plus sprite at (36, 41); a tank bar at (140, 30), 17 x 37, capacity `TANK_CAPACITY`. Four tabs, one per auto flag: tool (diamond pickaxe item, blue, label `openblocks.gui.autoextract`), modifier (enchanted book, lightblue, `openblocks.gui.autoextract`), output (green, a diamond pickaxe with fortune 1, `openblocks.gui.autoeject`), xp (yellow, bucket item `field_151133_ar`, `openblocks.gui.autodrink`). The Java's comment in that tab names an axe; the item in code is `field_151046_w`, which the names table gives as diamond pickaxe: follow the table, see Open questions. Each tab has a six-face side selector.
+- GUI: decorative hammer sprite at (80, 34) and plus sprite at (36, 41); a tank bar at (140, 30), 17 x 37, capacity `TANK_CAPACITY`. Four tabs, one per auto flag: tool (diamond pickaxe item, blue, label `openblocks.gui.autoextract`), modifier (enchanted book, lightblue, `openblocks.gui.autoextract`), output (green, a diamond pickaxe with fortune 1, `openblocks.gui.autoeject`), xp (yellow, bucket item `field_151133_ar`, `openblocks.gui.autodrink`). The Java's comment in that tab names an axe; the item in code is `field_151046_w`, the diamond pickaxe (decided, see Open questions). Each tab has a six-face side selector.
 - Fluid: xpJuice only, one tank. Capacity `TANK_CAPACITY` = `xpToLiquidRatio(getExperienceForLevel(45))`: level 45 is 2490 points by the formula of xp.md (3.5 L^2 - 151.5 L + 2220, level above 30), so 49 800 mB. That is computed from xp.md's formula, not read from the library.
 - Each server tick (not on the client):
   - xp flag set: if the tank needs a neighbour update, update it; fill 100 mB per tick from the neighbours on the XP side faces (`fillFromSides` 100).
@@ -858,7 +1239,7 @@ Common to the five: a block entity that ticks on the server, a sided item and XP
   - tool flag set and slot 0 empty: pull one item from one neighbour on the tool faces into slot 0.
   - modifier flag set: pull one item from one neighbour on the modifier faces into slot 1 (no empty check in the Java; the library's stacking is not read).
   - repair: a counter starts at 40 (`TOTAL_COOLDOWN`) and goes down by one every tick; when it is below zero (and the counter is decremented whether or not the output is full), if slot 2 is empty: `repairItem`. It resets to 40.
-  - `repairItem`: a vanilla-anvil helper (`VanillaAnvilLogic`, not read here) takes the tool in slot 0 and the modifier in slot 1 and gives an output and a level cost. The XP cost is `getExperienceForLevel(levelCost)` converted to mB (`xpToLiquidRatio`). Only if the tank holds exactly that amount (`drain(amount, false)` equal to the cost) is it drained; then the modifier count drops by the helper's modifier cost (a cost of 0 clears the modifier slot), slot 0 is cleared and the output goes to slot 2, with the sound `random.anvil_use` (volume 0.3, pitch 1.0). A short tank does nothing: the tool stays.
+  - `repairItem`: the anvil result is the port's own pure Rust (`anvil_result`, the autoanvil ticket) from vanilla's rules of today: repair by material, two items joined (enchantments merged), enchanted book, prior-work penalty. It takes the tool in slot 0 and the modifier in slot 1 and gives an output, a level cost and a modifier cost. Other mods get the same result through `anvil_update_server`. The XP cost is `getExperienceForLevel(levelCost)` converted to mB (`xpToLiquidRatio`). Only if the tank holds exactly that amount (`drain(amount, false)` equal to the cost) is it drained; then the modifier count drops by the helper's modifier cost (a cost of 0 clears the modifier slot), slot 0 is cleared and the output goes to slot 2, with the sound `random.anvil_use` (volume 0.3, pitch 1.0). A short tank does nothing: the tool stays.
   - the tank is synced when it changed.
 - Sides: four `SyncableSides` (tool, modifier, output, xp) and four auto flags (`AutoSlots` tool, modifier, output, xp). Starting values not set in the constructor (not checked).
 - Saved: the inventory only (3 slots), as in the other machines here; the tank, the sides, the flags and the repair counter are not written by this class (base save not checked). The port must save all of them.
@@ -890,8 +1271,61 @@ Common to the five: a block entity that ticks on the server, a sided item and XP
 - Settings: none of its own. The 80 mB per tick fill, the 1-to-30 slider and the 3-block book reach are constants in the Java.
 - Hazards: `changeLevel` takes any int (no clamp); a target above 30 needs an XP amount above the tank's size and never enchants (no crash; the port clamps it to 1..30, the slider's range, see Open questions).
 
+
 ### sprinkler
-(to write next)
+- Block `BlockSprinkler` (extends `OpenBlock`), block entity `TileEntitySprinkler` (inventory provider, GUI, neighbour-aware). Registry name `sprinkler`, field `OpenBlocks.Blocks.sprinkler`.
+- Material water (`field_151586_h`). Rotation: two directions (`TWO_DIRECTIONS`). Render mode TESR only (the model is drawn by the entity). Not opaque. Not replaceable (`isReplaceable` false). Placeable only on the top of a solid block (`isOnTopOfSolidBlock` on the side it is placed against).
+- Shape: the box is 0.3 to 0.7 across, 0 to 0.3 tall, 0 to 1 long, turned by the block's orientation (collision and selection both).
+- Model `ModelSprinkler` (texture `openblocks:textures/models/sprinkler.png`, 64 x 32): two side rails (1 x 1 x 12 at x -2 and x 2, y 14), two end caps (6 x 3 x 1 at y 13, z -7 and z 6) and the spray bar (1 x 1 x 12 at y 15.5, y offset -2.3). The spray bar turns about z by 30 degrees times the spray direction: `sin(ticks x 0.02)` while it is enabled, 0 when not (a swing of about 314 ticks, once per cycle). The renderer turns the model by minus the block's orientation about y.
+- Tank: one tank of `Config.sprinklerInternalTank` (50 mB), fluids water and xpJuice (the first one put in sets the fluid). It fills from the block below only (`fillFromSide` DOWN) and only when empty (`fluid <= 0`), with the neighbour update flag handled first. `canDrain` is false (no pipe takes from it). The GUI has no tank bar (see Screen).
+- Inventory: 9 slots (`TileEntityInventory` "sprinkler", 9), for bonemeal. Container: a 3 x 3 grid at (62, 18), the player inventory from y 85; GUI 176 x 167, a stock `BaseGuiContainer` with no extra component (`GuiSprinkler` has no customisation).
+- No side settings: the sprinkler has no `SyncableSides` (the only inputs are the fill from below and the bonemeal in the inventory).
+- Each game tick (both sides, after the tick of the water and bonemeal checks):
+  - if the tank is empty: fill it from below (above).
+  - every `sprinklerBonemealConsumeRate` (600) ticks: if a bonemeal (dye, metadata 15) is in the inventory, one is taken (`consumeFirstInventoryItem`) and `hasBonemeal` is set; otherwise not.
+  - every `sprinklerWaterConsumeRate` (20) ticks: one mB is drained (`drain(1, true)`) and the sprinkler is enabled if that drained something, else disabled; syncs.
+  - the counter `ticks` goes up by one every tick (it drives the spray swing).
+  - if enabled: the client draws the spray; the server runs `attemptFertilize`.
+- Spray (client only, while enabled, the tank holds fluid and the particle setting is 0 to 2): the fill factor `SPRINKER_MOD` = 1, 5 or 20 for particle settings 0, 1, 2 (a spray only on ticks divisible by it), the spacing `SPRINKER_DELTA` = 0.2, 0.25, 0.5 along the nozzle from -0.5 to 0.5 blocks; each jet has velocity 0.35 up, a forward push by `sin(25 x spray direction)` and a side scatter of `sin(25 degrees x (random - 0.5))`; the spawned particle is `FXLiquidSpray` (an `EntityFX`, the tank's fluid as its sprite, scale 0.3, gravity 0.7). Setting 3 draws nothing.
+- Fertilise (server only, enabled, each tick): chance 1 in `sprinklerFertilizeChance` (500), or 1 in `sprinklerBonemealFertizizeChance` (200) while bonemeal is set (`hasBonemeal`). When it hits: a random x and z within `sprinklerEffectiveRange` (4: the 9 x 9 square centred on the sprinkler, drawn with `nextInt(2r + 1) - r`), and for y from the sprinkler's y - 1 to y + 1 a bonemeal application (`ItemDye.applyBonemeal` on a copy, by a fake player from the pool); it stops at the first cell that takes it. The bonemeal in the inventory is not used up by a fertilise, only by the 600-tick consume.
+- Saved: the inventory only (9 slots, the bonemeal), as in the other machines here. The tank, the flags (`enabled`, the one flag of `Flags`), the tick counter and `hasBonemeal` are synced fields this class does not write (base save not checked). Loss of the enabled flag or the tank on reload would only cost a tick of spray; the port saves them all anyway.
+- Redstone: none read. Neighbour change sets the tank update flag only.
+- Recipe (Config 442-445): shaped, 1 sprinkler from `"ifi"/"iri"/"ifi"`, `i` = `c:ingots/iron`, `f` = `minecraft:iron_bars` (`field_150411_aY`), `r` = `minecraft:redstone_torch` (`field_150429_aA`).
+- Settings (Config, from base's table): `sprinkler/fertilizeChance` (500), `sprinkler/bonemealFertilizeChance` (200), `sprinkler/effectiveRange` (4), `sprinkler/internalTankCapacity` (50 mB, not online-modifiable), `sprinkler/bonemealConsumeRate` (600), `sprinkler/waterConsumeRate` (20).
+- Hazards: a rate of 0 means never (the periodic step never runs: no bonemeal taken, no water drained, the enabled flag keeps its last value); a fertilise chance of 0 means never (decided, no division). A negative effective range breaks the random draw, so the port clamps it to at least 0.
+
+## For base
+- Display names: the jar's own, from `assets/openblocks/lang/en_US.lang`, for the five blocks (`vacuumhopper`, `xpbottler`, `autoanvil`, `autoenchantmenttable`, `sprinkler`), copied by `base-content`. Screen titles and tab labels are the jar's keys used here: `openblocks.gui.vacuumhopper`, `openblocks.gui.item_outputs`, `openblocks.gui.xp_outputs`, `openblocks.gui.autoextract`, `openblocks.gui.autoeject`, `openblocks.gui.autodrink`, `openblocks.gui.max_level`. No name is made up.
+- Creative tab: the five blocks in the OpenBlocks tab; base picks the place.
+- Mining (base's tag files): vacuumhopper, xpbottler and autoenchantmenttable (rock) and autoanvil (anvil material) need a pickaxe; sprinkler (water material) needs no tool.
+- Textures in `mods/openblocks/asset-map.json`: `openblocks:textures/models/vacuumhopper.png` (64 x 32), `openblocks:textures/models/autoanvil.png` (128 x 32), `openblocks:textures/models/sprinkler.png` (64 x 32); the XP bottler faces `openblocks:xpbottler_front`, `_top`, `_sides`, `_bottom`, `_back`; the table faces `openblocks:autoenchantmenttable_top` and `_bottom` (its four sides: the jar's file name, not checked here). The enchanting book is vanilla's `textures/entity/enchanting_table_book.png`. The sprinkler's spray uses the tank fluid's own sprite (water or xpJuice, from `xp-juice`).
+- GUI backgrounds: the jar's own GUI texture files for the four machine screens (names not checked here); the sprinkler uses the stock container background.
+- Sounds in `asset-map.json`: `openblocks:bottler.signal` (xpbottler, volume 0.5, pitch 0.8); vanilla `random.anvil_use` (autoanvil, volume 0.3, pitch 1.0); the anvil step (autoanvil block, vanilla).
+- Tab icons are vanilla items (diamond pickaxe, enchanted book, bucket, glass bottle, XP bottle, chest): no texture file.
+- Particles: vanilla `portal` (vacuumhopper, client) and `enchantmenttable` (autoenchantmenttable, client); the sprinkler's spray is `FXLiquidSpray`, client only.
+
+## Registry (summary)
+
+5 blocks, 0 items, 5 GUIs (four custom, one stock), 5 recipes (vacuumhopper shapeless; xpbottler, autoanvil, autoenchantmenttable and sprinkler shaped), 5 block entities, 4 renderers (vacuumhopper, autoanvil, autoenchantmenttable, sprinkler), 0 entities.
+
+## Hazards (summary)
+
+- Vacuum hopper: a partly full tank takes what fits; the orb keeps its leftover points.
+- Sprinkler: a rate of 0 and a fertilise chance of 0 mean never; the effective range is clamped to 0 or more.
+- Auto enchanting table: the target level is clamped to 1 to 30 on the server.
+- Auto anvil: a short tank does nothing (the tool stays); the anvil result is the port's own rule, not the library's.
+- Saves: each block saves every synced field it has (tank, sides, flags, counters), not only its inventory.
+- Freezes: the vacuum pull is bounded (3-block box, collect at 1.1, pull fades to 0 at 15) and its output is one slot per 10 ticks; no loop is unbounded.
+
+## Hooks (summary)
+
+Block entities and blocks: `block_entity_tick`, `block_entity_client_tick`, `block_entity_submit`, `level_entities_in`, `experience_orbs`, `entity_inside` (vacuumhopper), `fluid_tank_insert`, `fluid_tank_extract`, `fluid_tank_capacity`, `declare_fluid`, `block_fluids`, `container_insert`, `container_kind_space`, `item_container_extract`, `can_place_item` (sprinkler), `level_bone_meal` and `fake_player` (sprinkler), `play_sound` and `level_level_event` (xpbottler, autoanvil), `client_particle_added` and `particle_key` (vacuumhopper, autoenchantmenttable), `player_is_secondary_use_active` (vacuumhopper sneak toggle), `anvil_update_server` (autoanvil's result, given to other mods), `item_resource_enchant_randomly` (autoenchantmenttable's roll). The engine's `anvil_update` and `anvil_update_client` exist (`make hook-find`).
+
+## Open questions
+
+Decided here (the conductor's answers, written in the sections above): the tool item `field_151046_w` is the diamond pickaxe; the auto enchanting table's level is clamped to 1..30; vacuumed XP that does not fit stays as an orb with its leftover points; a sprinkler rate of 0 and a chance of 0 mean never; the anvil result and level cost are pure Rust from vanilla's rules of today, given to other mods by `anvil_update_server`; enchanting rolls with `item_resource_enchant_randomly` (the hook-find neighbour `enchant_item` is the event, not the roll).
+
+Still open (checked in the tickets, not here): the starting values of the side sets and auto flags (the content or block entity ticket reads the constructors); the XP points of levels 30 and 45 and the tank sizes come from xp.md's formula and are checked when `xp-juice` lands; the exact vanilla numbers for the anvil's repair share and enchantment merge (the autoanvil pure ticket checks them against vanilla's current rules).
 
 ### paint
 
@@ -1157,16 +1591,16 @@ Class `openblocks.common.block.BlockTarget` (registered `target`, tile entity `T
 - Arrows on a close (power drops or rises): `dropArrowsAsItems` runs a fake player over the arrows in a 1.1 box around the block: each arrow collides with it (so the player collects it), and all of the fake player's stacks drop at the block. An arrow whose collision throws drops as an arrow item (`Items.field_151032_g`, count = the failures). The collision is the fake player's pickup; the port uses the fake-player hook (`fake_player`).
 - Input runs out (power drops): enabled goes false at once; strength is kept until its 10 ticks run out. Output full and store full: none.
 - Recipe (`Config.java` 418): `www / www / s s`, w = wool of any colour (`Blocks.field_150325_L`, shaped: tag `minecraft:wool`), s = `c:rods/wooden`. 6 wool, 2 sticks.
-- Bug to fix (policy: desync): `lastEntityHit` is one field of the one `BlockTarget` shared by every target in the world, so an arrow counted on one target counts on the next. The port keeps the last hit per block position and entity, and keeps the two-collision rule.
+- Bug to fix (policy: desync): `lastEntityHit` is one field of the one `BlockTarget` shared by every target in the world, so an arrow counted on one target counts on the next. The port keeps its last hit per block position, and keeps the two-collision rule.
 
-### beartrap
+### bear_trap
 
-Class `openblocks.common.block.BlockBearTrap` (registered `beartrap`, tile entity `TileEntityBearTrap`). Material `rock` (`Material.field_151576_e`). Not opaque, not a normal cube.
+Class `openblocks.common.block.BlockBearTrap` (registered `bear_trap`, tile entity `TileEntityBearTrap`). Material `rock` (`Material.field_151576_e`). Not opaque, not a normal cube.
 
 - Placement: `canPlaceBlockOnSide` = on top of a solid block; surface DOWN; rotation `TWO_DIRECTIONS`; `TESR_ONLY`.
 - Shape: outline 0.1 to 0.9 in x and z, 0 to 0.4 high (`func_149719_a`). Collision box (`func_149668_a`): the whole top, 1 by 0.1 by 1 (y 0 to 0.1), so a mob walks onto it.
 - Closing: `onEntityCollidedWithBlock` (`func_149670_a`) calls `TileEntityBearTrap.onEntityCollided`: an `EntityCreature` (mobs only; players and other entities pass) closes the trap if it is not locked, not shut already, and `tickSinceOpened > 15` (OPENING_ANIMATION_TIME). Closing records the mob's UUID in `trappedEntity`, sets `isShut`, plays `openblocks:beartrap.close` (volume 0.5, pitch 1.0) and notifies neighbours.
-- Holding: every server tick the trapped mob (found by UUID; the cache is kept until the UUID changes) is pinned to (x + 0.5, y, z + 0.5) with fall distance and velocity zeroed (`immobilizeEntity`, the move fields are set to the same spot). If the mob is gone (dead, or not in the loaded entity list) the trap opens. The loaded-list scan runs only when the cache misses.
+- Holding: every server tick the trapped mob (found by UUID; the cache is kept until the UUID changes) is put at (x + 0.5, y, z + 0.5) with `entity_teleport_to` and its velocity zeroed with `entity_set_velocity` (`immobilizeEntity`; the fall distance is zeroed too). If the mob is gone (dead, or not in the loaded entity list) the trap opens. The loaded-list scan runs only when the cache misses.
 - Opening: right-click on the trap opens it (`open`: clears `trappedEntity`, sets not shut, plays `openblocks:beartrap.open` at 0.5, 1.0, notifies). Redstone power locks it open: `updateRedstone` on neighbour change and on add sets `isLocked` to the power state and opens the trap when powered. A locked trap does not close.
 - Comparator out: `hasComparatorInputOverride` true; level = 1 + the trapped mob's `field_70168_am` ordinal (its creature attribute; the field's name is not checked), or 0 when empty. No redstone power out.
 - Jaw animation (`ModelBearTrap.renderAll(shut, ticksSinceOpened)`): the jaws sit at 1.4 radians when shut; while open they go to `max(0, 1.4 - ticks / 15)`, so they open over 15 ticks. In the inventory they draw open (`renderAll(false, 15)`). `ticksSinceOpened` counts up every tick and resets when the flags change to open on the client (sync listener).
@@ -1179,23 +1613,21 @@ Class `openblocks.common.block.BlockBearTrap` (registered `beartrap`, tile entit
 Class `openblocks.common.block.BlockVillageHighlighter` (registered `village_highlighter`, tile entity `TileEntityVillageHighlighter`, which extends `SyncedTileEntity` only and has no redstone input). Material `rock` (`Material.field_151576_e`).
 
 - Placement: rotation `FOUR_DIRECTIONS`; default placement (not overridden); `TESR_ONLY`. Not opaque.
-- Redstone out: `getSignalStrength` = 15 when a village it stands in can breed (`canVillagersBreed`: villagers < 0.35 times the doors), else 0; weak and strong (`func_149709_b`, `func_149748_c`). No input from redstone: the block only reads the world.
-- Village scan: every 10 server ticks (`getTicks % 10 == 0`) it looks at each village in the world's village list (`field_72982_D`) that contains its position (`func_75570_a`, the containment test; name not checked). For each, 7 values are stored: the village radius (`func_75568_b`), its centre x, y, z relative to the block, its door count (`func_75567_c`), its villager count (`func_75562_e`), and `System.identityHashCode(village)`. The values sync to clients every 10 ticks (`SyncableIntArray`, `sync()` each scan).
-- Block update: when `canVillagersBreed` changes, the block's neighbours update (`func_147459_d`), so comparators and wires next to it follow.
-- Render (client, `TileEntityVillageHighlighterRenderer`): only while the block is powered (`isPowered`). For each village in the data: a sphere of 1500 points at the village radius (point size 4, line width 10) in the colour `identityHashCode % 16777215` (its RGB), and a box 16 by 6 by 16 (x and z -8 to 8, y -3 to 3) at the village centre drawn as three line loops (floor, ceiling, and the vertical edges). The block itself draws `ModelVillage`: main 16 by 14 by 14 at y 2, step 4 by 1 by 2 at (0, 15, -8), roof 12 by 2 by 10 at y 0; texture `openblocks:textures/models/village.png`, 128 by 64.
+- Redstone out: 15 (weak and strong, `func_149709_b`, `func_149748_c`) while the block stands in a village (`level_is_village` at its own position), else 0. No input from redstone: the block only reads the world. When the in-village state changes, the block's neighbours update (`func_147459_d`), so comparators and wires next to it follow.
+- Village marking (the port's one difference): the game no longer keeps a village's centre, radius, doors or villagers, so the port reads no village records. Every 10 server ticks (`getTicks % 10 == 0`) the block checks the chunk sections around it, at most 9 by 5 by 9 sections (4 sections each way in x and z, 2 each way in y, centred on the block's own section). A section is marked when `level_is_village` says it is in a village. The marked section positions sync to clients with each scan (`SyncableIntArray`, `sync()`).
+- Render (client, `TileEntityVillageHighlighterRenderer`): only while the block is powered (`isPowered`). For each marked section, the outer edges of its box are drawn as thin boxes (the original's sphere and centre box are gone with the village records). One colour for every section: there is no village to colour by. The block itself draws `ModelVillage`: main 16 by 14 by 14 at y 2, step 4 by 1 by 2 at (0, 15, -8), roof 12 by 2 by 10 at y 0; texture `openblocks:textures/models/village.png`, 128 by 64.
 - View distance 65536 (squared, so 256 blocks); the render box grows 200 blocks each way (`getRenderBoundingBox`).
-- Input runs out and output full: none. Store full: the village list holds all villages it stands in (no cap).
+- Input runs out and output full: none. Store full: none; the marked list holds at most 405 sections (9 x 5 x 9).
 - Recipe (`Config.java` 496): `www / wew / ccc`, w = `minecraft:planks` (any planks), e = `minecraft:emerald` (`gemEmerald`, the emerald item `field_151166_bC`), c = `c:cobblestones`. 5 planks, 1 emerald, 3 cobblestone.
 - Not ported: `AdapterVillageHighlighter` (ComputerCraft peripheral; left out with `integration`).
-- Notes: the colour from `identityHashCode` changes between runs, so the port colours by the village's position (not a crash, a stability change, not a bug fix the policy asks for).
-- Gap: the engine gives only whether a point is in a village (`level_is_village`); it does not give a village's centre, radius, door or villager count. See the open questions.
+- The port's one difference: the highlighter marks chunk sections that `level_is_village` calls villages, and draws their outer edges, instead of one sphere and box per village; redstone 15 is still for standing in a village.
 
 ## Hooks needed (checked with `make hook-find`)
 
 - Redstone out, strong and weak: `block_signal` (block part, server listen), `analog_output` and `has_analog_output` (comparators, block part, server collect). Redstone in: `level_direct_signal_to`, `level_signal` (host), `is_signal_source`.
 - Neighbour update: `level_update_neighbors` (host). Tick for block entities: `block_entity_tick` (server listen), `block_entity_ticks`.
 - Arrow and mob collision with a block: `entity_inside` (block part, both collect). Projectile positions: `level_entities_in`, `level_ray_trace_entities` (host).
-- Pin a mob: `entity_position` (read), `entity_set_velocity` (write), `entity_move_by` and `entity_move_self` (offset moves, host). No absolute teleport-in-place write was found (see open questions).
+- Pin a mob: `entity_teleport_to` (the block centre), `entity_set_velocity` (zero), `entity_position` (read).
 - Fake player for arrow pickup: `fake_player` (host). Drop items: `level_item_entities` (read); spawn is the host's item drop.
 - Use: `use_without_item` (block part, server replace); `use_item_on_block` (cancel). Sneak check: `Player` state is read by the host (not searched).
 - Sounds: `level_play_sound` (host). Block-entity draw: `block_entity_submit` (client listen), `block_entity_render_bounding_box`, `block_entity_view_distance` (answers 256 blocks), `model_part` and `kept_model` (`BlockEntityDrawContext`) for the bear trap jaws and the target board.
@@ -1205,17 +1637,14 @@ Class `openblocks.common.block.BlockVillageHighlighter` (registered `village_hig
 
 ## Open questions
 
-1. Village records: no hook gives a village's centre, radius, doors or villagers (only `level_is_village`). Filed as `horizon: village records`. The highlighter cannot be complete until it exists.
-2. Absolute entity move: the bear trap pins a mob in place. Only offset moves (`entity_move_by`) and `entity_move_self` were found. Filed as `horizon: set an entity's position in place (no ties)` unless `entity_move_self` is enough.
-3. Line and quad drawing: the village sphere and box are lines. The `BlockEntityDrawContext` hooks found draw models, fluids and blocks; no line or quad primitive was found. Filed as `horizon: line primitive in block entity draw`.
-4. The bear trap's block entity: whether `SyncedTileEntity` saves its synced fields (`trappedEntity`, `isShut`, `isLocked`) in the save. Not checked; the port saves them.
-5. Test levels in `features.json` follow the scenario levels: L1 shape and placement, L3 behaviour, L4 redstone reaches a neighbour, L5 saves and syncs.
-6. The comparator's `field_70168_am` (the mob's creature attribute, an entity field not in `openblocks.names.md`) is not checked; the port reads the mob's attribute by its ordinal.
+1. The comparator's `field_70168_am` (the mob's creature attribute, an entity field not in `openblocks.names.md`) is not checked; the port reads the mob's attribute by its ordinal.
+2. The bear trap's block entity: whether `SyncedTileEntity` saves its synced fields (`trappedEntity`, `isShut`, `isLocked`) in the save. Not checked; the port saves them.
+3. Test levels in `features.json` follow the scenario levels: L1 shape and placement, L3 behaviour, L4 redstone reaches a neighbour, L5 saves and syncs.
 
 ## For base
 
-- Display names: "Big Button", "Target", "Bear Trap", "Village Highlighter". Their block ids are `bigbutton`, `target`, `beartrap`, `village_highlighter`.
-- Textures (jar, `assets/openblocks/textures/`): `models/beartrap.png`, `models/target.png`, `models/village.png` (the ResourceLocations in the renderers); the big button's screen texture `openblocks.gui.bigbutton` (its file path is not checked).
+- Display names: "Big Button", "Target", "Bear Trap", "Village Highlighter". Their block ids are `bigbutton`, `target`, `bear_trap`, `village_highlighter`.
+- Textures (jar, `assets/openblocks/textures/`): `models/bear_trap.png`, `models/target.png`, `models/village.png` (the ResourceLocations in the renderers); the big button's screen texture `openblocks.gui.bigbutton` (its file path is not checked).
 - Sounds the blocks play: `openblocks:target.open`, `openblocks:target.close`, `openblocks:beartrap.open`, `openblocks:beartrap.close`; vanilla `random.click`. The sound files and their names in `sounds.json` are not checked.
 - Creative tab place: base decides; the four blocks are OpenBlocks blocks (no tab placement is in the Java read here).
 - Tool and level: none (no block here needs a harvest tool).

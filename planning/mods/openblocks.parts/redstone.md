@@ -37,16 +37,16 @@ Class `openblocks.common.block.BlockTarget` (registered `target`, tile entity `T
 - Arrows on a close (power drops or rises): `dropArrowsAsItems` runs a fake player over the arrows in a 1.1 box around the block: each arrow collides with it (so the player collects it), and all of the fake player's stacks drop at the block. An arrow whose collision throws drops as an arrow item (`Items.field_151032_g`, count = the failures). The collision is the fake player's pickup; the port uses the fake-player hook (`fake_player`).
 - Input runs out (power drops): enabled goes false at once; strength is kept until its 10 ticks run out. Output full and store full: none.
 - Recipe (`Config.java` 418): `www / www / s s`, w = wool of any colour (`Blocks.field_150325_L`, shaped: tag `minecraft:wool`), s = `c:rods/wooden`. 6 wool, 2 sticks.
-- Bug to fix (policy: desync): `lastEntityHit` is one field of the one `BlockTarget` shared by every target in the world, so an arrow counted on one target counts on the next. The port keeps the last hit per block position and entity, and keeps the two-collision rule.
+- Bug to fix (policy: desync): `lastEntityHit` is one field of the one `BlockTarget` shared by every target in the world, so an arrow counted on one target counts on the next. The port keeps its last hit per block position, and keeps the two-collision rule.
 
-### beartrap
+### bear_trap
 
-Class `openblocks.common.block.BlockBearTrap` (registered `beartrap`, tile entity `TileEntityBearTrap`). Material `rock` (`Material.field_151576_e`). Not opaque, not a normal cube.
+Class `openblocks.common.block.BlockBearTrap` (registered `bear_trap`, tile entity `TileEntityBearTrap`). Material `rock` (`Material.field_151576_e`). Not opaque, not a normal cube.
 
 - Placement: `canPlaceBlockOnSide` = on top of a solid block; surface DOWN; rotation `TWO_DIRECTIONS`; `TESR_ONLY`.
 - Shape: outline 0.1 to 0.9 in x and z, 0 to 0.4 high (`func_149719_a`). Collision box (`func_149668_a`): the whole top, 1 by 0.1 by 1 (y 0 to 0.1), so a mob walks onto it.
 - Closing: `onEntityCollidedWithBlock` (`func_149670_a`) calls `TileEntityBearTrap.onEntityCollided`: an `EntityCreature` (mobs only; players and other entities pass) closes the trap if it is not locked, not shut already, and `tickSinceOpened > 15` (OPENING_ANIMATION_TIME). Closing records the mob's UUID in `trappedEntity`, sets `isShut`, plays `openblocks:beartrap.close` (volume 0.5, pitch 1.0) and notifies neighbours.
-- Holding: every server tick the trapped mob (found by UUID; the cache is kept until the UUID changes) is pinned to (x + 0.5, y, z + 0.5) with fall distance and velocity zeroed (`immobilizeEntity`, the move fields are set to the same spot). If the mob is gone (dead, or not in the loaded entity list) the trap opens. The loaded-list scan runs only when the cache misses.
+- Holding: every server tick the trapped mob (found by UUID; the cache is kept until the UUID changes) is put at (x + 0.5, y, z + 0.5) with `entity_teleport_to` and its velocity zeroed with `entity_set_velocity` (`immobilizeEntity`; the fall distance is zeroed too). If the mob is gone (dead, or not in the loaded entity list) the trap opens. The loaded-list scan runs only when the cache misses.
 - Opening: right-click on the trap opens it (`open`: clears `trappedEntity`, sets not shut, plays `openblocks:beartrap.open` at 0.5, 1.0, notifies). Redstone power locks it open: `updateRedstone` on neighbour change and on add sets `isLocked` to the power state and opens the trap when powered. A locked trap does not close.
 - Comparator out: `hasComparatorInputOverride` true; level = 1 + the trapped mob's `field_70168_am` ordinal (its creature attribute; the field's name is not checked), or 0 when empty. No redstone power out.
 - Jaw animation (`ModelBearTrap.renderAll(shut, ticksSinceOpened)`): the jaws sit at 1.4 radians when shut; while open they go to `max(0, 1.4 - ticks / 15)`, so they open over 15 ticks. In the inventory they draw open (`renderAll(false, 15)`). `ticksSinceOpened` counts up every tick and resets when the flags change to open on the client (sync listener).
@@ -59,23 +59,21 @@ Class `openblocks.common.block.BlockBearTrap` (registered `beartrap`, tile entit
 Class `openblocks.common.block.BlockVillageHighlighter` (registered `village_highlighter`, tile entity `TileEntityVillageHighlighter`, which extends `SyncedTileEntity` only and has no redstone input). Material `rock` (`Material.field_151576_e`).
 
 - Placement: rotation `FOUR_DIRECTIONS`; default placement (not overridden); `TESR_ONLY`. Not opaque.
-- Redstone out: `getSignalStrength` = 15 when a village it stands in can breed (`canVillagersBreed`: villagers < 0.35 times the doors), else 0; weak and strong (`func_149709_b`, `func_149748_c`). No input from redstone: the block only reads the world.
-- Village scan: every 10 server ticks (`getTicks % 10 == 0`) it looks at each village in the world's village list (`field_72982_D`) that contains its position (`func_75570_a`, the containment test; name not checked). For each, 7 values are stored: the village radius (`func_75568_b`), its centre x, y, z relative to the block, its door count (`func_75567_c`), its villager count (`func_75562_e`), and `System.identityHashCode(village)`. The values sync to clients every 10 ticks (`SyncableIntArray`, `sync()` each scan).
-- Block update: when `canVillagersBreed` changes, the block's neighbours update (`func_147459_d`), so comparators and wires next to it follow.
-- Render (client, `TileEntityVillageHighlighterRenderer`): only while the block is powered (`isPowered`). For each village in the data: a sphere of 1500 points at the village radius (point size 4, line width 10) in the colour `identityHashCode % 16777215` (its RGB), and a box 16 by 6 by 16 (x and z -8 to 8, y -3 to 3) at the village centre drawn as three line loops (floor, ceiling, and the vertical edges). The block itself draws `ModelVillage`: main 16 by 14 by 14 at y 2, step 4 by 1 by 2 at (0, 15, -8), roof 12 by 2 by 10 at y 0; texture `openblocks:textures/models/village.png`, 128 by 64.
+- Redstone out: 15 (weak and strong, `func_149709_b`, `func_149748_c`) while the block stands in a village (`level_is_village` at its own position), else 0. No input from redstone: the block only reads the world. When the in-village state changes, the block's neighbours update (`func_147459_d`), so comparators and wires next to it follow.
+- Village marking (the port's one difference): the game no longer keeps a village's centre, radius, doors or villagers, so the port reads no village records. Every 10 server ticks (`getTicks % 10 == 0`) the block checks the chunk sections around it, at most 9 by 5 by 9 sections (4 sections each way in x and z, 2 each way in y, centred on the block's own section). A section is marked when `level_is_village` says it is in a village. The marked section positions sync to clients with each scan (`SyncableIntArray`, `sync()`).
+- Render (client, `TileEntityVillageHighlighterRenderer`): only while the block is powered (`isPowered`). For each marked section, the outer edges of its box are drawn as thin boxes (the original's sphere and centre box are gone with the village records). One colour for every section: there is no village to colour by. The block itself draws `ModelVillage`: main 16 by 14 by 14 at y 2, step 4 by 1 by 2 at (0, 15, -8), roof 12 by 2 by 10 at y 0; texture `openblocks:textures/models/village.png`, 128 by 64.
 - View distance 65536 (squared, so 256 blocks); the render box grows 200 blocks each way (`getRenderBoundingBox`).
-- Input runs out and output full: none. Store full: the village list holds all villages it stands in (no cap).
+- Input runs out and output full: none. Store full: none; the marked list holds at most 405 sections (9 x 5 x 9).
 - Recipe (`Config.java` 496): `www / wew / ccc`, w = `minecraft:planks` (any planks), e = `minecraft:emerald` (`gemEmerald`, the emerald item `field_151166_bC`), c = `c:cobblestones`. 5 planks, 1 emerald, 3 cobblestone.
 - Not ported: `AdapterVillageHighlighter` (ComputerCraft peripheral; left out with `integration`).
-- Notes: the colour from `identityHashCode` changes between runs, so the port colours by the village's position (not a crash, a stability change, not a bug fix the policy asks for).
-- Gap: the engine gives only whether a point is in a village (`level_is_village`); it does not give a village's centre, radius, door or villager count. See the open questions.
+- The port's one difference: the highlighter marks chunk sections that `level_is_village` calls villages, and draws their outer edges, instead of one sphere and box per village; redstone 15 is still for standing in a village.
 
 ## Hooks needed (checked with `make hook-find`)
 
 - Redstone out, strong and weak: `block_signal` (block part, server listen), `analog_output` and `has_analog_output` (comparators, block part, server collect). Redstone in: `level_direct_signal_to`, `level_signal` (host), `is_signal_source`.
 - Neighbour update: `level_update_neighbors` (host). Tick for block entities: `block_entity_tick` (server listen), `block_entity_ticks`.
 - Arrow and mob collision with a block: `entity_inside` (block part, both collect). Projectile positions: `level_entities_in`, `level_ray_trace_entities` (host).
-- Pin a mob: `entity_position` (read), `entity_set_velocity` (write), `entity_move_by` and `entity_move_self` (offset moves, host). No absolute teleport-in-place write was found (see open questions).
+- Pin a mob: `entity_teleport_to` (the block centre), `entity_set_velocity` (zero), `entity_position` (read).
 - Fake player for arrow pickup: `fake_player` (host). Drop items: `level_item_entities` (read); spawn is the host's item drop.
 - Use: `use_without_item` (block part, server replace); `use_item_on_block` (cancel). Sneak check: `Player` state is read by the host (not searched).
 - Sounds: `level_play_sound` (host). Block-entity draw: `block_entity_submit` (client listen), `block_entity_render_bounding_box`, `block_entity_view_distance` (answers 256 blocks), `model_part` and `kept_model` (`BlockEntityDrawContext`) for the bear trap jaws and the target board.
@@ -85,17 +83,14 @@ Class `openblocks.common.block.BlockVillageHighlighter` (registered `village_hig
 
 ## Open questions
 
-1. Village records: no hook gives a village's centre, radius, doors or villagers (only `level_is_village`). Filed as `horizon: village records`. The highlighter cannot be complete until it exists.
-2. Absolute entity move: the bear trap pins a mob in place. Only offset moves (`entity_move_by`) and `entity_move_self` were found. Filed as `horizon: set an entity's position in place (no ties)` unless `entity_move_self` is enough.
-3. Line and quad drawing: the village sphere and box are lines. The `BlockEntityDrawContext` hooks found draw models, fluids and blocks; no line or quad primitive was found. Filed as `horizon: line primitive in block entity draw`.
-4. The bear trap's block entity: whether `SyncedTileEntity` saves its synced fields (`trappedEntity`, `isShut`, `isLocked`) in the save. Not checked; the port saves them.
-5. Test levels in `features.json` follow the scenario levels: L1 shape and placement, L3 behaviour, L4 redstone reaches a neighbour, L5 saves and syncs.
-6. The comparator's `field_70168_am` (the mob's creature attribute, an entity field not in `openblocks.names.md`) is not checked; the port reads the mob's attribute by its ordinal.
+1. The comparator's `field_70168_am` (the mob's creature attribute, an entity field not in `openblocks.names.md`) is not checked; the port reads the mob's attribute by its ordinal.
+2. The bear trap's block entity: whether `SyncedTileEntity` saves its synced fields (`trappedEntity`, `isShut`, `isLocked`) in the save. Not checked; the port saves them.
+3. Test levels in `features.json` follow the scenario levels: L1 shape and placement, L3 behaviour, L4 redstone reaches a neighbour, L5 saves and syncs.
 
 ## For base
 
-- Display names: "Big Button", "Target", "Bear Trap", "Village Highlighter". Their block ids are `bigbutton`, `target`, `beartrap`, `village_highlighter`.
-- Textures (jar, `assets/openblocks/textures/`): `models/beartrap.png`, `models/target.png`, `models/village.png` (the ResourceLocations in the renderers); the big button's screen texture `openblocks.gui.bigbutton` (its file path is not checked).
+- Display names: "Big Button", "Target", "Bear Trap", "Village Highlighter". Their block ids are `bigbutton`, `target`, `bear_trap`, `village_highlighter`.
+- Textures (jar, `assets/openblocks/textures/`): `models/bear_trap.png`, `models/target.png`, `models/village.png` (the ResourceLocations in the renderers); the big button's screen texture `openblocks.gui.bigbutton` (its file path is not checked).
 - Sounds the blocks play: `openblocks:target.open`, `openblocks:target.close`, `openblocks:beartrap.open`, `openblocks:beartrap.close`; vanilla `random.click`. The sound files and their names in `sounds.json` are not checked.
 - Creative tab place: base decides; the four blocks are OpenBlocks blocks (no tab placement is in the Java read here).
 - Tool and level: none (no block here needs a harvest tool).

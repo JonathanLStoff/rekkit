@@ -1,0 +1,218 @@
+{
+  "tickets": [
+    {
+      "key": "luggage-contract-a",
+      "title": "luggage item and luggage mob: contract (writer A)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 90,
+      "covers": ["luggage", "luggage_mob", "luggage_screen"],
+      "files": [
+        "planning/mods/openblocks.contract/luggage.json",
+        "planning/mods/openblocks.contract/luggage_mob.json"
+      ],
+      "spec": [
+        "luggage",
+        "luggage_mob: shape, speed, owner",
+        "luggage_mob: inventory",
+        "screen (GuiLuggage, ContainerLuggage)"
+      ],
+      "java": ["ItemLuggage#func_77659_a", "EntityLuggage:45-58", "EntityLuggage#func_70085_c"],
+      "after": [],
+      "description": "Write one contract file per name from the Java: luggage (the item: stack size 1, creative tab, recipe, the spawn 2 blocks ahead) and luggage_mob (the mob: size 0.5 x 0.5, inventory 27 and 54 slots, the screen's slots at (8, 18) with 9 columns and the player's inventory at y 85 or 139, screen 176 x 167 or 221, the model's texture files, no despawn, no breeding). A scenario per attribute of planning/mods/openblocks.features.json for both names and for luggage_screen. Do not write the contract_b files: the other writer does. Done: the two files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "luggage-contract-b",
+      "title": "luggage item and luggage mob: contract (writer B)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 90,
+      "covers": ["luggage", "luggage_mob", "luggage_screen"],
+      "files": [
+        "planning/mods/openblocks.contract_b/luggage.json",
+        "planning/mods/openblocks.contract_b/luggage_mob.json"
+      ],
+      "spec": [
+        "luggage",
+        "luggage_mob: shape, speed, owner",
+        "luggage_mob: inventory",
+        "screen (GuiLuggage, ContainerLuggage)"
+      ],
+      "java": ["ItemLuggage#func_77659_a", "EntityLuggage:45-58", "EntityLuggage#func_70085_c"],
+      "after": [],
+      "description": "Write one contract file per name from the Java, independently of writer A: luggage (the item) and luggage_mob (the mob), with the same scope as writer A: shape, sizes, inventory slot positions, stack size, the recipe, and a scenario per attribute of planning/mods/openblocks.features.json for both names and for luggage_screen. Do not read writer A's files. Done: the two files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "luggage-content",
+      "title": "luggage item and luggage mob: content (data)",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 80,
+      "covers": ["luggage", "luggage_mob"],
+      "files": [
+        "mods/openblocks/content/items/luggage.json",
+        "mods/openblocks/content/models/item/luggage.json",
+        "mods/openblocks/content/recipes/luggage.json",
+        "mods/openblocks/content/entities/luggage_mob.json"
+      ],
+      "spec": [
+        "luggage",
+        "luggage_mob: shape, speed, owner",
+        "Recipes"
+      ],
+      "java": [],
+      "after": ["luggage-contract-a", "luggage-contract-b", "base-scaffold", "base-content"],
+      "description": "The item file (stack size 1, creative tab OpenBlocks, the default texture name luggage), its item model (the special bag model, not a flat icon), the recipe (shaped sds / scs / sss: c:rods/wooden, c:gems/diamond, c:chests/wooden; result 1), and the mob's entity definition (id luggage_mob, registry name Luggage, tracking range 64, update every tick, velocity sent, size 0.5 x 0.5, AI move speed 0.7, no breeding). Texture and sound files are base's (asset-map), not written here. Done: the content files exist and make contract-check passes for luggage and luggage_mob at the content level."
+    },
+    {
+      "key": "luggage-mob-state",
+      "title": "luggage mob: shape, inventory, special form, saving",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 170,
+      "covers": ["luggage_mob", "luggage_special_form"],
+      "files": [
+        "mods/openblocks/src/luggage/mod.rs",
+        "mods/openblocks/src/luggage/mob.rs",
+        "mods/openblocks/src/luggage/inventory.rs",
+        "mods/openblocks/src/luggage/lightning.rs",
+        "mods/openblocks/src/luggage/save.rs"
+      ],
+      "spec": [
+        "luggage_mob: shape, speed, owner",
+        "luggage_mob: inventory",
+        "luggage_mob: special form",
+        "luggage_mob: saving"
+      ],
+      "java": ["EntityLuggage:37-91", "EntityLuggage:188-232"],
+      "after": ["luggage-contract-a", "luggage-contract-b", "luggage-content"],
+      "description": "The mob's state on the server and client: size, speed, no breeding, persistence required (never despawns, cannot be cleared), no health loss from damage (the invulnerable flag set), 27 slots normal and 54 special with the inventory synced by size, the spawn size, the lightning change to special (once per strike, nothing else), and the save and load (shiny first, then the inventory, then ItemTag). mod.rs declares every module of the group: item, convert, interact, pick, screen, container, ai, goals, model, render, item_render; the other luggage tickets add their files under those names. Done: make contract-check clean for luggage_mob and luggage_special_form; L1 and L3 scenarios pass."
+    },
+    {
+      "key": "luggage-item",
+      "title": "luggage item: use in the air, and the item form both ways",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": ["luggage", "luggage_item_form"],
+      "files": [
+        "mods/openblocks/src/luggage/item.rs",
+        "mods/openblocks/src/luggage/convert.rs"
+      ],
+      "spec": [
+        "luggage",
+        "luggage_mob: item form (both ways)"
+      ],
+      "java": ["ItemLuggage#func_77659_a", "EntityLuggage#convertToItem", "EntityLuggage#restoreFromStack"],
+      "after": ["luggage-contract-a", "luggage-contract-b", "luggage-content", "luggage-mob-state"],
+      "description": "Right click in the air on the server only: spawn the mob at the player's feet plus the look times 2, x and z +0.5, yaw and pitch 0; owner set to the player's UUID; restoreFromStack(stack); the stack count goes down by one. convert.rs: convertToItem (a new luggage with the inventory, the ItemTag copy, the name; always a tag) and restoreFromStack (the inventory from the tag, special above 27, the rest of the tag as ItemTag, the name). Done: make contract-check clean for luggage and luggage_item_form; their L3 and L4 scenarios pass."
+    },
+    {
+      "key": "luggage-screen",
+      "title": "luggage screen: container, GUI, slot layout",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 100,
+      "covers": ["luggage_screen"],
+      "files": [
+        "mods/openblocks/src/luggage/screen.rs",
+        "mods/openblocks/src/luggage/container.rs"
+      ],
+      "spec": [
+        "screen (GuiLuggage, ContainerLuggage)",
+        "luggage_mob: inventory"
+      ],
+      "java": ["GuiLuggage:8-21", "ContainerLuggage:8-18", "OpenBlocksGuiHandler:20-25"],
+      "after": ["luggage-contract-a", "luggage-contract-b", "luggage-content", "luggage-mob-state"],
+      "description": "The container: the mob's inventory as 9 columns at (8, 18); the player's inventory at y 85 (27 slots) or y 139 (54 slots); valid while the mob is alive and the player is within 8 blocks. The screen: 176 wide, 167 high for 27 slots or 221 for 54; the title is the custom name or the lang key openblocks.gui.luggage. The server decides each slot change. Done: make contract-check clean for luggage_screen; its L3 scenarios pass with the GUI slot positions of the contract."
+    },
+    {
+      "key": "luggage-mob-interact",
+      "title": "luggage mob: plain click, sneak pick-up, creative pick",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": ["luggage_mob", "luggage_sneak_pickup"],
+      "files": [
+        "mods/openblocks/src/luggage/interact.rs",
+        "mods/openblocks/src/luggage/pick.rs"
+      ],
+      "spec": [
+        "luggage_mob: plain click (screen) and sneak click (pick up)",
+        "screen (GuiLuggage, ContainerLuggage)"
+      ],
+      "java": ["EntityLuggage#func_70085_c", "EntityLuggage#spawnPickupParticles", "EntityLuggage:97-99"],
+      "after": ["luggage-contract-a", "luggage-contract-b", "luggage-content", "luggage-mob-state", "luggage-item", "luggage-screen"],
+      "description": "interact.rs: a name tag in hand returns unhandled (naming goes ahead); a plain click plays random.chestopen (volume 0.5, pitch 0.9 to 1.0) on the server and opens the screen with the mob's id; a sneak click (server) makes the item, adds it to the player's inventory and removes the mob only when the whole item fits, and plays random.pop either way; a sneak click on the client spawns 50 portal particles at the top of the mob. pick.rs: the creative pick (middle click) gives the item and keeps the mob. Done: make contract-check clean for luggage_sneak_pickup; its L3 scenarios and the L4 no-duplicate scenario pass."
+    },
+    {
+      "key": "luggage-ai",
+      "title": "luggage mob: goals (swim, follow owner, collect items)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": ["luggage_collect_items", "luggage_follow_owner"],
+      "files": [
+        "mods/openblocks/src/luggage/goals.rs",
+        "mods/openblocks/src/luggage/ai/follow.rs",
+        "mods/openblocks/src/luggage/ai/collect.rs"
+      ],
+      "spec": [
+        "luggage_mob: shape, speed, owner",
+        "swim (vanilla task, priority 1)",
+        "follow owner (vanilla task, priority 2)",
+        "collect items (`EntityAICollectItem`, priority 3, `luggage/collect`)"
+      ],
+      "java": ["EntityAICollectItem:13-105", "EntityLuggage:45-58"],
+      "after": ["luggage-contract-a", "luggage-contract-b", "luggage-content", "luggage-mob-state"],
+      "description": "goals.rs: the three goals at priorities 1 (swim), 2 (follow owner: move speed 0.7, start 10 blocks, stop 2), 3 (collect items), registered for the entity part. collect: starts only when the navigator is idle; a bounded search of 11 blocks each way; alive, grounded, not-in-water items the inventory takes part of; closest wins; path speed 0.4; within 1.0 block inserts what fits; removes the item when empty; eat sound at most once per 15 ticks (food or item sound). Open question 1 of the part: check the sit flag (func_70903_f(true)) before coding follow; if it blocks the follow, do not set it. Done: make contract-check clean for luggage_collect_items and luggage_follow_owner; L1 and L3 scenarios pass; L4 scenario: no duplicate item on pick-up."
+    },
+    {
+      "key": "luggage-hooks",
+      "title": "luggage mob and drop: native hooks (damage, persistence, lightning, click, drop, step)",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 110,
+      "covers": ["luggage_mob", "luggage_drop_protection", "luggage_special_form", "luggage_sneak_pickup"],
+      "files": [
+        "mods/openblocks/hooks/src/luggage/mod.rs",
+        "mods/openblocks/hooks/src/luggage/damage.rs",
+        "mods/openblocks/hooks/src/luggage/drop.rs",
+        "mods/openblocks/hooks/src/luggage/lightning.rs",
+        "mods/openblocks/hooks/src/luggage/interact.rs",
+        "mods/openblocks/hooks/src/luggage/footstep.rs"
+      ],
+      "spec": [
+        "luggage_mob: shape, speed, owner",
+        "luggage_mob: special form",
+        "Drop handler (`LuggageDropHandler`, only when the item exists)",
+        "luggage_mob: plain click (screen) and sneak click (pick up)"
+      ],
+      "java": ["LuggageDropHandler:12-33", "EntityLuggage#func_70085_c"],
+      "after": ["luggage-contract-a", "luggage-contract-b", "luggage-content", "luggage-mob-state", "luggage-item"],
+      "description": "Each hook checks the openblocks namespace first. damage.rs: living_incoming_damage cancels every damage to the luggage mob; persistence required is set when it joins (mob_set_persistence_required). lightning.rs: entity_struck_by_lightning sets the special form (once per strike) and cancels the bolt's hit. interact.rs: entity_interact (both sides) returns unhandled for a name tag, else the plain or sneak click as the mob's code does. drop.rs: a luggage item with a tag gets the invulnerable flag (entity_set_invulnerable); the expiry extension cannot be written (item_expire listens only): file the gap as a horizon follow-up, do not fake it. footstep.rs: entity_footstep on the client plays openblocks:luggage.walk at 0.3 volume, pitch 0.7 to 1.2, in place of the vanilla step. Gaps, file as horizon follow-ups: item expiry cancel or extend; item join hook; a host call to set a tameable's owner. Done: make contract-check clean for luggage_drop_protection and luggage_special_form; their L3 scenarios pass where the engine allows; the three gaps are in the follow-ups."
+    },
+    {
+      "key": "luggage-render",
+      "title": "luggage mob and item: model, entity renderer, item renderer",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": ["luggage", "luggage_mob", "luggage_special_form"],
+      "files": [
+        "mods/openblocks/src/luggage/model.rs",
+        "mods/openblocks/src/luggage/render.rs",
+        "mods/openblocks/src/luggage/item_render.rs"
+      ],
+      "spec": [
+        "model (ModelLuggage)",
+        "entity renderer (EntityLuggageRenderer)",
+        "item renderer (ItemRendererLuggage)",
+        "luggage_mob: special form"
+      ],
+      "java": ["ModelLuggage:14-61", "EntityLuggageRenderer:23-53", "EntityLuggageRenderer:55-73", "ItemRendererLuggage:30-51"],
+      "after": ["luggage-contract-a", "luggage-contract-b", "luggage-content", "luggage-mob-state"],
+      "description": "model.rs: the body (16 x 7 x 8 at (0, 13, 0)), the lid (16 x 2 x 8 from (0, 13, 4), pitch only lifting while walking), and 21 legs (1 x 4 x 1 at height 20, a 7 x 3 grid, x -6 to 6 and z -2 to 2 in steps of 2), texture size 128 x 64. render.rs: shadow radius 0.5; texture luggage.png or luggage_special.png; the body tint when special; the creeper overlay on pass 1 only when special and named with an owner (scroll age * 0.01, grey 0.5, additive, lighting off); pass 2 restores. item_render.rs: the mob model in the item's place for every item type, translated 0.5 in x and z, the inventory cleared to 27 then read from the tag, lightmap off afterwards. Done: make contract-check clean for luggage (its item drawing) and luggage_mob (its drawing); L3 scenarios pass."
+    }
+  ]
+}

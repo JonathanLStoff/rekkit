@@ -31,7 +31,7 @@
       ]
     },
     {
-      "id": "beartrap",
+      "id": "bear_trap",
       "name": "Bear Trap",
       "java": "openblocks.common.block.BlockBearTrap",
       "tile_entity": "openblocks.common.tileentity.TileEntityBearTrap",
@@ -52,11 +52,11 @@
       "tile_entity": "openblocks.common.tileentity.TileEntityVillageHighlighter",
       "attributes": [
         "L1: FOUR_DIRECTIONS rotation, default placement, not opaque, drawn by its block entity with ModelVillage (main 16 by 14 by 14, step, roof)",
-        "L3: scans its villages every 10 server ticks: radius, centre offset, door count, villager count and identity hash, synced to clients",
-        "L3: redstone signal 15 (weak and strong) while a village it stands in can breed (villagers below 0.35 times its doors), else 0; the neighbours update when this changes",
-        "L3: the client draws each village while powered: a 1500-point sphere at its radius and a 16 by 6 by 16 box at its centre, in the colour of its identity hash",
-        "L4: powers a comparator, wire or door beside it through bluewire while villagers can breed",
-        "L5: the village list syncs to clients every 10 ticks; the view distance is 256 blocks"
+        "L3: every 10 server ticks marks the chunk sections around it (at most 9 by 5 by 9) that level_is_village calls villages, synced to clients (the port's one difference: no village records)",
+        "L3: redstone signal 15 (weak and strong) while the block stands in a village, else 0; the neighbours update when this changes",
+        "L3: the client draws the outer edges of each marked section as thin boxes while powered, one colour",
+        "L4: powers a comparator, wire or door beside it through bluewire while the block stands in a village",
+        "L5: the marked sections sync to clients every 10 ticks; the view distance is 256 blocks"
       ]
     }
   ],
@@ -76,7 +76,7 @@
       "name": "Village scan for a block",
       "java": "openblocks.common.tileentity.TileEntityVillageHighlighter#func_145845_h, canVillagersBreed",
       "attributes": [
-        "L3: every 10 server ticks, the villages around the block by its containment test; needs the village records hook (open question 1)"
+        "L3: every 10 server ticks, the chunk sections around the block (9 by 5 by 9 at most) that level_is_village marks; no village records are read"
       ]
     },
     {
@@ -84,15 +84,15 @@
       "name": "Pin a mob in a trap",
       "java": "openblocks.common.tileentity.TileEntityBearTrap#immobilizeEntity",
       "attributes": [
-        "L3: a shut trap keeps its mob at the block centre every server tick; needs an absolute entity position write (open question 2)"
+        "L3: a shut trap keeps its mob at the block centre every server tick (entity_teleport_to, entity_set_velocity zero)"
       ]
     },
     {
       "id": "village_draw",
-      "name": "Village sphere and box drawing",
+      "name": "Village section edges drawing",
       "java": "openblocks.client.renderer.tileentity.TileEntityVillageHighlighterRenderer#func_147500_a, drawBox",
       "attributes": [
-        "L3: client only, drawn while powered; needs a line primitive in the block entity draw (open question 3)"
+        "L3: client only, drawn while powered; the outer edges of each marked section as thin boxes"
       ]
     }
   ],
