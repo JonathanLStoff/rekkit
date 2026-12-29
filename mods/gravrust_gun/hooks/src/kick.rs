@@ -26,16 +26,23 @@ struct Kick {
     from: f32,
     /// At the next one.
     to: f32,
+    /// What was pressed since the last tick, to rise by from the next one on.
+    pressed: f32,
 }
 
 impl Kick {
     const fn new() -> Self {
-        Self { from: 0.0, to: 0.0 }
+        Self {
+            from: 0.0,
+            to: 0.0,
+            pressed: 0.0,
+        }
     }
 
-    /// Adds to what is left of an earlier kick, as in the original.
+    /// Adds to what is left of an earlier kick, as in the original. The press comes before its
+    /// tick's end, which must not halve it: the rise would never be drawn.
     fn press(&mut self) {
-        self.to += KICK;
+        self.pressed += KICK;
     }
 
     fn tick(&mut self) {
@@ -44,6 +51,7 @@ impl Kick {
         if self.to < REST {
             self.to = 0.0;
         }
+        self.to += std::mem::take(&mut self.pressed);
     }
 
     fn at(&self, partial: f32) -> f32 {
@@ -100,6 +108,9 @@ mod tests {
     fn a_kick_is_whole_within_a_tick_then_halves() {
         let mut kick = Kick::new();
         kick.press();
+        assert_eq!(through_the_tick(&kick), [0.0; 3]);
+        // The end of the tick of the press.
+        kick.tick();
         assert_eq!(through_the_tick(&kick), [0.0, 5.0, 10.0]);
         kick.tick();
         assert_eq!(through_the_tick(&kick), [10.0, 7.5, 5.0]);
@@ -111,7 +122,7 @@ mod tests {
     fn the_hand_is_level_a_second_later() {
         let mut kick = Kick::new();
         kick.press();
-        (0..20).for_each(|_| kick.tick());
+        (0..21).for_each(|_| kick.tick());
         assert_eq!(through_the_tick(&kick), [0.0; 3]);
     }
 
@@ -121,7 +132,8 @@ mod tests {
         kick.press();
         kick.tick();
         kick.press();
-        assert_eq!(kick.at(1.0), 15.0);
+        kick.tick();
+        assert_eq!(through_the_tick(&kick), [10.0, 12.5, 15.0]);
     }
 
     #[test]

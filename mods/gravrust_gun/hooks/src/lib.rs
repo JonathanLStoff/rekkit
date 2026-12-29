@@ -15,6 +15,7 @@ mod keys;
 mod kick;
 mod lightning;
 mod pull;
+mod replaced;
 mod settings;
 mod spiders;
 mod targeting;
@@ -134,6 +135,7 @@ impl mod_api::Hooks for GravityGun {
 
     fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
         hold::server_tick(host, event);
+        settings::check_names(host);
     }
 
     fn level_tick_post(&self, host: HostSide, event: &mut LevelTickPostEvent) {
@@ -198,7 +200,8 @@ impl mod_api::Hooks for GravityGun {
         travel::player_logged_out(host, event);
     }
 
-    fn server_started(&self, _: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
+    fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
+        replaced::server_started(host);
         spiders::server_started();
     }
 
@@ -208,6 +211,7 @@ impl mod_api::Hooks for GravityGun {
 
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         held::server_stopped();
+        flying_block::server_stopped();
         spiders::server_stopped();
         block_look::server_stopped();
     }

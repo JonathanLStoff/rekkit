@@ -221,6 +221,17 @@ impl Default for ClientSettings {
     }
 }
 
+/// A name in the settings, and what it should name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Named<'a> {
+    Item(&'a str),
+    Block(&'a str),
+    /// Without its `#`.
+    Tag(&'a str),
+    /// `name[property=value,...]`.
+    State(&'a str),
+}
+
 /// All settings: the `Common` file's, and the `Client` file's in `client`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
@@ -269,6 +280,38 @@ impl Settings {
         } else {
             DEFAULT_FUEL_ITEM
         }
+    }
+
+    /// A problem for each name in `customFuelId` and `grabBlockListIDs` that names nothing, by
+    /// `exists`. Such a name is kept: it just never matches.
+    pub fn names_of_nothing(&self, exists: impl Fn(Named<'_>) -> bool) -> Vec<String> {
+        let mut problems = Vec::new();
+        let fuel = &self.custom_fuel_item;
+        if !exists(Named::Item(fuel)) {
+            problems.push(format!("fuel.customFuelId: there is no item `{fuel}`"));
+        }
+        for entry in &self.block_list {
+            let (found, what) = match entry {
+                ListEntry::Name(name) => (exists(Named::Block(name)), format!("block `{name}`")),
+                ListEntry::Tag(tag) => (exists(Named::Tag(tag)), format!("block tag `#{tag}`")),
+                ListEntry::State { name, properties } => {
+                    let properties: Vec<String> = properties
+                        .iter()
+                        .map(|(key, value)| format!("{key}={value}"))
+                        .collect();
+                    let state = format!("{name}[{}]", properties.join(","));
+                    (
+                        exists(Named::State(&state)),
+                        format!("block state `{state}`"),
+                    )
+                }
+            };
+            let problem = format!("graboptions.grabBlockListIDs: there is no {what}");
+            if !found && !problems.contains(&problem) {
+                problems.push(problem);
+            }
+        }
+        problems
     }
 
     /// Whether `grabBlockListIDs` names this block; `in_tag` answers for a tag
@@ -725,6 +768,33 @@ mod tests {
         let (settings, problems) = list("oak_log[axis=x, minecraft:dirt");
         assert_eq!(settings.block_list, []);
         assert_eq!(problems.len(), 1);
+    }
+
+    #[test]
+    fn each_name_of_nothing_is_a_problem_once() {
+        let (settings, _) = common(
+            "[graboptions]\ngrabBlockListIDs = \"dirt, nope, nope, #logs, #no, oak_log[axis=x], \
+             oak_log[axis=w,a=b]\"\n[fuel]\ncustomFuelId = \"a:b\"",
+        );
+        let problems = settings.names_of_nothing(|named| {
+            matches!(
+                named,
+                Named::Block("minecraft:dirt")
+                    | Named::Tag("minecraft:logs")
+                    | Named::State("minecraft:oak_log[axis=x]")
+            )
+        });
+        let named = [
+            "item `a:b`",
+            "block `minecraft:nope`",
+            "block tag `#minecraft:no`",
+            "block state `minecraft:oak_log[axis=w,a=b]`",
+        ];
+        assert_eq!(problems.len(), named.len(), "{problems:?}");
+        for (problem, name) in problems.iter().zip(named) {
+            assert!(problem.ends_with(name), "{problem}");
+        }
+        assert!(settings.names_of_nothing(|_| true).is_empty());
     }
 
     #[test]

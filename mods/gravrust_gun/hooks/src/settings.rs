@@ -4,9 +4,11 @@
 
 use gravity::MOD_ID;
 pub use gravity::settings::{BlockMode, EntityMode, Settings};
-use gravity::settings::{CLIENT_TEXT, COMMON_TEXT};
+use gravity::settings::{CLIENT_TEXT, COMMON_TEXT, Named};
 use mod_api::*;
-use std::sync::{Arc, LazyLock, PoisonError, RwLock};
+use std::collections::HashSet;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError, RwLock};
 
 static SETTINGS: LazyLock<RwLock<Arc<Settings>>> = LazyLock::new(RwLock::default);
 
@@ -42,6 +44,43 @@ pub fn read(config: &ConfigFile) {
     drop(in_force);
     for problem in problems {
         log::warn!("{MOD_ID}: {}: {problem}", config.file);
+    }
+    if matches!(config.kind, ConfigKind::Common) {
+        UNCHECKED.store(true, Ordering::Release);
+    }
+}
+
+/// Whether the names in the settings were not looked up yet: what they name is known only once a
+/// world runs.
+static UNCHECKED: AtomicBool = AtomicBool::new(false);
+/// The warnings given, so that saving the file again does not repeat them.
+static WARNED: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Mutex::default);
+
+/// Warns, once each, of the names in the settings that name nothing.
+pub fn check_names(host: &dyn ServerHost) {
+    if !UNCHECKED.swap(false, Ordering::AcqRel) {
+        return;
+    }
+    let tags = host.tags().block_tag_names();
+    let exists = |named: Named<'_>| match named {
+        Named::Item(name) => Identifier::parse(name).is_ok_and(|id| host.item_key(&id).is_some()),
+        Named::Block(name) => host.block_key(name).is_some(),
+        Named::State(state) => host.block_state_id(state).is_some(),
+        // Not known without the tags: then nothing is said.
+        Named::Tag(name) => {
+            let id = Identifier::parse(name).ok();
+            tags.as_ref()
+                .is_none_or(|tags| id.is_some_and(|id| tags.contains(&id)))
+        }
+    };
+    for problem in settings().names_of_nothing(exists) {
+        let new = WARNED
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(problem.clone());
+        if new {
+            log::warn!("{MOD_ID}: {problem}");
+        }
     }
 }
 

@@ -7,8 +7,11 @@
 use crate::block_look;
 use crate::crossing;
 use crate::held::holding;
+use crate::replaced;
 use crate::settings::{BlockMode, settings};
 use mod_api::*;
+use std::collections::HashMap;
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 const PATH: &str = "block";
 pub const KIND: &str = "gravrust_gun:block";
@@ -49,6 +52,55 @@ struct Flying {
 pub struct Cargo {
     state: Compound,
     flying: Flying,
+}
+
+/// What each block in flight carries, by UUID. An operator's teleport to another level moves the
+/// entity without its attachments: it gets them back from here.
+fn carrying() -> MutexGuard<'static, HashMap<u128, Cargo>> {
+    static CARRYING: OnceLock<Mutex<HashMap<u128, Cargo>>> = OnceLock::new();
+    CARRYING
+        .get_or_init(Mutex::default)
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+}
+
+pub fn server_stopped() {
+    carrying().clear();
+}
+
+/// Notes what `entity` carries, which does not change while it is in flight, or gives it back what
+/// it has lost.
+fn keep_cargo(host: &mut dyn ServerHost, entity: EntityRef, uuid: u128) {
+    if let Some(mut cargo) = cargo(host, entity) {
+        carrying().entry(uuid).or_insert_with(|| {
+            cargo.flying = Flying {
+                block_entity: cargo.flying.block_entity.take(),
+                ..Flying::default()
+            };
+            cargo
+        });
+        return;
+    }
+    // Its own statement: the lock must be free again before the game is asked anything.
+    let kept = carrying().get(&uuid).cloned();
+    let Some(Cargo { state, flying }) = kept else {
+        return;
+    };
+    let holder = Holder::Entity(entity.id());
+    // The contents first: with a state alone it would land empty.
+    let back =
+        FLYING.set(host, holder, flying).is_ok() && BLOCK_STATE.set(host, holder, state).is_ok();
+    log::info!("{KIND} {uuid:x} came to another level without its block: given back: {back}");
+}
+
+/// Removes a block in flight that is not to come back: what it carried is somewhere else, or gone.
+pub fn discard(host: &mut dyn ServerHost, entity: EntityRef) -> bool {
+    let uuid = entity.uuid(host);
+    let gone = entity.discard(host);
+    if gone && let Some(uuid) = uuid {
+        carrying().remove(&uuid);
+    }
+    gone
 }
 
 static FLYING: AttachmentType<Flying> = AttachmentType {
@@ -255,7 +307,7 @@ pub fn bring(
 ) -> Option<EntityRef> {
     let cargo = cargo(host, entity)?;
     let copy = spawn_copy(host, level, at, cargo)?;
-    if confirm(host, copy) && entity.discard(host) {
+    if confirm(host, copy) && discard(host, entity) {
         return Some(copy);
     }
     copy.discard(host);
@@ -459,12 +511,22 @@ pub fn middle(feet: [f64; 3]) -> [f64; 3] {
 }
 
 fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
+    let uuid = entity.uuid(host);
+    if let Some(uuid) = uuid.filter(|&uuid| replaced::contains(uuid)) {
+        log::info!("{KIND} {uuid:x} removed: its copy in another level replaced it");
+        if discard(host, entity) {
+            replaced::removed(uuid);
+        }
+        return;
+    }
     if let Some(level) = entity.level(&*host) {
         block_look::in_flight(entity, level);
     }
-    let uuid = entity.uuid(host);
     if uuid.is_some_and(crossing::frozen) {
         return;
+    }
+    if let Some(uuid) = uuid {
+        keep_cargo(host, entity, uuid);
     }
     let (Some(level), Some(feet)) = (entity.level(&*host), entity.position(&*host)) else {
         return;
@@ -475,7 +537,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
         .and_then(|carried| host.block_state_from_nbt(carried));
     let (Some(carried), Some(state)) = (carried, state) else {
         log::warn!("{KIND} at {feet:?} removed: its block no longer exists");
-        entity.discard(host);
+        discard(host, entity);
         return;
     };
     let stray = FLYING
@@ -484,12 +546,12 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
         && !uuid.is_some_and(crossing::involves);
     if stray {
         log::info!("{KIND} at {feet:?} removed: a copy, and the one it was made from stayed");
-        entity.discard(host);
+        discard(host, entity);
         return;
     }
     if middle(feet)[1] < LOWEST {
         log::info!("{KIND} at {feet:?} removed: it fell out of the world");
-        entity.discard(host);
+        discard(host, entity);
         return;
     }
     let aged = FlyingBlock::edit_state(host, entity, |_, flying| {
@@ -500,7 +562,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
         Ok(before) => before,
         Err(error) => {
             log::error!("{KIND} at {feet:?} removed, its state is lost: {error}");
-            entity.discard(host);
+            discard(host, entity);
             return;
         }
     };
@@ -611,7 +673,7 @@ fn land(
             None
         }
     };
-    entity.discard(host);
+    discard(host, entity);
     let placed =
         landing == Landing::Place && level.set_block(host, pos, state, update()) == Ok(true);
     log::debug!("{block} came down at {pos:?}, set down: {placed}");

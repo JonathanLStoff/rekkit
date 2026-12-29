@@ -7,6 +7,7 @@
 
 use crate::flying_block::{self, Cargo};
 use crate::held::holding;
+use crate::replaced;
 use mod_api::*;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
@@ -194,7 +195,7 @@ pub fn level_tick(
                 let Some(entity) = level.entity_by_uuid(&*host, EntityUuid(old)) else {
                     continue;
                 };
-                if !entity.discard(host) {
+                if !flying_block::discard(host, entity) {
                     log::warn!("{old:x} could not be removed, though {copy:x} replaces it");
                     continue;
                 }
@@ -209,22 +210,31 @@ pub fn level_tick(
     ended
 }
 
+/// The old ones whose copy counts.
+fn superseded(list: &[Crossing]) -> impl Iterator<Item = u128> {
+    list.iter()
+        .filter(|crossing| matches!(crossing.phase, Phase::Confirmed(_)))
+        .map(|crossing| crossing.old)
+}
+
 fn copy(host: &mut dyn ServerHost, level: LevelRef, point: [f64; 3], cargo: Cargo) -> Option<u128> {
     let copy = flying_block::spawn_copy(host, level, point, cargo)?;
     copy.uuid(host)
 }
 
-/// Removes the old ones that can be reached and forgets every crossing. A copy saved before it
-/// was found again removes itself once it is loaded.
+/// Forgets every crossing, so that of each pair one comes back. A copy saved before it was found
+/// again removes itself once it is loaded; after that, the old one goes now if it can be reached,
+/// else as soon as it is loaded.
 pub fn server_stopping(host: &mut dyn ServerHost) {
     let list = std::mem::take(&mut *crossings()).0;
-    for crossing in list {
-        if matches!(crossing.phase, Phase::Confirmed(_))
-            && let Some((_, old)) = crate::hold::find(&*host, crossing.old)
-        {
-            old.discard(host);
+    let mut left = Vec::new();
+    for old in superseded(&list) {
+        let found = crate::hold::find(&*host, old);
+        if !found.is_some_and(|(_, entity)| flying_block::discard(host, entity)) {
+            left.push(old);
         }
     }
+    replaced::server_stopping(&*host, left);
 }
 
 #[cfg(test)]
@@ -255,6 +265,17 @@ mod tests {
             let crossings = at(phase);
             assert_eq!(crossings.frozen(OLD), old, "{phase:?}");
             assert_eq!(crossings.frozen(COPY), copy, "{phase:?}");
+        }
+    }
+
+    #[test]
+    fn a_stop_leaves_out_the_old_one_only_once_the_copy_counts() {
+        for (phase, left_out) in [
+            (Phase::Waiting, vec![]),
+            (Phase::Copied(COPY), vec![]),
+            (Phase::Confirmed(COPY), vec![OLD]),
+        ] {
+            assert_eq!(superseded(&at(phase).0).collect::<Vec<_>>(), left_out);
         }
     }
 

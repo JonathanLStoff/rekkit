@@ -183,8 +183,9 @@ pub fn together(host: &mut dyn ServerHost, holder: u128) {
     }
 }
 
-/// `entity`, in the level in place, is held by a player who is in another one: it is sent after
-/// them once they have arrived, or let go here when it cannot follow.
+/// `entity`, in the level in place, is held by a player who is in another one. If they left it, it
+/// is sent after them once they have arrived, or let go here when it cannot follow. If it was taken
+/// from them, it is let go here, and nothing is heard.
 pub fn follow(
     host: &mut dyn ServerHost,
     (holder, player, there): (u128, EntityRef, LevelRef),
@@ -192,6 +193,15 @@ pub fn follow(
 ) {
     if is_dead_player(&*host, entity) || is_dead_player(&*host, player) {
         log::info!("what {holder:x} holds is let go: one of the two died on the way");
+        let_go(host, holder);
+        return;
+    }
+    // Not by the hooks alone: they need not tell of every way a holder can go.
+    let left = on_the_way(holder)
+        || crossing::of_holder(holder)
+        || holding().stayed_in(holder, here.dimension());
+    if !left {
+        log::info!("what {holder:x} held is let go: it was taken to another level");
         let_go(host, holder);
         return;
     }

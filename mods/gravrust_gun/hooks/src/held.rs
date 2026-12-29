@@ -8,6 +8,8 @@ use mod_api::*;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
+const BRING_PAUSE: u32 = 10;
+
 /// A thing in flight after a launch.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Thrown {
@@ -64,6 +66,10 @@ pub struct Holding {
     pub held_seen: Sightings,
     pub thrown_seen: Sightings,
     pub pulling_seen: Sightings,
+    /// The level each holder was last in together with what they hold.
+    together_in: HashMap<u128, DimensionKey>,
+    /// The holders a block was just brought to, and for how many ticks no other is.
+    brought: HashMap<u128, u32>,
 }
 
 impl Holding {
@@ -79,9 +85,34 @@ impl Holding {
                 self.thrown.remove(&entity);
                 self.held.insert(holder, entity)
             }
-            None => self.held.remove(&holder),
+            None => {
+                self.together_in.remove(&holder);
+                self.held.remove(&holder)
+            }
         };
         before.filter(|&thing| Some(thing) != entity)
+    }
+
+    /// `holder` and what they hold are both in `level`.
+    pub fn together(&mut self, holder: u128, level: DimensionKey) {
+        self.together_in.insert(holder, level);
+    }
+
+    /// Whether what `holder` holds, now in the level `here` without them, is where the two were
+    /// last together: then it was the holder who left.
+    pub fn stayed_in(&self, holder: u128, here: DimensionKey) -> bool {
+        self.together_in.get(&holder) == Some(&here)
+    }
+
+    /// Whether a block may be brought to `holder`: at most once in `BRING_PAUSE` ticks, or quick
+    /// turns would make a new one each tick.
+    pub fn may_bring(&self, holder: u128) -> bool {
+        !self.brought.contains_key(&holder)
+    }
+
+    /// A block was brought to `holder`.
+    pub fn was_brought(&mut self, holder: u128) {
+        self.brought.insert(holder, BRING_PAUSE);
     }
 
     /// What `holder` holds.
@@ -109,6 +140,12 @@ impl Holding {
         self.pulling.retain(|player| !idle.contains(player));
         self.pulling_in
             .retain(|player, _| self.pulling.contains(player));
+        self.together_in
+            .retain(|holder, _| self.held.contains_key(holder));
+        self.brought.retain(|_, ticks| {
+            *ticks -= 1;
+            *ticks > 0
+        });
         let pairs = self.pairs();
         let gone = self.held_seen.end_tick(self.held.values().copied());
         (pairs, gone)
@@ -165,7 +202,23 @@ pub fn left_behind(position: [f64; 3], point: [f64; 3]) -> bool {
     squared > (3.0 * HOLD_DISTANCE).powi(2)
 }
 
-fn too_far(position: [f64; 3], point: [f64; 3]) -> bool {
+/// How far from the hold point a block is brought to: within reach of it, so once is enough.
+const BROUGHT_WITHIN: f64 = HOLD_DISTANCE - 0.25;
+/// Under the eyes: there a block does not stick in the ceiling, as it would in the floor at the
+/// holder's feet.
+const UNDER_EYES: f64 = 0.3;
+
+/// Where the middle of a block goes that is brought to a holder with these `eyes`: into the
+/// holder, on the way to `point`.
+pub fn brought_to(eyes: [f64; 3], point: [f64; 3]) -> [f64; 3] {
+    let from = [eyes[0], eyes[1] - UNDER_EYES, eyes[2]];
+    let way: [f64; 3] = std::array::from_fn(|i| point[i] - from[i]);
+    let length = way.iter().map(|w| w * w).sum::<f64>().sqrt();
+    let part = (1.0 - BROUGHT_WITHIN / length).max(0.0);
+    std::array::from_fn(|i| from[i] + way[i] * part)
+}
+
+pub fn too_far(position: [f64; 3], point: [f64; 3]) -> bool {
     let squared: f64 = (0..3).map(|i| (position[i] - point[i]).powi(2)).sum();
     squared > HOLD_DISTANCE * HOLD_DISTANCE
 }
@@ -193,7 +246,9 @@ pub fn move_to_hold_point(host: &mut dyn ServerHost, holder: EntityRef, entity: 
         return false;
     };
     let point = hold_point(eyes, yaw.into(), pitch.into());
-    if too_far(measured, point) && !entity.teleport_to(host, feet, None) {
+    // The engine says it teleports a block in flight, but does not: `hold` brings those.
+    let is_block = flying_block::is_flying_block(&*host, entity);
+    if too_far(measured, point) && !is_block && !entity.teleport_to(host, feet, None) {
         return false;
     }
     // Read again: the thing may just have moved.
@@ -341,6 +396,48 @@ mod tests {
             [1.0, 64.4625, -2.0]
         );
         assert_eq!(measured_from("minecraft:pig", feet), feet);
+    }
+
+    #[test]
+    fn a_block_is_brought_within_reach_whichever_way_its_holder_looks() {
+        let eyes = [0.5, 65.62, 0.5];
+        for pitch in [-90.0, -45.0, 0.0, 45.0, 90.0] {
+            for yaw in [0.0, 90.0, 200.0] {
+                let point = hold_point(eyes, yaw, pitch);
+                let at = brought_to(eyes, point);
+                assert!(!too_far(at, point), "{yaw} {pitch}");
+                assert!((0..3).all(|i| (at[i] - eyes[i]).abs() < 0.6), "{at:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_block_is_brought_at_most_once_in_a_while() {
+        let mut holding = Holding::default();
+        holding.set_held(ANN, Some(PIG));
+        assert!(holding.may_bring(ANN));
+        holding.was_brought(ANN);
+        for _ in 0..BRING_PAUSE {
+            assert!(!holding.may_bring(ANN));
+            assert!(holding.may_bring(BOB));
+            holding.end_tick();
+        }
+        assert!(holding.may_bring(ANN));
+    }
+
+    #[test]
+    fn tells_a_holder_who_left_from_a_thing_that_was_taken_away() {
+        let mut holding = Holding::default();
+        holding.set_held(ANN, Some(PIG));
+        assert!(!holding.stayed_in(ANN, DimensionKey::OVERWORLD));
+        holding.together(ANN, DimensionKey::OVERWORLD);
+        assert!(holding.stayed_in(ANN, DimensionKey::OVERWORLD));
+        assert!(!holding.stayed_in(ANN, DimensionKey::NETHER));
+        // A block that was replaced by its like is still held.
+        holding.set_held(ANN, Some(COW));
+        assert!(holding.stayed_in(ANN, DimensionKey::OVERWORLD));
+        holding.set_held(ANN, None);
+        assert!(!holding.stayed_in(ANN, DimensionKey::OVERWORLD));
     }
 
     #[test]

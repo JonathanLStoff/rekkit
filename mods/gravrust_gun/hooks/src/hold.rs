@@ -8,7 +8,9 @@
 use crate::crossing;
 use crate::flying_block;
 use crate::gun::{is_player, play_at};
-use crate::held::{holding, left_behind, move_to_hold_point};
+use crate::held::{
+    brought_to, holding, left_behind, measured_position, move_to_hold_point, too_far,
+};
 use crate::held_gun::is_gun;
 use crate::pull;
 use crate::spiders;
@@ -74,6 +76,7 @@ pub fn level_tick_post(host: &mut dyn ServerHost, level: LevelRef) {
         holding().held_seen.see(thing);
         match find_holder(&*host, level, holder) {
             Some((there, who)) if there.dimension() == level.dimension() => {
+                holding().together(holder, level.dimension());
                 travel::together(host, holder);
                 if !hold(host, who, entity) {
                     let_go(host, holder);
@@ -227,8 +230,8 @@ fn hold(host: &mut dyn ServerHost, holder: EntityRef, entity: EntityRef) -> bool
     true
 }
 
-/// Brings a block in flight that `holder` was teleported away from to them, as the entity that
-/// takes its place.
+/// Brings a block in flight that is too far from where `holder` holds it to them, as the entity
+/// that takes its place.
 fn brought_along(
     host: &mut dyn ServerHost,
     holder: EntityRef,
@@ -241,20 +244,24 @@ fn brought_along(
     let eyes = holder.eye_position(&*host)?;
     let point = hold_point(eyes, yaw.into(), pitch.into());
     let (who, old) = (holder.uuid(host)?, entity.uuid(host)?);
+    let at = measured_position(&*host, entity)?;
+    // Only a teleport takes it further than any turn: then it does not wait.
+    let bring = left_behind(at, point) || (too_far(at, point) && holding().may_bring(who));
     // One on its way to another level is replaced already.
-    if !left_behind(entity.position(&*host)?, point) || crossing::involves(old) {
+    if !bring || crossing::involves(old) {
         return None;
     }
     let level = entity.level(&*host)?;
-    let feet = holder.position(&*host)?;
-    let brought = flying_block::bring(host, level, entity, feet);
+    let brought = flying_block::bring(host, level, entity, brought_to(eyes, point));
     let new = brought.and_then(|brought| brought.uuid(host));
     let Some(new) = new else {
         log::warn!("the block {old:x} held by {who:x} could not be brought to them");
         return None;
     };
-    log::info!("the block {old:x} held by {who:x} was brought to them as {new:x}");
-    holding().set_held(who, Some(new));
+    log::debug!("the block {old:x} held by {who:x} was brought to them as {new:x}");
+    let mut holding = holding();
+    holding.set_held(who, Some(new));
+    holding.was_brought(who);
     brought
 }
 
