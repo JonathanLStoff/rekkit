@@ -142,10 +142,10 @@ $syncProc.Id | Set-Content -Path $syncPidFile -Encoding ascii
 
 $wtExe = Get-Command wt.exe -ErrorAction SilentlyContinue
 if ($wtExe) {
-  # Use -File (zero semicolons inside args!) and -d to pin each tab's exact worktree directory.
-  $wtArgs = @("-w", "new", "new-tab", "--title", "Workmax-A (Main)", "-d", $MainRepo, "pwsh", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchA)
+  # Use -File (zero semicolons inside args!) and space-free --title values (Start-Process joins args with spaces).
+  $wtArgs = @("-w", "new", "new-tab", "--title", "Workmax-A", "-d", $MainRepo, "pwsh", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchA)
   if ($laneB) {
-    $wtArgs += @(";", "new-tab", "--title", "Workmax-B (X:)", "-d", $WorktreePath, "pwsh", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchB)
+    $wtArgs += @(";", "new-tab", "--title", "Workmax-B-X", "-d", $WorktreePath, "pwsh", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchB)
   }
   if (-not $NoAssets) {
     $wtArgs += @(";", "new-tab", "--title", "Assets-Agy", "-d", $MainRepo, "pwsh", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchC)
