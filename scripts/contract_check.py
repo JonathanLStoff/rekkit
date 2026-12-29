@@ -889,7 +889,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             definition = mod.json(mod.assets / "items" / f"{name}.json")
             model_ref = json.dumps(definition)
             refs = re.findall(r'"model":\s*"([^"]+)"', model_ref)
-            texture = None
+            texture = sheet = None
             for ref in refs:
                 ns, _, rel = ref.partition(":")
                 model = mod.json(mod.assets / "models" / f"{rel}.json") if ns == mod_id else {}
@@ -900,12 +900,14 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 if model.get("parent", "").startswith(f"{mod_id}:block/"):
                     texture = "block model"
                     break
-                # An item drawn as a 3D model: its sprite is the whole sheet that all its boxes are drawn from.
+                # An item drawn as a 3D model: its sprite is the whole sheet that all its boxes are drawn from. Not
+                # when another of its models is a flat icon: then the 3D one is only how it looks in the hand.
                 drawn = {(model.get("textures") or {}).get(f["texture"].lstrip("#"))
                          for e in model.get("elements") or [] for f in e["faces"].values()}
                 if len(drawn) == 1:
-                    texture = drawn.pop()
-                    break
+                    sheet = sheet or drawn.pop()
+            if sheet and texture in (None, "block model"):
+                texture = sheet
             if texture == "block model":
                 continue  # a block item drawn as its block: the block's faces are checked above
             sprites = entry["sprite"] if isinstance(entry["sprite"], list) else [entry["sprite"]]
