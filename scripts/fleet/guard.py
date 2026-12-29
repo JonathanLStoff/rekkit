@@ -670,8 +670,8 @@ def check_spawn(payload: dict) -> str | None:
                         "(up to 2 concurrent Sonnet leaf workers; sonnet-worker cannot spawn grandchildren).")
             return ("workmax tier guard: the Fable 5.2 root orchestrator may only spawn subagent_type='opus-worker' "
                     "(up to 3 concurrent Opus workers; each opus-worker spawns its own sonnet-worker leaves).")
-        if not payload.get("agent_id") and args.get("run_in_background") is not True:
-            return ("workmax guard: pass run_in_background=true on every opus-worker Agent call so all 3 slots "
+        if not payload.get("agent_id") and str(args.get("run_in_background", "")).strip().lower() == "false":
+            return ("workmax guard: do not set run_in_background=false on opus-worker Agent calls so all 3 slots "
                     "run as an event-driven sliding window instead of a synchronized foreground wave.")
     session = Session(payload)
     found = sorted(set(BEAD_ID.findall(prompt)))
