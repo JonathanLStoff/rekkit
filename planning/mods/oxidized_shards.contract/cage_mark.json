@@ -1318,7 +1318,7 @@
           "at": [
             0,
             0,
-            1
+            0
           ],
           "expect": "[\\s\\S]*"
         },
@@ -2662,21 +2662,28 @@
         {
           "ctl": [
             "command",
-            "execute as @e[type=minecraft:slime,distance=..40] run data merge entity @s {NoAI:1b}"
+            "tag @e[type=minecraft:slime,distance=..40] add ss_counted"
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:slime,tag=ss_counted] run data merge entity @s {NoAI:1b}"
           ],
           "expect": "[\\s\\S]*"
         },
         {
           "ctl": [
             "command",
-            "execute if entity @e[type=minecraft:slime,distance=..40,nbt=!{NoAI:1b}]"
+            "execute if entity @e[type=minecraft:slime,tag=ss_counted,nbt=!{NoAI:1b}]"
           ],
           "expect": "Test failed|No entity was found"
         },
         {
           "ctl": [
             "command",
-            "execute if entity @e[type=minecraft:slime,distance=..40]"
+            "execute if entity @e[type=minecraft:slime,tag=ss_counted]"
           ],
           "expect": "Test passed",
           "save": {
@@ -2685,7 +2692,7 @@
           }
         },
         {
-          "command": "execute as @e[type=minecraft:slime,distance=..40] run damage @s 100 minecraft:player_attack by @p"
+          "command": "execute as @e[type=minecraft:slime,tag=ss_counted] run damage @s 100 minecraft:player_attack by @p"
         },
         {
           "wait": 5
