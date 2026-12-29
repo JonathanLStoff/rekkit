@@ -150,9 +150,32 @@ def _target_ref(main: pathlib.Path) -> str:
     return "HEAD"
 
 
+def _normalize_windows_gitdir(wt: pathlib.Path, main: pathlib.Path) -> None:
+    """Convert MSYS2 `/c/...` paths in worktree .git files to `C:/...` so both MSYS2 git and Git for Windows work."""
+    if os.name != "nt":
+        return
+    dot_git = wt / ".git"
+    if not dot_git.is_file():
+        return
+    txt = dot_git.read_text(encoding="utf-8", errors="replace")
+    fixed = re.sub(r"gitdir:\s*/([A-Za-z])/", lambda m: f"gitdir: {m.group(1).upper()}:/", txt)
+    if fixed != txt:
+        dot_git.write_text(fixed, encoding="utf-8", newline="\n")
+    # Also normalize the reverse gitdir pointer under main/.git/worktrees/<name>/gitdir
+    m = re.search(r"gitdir:\s*(.+)", fixed)
+    if m:
+        rev = pathlib.Path(m.group(1).strip()) / "gitdir"
+        if rev.is_file():
+            rtxt = rev.read_text(encoding="utf-8", errors="replace")
+            rfixed = re.sub(r"^/([A-Za-z])/", lambda mm: f"{mm.group(1).upper()}:/", rtxt.strip()) + "\n"
+            if rfixed != rtxt:
+                rev.write_text(rfixed, encoding="utf-8", newline="\n")
+
+
 def cmd_ensure(wt: pathlib.Path, main: pathlib.Path) -> int:
     target = _target_ref(main)
     if wt.is_dir() and (wt / ".git").exists():
+        _normalize_windows_gitdir(wt, main)
         cmd_rescue(wt, main, set())
         # Refresh worktree cleanly to origin/main (or HEAD) after rescuing dirty files.
         r = git(wt, "checkout", "--detach", "--force", target)
@@ -168,7 +191,9 @@ def cmd_ensure(wt: pathlib.Path, main: pathlib.Path) -> int:
         if r.returncode != 0:
             print(f"ERROR: git worktree add failed: {r.stderr.strip()}", file=sys.stderr)
             return 1
+        _normalize_windows_gitdir(wt, main)
         print(f"[sync] created worktree {wt} at {target[:8]} (0 MB on C:)")
+    _normalize_windows_gitdir(wt, main)
 
     # Mirror .env so CARGO_TARGET_DIR stays on X:
     env_src = main / ".env"
