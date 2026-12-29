@@ -87,7 +87,7 @@ Not ported: `miracle_magnet` and `cursor` (decision 1).
 | crane/addTurtles | enableCraneTurtles | true | left out (turtles) |
 | crane/showTurtles | showCraneTurtles | true | left out (turtles) |
 | hacks/enableExperimentalFeatures | experimentalFeatures | false | none found in the Java read (not checked) |
-| tomfoolery/weAreSeriousPeople | soSerious | true | imaginary (serious glasses), gadgets (brick key) |
+| tomfoolery/weAreSeriousPeople | soSerious | true | gadgets (brick key and `BrickManager`); it does not gate the serious glasses |
 | tomfoolery/doItWhileTyping | fartTypying | false | gadgets (brick key) |
 | tomfoolery/flimFlamBlacklist | flimFlamList | [] | enchant |
 | tomfoolery/reverseBlacklist | flimFlamWhitelist | false | enchant |
@@ -200,7 +200,7 @@ Work moved out of base (decision 2 and the owners). Each row is taken out of bas
 - Map updates every 11 server ticks (`ServerTickHandler`, `common/ServerTickHandler.java:12-33`): group `maps`.
 - Flim flam karma per player tick (`ServerTickHandler`): group `enchant`.
 - Glider update on each render tick (`ClientTickHandler`, `client/ClientTickHandler.java:11-37`): group `glider`.
-- Glasses sound update on client tick (`ClientTickHandler`): group `imaginary`.
+- Glasses sound update on client tick (`ClientTickHandler`): group `gadgets` (it asks for the sonic glasses).
 - Brick key (`KeyInputHandler`, key 48, only when soSerious is false) and `BrickManager`, the `openblocks.oops` achievement: group `gadgets`.
 - Variometer keys (`KeyInputHandler`: switch 47, volume up and down): group `glider`.
 - Info book on first join (`EntityEventHandler`, persistent tag `OpenBlocks/givenManual`): group `gadgets`.
@@ -237,3 +237,11 @@ Work moved out of base (decision 2 and the owners). Each row is taken out of bas
 ## Uses from rekkit_core
 
 - Item stacks, config reading and tags. The `OnLineModifiable` config reader is not checked in rekkit_core (open question for the config ticket).
+
+## Conductor's additions
+
+- `trophy` (decor) belongs in the registration order after `donation_station`, with display names for the 25 trophies.
+- `base-content` takes its names, tab entries, tags and textures from the `## For base` section of EVERY part outline, not only from this file.
+- Settings are read through `register_configs`, `config_loading` and `config_reloading`; the keys marked on-line modifiable follow a reload, the others are read once.
+- Chest loot is each group's own (`loot_table_load`), under base's settings.
+- The `openblocks.api` interfaces are not ported; `IPointable` is a trait inside the mod, implemented by the cannon.

@@ -15,9 +15,9 @@
         "L4: a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot",
         "L3: spawn point and exact position are stored before sleeping and restored on waking; the bag never sets a spawn",
         "L3: sleepers count for the night skip while asleep in the bag",
-        "L4: no bed block is placed; a bed-like block of the mod is the nearest way (see sleep.md, Gap)",
+        "L4: no block is placed: the sleep at the feet cell is living_set_sleeping_pos, waking goes through living_stop_sleeping / living_clear_sleeping_pos (sleep.md, Conductor's answers)",
         "L3: the chest model and texture are drawn on the worn player; other sleeping players in a bag are drawn at height offset 1.7",
-        "L2: the port does not reproduce the vanilla isInBed read (no class patch; see sleep.md, Gap)",
+        "L3: the worn bag keeps the sleeper asleep through can_continue_sleeping (Some(true) while worn; Some(false) at day, when the bag is gone or the ground is gone)",
         "L3: crafting, shaped rows 'cc ' / 'www' / 'ccw' (c carpet, w wool, any colour), 1 bag out"
       ]
     }
@@ -48,11 +48,12 @@
     },
     {
       "id": "sleep_bag_isinbed_patch",
-      "name": "isInBed class patch (asm) for the bag",
-      "java": "openblocks.asm.EntityPlayerVisitor, openblocks.asm.OpenBlocksClassTransformer, openblocks.OpenBlocksCorePlugin, openblocks.Hooks",
+      "name": "the worn bag's sleep (can_continue_sleeping) in place of the isInBed class patch",
+      "java": "openblocks.common.item.ItemSleepingBag#onArmorTick (branch 1), openblocks.asm.EntityPlayerVisitor, openblocks.asm.OpenBlocksClassTransformer, openblocks.OpenBlocksCorePlugin, openblocks.Hooks",
       "attributes": [
-        "L2: no class patch in the port; the vanilla isInBed answer while worn is a gap (horizon follow-up)",
-        "L2: the IsInBedHookSuccess safety: when the patch is missing the bag says sleeping_bag_broken and comes off"
+        "L3: while the bag is worn, can_continue_sleeping answers Some(true); Some(false) at day, when the bag is gone or the ground under the player is gone",
+        "L2: no class patch in the port; the vanilla isInBed read is not reproduced",
+        "L2: branch 1 (the patch's IsInBedHookSuccess check, sleeping_bag_broken) has no port: the message is never shown"
       ]
     },
     {

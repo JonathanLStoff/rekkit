@@ -389,7 +389,7 @@ Not ported: `miracle_magnet` and `cursor` (decision 1).
 | crane/addTurtles | enableCraneTurtles | true | left out (turtles) |
 | crane/showTurtles | showCraneTurtles | true | left out (turtles) |
 | hacks/enableExperimentalFeatures | experimentalFeatures | false | none found in the Java read (not checked) |
-| tomfoolery/weAreSeriousPeople | soSerious | true | imaginary (serious glasses), gadgets (brick key) |
+| tomfoolery/weAreSeriousPeople | soSerious | true | gadgets (brick key and `BrickManager`); it does not gate the serious glasses |
 | tomfoolery/doItWhileTyping | fartTypying | false | gadgets (brick key) |
 | tomfoolery/flimFlamBlacklist | flimFlamList | [] | enchant |
 | tomfoolery/reverseBlacklist | flimFlamWhitelist | false | enchant |
@@ -502,7 +502,7 @@ Work moved out of base (decision 2 and the owners). Each row is taken out of bas
 - Map updates every 11 server ticks (`ServerTickHandler`, `common/ServerTickHandler.java:12-33`): group `maps`.
 - Flim flam karma per player tick (`ServerTickHandler`): group `enchant`.
 - Glider update on each render tick (`ClientTickHandler`, `client/ClientTickHandler.java:11-37`): group `glider`.
-- Glasses sound update on client tick (`ClientTickHandler`): group `imaginary`.
+- Glasses sound update on client tick (`ClientTickHandler`): group `gadgets` (it asks for the sonic glasses).
 - Brick key (`KeyInputHandler`, key 48, only when soSerious is false) and `BrickManager`, the `openblocks.oops` achievement: group `gadgets`.
 - Variometer keys (`KeyInputHandler`: switch 47, volume up and down): group `glider`.
 - Info book on first join (`EntityEventHandler`, persistent tag `OpenBlocks/givenManual`): group `gadgets`.
@@ -539,6 +539,14 @@ Work moved out of base (decision 2 and the owners). Each row is taken out of bas
 ## Uses from rekkit_core
 
 - Item stacks, config reading and tags. The `OnLineModifiable` config reader is not checked in rekkit_core (open question for the config ticket).
+
+## Conductor's additions
+
+- `trophy` (decor) belongs in the registration order after `donation_station`, with display names for the 25 trophies.
+- `base-content` takes its names, tab entries, tags and textures from the `## For base` section of EVERY part outline, not only from this file.
+- Settings are read through `register_configs`, `config_loading` and `config_reloading`; the keys marked on-line modifiable follow a reload, the others are read once.
+- Chest loot is each group's own (`loot_table_load`), under base's settings.
+- The `openblocks.api` interfaces are not ported; `IPointable` is a trait inside the mod, implemented by the cannon.
 
 ### crane
 
@@ -645,18 +653,18 @@ All clicks come from the holder's hand; the magnet is the holder's own (`CraneRe
 
 - Registry name `MountedBlock` (`OpenBlocks.java` 345, id 704, tracking range 64, update 1, velocity on). Class `EntityMountedBlock` extends the library `openmods.entity.EntityBlock` and implements `IMagnetAware`.
 - Base (`EntityBlock`, library): size 0.925 x 0.925 at construction; height is set every tick from the block's own height (`block.func_149669_A()`, name not in names.md: the block's maximum y, not checked here). Gravity is off (`hasGravity` false: the block does not fall), air resistance on (x, y, z motion * 0.98 each tick), no `shouldDrop` change (default true).
-- State (synced to clients in the entity's spawn data, see sync): the block's registry name and meta (set by `setBlockNameAndMeta`) and the optional tile entity's NBT (server only).
-- `EntityBlock.create` (library, server, called from the pick): reads the block's name and meta; if the block has a tile entity, writes it to NBT (`saveWithoutMetadata`-like `func_145841_b`); then removes the block **silently** (`BlockManipulator.remove` with `setSilentTeRemove(true)`: spawn protection checked for the player, the Forge break event posted with exp 0, the tile entity removed without dropping its contents, then the cell set to air, which drops nothing). A cancelled break event, spawn protection, or a missing block returns null and the pick does nothing. Nothing is dropped and nothing is duplicated: the block exists only as this entity after the pick.
+- State (answer 6: the whole block state, not a name and a number; see sync): the block state (set by `setBlockNameAndMeta` in the Java, one state id in the port) and the block entity's data (its NBT, server only; none for a plain block).
+- `EntityBlock.create` (library, server, called from the pick): reads the block's name and meta; if the block has a tile entity, writes it to NBT (`saveWithoutMetadata`-like `func_145841_b`); then removes the block **silently** (`BlockManipulator.remove` with `setSilentTeRemove(true)`: spawn protection checked for the player, the Forge break event posted with exp 0, the tile entity removed without dropping its contents, then the cell set to air, which drops nothing). A cancelled break event, spawn protection, or a missing block returns null and the pick does nothing. Nothing is dropped and nothing is duplicated: the block exists only as this entity after the pick. Port (answer 7): the pick reads the block state and the block entity's data, removes the block without its side effects (a content drop would duplicate the items), exactly once, then spawns the entity; if the spawn fails, the block goes back exactly as it was. Tests count the items before, during and after.
 - Tick (`EntityBlock.func_70071_h_`; `EntityMountedBlock` does not override it): if y < -500 it is removed. Otherwise: gravity (off), air resistance, previous position, `func_70091_d` move by motion (zero while carried, the vehicle moves it), height from the block. Then, server only, `shouldPlaceBlock()`: when true, `tryPlaceBlock`; if that fails `dropBlock`; then the entity is removed.
 - `EntityMountedBlock.shouldPlaceBlock` (overrides the base): `ridingEntity == null` and server. So a carried block (riding the magnet) is never placed; a block that is not riding is placed on the server's next tick.
-- Put-down (`tryPlaceBlock`, server, through a fake player from the pool): the cell (floor x, y, z) of the block is tried first, then the six neighbours in this order: up (0, +1, 0), north (0, 0, -1), south (0, 0, +1), west (-1, 0, 0), east (+1, 0, 0), down (0, -1, 0) (the offsets of Forge's `ForgeDirection` enum, not in the jar: taken as the standard values). For each cell that is air: `BlockManipulator.place(block, meta)` (spawn protection for the fake player, `setBlock` with flags 3, the place event, which restores the snapshot if cancelled). On success, when the stored tile entity exists: x, y, z are written into it, the placed block's tile entity reads it (`readFromNBT`), and the placement succeeded. The Java does not check whether the placed cell has a tile entity: a null there is a crash (port: guard).
+- Put-down (`tryPlaceBlock`, server, through a fake player from the pool): the cell (floor x, y, z) of the block is tried first, then the six neighbours in this order: up (0, +1, 0), north (0, 0, -1), south (0, 0, +1), west (-1, 0, 0), east (+1, 0, 0), down (0, -1, 0) (the offsets of Forge's `ForgeDirection` enum, not in the jar: taken as the standard values). For each cell that is air: `BlockManipulator.place(block, meta)` (spawn protection for the fake player, `setBlock` with flags 3, the place event, which restores the snapshot if cancelled). On success, when the stored tile entity exists: x, y, z are written into it, the placed block's tile entity reads it (`readFromNBT`), and the placement succeeded. The Java does not check whether the placed cell has a tile entity: a null there is a crash (port: guard). Port (answer 6): the placed state is fitted to its new neighbours (`level_update_from_neighbour_shapes`), so a half of a double chest placed alone becomes a single chest, and a waterlogged block placed dry.
 - Drop when no cell works (`dropBlock`): the block as an item (`new ItemStack(block, 1, meta)`) at the entity, 0.1 speed; then the stored inventory: the Java checks `this.tileEntity instanceof IInventory`, but `tileEntity` is an NBT compound, never an inventory, so the check is always false and the stored contents are **not dropped** (Java bug, see decisions).
 - Damage (`func_70097_a`, any source, server; the Java returns false = no hurt): `dropBlock` (the same drop, same inventory bug), then the entity is removed. So hitting a carried block breaks it into its item.
 - Collision: `func_70067_L` true while alive (collidable with entities), `func_70104_M` true while alive (pushable). A carried block therefore bumps into players and mobs; not checked whether the engine then pushes the magnet.
 - Release (`canRelease`, `IMagnetAware`): the block's cell must be air (see the pick and drop).
-- Save (base `EntityBlock`): `BlockName` (string), `BlockMeta` (int), and `TileEntity` (the compound, when there is one). On load, an unknown block name removes the entity (the stored block is lost: the port's names are always known). The magnet link is not saved (see the ends table).
+- Save (base `EntityBlock` in the Java: `BlockName`, `BlockMeta`, `TileEntity`; port, answer 8): the block state and the block entity's data, with the chunk. On load the carried block is free (no link) and places itself by its own tick, or drops its item and its contents when no cell is free. The magnet link is not saved (answer 3, see the ends table).
 - Sound and particles: none in the crane's classes or the library's `EntityBlock`/`BlockManipulator` (the placement's own sound is the engine's, not checked).
-- Drawing: `EntityBlockRenderer` (library, registered in `ClientProxy` 203 for `EntityBlock.class`; a subclass uses the same renderer: the Java's lookup walks the superclasses, not checked for 1.7.10's `RenderManager`): translate (x, y + 0.5, z), rotate by the entity yaw about y, then the block drawn as an item-style cube (`renderBlockAsItem`, full brightness 1.0) with the terrain atlas. The yaw is the one the entity had when it was made (0): the carried block does not turn.
+- Drawing: `EntityBlockRenderer` (library, registered in `ClientProxy` 203 for `EntityBlock.class`; a subclass uses the same renderer: the Java's lookup walks the superclasses, not checked for 1.7.10's `RenderManager`): translate (x, y + 0.5, z), rotate by the entity yaw about y, then the block drawn as an item-style cube (`renderBlockAsItem`, full brightness 1.0) with the terrain atlas. The yaw is the one the entity had when it was made (0): the carried block does not turn. Port (answer 6): it draws the carried state, so a half chest is drawn as a single chest.
 
 ## Whitelists (`MagnetWhitelists`, `initTesters` at `OpenBlocks.java` 351, in preInit after the entity registrations)
 
@@ -674,7 +682,7 @@ Three lists: `entityWhitelist`, `blockWhitelist`, `tileEntityWhitelist`. An `Obj
 
 Order, as the Java adds them:
 1. Hardness below 0 is REJECT (`getBlockHardness < 0`, the unbreakable blocks such as bedrock). Port: `block_state_destroy_speed` below 0 (the engine's `destroyTime` -1 for bedrock).
-2. Render type 0 is ACCEPT (`getRenderType() == 0`, the ordinary cube model in 1.7.10; which blocks have it is vanilla, not in the jar). Port mapping: the engine's opaque full cube (`block_state_solid_render`), which excludes glass and leaves that the Java may take (not checked: open question 4).
+2. Render type 0 is ACCEPT (`getRenderType() == 0`, the ordinary cube model in 1.7.10; which blocks have it is vanilla, not in the jar). Port mapping (answer 4): the block's collision shape is the full cube, or the block is in `minecraft:leaves`. So glass, ice and leaves are taken too (they change only their opacity). The test reads the state's collision shape (`block_state_solid_render` is not enough: check the hook list with `make hook-find TEXT=collision` before the ticket).
 3. `BlockSand` (and subclasses: sand, gravel) ACCEPT.
 4. `BlockStairs` ACCEPT.
 5. `BlockFence` ACCEPT (fences, the render type 11 blocks the rule 2 misses).
@@ -689,11 +697,11 @@ Order, as the Java adds them:
 - A `BlockContainer` (any block with a tile entity class in the vanilla sense): the tile entity must exist and must be an instance of one of: `TileEntityBeacon`, `TileEntityBrewingStand`, `TileEntityChest`, `TileEntityCommandBlock`, `TileEntityDispenser`, `TileEntityEnchantmentTable`, `TileEntityEnderChest`, `TileEntityFurnace`, `TileEntityHopper`, `TileEntityNote`, `TileEntityJukebox`. Any other container is refused, and the block list is not asked for containers (no fall-through).
 - The tile entity whitelist has no register event (`TileEntityRegisterEvent` exists but is not posted).
 
-So a chest, a furnace, a hopper, a jukebox, a note block, a beacon, a brewing stand, a dispenser, an enchanting table, an ender chest and a command block can be lifted; a stone, a plank, a sand, a stair, a fence, a cactus can be lifted; bedrock cannot; an unlisted container (spawner, for instance) cannot.
+A chest, a furnace, a hopper, a jukebox, a note block, a beacon, a brewing stand, a dispenser, an enchanting table and an ender chest can be lifted, and so can the blocks added since that extend these kinds in the game (trapped chest, dropper, blast furnace, smoker, copper chests) (answer 4). A stone, a plank, a sand, a stair, a fence, a cactus, a glass or a leaf can be lifted. Bedrock cannot, and neither can a command block: its hardness is below 0, so the first rule refuses it (answer 4). An unlisted container (spawner, for instance) cannot.
 
 ## Lifted entities
 
-- Any `EntityLivingBase`: mobs and players, except the owner of the magnet. Other players can be lifted (the Java does not refuse them): open question 1.
+- Any `EntityLivingBase`: mobs and players, except the owner of the magnet. Other players can be lifted, as in the original (answer 1).
 - `EntityItem`, `EntityBoat`, `EntityMinecart` (and carts), plus what other mods add through the entity event (none here).
 - Not liftable: projectiles, paintings, XP orbs, the magnet itself, the carried block (not living, not whitelisted), the glider and the luggage (not living; the luggage mob is living, so it is liftable as a mob).
 - One carried entity or one block at a time (one rider per magnet).
@@ -749,10 +757,10 @@ So a chest, a furnace, a hopper, a jukebox, a note block, a beacon, a brewing st
 ## Sync and save
 
 - Magnet (player magnet): spawn data as above (owner id, `isMagic`); position and motion by the engine's entity tracking (range 64, update every tick, velocity sent). Its owner's link is re-made on each side from the spawn data.
-- Carried block: the spawn data carries `hasGravity` (a boolean, false). Its block name and meta are in the library's entity data watcher (slots 11 and 12, a string and an int); the server sets them before the spawn, so every client that tracks it draws the right block. The tile entity's NBT is not synced (the client draws only the block). Port: the block id and meta travel in a mod packet declared with `add_payload` (the registrar) on the entity's spawn, until the engine has an entity-data sync for mod entities (see gaps).
+- Carried block: the spawn data carries `hasGravity` (a boolean, false). In the Java, its block name and meta are in the library's entity data watcher (slots 11 and 12); the server sets them before the spawn, so every client that tracks it draws the right block. The tile entity's NBT is not synced (the client draws only the block). Port (answer 6): the block state id travels in a mod packet declared with `add_payload` (the registrar) on the entity's spawn, until the engine has an entity-data sync for mod entities (see gaps); the block entity's data is not sent (the client draws the state only).
 - Carried things are linked through the engine's vehicle sync (the rider attaches on each side when the server says so); the crane adds nothing.
 - Control: the click direction `isExtending` is set on both sides by the same click (each side toggles its own copy), so it matches on the server; the length is only on the server. The client draws the magnet from the server's position.
-- Save: magnet nothing (empty). Carried block: name, meta, tile entity NBT (base `EntityBlock`). Backpack and control: ordinary stacks (the player's inventory, vanilla). Crane length and direction: not saved. Crane data is re-made on login.
+- Save: magnet nothing (empty). Carried block: the block state and the block entity's data (answer 8). Backpack and control: ordinary stacks (the player's inventory, vanilla). Crane length and direction: not saved. Crane data is re-made on login.
 
 ## Ends: what happens to a carried thing
 
@@ -764,7 +772,7 @@ Notation: "Java" is what the code does as written; "port" is the decision (decis
 | Death (owner dies, the backpack drops as an item unless kept) | Same as taking the backpack off (validity fails: owner dead). Port: released at once, as above. | Same as above. | Removed on the next server tick. |
 | Logout | Java: the owner's player object leaves; the magnet's validity fails (dead owner) or, after a reload, the saved magnet has no owner and removes itself. The block is saved with the chunk, riding link not saved (decision 4): on the next load it is not riding, so it is placed by its own tick. Port: released at logout, once. | Port: released at logout at its position. | Removed. |
 | Dimension change | Java: the magnet's world no longer matches the owner, so it is invalid: removed, the block floats in the old world. Port: released in the old world, at the magnet's cell. | Port: released in the old world. | Removed in the old world; a new magnet is made in the new one by the armour tick. |
-| Chunk unload (or the save of the magnet's chunk) | The magnet saves with no data and reloads with no owner: removed at once on load. The block saves with its name, meta and tile entity NBT, not its link. Java: on load it is not riding, so it is placed at its cell by its tick (or dropped if no cell is free). Port: the same, with the link never saved; no loss, no copy. | The entity saves with its own data (not checked: the engine's default save). Its link is not kept: it is free on load. | Removed on load (owner null). |
+| Chunk unload (or the save of the magnet's chunk) | The magnet saves with no data and reloads with no owner: removed at once on load. The block saves with its block state and block entity data, not its link. Java: on load it is not riding, so it is placed at its cell by its tick (or dropped if no cell is free). Port: the same, with the link never saved; no loss, no copy. | The entity saves with its own data (not checked: the engine's default save). Its link is not kept: it is free on load. | Removed on load (owner null). |
 | Magnet removed for any other reason (for example re-made by the armour tick) | Port: released as in the first row. Java: floats. | Port: released at its position. | Removed. |
 | Carried block damaged (any source) | Java: dropped as the item (the stored contents are NOT dropped: bug), then removed. Port: the item and the stored contents are dropped, once. | n/a | n/a |
 | Block put down with every cell blocked | Java: dropped as the item (the stored contents NOT dropped). Port: the item and contents, once. | n/a | n/a |
@@ -804,7 +812,7 @@ Where the Java keeps a carried block floating, the port must release it (fix, po
 - Owner and dimension: `entity_leave_level` (server, a removed entity), `player_logged_out`, `player_respawned`, `player_death_message` (not used), `player_tick_post`.
 - Riding (the magnet's rider): `entity_start_riding` (board through the shared server mount path), `entity_mount` (server, cancel: refused mounts), `entity_vehicle`, `entity_passengers`, `entity_is_passenger`, `entity_eject_passengers`, `entity_dismount_location` (where the rider stands on release), `entity_is_vehicle`.
 - Detection: `level_entities_in` (entities whose boxes intersect a box: the pick and the target).
-- Carried block: `level_set_block` (remove to air, no drop; place), `block_entity_data` (the tile entity's data without identity: the stored NBT), `block_entity_merge_data` (restore the tile entity's data on placement), `block_state_destroy_speed` (hardness rule), `block_state_solid_render` (render type 0 mapping, see open question 4), `break_block` (not used: the remove is silent), `can_entity_destroy` (not used).
+- Carried block: `level_set_block` (remove to air, no drop; place), `block_entity_data` (the tile entity's data without identity: the stored NBT), `block_entity_merge_data` (restore the tile entity's data on placement), `block_state_destroy_speed` (hardness rule), `block_state_solid_render` (render type 0 mapping, answer 4; the collision shape test is named in the whitelists), `level_update_from_neighbour_shapes` (the placed state, answer 6), `break_block` (not used: the remove is silent), `can_entity_destroy` (not used).
 - Block whitelist identity: `level_block_entities` and the block state reads, as needed by the pick.
 - Draw: `render_non_living_pre` and `render_non_living_post` (the magnet and the carried block are non-living), `render_player_pre` and `render_player_post` (the line in third person), `render_first_person_body` and `render_hand` (the FPP arm: the owner's own view), `render_level_stage` (`WorldDrawContext`, the FPP line), `set_player_pose` (not needed: the arm is the backpack's model).
 - Icons and item: `render_hand` (client, the held control), `item_entity_set_never_pickup` (not used: no item entity is made here).
@@ -845,9 +853,11 @@ Where the Java keeps a carried block floating, the port must release it (fix, po
 8. Other players can be lifted, as in the Java (open question 1).
 9. The control's left click on an entity does nothing (the Java returns true from `onLeftClickEntity`).
 10. Port guard: when the placed cell has no tile entity to read the stored NBT into, the block is placed without that restore (the Java would throw a null pointer there).
-11. Render type 0 maps to the engine's opaque full cube; the glass and leaves question is open (open question 4).
+11. Render type 0 is every full cube, glass, ice and leaves too, plus the Java's listed kinds (answer 4).
+12. The carried thing is the whole block state with its block entity data, not an id and a number; a placed state is fitted to its neighbours (answer 6).
+13. Taking a block out of the world reads its data, removes it without side effects and spawns it once; a failed spawn puts the block back (answer 7). The contents of a carried chest are never doubled or lost.
 
-## Open questions
+## Open questions (all five answered by the conductor, see the last section)
 
 1. Lifting other players: the Java allows it (the magnet takes any `EntityLivingBase` except its owner). Default: keep as the Java does; the lifted player is released on any end like any carried thing. The lead decides whether owners may lift players at all.
 2. The magnet's "owner" rule when the owner changes dimension: the default is release in the old world (decision 1). Confirm.
@@ -867,8 +877,18 @@ Where the Java keeps a carried block floating, the port must release it (fix, po
 - Renderers: magnet entity renderer for the `player_magnet` class; the library's block entity renderer for `mounted_block` (`ClientProxy` 200-204). The backpack's model and the arm are drawn with the armour and the render hooks above.
 - Library code used: `openmods.entity.EntityBlock` (base class of the carried block), `openmods.utils.BlockManipulator` (remove and place), `openmods.utils.ObjectTester` (the whitelists). The port uses the engine's equivalents (`level_set_block`, `block_entity_data`, `block_entity_merge_data`), not the library's classes.
 - Names: display names of the control, the backpack, `Player-Magnet` and `MountedBlock` (`en_US.lang` in the jar, not checked here).
-- Hooks: `player_tick_post` (the armour tick), `on_entity_swing`, `on_left_click_entity`, `living_start_using_item`, `living_release_using_item`, `entity_start_riding`, `entity_mount`, `entity_passengers`, `entity_dismount_location`, `level_entities_in`, `level_set_block`, `block_entity_data`, `block_entity_merge_data`, `block_state_destroy_speed`, `block_state_solid_render`, `render_non_living_pre`, `render_player_pre`, `render_first_person_body`, `render_level_stage`, `render_worn_equipment`, `local_chest_armor`, `player_logged_out`, `entity_leave_level`.
+- Hooks: `level_update_from_neighbour_shapes` (answer 6, the placed state), `add_payload` (the carried state), `player_tick_post` (the armour tick), `on_entity_swing`, `on_left_click_entity`, `living_start_using_item`, `living_release_using_item`, `entity_start_riding`, `entity_mount`, `entity_passengers`, `entity_dismount_location`, `level_entities_in`, `level_set_block`, `block_entity_data`, `block_entity_merge_data`, `block_state_destroy_speed`, `block_state_solid_render`, `render_non_living_pre`, `render_player_pre`, `render_first_person_body`, `render_level_stage`, `render_worn_equipment`, `local_chest_armor`, `player_logged_out`, `entity_leave_level`.
 - Shared code: `crates/rekkit_core` `inventory` (the stored contents drop), `side` (the server-only tick and placement).
+
+## Conductor's answers (they win over the open questions above)
+
+1. and 5. Players and other living beings can be lifted as in the original; one rider at a time.
+2. Dimension change: released in the old world, confirmed. 3. The link is never saved.
+4. Render type 0 is every ordinary full cube, glass, ice and leaves too (they change only their opacity). Rule: the state's collision shape is the full cube, or the block is in `minecraft:leaves`; plus the Java's listed kinds: sand and gravel, stairs (`minecraft:stairs`), fences (`minecraft:fences`), fence gates (`minecraft:fence_gates`), cactus. A block with a block entity: only the container list of `testBlock` (beacon, brewing stand, chest, command block, dispenser, enchanting table, ender chest, furnace, hopper, note block, jukebox), and of the blocks added since only those that extend these kinds in the game (trapped and copper chest, dropper, blast furnace, smoker). Hardness below 0 is always refused, a command block therefore too.
+6. What is carried is the whole block state with the block entity's data, not an id and a number. A half of a double chest becomes a single chest, a waterlogged block goes dry; the state is fitted to its new neighbours when placed (`level_update_from_neighbour_shapes`).
+7. The block entity's data is taken out of the world without dropping its contents and exactly once: read the data, remove the block without its side effects (a content drop is a duplicate), then spawn. If the spawn fails, the block goes back. Tests count the items before, during and after, also for a full chest put down where nothing is free.
+8. The carried entity saves its state and data with its chunk; after loading it places itself, or drops the item and the contents.
+9. `MetaPointer` is base's pointer, already in base's tickets.
 
 ### death
 
@@ -1475,6 +1495,16 @@ Two navigator flags are set in the constructor (what they allow is not checked: 
 8. Names not in the names table (`func_110163_bv`, `func_75491_a`, `func_75495_e`, `func_70650_aV` as "AI enabled", `func_70631_g_` as "child"): read from the Java's structure, not by name; not checked beyond that.
 9. The lifted blocks' landing rule: crane's (`crane-carried-block`).
 
+## Conductor's answers (they win over the open questions above)
+
+1. The tick counter is not saved, as in the original: a reload ends a float and the lifted blocks come down.
+2. The egg never lifts itself: a block with a block entity passes `testBlock` only when it is in the container whitelist (vanilla containers), and the egg is not.
+3. The rise stops at the level's build top (`level_height`).
+4. and 6. The mini me has a renderer of its own (`register_entity_renderers`) that draws a player model (wide or slim) with any texture path; `client_player_skins` gives the owner's skin while the owner is listed, kept by the client for the session; without one, the game's default skin for that UUID. No engine gap.
+5. The whitelist is `crane-whitelists` if crane has a ticket of that key, else `crane-carried-block`; the lift ticket is after both that exist.
+6. The egg taken away without a break (/setblock, a piston, another mod): `pre_remove_side_effects` (hook, block_entity part) lets go of the lifted blocks. No engine gap.
+9. Landing: crane's rule.
+
 ### enchant
 
 # OpenBlocks part: enchant
@@ -1737,6 +1767,157 @@ For base's files (`en_us.json`, the creative tab, `asset-map.json`, the tag file
 - Luck is kept on death? The Java copies nothing, so luck starts at 0 after a death. As the original.
 - Explosive's jump: the server or client sets the velocity of the jump itself; no key is pressed, so none can stick.
 - `minecraft:emerald` is `c:gems/emerald`.
+
+### eye
+
+# OpenBlocks: group `eye` (part eye)
+
+The golden eye: one item (`golden_eye`, `ItemGoldenEye`), one entity that flies from it (`golden_eye`, `EntityGoldenEye`, entity id 707), one recipe that recharges it (`golden_eye_recharge_recipe`, `GoldenEyeRechargeRecipe`, id `openblocks:golden_eye_recharge`). No block, no block entity, no screen. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack). Java paths under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`:
+
+- `common/item/ItemGoldenEye.java` (27-131)
+- `common/entity/EntityGoldenEye.java` (13-107)
+- `client/renderer/entity/EntityGoldenEyeRenderer.java` (14-35)
+- `common/recipe/GoldenEyeRechargeRecipe.java` (13-67)
+- `common/entity/EntitySmoothMove.java` (9-99, the base class; its smoother is crane's code, see Flight)
+- The structure lookup is in OpenModsLib: `openmods/world/StructureRegistry.java` (`getNearestStructures` 139-157, `visitStructures` 114-126, `identifyStructure` 128-137), under `assets/decompiled/OpenModsLib-1.7.10-0.10.1`.
+
+The eye part is the only owner of these four classes. Its settings: `eyeDebug` (base's table, `debug/goldenEyeDebug`, default false: a chat line when a structure is learned) and `golden_eye.structures` (new, see Settings).
+
+## Engine features already found
+
+- A right click in the air: `use_item` (both sides, the server decides). Sneaking on the server: `player_is_secondary_use_active`.
+- The tooltip lines of the item: `tooltip` (item part, client).
+- The stored structure name and the eye's damage on the stack: `rekkit_hooks::bridge::{custom_data, set_custom_data}` (the tag `Structure`), the stack's damage through the item's durability (see Open questions for the setter).
+- The nearest structure of a kind: `level_find_nearest_structure` (an id or `#tag`, a radius in chunks, server).
+- The flying entity: `declare_general_entity` (registrar), `level_spawn_entity` (server spawn), `general_entity_tick` (server tick of the entity row), `entity_move_self` (collision-resolved move by a delta: the smoother), `entity_teleport_to` (the snap), `entity_set_velocity`, `entity_bounding_box`, `entity_set_render_bounding_box`, `entity_remove` (reason `Discarded`), `entity_nbt` / `entity_merge_nbt` (its saved stack).
+- The dropped item at the end: `level_spawn_item` (an item entity at a point, server).
+- The sound at the entity: `level_play_sound` and `level_play_seeded_sound` (host, the players in range; the entity's position as the point).
+- The drawing: `register_entity_renderers` (client, the renderer of the type) and the item's icon as a flat sprite.
+- The recharge: `register_crafting_recipe_serializer` (registrar, a crafting kind), the recipe sorter entry `openblocks:golden_eye_recharge`.
+- The creative tab's two stacks: `build_creative_mode_tab_contents` (client collect), through base's tab.
+- Unloads and ends: `entity_leave_level` (server listen; the entity leaves for any reason), `server_stopping` / `server_stopped`, `player_changed_dimension`.
+
+## Items
+
+### golden_eye (class `ItemGoldenEye`)
+
+- Registered as `goldenEye` (unlocalized `golden_eye`), texture `golden_eye` (`Items 594` in the registration), creative tab `OpenBlocks` (base's place). Stack size 1. Max damage 100 (its durability; the bar shows the damage).
+- Creative tab: two stacks, damage 0 (a fresh eye) and damage 100 (used up).
+- Damage 100 means no more flights. A recharge adds 10 per pearl, up to 0 (the recipe).
+- Stored data: the `Structure` tag, the name of the structure the eye learned. Absent until a learn finds one.
+
+#### Right click (`onItemRightClick`, 37-48, server only; the player is an `EntityPlayerMP`)
+
+- Sneaking: `tryLearnStructure` (50-81). One search of the structure list (see Settings) around the player. The nearest by squared distance is stored in `Structure`, replacing any earlier one. Nothing found: nothing happens (no tag, no message; with `eyeDebug` a debug chat line). The item stays in the hand.
+- Not sneaking: `trySpawnEntity` (83-116). Needs damage under 100 and a `Structure` tag. Then one search for the stored structure around the player: if it is found (the stored name is still the nearest of its kind, as the Java asks the same map), the damage goes up by 1 (written before the entity copies the stack), an `EntityGoldenEye` is spawned holding a copy of the stack, the sound `random.bow` plays at the entity with volume 0.5 and pitch `0.4 / (rand * 0.4 + 0.8)`, and the hand's stack is set to size 0 (the eye leaves the hand, the entity keeps the copy). It returns true (the use is consumed).
+- Not found, or no tag, or damage 100: nothing happens; the eye stays in the hand.
+- The client returns the stack unchanged (the server decides).
+
+#### Structure list (the port's version of "every structure of the dimension")
+
+The original takes the nearest instance of every structure generator of the dimension (villages, strongholds, mineshafts, temples, and the Nether fortress), by squared distance from the player. The port's list is the setting `golden_eye.structures` (default below). One click asks the engine once for each entry (at most eight searches, each `level_find_nearest_structure` with radius 100 chunks, as `/locate`) and keeps the nearest by squared distance. A click is never a per-tick search. None found: the click does nothing.
+
+The eye stores the entry of the list that won (for example `#minecraft:village`), and the tooltip shows its name.
+
+#### Tooltip (`addInformation`, 125-130)
+
+- With `Structure` set: one line, the lock text `openblocks.misc.locked` with the stored entry's name (the lang text is copied by base; its wording is not checked here).
+- Without `Structure`: no line.
+
+#### Recharge (see Recipes)
+
+The eye's damage is the only thing a recharge changes. The `Structure` tag is kept by the recipe's copy.
+
+### Settings
+
+- `golden_eye.structures`: list of structure ids and `#tags`, default `#minecraft:village`, `minecraft:stronghold`, `#minecraft:mineshaft`, `minecraft:desert_pyramid`, `minecraft:jungle_pyramid`, `minecraft:swamp_hut`, `minecraft:fortress`. Not in the Java (the Java's list is the generators of the dimension); the port's choice, from the conductor.
+- `eyeDebug` (base's table): debug chat on learn and on a failed throw, default false.
+
+## Entities
+
+### golden_eye (class `EntityGoldenEye`, extends `EntitySmoothMove`, entity id 707)
+
+- Declared as a general entity of the mod (`declare_general_entity`, the path `golden_eye`). Size 0.02 (the box).
+- Built from the item's stack (its `SpawningItem` compound: the stack with its damage and its `Structure` tag). The stack is the only saved field. Its target is not saved.
+- Life: `timeToLive` 60 ticks, not saved; the entity is removed on the 62nd tick. On the server, the end drops one item (`level_spawn_item`) holding the stack (a copy with the damage). The drop is the end of the eye's life: it is never lost.
+
+#### Where it goes (`targetStructure`, 77-101)
+
+- Spawn point: 0.75 blocks in front of the owner (`-sin`, `cos` of the owner's yaw), at the owner's y + 1.62 minus `yOffset`.
+- The structure's position comes from the search made by the throw.
+- Horizontal distance from the owner to the structure under 16 blocks: the target is the owner's x and z, y minus 4, pitch 90 (the eye goes down).
+- Otherwise: the target is the owner's x and z plus 6 blocks toward the structure, yaw toward it. The target's y is not in the notes: the entity ticket reads `EntityGoldenEye#targetStructure` (lines 77-101) once for it.
+- The target is set by the server only. After a reload there is no target (not saved).
+
+#### Time and end (the server tick)
+
+- Each tick: the smoother (see Flight) moves the eye toward its target.
+- At the 62nd tick, or as soon as the entity has no target after a reload, or when its owner is gone: the eye drops one item at its place (the stack copy) and is removed. The conductor's decision: after a reload the eye drops as its item at once, as the original does.
+- Every other end leaves exactly one item too: a player who changes dimension, the chunk unloading, the server stopping (`server_stopping`), the entity leaving the level for any reason (`entity_leave_level`). The ends that remove the entity without the drop (an entity removed by a command or a kill) are the same end: drop, then remove.
+- Sound: the `random.bow` sound was played when it was thrown (the item), not at the end.
+
+### Flight
+
+The smoother is the one in crane's `EntitySmoothMove` (`MoveSmoother`). The eye uses it as a small copy in `src/eye/flight.rs` (pure Rust), because the crane part has no ticket for it yet; when crane gets one, the eye uses that and this copy goes. Numbers:
+
+- Server: damp 0.5, cutoff 5.0 blocks, snap (teleport to the target) above 128.0 blocks, minimal 0.01 (snap and zero velocity under it).
+- Client (the drawing side only): damp 0.25, cutoff 1.0, snap 8.0, minimal 0.01.
+- Each tick: velocity += clamped delta * damp; the position moves with collision (`entity_move_self`). No drag, no velocity cap: the speed is bounded by the cutoff and snap (the conductor's decision, no extra guard).
+
+## Recipes
+
+### golden_eye_recharge_recipe (class `GoldenEyeRechargeRecipe`, id `openblocks:golden_eye_recharge`)
+
+- Shapeless: one golden eye (any damage) plus one or more ender pearls (`Items.field_151079_bi`, `minecraft:ender_pearl`).
+- Valid when the eye's damage minus 10 times the pearls is at least 0.
+- Result: a copy of the eye with damage minus 10 for each pearl. The `Structure` tag is kept.
+- Registered as a crafting kind (`register_crafting_recipe_serializer`) in the recipe sorter.
+
+### Fresh eye (from the merged outline, `openblocks.md` Recipes)
+
+- Shaped: 8 gold nuggets (`c:nuggets/gold`) around one ender eye (`field_151061_bv`, `minecraft:ender_eye`), one fresh eye out. The Java for it is not re-read in this part; the content ticket writes it from the outline.
+
+## Drawing
+
+- `EntityGoldenEyeRenderer` (14-35): the eye's icon 0 (the item's sprite) drawn flat, 13 by 13, scale 1/6. Its yaw and pitch are interpolated between the ticks. The texture is the block atlas. Rendering draws the item's sprite at the entity's position; no model.
+- The client's copy moves with the client smoother (the constants above).
+
+## Hooks
+
+| Piece | Java | Hook (kind) | Side |
+|---|---|---|---|
+| Right click in the air, sneak check | `ItemGoldenEye#onItemRightClick` | `use_item` (item), `player_is_secondary_use_active` | server |
+| Learn the nearest structure of the list | `tryLearnStructure` | `level_find_nearest_structure` (once per list entry) | server |
+| Throw: the same check, the spawn | `trySpawnEntity` | `level_find_nearest_structure`, `level_spawn_entity` | server |
+| Throw sound | `playSoundAtEntity` | `level_play_sound` (or `level_play_seeded_sound`) | server |
+| Tooltip | `addInformation` | `tooltip` (item) | client |
+| Structure tag, damage | the NBT | `custom_data`, `set_custom_data` | both |
+| Max stack 1, max damage 100 | `ItemGoldenEye` constructor | `items` (the item's declaration) | both |
+| Creative stacks | the tab | `build_creative_mode_tab_contents` | client |
+| The flying entity | `EntityGoldenEye` | `declare_general_entity`, `general_entity_tick`, `entity_move_self`, `entity_teleport_to`, `entity_set_velocity`, `entity_remove` | server |
+| Its box (size 0.02) | `setSize` 0.02 | `declare_general_entity` (the size), `entity_set_render_bounding_box` (the draw box) | both |
+| The end's drop | `setDead`, `dropItem` | `level_spawn_item` | server |
+| Drawing | `EntityGoldenEyeRenderer` | `register_entity_renderers` | client |
+| Recharge | `GoldenEyeRechargeRecipe` | `register_crafting_recipe_serializer` | both |
+
+## For base
+
+- Display names, from the jar's lang file (copied by base-content, not checked here): the item `Golden Eye`, the recipe's name as shown in the book (lang not checked).
+- Lang key `openblocks.misc.locked` (the tooltip line, text not checked).
+- Creative tab: `OpenBlocks` (base's place). Two stacks of the item: damage 0 and damage 100.
+- Texture: the item's sprite `golden_eye` (texture name `golden_eye`; the file path in the jar not checked). The flying eye draws the same sprite.
+- Sound: `random.bow` (a vanilla sound; the port's sound id not checked).
+- Recipe tags: `c:nuggets/gold` (the names file).
+
+## Open questions
+
+- The eye's damage: the port writes it through the item's durability (the damage of the stack). The engine's setter for the damage value is not checked (the hook search found only wear and the default durability). If no setter exists, the damage goes into the tag `Damage` and the item bar is drawn with `item_bar`. Engine gap to check before the code ticket.
+- The radius for the structure search: 100 chunks (conductor's decision, as `/locate`).
+- One click asks the list's entries one by one (at most eight searches). The conductor said one search per click; the port reads it as one click, eight engine calls, none per tick. Confirm.
+- The eye's target y (`targetStructure` 77-101): not in these notes; the entity ticket reads it once.
+- The lang texts (the name, the lock text, the recipe name) are not checked: base-content copies them.
+- Crane's smoother: the eye keeps its own copy in `src/eye/flight.rs` until a crane ticket for `EntitySmoothMove` exists.
+- The sound call: `level_play_sound` takes the players in range (16 blocks); the Java's `playSoundAtEntity` is the entity overload. Whether the port needs the entity overload is not checked.
 
 ### gadgets
 
@@ -2378,6 +2559,222 @@ Shared files that base owns (the data tickets do not edit them):
 9. The highlight of a clicked button uses the block's selection (`onSelected`, client); the add-only form of `block_highlight` is not checked.
 10. Textures and sounds of `ItemGuide` (its icon): not checked.
 11. The block model turns with the orientation (`RotatedBlockRenderer`, 12 orientations): whether the port uses 12 model variants or one rotated model: the block ticket decides; not checked.
+
+### imaginary
+
+# Imaginary (part: imaginary)
+
+Group `imaginary`: one block, its item (pencil and crayon forms), four pairs of glasses, the epic eraser and four custom or shaped recipes. Java root: `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`; library `assets/decompiled/OpenModsLib-1.7.10-0.10.1/openmods/` (ColorUtils, ColorMeta). Overview, versions, authors and licence: `openblocks.md`.
+
+Java classes of this group: `BlockImaginary`, `TileEntityImaginary` (with `CollisionType`, `PanelData`, `StairsData`), `TileEntityImaginaryRenderer`, `ItemImaginary` (with `PlacementMode`), `ItemImaginationGlasses` (and `ItemCrayonGlasses`), `ItemEpicEraser`, `CrayonMixingRecipe`, `CrayonGlassesRecipe`, `EpicEraserRecipe`. Registry lines: OpenBlocks.java 287-300, 489, 562-569, 608.
+
+## Systems
+
+- `BlockImaginary`: the block (no block model, drawn by its block entity; no drops).
+- `TileEntityImaginary`: colour, inversion and shape of one block; the visibility rule for a player.
+- `TileEntityImaginaryRenderer`: the drawing and the fade.
+- `ItemImaginary`: the pencil (no colour) and the crayon (one per colour); modes, uses, placing, mode change, pick.
+- `ItemImaginationGlasses` / `ItemCrayonGlasses`: the worn glasses (pencil, crayon, technicolor, serious).
+- `ItemEpicEraser`: the 15-use eraser.
+- `CrayonMixingRecipe`, `CrayonGlassesRecipe`, `EpicEraserRecipe`: custom recipes (grid rules and what the grid leaves).
+
+## Complete registry (this group)
+
+| id | name (display key) | class | kind |
+|---|---|---|---|
+| imaginary | Imaginary (block; its item `imaginary`) | BlockImaginary / ItemImaginary | block with item |
+| imaginary (item) | pencil and crayon (component) | ItemImaginary | item |
+| pencil_glasses | glasses.pencil | ItemImaginationGlasses (PENCIL) | item |
+| crayon_glasses | glasses.crayon | ItemImaginationGlasses.ItemCrayonGlasses | item |
+| technicolor_glasses | glasses.technicolor | ItemImaginationGlasses (TECHNICOLOR) | item |
+| serious_glasses | glasses.admin (texture name `admin`) | ItemImaginationGlasses (BASTARD) | item |
+| epic_eraser | epic_eraser | ItemEpicEraser | item |
+
+Recipes: 1 pencil, 16 crayons (one per colour), crayon mixing (custom), pencil glasses, crayon glasses (custom), epic eraser (custom), epic eraser (shapeless). Creative entries: 17 imaginary items, 1 pencil glasses, 16 crayon glasses, technicolor glasses, serious glasses, epic eraser. GUIs: none.
+
+## Facts used by every ticket
+
+Settings (base table): `imaginary/fadingSpeed` = 0.0075 (`imaginaryFadingSpeed`), `imaginary/numberOfUses` = 10.0 (`imaginaryItemUseCount`), `loot/technicolorGlasses` = true (`technicolorGlassesLoot`). `tomfoolery/weAreSeriousPeople` (soSerious) does not gate anything here (see Corrections).
+
+Colours (`ColorUtils.ColorMeta`, rgb decimal, in ordinal order): black 1973019, red 11743532, green 3887386, brown 5320730, blue 2437522, purple 8073150, cyan 2651799, light gray 11250603 (name `lightGray`, texture `silver`), gray 4408131, pink 14188952, lime 4312372, yellow 14602026, light blue 6719955, magenta 12801229, orange 15435844, white 15790320. Ore names `dyeBlack` ... `dyeWhite` (`c:dyes/<name>`). Same list as `colour_table`.
+
+## Block: imaginary
+
+- Hardness 0.3. Material `new Material(MapColor.field_151660_b)` (default flags not checked). Sound: cloth, volume 0.5, pitch 1.0, step and place sound `openblocks:crayon.place`. Placement sound (ItemOpenBlock): volume 0.75, pitch 0.8.
+- Render: TESR only (no block model), not opaque, not a normal cube. Block icons (sprites for the drawing): `openblocks:pencilBlock`, `crayonBlock`, `pencilPanel`, `crayonPanel`, `pencilHalfPanel`, `crayonHalfPanel`.
+- Breaking gives nothing (getDrops empty). Vanilla pick suppressed (`suppressPickBlock`): the middle click is `clone_item_stack` (below).
+- No tick (canUpdate false). Saved state: block entity only.
+- Block state (new for the port): `shape` (block, panel, half_panel, stairs), `facing` (stairs only: north, south, east, west), `view` (normal, solid_only, ghost). 21 states: 3 + 3 + 3 + 12. The server's world always holds `view=normal`; solid_only and ghost exist only on a client (see the visibility rule).
+- Shapes (block-local, y up; the outline is what a player selects, the collision what a player stands on):
+  - block: 0..1 cube, outline and collision.
+  - panel (height 1.0): slab y 0.9..1.0, full width. Outline: the same slab (the original's selection box).
+  - half_panel (height 0.5): slab y 0.4..0.5, full width. Outline: not checked (the original's selection for height 0.5 was not read).
+  - stairs (facing from the player's yaw, below): lower slab y 0.4..0.5 and upper slab y 0.9..1.0, each over one half. Boxes: north lower x 0..1 z 0.5..1, upper z 0..0.5; south lower z 0..0.5, upper z 0.5..1; west lower x 0.5..1, upper x 0..0.5; east lower x 0..0.5, upper x 0.5..1. Outline: y 0.5..1.0 full width.
+  - Ordinary shape and collision: empty. Real boxes live in `outline_context_shapes.player` and `collision_context_shapes.player` (view normal); solid_only has the collision and no outline; ghost neither. Mobs, items and every other entity pass through.
+- Stairs facing: `BlockUtils.get2dOrientation(player)` = floor(yaw * 4 / 360 + 0.5) & 3: 0 south (yaw -45 up to 45), 1 west (45 to 135), 2 north (135 to 225), 3 east (225 to 315). Yaw is `field_70177_z`.
+- Old `func_149633_g` (selection, client only) and `func_149731_a` (ray trace): the client hits only selectable blocks; the server always hits every block (desync in the original, fixed: the server refuses clicks and breaks the player cannot select).
+
+### Drawing (TileEntityImaginaryRenderer)
+
+- Shapes drawn: block = 6 quads, each face inset 0.001 (planes 0.001 and 0.999). Panel and half panel = one horizontal quad at y = height (1.0 or 0.5), 1 by 1. Stairs = the half-panel quad rotated by facing (north 0, east -90, south 180, west 90 degrees about y), drawn at lowerPanelHeight and again at upperPanelHeight (translate upper - lower, -0.5 in z).
+- Texture: the block atlas. Blend src alpha / one minus src alpha, lighting off, cull off, alpha test 0.1. Pencil colour white (255, 255, 255); crayon colour from its Color (red = colour >> 16, green >> 8, blue >> 0). Alpha = (byte) (255 * visibility).
+- Pass: the translucent pass only (shouldRenderInPass pass 1). Display lists per (pencil or crayon) and shape, cleared on texture reload.
+- Fade: visibility moves towards 1 (visible) or 0 (hidden) by 0.0075 per drawn frame in the original (134 frames either way), clamped 0 to 1. Port: the same total time at 60 frames a second, i.e. 0.45 a second, independent of the frame rate. Draw skipped at visibility <= 0. Visibility is client only, kept per position on the client, dropped when the block goes or the level unloads, never saved.
+- View distance: 64 blocks (vanilla default).
+
+## Block entity: TileEntityImaginary
+
+- No tick. Saved fields: `Color` (int; only for a crayon), `IsInverted` (bool), `Type` (byte: 0 block, 1 panel, 2 stairs), `PanelHeight` (float, panel), `LowerPanelHeight`, `UpperPanelHeight` (float, stairs), `Orientation` (byte, ForgeDirection ordinal, stairs).
+- Pencil = no Color tag. Type to shape: 0 block; 1 with PanelHeight 1.0 panel; 1 with PanelHeight 0.5 half panel; 2 stairs.
+- Bad data is clamped or ignored, never a crash: an unknown Type is read as block; a missing Color makes a pencil; a non-numeric or negative Uses is 0; Mode outside 0 to 7 is BLOCK.
+- Sending: the state goes to clients with the chunk and on every change (`block_entity_update_tag`, `block_entity_sync`); the client merges it (`block_entity_data_received`). The original's sync method was not checked; the port sends the same data.
+- Pick: `clone_item_stack` gives the block's item with its colour and full uses. Creative only, as in vanilla. Survival: nothing is duplicated (the original gave a new item with uses 10 in survival: a dupe, policy 1). The stack's mode: see Open questions.
+
+## Visibility rule: who sees what (imaginary_visibility_rule)
+
+One pure function: (helmet, the block: pencil?, inverted?, crayon colour) -> (visible, selectable, solid). The client and the server both call it. Rules in the original (checkBlock):
+
+- Solid and pencil: always solid for a player, whatever the helmet (checked first).
+- Non-player entities (mobs, items, other): nothing (every property false). Only players walk into or see these blocks.
+- Pencil glasses: visible = selectable = (pencil XOR inverted); solid for a pencil is already true.
+- Crayon glasses (colour G): visible = selectable = ((not pencil AND colour == G) XOR inverted).
+- Technicolor: visible always; selectable and solid = inverted (solid of a pencil is true).
+- Serious (BASTARD): visible, selectable, solid always.
+- No glasses or another helmet: visible = selectable = solid = inverted, except a pencil is solid and never visible or selectable unless inverted (the quirk is kept).
+
+Who sees what (V = visible, S = selectable, O = solid; x yes, . no; each cell is `V S O`):
+
+| block \ helmet | none or other | pencil glasses | crayon glasses (its colour G) | technicolor | serious |
+|---|---|---|---|---|---|
+| pencil, not inverted | . . x | x x x | . . x | x . x | x x x |
+| pencil, inverted | x x x | . . x | x x x | x x x | x x x |
+| crayon of colour G, not inverted | . . . | . . . | x x x | x . . | x x x |
+| crayon of another colour, not inverted | . . . | . . . | . . . | x . . | x x x |
+| crayon of colour G, inverted | x x x | x x x | . . . | x x x | x x x |
+| crayon of another colour, inverted | x x x | x x x | x x x | x x x | x x x |
+
+The view for a client: normal when S and O (outline and collision), solid_only when O and not S, ghost otherwise. S differs from O only in the solid_only cells (`. . x` and `x . x`: a pencil without matching glasses or under technicolor). Walk-through (O = `.`) is a crayon of a colour the helmet does not show.
+
+Crayon glasses are one per colour; a crayon of the glasses' colour is the matching row.
+
+Glasses colour: `Color` tag of the glasses (0 when absent).
+
+## Item: imaginary (ItemImaginary)
+
+- Two forms by component: pencil (damage 0, no Color) and crayon (damage 1, Color). Stack size 1, has subtypes, no durability bar (max damage 0). Names: crayon `item.openblocks.crayon` when Color is set, else `item.openblocks.pencil`; base `item.openblocks.imaginary`.
+- NBT: `Uses` (float; 0 when absent), `Mode` (byte, 0 to 7), `Color` (int, crayons only). New items: uses 10.0 (`numberOfUses`), mode BLOCK.
+- Creative list: 1 pencil (uses 10, mode BLOCK) and 16 crayons (uses 10, one per colour): 17 items.
+- Modes (cost in uses, shape, inverted):
+
+| mode (Mode byte) | cost | shape | inverted |
+|---|---|---|---|
+| BLOCK 0 | 1.0 | block | no |
+| PANEL 1 | 0.5 | panel (1.0) | no |
+| HALF_PANEL 2 | 0.5 | half panel (0.5) | no |
+| STAIRS 3 | 0.75 | stairs | no |
+| INV_BLOCK 4 | 1.5 | block | yes |
+| INV_PANEL 5 | 1.0 | panel | yes |
+| INV_HALF_PANEL 6 | 1.0 | half panel | yes |
+| INV_STAIRS 7 | 1.25 | stairs | yes |
+
+- Mode change: sneak right click in the air: Mode = (Mode + 1) mod 8, wraps INV_STAIRS to BLOCK; the player is told `openblocks.misc.mode.<name>` in chat. A plain right click in the air: not checked. An empty item (uses <= 0) is set to stack size 0 on any right click (the item is gone). (The item part's right click in the air: the hook name is not checked.)
+- Placing (`use_item_on_block`): uses <= 0 gives no placement. uses < cost: no placement. Otherwise the block goes into the cell beside the clicked face, unless the clicked block is replaceable; refused at build height 255 for a solid material, when the player may not edit, or when an entity is in the way. Block meta = damage (0 pencil, 1 crayon). Block entity: colour (crayon only), inverted (the mode), shape data (the mode's shape; stairs facing from the yaw). Sound: `openblocks:crayon.place` 0.75 volume, 0.8 pitch.
+- After placing: not in creative, uses = max(uses - cost, 0); at 0 the stack goes to size 0. Creative: uses unchanged, stack not consumed.
+- Uses are floats: 10 uses give 10 BLOCK placements, 20 PANEL or HALF_PANEL, 13 STAIRS (0.25 left), 6 INV_BLOCK (1.0 left, the 7th refused), 10 INV_PANEL or INV_HALF_PANEL, 8 INV_STAIRS (uses reach 0, the item is gone).
+- Container (crafting remainder): copy with uses - 1; null when uses - 1 <= 0 (`crafting_remainder`, see the recipes).
+- Tooltip: `openblocks.misc.uses` (float), `openblocks.misc.color` (crayons only), `openblocks.misc.mode` (translated mode name).
+- Textures: pencil `openblocks:pencil` (pass 0, untinted) and overlay pass 1; crayon `openblocks:crayon_1` (pass 0), `openblocks:crayon_2` (pass 1, tinted by Color; white when no Color), overlay pass 2. In the world the overlay is `openblocks:blank`. GUI overlay per mode: `overlay_block`, `overlay_panel`, `overlay_half`, `overlay_stairs`, `overlay_inverted_block`, `overlay_inverted_panel`, `overlay_inverted_half`, `overlay_inverted_stairs`. Multi-pass (func_77623_v true).
+- Bad data: a non-numeric Uses, a Mode out of range or a missing Color: clamped or ignored (no crash). The original crashed on each of these: fixed.
+
+## Recipes
+
+### pencil_recipe
+- Shapeless, 4 ingredients: coal (`Items.coal`), stick (`c:rods/wooden`), ender eye (`Items.ender_eye`), slimeball (`c:slime_balls`). Result: pencil, uses 10, count 1.
+
+### crayon_recipes
+- One per colour (16): shapeless, 4 ingredients: dye of the colour (`c:dyes/<colour>`), paper (`Items.paper`), ender eye, slimeball. Result: crayon of the colour, uses 10, count 1.
+
+### crayon_mixing_recipe (CrayonMixingRecipe, custom, `openblocks:crayon_mix`)
+- 3x3 grid. Every non-empty slot must be an imaginary crayon (a pencil does not match). Slots with uses < 1 are allowed and not counted. At least 2 counted crayons needed.
+- Result: crayon with Color = integer average of R, G and B over the counted crayons (sum / count per channel), uses = count * 0.9 (float), mode BLOCK, count 1.
+- Remainder: each counted input gives back a copy with uses - 1 (null at 0). Uncounted slots: not checked.
+- No gain: counted uses sum >= count; output 0.9 * count.
+
+### pencil_glasses_recipe
+- Shapeless: a pencil (damage 0, any uses) and paper. Result: pencil_glasses, count 1. The pencil's remainder: uses - 1 (null at 0).
+
+### crayon_glasses_recipe (CrayonGlassesRecipe, custom, `openblocks:crayon_glasses`)
+- Paper plus one imaginary item with uses >= 1 (a pencil is allowed: its colour is 0). Result: crayon_glasses with Color = that item's Color (0 for a pencil), count 1. The imaginary item's remainder: uses - 1 (null at 0).
+
+### epic_eraser_recipe (shapeless, and EpicEraserRecipe custom, `openblocks:epic_eraser`)
+- Shapeless (ore names): lapis (`c:gems/lapis`), slimeball, white wool (metadata 0 only, shapeless). Counts: not checked (Config.java 822).
+- EpicEraserRecipe: one epic eraser and one item with `display.Lore` or `display.SillyLore` (list tags). Result: a copy of that item with Lore and SillyLore removed. Two erasers or two lore items: no match.
+
+## Item: epic_eraser (ItemEpicEraser)
+
+- Stack 1, max damage 15 (durability bar), glint (hasEffect true), creative tab OpenBlocks. Texture `epic_eraser`. func_77630_h false (as the imaginary item).
+- Container: copy with damage + 1, while damage < 14. Fifteen crafts in all: the 15th craft (damage 14) consumes it.
+
+## Glasses: pencil_glasses, crayon_glasses, technicolor_glasses, serious_glasses
+
+- ItemImaginationGlasses extends ItemArmor: ArmorMaterial GOLD (durability and enchantability not checked; stack size vanilla armour, not checked), slot helmet, render index 1, creative tab OpenBlocks, no glint.
+- Icons `openblocks:glasses_pencil`, `glasses_crayon`, `glasses_technicolor`, `glasses_admin`. Worn look: an equipment asset like vanilla armour, `openblocks:textures/models/glasses_pencil.png` (crayon, technicolor, admin likewise). Crayon glasses: an overlay layer `openblocks:textures/models/glasses_crayon_overlay.png` dyed by its Color (one render pass per colour; white when absent). One render pass for the others.
+- Creative: pencil glasses (1), crayon glasses (16, one per colour, Color set), technicolor glasses (1), serious glasses (1).
+- Tooltip: crayon glasses: `openblocks.misc.color` with the colour.
+- pencil_glasses: rule as above (pencil XOR inverted). Recipe: see pencil_glasses_recipe.
+- crayon_glasses: rule as above with its colour. Recipe: see crayon_glasses_recipe.
+- technicolor_glasses: visible for all; selectable and solid for inverted blocks. Recipe: none. Loot only (see loot).
+- serious_glasses: sees and holds everything. Recipe: NONE. Loot: NONE. No config gate (soSerious does not gate it). Creative tab and /give only.
+
+## Loot (imaginary_loot)
+
+- technicolor_glasses: a random loot entry in `chests/simple_dungeon` and `chests/abandoned_mineshaft` (vanilla chests), min 1, max 2, weight 1. Gated by `loot/technicolorGlasses` (true). Via `loot_table_load`.
+
+## Hooks (engine features found; do not report these as gaps)
+
+| feature | hook (side, part) | used for |
+|---|---|---|
+| placing | `use_item_on_block` (both, cancel) | placing the block from the item |
+| mode change in air | item part right click (name not checked) | sneak right click: next mode |
+| drawing | `block_entity_submit` (client listen, block_entity part) with `BlockEntityDrawContext` `textured_quad` (`native_draw_quad`) | the block's quads and fade |
+| draw distance | `block_entity_view_distance` (default 64) | none |
+| saving and sending | `block_entity_update_tag` (server replace), `block_entity_sync` (host), `block_entity_data_received` (client listen), `block_entity_on_load` (both listen) | the TE data to clients; clamping on load |
+| middle click pick | `clone_item_stack` (server replace, block part); `client_pick` (client cancel) | the pick stack (creative only) |
+| walk through (server) | `entity_set_collision_exclusions` (host, server); `living_equipment_change` (server listen) | the exclusion boxes; the helmet change |
+| walk through (client) | `set_collision_exclusions` (host, client) | the same boxes on the client |
+| targeting (client) | `client_set_block`, `client_reset_block` (host, client); `client_block_changed` (client listen); `chunk_sent` (server listen) | the solid_only and ghost variant for this client |
+| targeting fallback | `player_show_block` (host, server), sent again after `chunk_sent` | only if a test shows client_set_block does not change targeting |
+| worn glasses (self) | `local_equipment` (host, client) | the helmet on this client |
+| worn glasses (others) | `render_worn_equipment` (client listen) | the glasses drawn on other players |
+| remainders | `crafting_remainder` (item part, server listen) | pencil, crayon and eraser remainders |
+| loot | `loot_table_load` (server collect) | technicolor glasses in the chests |
+| block shapes per entity | block JSON `outline_context_shapes.player`, `collision_context_shapes.player` (content, not a hook) | the real boxes for a player |
+
+No engine gap: the entity-dependent shapes are the content JSON (content-mods.md, "Entity-context shape declarations").
+
+## For base
+
+- Display names (lang keys, texts copied by base-content from the original's `en_US.lang`, not checked here): `item.openblocks.pencil`, `item.openblocks.crayon`, `item.openblocks.imaginary`, `glasses.pencil`, `glasses.crayon`, `glasses.technicolor`, `glasses.admin`, `epic_eraser`. Tooltip and chat keys: `openblocks.misc.uses`, `openblocks.misc.color`, `openblocks.misc.mode`, `openblocks.misc.mode.<name>` (eight mode names).
+- Textures (the jar's `assets/openblocks/textures/`, the asset map names them): block icons `pencilBlock`, `crayonBlock`, `pencilPanel`, `crayonPanel`, `pencilHalfPanel`, `crayonHalfPanel`; item `pencil`, `crayon_1`, `crayon_2`, `blank`, the eight overlays `overlay_block`, `overlay_panel`, `overlay_half`, `overlay_stairs`, `overlay_inverted_block`, `overlay_inverted_panel`, `overlay_inverted_half`, `overlay_inverted_stairs`; glasses icons `glasses_pencil`, `glasses_crayon`, `glasses_technicolor`, `glasses_admin`; worn `models/glasses_pencil.png`, `models/glasses_crayon.png`, `models/glasses_technicolor.png`, `models/glasses_admin.png`, `models/glasses_crayon_overlay.png`; `epic_eraser`.
+- Sound: `openblocks:crayon.place` (place and step).
+- Creative tab OpenBlocks: the block's item (pencil), 16 crayons, pencil glasses, 16 crayon glasses, technicolor glasses, serious glasses, epic eraser. The tab of ItemImaginary itself is not checked (its constructor sets none).
+- Recipes live in the data files of this group (not in base).
+- Settings in the base table: `imaginary/fadingSpeed`, `imaginary/numberOfUses`, `loot/technicolorGlasses`.
+
+## Corrections to base.md (the user's policy and the Java win)
+
+- `soSerious` gates the serious glasses: WRONG. It gates only the brick manager and the fart key. Serious glasses have no config gate.
+- "Glasses sound update on client tick: group imaginary": WRONG. `ClientTickHandler` calls `SoundEventsManager.isPlayerWearingGlasses()`, which checks `ItemSonicGlasses`: it belongs to `gadgets` (sonicglasses).
+
+## Not checked
+
+Lang texts; ArmorMaterial GOLD numbers (durability, enchantability); stack size of the glasses; the block material's default flags; the item tab of ItemImaginary; the vanilla break sound; the sync method of the block entity beyond the hooks above; the number of uses of crayon mixing's uncounted slots; the counts of the epic eraser's shapeless recipe; the half panel's outline; the item part's right click in the air name; the glasses' armour texture example (look in `mods/` when the glasses are built).
+
+## Open questions
+
+- Is the half panel's outline the same slab as its collision (the original's 0.5 selection was not read)? The contract ticket reads it.
+- Pick stack mode: the original gives BLOCK and loses the inversion. The conductor's answer fixes colour and full uses only: is the stack's mode the block's own (shape and inversion) or BLOCK?
+- Does `client_set_block` change targeting and collision on the client, or only drawing? The targeting ticket tests it first; the fallback is `player_show_block`.
 
 ### luggage
 
@@ -3469,7 +3866,8 @@ One item, the sleeping bag (`sleepingBag`), and the asm patch that lets a player
 - Night: `sleepers_needed`, `player_deep_sleep` (100 ticks), `player_counts_for_sleep`, `sleep_status_announce`, `sleep_finished_time`.
 - Continue and wake: `can_continue_sleeping` (replaces the check that a sleeper may go on, run each tick).
 - Pose: `entity_pose` (`sleeping`), `living_dimensions_for_pose` (the sleeping box 0.2).
-- Not found: an "is in bed" check a mod can answer for its own item (`isInBed`); a class patch of the engine. Searched with "in bed", "start sleeping", "sleep in", "stop sleep", "sleeping pos". See the gap below.
+- The worn bag's "in bed" answer: `can_continue_sleeping` (each tick, the sleeper may go on), set by the bag while it is worn. No class patch and no "is in bed" hook are needed (conductor's answers at the end).
+- The sleep at a bare position: `living_set_sleeping_pos` (the feet cell, no bed, no move). The waking: `living_stop_sleeping`, `living_clear_sleeping_pos`.
 
 ## Items
 
@@ -3539,7 +3937,7 @@ Branches, in order, only when the player is not asleep (`!isPlayerSleeping`):
 - `EntityPlayerVisitor` (9-41): finds `isInBed` (`()Z`, names `isInBed` / `func_71065_l`) and puts at its start: if `openblocks/Hooks.isInBed(this)` return true. Sets `IsInBedHookSuccess` true when it applies.
 - `Hooks.isInBed` (6-10): `ItemSleepingBag.isWearingSleepingBag(player)`, that is the chest slot holds a bag.
 - Game effect: while the bag is worn, the vanilla `EntityPlayer.isInBed` answers true. What the vanilla game does with it is not checked in this Java. The bag needs the flag to sleep at all; if the patch did not apply, the bag says `sleeping_bag_broken` and comes off.
-- Port: there are no class patches. The engine has no is-in-bed answer a mod can give for a worn item (gap below). So branch 1 (the flag) has no equivalent yet; the port keeps the rule "the bag is worn and the sleep check passes" and does not reproduce the vanilla `isInBed` read.
+- Port: there are no class patches. Branch 1 (the flag check) has no port: the worn bag keeps the sleeper asleep through `can_continue_sleeping`, so the `sleeping_bag_broken` message is never shown. The port does not reproduce the vanilla `isInBed` read.
 
 ### Drawn on the sleeper
 
@@ -3559,12 +3957,11 @@ Branches, in order, only when the player is not asleep (`!isPlayerSleeping`):
 
 ## Gap
 
-- No host call sleeps a player at a bare position. The bag's sleep needs a bed (`living_start_sleeping`: "a bed without a sleep shape" is refused; `living_set_sleeping_pos`: "the bed `pos` names"). Nearest way: while the bag is worn and the checks pass, place a bed-like block of the mod (invisible, one cell) under the sleeper's head for the night, sleep them with `living_set_sleeping_pos` or `living_start_sleeping`, and take the block away on waking (`living_clear_sleeping_pos`). Differences: the Java never places a block and never moves the player; the engine would move the sleeper onto a block the port placed. The port needs `horizon: sleep at a bare position` (follow-up).
-- No "is in bed" answer for a mod's worn item (the asm patch of `EntityPlayer.isInBed`). Follow-up `horizon: ...`.
+None. There is no engine gap and no block is placed (see Conductor's answers). The sleep at a bare position is `living_set_sleeping_pos`; the worn bag's "in bed" answer is `can_continue_sleeping`.
 
 ## Sleep hooks the port uses
 
-- `can_player_sleep` (the checks, problems as above), `player_bed_enter` (none needed by the Java; the port may leave it unused), `player_bed_leave` (the bag's `Sleeping` tag is removed on the next tick, so no hook is needed), `can_continue_sleeping` (not in the Java: vanilla's day rule applies), `player_counts_for_sleep` (the bag's sleepers count for the night, as the Java's flag does), `player_deep_sleep` (vanilla).
+- `can_player_sleep` (the checks, problems as above), `living_set_sleeping_pos` (the sleep at the feet cell, no bed block), `can_continue_sleeping` (while worn: `Some(true)`; `Some(false)` at day, when the bag is gone or the ground under the player is gone), `living_stop_sleeping` / `living_clear_sleeping_pos` (waking: the player goes back to the stored position, not to a bed), `player_bed_enter` (none needed by the Java; the port may leave it unused), `player_bed_leave` (the bag's `Sleeping` tag is removed on the next tick, so no hook is needed), `player_counts_for_sleep` and `sleepers_needed` (the bag's sleepers count for the night, as the Java's flag does), `player_deep_sleep` (vanilla).
 - `extend_poi_types`: not used. The bag is not a bed block and the Java gives it no POI.
 
 ## Conductor's answers (they win over the gaps above; there is NO engine gap)

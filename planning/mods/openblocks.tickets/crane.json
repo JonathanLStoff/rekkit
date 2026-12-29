@@ -1,0 +1,244 @@
+{
+  "tickets": [
+    {
+      "key": "crane-contract-a",
+      "title": "crane_control, crane_backpack: contract (writer A)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": ["crane_control", "crane_backpack"],
+      "files": [
+        "planning/mods/openblocks.contract/crane_control.json",
+        "planning/mods/openblocks.contract/crane_backpack.json"
+      ],
+      "spec": ["craneControl (item)", "craneBackpack (item)"],
+      "java": ["ItemCraneControl#onItemRightClick", "ItemCraneBackpack#getArmorModel"],
+      "after": [],
+      "description": "Write one contract file per name from the Java: the control's stack size 1, creative tab, sprite manipulator_idle, its shaped recipe (rows ili / grg / iri), the held right click (press starts a use, sneaking at the click extends in shift control), the left click toggle and the debounce of 5 ticks; the backpack's chest-only armour, shapeless recipe of eight ingredients, its armour texture and the worn model. A scenario per attribute of planning/mods/openblocks.features.json at its level. Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "crane-contract-b",
+      "title": "crane_control, crane_backpack: contract (writer B)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": ["crane_control", "crane_backpack"],
+      "files": [
+        "planning/mods/openblocks.contract_b/crane_control.json",
+        "planning/mods/openblocks.contract_b/crane_backpack.json"
+      ],
+      "spec": ["craneControl (item)", "craneBackpack (item)"],
+      "java": ["ItemCraneControl#onItemRightClick", "ItemCraneBackpack#getArmorModel"],
+      "after": [],
+      "description": "Write one contract file per name from the Java, independently of writer A: the same attributes at the same levels as planning/mods/openblocks.features.json (stack size, recipes, creative tab, sprites, the click rules, the chest-only armour, the eight-ingredient recipe). Do not read writer A's files. Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "crane-entities-contract-a",
+      "title": "player_magnet, mounted_block: contract (writer A)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": ["player_magnet", "mounted_block"],
+      "files": [
+        "planning/mods/openblocks.contract/player_magnet.json",
+        "planning/mods/openblocks.contract/mounted_block.json"
+      ],
+      "spec": ["player_magnet (entity `EntityMagnet.PlayerBound`, id 708)", "mounted_block (entity `EntityMountedBlock`, id 704)"],
+      "java": ["EntityMagnet.PlayerBound#onUpdate", "EntityMountedBlock#shouldPlaceBlock"],
+      "after": [],
+      "description": "Write one contract file per entity from the Java: the player magnet exists only while its owner wears the backpack in the owner's world, hangs 2.0 blocks ahead of the owner at the head top minus the length, takes one rider, is removed when invalid and is not saved; the carried block is never placed while riding, is placed by the server's next tick in the first free cell of its order, drops its item and contents when no cell is free, is removed below y -500, and is released once when its magnet ends. A scenario per attribute at its level. Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "crane-entities-contract-b",
+      "title": "player_magnet, mounted_block: contract (writer B)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": ["player_magnet", "mounted_block"],
+      "files": [
+        "planning/mods/openblocks.contract_b/player_magnet.json",
+        "planning/mods/openblocks.contract_b/mounted_block.json"
+      ],
+      "spec": ["player_magnet (entity `EntityMagnet.PlayerBound`, id 708)", "mounted_block (entity `EntityMountedBlock`, id 704)"],
+      "java": ["EntityMagnet.PlayerBound#onUpdate", "EntityMountedBlock#shouldPlaceBlock"],
+      "after": [],
+      "description": "Write one contract file per entity from the Java, independently of writer A: the same attributes at the same levels as planning/mods/openblocks.features.json, with the ends (death, logout, dimension change, backpack off, unloading) as scenarios of their own, each checking that nothing is lost or doubled. Do not read writer A's files. Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "crane-content",
+      "title": "crane_control, crane_backpack: content (recipes, items, models)",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 60,
+      "covers": ["crane_control", "crane_backpack"],
+      "files": [
+        "mods/openblocks/content/**/crane_control*.json",
+        "mods/openblocks/content/**/crane_backpack*.json"
+      ],
+      "spec": ["craneControl (item)", "craneBackpack (item)", "For base"],
+      "java": ["ItemCraneControl#onItemRightClick", "ItemCraneBackpack#getArmorModel"],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "base-materials-content-1",
+        "base-materials-content-2",
+        "crane-contract-a",
+        "crane-contract-b",
+        "crane-entities-contract-a",
+        "crane-entities-contract-b"
+      ],
+      "description": "The two items' files under mods/openblocks/content/: crane_control (item file, item model with sprite manipulator_idle, the shaped recipe rows ili / grg / iri with c:ingots/iron, c:nuggets/gold, c:dusts/glowstone, c:dusts/redstone, stack size 1) and crane_backpack (item file, item model with sprite crane_backpack, the armour in the chest slot, the shapeless recipe of crane_engine, crane_magnet, beam, beam, line, line, line and minecraft:leather). Display names from the jar's lang, copied by base. No code. Done: the JSON is valid and make contract-check passes for both names; the recipes match their contract scenarios."
+    },
+    {
+      "key": "crane-whitelists",
+      "title": "Magnet whitelists: what the magnet may lift (pure Rust)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": ["magnet_whitelists"],
+      "files": ["mods/openblocks/src/crane/whitelist.rs"],
+      "spec": ["Whitelists (`MagnetWhitelists`, `initTesters` at `OpenBlocks.java` 351, in preInit after the entity registrations)"],
+      "java": ["MagnetWhitelists#initTesters"],
+      "after": ["crane-content"],
+      "description": "Build src/crane/whitelist.rs as pure Rust over a plain description of a candidate (entity kind, or block: hardness, full-cube collision or leaves, its kind tag, and its tile entity kind when it has one). Entities: item, boat, minecart and subclasses, any living entity (other players too), the owner excluded by the caller. Blocks, first answer wins: hardness below 0 refused (bedrock, command block); full cube or leaves accepted (answer 4); sand, gravel, stairs, fences, fence gates, cactus accepted; otherwise refused. Containers: the tile entity kinds Beacon, BrewingStand, Chest, Dispenser, EnchantmentTable, EnderChest, Furnace, Hopper, Note, Jukebox, and the blocks added since that extend these kinds (trapped chest, dropper, blast furnace, smoker, copper chests); any other container refused. Give a table test with one row per rule, including the refusals (bedrock, command block, spawner, a plain stone with a chest's tile kind). Done: cargo test for the table passes; contract-check clean for the magnet rules; levels 1 and 3 pass."
+    },
+    {
+      "key": "crane-smooth-move",
+      "title": "Magnet follow and crane length: the smoothed flight (pure Rust)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": ["crane_length"],
+      "files": ["mods/openblocks/src/crane/smooth.rs"],
+      "spec": ["Crane length (`CraneRegistry.Data`)", "Sync and save"],
+      "java": ["EntitySmoothMove.MoveSmoother#update", "CraneRegistry#updateLength"],
+      "after": ["crane-content"],
+      "description": "Build src/crane/smooth.rs as pure Rust: the smoother (d = target - position per axis; a gap above the snap distance or below 0.01 snaps to the target and zeroes the motion; else a gap above the cutoff is scaled to the cutoff, then the move is motion + d times damp; server damp 0.5, cutoff 5.0, snap 128.0; client damp 0.25, cutoff 1.0, snap 8.0) and the crane length (0.25 to 10.0 in steps of 0.1 a server tick while extending or retracting, clamped exactly, decision 3). The collision move is passed in as a function so the file has no engine code. Unit tests: snap both ways, cutoff, damp arithmetic, the length clamp at both ends (10.0 reached, never 10.05), a 98-tick round trip. Done: cargo test for the unit tests passes; levels 1 and 3 of crane_length pass."
+    },
+    {
+      "key": "crane-carried-block",
+      "title": "Carried block: take out, save, put down, drop (no loss, no copy)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 170,
+      "covers": ["mounted_block"],
+      "files": [
+        "mods/openblocks/src/crane/carried.rs",
+        "mods/openblocks/hooks/src/crane/carried.rs"
+      ],
+      "spec": ["mounted_block (entity `EntityMountedBlock`, id 704)", "Ends: what happens to a carried thing"],
+      "java": ["EntityMountedBlock#tryPlaceBlock", "EntityMountedBlock#dropBlock", "EntityBlock#create"],
+      "after": ["crane-content", "crane-whitelists"],
+      "description": "The entity that carries one block with its contents, registered as entity id 704 (registry name MountedBlock), also used by the golden egg. src/crane/carried.rs: the pure rules (the put-down order: the block's cell, then up, north, south, west, east, down; the drop; the once-only release flag). hooks/src/crane/carried.rs: take out (read the block state and the block entity's data, remove the block with no side effects so no contents drop, spawn the entity; a failed spawn puts the block back), save and load (state and data with the chunk, no link, on load placed by its own tick or dropped), put down (the first air cell; the state fitted to its neighbours with level_update_from_neighbour_shapes; the stored data restored; a cell without a block entity to read is a guard, not a crash), drop (the item and the stored contents, once), damage from any source (drop, then removed, no hurt), void below -500. Never placed while riding. The spawn payload carries the state id (add_payload). Done: cargo test with item counts before, during and after a take-out, a save and load, and a put-down with a full chest where nothing is free (every stack kept, none doubled); contract-check clean for mounted_block; levels 1, 3 and 4 pass."
+    },
+    {
+      "key": "crane-magnet",
+      "title": "Player magnet: bound to its player, follows, carries one rider",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": ["player_magnet"],
+      "files": [
+        "mods/openblocks/src/crane/magnet.rs",
+        "mods/openblocks/hooks/src/crane/magnet.rs"
+      ],
+      "spec": ["player_magnet (entity `EntityMagnet.PlayerBound`, id 708)", "Sync and save"],
+      "java": ["EntityMagnet.PlayerBound#onUpdate", "EntityPlayerTarget#isValid", "CraneRegistry#ensureMagnetExists"],
+      "after": ["crane-smooth-move", "crane-carried-block", "crane-content"],
+      "description": "The magnet entity registered as entity id 708 (Player-Magnet, tracking 64, update 1, velocity on). src/crane/magnet.rs: the owner target (2.0 blocks ahead on yaw + 90, y at the head top minus the length, minus its own height) and the validity rule (owner alive, same world, backpack worn). hooks/src/crane/magnet.rs: created by the server's armour tick when missing or invalid, removed when invalid (its carried thing is released by the ends ticket, not here); size 0.5 x 0.5 grown to one rider; one rider, riding refused for sitting, dismount in water and use; spawn payload of the owner's entity id and isMagic false, bound on the client when the owner's entity loads; the follow through the smoother (crane-smooth-move) with entity_displace. Not saved: a loaded magnet removes itself on its first server tick. Done: cargo test for the target and the validity rule; contract-check clean for player_magnet; levels 1, 3 and 4 pass."
+    },
+    {
+      "key": "crane-control-clicks",
+      "title": "Crane control: clicks, lengthening, picking up and letting go",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": ["crane_control", "crane_magnet_pick_drop"],
+      "files": [
+        "mods/openblocks/src/crane/control.rs",
+        "mods/openblocks/hooks/src/crane/control.rs"
+      ],
+      "spec": ["craneControl (item)", "Controls (the click table)", "Pick up and drop (`EntityMagnet.toggleMagnet`, `func_77659_a` is not used for it)"],
+      "java": ["ItemCraneControl#onItemRightClick", "ItemCraneControl#onEntitySwing", "EntityMagnet#toggleMagnet", "EntityMagnet#detectEntityTargets"],
+      "after": ["crane-magnet", "crane-content"],
+      "description": "The control's hand clicks. src/crane/control.rs: the direction (shift control: sneaking at the click extends; off: every click flips it), the swing debounce (a swing within 5 ticks of the last accepted one is ignored), the pick order (entities first when canMagnetPickEntities, else a block when canMagnetPickBlocks), the pick box (grown 0.25 in x and z, one block lower), the pick cell floor(x), floor(y - 0.5), floor(z), the release refused for a block whose cell is not air. hooks/src/crane/control.rs: the held right click starts a use of 72000 ticks and, on the server each held tick with the backpack worn, moves the length by 0.1 (crane-smooth-move); the left click toggles the magnet on both sides (server does the pick); a left click on an entity does nothing; the item cannot harvest blocks; the icon choice (down, up, locked, detected) on the client. Picks and drops work only while the backpack is worn. Done: cargo test for the direction, the debounce and the pick order; levels 3 and 4 of craneControl and crane_magnet_pick_drop pass; contract-check clean for crane_control."
+    },
+    {
+      "key": "crane-backpack-worn",
+      "title": "Crane backpack while worn: crane data, magnet, collision check",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 110,
+      "covers": ["crane_backpack", "crane_collision_check"],
+      "files": [
+        "mods/openblocks/src/crane/backpack.rs",
+        "mods/openblocks/hooks/src/crane/backpack.rs"
+      ],
+      "spec": ["craneBackpack (item)", "Collision check (`Config.doCraneCollisionCheck`, default false)"],
+      "java": ["ItemCraneBackpack#onArmorTick", "CraneRegistry#getData", "ItemCraneBackpack#isWearingCrane"],
+      "after": ["crane-magnet", "crane-content"],
+      "description": "The backpack's armour tick, on both sides: create the player's crane data (length 0.25, previous yaw and place from the player); on the server make the player's magnet when missing or invalid; the worn test (chest slot holds the backpack); the collision check only when the setting is on (three probes at 2.0, 1.3333 and 0.6667 blocks ahead, at eye height + 0.2, half-width 0.1; a hit restores the last clear yaw and place and zeroes the motion). hooks/src/crane/backpack.rs wires the armour tick through player_tick_post and local_chest_armor. Done: cargo test for the probe distances and the restore; levels 1, 3 and 4 of crane_backpack and crane_collision_check pass; contract-check clean for crane_backpack."
+    },
+    {
+      "key": "crane-ends",
+      "title": "Crane ends: backpack off, death, logout, dimension, unloading release the carried thing once",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 130,
+      "covers": ["crane_sync_save"],
+      "files": [
+        "mods/openblocks/src/crane/ends.rs",
+        "mods/openblocks/hooks/src/crane/ends.rs"
+      ],
+      "spec": ["Ends: what happens to a carried thing", "Sync and save"],
+      "java": ["CraneRegistry#ensureMagnetExists", "EntityMagnet.PlayerBound#onUpdate", "EntityMountedBlock#shouldPlaceBlock"],
+      "after": ["crane-magnet", "crane-carried-block", "crane-backpack-worn"],
+      "description": "Every end of a carried thing, from the ends table in crane.md. src/crane/ends.rs: the release rule (a flag on the carried block set before it is placed or dropped, so a second end does nothing; a living thing or item is released at its position). hooks/src/crane/ends.rs: backpack taken off or the armour slot changed, death, logout (player_logged_out), dimension change (released in the old world, answer 2), the magnet removed by any other path (entity_leave_level), chunk unload and load (the saved magnet removes itself; the carried block placed by its own tick). The backpack's and control's stacks are ordinary stacks, so nothing is saved here for them. Done: cargo test for the flag (a second end never places or drops twice); levels 3 and 4 of crane_sync_save pass with a scenario per row of the ends table; contract-check clean for player_magnet and mounted_block."
+    },
+    {
+      "key": "crane-draw-backpack",
+      "title": "Crane drawing: the backpack worn and the first-person arm",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 110,
+      "covers": ["crane_drawing"],
+      "files": [
+        "mods/openblocks/src/crane/draw_backpack.rs",
+        "mods/openblocks/hooks/src/crane/draw_backpack.rs"
+      ],
+      "spec": ["Backpack (worn, `ModelCraneBackpack`, client)", "First-person arm (owner's own view only)"],
+      "java": ["ModelCraneBackpack#render", "ModelCraneBackpack#setRotationAngles"],
+      "after": ["crane-backpack-worn", "crane-content"],
+      "description": "The worn backpack and the first-person arm, client only. src/crane/draw_backpack.rs: the model boxes as data (body 8 x 12 x 8 at texture 0, 0; tower 2 x 24 x 2 at 32, 0; arm 2 x 2 x 42 at 0, 0 with pivot (0, -16, 7); crouch moves the arm to z -0.15, y -0.125, standing z 7.0, y 0.0; the arm's yaw is head yaw plus pi), texture openblocks:textures/models/crane.png, 128 x 64. hooks/src/crane/draw_backpack.rs: the armour model in the chest slot of every player wearing it (render_worn_equipment), and the first-person arm only in the owner's own view when the third-person setting is 0 (render_first_person_body, rotation -yaw, translate (0, 1.6, -1), scale 0.0625, lighting off). Done: cargo test for the box data; levels 1 and 3 of crane_drawing for the backpack and arm pass."
+    },
+    {
+      "key": "crane-draw-line-magnet",
+      "title": "Crane drawing: the line from the arm to the magnet, and the magnet",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 130,
+      "covers": ["crane_drawing"],
+      "files": [
+        "mods/openblocks/src/crane/draw_line.rs",
+        "mods/openblocks/hooks/src/crane/draw_line.rs"
+      ],
+      "spec": ["Line from the arm to the magnet", "Magnet (`EntityMagnetRenderer`, client)"],
+      "java": ["EntityMagnetRenderer#doRender", "ClientProxy#preInit"],
+      "after": ["crane-draw-backpack", "crane-magnet"],
+      "description": "The line and the magnet, client only. src/crane/draw_line.rs: the arm tip (standing: 0.45 back along the body yaw, 0.65 up, 2.4 along the head yaw; sneaking: 0.7 up, 2.0 along the head yaw; other players +1.62 y), the third-person line from the tip to the magnet's top minus 0.1; the first-person line from the magnet's top minus 0.05 to 1.9 blocks ahead at 0.6 above the feet; the two-pass dashed style (yellow stipple 1365 first; black then yellow, factor 5). hooks/src/crane/draw_line.rs: the third-person line in render_player_pre for each player whose magnet this client knows, the first-person line in render_level_stage, and the magnet model (texture openblocks:textures/models/magnet.png, 32 x 32; three plates 6x1x6, 4x1x4, 2x2x2; scale 0.125; drawn at height minus 0.4) in render_non_living_pre. Done: cargo test for the arm tip and line end points; levels 1 and 3 of crane_drawing for the line and magnet pass."
+    },
+    {
+      "key": "crane-draw-carried",
+      "title": "Crane drawing: the carried block",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": ["mounted_block"],
+      "files": ["mods/openblocks/hooks/src/crane/draw_carried.rs"],
+      "spec": ["Carried block", "Drawing"],
+      "java": ["EntityBlockRenderer#doRender"],
+      "after": ["crane-carried-block"],
+      "description": "The carried block drawn as its own block state, an item-style cube at (x, y + 0.5, z) with full brightness and the terrain atlas, not turning with the entity (yaw 0 as made); a half chest is drawn as a single chest (answer 6). Its render hook is render_non_living_pre with the entity's state from the spawn payload (add_payload). Done: levels 1 and 3 of mounted_block's drawing pass; contract-check clean for mounted_block."
+    }
+  ]
+}

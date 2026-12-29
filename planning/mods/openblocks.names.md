@@ -75,3 +75,5 @@ func_70903_f setTamed, func_70904_g setSitting, func_70909_n isTamed, func_70902
 - Sleeping without a bed: `living_set_sleeping_pos` and `can_continue_sleeping`.
 - The nearest structure: `level_find_nearest_structure` (an id or a `#tag`, a radius in chunks).
 - A block entity removed in any way: `pre_remove_side_effects`; the block: `affect_neighbors_after_removal`. A player's skin on a client: `client_player_skins`; any texture on an entity: a renderer of the mod's own (`register_entity_renderers`).
+- Is a state a full cube to walk on: `block_state_collision` (fixed shape, empty context), not `block_state_solid_render` (that is opacity).
+- A stack's damage: `ItemStack::damage`, `ItemStack::set_damage`.

@@ -9,7 +9,8 @@ One item, the sleeping bag (`sleepingBag`), and the asm patch that lets a player
 - Night: `sleepers_needed`, `player_deep_sleep` (100 ticks), `player_counts_for_sleep`, `sleep_status_announce`, `sleep_finished_time`.
 - Continue and wake: `can_continue_sleeping` (replaces the check that a sleeper may go on, run each tick).
 - Pose: `entity_pose` (`sleeping`), `living_dimensions_for_pose` (the sleeping box 0.2).
-- Not found: an "is in bed" check a mod can answer for its own item (`isInBed`); a class patch of the engine. Searched with "in bed", "start sleeping", "sleep in", "stop sleep", "sleeping pos". See the gap below.
+- The worn bag's "in bed" answer: `can_continue_sleeping` (each tick, the sleeper may go on), set by the bag while it is worn. No class patch and no "is in bed" hook are needed (conductor's answers at the end).
+- The sleep at a bare position: `living_set_sleeping_pos` (the feet cell, no bed, no move). The waking: `living_stop_sleeping`, `living_clear_sleeping_pos`.
 
 ## Items
 
@@ -79,7 +80,7 @@ Branches, in order, only when the player is not asleep (`!isPlayerSleeping`):
 - `EntityPlayerVisitor` (9-41): finds `isInBed` (`()Z`, names `isInBed` / `func_71065_l`) and puts at its start: if `openblocks/Hooks.isInBed(this)` return true. Sets `IsInBedHookSuccess` true when it applies.
 - `Hooks.isInBed` (6-10): `ItemSleepingBag.isWearingSleepingBag(player)`, that is the chest slot holds a bag.
 - Game effect: while the bag is worn, the vanilla `EntityPlayer.isInBed` answers true. What the vanilla game does with it is not checked in this Java. The bag needs the flag to sleep at all; if the patch did not apply, the bag says `sleeping_bag_broken` and comes off.
-- Port: there are no class patches. The engine has no is-in-bed answer a mod can give for a worn item (gap below). So branch 1 (the flag) has no equivalent yet; the port keeps the rule "the bag is worn and the sleep check passes" and does not reproduce the vanilla `isInBed` read.
+- Port: there are no class patches. Branch 1 (the flag check) has no port: the worn bag keeps the sleeper asleep through `can_continue_sleeping`, so the `sleeping_bag_broken` message is never shown. The port does not reproduce the vanilla `isInBed` read.
 
 ### Drawn on the sleeper
 
@@ -99,12 +100,11 @@ Branches, in order, only when the player is not asleep (`!isPlayerSleeping`):
 
 ## Gap
 
-- No host call sleeps a player at a bare position. The bag's sleep needs a bed (`living_start_sleeping`: "a bed without a sleep shape" is refused; `living_set_sleeping_pos`: "the bed `pos` names"). Nearest way: while the bag is worn and the checks pass, place a bed-like block of the mod (invisible, one cell) under the sleeper's head for the night, sleep them with `living_set_sleeping_pos` or `living_start_sleeping`, and take the block away on waking (`living_clear_sleeping_pos`). Differences: the Java never places a block and never moves the player; the engine would move the sleeper onto a block the port placed. The port needs `horizon: sleep at a bare position` (follow-up).
-- No "is in bed" answer for a mod's worn item (the asm patch of `EntityPlayer.isInBed`). Follow-up `horizon: ...`.
+None. There is no engine gap and no block is placed (see Conductor's answers). The sleep at a bare position is `living_set_sleeping_pos`; the worn bag's "in bed" answer is `can_continue_sleeping`.
 
 ## Sleep hooks the port uses
 
-- `can_player_sleep` (the checks, problems as above), `player_bed_enter` (none needed by the Java; the port may leave it unused), `player_bed_leave` (the bag's `Sleeping` tag is removed on the next tick, so no hook is needed), `can_continue_sleeping` (not in the Java: vanilla's day rule applies), `player_counts_for_sleep` (the bag's sleepers count for the night, as the Java's flag does), `player_deep_sleep` (vanilla).
+- `can_player_sleep` (the checks, problems as above), `living_set_sleeping_pos` (the sleep at the feet cell, no bed block), `can_continue_sleeping` (while worn: `Some(true)`; `Some(false)` at day, when the bag is gone or the ground under the player is gone), `living_stop_sleeping` / `living_clear_sleeping_pos` (waking: the player goes back to the stored position, not to a bed), `player_bed_enter` (none needed by the Java; the port may leave it unused), `player_bed_leave` (the bag's `Sleeping` tag is removed on the next tick, so no hook is needed), `player_counts_for_sleep` and `sleepers_needed` (the bag's sleepers count for the night, as the Java's flag does), `player_deep_sleep` (vanilla).
 - `extend_poi_types`: not used. The bag is not a bed block and the Java gives it no POI.
 
 ## Conductor's answers (they win over the gaps above; there is NO engine gap)
