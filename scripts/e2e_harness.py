@@ -499,7 +499,10 @@ def build_action_plan(spec: dict, plot_index: int = 0) -> list[dict]:
         brk = {"stage": "7_break_block", "cmd": "break", "args": {"x": bx, "y": base_y, "z": bz}}
         loot_table_id = f"{mod_id}:blocks/{b['name']}"
         expected_drops = spec.get("loot_drops", {}).get(loot_table_id, [])
-        if expected_drops:
+        told = (spec.get("actions") or {}).get("drops", {})
+        if b["name"] in told:  # drops a hook decides, or a loot table with more than one outcome
+            brk["expect_drop_any"] = told[b["name"]]
+        elif expected_drops:
             brk["expect_drop"] = expected_drops[0]
         elif loot_table_id in loot and b["has_item"]:
             brk["expect_drop"] = b["id"]
@@ -592,13 +595,21 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
         return {"x": ox + rel[0], "y": oy + rel[1], "z": oz + rel[2]}
     tag["level"] = scenario.get("level")
     given = set()  # what the scenario itself put in the inventory
+    held = {}  # its last `hold` of each item, components and all
     for st in scenario.get("steps", []):
         first = len(out)
         gives = re.match(r"give @s ([\w:]+)", str(st.get("command", "")))
+        if hold := str(st.get("hold") or ""):
+            # `select` takes the first slot with the id: an earlier one with other components goes first.
+            plain = re.split(r"[\[{]", hold)[0]
+            if held.get(plain, hold) != hold:
+                out.append({"stage": "10_scenario_hand", "cmd": "command", "args": {"command": f"clear @s {plain}"}})
+            held[plain] = hold
         if item := st.get("give") or st.get("hold") or (gives and gives[1]):
             given.add(re.split(r"[\[{]", str(item))[0])
         elif str(st.get("command", "")).startswith("clear"):
             given.clear()
+            held.clear()
         if "ctl" in st:
             pos = at(st.get("at", [0, 0, 0]))
             # A word may escape its other braces ("{{energy:5}}") or leave them bare ("{energy:5}").
@@ -1277,11 +1288,21 @@ def creative_check(ctl: "Ctl", spec: dict, shots: Path) -> tuple[list[dict], set
             ctl("wait", 2)
             seen |= set(read_tab())
         ctl("screenshot", shots / f"creative-page-{page}.png")
+    if not seen.issuperset(expected):  # the rest may be in vanilla's own tabs (not its search, the sixth column)
+        for _ in range(20):
+            ctl("click-at", ox + 10, oy - 50 + 10)  # the previous-page button
+        ctl("wait", 2)
+        for x, y in tabs:
+            ctl("click-at", x, y)
+            ctl("wait", 2)
+            seen |= set(read_tab())
+            if seen.issuperset(expected):
+                break
     ctl("close")
     for item in expected:
         if item not in seen:
             errors.append({"stage": "9_creative_menu", "item": item,
-                           "error": f"{item} is not in any of the mods' creative tabs (only in the search)"})
+                           "error": f"{item} is not in any creative tab (only in the search)"})
     return errors, seen
 
 
@@ -1552,11 +1573,19 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         plan = []
         here = {s["id"] for s in specs}
         for plot_idx, spec in enumerate(specs):
-            # A scenario "with" another mod runs in the sessions that have it.
+            # A scenario "with" another mod runs in the sessions that have it, one "without" it in the others.
+            other = [sc["name"] for sc in spec.get("scenarios", []) if not here.isdisjoint(sc.get("without", []))]
+            if other:
+                print(f"[{session_name}] skipped, for another mod is here: {'; '.join(other)}")
+                spec = specs[plot_idx] = {**spec, "scenarios": [sc for sc in spec["scenarios"] if sc["name"] not in other]}
             alone = [sc["name"] for sc in spec.get("scenarios", []) if not here.issuperset(sc.get("with", []))]
             if alone:
                 print(f"[{session_name}] skipped, for want of another mod: {'; '.join(alone)}")
                 spec = specs[plot_idx] = {**spec, "scenarios": [sc for sc in spec["scenarios"] if sc["name"] not in alone]}
+            unloaded = [rid for rid, r in spec.get("recipe_data", {}).items() if not probes.recipe_loads(r, here)]
+            if unloaded:
+                print(f"[{session_name}] {len(unloaded)} recipes skipped, for their conditions do not hold here: {', '.join(unloaded)}")
+                spec = specs[plot_idx] = {**spec, "recipe_data": {k: v for k, v in spec["recipe_data"].items() if k not in unloaded}}
             plan += build_action_plan(spec, plot_index=plot_idx)
         variables: dict[str, float] = {}  # what scenario steps saved ("save"), per session
         scenario_vars = None
@@ -1622,6 +1651,11 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                            "'... is not available yet'). If the original has a GUI (the spec's GUIs), give it "
                            "that menu (native_block_entity_container); only if it has none, a template that "
                            "opens none")
+            elif "expect_drop_any" in step:
+                got, wanted = {**(reply.get("drops") or {}), **(reply.get("picked_up") or {})}, step["expect_drop_any"]
+                if not any(got.get(item) for item in wanted) if wanted else got:
+                    problem = (f"breaking it dropped {got or 'nothing'}, expected "
+                               f"{' or '.join(wanted) or 'nothing'} (e2e_actions.json)")
             elif step.get("expect_drop"):
                 exp = step["expect_drop"]
                 got_drops = reply.get("drops") or {}

@@ -57,10 +57,13 @@ def vineflower() -> Path:
 
 
 def java_works(java: str) -> bool:
+    """Whether it runs and is Java 17 or newer, which Vineflower needs (an old Java 8 is often first on PATH)."""
     try:
-        return subprocess.run([java, "-version"], capture_output=True, timeout=60).returncode == 0
+        r = subprocess.run([java, "-version"], capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired):
         return False
+    version = re.search(r'version "(\d+)', r.stderr + r.stdout)  # Java 8 says "1.8.0_441"
+    return r.returncode == 0 and version is not None and int(version[1]) >= 17
 
 
 def find_java() -> str | None:
@@ -73,6 +76,10 @@ def find_java() -> str | None:
     installed = [*Path("/Library/Java/JavaVirtualMachines").glob(f"*/Contents/Home/bin/{exe}"),
                  *Path("/opt/homebrew/opt").glob(f"openjdk*/bin/{exe}"), *Path("/usr/local/opt").glob(f"openjdk*/bin/{exe}"),
                  *Path("/usr/lib/jvm").glob(f"*/bin/{exe}")]
+    if os.name == "nt":
+        programs = Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+        for vendor in ("Eclipse Adoptium", "Java", "Microsoft", "Zulu", "Amazon Corretto", "BellSoft"):
+            installed += (programs / vendor).glob(f"*/bin/{exe}")
     # Newest first: the version is the numbers in the JDK's folder name (temurin-25.jdk, openjdk@21).
     installed.sort(key=lambda p: tuple(int(n) for n in re.findall(r"\d+", p.as_posix())), reverse=True)
     for java in found + installed:

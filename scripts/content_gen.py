@@ -82,6 +82,9 @@ class Out:
 def texture(mod: str, name: str, face: str, sprite: object) -> str:
     if isinstance(sprite, str) and sprite.startswith("minecraft:"):
         return sprite
+    # One texture on every side is `<name>`, as vanilla names it, unless the mod's own file is `<name>_all`.
+    if face == "all" and not (ROOT / "mods" / mod / f"content/assets/{mod}/textures/block/{name}_all.png").is_file():
+        return f"{mod}:block/{name}"
     return f"{mod}:block/{name}_{face}"
 
 

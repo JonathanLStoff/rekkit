@@ -111,6 +111,21 @@ def current_display_name(mod_dir: Path, mod_id: str) -> str:
     return " ".join(w.capitalize() for w in mod_id.split("_"))
 
 
+def read_exact(p: Path) -> str:
+    """The text with its own line endings (read_text and write_text turn LF into CRLF on Windows)."""
+    return p.read_bytes().decode("utf-8")
+
+
+def write_exact(p: Path, text: str) -> None:
+    p.write_bytes(text.encode("utf-8"))
+
+
+def undouble(text: str, old_id: str, new_id: str) -> str:
+    """`rusty_nether_ores:` already had the new name: replacing `nether_ores:` in it doubled the prefix."""
+    prefix = new_id[: -len(old_id)] if new_id.endswith(old_id) else ""
+    return text.replace(prefix + new_id, new_id) if prefix else text
+
+
 def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_display: str, dry_run: bool) -> int:
     changed = 0
     for p in sorted(root.rglob("*")):
@@ -119,7 +134,7 @@ def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_
         if p.suffix.lower() not in TEXT_EXTS:
             continue
         try:
-            orig = p.read_text(encoding="utf-8")
+            orig = read_exact(p)
         except (OSError, UnicodeDecodeError):
             continue
         updated = orig
@@ -127,13 +142,13 @@ def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_
         updated = updated.replace(f"{old_id}:", f"{new_id}:")
         updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
         updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
-        updated = re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated)
+        updated = undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated), old_id, new_id)
         if old_display and old_display != new_display:
             updated = updated.replace(old_display, new_display)
         if updated != orig:
             changed += 1
             if not dry_run:
-                p.write_text(updated, encoding="utf-8")
+                write_exact(p, updated)
     return changed
 
 
@@ -190,7 +205,8 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     for src, dst in (
         (PLANNING_MODS / f"{old_id}.md", PLANNING_MODS / f"{new_id}.md"),
         (PLANNING_MODS / f"{old_id}.features.json", PLANNING_MODS / f"{new_id}.features.json"),
-        (PLANNING_MODS / f"{old_id}.contract", PLANNING_MODS / f"{new_id}.contract"),
+        *((PLANNING_MODS / f"{old_id}.{part}", PLANNING_MODS / f"{new_id}.{part}")
+          for part in ("contract", "contract_b", "parts", "tickets")),
     ):
         if src.exists() and new_id != old_id and not dst.exists():
             print(f"  mv {src.relative_to(ROOT)} -> {dst.relative_to(ROOT)}")
@@ -199,10 +215,10 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     if not dry_run:
         for p in (PLANNING_MODS / f"{new_id}.md", PLANNING_MODS / f"{new_id}.features.json"):
             if p.is_file():
-                txt = p.read_text(encoding="utf-8")
+                txt = read_exact(p)
                 txt = txt.replace(f"{old_id}:", f"{new_id}:")
-                txt = re.sub(rf"\b{re.escape(old_id)}\b", new_id, txt)
-                p.write_text(txt, encoding="utf-8")
+                txt = undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, txt), old_id, new_id)
+                write_exact(p, txt)
         cdir = PLANNING_MODS / f"{new_id}.contract"
         if cdir.is_dir():
             replace_in_tree(cdir, old_id, new_id, old_display, new_display, dry_run=False)
@@ -242,7 +258,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             if p.name != "Makefile" and p.suffix.lower() not in TEXT_EXTS:
                 continue
             try:
-                orig = p.read_text(encoding="utf-8")
+                orig = read_exact(p)
             except (OSError, UnicodeDecodeError):
                 continue
             updated = orig.replace(f"{old_id}:", f"{new_id}:")
@@ -250,13 +266,13 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
             # Avoid rewriting hyphenated issue slugs (e.g. buildcraft-1-spec) inside issues/
             pat = rf"\b{re.escape(old_id)}\b(?!-)" if "issues" in p.relative_to(ROOT).parts else rf"\b{re.escape(old_id)}\b"
-            updated = re.sub(pat, new_id, updated)
+            updated = undouble(re.sub(pat, new_id, updated), old_id, new_id)
             if old_display and old_display != new_display:
                 updated = updated.replace(old_display, new_display)
             if updated != orig:
                 repo_changed += 1
                 if not dry_run:
-                    p.write_text(updated, encoding="utf-8")
+                    write_exact(p, updated)
     print(f"  updated {repo_changed} cross-repo file(s) (crates/, mods/, scripts/, planning/, issues/, README.md, Makefile)")
 
     # 6. Stamp release brand approval (required by scripts/release_plan.py)

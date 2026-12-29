@@ -1,0 +1,1 @@
+---created: 2026-12-28updated: 2026-12-28type: featurestatus: openpriority: normalepic: icbm-3-code---# horizon: entity type name and creative flag not readable for a blast bodyentity_kind returns an EntityTypeKey with no name path; without it no body can be classed as a missile (Detonate) and creative players cannot be spared.
