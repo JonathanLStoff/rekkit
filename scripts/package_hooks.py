@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -21,7 +22,7 @@ ID = sys.argv[1]
 MOD = REPO / "mods" / ID
 HOOKS = MOD / "hooks"
 OUT = REPO / "target" / "package" / ID
-SDK = REPO / "horizon"
+SDK = Path(os.environ["HORIZON_GIT"]) if os.environ.get("HORIZON_GIT") else (REPO / "horizon")
 MIXINS = "4b21053b491513f3991272cca1898e39889de06c"
 API = ".horizon/sdk/api/crates/horizon-mod-api"
 
@@ -30,10 +31,28 @@ API = ".horizon/sdk/api/crates/horizon-mod-api"
 SHARED = ("serde_core", "serde_derive", "itoa", "memchr", "zmij", "syn", "quote", "proc-macro2", "unicode-ident", "log")
 
 
+def resolve_revision(requested_rev: str) -> str:
+    """Resolve requested_rev to a 40-hex commit SHA (local horizon/ first, else verbatim 40-hex SHA)."""
+    if re.fullmatch(r"[0-9a-fA-F]{40}", requested_rev):
+        return requested_rev.lower()
+    r = subprocess.run(["git", "-C", str(SDK), "rev-parse", "--verify", f"{requested_rev}^{{commit}}"],
+                       capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        return r.stdout.strip()
+    subprocess.check_call(["git", "-C", str(SDK), "fetch", "--depth", "1", "origin", requested_rev])
+    r = subprocess.run(["git", "-C", str(SDK), "rev-parse", "--verify", "FETCH_HEAD^{commit}"],
+                       capture_output=True, text=True, check=True)
+    return r.stdout.strip()
+
+
 def load_lock(revision: str) -> list[dict]:
-    """Read every [[package]] entry from the pinned Horizon revision's Cargo.lock."""
-    lock = subprocess.check_output(["git", "-C", str(SDK), "show", f"{revision}:Cargo.lock"], encoding="utf-8")
-    return tomllib.loads(lock)["package"]
+    """Read every [[package]] entry from the pinned Horizon revision's Cargo.lock (local git or GitHub raw)."""
+    r = subprocess.run(["git", "-C", str(SDK), "show", f"{revision}:Cargo.lock"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode == 0 and r.stdout.strip():
+        return tomllib.loads(r.stdout)["package"]
+    url = f"https://raw.githubusercontent.com/horizon-rust/horizon/{revision}/Cargo.lock"
+    with urllib.request.urlopen(url, timeout=30) as resp:
+        return tomllib.loads(resp.read().decode("utf-8"))["package"]
 
 
 def pins(packages: list[dict]) -> dict[str, str]:
@@ -141,7 +160,7 @@ def main() -> None:
         shutil.rmtree(OUT)
     shutil.copytree(MOD / "content", OUT)
     requested_rev = sys.argv[2] if sys.argv[2:] else os.environ.get("HORIZON_REV", "").strip() or "HEAD"
-    revision = subprocess.check_output(["git", "-C", str(SDK), "rev-parse", requested_rev], text=True).strip()
+    revision = resolve_revision(requested_rev)
     manifest = (OUT / "horizon-mod.toml").read_text(encoding="utf-8").rstrip()
     (OUT / "horizon-mod.toml").write_text(
         f'{manifest}\n\n[native]\ngame = "26.4.1"\nhorizon = "{revision}"\nmixins = "{MIXINS}"\n',
