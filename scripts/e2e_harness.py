@@ -425,7 +425,7 @@ def build_action_plan(spec: dict, plot_index: int = 0) -> list[dict]:
             steps.append({"stage": "3_clear_trigger", "cmd": "command", "args": {"command": "clear"}})
             steps.append({"stage": "3_give_trigger", "cmd": "give", "args": {"item": trigger_item, "count": 1}})
             steps.append({"stage": "3_sync_inventory", "cmd": "wait", "args": {"ticks": 2}})
-            steps.append({"stage": "3_select_trigger", "cmd": "select", "args": {"slot": trigger_item}})
+            steps.append({"stage": "3_select_trigger", "cmd": "select", "args": {"slot": trigger_item.split("[")[0]}})
             steps.append(
                 {"stage": "3_look_at_block", "cmd": "look_at_block", "args": {"x": bx, "y": base_y, "z": bz}}
             )
