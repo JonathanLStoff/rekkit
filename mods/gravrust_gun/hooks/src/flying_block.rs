@@ -27,6 +27,8 @@ const GRAVITY: f64 = 0.04;
 const DRAG: f64 = 0.98;
 /// What is left of its way across when it tries to land.
 const LANDING_SLOWDOWN: f64 = 0.7;
+/// The ticks a block in flight whose block is not known is kept, in the hope that it will be.
+const GIVE_UP: u32 = 5 * 60 * 20;
 /// Below this it is gone for good.
 const LOWEST: f64 = -500.0;
 /// The age a block pulled from a distance is kept at, so that it neither falls nor lands.
@@ -54,10 +56,76 @@ pub struct Cargo {
     flying: Flying,
 }
 
-/// What each block in flight carries, by UUID. An operator's teleport to another level moves the
-/// entity without its attachments: it gets them back from here.
-fn carrying() -> MutexGuard<'static, HashMap<u128, Cargo>> {
-    static CARRYING: OnceLock<Mutex<HashMap<u128, Cargo>>> = OnceLock::new();
+/// What a block in flight carries, in memory too.
+#[derive(Clone, Debug, Default)]
+struct Kept {
+    /// The entity's id, which stays the same when it is moved to another level.
+    id: u32,
+    cargo: Cargo,
+}
+
+/// A second copy of what each block in flight carries. The engine drops the attachments of one that
+/// a command moves to another level, for it is no longer found in the level it left: that must not
+/// cost a player what is in it.
+#[derive(Debug, Default)]
+struct Carrying {
+    /// By UUID.
+    kept: HashMap<u128, Kept>,
+    /// For how many ticks the block an entity, by id, carries was not known.
+    unknown: HashMap<u32, u32>,
+}
+
+impl Carrying {
+    fn keep(&mut self, uuid: u128, id: u32, cargo: Cargo) {
+        self.kept.insert(uuid, Kept { id, cargo });
+    }
+
+    fn uuid_of(&self, uuid: Option<u128>, id: u32) -> Option<u128> {
+        uuid.filter(|uuid| self.kept.contains_key(uuid))
+            .or_else(|| {
+                let mut kept = self.kept.iter();
+                kept.find(|(_, kept)| kept.id == id).map(|(&uuid, _)| uuid)
+            })
+    }
+
+    fn of(&self, uuid: Option<u128>, id: u32) -> Option<&Cargo> {
+        let uuid = self.uuid_of(uuid, id)?;
+        self.kept.get(&uuid).map(|kept| &kept.cargo)
+    }
+
+    fn change<R>(
+        &mut self,
+        uuid: Option<u128>,
+        id: u32,
+        change: impl FnOnce(&mut Flying) -> R,
+    ) -> Option<R> {
+        let uuid = self.uuid_of(uuid, id)?;
+        let kept = self.kept.get_mut(&uuid)?;
+        Some(change(&mut kept.cargo.flying))
+    }
+
+    fn forget(&mut self, uuid: Option<u128>, id: u32) {
+        if let Some(uuid) = self.uuid_of(uuid, id) {
+            self.kept.remove(&uuid);
+        }
+        self.unknown.remove(&id);
+    }
+
+    /// What `id` carries is a block there is.
+    fn known(&mut self, id: u32) {
+        self.unknown.remove(&id);
+    }
+
+    /// One more tick in which the block of `id` is not known: how many there were.
+    fn miss(&mut self, id: u32) -> u32 {
+        let ticks = self.unknown.entry(id).or_default();
+        *ticks += 1;
+        *ticks
+    }
+}
+
+fn carrying() -> MutexGuard<'static, Carrying> {
+    static CARRYING: OnceLock<Mutex<Carrying>> = OnceLock::new();
     CARRYING
         .get_or_init(Mutex::default)
         .lock()
@@ -65,40 +133,81 @@ fn carrying() -> MutexGuard<'static, HashMap<u128, Cargo>> {
 }
 
 pub fn server_stopped() {
-    carrying().clear();
+    *carrying() = Carrying::default();
 }
 
-/// Notes what `entity` carries, which does not change while it is in flight, or gives it back what
-/// it has lost.
-fn keep_cargo(host: &mut dyn ServerHost, entity: EntityRef, uuid: u128) {
-    if let Some(mut cargo) = cargo(host, entity) {
-        carrying().entry(uuid).or_insert_with(|| {
-            cargo.flying = Flying {
-                block_entity: cargo.flying.block_entity.take(),
-                ..Flying::default()
-            };
-            cargo
-        });
-        return;
+/// What `entity`'s attachments say it carries; None when they say nothing.
+fn attached(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Cargo> {
+    let holder = Holder::Entity(entity.id());
+    let read = BLOCK_STATE.get(host, holder).and_then(|state| {
+        let flying = FLYING.get(host, holder)?;
+        Ok(Cargo { state, flying })
+    });
+    match read {
+        // Without a state it is nothing.
+        Ok(cargo) => name(&cargo.state).is_some().then_some(cargo),
+        Err(error) => {
+            log::debug!(
+                "the attachments of {KIND} {} were not read: {error:?}",
+                entity.id()
+            );
+            None
+        }
+    }
+}
+
+/// As `cargo`, and keeps the two copies of it alike.
+fn keep_cargo(host: &mut dyn ServerHost, entity: EntityRef, uuid: Option<u128>) -> Option<Cargo> {
+    if let Some(cargo) = attached(host, entity) {
+        if let Some(uuid) = uuid {
+            carrying().keep(uuid, entity.id(), cargo.clone());
+        }
+        return Some(cargo);
     }
     // Its own statement: the lock must be free again before the game is asked anything.
-    let kept = carrying().get(&uuid).cloned();
-    let Some(Cargo { state, flying }) = kept else {
-        return;
-    };
+    let kept = carrying().of(uuid, entity.id()).cloned();
+    let cargo = kept?;
     let holder = Holder::Entity(entity.id());
     // The contents first: with a state alone it would land empty.
-    let back =
-        FLYING.set(host, holder, flying).is_ok() && BLOCK_STATE.set(host, holder, state).is_ok();
-    log::info!("{KIND} {uuid:x} came to another level without its block: given back: {back}");
+    let back = FLYING
+        .set(host, holder, cargo.flying.clone())
+        .and_then(|()| BLOCK_STATE.set(host, holder, cargo.state.clone()));
+    match back {
+        Ok(()) => log::info!(
+            "{KIND} {} had lost what it carries: given back",
+            entity.id()
+        ),
+        Err(error) => log::debug!(
+            "{KIND} {} is known from memory only: {error:?}",
+            entity.id()
+        ),
+    }
+    Some(cargo)
+}
+
+/// Changes what a block in flight knows of its flight, in both copies.
+fn change_flight<R>(
+    host: &mut dyn ServerHost,
+    entity: EntityRef,
+    uuid: Option<u128>,
+    change: impl Fn(&mut Flying) -> R,
+) -> Option<R> {
+    let kept = carrying().change(uuid, entity.id(), &change);
+    match FlyingBlock::edit_state(host, entity, |_, flying| change(flying)) {
+        Ok(result) => Some(result),
+        Err(error) => {
+            log::debug!("{KIND} {} is changed in memory only: {error}", entity.id());
+            kept
+        }
+    }
 }
 
 /// Removes a block in flight that is not to come back: what it carried is somewhere else, or gone.
 pub fn discard(host: &mut dyn ServerHost, entity: EntityRef) -> bool {
     let uuid = entity.uuid(host);
     let gone = entity.discard(host);
-    if gone && let Some(uuid) = uuid {
-        carrying().remove(&uuid);
+    if gone {
+        carrying().forget(uuid, entity.id());
     }
     gone
 }
@@ -253,13 +362,10 @@ pub fn take_block(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> 
     None
 }
 
-/// What the block in flight `entity` carries; None when it cannot be read.
+/// What the block in flight `entity` carries; None when nothing is known of it.
 pub fn cargo(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Cargo> {
-    let holder = Holder::Entity(entity.id());
-    let state = BLOCK_STATE.get(host, holder).ok()?;
-    let flying = FLYING.get(host, holder).ok()?;
-    // Without a state it is nothing: such a copy would only remove itself.
-    name(&state).is_some().then_some(Cargo { state, flying })
+    let uuid = entity.uuid(host);
+    attached(host, entity).or_else(|| carrying().of(uuid, entity.id()).cloned())
 }
 
 /// Makes a copy of a block in flight in `level`, the one in place, its middle at `at`. It is
@@ -525,25 +631,19 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     if uuid.is_some_and(crossing::frozen) {
         return;
     }
-    if let Some(uuid) = uuid {
-        keep_cargo(host, entity, uuid);
-    }
     let (Some(level), Some(feet)) = (entity.level(&*host), entity.position(&*host)) else {
         return;
     };
-    let carried = BLOCK_STATE.get(host, Holder::Entity(entity.id())).ok();
-    let state = carried
+    let cargo = keep_cargo(host, entity, uuid);
+    let state = cargo
         .as_ref()
-        .and_then(|carried| host.block_state_from_nbt(carried));
-    let (Some(carried), Some(state)) = (carried, state) else {
-        log::warn!("{KIND} at {feet:?} removed: its block no longer exists");
-        discard(host, entity);
+        .and_then(|cargo| host.block_state_from_nbt(&cargo.state));
+    let (Some(cargo), Some(state)) = (cargo.as_ref(), state) else {
+        unknown_block(host, level, entity, cargo, middle(feet));
         return;
     };
-    let stray = FLYING
-        .get(host, Holder::Entity(entity.id()))
-        .is_ok_and(|flying| flying.copy)
-        && !uuid.is_some_and(crossing::involves);
+    carrying().known(entity.id());
+    let stray = cargo.flying.copy && !uuid.is_some_and(crossing::involves);
     if stray {
         log::info!("{KIND} at {feet:?} removed: a copy, and the one it was made from stayed");
         discard(host, entity);
@@ -554,17 +654,13 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
         discard(host, entity);
         return;
     }
-    let aged = FlyingBlock::edit_state(host, entity, |_, flying| {
+    let before = change_flight(host, entity, uuid, |flying| {
         flying.age = flying.age.saturating_add(1);
         (flying.age, flying.stopped)
     });
-    let (age, was_stopped) = match aged {
-        Ok(before) => before,
-        Err(error) => {
-            log::error!("{KIND} at {feet:?} removed, its state is lost: {error}");
-            discard(host, entity);
-            return;
-        }
+    let Some((age, was_stopped)) = before else {
+        // Nothing is lost by waiting for the next tick.
+        return;
     };
 
     let asked = entity.velocity(&*host).unwrap_or_default();
@@ -575,16 +671,37 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     let held = uuid.is_some_and(|uuid| holding().is_held(uuid));
     let step = step(asked, moved, !held && age > 0, settings().block_mode);
     entity.set_velocity(host, step.velocity);
-    if step.stopped != was_stopped
-        && let Err(error) =
-            FlyingBlock::edit_state(host, entity, |_, flying| flying.stopped = step.stopped)
-    {
-        log::error!("{KIND} at {feet:?} does not know what it hit: {error}");
+    if step.stopped != was_stopped {
+        change_flight(host, entity, uuid, |flying| flying.stopped = step.stopped);
     }
     if step.lands
         && let Some(feet) = entity.position(&*host)
     {
-        land(host, level, entity, &carried, state, middle(feet));
+        land(host, level, entity, cargo, state, middle(feet));
+    }
+}
+
+/// `entity` stays where it is while its block is not known: that may pass. After `GIVE_UP` ticks it
+/// goes, and what was in it is thrown out as far as that is known.
+fn unknown_block(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    entity: EntityRef,
+    cargo: Option<Cargo>,
+    at: [f64; 3],
+) {
+    let ticks = carrying().miss(entity.id());
+    let block = cargo.as_ref().and_then(|cargo| name(&cargo.state));
+    let block = block.as_deref().unwrap_or("nothing that can be read");
+    if ticks == 1 {
+        log::warn!("{KIND} at {at:?} carries {block}: it waits there");
+    }
+    if ticks < GIVE_UP || !discard(host, entity) {
+        return;
+    }
+    log::warn!("{KIND} at {at:?} removed: for {ticks} ticks it carried {block}");
+    if let Some(data) = cargo.and_then(|cargo| cargo.flying.block_entity) {
+        spill(host, level, &data, at);
     }
 }
 
@@ -642,13 +759,13 @@ fn land(
     host: &mut dyn ServerHost,
     level: LevelRef,
     entity: EntityRef,
-    carried: &Compound,
+    cargo: &Cargo,
     state: BlockState,
     at: [f64; 3],
 ) {
     let mut at = at;
     let mut pos = at.map(|c| c.floor() as i32);
-    let block = name(carried).unwrap_or_default();
+    let block = name(&cargo.state).unwrap_or_default();
     let mut landing = landing_at(&*host, level, pos, &block, state);
     if cell(&*host, level, pos).0.as_deref().is_some_and(is_portal) {
         let Some((beside, room)) = beside_portal(&*host, level, pos, &block, state) else {
@@ -665,15 +782,11 @@ fn land(
     if landing == Landing::Wait {
         return;
     }
-    // Out of the entity first, and the entity out of the world, so nothing is there twice.
-    let data = match FlyingBlock::edit_state(host, entity, |_, flying| flying.block_entity.take()) {
-        Ok(data) => data,
-        Err(error) => {
-            log::error!("{KIND} at {at:?} cannot land, its state is lost: {error}");
-            None
-        }
-    };
-    discard(host, entity);
+    // The entity out of the world first, so nothing is there twice.
+    if !discard(host, entity) {
+        log::warn!("{KIND} at {at:?} could not be removed: it does not land yet");
+        return;
+    }
     let placed =
         landing == Landing::Place && level.set_block(host, pos, state, update()) == Ok(true);
     log::debug!("{block} came down at {pos:?}, set down: {placed}");
@@ -681,10 +794,10 @@ fn land(
         log::info!("{block} could not be set down at {pos:?}: it is dropped");
         drop_item(host, level, &block, at);
     }
-    if let Some(data) = data
-        && !(placed && put_back(host, level, pos, &data))
+    if let Some(data) = &cargo.flying.block_entity
+        && !(placed && put_back(host, level, pos, data))
     {
-        spill(host, level, &data, at);
+        spill(host, level, data, at);
     }
 }
 
@@ -824,10 +937,9 @@ fn read_stack(host: &dyn ServerHost, item: &Compound) -> Option<ItemStack> {
     Some(stack)
 }
 
-/// The block state `entity` carries, as a structure file has it; None when it has none.
-pub fn carried(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Compound> {
-    let state = BLOCK_STATE.get(host, Holder::Entity(entity.id())).ok()?;
-    (!state.is_empty()).then_some(state)
+/// The block state `entity` carries, as a structure file has it; None when it is not known.
+pub fn carried_state(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Compound> {
+    cargo(host, entity).map(|cargo| cargo.state)
 }
 
 #[cfg(test)]
@@ -955,6 +1067,47 @@ mod tests {
             Some(([0, 102, 9], Room::Air))
         );
         assert_eq!(best_room(cells(), |_| None), None);
+    }
+
+    #[test]
+    fn what_it_carries_is_found_again_under_another_uuid_and_in_no_other_entity() {
+        let cargo = Cargo {
+            state: state(CHEST, &[]),
+            flying: Flying {
+                age: 7,
+                block_entity: Some(compound([("Items", Tag::List(Vec::new()))])),
+                ..Flying::default()
+            },
+        };
+        let mut carrying = Carrying::default();
+        carrying.keep(1, 40, cargo.clone());
+        carrying.keep(2, 41, Cargo::default());
+        for uuid in [Some(1), Some(99), None] {
+            let kept = carrying.of(uuid, 40).unwrap();
+            assert_eq!(kept.state, cargo.state);
+            assert_eq!(kept.flying, cargo.flying);
+        }
+        assert!(carrying.of(Some(99), 42).is_none());
+        let age = carrying.change(None, 40, |flying| {
+            flying.age += 1;
+            flying.age
+        });
+        assert_eq!(age, Some(8));
+        carrying.forget(Some(1), 40);
+        assert!(carrying.of(Some(1), 40).is_none());
+        assert!(carrying.of(Some(2), 41).is_some());
+    }
+
+    #[test]
+    fn the_wait_for_an_unknown_block_starts_again_once_it_was_known() {
+        let mut carrying = Carrying::default();
+        assert_eq!([carrying.miss(40), carrying.miss(40)], [1, 2]);
+        assert_eq!(carrying.miss(41), 1);
+        // A block of a mod that is gone is read each tick, and still not known.
+        carrying.keep(1, 40, Cargo::default());
+        assert_eq!(carrying.miss(40), 3);
+        carrying.known(40);
+        assert_eq!(carrying.miss(40), 1);
     }
 
     #[test]

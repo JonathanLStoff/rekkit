@@ -4,7 +4,7 @@
 //! never asked. So each block in flight is followed by a `minecraft:block_display` that shows its
 //! state. The display is only a picture: it is never saved, and goes when the block does.
 
-use crate::flying_block::{KIND, carried, middle};
+use crate::flying_block::{KIND, carried_state, middle};
 use mod_api::*;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -143,7 +143,7 @@ fn show(
     block: EntityRef,
     at: [f64; 3],
 ) -> Option<EntityRef> {
-    let state = carried(host, block)?;
+    let state = carried_state(host, block)?;
     let display = host
         .summon(level.dimension_id(), DISPLAY, at, display_data(state))
         .and_then(|id| host.entity(id));
