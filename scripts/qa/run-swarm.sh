@@ -218,6 +218,9 @@ cleanup() {
     kill -TERM "$CHILD_PID" 2>/dev/null || true
     wait "$CHILD_PID" 2>/dev/null || true
   fi
+  if [ -n "${REKKIT_LANE_ID:-}" ] && [ -f "$ROOT/scripts/qa/worktree_sync.py" ]; then
+    "$PYTHON" "$ROOT/scripts/qa/worktree_sync.py" lane-claim --main "${REKKIT_WORKTREE_SYNC_TO:-$ROOT}" --lane "$REKKIT_LANE_ID" --pid "$$" --mods "" >/dev/null 2>&1 || true
+  fi
   if [ -n "${REKKIT_WORKTREE_SYNC_TO:-}" ] && [ -f "$ROOT/scripts/qa/worktree_sync.py" ]; then
     log "Syncing worktree edits back to $REKKIT_WORKTREE_SYNC_TO before exit..."
     "$PYTHON" "$ROOT/scripts/qa/worktree_sync.py" rescue --path "$ROOT" --main "$REKKIT_WORKTREE_SYNC_TO" >/dev/null 2>&1 || true
@@ -274,7 +277,7 @@ priority_name_map = {
     "equivalent rust 2": "equivalent_rust_2",
     "rustyrails": "rustyrails",
     "railcraft": "rustyrails",
-    "thermal expansion": "thermal_expansion",
+    "thermal expansion": "thermal_rustpansion",
     "forestry": "forestry",
     "rustbm (icbm) & voltz/mekanism companions": "icbm",
     "blood rust (blood magic) & agrarian skies 2 suite": "blood_magic",
@@ -312,6 +315,19 @@ skip = {
 for _sm in re.split(r"[\s,]+", os.environ.get("REKKIT_SKIP_MODS", "").strip()):
     if _sm.strip():
         skip.add(_sm.strip())
+_lane_id = os.environ.get("REKKIT_LANE_ID", "").strip()
+if _lane_id:
+    try:
+        sys.path.insert(0, str(root / "scripts" / "qa"))
+        import worktree_sync as _ws
+        _main_repo = pathlib.Path(os.environ.get("REKKIT_WORKTREE_SYNC_TO") or str(root))
+        for _lid, _linfo in _ws._load_live_lanes(_ws._lane_claims_path(_main_repo)).items():
+            if _lid != _lane_id:
+                for _lm in (_linfo.get("mods") or []):
+                    if _lm:
+                        skip.add(str(_lm))
+    except Exception:
+        pass
 if os.environ.get("REKKIT_NO_CLAIMS") != "1":
     try:
         sys.path.insert(0, str(root / "scripts"))
@@ -496,6 +512,12 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
   fi
   ACTIVE_MOD="${ACTIVE_MODS_ARR[0]}"
   ACTIVE_MODS_CSV="$(IFS=,; printf '%s' "${ACTIVE_MODS_ARR[*]}" | sed 's/,/, /g')"
+  if [ -n "${REKKIT_LANE_ID:-}" ] && [ -f "$ROOT/scripts/qa/worktree_sync.py" ]; then
+    "$PYTHON" "$ROOT/scripts/qa/worktree_sync.py" lane-claim \
+      --main "${REKKIT_WORKTREE_SYNC_TO:-$ROOT}" \
+      --lane "$REKKIT_LANE_ID" --pid "$$" \
+      --mods "${ACTIVE_MODS_ARR[*]}" --worktree "$ROOT" >/dev/null 2>&1 || true
+  fi
 
   if [ "$STOP_ON_MOD_COMPLETE" = 1 ] && [ -n "${PREV_ACTIVE_MOD:-}" ] && [ "$ACTIVE_MOD" != "$PREV_ACTIVE_MOD" ]; then
     printf '%s\n' "$PREV_ACTIVE_MOD" >"$QA_DIR/.workit-finished-mod"

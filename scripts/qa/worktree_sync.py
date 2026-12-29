@@ -14,12 +14,14 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import os
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
+import time
 
 ALLOWED_PREFIXES = (
     "mods/",
@@ -140,26 +142,33 @@ def cmd_rescue(wt: pathlib.Path, main: pathlib.Path, mods: set[str]) -> int:
     return 0
 
 
+def _target_ref(main: pathlib.Path) -> str:
+    for ref in ("origin/main", "HEAD"):
+        r = git(main, "rev-parse", "--verify", ref)
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip()
+    return "HEAD"
+
+
 def cmd_ensure(wt: pathlib.Path, main: pathlib.Path) -> int:
+    target = _target_ref(main)
     if wt.is_dir() and (wt / ".git").exists():
         cmd_rescue(wt, main, set())
-        # Refresh worktree cleanly to main's HEAD after rescuing dirty files.
-        head = git(main, "rev-parse", "HEAD").stdout.strip()
-        if head:
-            r = git(wt, "checkout", "--detach", "--force", head)
-            if r.returncode != 0:
-                print(f"[sync] warning: could not advance {wt} to {head[:8]}: {r.stderr.strip()}", file=sys.stderr)
-            else:
-                git(wt, "clean", "-fd", "mods", "planning/mods", "issues")
-                print(f"[sync] refreshed {wt} at {head[:8]}")
+        # Refresh worktree cleanly to origin/main (or HEAD) after rescuing dirty files.
+        r = git(wt, "checkout", "--detach", "--force", target)
+        if r.returncode != 0:
+            print(f"[sync] warning: could not advance {wt} to {target[:8]}: {r.stderr.strip()}", file=sys.stderr)
+        else:
+            git(wt, "clean", "-fd", "mods", "planning/mods", "issues")
+            print(f"[sync] refreshed {wt} at {target[:8]}")
     else:
         wt.parent.mkdir(parents=True, exist_ok=True)
         git(main, "worktree", "prune")
-        r = git(main, "worktree", "add", "--detach", str(wt), "HEAD")
+        r = git(main, "worktree", "add", "--detach", str(wt), target)
         if r.returncode != 0:
             print(f"ERROR: git worktree add failed: {r.stderr.strip()}", file=sys.stderr)
             return 1
-        print(f"[sync] created worktree {wt} (0 MB on C:)")
+        print(f"[sync] created worktree {wt} at {target[:8]} (0 MB on C:)")
 
     # Mirror .env so CARGO_TARGET_DIR stays on X:
     env_src = main / ".env"
@@ -202,7 +211,7 @@ def cmd_queue_split(main: pathlib.Path, lane_a_n: int, lane_b_n: int) -> int:
         "equivalent rust 2": "equivalent_rust_2",
         "rustyrails": "rustyrails",
         "railcraft": "rustyrails",
-        "thermal expansion": "thermal_expansion",
+        "thermal expansion": "thermal_rustpansion",
         "forestry": "forestry",
         "rustbm (icbm) & voltz/mekanism companions": "icbm",
         "blood rust (blood magic) & agrarian skies 2 suite": "blood_magic",
@@ -272,6 +281,88 @@ def cmd_queue_split(main: pathlib.Path, lane_a_n: int, lane_b_n: int) -> int:
     return 0
 
 
+def _pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+            h = ctypes.windll.kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+            if not h:
+                return False
+            code = ctypes.c_ulong()
+            ok = ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            return bool(ok and code.value == 259)  # STILL_ACTIVE
+        except Exception:
+            return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def _lane_claims_path(main: pathlib.Path) -> pathlib.Path:
+    p = main / "target" / "locks" / "lane-claims.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _load_live_lanes(path: pathlib.Path) -> dict[str, dict]:
+    if not path.is_file():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    now = time.time()
+    live: dict[str, dict] = {}
+    for lane_id, info in raw.items():
+        if not isinstance(info, dict):
+            continue
+        pid = int(info.get("pid") or 0)
+        updated = float(info.get("updated") or 0)
+        # Keep only lanes whose owner PID is still alive (and touched within 24h).
+        if _pid_alive(pid) and (now - updated) < 86400:
+            live[str(lane_id)] = info
+    return live
+
+
+def cmd_lane_claim(main: pathlib.Path, lane: str, pid: int, mods: list[str], worktree: str) -> int:
+    sys.path.insert(0, str(main / "scripts"))
+    import checkout
+    with checkout.machine_lock("lane-claims"):
+        path = _lane_claims_path(main)
+        live = _load_live_lanes(path)
+        if mods:
+            live[lane] = {"pid": pid, "worktree": worktree, "mods": mods, "updated": time.time()}
+        else:
+            live.pop(lane, None)
+        path.write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
+def cmd_lane_others(main: pathlib.Path, lane: str) -> int:
+    sys.path.insert(0, str(main / "scripts"))
+    import checkout
+    with checkout.machine_lock("lane-claims"):
+        path = _lane_claims_path(main)
+        live = _load_live_lanes(path)
+        others: list[str] = []
+        for lid, info in live.items():
+            if lid == lane:
+                continue
+            for m in info.get("mods") or []:
+                if m and m not in others:
+                    others.append(str(m))
+        print(" ".join(others))
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -290,6 +381,17 @@ def main() -> int:
     p_split.add_argument("--lane-a", type=int, default=3)
     p_split.add_argument("--lane-b", type=int, default=3)
 
+    p_lclaim = sub.add_parser("lane-claim", help="Record or release active mods for a local worktree lane")
+    p_lclaim.add_argument("--main", required=True)
+    p_lclaim.add_argument("--lane", required=True)
+    p_lclaim.add_argument("--pid", type=int, required=True)
+    p_lclaim.add_argument("--mods", default="")
+    p_lclaim.add_argument("--worktree", default="")
+
+    p_lothers = sub.add_parser("lane-others", help="Print mods currently claimed by other live local lanes")
+    p_lothers.add_argument("--main", required=True)
+    p_lothers.add_argument("--lane", default="")
+
     args = ap.parse_args()
     if args.cmd == "rescue":
         mods = {m.strip() for m in re.split(r"[\s,]+", args.mods) if m.strip()}
@@ -298,6 +400,11 @@ def main() -> int:
         return cmd_ensure(pathlib.Path(args.path), pathlib.Path(args.main))
     if args.cmd == "queue-split":
         return cmd_queue_split(pathlib.Path(args.main), args.lane_a, args.lane_b)
+    if args.cmd == "lane-claim":
+        mods = [m.strip() for m in re.split(r"[\s,]+", args.mods) if m.strip()]
+        return cmd_lane_claim(pathlib.Path(args.main), args.lane, args.pid, mods, args.worktree)
+    if args.cmd == "lane-others":
+        return cmd_lane_others(pathlib.Path(args.main), args.lane)
     return 1
 
 

@@ -88,18 +88,46 @@ if (-not $NoAssets) {
 }
 
 $mainPosix = $MainRepo -replace '\\', '/'
-$cmdA = "Set-Location '$MainRepo'; `$env:REKKIT_GAMES='$rekkitGames'; `$env:REKKIT_BUILD_QUIET='$rekkitQuiet'; `$env:REKKIT_SKIP_MODS='$laneB'; make workmax MODS='$laneA' WORKMAX_MODS=$LaneACount WORKMAX_MAX_WORKERS=$LaneACount WORKMAX_MAX_LEAVES=3 WORKMAX_LEAF_EFFORT=low"
-$cmdB = "Set-Location '$WorktreePath'; `$env:REKKIT_GAMES='$rekkitGames'; `$env:REKKIT_BUILD_QUIET='$rekkitQuiet'; `$env:REKKIT_SKIP_MODS='$laneA'; `$env:REKKIT_WORKTREE_SYNC_TO='$mainPosix'; make workmax MODS='$laneB' WORKMAX_MODS=$LaneBCount WORKMAX_MAX_WORKERS=$LaneBCount WORKMAX_MAX_LEAVES=3 WORKMAX_LEAF_EFFORT=low"
-$cmdC = "Set-Location '$MainRepo'; make assets-agy-inf"
+$launchA = Join-Path $QaDir "launch-lane-a.ps1"
+$launchB = Join-Path $QaDir "launch-lane-b.ps1"
+$launchC = Join-Path $QaDir "launch-lane-c.ps1"
+
+$scriptA = @"
+Set-Location '$MainRepo'
+`$env:REKKIT_GAMES = '$rekkitGames'
+`$env:REKKIT_BUILD_QUIET = '$rekkitQuiet'
+`$env:REKKIT_LANE_ID = 'lane-a'
+`$env:REKKIT_SKIP_MODS = '$laneB'
+make workmax MODS="$laneA" WORKMAX_MODS=$LaneACount WORKMAX_MAX_WORKERS=$LaneACount WORKMAX_MAX_LEAVES=3 WORKMAX_LEAF_EFFORT=low
+"@
+
+$scriptB = @"
+Set-Location '$WorktreePath'
+`$env:REKKIT_GAMES = '$rekkitGames'
+`$env:REKKIT_BUILD_QUIET = '$rekkitQuiet'
+`$env:REKKIT_LANE_ID = 'lane-b'
+`$env:REKKIT_SKIP_MODS = '$laneA'
+`$env:REKKIT_WORKTREE_SYNC_TO = '$mainPosix'
+make workmax MODS="$laneB" WORKMAX_MODS=$LaneBCount WORKMAX_MAX_WORKERS=$LaneBCount WORKMAX_MAX_LEAVES=3 WORKMAX_LEAF_EFFORT=low
+"@
+
+$scriptC = @"
+Set-Location '$MainRepo'
+make assets-agy-inf
+"@
 
 if ($DryRun) {
   Write-Host ""
-  Write-Host "[DRY RUN] Ready. Commands that would launch:" -ForegroundColor Green
-  Write-Host "  Lane A: $cmdA"
-  if ($laneB) { Write-Host "  Lane B: $cmdB" }
-  if (-not $NoAssets) { Write-Host "  Lane C: $cmdC" }
+  Write-Host "[DRY RUN] Ready. Per-lane launcher scripts that would run (no wt.exe semicolon splitting):" -ForegroundColor Green
+  Write-Host "  Lane A ($MainRepo): MODS='$laneA' REKKIT_LANE_ID=lane-a REKKIT_SKIP_MODS='$laneB'"
+  if ($laneB) { Write-Host "  Lane B ($WorktreePath): MODS='$laneB' REKKIT_LANE_ID=lane-b REKKIT_SKIP_MODS='$laneA'" }
+  if (-not $NoAssets) { Write-Host "  Lane C ($MainRepo): make assets-agy-inf" }
   exit 0
 }
+
+Set-Content -Path $launchA -Value $scriptA -Encoding utf8
+Set-Content -Path $launchB -Value $scriptB -Encoding utf8
+Set-Content -Path $launchC -Value $scriptC -Encoding utf8
 
 Write-Host "=== [workmax-turbo] Step 4: Start 5m auto-sync watchdog & launch lanes ===" -ForegroundColor Cyan
 # Stop any prior background sync watchdog before starting a fresh one.
@@ -114,19 +142,20 @@ $syncProc.Id | Set-Content -Path $syncPidFile -Encoding ascii
 
 $wtExe = Get-Command wt.exe -ErrorAction SilentlyContinue
 if ($wtExe) {
-  $wtArgs = @("-w", "new", "new-tab", "--title", "Workmax-A (Main)", "pwsh", "-NoExit", "-NoProfile", "-Command", $cmdA)
+  # Use -File (zero semicolons inside args!) and -d to pin each tab's exact worktree directory.
+  $wtArgs = @("-w", "new", "new-tab", "--title", "Workmax-A (Main)", "-d", $MainRepo, "pwsh", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchA)
   if ($laneB) {
-    $wtArgs += @(";", "new-tab", "--title", "Workmax-B (X:)", "pwsh", "-NoExit", "-NoProfile", "-Command", $cmdB)
+    $wtArgs += @(";", "new-tab", "--title", "Workmax-B (X:)", "-d", $WorktreePath, "pwsh", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchB)
   }
   if (-not $NoAssets) {
-    $wtArgs += @(";", "new-tab", "--title", "Assets-Agy", "pwsh", "-NoExit", "-NoProfile", "-Command", $cmdC)
+    $wtArgs += @(";", "new-tab", "--title", "Assets-Agy", "-d", $MainRepo, "pwsh", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchC)
   }
   Start-Process $wtExe.Source -ArgumentList $wtArgs
   Write-Host "Launched all lanes in one Windows Terminal window (sync watchdog PID=$($syncProc.Id))." -ForegroundColor Green
 } else {
-  Start-Process pwsh -ArgumentList @("-NoExit", "-NoProfile", "-Command", $cmdA)
-  if ($laneB) { Start-Process pwsh -ArgumentList @("-NoExit", "-NoProfile", "-Command", $cmdB) }
-  if (-not $NoAssets) { Start-Process pwsh -ArgumentList @("-NoExit", "-NoProfile", "-Command", $cmdC) }
+  Start-Process pwsh -WorkingDirectory $MainRepo -ArgumentList @("-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchA)
+  if ($laneB) { Start-Process pwsh -WorkingDirectory $WorktreePath -ArgumentList @("-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchB) }
+  if (-not $NoAssets) { Start-Process pwsh -WorkingDirectory $MainRepo -ArgumentList @("-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $launchC) }
   Write-Host "Launched all lanes in PowerShell windows (sync watchdog PID=$($syncProc.Id))." -ForegroundColor Green
 }
 Write-Host "To stop cleanly and run a final sync: make workmax-turbo-stop" -ForegroundColor Yellow
