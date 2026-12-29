@@ -368,11 +368,12 @@ def _load_live_lanes(path: pathlib.Path) -> dict[str, dict]:
 def cmd_lane_claim(main: pathlib.Path, lane: str, pid: int, mods: list[str], worktree: str) -> int:
     sys.path.insert(0, str(main / "scripts"))
     import checkout
+    real_pid = pid if pid > 0 else os.getppid()
     with checkout.machine_lock("lane-claims"):
         path = _lane_claims_path(main)
         live = _load_live_lanes(path)
         if mods:
-            live[lane] = {"pid": pid, "worktree": worktree, "mods": mods, "updated": time.time()}
+            live[lane] = {"pid": real_pid, "worktree": worktree, "mods": mods, "updated": time.time()}
         else:
             live.pop(lane, None)
         path.write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
@@ -417,7 +418,7 @@ def main() -> int:
     p_lclaim = sub.add_parser("lane-claim", help="Record or release active mods for a local worktree lane")
     p_lclaim.add_argument("--main", required=True)
     p_lclaim.add_argument("--lane", required=True)
-    p_lclaim.add_argument("--pid", type=int, required=True)
+    p_lclaim.add_argument("--pid", type=int, default=0, help="Owner PID (0 = auto-detect real Win32/POSIX parent PID)")
     p_lclaim.add_argument("--mods", default="")
     p_lclaim.add_argument("--worktree", default="")
 
