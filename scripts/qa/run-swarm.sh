@@ -219,7 +219,7 @@ cleanup() {
     wait "$CHILD_PID" 2>/dev/null || true
   fi
   if [ -n "${REKKIT_LANE_ID:-}" ] && [ -f "$ROOT/scripts/qa/worktree_sync.py" ]; then
-    "$PYTHON" "$ROOT/scripts/qa/worktree_sync.py" lane-claim --main "${REKKIT_WORKTREE_SYNC_TO:-$ROOT}" --lane "$REKKIT_LANE_ID" --pid 0 --mods "" >/dev/null 2>&1 || true
+    "$PYTHON" "$ROOT/scripts/qa/worktree_sync.py" lane-claim --main "${REKKIT_WORKTREE_SYNC_TO:-$ROOT}" --lane "$REKKIT_LANE_ID" --pid "$(cat "/proc/$$/winpid" 2>/dev/null || echo "$$")" --mods "" >/dev/null 2>&1 || true
   fi
   if [ -n "${REKKIT_WORKTREE_SYNC_TO:-}" ] && [ -f "$ROOT/scripts/qa/worktree_sync.py" ]; then
     log "Syncing worktree edits back to $REKKIT_WORKTREE_SYNC_TO before exit..."
@@ -515,7 +515,7 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
   if [ -n "${REKKIT_LANE_ID:-}" ] && [ -f "$ROOT/scripts/qa/worktree_sync.py" ]; then
     "$PYTHON" "$ROOT/scripts/qa/worktree_sync.py" lane-claim \
       --main "${REKKIT_WORKTREE_SYNC_TO:-$ROOT}" \
-      --lane "$REKKIT_LANE_ID" --pid 0 \
+      --lane "$REKKIT_LANE_ID" --pid "$(cat "/proc/$$/winpid" 2>/dev/null || echo "$$")" \
       --mods "${ACTIVE_MODS_ARR[*]}" --worktree "$ROOT" >/dev/null 2>&1 || true
   fi
 
