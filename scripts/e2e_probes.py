@@ -44,7 +44,7 @@ STATIONS = {
     "minecraft:smithing_transform": ("minecraft:smithing_table", [300, 301, 302], 303, 4),
 }
 FUEL = "minecraft:coal"
-COMPOUND = {"none", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
+COMPOUND = {"none", "c_tick_step", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
             "c_entity_attr", "c_click_at", "c_click_slot"}
 NUMBER = r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
 
@@ -1235,6 +1235,21 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
             return 1, {"error": "the ui has no size", "kind": "unparsed"}
         left, top = ((int(whole) - int(own)) // 2 for whole, own in zip(ui["gui_size"], a["size"]))
         return ctl("click-at", left + a["at"][0], top + a["at"][1], *(["right"] if a.get("right") else []))
+    if cmd == "c_tick_step":
+        def clock():
+            return number_in(ctl("command", "time query gametime")[1], rf"{NUMBER}\D*$")
+        start, ticks = clock(), int(a["command"].split()[-1])
+        code, reply = ctl("command", a["command"])
+        if start is None or "error" in reply or "tepping" not in str(reply.get("chat")):
+            return code, reply  # not frozen, or a game that does not tell its time: as a plain command
+        seen, moved = start, time.time()
+        while (now := clock()) is None or now < start + ticks:
+            if now is not None and now > seen:
+                seen, moved = now, time.time()
+            elif time.time() - moved > 30:
+                return 1, {"error": f"{a['command']}: the game stands still after {seen - start:.0f} ticks", "kind": "state"}
+            time.sleep(0.05)
+        return code, {**reply, "stepped": ticks}
     if cmd == "c_damage":
         _survival(ctl)
         before = _state(ctl)
