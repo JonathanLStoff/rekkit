@@ -106,3 +106,11 @@ Branches, in order, only when the player is not asleep (`!isPlayerSleeping`):
 
 - `can_player_sleep` (the checks, problems as above), `player_bed_enter` (none needed by the Java; the port may leave it unused), `player_bed_leave` (the bag's `Sleeping` tag is removed on the next tick, so no hook is needed), `can_continue_sleeping` (not in the Java: vanilla's day rule applies), `player_counts_for_sleep` (the bag's sleepers count for the night, as the Java's flag does), `player_deep_sleep` (vanilla).
 - `extend_poi_types`: not used. The bag is not a bed block and the Java gives it no POI.
+
+## Conductor's answers (they win over the gaps above; there is NO engine gap)
+
+- Sleeping at a bare position: `living_set_sleeping_pos(player, feet cell)` needs no bed and does not move the player. Each tick the engine asks `can_continue_sleeping`; its `problem` is then `NotPossibleHere` (no bed at the place). While the bag is worn, the mod sets `may_continue = Some(true)`, and `Some(false)` once it is day (`level_is_dark_outside` or its like), the bag is gone or the ground under the player is gone. No block is ever placed.
+- The worn bag as an "in bed" answer: the same hook. No vanilla `isInBed` is needed.
+- The sleeper counts for the night: `player_counts_for_sleep`, `sleepers_needed`; waking: `living_stop_sleeping` or `living_clear_sleeping_pos` where standing up beside a bed would move the player; the bag puts them back at the stored position as in the original.
+- No spawn point is ever set. The stored one is only a safeguard and stays as it was.
+- The rules ticket tests first, in the game, that a player sleeps through the night this way alone and with a second player.

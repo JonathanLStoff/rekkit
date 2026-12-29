@@ -70,3 +70,8 @@ More vanilla names: field_70122_E on ground, func_70090_H in water, func_70608_b
 
 func_70903_f setTamed, func_70904_g setSitting, func_70909_n isTamed, func_70902_q getOwner.
 - Text in the world: `BlockEntityDrawContext::text`. A player's inventory by slot: `player_set_inventory_slot`, `player_inventory_slots`, everything at once `player_take_inventory`. A chat line to one player: `rekkit_hooks::game::Game::native_chat`. Chest loot: `loot_table_load`.
+- Additive drawing in the world: a pipeline of the mod's own, `register_render_pipelines` with `PipelineBlend::Additive`, drawn with `pipeline_quads`.
+- Shapes per kind of entity: `outline_context_shapes` / `collision_context_shapes` in the block's JSON (item, player, living, other). A player who walks through certain blocks: `entity_set_collision_exclusions` (server) and `set_collision_exclusions` (client), 64 boxes. Another block for one client: `client_set_block`, `player_show_block`. Pick block: `clone_item_stack`.
+- Sleeping without a bed: `living_set_sleeping_pos` and `can_continue_sleeping`.
+- The nearest structure: `level_find_nearest_structure` (an id or a `#tag`, a radius in chunks).
+- A block entity removed in any way: `pre_remove_side_effects`; the block: `affect_neighbors_after_removal`. A player's skin on a client: `client_player_skins`; any texture on an entity: a renderer of the mod's own (`register_entity_renderers`).

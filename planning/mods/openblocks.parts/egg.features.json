@@ -1,0 +1,74 @@
+{
+  "blocks": [
+    {
+      "id": "goldenegg",
+      "name": "Golden Egg (display name from the jar's lang, base copies it)",
+      "java": "openblocks.common.block.BlockGoldenEgg",
+      "attributes": [
+        "L1: registered, placeable by a player, creative tab OpenBlocks, default block item with the icon texture egg",
+        "L3: not opaque, render mode TESR only (no block model); drawn by the tile entity renderer",
+        "L3: placed by a player: the tile entity's owner is the placer's profile",
+        "L3: recipe: 8 gold ingots (c:ingots/gold) around 1 minecraft:egg, shaped, 1 goldenegg",
+        "L3: breaking drops one goldenegg item; a floating egg also drops its lifted blocks back into the world",
+        "L3: no click, no redstone, no neighbour reaction, no inventory",
+        "L3: tile entity saves Owner (profile) and its stage; does not save its tick counter or lifted blocks",
+        "L4: stages INERT, ROTATING_SLOW, ROTATING_MEDIUM, ROTATING_FAST, FLOATING, FALLING, EXPLODING with the original times (tries every 100 ticks at 80%, float 400 ticks, fall 10 ticks)",
+        "L4: setting egg/pickBlocks off: the float lifts nothing; the stages still run",
+        "L4: explosion on EXPLODING: block removed, power 2 explosion that breaks blocks, no fire, then the mini me spawns at the centre",
+        "L4: lifted blocks never stay floating: on unload or server stop they fall; on load a saved list of them is set to fall",
+        "L3: client draws the egg by stage: spin per stage, rise to 5 blocks, brightness ramp, phantom copy and star beams in FLOATING, FALLING, EXPLODING"
+      ]
+    }
+  ],
+  "items": [],
+  "entities": [
+    {
+      "id": "mini_me",
+      "name": "Mini Me (display name from the jar's lang, base copies it)",
+      "java": "openblocks.common.entity.EntityMiniMe",
+      "not_vanilla": "OpenBlocks' own mob: a child with its owner's skin that rides its owner; hatched from the golden egg",
+      "attributes": [
+        "L1: registered as a mob with a 0.6 by 0.95 box, rider offset 1.1, child, never despawns",
+        "L3: max health 10, movement speed 0.3, drops nothing",
+        "L3: owner profile saved as Owner, pick-up cooldown saved as pickupCooldown; the owner is sent to clients as a payload",
+        "L3: skin: the owner's skin texture on the client, default skin when there is no owner or it is not loaded",
+        "L3: naming it with a name tag takes the named player's profile as owner, then sends the change",
+        "L4: pick-up goal: walks to a player within 10 blocks whose UUID is the owner's and makes them ride it (under 1 block), only when the cooldown is 0",
+        "L4: ridden: arms raised in the model; when the rider leaves, the pick-up cooldown is 1200 ticks",
+        "L4: break goal: every 4 ticks (offset by entity id) tries 20 cells within 8 blocks, walks to a flower or torch and breaks it with a break event, dropping its item",
+        "L3: goals in order: swimming, pick-up, break, wander at 1.0, watch closest player within 6, look idle",
+        "L3: no click action; no sounds or particles of its own"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "egg_hatch",
+      "name": "Golden egg hatching (stage machine and explosion)",
+      "java": "openblocks.common.tileentity.TileEntityGoldenEgg",
+      "attributes": [
+        "L4: the egg waits in four stages, floats for 400 ticks, falls for 10 ticks, explodes, and leaves one mini me with its owner"
+      ]
+    },
+    {
+      "id": "egg_lift_return",
+      "name": "Golden egg lifts blocks and returns or drops every one",
+      "java": "openblocks.common.tileentity.TileEntityGoldenEgg",
+      "attributes": [
+        "L4: during the float, about one try in six lifts a whitelisted block in a 20 by 2 by 20 area around the egg, rising 0.1 a tick without gravity",
+        "L4: at the fall every lifted block falls from where it is; on break the same; on unload or server stop it falls too (fix), with a build-height cap on the rise",
+        "L3: the setting egg/pickBlocks turns the lift off"
+      ]
+    },
+    {
+      "id": "mini_me_owner_skin",
+      "name": "Mini Me owner, skin and rename",
+      "java": "openblocks.common.entity.EntityMiniMe",
+      "attributes": [
+        "L3: owner from the egg's placer or the fallback profile, saved in its own NBT",
+        "L4: a rename with a name tag looks the name up off the tick and changes the owner and skin for every client"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

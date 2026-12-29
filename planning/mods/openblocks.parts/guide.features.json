@@ -1,0 +1,156 @@
+{
+  "blocks": [
+    {
+      "id": "guide",
+      "name": "Guide",
+      "java": "openblocks.common.block.BlockGuide",
+      "tile_entity": "openblocks.common.tileentity.TileEntityGuide",
+      "item": "ItemGuide",
+      "attributes": [
+        "L1: registered as guide with its tile entity, block item ItemGuide, not opaque, normal cube render, light level 0.6",
+        "L1: twelve orientations (three-four directions), placed on a surface; the orientation is the block's own state",
+        "L1: textures openblocks:guide (marker), guide_top_new (up and down), guide_side_new (sides), guide_center_normal (centre cube)",
+        "L3: six half-axis sizes (negX, negY, negZ, posX, posY, posZ) default 8 each, stored and dropped; each runs 0 .. guide.maxHalfAxis (default 64)",
+        "L3: the shape is regenerated from the sizes and mode, never stored; sorted and turned by the orientation",
+        "L3: colour default white (16777215), set by a dye or an oredict colour stack on any face that is not a button",
+        "L3: draws only while powered (guideRedstone 1), always with 0, unpowered with a value below 0",
+        "L3: the shape's marker boxes coloured by the colour, drawn in the translucent pass, with a 10-tick change animation",
+        "L3: render distance 256 blocks (guideRenderRangeSq 65536.0)",
+        "L4: a click on a face button changes one half axis, copies one half axis to the opposite one, or turns the block about an axis, or changes the mode; a chat line reports the sizes and the cell count",
+        "L5: sizes, mode and colour survive a save, a chunk reload and a break (the dropped item keeps them)"
+      ]
+    },
+    {
+      "id": "builder_guide",
+      "name": "Builder Guide",
+      "java": "openblocks.common.block.BlockBuilderGuide",
+      "tile_entity": "openblocks.common.tileentity.TileEntityBuilderGuide",
+      "item": "ItemGuide",
+      "attributes": [
+        "L1: registered as builder_guide with its tile entity, block item ItemGuide, same render and shape as guide, centre icon guide_center_ender",
+        "L1: buttons inactive while the held item is a block, so a block can be clicked into the guide",
+        "L3: the shape is the guide's shape with the 3x3x3 centre left out (cells where max(|x|,|y|,|z|) > 1 only)",
+        "L3: places only while powered; with guideRedstone 0 it never places (kept from the original)",
+        "L3: draws three orbiting cubes (side 0.06, orbit radius 0.4, colour 6, 35, 32) in pass 0 and the shape in pass 1",
+        "L3: display particles: smoke at y + 0.8, cyan flame at y + 0.7",
+        "L4: creative with obsidian directly above: every shape cell becomes the held block (no cost); cells not loaded are skipped",
+        "L4: survival: the first loaded air cell in sorted order gets the held block through the player's normal placement, one item per block, then the placement trail is sent to clients",
+        "L4: no block lost or doubled: survival costs exactly the one item each placement uses; creative costs none"
+      ]
+    }
+  ],
+  "items": [],
+  "entities": [],
+  "features": [
+    {
+      "id": "guide_shapes",
+      "name": "Guide shapes (GuideShape, 11 values)",
+      "java": "openblocks.shapes.GuideShape, openblocks.shapes.CoordShape, openmods.shapes.*, openmods.geometry.GeometryUtils",
+      "attributes": [
+        "L1: eleven modes in ordinal order: Sphere, Cylinder, Cuboid, FullCuboid, Dome, Triangle, Pentagon, Hexagon, Octagon, Axes, Planes (the ordinal is the mode's stored value)",
+        "L3: Sphere is the ellipsoid shell over all octants; Dome is its z >= 0 half; Cylinder is the ellipse shell over all quadrants from minY to maxY",
+        "L3: Cuboid is the 8 corners and 12 edges of the box; FullCuboid adds the 6 walls",
+        "L3: Triangle, Pentagon, Hexagon and Octagon are regular polygon outlines in x and z (3, 5, 6, 8 sides), extruded over y, with their symmetry by side count",
+        "L3: Axes is the three axis lines through the origin across the box; Planes is the three planes x = 0, y = 0, z = 0",
+        "L3: unit tests on cell counts and symmetry (mirror in each axis) for every mode",
+        "L3: the cell list is unique and sorted by COORD_COMPARATOR (y, then angle, then radius squared descending, then x, then z)"
+      ]
+    },
+    {
+      "id": "guide_sizes",
+      "name": "Guide box sizes and their limit",
+      "java": "openblocks.common.tileentity.TileEntityGuide#incrementHalfAxis, decrementHalfAxis, setSize",
+      "attributes": [
+        "L3: each half axis changes by one per click, stops at 0 going down; going up stops at guide.maxHalfAxis (port, default 64, allowed 1 to 128)",
+        "L3: a stored or placed value above the cap is cut to it",
+        "L3: setSize checks each value against its own axis (the original's PosY and PosZ check typo is fixed)",
+        "L3: each change sends the six values and the cell count as chat lines (openblocks.misc.change_box_size, openblocks.misc.total_blocks)"
+      ]
+    },
+    {
+      "id": "guide_controls",
+      "name": "Guide face buttons and rotation",
+      "java": "openblocks.common.block.BlockGuide#createNSWESide, createTopBottomSide, createRotationManipulator, findClickBox, func_149727_a",
+      "attributes": [
+        "L3: the four side faces each have three button boxes (increment, decrement, copy) in 1/16 units; the top and bottom faces have two rotation boxes and two mode boxes",
+        "L3: a click on a button returns its manipulator's result; a click elsewhere with a held stack gives colour",
+        "L3: rotation about an axis is refused when the new orientation is not valid for the mode (logged, nothing changes); the turn direction comes from the orientation table (open question 1 of the part)",
+        "L3: button hit boxes are 0.01 deep on each face and inset by 1/16; only active when the held item is not a block (builder)",
+        "L4: a click on a face button is sent to the server, which decides; the client draws the clicked box as the selection"
+      ]
+    },
+    {
+      "id": "guide_colour",
+      "name": "Guide colour by dye",
+      "java": "openblocks.common.tileentity.TileEntityGuide#onItemUse, openmods.utils.ColorUtils#stackToColor",
+      "attributes": [
+        "L3: a held dye-like stack (oredict colour) sets the colour to its colour & 0xFFFFFF; a random one when a stack gives several",
+        "L3: a held stack that gives no colour changes nothing",
+        "L5: the colour survives a save and the drop"
+      ]
+    },
+    {
+      "id": "guide_redstone",
+      "name": "Guide redstone gate",
+      "java": "openblocks.common.tileentity.TileEntityGuide#updateRedstone, shouldRender",
+      "attributes": [
+        "L3: active = the block is powered by the world; updated on placement and on each neighbour change, only when guideRedstone is not 0",
+        "L3: shouldRender = (guideRedstone == 0) OR ((guideRedstone < 0) XOR active)",
+        "L4: a powered builder guide draws and places; the same guide with guideRedstone 0 never places (original rule kept, comment in the setting)"
+      ]
+    },
+    {
+      "id": "guide_animation",
+      "name": "Guide change animation",
+      "java": "openblocks.common.tileentity.TileEntityGuide#onSync, openblocks.client.renderer.tileentity.guide.GuideAdvancedRenderer#renderShape",
+      "attributes": [
+        "L3: a sync change of a size or the mode restarts timeSinceChange at 0",
+        "L3: each client tick adds 0.1 until 1.0 (10 ticks); the new shape draws at scale t and the previous at 1 - t, then the previous is removed",
+        "L3: the shape is made once per change on each side, not per frame"
+      ]
+    },
+    {
+      "id": "guide_marker_draw",
+      "name": "Guide marker drawing",
+      "java": "openblocks.client.renderer.tileentity.guide.MarkerRenderer, GuideLegacyRenderer#renderMarkerAt, GuideRendererSelector",
+      "attributes": [
+        "L3: one marker per cell: box 0.05 .. 0.95 per axis, the six faces with the marker texture, light value 200, at (x + 0.5, y, z + 0.5)",
+        "L3: colour = the block's colour times the marker texture; scale t or 1 - t per the animation",
+        "L3: one drawing path only (instanced or batched); useAdvancedRenderer is not kept",
+        "L3: additive blending in the original; the port's quads are alpha-blended until the engine offers additive (open question 4 of the part)"
+      ]
+    },
+    {
+      "id": "guide_builder_orbit",
+      "name": "Builder guide orbiting cubes",
+      "java": "openblocks.client.renderer.tileentity.guide.TileEntityBuilderGuideRenderer",
+      "attributes": [
+        "L3: three cubes, side 0.06, orbit radius 0.4, colour RGB (6, 35, 32), no texture, no lighting",
+        "L3: each cube at theta = 360 * sin(a * t + b) and phi = 360 * sin(c * t + d), t = ticks + partial tick, with the constants of the part outline",
+        "L3: drawn in pass 0 (always); the axis mapping is open question 3 of the part"
+      ]
+    },
+    {
+      "id": "guide_builder_placement",
+      "name": "Builder guide placement",
+      "java": "openblocks.common.tileentity.TileEntityBuilderGuide#creativeReplaceBlocks, placement walk, the particle trigger",
+      "attributes": [
+        "L4: creative with obsidian directly above (y + 1): every shape cell set to the held block and metadata with flag 3, no cost",
+        "L4: survival: walks the sorted shape, places on the first loaded air cell through the player's normal use, one block per run, then the trigger to clients",
+        "L4: the trigger draws a line from the guide to the cell: per cell 5 portal and 5 block-dust particles, jitter 0.3 per axis",
+        "L4: no range check beyond the loaded-chunk check (the vanilla reach applies); held ItemBlock required"
+      ]
+    },
+    {
+      "id": "guide_item",
+      "name": "Guide block item (ItemGuide)",
+      "java": "openblocks.common.item.ItemGuide",
+      "attributes": [
+        "L1: ItemOpenBlock of guide and builder_guide",
+        "L3: tooltip from the stored values: the box line (negX .. negZ, posX .. posZ) when all six are present, else width and height; then depth, colour and mode name",
+        "L3: the stored values come from the dropped item and are cut to the cap"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

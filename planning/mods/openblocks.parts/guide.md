@@ -70,7 +70,7 @@ Texture coordinates in 1/16 units as (left, top, width, height); each side's box
 
 ### Colour and drops
 - The colour is the only thing a dye changes. Clicking with a dye on any face of the guide (not on a button) sets its colour (see Click areas).
-- A dropped guide keeps its sizes, mode and colour in its item's stored values; placing that item restores them (the set-placed-by step reads the stored values).
+- A dropped guide keeps its sizes, mode and colour in its item's stored values; placing that item restores them (the exact load step on placement is not checked; the ticket reads it).
 
 ### TileEntityBuilderGuide (107 lines)
 - Its shape is the same generator output, with one change: `canAddCoord` leaves out the 3x3x3 centre (it keeps only cells where max(|x|, |y|, |z|) > 1), so the builder never places on its own block or the cells next to it.
@@ -160,7 +160,7 @@ Result count: not checked. Both shaped, so a glass block matches by its tag (any
 - Placement loops over the shape for each placement: the shape is made once per change, and its cell count is bounded by the cap; the placement walks the sorted list and stops after one block (survival) or runs once (creative).
 - Creative placement replaces every shape cell, existing blocks included (the original's rule, kept; open question 8).
 - The shape is regenerated on each side from the stored values; a sync resets the animation only (no particle or chat storm beyond one line per change).
-- No item is duplicated: survival uses one item per block placed; the drop keeps the values but the item is the only copy (the block entity is not kept).
+- No item is duplicated: survival uses one item per block placed; creative costs none and gives none.
 
 ## Settings (Config.java)
 
@@ -176,7 +176,7 @@ Result count: not checked. Both shaped, so a glass block matches by its tag (any
 Shared files that base owns (the data tickets do not edit them):
 - `en_us.json` display names: `guide` "Guide", `builder_guide` "Builder Guide" (names as the features file has them; the lang value is not checked here; base copies the original's lang line).
 - Creative tab: both blocks in the OpenBlocks tab as the other OpenBlocks blocks are (tab placement not checked).
-- `mods/openblocks/asset-map.json`: `openblocks:guide` (marker), `guide_top_new` (UP and DOWN faces), `guide_side_new` (north, south, east and west faces), `guide_center_normal` (the centre cube of `guide`), `guide_center_ender` (the centre cube of `builder_guide`). Sounds: none found in the classes of this part (not checked for the blocks' own sounds).
+- `mods/openblocks/asset-map.json`: `openblocks:guide` (marker), `guide_top_new` (UP and DOWN faces), `guide_side_new` (north, south, east and west faces), `guide_center_normal` (the centre cube of `guide`), `guide_center_ender` (the centre cube of `builder_guide`). Sounds: not checked.
 - Config: the `guide` rows of the settings table above, including the new `guide.maxHalfAxis` row, in base's Config.
 - No tag files: the blocks have no harvest tool in the Java (not checked for the default `OpenBlock` tool).
 

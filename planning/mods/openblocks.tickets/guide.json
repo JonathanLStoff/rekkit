@@ -1,0 +1,341 @@
+{
+  "tickets": [
+    {
+      "key": "guide-guide-builder-contract-a",
+      "title": "guide / builder_guide: contract (writer A)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": ["guide", "builder_guide"],
+      "files": [
+        "planning/mods/openblocks.contract/guide.json",
+        "planning/mods/openblocks.contract/builder_guide.json"
+      ],
+      "spec": ["guide", "builder_guide"],
+      "java": [],
+      "after": [],
+      "description": "Write one contract file per name from the Java: shape (full cube, not opaque, render id 1), rotation (twelve orientations, surface placement), the six face textures and the centre icon (guide_center_normal for guide, guide_center_ender for builder_guide), light level 0.6, default block item ItemGuide, and a scenario per attribute of planning/mods/openblocks.parts/guide.features.json for these two blocks. No GUI slots (none here). Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "guide-guide-builder-contract-b",
+      "title": "guide / builder_guide: contract (writer B)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": ["guide", "builder_guide"],
+      "files": [
+        "planning/mods/openblocks.contract_b/guide.json",
+        "planning/mods/openblocks.contract_b/builder_guide.json"
+      ],
+      "spec": ["guide", "builder_guide"],
+      "java": [],
+      "after": [],
+      "description": "Write one contract file per name from the Java: shape (full cube, not opaque, render id 1), rotation (twelve orientations, surface placement), the six face textures and the centre icon (guide_center_normal for guide, guide_center_ender for builder_guide), light level 0.6, default block item ItemGuide, and a scenario per attribute of planning/mods/openblocks.parts/guide.features.json for these two blocks. No GUI slots (none here). Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "guide-guide-content",
+      "title": "guide: data files (content)",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 40,
+      "covers": ["guide"],
+      "files": [
+        "mods/openblocks/content/blocks/guide.json",
+        "mods/openblocks/content/blockstates/guide.json",
+        "mods/openblocks/content/models/block/guide.json",
+        "mods/openblocks/content/models/item/guide.json",
+        "mods/openblocks/content/loot_tables/guide.json",
+        "mods/openblocks/content/recipes/guide.json"
+      ],
+      "spec": ["guide", "Recipes (port terms)", "For base"],
+      "java": [],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Write the data files for guide under mods/openblocks/content/ (block file, blockstate with twelve orientation states, block model with the six faces and the centre cube element from the outline, item model, loot table that drops the block with its stored values left to the block entity, and the shaped recipe grg / gtg / grg with g = c:glass_blocks, t = minecraft:torch, r = c:dusts/redstone). The layout is the one base-content fixes; record any other file in your notes. Textures and sounds are named in the For base list, never in this ticket's files. Done: the files exist, make contract-check passes for guide, and the recipe loads."
+    },
+    {
+      "key": "guide-builder-content",
+      "title": "builder_guide: data files (content)",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 40,
+      "covers": ["builder_guide"],
+      "files": [
+        "mods/openblocks/content/blocks/builder_guide.json",
+        "mods/openblocks/content/blockstates/builder_guide.json",
+        "mods/openblocks/content/models/block/builder_guide.json",
+        "mods/openblocks/content/models/item/builder_guide.json",
+        "mods/openblocks/content/loot_tables/builder_guide.json",
+        "mods/openblocks/content/recipes/builder_guide.json"
+      ],
+      "spec": ["builder_guide", "Recipes (port terms)", "For base"],
+      "java": [],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Write the data files for builder_guide under mods/openblocks/content/ (block file, blockstate with twelve orientation states, block model with the six faces (texture guide) and the centre cube with guide_center_ender, item model, loot table, and the shaped recipe grg / ete / grg with g = c:glass_blocks, e = minecraft:ender_pearl, r = c:dusts/redstone). The layout is the one base-content fixes; record any other file in your notes. Textures are named in the For base list, never in this ticket's files. Done: the files exist, make contract-check passes for builder_guide, and the recipe loads."
+    },
+    {
+      "key": "guide-shape-solids",
+      "title": "Guide shapes: cuboid, full cuboid, axes, planes, sphere, dome, cylinder (pure Rust, unit tests)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": ["guide_shapes"],
+      "files": [
+        "mods/openblocks/src/guide/shape_solids.rs"
+      ],
+      "spec": [
+        "Shapes (`GuideShape`, 11 values; ordinal = the mode value)",
+        "Regenerating the shape (both blocks; once per change on each side, never per frame)"
+      ],
+      "java": [
+        "ShapeCuboidGenerator",
+        "ShapeSphereGenerator",
+        "ShapeCylinderGenerator",
+        "ShapeAxesGenerator",
+        "ShapePlanesGenerator",
+        "GeometryUtils"
+      ],
+      "after": [
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Write src/guide/shape_solids.rs as pure Rust with no engine types: from a box (-negX, -negY, -negZ) .. (posX, posY, posZ) both ends included, produce the cell list for Cuboid (8 corners and 12 edges), FullCuboid (plus 6 walls), Sphere (ellipsoid shell over all octants, centre (min+max)/2, radii (max-min)/2, +1 and skip-middle on an odd difference), Dome (the z >= 0 half of the sphere), Cylinder (ellipse shell in x and z over all quadrants, y from min to max), Axes (the three axis lines through the origin) and Planes (x = 0, y = 0, z = 0). Unique cells only. Unit tests: cell counts for small boxes checked by hand, symmetry under mirror in each axis for Sphere, Cylinder and Cuboid, Dome has no cell with z < 0, Axes and Planes lie on the origin's lines and planes. Do not add the module to any mod.rs (the scaffold declares it). Done: cargo unit tests for this file pass and contract-check is clean for the two guide contracts once the block exists."
+    },
+    {
+      "key": "guide-shape-polygons",
+      "title": "Guide shapes: triangle, pentagon, hexagon, octagon (pure Rust, unit tests)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": ["guide_shapes"],
+      "files": [
+        "mods/openblocks/src/guide/shape_polygons.rs"
+      ],
+      "spec": [
+        "Shapes (`GuideShape`, 11 values; ordinal = the mode value)",
+        "Regenerating the shape (both blocks; once per change on each side, never per frame)"
+      ],
+      "java": [
+        "ShapeEquilateral2dGenerator"
+      ],
+      "after": [
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Write src/guide/shape_polygons.rs as pure Rust: a regular polygon outline with 3, 5, 6 or 8 sides in x and z, its vertices rounded from the box's middle plus radius times cos and sin, extruded over y from min to max. Symmetry by side count (TwoFold for sides mod 4 is 2, FourFold, EightFold), the angle limit (PI, PI / 2, PI / 4) and the mirrored last point as the library's ShapeEquilateral2dGenerator does them. Unit tests: each polygon's cell count for a small box checked by hand, the outline is closed, the mirror symmetry the side count gives holds, and every cell lies inside the box. Do not add the module to any mod.rs (the scaffold declares it). Done: cargo unit tests for this file pass."
+    },
+    {
+      "key": "guide-controls",
+      "title": "Guide face buttons, hit test and rotation (pure Rust, unit tests; click hooks)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 110,
+      "covers": ["guide", "builder_guide", "guide_controls"],
+      "files": [
+        "mods/openblocks/src/guide/controls.rs",
+        "mods/openblocks/hooks/src/guide/controls.rs"
+      ],
+      "spec": [
+        "Click areas (both blocks, `BlockGuide#createNSWESide`, `#createTopBottomSide`, `#addButton`)",
+        "Shared shape and click rules (both blocks)",
+        "guide"
+      ],
+      "java": [
+        "BlockGuide#createNSWESide",
+        "BlockGuide#createTopBottomSide",
+        "BlockGuide#createRotationManipulator",
+        "BlockGuide#findClickBox",
+        "BlockGuide#func_149727_a"
+      ],
+      "after": [
+        "guide-guide-content",
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Write src/guide/controls.rs as pure Rust: the button table (each face's boxes in 1/16 units with the 1/16 inset and 0.01 depth, increment, decrement and copy per half axis, rotation about NEG_Y and POS_Y, mode increment and decrement on top and bottom), the hit test that maps a local hit through the orientation's transform and returns the button, the half-axis rules (increment up to the cap guide.maxHalfAxis and no message at the cap, decrement stops at 0, copy sets the opposite half axis), and the rotation that is refused for an orientation the mode does not allow (nothing changes). The turn direction of each rotation button comes from the library's Orientation rotateAround table (openmods/geometry/Orientation.java): read it there, do not guess it. Hooks: hooks/src/guide/controls.rs wires use_without_item and use_item_on_block to controls, the button clicks only on the server; with the held stack not empty the click is a dye (colour). Unit tests: each button's hit point, a click outside the buttons returns none, copy and cap rules, refused rotation. Do not add the module to any mod.rs (the scaffold declares it). Done: cargo unit tests pass; contract-check clean for guide and builder_guide's click scenarios at levels 3 and 4."
+    },
+    {
+      "key": "guide-block-entity",
+      "title": "Guide block entity: sizes, mode, colour, redstone, save and drop",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 120,
+      "covers": ["guide", "builder_guide", "guide_sizes", "guide_colour", "guide_redstone"],
+      "files": [
+        "mods/openblocks/src/guide/block_entity.rs",
+        "mods/openblocks/hooks/src/guide/block_entity.rs"
+      ],
+      "spec": [
+        "TileEntityGuide (460 lines)",
+        "Redstone (`TileEntityGuide`, `updateRedstone`)",
+        "Colour and drops"
+      ],
+      "java": [
+        "TileEntityGuide#incrementHalfAxis",
+        "TileEntityGuide#setSize",
+        "TileEntityGuide#onItemUse",
+        "TileEntityGuide#updateRedstone"
+      ],
+      "after": [
+        "guide-guide-content",
+        "guide-builder-content",
+        "guide-shape-solids",
+        "guide-shape-polygons",
+        "guide-controls",
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Build src/guide/block_entity.rs and hooks/src/guide/block_entity.rs: six half-axis sizes (default 8 each, each 0 .. guide.maxHalfAxis, cut to the cap on load and placement), the mode (default Sphere, eleven values), the colour (default white, colour & 0xFFFFFF), the powered flag (updated on placement and on each neighbour change only when guideRedstone is not 0; shouldRender = (guideRedstone == 0) OR ((guideRedstone < 0) XOR active)), the save and the stored values on the dropped item (PosX, PosY, PosZ, NegX, NegY, NegZ, Mode, Color), setSize with each value checked against its own axis, the chat lines on each change (openblocks.misc.change_box_size with the six values, openblocks.misc.total_blocks, openblocks.misc.change_mode), and the shape regenerated from the sizes and mode and sorted by the comparator, never stored. Use shape_solids and shape_polygons for the cells and controls for the clicks. Shared: the guide and the builder share this code; the builder's own subclass rules are a separate ticket. Done: unit tests for the size rules and the redstone formula pass; contract-check clean for guide's attributes at levels 3 and 5."
+    },
+    {
+      "key": "guide-builder-placing",
+      "title": "Builder guide: placement in creative and survival, the particle trail",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 100,
+      "covers": ["builder_guide", "guide_builder_placement"],
+      "files": [
+        "mods/openblocks/src/guide/builder.rs",
+        "mods/openblocks/hooks/src/guide/builder.rs"
+      ],
+      "spec": [
+        "TileEntityBuilderGuide (107 lines)",
+        "Hazards",
+        "builder_guide"
+      ],
+      "java": [
+        "TileEntityBuilderGuide#canAddCoord",
+        "TileEntityBuilderGuide#creativeReplaceBlocks",
+        "IGuideAnimationTrigger"
+      ],
+      "after": [
+        "guide-builder-content",
+        "guide-block-entity",
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Build src/guide/builder.rs and hooks/src/guide/builder.rs: the builder's shape is the guide's shape without the 3x3x3 centre (keep cells where max(|x|,|y|,|z|) > 1). Placing only while powered and only with a held ItemBlock. Creative (player_is_creative) with obsidian directly above the guide: every shape cell in a loaded chunk becomes the held block and metadata with flag 3, no cost, existing blocks replaced as the original does. Survival: walk the cells in sorted order, place on the first loaded air cell through the player's normal use (level_use_item_on_block, one item), then stop; send the trail to clients (a line from the guide to the cell, per cell 5 portal and 5 block-dust particles, jitter 0.3 per axis) through the RPC trigger. Never lose or double a block: creative costs none, survival costs one item per block placed. Done: unit tests for the walk order and the centre exclusion pass; contract-check clean for builder_guide at levels 3 and 4."
+    },
+    {
+      "key": "guide-item-tooltip",
+      "title": "Guide block item: tooltip from the stored values",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 40,
+      "covers": ["guide_item"],
+      "files": [
+        "mods/openblocks/src/guide/item.rs",
+        "mods/openblocks/hooks/src/guide/item.rs"
+      ],
+      "spec": [
+        "ItemGuide (both blocks' block item)",
+        "guide"
+      ],
+      "java": [
+        "ItemGuide#func_77624_a"
+      ],
+      "after": [
+        "guide-guide-content",
+        "guide-builder-content",
+        "guide-block-entity",
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Build src/guide/item.rs and hooks/src/guide/item.rs: the tooltip reads the stored values from the stack (custom_data bridge): the box line (openblocks.misc.box with negX .. negZ and posX .. posZ) when all six are present, else the width and height lines; then the depth line, the colour line and the mode name. Stored values above the cap are shown cut to it. Done: unit test on the line choice passes; contract-check clean for the item's attribute at level 3."
+    },
+    {
+      "key": "guide-shape-draw",
+      "title": "Guide shape drawing: markers, colour, scale and the 10-tick change animation",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 110,
+      "covers": ["guide_marker_draw", "guide_animation", "guide"],
+      "files": [
+        "mods/openblocks/src/guide/shape_draw.rs",
+        "mods/openblocks/hooks/src/guide/shape_draw.rs"
+      ],
+      "spec": [
+        "Shape renderer (both blocks; `GuideRendererSelector`)",
+        "Redstone (`TileEntityGuide`, `updateRedstone`)",
+        "TileEntityGuide (460 lines)"
+      ],
+      "java": [
+        "GuideAdvancedRenderer#renderShape",
+        "GuideLegacyRenderer#renderMarkerAt",
+        "MarkerRenderer",
+        "TileEntityGuide#onSync"
+      ],
+      "after": [
+        "guide-block-entity",
+        "guide-shape-solids",
+        "guide-shape-polygons",
+        "guide-guide-content",
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Build src/guide/shape_draw.rs and hooks/src/guide/shape_draw.rs: one marker per shape cell at (x + 0.5, y, z + 0.5), each a box 0.05 .. 0.95 per axis drawn with the marker texture openblocks:guide, colour = the block's colour times the texture, light value 200; drawn in the translucent pass only while shouldRender holds; render distance 256 blocks (block_entity_view_distance). The change animation: a sync change of any size or mode restarts t at 0; each client tick adds 0.1 to t until 1.0 (block_entity_client_tick); the new shape at scale t, the previous one at 1 - t and then dropped. The shape is made once per change, never per frame. Use the alpha-blended quads path (open question 4 of the part): do not wait for additive blend. Done: unit tests on the scale and the marker box pass; contract-check clean for guide's marker and animation attributes at levels 3 and 5."
+    },
+    {
+      "key": "guide-builder-orbit",
+      "title": "Builder guide orbiting cubes and display particles",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": ["guide_builder_orbit", "builder_guide"],
+      "files": [
+        "mods/openblocks/src/guide/builder_orbit.rs",
+        "mods/openblocks/hooks/src/guide/builder_orbit.rs"
+      ],
+      "spec": [
+        "Builder renderer (`TileEntityBuilderGuideRenderer`, the one under `client/renderer/tileentity/guide/`)",
+        "BlockGuideRenderer (block model)"
+      ],
+      "java": [
+        "guide/TileEntityBuilderGuideRenderer"
+      ],
+      "after": [
+        "guide-builder-content",
+        "guide-block-entity",
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Build src/guide/builder_orbit.rs (pure Rust: the three cubes' positions from theta = 360 * sin(a * t + b) and phi = 360 * sin(c * t + d), t = ticks + partial tick, the constants in the outline; a cube of side 0.06 on a sphere of radius 0.4 about the block's centre; the axis mapping and the centre are read from the renderer's own method, not guessed) and hooks/src/guide/builder_orbit.rs (block_entity_submit draws the three coloured boxes, RGB (6, 35, 32), no texture, no lighting, in pass 0 always). Display particles in hooks: smoke at y + 0.8 and cyan flame (0, 1, 1) at y + 0.7 through block_animate_tick, for builder_guide only. Unit tests: positions stay within radius 0.4 of the centre. Done: unit tests pass; contract-check clean for builder_guide's orbit and particle attributes at levels 2 and 3."
+    },
+    {
+      "key": "guide-block-model",
+      "title": "Guide block model: centre cube, twelve orientations, inventory view",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": ["guide", "builder_guide"],
+      "files": [
+        "mods/openblocks/src/guide/block_model.rs",
+        "mods/openblocks/hooks/src/guide/block_model.rs"
+      ],
+      "spec": [
+        "BlockGuideRenderer (block model)",
+        "guide",
+        "builder_guide"
+      ],
+      "java": [
+        "BlockGuideRenderer"
+      ],
+      "after": [
+        "guide-guide-content",
+        "guide-builder-content",
+        "guide-guide-builder-contract-a",
+        "guide-guide-builder-contract-b"
+      ],
+      "description": "Build src/guide/block_model.rs (pure Rust: the twelve orientations of the block's state mapped to the model's rotation, the centre cube element 0.375 .. 0.625 on each axis with the centre icon of its block) and hooks/src/guide/block_model.rs (the model's use for the world and the inventory view: the centre cube and the base with no bounds in the inventory). Unit tests: each of the twelve orientations maps to a rotation and the centre cube stays centred for every one. The model's textures are named in For base and are not edited here. Done: unit tests pass; contract-check clean for guide and builder_guide's model attributes at levels 1 and 2."
+    }
+  ]
+}
