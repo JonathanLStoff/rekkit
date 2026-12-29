@@ -46,11 +46,14 @@
       ],
       "steps": [
         {
-          "setblock": [
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:pulverizer{Items:[{Slot:0b,id:\"minecraft:glass\",count:1}]}"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "thermal_expansion:pulverizer"
+            0
           ]
         },
         {
@@ -59,15 +62,6 @@
             0,
             1,
             "thermal_expansion:cell_creative"
-          ]
-        },
-        {
-          "insert": [
-            0,
-            0,
-            0,
-            "minecraft:glass",
-            1
           ]
         },
         {
@@ -95,11 +89,14 @@
       ],
       "steps": [
         {
-          "setblock": [
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:pulverizer{Items:[{Slot:0b,id:\"minecraft:redstone_lamp\",count:1}]}"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "thermal_expansion:pulverizer"
+            0
           ]
         },
         {
@@ -108,15 +105,6 @@
             0,
             1,
             "thermal_expansion:cell_creative"
-          ]
-        },
-        {
-          "insert": [
-            0,
-            0,
-            0,
-            "minecraft:redstone_lamp",
-            1
           ]
         },
         {
@@ -153,20 +141,14 @@
       ],
       "steps": [
         {
-          "setblock": [
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:pulverizer{Items:[{Slot:0b,id:\"minecraft:glass\",count:1}]}"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "thermal_expansion:pulverizer"
-          ]
-        },
-        {
-          "insert": [
-            0,
-            0,
-            0,
-            "minecraft:glass",
-            1
+            0
           ]
         },
         {
@@ -203,11 +185,14 @@
       ],
       "steps": [
         {
-          "setblock": [
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:pulverizer{Items:[{Slot:0b,id:\"minecraft:glass\",count:16}]}"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "thermal_expansion:pulverizer"
+            0
           ]
         },
         {
@@ -219,16 +204,7 @@
           ]
         },
         {
-          "insert": [
-            0,
-            0,
-            0,
-            "minecraft:glass",
-            1
-          ]
-        },
-        {
-          "wait": 40
+          "wait": 10
         },
         {
           "reload_chunk": true
@@ -246,6 +222,66 @@
           ]
         },
         {
+          "ctl": [
+            "container",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "before",
+            "count": "minecraft:sand"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:sand",
+            ">$before"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pulverizer"
+      ],
+      "name": "pulverizer overflow slot takes its glass-to-sand output when slot 1 holds another item (3)",
+      "level": 3,
+      "covers": [
+        "an overflow slot takes primary output when slot 1 is full or holds another item"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:pulverizer{Items:[{Slot:0b,id:\"minecraft:glass\",count:1},{Slot:1b,id:\"minecraft:cobblestone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
           "wait": 300
         },
         {
@@ -255,6 +291,114 @@
             0,
             "minecraft:sand",
             "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pulverizer"
+      ],
+      "name": "pulverizer: the top side is input, the four sides output, the bottom sid (6)",
+      "level": 6,
+      "covers": [
+        "the top side is input, the four sides output, the bottom side takes the secondary output"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:pulverizer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_lamp",
+            1
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sides\\W+3,1,2,2,2,2"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:glowstone_dust",
+            "==4"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:redstone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone",
+            "==4"
           ]
         }
       ]

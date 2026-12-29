@@ -10,15 +10,17 @@ use mod_api::*;
 use rekkit_core::inventory::ItemStack as Held;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::conduit::{FLUID_CONDUIT, FluidConduit};
-use rekkit_hooks::page::{LABEL, Page};
+use rekkit_hooks::page::Page;
 use rekkit_hooks::rf::{RF, RfReceiver, RfStore, receiver as rf_receiver};
-use rekkit_hooks::{Entity, Game, Stack, game, machine};
+use rekkit_hooks::{Entity, Game, Stack, bridge, game, machine};
 use thermal::machine::Redstone;
 use thermal::tesseract::{
     Access, MAX_FREQUENCY, Network, NetworkKey, Pos, Tesseract, TransferKind, TransferMode,
 };
 
-use super::screens::inside;
+use super::friends::{allowed, owner_of};
+use super::names::{self, Did};
+use super::screens::{TAB_WIDTH, inside, tab, tab_rect};
 use super::sides;
 
 const BLOCK: &str = "thermal_expansion:tesseract";
@@ -72,11 +74,6 @@ pub fn stopped() {
     if let Ok(mut guard) = SHARED.lock() {
         *guard = None;
     }
-}
-
-/// The owner as the rules keep it: the placer's id.
-fn owner_of(player: u128) -> String {
-    format!("{player:032x}")
 }
 
 fn fresh() -> Tesseract {
@@ -315,72 +312,67 @@ fn energy_in(host: &mut dyn ServerHost, level: LevelRef, xyz: [i32; 3], rf: u64)
 }
 
 /// Whether `player` may change the frequency or the modes: the owner, or anyone on a public tesseract.
-fn may_change(tesseract: &Tesseract, player: u128) -> bool {
-    tesseract.access.is_public() || tesseract.owner == owner_of(player)
+fn may_change(host: &dyn ServerHost, tesseract: &Tesseract, player: u128) -> bool {
+    allowed(host, tesseract.access, &tesseract.owner, player)
 }
 
-/// Sets the frequency (0 to 999) of the tesseract at `xyz`, if `player` may change it.
-pub fn set_frequency(
-    host: &mut dyn ServerHost,
-    level: LevelRef,
-    xyz: [i32; 3],
-    player: u128,
-    frequency: u16,
-) -> bool {
-    update(host, level, xyz, |t| {
-        may_change(t, player) && t.set_frequency(frequency)
-    })
+/// The owner whose names this tesseract's screen lists; empty for the public ones.
+fn names_owner(tesseract: &Tesseract) -> &str {
+    if tesseract.access.is_public() {
+        ""
+    } else {
+        &tesseract.owner
+    }
 }
 
-/// Clears the frequency of the tesseract at `xyz`, if `player` may change it.
-pub fn clear_frequency(
-    host: &mut dyn ServerHost,
-    level: LevelRef,
-    xyz: [i32; 3],
-    player: u128,
-) -> bool {
-    update(host, level, xyz, |t| {
-        may_change(t, player) && t.clear_frequency()
-    })
+fn names_key(owner: &str) -> String {
+    format!("tesseract {owner}")
 }
 
-/// Steps the item, fluid or energy mode of the tesseract at `xyz` forward or back, if `player` may change it.
-pub fn cycle_mode(
+/// A press on the channel part of `player`'s screen: the check and the cross set the frequency, the plus and the
+/// minus the name of a channel.
+pub fn act(
     host: &mut dyn ServerHost,
     level: LevelRef,
-    xyz: [i32; 3],
+    pos: [i32; 3],
     player: u128,
-    kind: TransferKind,
-    forward: bool,
-) -> bool {
-    update(host, level, xyz, |t| {
-        if !may_change(t, player) {
-            return false;
+    did: Did,
+    channel: Option<u16>,
+    name: &str,
+) {
+    let game = Game::at(host, level);
+    if !game.is_loaded(pos) || !is_tesseract(&game, pos) {
+        return;
+    }
+    let Some(tesseract) = load_at(host, level, pos) else {
+        return;
+    };
+    if !may_change(host, &tesseract, player) {
+        return;
+    }
+    let owner = names_owner(&tesseract);
+    let name = match (did, channel) {
+        // The original's screen sends the whole tile info, so it sets a private one's frequency too.
+        (Did::Set, Some(_)) | (Did::Clear, _) => {
+            update(host, level, pos, |t| {
+                t.frequency = if did == Did::Set { channel } else { None };
+                true
+            });
+            return;
         }
-        t.cycle_mode(kind, forward);
-        true
-    })
+        (Did::Add, Some(_)) if !name.is_empty() => Some(name),
+        (Did::Remove, Some(_)) => None,
+        _ => return,
+    };
+    if let Some(channel) = channel {
+        names::rename(host, owner, channel, name);
+        let list = names::list(host, owner);
+        names::changed(host, &names_key(owner), &list);
+    }
 }
 
-/// Sets who may link to the tesseract at `xyz`; only its owner may.
-pub fn set_access(
-    host: &mut dyn ServerHost,
-    level: LevelRef,
-    xyz: [i32; 3],
-    player: u128,
-    access: Access,
-) -> bool {
-    update(host, level, xyz, |t| {
-        if t.owner != owner_of(player) {
-            return false;
-        }
-        t.set_access(access);
-        true
-    })
-}
-
-/// The tesseract's menu: no item slots and three data ints: the frequency plus one (0 for none),
-/// the three modes at two bits each (items lowest), and the access.
+/// The tesseract's menu: no item slots and four data ints: the frequency plus one (0 for none),
+/// the three modes at two bits each (items lowest), the access and the redstone control.
 const MENU: &str = "thermal_expansion:tesseract";
 const TEXTURE: &str = "thermal_expansion:gui/tesseract";
 const SIZE: [f32; 2] = [176.0, 166.0];
@@ -391,36 +383,18 @@ const KINDS: [TransferKind; 3] = [
     TransferKind::Energy,
 ];
 const KIND_NAMES: [&str; 3] = ["Items", "Fluids", "Energy"];
-const MODE_ROWS: [f32; 3] = [60.0, 82.0, 104.0];
-const ACCESS_ROW: f32 = 126.0;
 const ACCESS_NAMES: [&str; 3] = ["Public", "Friends", "Private"];
-const FREQ_STEPS: [i32; 4] = [-10, -1, 1, 10];
-const FREQ_LABELS: [&str; 4] = ["-10", "-1", "+1", "+10"];
-const FREQ_RECTS: [[f32; 4]; 4] = [
-    [8.0, 18.0, 30.0, 18.0],
-    [40.0, 18.0, 30.0, 18.0],
-    [106.0, 18.0, 30.0, 18.0],
-    [138.0, 18.0, 30.0, 18.0],
-];
-const CLEAR_RECT: [f32; 4] = [72.0, 18.0, 30.0, 18.0];
-const ACCESS_RECT: [f32; 4] = [60.0, ACCESS_ROW, 100.0, 16.0];
+const REDSTONE_NAMES: [&str; 3] = ["Ignored", "High", "Low"];
 
-fn mode_rect(row: usize) -> [f32; 4] {
-    [60.0, MODE_ROWS[row], 100.0, 16.0]
+/// The tab's button under `at`: 5-7 the modes, 12 the redstone control, 11 the access.
+fn button_at(at: [f32; 2]) -> Option<i32> {
+    let row = (0..5).find(|&row| inside(tab_rect(row), at))?;
+    Some([5, 6, 7, 12, 11][row])
 }
 
-/// The button under `at`: 0-3 frequency steps, 4 clear, 5-7 the modes, 11 the access.
-fn button_at(at: [f32; 2]) -> Option<i32> {
-    if let Some(i) = FREQ_RECTS.iter().position(|rect| inside(*rect, at)) {
-        return Some(i as i32);
-    }
-    if inside(CLEAR_RECT, at) {
-        return Some(4);
-    }
-    if let Some(row) = (0..KINDS.len()).find(|&row| inside(mode_rect(row), at)) {
-        return Some(5 + row as i32);
-    }
-    inside(ACCESS_RECT, at).then_some(11)
+/// The frequency in the screen's data.
+fn own(data: &[i32]) -> Option<i32> {
+    data.first().map(|n| n - 1).filter(|n| *n >= 0)
 }
 
 fn mode_of(bits: i32) -> TransferMode {
@@ -460,6 +434,11 @@ fn shown(tesseract: &Tesseract) -> Vec<i32> {
         tesseract.frequency.map_or(0, |f| i32::from(f) + 1),
         modes,
         access_index(tesseract.access),
+        match tesseract.redstone {
+            Redstone::Disabled => 0,
+            Redstone::High => 1,
+            Redstone::Low => 2,
+        },
     ]
 }
 
@@ -467,85 +446,81 @@ fn paint(draw: &mut dyn DrawContext, origin: [f32; 2], data: &[i32]) {
     let value = |i: usize| data.get(i).copied().unwrap_or(0);
     let mut page = Page::new(draw, origin, TEXTURE, SIZE);
     page.title("Tesseract", SIZE[0], 6.0);
-    let frequency = match value(0) {
-        0 => "none".to_owned(),
-        n => (n - 1).to_string(),
-    };
-    page.text(&format!("Frequency: {frequency}"), [8.0, 44.0], LABEL);
-    for (rect, label) in FREQ_RECTS.iter().zip(FREQ_LABELS) {
-        page.button(*rect, label);
-    }
-    page.button(CLEAR_RECT, "Clear");
-    for (row, name) in KIND_NAMES.iter().enumerate() {
-        page.text(name, [8.0, MODE_ROWS[row] + 4.0], LABEL);
-        page.button(mode_rect(row), mode_label(mode_of(value(1) >> (2 * row))));
-    }
-    page.text("Access", [8.0, ACCESS_ROW + 4.0], LABEL);
-    page.button(ACCESS_RECT, ACCESS_NAMES[value(2).clamp(0, 2) as usize]);
+    let mode = |row: usize| mode_label(mode_of(value(1) >> (2 * row)));
+    tab(
+        &mut page,
+        &[
+            (KIND_NAMES[0], mode(0)),
+            (KIND_NAMES[1], mode(1)),
+            (KIND_NAMES[2], mode(2)),
+            ("Redstone", REDSTONE_NAMES[value(3).clamp(0, 2) as usize]),
+            ("Access", ACCESS_NAMES[value(2).clamp(0, 2) as usize]),
+        ],
+    );
 }
 
-/// The tesseract's buttons. The frequency steps and clear, the mode buttons (right click steps
-/// back) and the access all go through the same owner rules as the functions above.
+/// The tab's buttons: the modes (a right click steps back) and the redstone control for whom the access lets in,
+/// and the access itself for the owner. The channel's part of the screen goes through `act`.
 pub struct TesseractMenu;
 
 #[mod_api::horizon_part]
 impl MenuPart for TesseractMenu {
-    fn menu_screen_click(
-        &self,
-        _: &dyn ClientHost,
-        event: &mut MenuScreenClickEvent<'_>,
-    ) -> Option<i32> {
-        let id = button_at(event.at)?;
-        Some(if event.right && (5..=7).contains(&id) {
-            id + 3
-        } else {
-            id
-        })
-    }
-
+    /// The entity is out of the world during the call, so the change goes into the event's.
     fn menu_button_click(&self, host: &mut dyn ServerHost, event: &mut MenuButtonClickEvent<'_>) {
-        let id = event.context.id;
-        let (Some(xyz), Some(player)) = (event.context.pos, host.player(event.context.player))
-        else {
+        let (id, uuid) = (event.context.id, event.context.player);
+        let Some(entity) = event.entity.as_deref_mut() else {
             return;
         };
-        let uuid = player.uuid();
-        let Some(level) = player.level(host) else {
-            return;
-        };
-        let Some(tesseract) = load_at(host, level, xyz) else {
-            return;
-        };
-        match id {
-            0..=3 => {
-                let current = tesseract.frequency.map_or(0, i32::from);
-                let next = (current + FREQ_STEPS[id as usize]).clamp(0, i32::from(MAX_FREQUENCY));
-                set_frequency(host, level, xyz, uuid, next as u16);
+        let mut tesseract = load(&entity.nbt);
+        let t = &mut tesseract;
+        let changed = match id {
+            5..=10 if may_change(host, t, uuid) => {
+                t.cycle_mode(KINDS[((id - 5) % 3) as usize], id < 8);
+                true
             }
-            4 => {
-                clear_frequency(host, level, xyz, uuid);
-            }
-            5..=10 => {
-                let kind = KINDS[((id - 5) % 3) as usize];
-                cycle_mode(host, level, xyz, uuid, kind, id < 8);
-            }
-            11 => {
-                let next = match tesseract.access {
+            11 if t.owner == owner_of(uuid) => {
+                t.set_access(match t.access {
                     Access::Public => Access::Friends,
                     Access::Friends => Access::Private,
                     Access::Private => Access::Public,
-                };
-                set_access(host, level, xyz, uuid, next);
+                });
+                let owner = names_owner(t);
+                let list = names::list(host, owner);
+                names::show(host, uuid, names_key(owner), &list, None);
+                true
             }
-            _ => {}
+            12 if may_change(host, t, uuid) => {
+                t.redstone = t.redstone.next();
+                true
+            }
+            _ => false,
+        };
+        // The next tick puts the change in the networks.
+        if changed {
+            machine::store(&mut entity.nbt, &tesseract);
         }
     }
 }
+
+/// The custom data entry a broken tesseract keeps its frequency and modes under, as JSON.
+const KEPT: &str = "tesseract";
+
+/// A tesseract's frequency, then its energy, fluid and item modes.
+type Kept = (Option<u16>, TransferMode, TransferMode, TransferMode);
 
 struct TesseractBlock;
 
 #[mod_api::horizon_part]
 impl BlockPart for TesseractBlock {
+    /// A wrench turns the tesseract (or takes it down); anything else reaches the menu.
+    fn use_item_on(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseItemOnEvent<'_>,
+    ) -> Option<InteractionResult> {
+        super::tools::tool_click(host, event.click)
+    }
+
     fn use_without_item(
         &self,
         host: &mut dyn ServerHost,
@@ -559,17 +534,46 @@ impl BlockPart for TesseractBlock {
         {
             return None;
         }
-        Game::at(host, level)
-            .open_menu(event.click.pos, player)
-            .then_some(InteractionResult::Success)
+        let (pos, uuid) = (event.click.pos, player.uuid());
+        let tesseract = load_at(host, level, pos)?;
+        if !may_change(host, &tesseract, uuid) {
+            let _ = player.tell(host, Text::literal("This block is secured by its owner."));
+            return Some(InteractionResult::Success);
+        }
+        if !Game::at(host, level).open_menu(pos, player) {
+            return None;
+        }
+        let owner = names_owner(&tesseract);
+        let list = names::list(host, owner);
+        let opened = Some(tesseract.frequency);
+        names::show(host, uuid, names_key(owner), &list, opened);
+        Some(InteractionResult::Success)
     }
 
+    /// The owner is the placer; the frequency and modes come back from the item.
     fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
-        let Some(player) = event.placer.and_then(|placer| placer.uuid(host)) else {
+        let kept = event.stack.and_then(|stack| {
+            bridge::custom_data(stack)
+                .get(KEPT)
+                .and_then(|text| ::serde_json::from_str::<Kept>(text).ok())
+        });
+        let owner = event
+            .placer
+            .and_then(|placer| placer.uuid(host))
+            .map(owner_of);
+        if owner.is_none() && kept.is_none() {
             return;
-        };
+        }
         update(host, event.level, event.pos, |t| {
-            t.owner = owner_of(player);
+            if let Some(owner) = owner {
+                t.owner = owner;
+            }
+            if let Some((frequency, energy, fluid, item)) = kept {
+                t.frequency = frequency.filter(|f| *f <= MAX_FREQUENCY);
+                t.energy_mode = energy;
+                t.fluid_mode = fluid;
+                t.item_mode = item;
+            }
             true
         });
     }
@@ -587,15 +591,34 @@ impl BlockEntityPart for TesseractBlock {
 
     fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
         Some(Screen {
-            width: SIZE[0],
+            width: SIZE[0] + TAB_WIDTH,
             height: SIZE[1],
+            // The original's screen has no player slots; at 0 they would lie over the buttons and take the clicks.
+            inventory_x: -9999.0,
+            inventory_y: -9999.0,
             own_labels: true,
+            own_background: true,
             ..Screen::default()
         })
     }
 
-    fn screen_draw_v2(&self, _: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
+    /// The engine gives a press on a block's own screen to the block, and the button to the menu.
+    fn screen_click(&self, host: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
+        if names::click(host, &names::TESSERACT, event.at, own(event.data), None) {
+            return None;
+        }
+        let id = button_at(event.at)?;
+        Some(if event.right && (5..=7).contains(&id) {
+            id + 3
+        } else {
+            id
+        })
+    }
+
+    fn screen_draw_v2(&self, host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
         paint(event.draw, event.origin, event.data);
+        let own = own(event.data);
+        names::draw(host, event.draw, &names::TESSERACT, event.origin, own, None);
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
@@ -654,6 +677,26 @@ impl BlockEntityPart for TesseractBlock {
         {
             s.net.remove(&key);
             s.loaded.remove(&key);
+        }
+        // One tesseract item, with its frequency and modes; the loot table is empty.
+        let tesseract = load(&event.entity.nbt);
+        let kept: Kept = (
+            tesseract.frequency,
+            tesseract.energy_mode,
+            tesseract.fluid_mode,
+            tesseract.item_mode,
+        );
+        let item = Stack {
+            item: BLOCK.into(),
+            count: 1,
+            damage: 0,
+            extra: None,
+        };
+        if let (Some(key), Ok(text)) = (game::known_key(BLOCK), ::serde_json::to_string(&kept))
+            && let Some(mut made) = game::build(key, &item)
+        {
+            bridge::set_custom_data(&mut made, &HashMap::from([(KEPT.to_string(), text)]), None);
+            event.drops.push(made);
         }
         if let Some(held) = load(&event.entity.nbt).item_buffer {
             let stack = stack_of(&held);
@@ -842,11 +885,15 @@ pub fn register(r: &mut dyn Registrar) {
         log::error!("thermal_expansion:tesseract: {error:?}");
     }
     r.block_entity_capability(&RF, &entity, |_, at| Some(Box::new(RfPort { at })));
-    r.block_entity_capability(&ITEMS, &entity, |_, at| Some(Box::new(ItemPort { at })));
+    // Ahead of the engine's own container, which has no face a hopper could use.
+    r.block_entity_capability_before_game(&ITEMS, &entity, |_, at| Some(Box::new(ItemPort { at })));
     r.block_entity_capability(&FLUIDS, &entity, |_, at| Some(Box::new(FluidPort { at })));
     r.block_entity_capability(&FLUID_CONDUIT, &entity, |_, at| {
         Some(Box::new(PipePort { at }))
     });
+    // The drop is built by key, which nothing else may have looked up yet.
+    let item = r.item_key(BLOCK);
+    game::remember(BLOCK, item);
     let block = r.block_key(BLOCK);
     r.block_container(
         &block,

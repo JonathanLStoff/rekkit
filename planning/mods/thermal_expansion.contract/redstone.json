@@ -7,5 +7,118 @@
   "gui": null,
   "faces": {
     "all": "thermalfoundation/textures/blocks/fluid/Fluid_Redstone_Still.png"
-  }
+  },
+  "scenarios": [
+    {
+      "for": [
+        "redstone"
+      ],
+      "name": "redstone fluid powers a redstone lamp next to it (3)",
+      "level": 3,
+      "covers": [
+        "gives weak redstone power of 2 x level + 1 to blocks next to it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:redstone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_lamp.*lit[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "redstone"
+      ],
+      "name": "redstone gives block light 7 (3)",
+      "level": 3,
+      "covers": [
+        "emits light 7"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:redstone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+7\\b"
+        }
+      ]
+    }
+  ]
 }

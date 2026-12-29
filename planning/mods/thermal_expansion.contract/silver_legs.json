@@ -4,5 +4,127 @@
   "java": "Equipment Silver (armor.legs)",
   "max_stack": 1,
   "sprite": "thermalfoundation/textures/items/armor/silver/SilverLegs.png",
-  "durability": 165
+  "durability": 165,
+  "scenarios": [
+    {
+      "for": [
+        "silver_legs"
+      ],
+      "name": "silver_legs has 165 durability and 4 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 11; damage reduction 4"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:silver_legs",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 165\\b"
+        },
+        {
+          "equip": "thermal_expansion:silver_legs",
+          "slot": "legs"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 4"
+        }
+      ]
+    },
+    {
+      "for": [
+        "silver_legs"
+      ],
+      "name": "hand craft: silver_legs, crafted from 7 silver ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 7 silver ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_expansion:silver_ingot\",count:1},{Slot:1b,id:\"thermal_expansion:silver_ingot\",count:1},{Slot:2b,id:\"thermal_expansion:silver_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:silver_ingot\",count:1},{Slot:5b,id:\"thermal_expansion:silver_ingot\",count:1},{Slot:6b,id:\"thermal_expansion:silver_ingot\",count:1},{Slot:8b,id:\"thermal_expansion:silver_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:silver_legs",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "silver_legs"
+      ],
+      "name": "silver_legs has enchantability 20 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 20"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:silver_legs",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:silver_legs",
+          "slot": "legs"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.legs thermal_expansion:silver_legs[minecraft:enchantable={value:20}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
 }

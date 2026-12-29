@@ -2,10 +2,10 @@
 //! slots' stacks only while ticking), the engine keeps the items, and the 3x3 schematic in slot 0 is
 //! crafted in one step on the server tick. Its screen is `screens::ASSEMBLER_SHEET`.
 
+use super::keeps;
 use super::machines;
 use super::screens;
 use super::sides;
-use mod_api::fluid_util::{first_stack_contained, interact_with_fluid_handler};
 use mod_api::*;
 use rekkit_core::energy::RfBuffer;
 use rekkit_core::fluid::FluidStack;
@@ -15,8 +15,8 @@ use rekkit_hooks::{Entity, Game, Stack, bridge, machine};
 use serde::Deserialize;
 use std::cell::Cell;
 use thermal::assembler::{
-    self, Assembler, DEFAULT_SIDES, GRID, Ingredient, Lookup, OUTPUT_SLOT, SCHEMATIC_SLOT,
-    SLOT_COUNT, Schematic, TANK_MB,
+    self, Assembler, GRID, Ingredient, Lookup, OUTPUT_SLOT, SCHEMATIC_SLOT, SLOT_COUNT, Schematic,
+    TANK_MB,
 };
 use thermal::fluid_machine;
 use thermal::machine::{EnergyConfig, Tier};
@@ -25,8 +25,6 @@ use thermal::machine::{EnergyConfig, Tier};
 const KEY: &str = "schematic";
 /// The assembler's base power (`Machine.Assembler.BasePower`, default 20).
 const BASE_POWER: u64 = 20;
-/// Basic-tier transfer factor (`ENERGY_TRANSFER[0]`, the fluid machines' table).
-const BASIC_TRANSFER: u64 = 3;
 
 #[derive(Deserialize)]
 struct SavedCell {
@@ -118,16 +116,18 @@ impl Lookup for Rules<'_, '_> {
     }
 }
 
-/// A new assembler, as the block entity holds none yet.
-fn fresh() -> Assembler {
-    let config = EnergyConfig::new(BASE_POWER, Tier::Basic);
-    let transfer = config.max_power * BASIC_TRANSFER;
-    Assembler::new(RfBuffer::new(config.max_energy, transfer, transfer))
+/// A new assembler of `tier`, as the block entity holds none yet.
+fn fresh(tier: Tier) -> Assembler {
+    let config = EnergyConfig::new(BASE_POWER, tier);
+    let transfer = config.max_power * thermal::machine::transfer_factor(tier);
+    let mut assembler = Assembler::new(RfBuffer::new(config.max_energy, transfer, transfer));
+    assembler.tier = tier;
+    assembler
 }
 
 /// The assembler in a block entity; its tank is the engine's `FLUIDS` entry, which `tick` writes.
 fn load(nbt: &Compound) -> Assembler {
-    let mut assembler = machine::load::<Assembler>(nbt).unwrap_or_else(fresh);
+    let mut assembler = machine::load::<Assembler>(nbt).unwrap_or_else(|| fresh(Tier::Basic));
     assembler.tank = machine::tank(nbt, 0, TANK_MB);
     assembler
 }
@@ -447,6 +447,19 @@ pub struct AssemblerBlock;
 
 #[mod_api::horizon_part]
 impl BlockPart for AssemblerBlock {
+    /// `ItemBlockMachine` placement: the placed assembler takes the tier of its item.
+    fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
+        let Some(stack) = event.stack else {
+            return;
+        };
+        let tier = keeps::tier_of(stack);
+        if let Some(mut game) = Game::new(host) {
+            game.native_with_mod_block_entity(event.pos, |entity| {
+                machine::store(&mut entity.nbt, &fresh(tier));
+            });
+        }
+    }
+
     /// The front of the block faces the placer, as the machines do.
     fn state_for_placement(
         &self,
@@ -464,25 +477,10 @@ impl BlockPart for AssemblerBlock {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        let (click, held) = (event.click, event.click.stack?);
-        if click.hand != Hand::Main {
-            return None;
+        if let Some(done) = super::tools::tool_click(host, event.click) {
+            return Some(done);
         }
-        let sneaking = Game::new(host)?
-            .with_player(click.player, Some(held))
-            .is_sneaking();
-        if sneaking {
-            return None;
-        }
-        let hand = ItemPlace::PlayerHand {
-            player: click.player,
-            hand: click.hand,
-        };
-        first_stack_contained(host, &hand)?;
-        let player = host.player(click.player)?;
-        let level = player.level(host)?;
-        interact_with_fluid_handler(host, player, click.hand, level, click.pos, None)
-            .then_some(InteractionResult::Success)
+        super::fluid_machines::bucket_click(host, event)
     }
 
     /// The menu opens on a click, unless the player is sneaking (as the machines do).
@@ -507,6 +505,20 @@ impl BlockPart for AssemblerBlock {
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for AssemblerBlock {
+    /// The broken assembler drops one item of its tier (the block's loot table is empty).
+    fn pre_remove_side_effects(
+        &self,
+        host: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        if host.is_client_side() {
+            return;
+        }
+        if let Some(stack) = machines::machine_item("assembler", load(&event.entity.nbt).tier) {
+            event.drops.push(stack);
+        }
+    }
+
     fn block_entity_ticks(&self, _: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
         event.ticks = true;
     }
@@ -541,6 +553,7 @@ impl BlockEntityPart for AssemblerBlock {
 }
 
 pub fn register(r: &mut dyn Registrar) {
+    machines::droppable(r, "assembler");
     let entity = r
         .block_entity_type("assembler")
         .blocks(&["assembler"])
@@ -549,21 +562,15 @@ pub fn register(r: &mut dyn Registrar) {
         log::error!("thermal_expansion:assembler: {error:?}");
     }
     let block = r.block_key("thermal_expansion:assembler");
-    // The sides follow the default side states; the engine's hoppers and pipes use these faces.
+    // Every slot on every face: the side states change, so `Items` gates them, and it needs the engine's
+    // slot numbers under it to be the assembler's own.
     let inserts: Vec<usize> = (0..SLOT_COUNT)
         .filter(|&slot| assembler::may_insert(5, slot))
         .collect();
     let extracts: Vec<usize> = (0..SLOT_COUNT)
         .filter(|&slot| assembler::may_extract(5, slot))
         .collect();
-    let faces: [Vec<usize>; 6] = std::array::from_fn(|side| {
-        let state = DEFAULT_SIDES[side];
-        (0..SLOT_COUNT)
-            .filter(|&slot| {
-                assembler::may_insert(state, slot) || assembler::may_extract(state, slot)
-            })
-            .collect()
-    });
+    let faces: [Vec<usize>; 6] = std::array::from_fn(|_| (0..SLOT_COUNT).collect());
     r.block_container(
         &block,
         ModContainer {

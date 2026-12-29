@@ -3,13 +3,21 @@
 //! and the tick order come from each `Tile*#initialize` and `TileMachineBase`; the recipe tables
 //! from the `*Manager#addDefaultRecipes` methods and the Extruder and Precipitator arrays.
 
+use std::sync::LazyLock;
+
 use rekkit_core::energy::RfBuffer;
 use rekkit_core::fluid::{FluidStack, FluidTank};
 use rekkit_core::inventory::{Inventory, ItemStack};
 use rekkit_core::side::Direction;
 use serde::{Deserialize, Serialize};
 
-use crate::machine::{EnergyConfig, Redstone, SideState, Step, Tier};
+use crate::augment;
+use crate::carried;
+use crate::machine::{
+    AugmentError, EnergyConfig, Flags, Redstone, SideState, Step, Tier, AUGMENT_SLOTS,
+    SPEED_ENERGY_MOD, SPEED_PROCESS_MOD,
+};
+use crate::tool;
 
 const WATER: &str = "minecraft:water";
 const LAVA: &str = "minecraft:lava";
@@ -20,9 +28,6 @@ const ENERGY_TRANSFER: [u64; 4] = [3, 6, 12, 24];
 const FLUID_CAPACITY: [u32; 4] = [1, 2, 4, 8];
 // `TileMachineBase` AUTO_TRANSFER per tier (the same table as `machine.rs`).
 const AUTO_TRANSFER: [u32; 4] = [8, 16, 32, 64];
-
-/// `TileExtruder.onInstalled` outputs one item per process; the augment count is not read here.
-const EXTRUDER_OUTPUT_COUNT: u32 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FluidKind {
@@ -321,6 +326,76 @@ macro_rules! bucket_recipe {
 /// with `true`) also extract. Mossy stone brick is `minecraft:mossy_stone_bricks`.
 pub const TRANSPOSER_RECIPES: &[TransposerRecipe] = &[
     TransposerRecipe {
+        input: "thermal_expansion:frame_illuminator",
+        output: "thermal_expansion:illuminator",
+        fluid: "thermal_expansion:glowstone",
+        mb: 500,
+        energy: 2000,
+        reversible: false,
+        input_max: 64,
+        output_max: 64,
+    },
+    TransposerRecipe {
+        input: "thermal_expansion:plate_frame",
+        output: "thermal_expansion:plate_signal",
+        fluid: "thermal_expansion:redstone",
+        mb: 1000,
+        energy: 2000,
+        reversible: false,
+        input_max: 64,
+        output_max: 64,
+    },
+    TransposerRecipe {
+        input: "thermal_expansion:plate_frame",
+        output: "thermal_expansion:plate_impulse",
+        fluid: "thermal_expansion:glowstone",
+        mb: 1000,
+        energy: 2000,
+        reversible: false,
+        input_max: 64,
+        output_max: 64,
+    },
+    TransposerRecipe {
+        input: "thermal_expansion:plate_frame",
+        output: "thermal_expansion:plate_translocate",
+        fluid: "thermal_expansion:ender",
+        mb: 1000,
+        energy: 2000,
+        reversible: false,
+        input_max: 64,
+        output_max: 64,
+    },
+    TransposerRecipe {
+        input: "thermal_expansion:frame_cell_reinforced_empty",
+        output: "thermal_expansion:frame_cell_reinforced_full",
+        fluid: "thermal_expansion:redstone",
+        mb: 4000,
+        energy: 16_000,
+        reversible: false,
+        input_max: 64,
+        output_max: 64,
+    },
+    TransposerRecipe {
+        input: "thermal_expansion:frame_cell_resonant_empty",
+        output: "thermal_expansion:frame_cell_resonant_full",
+        fluid: "thermal_expansion:redstone",
+        mb: 4000,
+        energy: 16_000,
+        reversible: false,
+        input_max: 64,
+        output_max: 64,
+    },
+    TransposerRecipe {
+        input: "thermal_expansion:frame_tesseract_empty",
+        output: "thermal_expansion:frame_tesseract_full",
+        fluid: "thermal_expansion:ender",
+        mb: 1000,
+        energy: 16_000,
+        reversible: false,
+        input_max: 64,
+        output_max: 64,
+    },
+    TransposerRecipe {
         input: "minecraft:cobblestone",
         output: "minecraft:mossy_cobblestone",
         fluid: WATER,
@@ -448,25 +523,56 @@ pub const EXTRUDER_WATER_MB: [[u32; 3]; 4] =
     [[0, 1000, 1000], [0, 500, 500], [0, 250, 250], [0, 125, 125]];
 /// `processTime[level][selection]`, in ticks.
 pub const EXTRUDER_TIME: [[u64; 3]; 4] = [[40, 80, 120], [40, 80, 60], [40, 80, 30], [40, 80, 15]];
+/// Items per process, `[level][selection]`: each boost level gives more of each output.
+pub const EXTRUDER_ITEMS: [[u32; 3]; 4] = [[1, 1, 1], [16, 8, 4], [32, 16, 8], [64, 32, 16]];
 
-/// `ChargerManager` has no defaults in 4.1.5 (`addDefaultRecipes` is empty). Entries come from the
-/// Thermal Expansion data files, which are not in this source, so the table is empty.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// `ChargerManager#addDefaultRecipes` is empty; `#loadRecipes` adds one recipe, for Applied Energistics 2's
+/// certus quartz. An input no loaded mod has never turns up, so the row waits for its mod.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
 pub struct ChargerRecipe {
-    pub input: &'static str,
+    pub input: String,
     pub input_count: u32,
-    pub output: &'static str,
+    pub output: String,
     pub output_count: u32,
     pub energy: u64,
 }
 
-pub const CHARGER_RECIPES: &[ChargerRecipe] = &[];
+static CHARGER_RECIPES: LazyLock<Vec<ChargerRecipe>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("recipes/charger.json"))
+        .expect("the bundled charger recipes are valid")
+});
 
 fn crucible_recipe(item: &str) -> Option<&'static CrucibleRecipe> {
     CRUCIBLE_RECIPES.iter().find(|r| r.item == item)
 }
 
+/// `TEFlorbs#parseFlorbs`: an empty florb takes 1000 mB for 1600 RF. `fluid` is unused: the
+/// fluid's heat picks the florb.
+const fn florb_recipe(florb: &'static str) -> TransposerRecipe {
+    TransposerRecipe {
+        input: florb,
+        output: florb,
+        fluid: "",
+        mb: carried::FLORB_MB,
+        energy: 1600,
+        reversible: false,
+        input_max: 16,
+        output_max: 16,
+    }
+}
+
+const FLORB_RECIPES: &[TransposerRecipe] = &[
+    florb_recipe(carried::FLORB),
+    florb_recipe(carried::FLORB_MAGMATIC),
+];
+
 fn transposer_fill(item: &str, fluid: &str) -> Option<&'static TransposerRecipe> {
+    if carried::is_florb(item) {
+        let fits = carried::florb_of(carried::temperature_of(fluid));
+        return FLORB_RECIPES
+            .iter()
+            .find(|r| r.input == item && item == fits);
+    }
     TRANSPOSER_RECIPES
         .iter()
         .find(|r| r.input == item && r.fluid == fluid)
@@ -480,6 +586,11 @@ fn transposer_extract(item: &str) -> Option<&'static TransposerRecipe> {
 
 fn charger_recipe(item: &str) -> Option<&'static ChargerRecipe> {
     CHARGER_RECIPES.iter().find(|r| r.input == item)
+}
+
+/// The RF rates of a `thermal_expansion:` item id, for the charger's slots.
+fn rf_of_id(id: &str) -> Option<tool::Capacitor> {
+    tool::rf_rates(id.strip_prefix("thermal_expansion:")?)
 }
 
 /// `TileTEBase.EnergyConfig.setParams`, plus the tier's capacity scaling from `onLevelChange`.
@@ -510,6 +621,35 @@ fn output_fits(held: Option<&ItemStack>, id: &str, count: u32, max: u32) -> bool
     }
 }
 
+/// The level 1 to 3 at the end of augment item `name` after `prefix`.
+fn level_of(name: &str, prefix: &str) -> Option<usize> {
+    name.strip_prefix(prefix)?
+        .parse()
+        .ok()
+        .filter(|level| (1..=3).contains(level))
+}
+
+/// The general augments a fluid machine takes; each sets one flag.
+const GENERAL: [&str; 4] = [
+    "augment_general_auto_output",
+    "augment_general_auto_input",
+    "augment_general_reconfig_sides",
+    "augment_general_redstone_control",
+];
+
+/// The item names of the augments a new machine starts with, the same as the item machines'.
+fn default_names() -> Vec<&'static str> {
+    augment::machine_defaults()
+        .iter()
+        .filter_map(augment::machine_item)
+        .collect()
+}
+
+/// Whether `name` is a starting augment: a new machine has it, and a break or a take does not give it.
+pub fn is_default(name: &str) -> bool {
+    default_names().contains(&name)
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FluidMachine {
     kind: FluidKind,
@@ -519,22 +659,26 @@ pub struct FluidMachine {
     pub inventory: Inventory,
     pub tanks: Vec<FluidTank>,
     pub sides: [usize; 6],
-    /// Augment flags for the item and fluid auto transfers. No augment sets them yet.
+    /// Set by the installed augments: auto input and output, side reconfig, redstone control.
     #[serde(default)]
-    pub auto_input: bool,
-    #[serde(default)]
-    pub auto_output: bool,
+    pub flags: Flags,
     pub redstone: Redstone,
     /// Precipitator and Extruder: the output the player picked (`curSelection`).
     selection: u8,
     /// The selection the running process uses (`prevSelection`).
     prev_selection: u8,
-    /// Transposer: the mode the player picked (`reverseFlag`); applied at the next finish.
+    /// Transposer: the mode the player picked (`reverseFlag`); applied when idle, or at the finish.
     reverse_flag: bool,
     /// Transposer: the mode in use (`reverse`).
     reverse: bool,
     /// Extruder: the boost level from augments (`processLevel`).
     process_level: u8,
+    /// Item ids (no namespace) of the augments installed, in the order they went in.
+    #[serde(default)]
+    pub installed: Vec<String>,
+    /// The custom data a filled florb leaves with, set by the glue from the tank before each tick.
+    #[serde(skip)]
+    pub florb_extra: Option<String>,
     process_mod: u32,
     energy_mod: u32,
     /// What `process_rem` started at.
@@ -548,7 +692,7 @@ impl FluidMachine {
         let spec = kind.spec();
         let energy_config = energy_config(kind, tier);
         let transfer = energy_config.max_power * ENERGY_TRANSFER[tier.index()];
-        Self {
+        let mut machine = Self {
             kind,
             tier,
             energy_config,
@@ -561,19 +705,25 @@ impl FluidMachine {
                 .collect(),
             sides: spec.default_sides,
             redstone: Redstone::default(),
-            auto_input: false,
-            auto_output: false,
+            flags: Flags::default(),
             selection: 0,
             prev_selection: 0,
             reverse_flag: false,
             reverse: false,
             process_level: 0,
+            installed: Vec::new(),
+            florb_extra: None,
             process_mod: 1,
             energy_mod: 1,
             process_total: 0,
             process_rem: 0,
             active: false,
+        };
+        for name in default_names() {
+            // A new machine has every slot free and no duplicate: the defaults always fit.
+            let _ = machine.install_augment(name);
         }
+        machine
     }
 
     pub const fn kind(&self) -> FluidKind {
@@ -608,7 +758,6 @@ impl FluidMachine {
     }
 
     /// Whether `slot` takes `id` from a hand or a hopper: an input slot whose recipe lookup finds it.
-    /// Energy items for the charge slot are not checked here (no energy-item table in this crate).
     pub fn accepts_item(&self, slot: usize, id: &str) -> bool {
         if slot != 0 {
             return false;
@@ -619,7 +768,7 @@ impl FluidMachine {
             FluidKind::Transposer => self.tanks[0]
                 .fluid_id()
                 .is_some_and(|fluid| transposer_fill(id, fluid).is_some()),
-            FluidKind::Charger => charger_recipe(id).is_some(),
+            FluidKind::Charger => charger_recipe(id).is_some() || rf_of_id(id).is_some(),
             FluidKind::Precipitator | FluidKind::Extruder => false,
         }
     }
@@ -681,19 +830,103 @@ impl FluidMachine {
         true
     }
 
-    /// Extruder augment boost: at most the machine's tier, and never lower than the current level.
-    pub fn set_extruder_boost(&mut self, level: u8) -> bool {
-        if self.kind != FluidKind::Extruder || usize::from(level) > self.tier.index() {
-            return false;
+    /// Installs the augment item `name` (no namespace): a speed or extruder boost level, one level
+    /// at a time, or the auto input.
+    pub fn install_augment(&mut self, name: &str) -> Result<(), AugmentError> {
+        let has = |id: String| self.installed.contains(&id);
+        if let Some(level) = level_of(name, "augment_machine_speed_") {
+            if level > self.tier.index() {
+                return Err(AugmentError::TierTooLow);
+            }
+            if self.installed.iter().any(|id| id == name) {
+                return Err(AugmentError::Duplicate);
+            }
+            if (1..level).any(|lower| !has(format!("augment_machine_speed_{lower}"))) {
+                return Err(AugmentError::ChainBroken);
+            }
+            if self.installed.len() >= AUGMENT_SLOTS[self.tier.index()] {
+                return Err(AugmentError::SlotsFull);
+            }
+            // The original refuses speed on an extruder that has a boost.
+            if self.kind == FluidKind::Extruder && self.process_level > 0 {
+                return Err(AugmentError::NoEffect);
+            }
+            self.installed.push(name.to_string());
+            self.recompute();
+            return Ok(());
         }
-        self.process_level = self.process_level.max(level);
-        true
+        if let Some(level) = level_of(name, "augment_machine_extruder_boost_") {
+            if self.kind != FluidKind::Extruder {
+                return Err(AugmentError::NoEffect);
+            }
+            if level > self.tier.index() {
+                return Err(AugmentError::TierTooLow);
+            }
+            if self.installed.iter().any(|id| id == name) {
+                return Err(AugmentError::Duplicate);
+            }
+            if (1..level).any(|lower| !has(format!("augment_machine_extruder_boost_{lower}"))) {
+                return Err(AugmentError::ChainBroken);
+            }
+            if self.installed.len() >= AUGMENT_SLOTS[self.tier.index()] {
+                return Err(AugmentError::SlotsFull);
+            }
+            // Refused while a speed augment is installed (`process_mod` above 1).
+            if usize::from(self.process_level) + 1 != level || self.process_mod > 1 {
+                return Err(AugmentError::NoEffect);
+            }
+            self.installed.push(name.to_string());
+            self.recompute();
+            return Ok(());
+        }
+        if GENERAL.contains(&name) {
+            if self.installed.iter().any(|id| id == name) {
+                return Err(AugmentError::Duplicate);
+            }
+            if self.installed.len() >= AUGMENT_SLOTS[self.tier.index()] {
+                return Err(AugmentError::SlotsFull);
+            }
+            self.installed.push(name.to_string());
+            self.recompute();
+            return Ok(());
+        }
+        Err(AugmentError::NoEffect)
     }
 
-    /// Augment process and energy multipliers (`processMod`, `energyMod`), at least 1.
-    pub fn set_speed(&mut self, process_mod: u32, energy_mod: u32) {
-        self.process_mod = process_mod.max(1);
-        self.energy_mod = energy_mod.max(1);
+    /// Takes out the last installed augment (so a level chain never breaks) and recomputes the
+    /// rest. Returns its item name, None when there is none.
+    pub fn remove_last_augment(&mut self) -> Option<String> {
+        let removed = self.installed.pop()?;
+        self.recompute();
+        Some(removed)
+    }
+
+    /// Every effect from the base values and the installed augment names, in order; install and
+    /// removal both end here, so they never differ.
+    fn recompute(&mut self) {
+        self.process_mod = 1;
+        self.energy_mod = 1;
+        self.process_level = 0;
+        self.flags = Flags::default();
+        for name in &self.installed {
+            if let Some(level) = level_of(name, "augment_machine_speed_") {
+                self.process_mod = SPEED_PROCESS_MOD[level];
+                self.energy_mod = SPEED_ENERGY_MOD[level];
+            } else if let Some(level) = level_of(name, "augment_machine_extruder_boost_") {
+                self.process_level = level as u8;
+            } else {
+                match name.as_str() {
+                    "augment_general_auto_output" => self.flags.auto_output = true,
+                    "augment_general_auto_input" => self.flags.auto_input = true,
+                    "augment_general_reconfig_sides" => self.flags.reconfig_sides = true,
+                    "augment_general_redstone_control" => self.flags.redstone_control = true,
+                    _ => {}
+                }
+            }
+        }
+        if !self.flags.redstone_control {
+            self.redstone = Redstone::Disabled;
+        }
     }
 
     pub fn side(&self, dir: Direction) -> usize {
@@ -749,6 +982,10 @@ impl FluidMachine {
         let allowed = self.redstone.allows(powered);
         if self.kind == FluidKind::Extruder {
             return self.tick_extruder(allowed, start_check);
+        }
+        // `handleModePacket`: an idle transposer switches at once.
+        if !self.active {
+            self.reverse = self.reverse_flag;
         }
         if self.active {
             if self.process_rem > 0 {
@@ -815,20 +1052,57 @@ impl FluidMachine {
         if !self.active {
             return 0;
         }
+        if self.kind == FluidKind::Charger {
+            self.charger_draw()
+        } else {
+            self.energy_config.burn_per_tick(self.energy.stored_rf)
+        }
+    }
+
+    /// `TileCharger.calcEnergy` for the stored RF: below the ramp it draws the minimum.
+    fn charger_draw(&self) -> u64 {
         let stored = self.energy.stored_rf;
         let cfg = &self.energy_config;
-        if self.kind == FluidKind::Charger {
-            // TileCharger's own rule: below the ramp it draws the minimum.
-            if stored > cfg.max_power_level {
-                cfg.max_power
-            } else if stored < cfg.energy_ramp {
-                cfg.min_power
-            } else {
-                stored.checked_div(cfg.energy_ramp).unwrap_or(0)
-            }
+        if stored > cfg.max_power_level {
+            cfg.max_power
+        } else if stored < cfg.energy_ramp {
+            cfg.min_power
         } else {
-            cfg.burn_per_tick(stored)
+            stored.checked_div(cfg.energy_ramp).unwrap_or(0)
         }
+    }
+
+    /// TileCharger's item path, one tick: the working item (RF `stored`) takes RF from the buffer, up to
+    /// `calcEnergy` and its receive rate. Returns its RF after, and whether it is full; None when slot 1
+    /// holds no RF item.
+    pub fn charge_working(&mut self, stored: u64) -> Option<(u64, bool)> {
+        let cap = rf_of_id(&self.slot_item(1)?.item_id)?;
+        let offer = self.charger_draw().min(self.energy.stored_rf);
+        let take = tool::accepted(cap, stored, offer);
+        self.modify_energy(-(take as i64));
+        let now = stored + take;
+        Some((now, now >= cap.capacity))
+    }
+
+    /// Moves the full working item to the empty output slot (`TileCharger.transferOutput`).
+    pub fn empty_working(&mut self, full: bool) {
+        if full && self.slot_item(2).is_none() {
+            self.inventory.slots.swap(1, 2);
+        }
+    }
+
+    /// Moves one RF item from the input slot into an empty working slot (`TileCharger.canStart`).
+    pub fn feed_working(&mut self) {
+        let Some(input) = self.slot_item(0) else {
+            return;
+        };
+        if self.slot_item(1).is_some() || rf_of_id(&input.item_id).is_none() {
+            return;
+        }
+        let mut one = input.clone();
+        one.count = 1;
+        self.take(0, 1);
+        self.put(1, one);
     }
 
     fn modify_energy(&mut self, delta: i64) {
@@ -913,6 +1187,11 @@ impl FluidMachine {
                     && self.energy.stored_rf >= r.energy
                     && tank_ok
                     && output_fits(self.slot_item(2), out, 1, out_max)
+                    // Only an empty florb fills, and it never joins florbs of another fluid.
+                    && (!carried::is_florb(out)
+                        || input.extra.is_none()
+                            && self.florb_extra.is_some()
+                            && self.slot_item(2).is_none_or(|s| s.extra == self.florb_extra))
             }
             FluidKind::Precipitator => {
                 let r = &PRECIPITATOR_RECIPES[usize::from(self.selection)];
@@ -942,10 +1221,10 @@ impl FluidMachine {
                 let Some(r) = charger_recipe(&input.item_id) else {
                     return false;
                 };
-                let out_max = ItemStack::new(r.output, 1).max_stack_size;
+                let out_max = ItemStack::new(&*r.output, 1).max_stack_size;
                 input.count >= r.input_count
                     && self.energy.stored_rf >= r.energy
-                    && output_fits(self.slot_item(2), r.output, r.output_count, out_max)
+                    && output_fits(self.slot_item(2), &r.output, r.output_count, out_max)
             }
         }
     }
@@ -1012,7 +1291,11 @@ impl FluidMachine {
                     self.put(2, ItemStack::new(r.input, 1).with_max_stack(r.input_max));
                     self.tanks[0].fill(FluidStack::new(r.fluid, r.mb), true);
                 } else {
-                    self.put(2, ItemStack::new(r.output, 1).with_max_stack(r.output_max));
+                    let mut out = ItemStack::new(r.output, 1).with_max_stack(r.output_max);
+                    if carried::is_florb(r.output) {
+                        out.extra.clone_from(&self.florb_extra);
+                    }
+                    self.put(2, out);
                     self.tanks[0].drain(r.mb, true);
                 }
                 self.inventory.slots[1] = None;
@@ -1042,7 +1325,7 @@ impl FluidMachine {
                         .max_stack_size
                         .saturating_sub(s.count),
                 };
-                let n = EXTRUDER_OUTPUT_COUNT
+                let n = EXTRUDER_ITEMS[lvl][prev]
                     .min(self.tanks[0].amount_mb() / lava.max(1))
                     .min(self.tanks[1].amount_mb() / water.max(1))
                     .min(room);
@@ -1058,7 +1341,7 @@ impl FluidMachine {
                 let Some(r) = self.slot_item(1).and_then(|s| charger_recipe(&s.item_id)) else {
                     return false;
                 };
-                self.put(2, ItemStack::new(r.output, r.output_count));
+                self.put(2, ItemStack::new(&*r.output, r.output_count));
                 self.inventory.slots[1] = None;
                 true
             }

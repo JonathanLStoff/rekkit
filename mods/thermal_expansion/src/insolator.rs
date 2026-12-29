@@ -230,20 +230,19 @@ fn is_valid_input(id: &str) -> bool {
 }
 
 /// The augment chain rule (`installAugment`): levels 1..=3 in order, at most the tier.
-fn install_level(current: &mut u8, tier: Tier, level: u8) -> Result<(), AugmentError> {
+fn check_level(current: u8, tier: Tier, level: u8) -> Result<(), AugmentError> {
     if level == 0 || level > MAX_AUGMENT_LEVEL {
         return Err(AugmentError::NoEffect);
     }
     if usize::from(level) > tier.index() {
         return Err(AugmentError::TierTooLow);
     }
-    if level <= *current {
+    if level <= current {
         return Err(AugmentError::Duplicate);
     }
-    if level != *current + 1 {
+    if level != current + 1 {
         return Err(AugmentError::ChainBroken);
     }
-    *current = level;
     Ok(())
 }
 
@@ -387,24 +386,6 @@ impl Insolator {
         self.tank.fill(fluid, do_fill)
     }
 
-    /// Speed augment: `processMod` and `energyMod` for levels 1..=3.
-    pub fn install_speed(&mut self, level: u8) -> Result<(), AugmentError> {
-        install_level(&mut self.speed_level, self.tier, level)?;
-        let idx = usize::from(level);
-        self.process_mod = self.process_mod.max(SPEED_PROCESS_MOD[idx]);
-        self.energy_mod = self.energy_mod.max(SPEED_ENERGY_MOD[idx]);
-        Ok(())
-    }
-
-    /// Secondary augment: lowers `secondaryChance` (starts at 100) for levels 1..=3.
-    pub fn install_secondary(&mut self, level: u8) -> Result<(), AugmentError> {
-        install_level(&mut self.secondary_level, self.tier, level)?;
-        self.secondary_chance = self
-            .secondary_chance
-            .saturating_sub(SECONDARY_MOD[usize::from(level)]);
-        Ok(())
-    }
-
     /// Installs an augment of the kinds an insolator has: speed, secondary, null, storage, the
     /// auto transfers, reconfig sides and redstone control. The rest are refused.
     pub fn install_augment(&mut self, augment: Augment) -> Result<(), AugmentError> {
@@ -417,21 +398,15 @@ impl Insolator {
         let mut applies = false;
         for &(effect, level) in &augment.effects {
             match effect {
-                Effect::MachineSpeed => self.install_speed(level)?,
-                Effect::MachineSecondary => self.install_secondary(level)?,
+                Effect::MachineSpeed => check_level(self.speed_level, self.tier, level)?,
+                Effect::MachineSecondary => check_level(self.secondary_level, self.tier, level)?,
                 Effect::EnergyStorage => {
                     if level == 0 || level > MAX_AUGMENT_LEVEL {
                         return Err(AugmentError::NoEffect);
                     }
-                    let grown = self.energy_config.max_energy * STORAGE_MOD[usize::from(level)];
-                    self.energy.capacity_rf = self.energy.capacity_rf.max(grown);
                 }
-                Effect::MachineNull => self.flags.secondary_null = true,
-                Effect::AutoOutput => self.flags.auto_output = true,
-                Effect::AutoInput => self.flags.auto_input = true,
-                Effect::ReconfigSides => self.flags.reconfig_sides = true,
-                Effect::RedstoneControl => self.flags.redstone_control = true,
                 Effect::FurnaceFood => continue,
+                _ => {}
             }
             applies = true;
         }
@@ -439,7 +414,60 @@ impl Insolator {
             return Err(AugmentError::NoEffect);
         }
         self.augments.push(augment);
+        self.recompute();
         Ok(())
+    }
+
+    /// Takes out the last installed augment (so a level chain never breaks) and recomputes the
+    /// rest. None when there is none.
+    pub fn remove_last_augment(&mut self) -> Option<Augment> {
+        let removed = self.augments.pop()?;
+        self.recompute();
+        Some(removed)
+    }
+
+    /// Every effect from the base values and the installed augments; install and removal both end
+    /// here, so they never differ.
+    fn recompute(&mut self) {
+        self.speed_level = 0;
+        self.secondary_level = 0;
+        self.process_mod = 1;
+        self.energy_mod = 1;
+        self.secondary_chance = 100;
+        self.flags = Flags::default();
+        self.energy.capacity_rf = self.energy_config.max_energy;
+        for augment in &self.augments {
+            for &(effect, level) in &augment.effects {
+                if level == 0 {
+                    continue;
+                }
+                let level = level.min(MAX_AUGMENT_LEVEL);
+                let idx = usize::from(level);
+                match effect {
+                    Effect::MachineSpeed => {
+                        self.speed_level = self.speed_level.max(level);
+                        self.process_mod = self.process_mod.max(SPEED_PROCESS_MOD[idx]);
+                        self.energy_mod = self.energy_mod.max(SPEED_ENERGY_MOD[idx]);
+                    }
+                    Effect::MachineSecondary => {
+                        self.secondary_level = self.secondary_level.max(level);
+                        self.secondary_chance =
+                            self.secondary_chance.saturating_sub(SECONDARY_MOD[idx]);
+                    }
+                    Effect::EnergyStorage => {
+                        let grown = self.energy_config.max_energy * STORAGE_MOD[idx];
+                        self.energy.capacity_rf = self.energy.capacity_rf.max(grown);
+                    }
+                    Effect::MachineNull => self.flags.secondary_null = true,
+                    Effect::AutoOutput => self.flags.auto_output = true,
+                    Effect::AutoInput => self.flags.auto_input = true,
+                    Effect::ReconfigSides => self.flags.reconfig_sides = true,
+                    Effect::RedstoneControl => self.flags.redstone_control = true,
+                    Effect::FurnaceFood => {}
+                }
+            }
+        }
+        self.energy.stored_rf = self.energy.stored_rf.min(self.energy.capacity_rf);
     }
 
     /// `getScaledProgress`: `scale` times the share of the process done (0 when idle).

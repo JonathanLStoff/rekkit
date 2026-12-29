@@ -53,7 +53,10 @@ def tank_model(t, colour):
 def write_tank(b, t):
     # BlockTank: no states but the output mode (TileTank.mode, 1 = eject down), shown by the colour.
     spec = dict(hard=HARD[t], res=RES[t], sounds=SPEC_SOUND, template="minecraft:glass", tier=None)
-    gb.write_block_data(b, spec, {"output": {"type": "boolean"}}, {"output": "false"})
+    # Its light follows the fill level (glue/tanks.rs sets the state).
+    gb.write_block_data(b, spec, {"output": {"type": "boolean"}, "light": {"type": "enum", "values": [str(n) for n in range(16)]}},
+                        {"output": "false", "light": "0"},
+                        light={"property": "light", "values": {str(n): n for n in range(16)}})
     path = DATA / NS / "horizon/block" / f"{b}.json"
     g.write(path, {**json.loads(path.read_text(encoding="utf-8")),
                    "shapes": {"properties": ["output"], "values": {"false": [BOX], "true": [BOX]}}})

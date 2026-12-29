@@ -3,5 +3,203 @@
   "name": "Magmatic Florb",
   "java": "ItemFlorb meta 1",
   "max_stack": 16,
-  "sprite": "thermalexpansion/textures/items/florb/FlorbMagmatic.png"
+  "sprite": "thermalexpansion/textures/items/florb/FlorbMagmatic.png",
+  "scenarios": [
+    {
+      "for": [
+        "florb_magmatic"
+      ],
+      "name": "florb_magmatic lands minecraft:lava in the world (2)",
+      "level": 2,
+      "covers": [
+        "right-click launches a florb carrying its fluid"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:florb_magmatic[custom_data={\"thermal_expansion:fluid\":\"minecraft:lava\"}]"
+        },
+        {
+          "use": "thermal_expansion:florb_magmatic[custom_data={\"thermal_expansion:fluid\":\"minecraft:lava\"}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -12,
+            -2,
+            -12,
+            12,
+            6,
+            12,
+            "minecraft:lava",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "florb_magmatic"
+      ],
+      "name": "transposer fills a florb_magmatic with lava and a florb with water, never the other way (2)",
+      "level": 2,
+      "covers": [
+        "holds fluids at 1000 K and hotter"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:transposer{Items:[{Slot:0b,id:\"thermal_expansion:florb_magmatic\",count:1}],fluids:[{Fluid:\"minecraft:lava\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:transposer{Items:[{Slot:0b,id:\"thermal_expansion:florb\",count:1}],fluids:[{Fluid:\"minecraft:lava\",Amount:4000}]}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:transposer{Items:[{Slot:0b,id:\"thermal_expansion:florb\",count:1}],fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:transposer{Items:[{Slot:0b,id:\"thermal_expansion:florb_magmatic\",count:1}],fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+3000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "thermal_expansion:fluid\\W+minecraft:lava"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "Amount\\W+3000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "thermal_expansion:fluid\\W+minecraft:water"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "Amount\\W+4000\\D"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "thermal_expansion:florb",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            6,
+            0,
+            0,
+            "Amount\\W+4000\\D"
+          ]
+        },
+        {
+          "expect_container": [
+            6,
+            0,
+            0,
+            "thermal_expansion:florb_magmatic",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
 }

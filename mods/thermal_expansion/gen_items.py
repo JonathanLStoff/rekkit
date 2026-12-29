@@ -38,6 +38,7 @@ DUSTS = METALS + ["copper", "iron", "gold", "coal", "charcoal", "obsidian", "sul
 GEAR_METALS = METALS + ["copper", "iron", "gold"]
 
 # Harvest levels from BlockOre and BlockStorage (registry.md). Storage meta order is inferred from the metal list.
+ORE_LIGHT = {"silver": 4, "platinum": 4, "mithril": 8}  # BlockOre LIGHT
 ORE_TIER = {"tin": "stone", "mithril": "diamond"}
 STORAGE_TIER = {"tin": "stone", "mithril": "diamond", "enderium": "diamond"}
 # Ore generation from ThermalFoundation-Ores.json: name, block, veins per chunk, vein size, min y, max y.
@@ -102,6 +103,8 @@ def write_items():
         data = {"template": TEMPLATE[kind], "max_stack_size": 64, "rarity": "common"}
         if i == "pyrotheum_dust":
             data["components"] = {"minecraft:cooking_fuel": {"burn_time": 24000, "speed_multiplier": 1.0}}
+        if i == "sulfur_dust":  # TFProps.dropSulfurFireImmune
+            data["components"] = {"minecraft:damage_resistant": {"types": "#minecraft:is_fire"}}
         write(DATA / NS / "horizon/item" / f"{i}.json", data)
         write(ASSETS / "items" / f"{i}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{i}"}})
         write(ASSETS / "models/item" / f"{i}.json", {"parent": "minecraft:item/generated",
@@ -113,6 +116,8 @@ def write_blocks():
     for b in BLOCKS:
         if b.endswith("_ore"):
             props = {"hardness": 3.0, "explosion_resistance": 5.0, "sounds": "minecraft:stone", "requires_tool": True}
+            if ORE_LIGHT.get(b[:-4]):
+                props["light"] = ORE_LIGHT[b[:-4]]
             template = "minecraft:stone"
         else:
             props = {"hardness": 5.0, "explosion_resistance": 10.0, "sounds": "minecraft:iron_block",

@@ -7,5 +7,189 @@
   "gui": null,
   "faces": {
     "all": "thermalfoundation/textures/blocks/fluid/Fluid_Pyrotheum_Still.png"
-  }
+  },
+  "scenarios": [
+    {
+      "for": [
+        "pyrotheum"
+      ],
+      "name": "pyrotheum takes a creeper that enters it (3)",
+      "level": 3,
+      "covers": [
+        "a creeper that enters it blows up (power 6) and is removed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:pyrotheum"
+          ]
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:creeper",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=creeper,distance=..3]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "pyrotheum"
+      ],
+      "name": "pyrotheum gives block light 15 (3)",
+      "level": 3,
+      "covers": [
+        "emits light 15"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:pyrotheum"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "pyrotheum"
+      ],
+      "name": "pyrotheum sets a plank beside it alight (3)",
+      "level": 3,
+      "covers": [
+        "a fire source that sets flammable neighbours alight"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:pyrotheum"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:oak_planks"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
 }

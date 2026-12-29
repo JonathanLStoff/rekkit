@@ -13,6 +13,9 @@ ROOT = Path(__file__).resolve().parents[2]
 MOD = "thermal_expansion"
 CONTRACT = ROOT / "planning" / "mods" / f"{MOD}.contract"
 sys.path.append(str(ROOT / "mods" / "inrustrialcraft_2"))
+import gen_steps  # noqa: E402
+
+gen_steps.MOD = MOD  # a block name without a namespace is this mod's, not InrustrialCraft 2's
 
 
 def write(path, data):
@@ -54,4 +57,5 @@ def report(crafting):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["crafting", "machines"])
+    main(sys.argv[1:] or ["crafting", "machines", "augments", "power", "storage", "generators", "gear", "metals", "networks", "makers", "buttons", "links", "flows", "carried",
+                          "basics", "boosts", "liquids", "linked", "bars", "ranged", "florbs", "lights", "plates"])

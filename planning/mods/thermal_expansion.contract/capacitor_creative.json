@@ -4,5 +4,210 @@
   "java": "ItemCapacitor meta 0",
   "max_stack": 1,
   "sprite": "thermalexpansion/textures/items/capacitor/CapacitorCreative.png",
-  "durability": 1
+  "durability": 1,
+  "scenarios": [
+    {
+      "for": [
+        "capacitor_creative"
+      ],
+      "name": "capacitor_creative turns on with sneak right-click (2)",
+      "level": 2,
+      "covers": [
+        "sneak right-click toggles it; while active and in the hotbar it pushes energy into the held RF item"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:capacitor_creative[custom_data={energy:0,active:0}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "thermal_expansion:capacitor_creative[custom_data={energy:0,active:0}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "active\\W+1\\D"
+        }
+      ]
+    },
+    {
+      "for": [
+        "capacitor_creative"
+      ],
+      "name": "capacitor_creative fills a resonant capacitor each tick (2)",
+      "level": 2,
+      "covers": [
+        "an unlimited RF source: sends 100000 RF per use, stores nothing"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:capacitor_resonant[custom_data={energy:0,active:0}]"
+        },
+        {
+          "command": "item replace entity @s hotbar.8 with thermal_expansion:capacitor_creative[custom_data={energy:0,active:1}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "e0",
+            "regex": "energy\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "e1",
+            "regex": "energy\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$e1 - $e0 >= 32000 * ($t1 - $t0) * 0.9"
+        },
+        {
+          "expect_value": "$e1 - $e0 <= 32000 * ($t1 - $t0) * 1.1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "capacitor_creative"
+      ],
+      "name": "capacitor_creative draws its charge as a bar (2)",
+      "level": 2,
+      "covers": [
+        "stack size 1; its durability bar shows its charge"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:capacitor_creative[custom_data={energy:0,active:0}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "capacitorcreative_none"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s hotbar.4 thermal_expansion:capacitor_creative[minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:capacitor_creative[custom_data={energy:50000,active:0}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "capacitorcreative_half",
+            "diff_from": "capacitorcreative_none",
+            "region": [
+              0.48,
+              0.974,
+              0.52,
+              0.986
+            ],
+            "min_changed": 10
+          }
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:capacitor_creative[custom_data={energy:100000,active:0}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "capacitorcreative_full",
+            "diff_from": "capacitorcreative_half",
+            "region": [
+              0.48,
+              0.974,
+              0.52,
+              0.986
+            ],
+            "min_changed": 10
+          }
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:capacitor_creative[custom_data={energy:100000,active:0}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "capacitorcreative_same",
+            "diff_from": "capacitorcreative_full",
+            "region": [
+              0.48,
+              0.974,
+              0.52,
+              0.986
+            ],
+            "max_changed": 5
+          }
+        }
+      ]
+    }
+  ]
 }

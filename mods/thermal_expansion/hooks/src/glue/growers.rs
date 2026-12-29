@@ -3,9 +3,10 @@
 //! sources around it and takes no power; the insolator takes RF from any side, grows plants from a plant and
 //! a fertilizer, and moves items only through the side states its rules open.
 
+use super::keeps;
+use super::machines;
 use super::screens::{self, Key};
 use super::sides;
-use mod_api::fluid_util::{first_stack_contained, interact_with_fluid_handler};
 use mod_api::*;
 use rekkit_core::fluid::FluidStack;
 use rekkit_core::inventory::ItemStack as Held;
@@ -16,6 +17,7 @@ use rekkit_hooks::rf::{RF, RfReceiver, RfStore};
 use rekkit_hooks::{Entity, Game, Stack, machine};
 use std::cell::Cell;
 use thermal::accumulator::{Accumulator, Surroundings};
+use thermal::augment;
 use thermal::fluid_machine;
 use thermal::insolator::{self, Insolator};
 use thermal::machine::{Step, TickInput, Tier};
@@ -105,34 +107,52 @@ fn insolator_at(host: &mut dyn ServerHost, at: BlockSide) -> Insolator {
 /// The screen's numbers for the accumulator: the tank's fluid code and its height in pixels of 47.
 fn shown_accumulator(machine: &Accumulator) -> Vec<i32> {
     let (code, px) = tank_figures(&machine.tank);
-    vec![code, px]
+    let mut data =
+        super::screens::with_sides(vec![code, px], machine.sides, machine.flags.reconfig_sides);
+    data.push(super::screens::redstone_data(
+        machine.flags.redstone_control,
+        machine.redstone,
+    ));
+    data
 }
 
 /// The screen's numbers for the insolator: energy px (of 48), progress px (of 24), the tank's fluid code
 /// and height px (of 47), and the lock.
 fn shown_insolator(machine: &Insolator) -> Vec<i32> {
     let energy = &machine.energy;
-    let energy_px = match energy.capacity_rf {
-        0 => 0,
-        capacity => energy.stored_rf * 48 / capacity,
-    };
+    let energy_px = super::screens::px(
+        energy.stored_rf,
+        energy.capacity_rf,
+        super::screens::ENERGY_PX,
+    );
     let (code, px) = tank_figures(&machine.tank);
-    vec![
-        energy_px as i32,
-        machine.progress_scaled(24) as i32,
-        code,
-        px,
-        i32::from(machine.locked),
-    ]
+    let mut data = super::screens::with_sides(
+        vec![
+            energy_px,
+            machine.progress_scaled(24) as i32,
+            code,
+            px,
+            i32::from(machine.locked),
+            machine.speed_scaled(16) as i32,
+        ],
+        machine.sides,
+        machine.flags.reconfig_sides,
+    );
+    data.push(super::screens::redstone_data(
+        machine.flags.redstone_control,
+        machine.redstone,
+    ));
+    data
 }
 
 fn tank_figures(tank: &rekkit_core::fluid::FluidTank) -> (i32, i32) {
     let code = tank.fluid_id().map_or(0, fluid_machine::fluid_code);
-    let px = match tank.capacity_mb {
-        0 => 0,
-        capacity => tank.amount_mb() * 47 / capacity,
-    };
-    (code, px as i32)
+    let px = super::screens::px(
+        u64::from(tank.amount_mb()),
+        u64::from(tank.capacity_mb),
+        super::screens::TANK_PX,
+    );
+    (code, px)
 }
 
 /// The water sources (metadata 0) on the six faces of the block.
@@ -195,6 +215,9 @@ fn auto_fluid_output(game: &mut Game, pos: [i32; 3], machine: &mut Accumulator) 
 fn tick_accumulator(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let mut machine = load_accumulator(&entity.nbt);
     auto_fluid_output(game, pos, &mut machine);
+    if !machine.flags.redstone_control {
+        machine.redstone = Default::default();
+    }
     let powered = game.native_neighbor_signal(pos) > 0;
     let time_check = game.game_time() % 8 == 0;
     machine.tick(powered, time_check, surroundings(game, pos));
@@ -319,6 +342,9 @@ fn tick_insolator(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
         (Some(a), Some(b)) => insolator::recipe_for(a, b),
         _ => None,
     };
+    if !machine.flags.redstone_control {
+        machine.redstone = Default::default();
+    }
     let powered = game.native_neighbor_signal(pos) > 0;
     let clock = game.game_time();
     let start_check = clock % 8 == 0;
@@ -482,7 +508,11 @@ impl ResourceHandler<FluidResource> for Tanks {
         if !water {
             return 0;
         }
-        self.own.capacity(host, tank, fluid)
+        let real = match self.kind {
+            Grower::Accumulator => accumulator_at(host, self.at).capacity_mb(),
+            Grower::Insolator => insolator_at(host, self.at).tank.capacity_mb,
+        };
+        self.own.capacity(host, tank, fluid).min(real)
     }
 
     fn insert(
@@ -634,44 +664,43 @@ pub struct GrowerMenu(pub Grower);
 
 #[mod_api::horizon_part]
 impl MenuPart for GrowerMenu {
-    fn menu_screen_click(
-        &self,
-        _: &dyn ClientHost,
-        event: &mut MenuScreenClickEvent<'_>,
-    ) -> Option<i32> {
-        if event.right {
-            return None;
-        }
-        let key = match self.0 {
-            Grower::Accumulator => Key::Accumulator,
-            Grower::Insolator => Key::Insolator,
-        };
-        screens::grower_sheet(key)
-            .choices
-            .iter()
-            .find(|choice| screens::inside(choice.rect, event.at))
-            .map(|choice| choice.id)
-    }
-
     /// Button 0 toggles the insolator's lock: slot 0 takes fertilizer only while it is on.
-    fn menu_button_click(&self, host: &mut dyn ServerHost, event: &mut MenuButtonClickEvent<'_>) {
-        if self.0 != Grower::Insolator || event.context.id != 0 {
+    fn menu_button_click(&self, _: &mut dyn ServerHost, event: &mut MenuButtonClickEvent<'_>) {
+        let id = event.context.id;
+        let face = screens::side_face(id);
+        let redstone = id == screens::REDSTONE_ID;
+        let Some(other) = event.entity.as_deref_mut() else {
             return;
+        };
+        match self.0 {
+            Grower::Accumulator => {
+                let mut machine = load_accumulator(&other.nbt);
+                match face {
+                    Some(face) if machine.flags.reconfig_sides => {
+                        machine.cycle_side(Side::ALL[face]);
+                    }
+                    None if redstone && machine.flags.redstone_control => {
+                        machine.redstone = machine.redstone.next();
+                    }
+                    _ => return,
+                }
+                machine::store(&mut other.nbt, &machine);
+            }
+            Grower::Insolator => {
+                let mut machine = load_insolator(&other.nbt);
+                match face {
+                    Some(face) if machine.flags.reconfig_sides => {
+                        machine.cycle_side(Side::ALL[face]);
+                    }
+                    None if redstone && machine.flags.redstone_control => {
+                        machine.redstone = machine.redstone.next();
+                    }
+                    None if id == 0 => machine.locked = !machine.locked,
+                    _ => return,
+                }
+                machine::store(&mut other.nbt, &machine);
+            }
         }
-        let Some(pos) = event.context.pos else {
-            return;
-        };
-        let Some(player) = host.player(event.context.player) else {
-            return;
-        };
-        let Some(level) = player.level(host) else {
-            return;
-        };
-        Game::at(host, level).native_with_mod_block_entity(pos, |other| {
-            let mut machine = load_insolator(&other.nbt);
-            machine.locked = !machine.locked;
-            machine::store(&mut other.nbt, &machine);
-        });
     }
 }
 
@@ -680,6 +709,21 @@ pub struct GrowerBlock(pub Grower);
 
 #[mod_api::horizon_part]
 impl BlockPart for GrowerBlock {
+    /// `ItemBlockMachine` placement: the placed grower takes the tier of its item.
+    fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
+        let Some(stack) = event.stack else {
+            return;
+        };
+        let kind = self.0;
+        let tier = keeps::tier_of(stack);
+        if let Some(mut game) = Game::new(host) {
+            game.native_with_mod_block_entity(event.pos, |entity| match kind {
+                Grower::Accumulator => machine::store(&mut entity.nbt, &Accumulator::new(tier)),
+                Grower::Insolator => machine::store(&mut entity.nbt, &Insolator::new(tier)),
+            });
+        }
+    }
+
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -696,25 +740,10 @@ impl BlockPart for GrowerBlock {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        let (click, held) = (event.click, event.click.stack?);
-        if click.hand != Hand::Main {
-            return None;
+        if let Some(done) = super::tools::tool_click(host, event.click) {
+            return Some(done);
         }
-        let sneaking = Game::new(host)?
-            .with_player(click.player, Some(held))
-            .is_sneaking();
-        if sneaking {
-            return None;
-        }
-        let hand = ItemPlace::PlayerHand {
-            player: click.player,
-            hand: click.hand,
-        };
-        first_stack_contained(host, &hand)?;
-        let player = host.player(click.player)?;
-        let level = player.level(host)?;
-        interact_with_fluid_handler(host, player, click.hand, level, click.pos, None)
-            .then_some(InteractionResult::Success)
+        super::fluid_machines::bucket_click(host, event)
     }
 
     fn use_without_item(
@@ -722,6 +751,27 @@ impl BlockPart for GrowerBlock {
         host: &mut dyn ServerHost,
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
+        let grower = self.0;
+        if let Some(done) = machines::take_augment(host, event, |game, pos| {
+            let removed = match grower {
+                Grower::Accumulator => game.native_with_mod_block_entity(pos, |other| {
+                    let mut machine = load_accumulator(&other.nbt);
+                    let removed = machine.remove_last_augment();
+                    machine::store(&mut other.nbt, &machine);
+                    removed
+                })??,
+                Grower::Insolator => game.native_with_mod_block_entity(pos, |other| {
+                    let mut machine = load_insolator(&other.nbt);
+                    let removed = machine.remove_last_augment();
+                    machine::store(&mut other.nbt, &machine);
+                    removed
+                })??,
+            };
+            let name = augment::machine_item(&removed)?.to_string();
+            Some((name, augment::machine_drop(&removed).is_some()))
+        }) {
+            return Some(done);
+        }
         let player = host.player(event.click.player)?;
         let level = player.level(host)?;
         if Game::at(host, level)
@@ -738,6 +788,36 @@ impl BlockPart for GrowerBlock {
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for GrowerBlock {
+    /// The broken grower drops one item of its tier, and the augments it holds, one item each (the
+    /// block's loot table is empty). The engine drops its slots' items itself.
+    fn pre_remove_side_effects(
+        &self,
+        host: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        if host.is_client_side() {
+            return;
+        }
+        let (name, tier, augments) = match self.0 {
+            Grower::Accumulator => {
+                let machine = load_accumulator(&event.entity.nbt);
+                ("accumulator", machine.tier(), machine.augments)
+            }
+            Grower::Insolator => {
+                let machine = load_insolator(&event.entity.nbt);
+                ("insolator", machine.tier(), machine.augments)
+            }
+        };
+        if let Some(stack) = machines::machine_item(name, tier) {
+            event.drops.push(stack);
+        }
+        for installed in &augments {
+            if let Some(stack) = augment::machine_drop(installed).and_then(machines::drop_of) {
+                event.drops.push(stack);
+            }
+        }
+    }
+
     fn block_entity_ticks(&self, _: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
         event.ticks = true;
     }
@@ -764,6 +844,24 @@ impl BlockEntityPart for GrowerBlock {
         Some(screens::screen(screens::grower_sheet(self.key())))
     }
 
+    /// The engine gives a press on a block's own screen to the block, and the button to the menu.
+    fn screen_click(&self, _: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
+        if event.right {
+            return None;
+        }
+        let key = match self.0 {
+            Grower::Accumulator => Key::Accumulator,
+            Grower::Insolator => Key::Insolator,
+        };
+        screens::grower_sheet(key)
+            .choices
+            .iter()
+            .find(|choice| screens::inside(choice.rect, event.at))
+            .map(|choice| choice.id)
+            .or_else(|| screens::side_click(event.at))
+            .or_else(|| screens::redstone_click(event.at))
+    }
+
     fn screen_draw_v2(&self, _: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
         screens::draw(screens::grower_sheet(self.key()), event);
     }
@@ -788,6 +886,7 @@ impl GrowerBlock {
 
 pub fn register(r: &mut dyn Registrar) {
     for (name, kind) in NAMES {
+        machines::droppable(r, name);
         let entity = r.block_entity_type(name).blocks(&[name]).build();
         if let Err(error) = r.block_entity_part(&entity, GrowerBlock(kind)) {
             log::error!("thermal_expansion:{name}: {error:?}");
@@ -819,8 +918,9 @@ pub fn register(r: &mut dyn Registrar) {
         );
         r.menu_part(&menu, GrowerMenu(kind));
         let mb = match kind {
-            Grower::Accumulator => Accumulator::new(Tier::Basic).capacity_mb(),
-            Grower::Insolator => Insolator::new(Tier::Basic).tank.capacity_mb,
+            // One block serves every tier: the engine's tank takes the largest, each machine caps its own.
+            Grower::Accumulator => Accumulator::new(Tier::Resonant).capacity_mb(),
+            Grower::Insolator => Insolator::new(Tier::Resonant).tank.capacity_mb,
         };
         let mut own = ModFluidTanks::default();
         own.tanks = vec![mb as i32];

@@ -7,5 +7,148 @@
   "gui": null,
   "faces": {
     "all": "thermalfoundation/textures/blocks/ore/Ore_Lead.png"
-  }
+  },
+  "scenarios": [
+    {
+      "for": [
+        "lead_ore"
+      ],
+      "name": "lead_ore smelts into lead_ingot in a furnace (3)",
+      "level": 3,
+      "covers": [
+        "smelts to a lead ingot in a furnace (0.8 xp)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:furnace{Items:[{Slot:0b,id:\"thermal_expansion:lead_ore\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 240
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:lead_ingot",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lead_ore"
+      ],
+      "name": "lead_ore: mined with a pickaxe of harvest level 2 or better (2)",
+      "level": 2,
+      "covers": [
+        "mined with a pickaxe of harvest level 2 or better"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..8]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:lead_ore"
+          ]
+        },
+        {
+          "hold": "minecraft:stone_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"thermal_expansion:lead_ore\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* thermal_expansion:lead_ore"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:lead_ore"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thermal_expansion:lead_ore",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
 }

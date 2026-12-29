@@ -4,5 +4,150 @@
   "java": "ItemWrenchBattle (Invar tool material)",
   "max_stack": 1,
   "sprite": "thermalexpansion/textures/items/tool/BattleWrench.png",
-  "durability": 450
+  "durability": 450,
+  "scenarios": [
+    {
+      "for": [
+        "battle_wrench"
+      ],
+      "name": "hand craft: battle_wrench, crafted from invar ingots, an invar gear and a wrench (2)",
+      "level": 2,
+      "covers": [
+        "crafted from invar ingots, an invar gear and a wrench"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_expansion:invar_ingot\",count:1},{Slot:2b,id:\"thermal_expansion:invar_ingot\",count:1},{Slot:4b,id:\"thermal_expansion:invar_gear\",count:1},{Slot:7b,id:\"thermal_expansion:wrench\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:battle_wrench",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "battle_wrench"
+      ],
+      "name": "battle_wrench turns a furnace's facing (2)",
+      "level": 2,
+      "covers": [
+        "right-click on a block works like the wrench"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:furnace[facing=north]"
+          ]
+        },
+        {
+          "use": "thermal_expansion:battle_wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thermal_expansion:furnace\\[.*facing=(?!north)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "battle_wrench"
+      ],
+      "name": "battle_wrench hit wears it and turns the one hit (2)",
+      "level": 2,
+      "covers": [
+        "hitting an entity costs 1 durability and turns the attacker 90 degrees"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Rotation:[0f,0f]}"
+        },
+        {
+          "hold": "thermal_expansion:battle_wrench"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "attack": "minecraft:pig"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "damage\\W+1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:pig,limit=1,sort=nearest] Rotation[0]"
+          ],
+          "expect": "90\\.0f"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
 }

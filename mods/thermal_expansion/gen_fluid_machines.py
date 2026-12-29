@@ -78,6 +78,7 @@ def write_tesseract():
     # SkyEnder (active). The frame's inner walls are not modelled.
     spec = dict(hard=15.0, res=2000, sounds="minecraft:stone", template="minecraft:iron_block", tier=None)
     gb.write_block_data("tesseract", spec, {"active": {"type": "boolean"}}, {"active": "false"})
+    gb.write_no_loot("tesseract")  # its glue drops it (pre_remove_side_effects in glue/tesseracts.rs)
     gb.copy_block_tex("tesseract/Tesseract.png", "tesseract")
     gb.copy_block_tex("tesseract/Tesseract_Active.png", "tesseract_active")
     copy_tf_tex("fluid/Fluid_Ender_Still.png", "tesseract_centre")
@@ -132,7 +133,7 @@ def merge_shared(ids):
 # Slots each fluid machine holds (fluid_machines.rs `spec.slot_count`, fluid_machine.rs FluidSpec). Data ints
 # synced: fluid_machines.rs `shown` (energy, progress, two tanks of code and height, selection, mode).
 FLUID_SLOTS = {"crucible": 2, "transposer": 4, "precipitator": 2, "extruder": 2, "charger": 4}
-FLUID_DATA_SLOTS = 8
+FLUID_DATA_SLOTS = 16
 GUI = g.ROOT / "assets/extracted/thermalexpansion/textures/gui/machine"
 GUI_SRC = {"crucible": "Crucible.png", "transposer": "Transposer.png", "precipitator": "Precipitator.png",
            "extruder": "Extruder.png", "charger": "Charger.png"}

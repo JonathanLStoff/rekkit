@@ -4,5 +4,163 @@
   "java": "Equipment Platinum (armor.legs)",
   "max_stack": 1,
   "sprite": "thermalfoundation/textures/items/armor/platinum/PlatinumLegs.png",
-  "durability": 600
+  "durability": 600,
+  "scenarios": [
+    {
+      "for": [
+        "platinum_legs"
+      ],
+      "name": "platinum_legs has 600 durability and 6 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 40; damage reduction 6"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:platinum_legs",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 600\\b"
+        },
+        {
+          "equip": "thermal_expansion:platinum_legs",
+          "slot": "legs"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 6"
+        }
+      ]
+    },
+    {
+      "for": [
+        "platinum_legs"
+      ],
+      "name": "hand craft: platinum_legs, crafted from 7 platinum ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 7 platinum ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:1b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:2b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:5b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:6b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:8b,id:\"thermal_expansion:platinum_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:platinum_legs",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "platinum_legs"
+      ],
+      "name": "platinum_legs has enchantability 9 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 9"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:platinum_legs",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:platinum_legs",
+          "slot": "legs"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.legs thermal_expansion:platinum_legs[minecraft:enchantable={value:9}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "platinum_legs"
+      ],
+      "name": "platinum_legs gives knockback resistance and lower movement speed when worn (2)",
+      "level": 2,
+      "covers": [
+        "knockback resistance and movement speed -0.08 when worn"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:platinum_legs",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:platinum_legs",
+          "slot": "legs"
+        },
+        {
+          "attribute": "minecraft:knockback_resistance",
+          "target": "@s",
+          "save": "kb"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@s",
+          "save": "speed"
+        },
+        {
+          "expect_value": "$kb > 0"
+        },
+        {
+          "expect_value": "$speed < 0.1"
+        }
+      ]
+    }
+  ]
 }

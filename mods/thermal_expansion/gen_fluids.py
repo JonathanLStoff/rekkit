@@ -68,7 +68,7 @@ def write_tags():
     for name, (_, _, bucket) in FLUIDS.items():
         values = [ours(name)]
         if name == "steam":
-            values.append({"id": "railcraft:steam", "required": False})  # Railcraft's steam, shared as c:steam
+            values.append({"id": "rustyrails:steam", "required": False})  # RustyRails's steam, shared as c:steam
         g.write(DATA / "c/tags/fluid" / f"{name}.json", {"values": values})
         if bucket:
             g.write(DATA / "c/tags/item/buckets" / f"{name}.json", {"values": [ours(f"{name}_bucket")]})

@@ -4,6 +4,7 @@
 //! is lost or doubled. A florb thrown places one source block of its fluid where it lands.
 
 use mod_api::*;
+use rekkit_hooks::page::Page;
 use rekkit_hooks::{Game, Stack, bridge};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -14,11 +15,16 @@ use thermal::carried::{self, Tier};
 const KEY: &str = "thermal_expansion:satchel";
 /// The custom data key a florb keeps its fluid under.
 const FLUID: &str = "thermal_expansion:fluid";
-/// The satchel's menu for its tier: a menu's slot count is fixed, so each count has its own file
-/// (`horizon/menu/satchel_N.json`). Creative has one slot and no menu.
-fn menu_id(tier: Tier) -> String {
-    format!("thermal_expansion:satchel_{}", tier.slots())
+/// The custom data keys of a satchel's owner: the owner's uuid and name. Both empty when unsecured.
+const OWNER: &str = "owner";
+const OWNER_NAME: &str = "owner_name";
+/// The menu for a slot count: a menu's slot count is fixed, so each count has its own file
+/// (`horizon/menu/satchel_N.json`).
+fn menu_id(slots: usize) -> String {
+    format!("thermal_expansion:satchel_{slots}")
 }
+/// The holding enchantment, as the engine names it.
+const HOLDING: &str = "thermal_expansion:holding";
 const TITLE: &str = "Satchel";
 const AIR: &str = "minecraft:air";
 const PICKUP: i32 = 0;
@@ -92,9 +98,67 @@ fn pack(game: &Game, held: &ItemStack, contents: &[Option<Stack>]) -> Option<Ite
         })
         .collect();
     let json = ::serde_json::to_string(&saved).ok()?;
+    tag(game, held, &HashMap::from([(KEY.into(), json)]))
+}
+
+/// The satchel `held` with `entries` written into its custom data; its other entries (contents, owner) stay.
+fn tag(game: &Game, held: &ItemStack, entries: &HashMap<String, String>) -> Option<ItemStack> {
     let mut stack = game.engine(&game.stack(held))?;
-    bridge::set_custom_data(&mut stack, &HashMap::from([(KEY.into(), json)]), None);
+    bridge::set_custom_data(&mut stack, entries, None);
     Some(stack)
+}
+
+/// The satchel's owner as (uuid text, name). None when unsecured.
+fn owner_of(held: &ItemStack) -> Option<(String, String)> {
+    let mut data = bridge::custom_data(held);
+    let owner = data.remove(OWNER).filter(|owner| !owner.is_empty())?;
+    Some((owner, data.remove(OWNER_NAME).unwrap_or_default()))
+}
+
+/// Says `line` in chat to `uuid`.
+fn tell(host: &mut dyn ServerHost, uuid: u128, line: &str) {
+    if let Some(player) = host.player(uuid) {
+        let _ = player.tell(host, Text::literal(line));
+    }
+}
+
+/// A sneak right click on the satchel in `hand`: an unsecured one becomes the player's, the owner's own
+/// becomes unsecured, and anyone else's is refused.
+fn secure(game: &mut Game, place: &ItemPlace, held: &ItemStack, uuid: u128) {
+    let me = uuid.to_string();
+    let name = match game.host.player(uuid) {
+        Some(player) => player.name(&*game.host).unwrap_or_default(),
+        None => String::new(),
+    };
+    let (entries, line) = match owner_of(held) {
+        None => (
+            HashMap::from([(OWNER.to_string(), me), (OWNER_NAME.to_string(), name)]),
+            "Satchel secured to you.".to_string(),
+        ),
+        Some((owner, _)) if owner == me => (
+            HashMap::from([
+                (OWNER.to_string(), String::new()),
+                (OWNER_NAME.to_string(), String::new()),
+            ]),
+            "Satchel unsecured.".to_string(),
+        ),
+        Some((_, owner_name)) => {
+            return tell(
+                &mut *game.host,
+                uuid,
+                &format!("Satchel belongs to {owner_name}."),
+            );
+        }
+    };
+    let Some(new) = tag(game, held, &entries) else {
+        return;
+    };
+    let committed = game
+        .host
+        .transaction(|host, tx| set(host, tx, place, Some(held), Some(&new)));
+    if committed.is_ok() {
+        tell(&mut *game.host, uuid, &line);
+    }
 }
 
 /// The engine form of a slot's stack: None for an empty slot, None overall when it cannot be made.
@@ -202,6 +266,14 @@ fn set(
     if place.stack(host).as_ref() != old {
         return Err(());
     }
+    // Not an extract and insert: those leave a creative player's hand as it was.
+    if let (Some(old), Some(new)) = (old, new)
+        && old.item() == new.item()
+        && old.count() == new.count()
+    {
+        let edited = place.edit(host, tx, |stack| *stack = new.clone());
+        return edited.then_some(()).ok_or(());
+    }
     if let Some(old) = old
         && place.extract(host, tx, &ItemResource::of(old), old.count()) != old.count()
     {
@@ -246,7 +318,7 @@ fn open(host: &mut dyn ServerHost, uuid: u128, hand: Hand) {
     let Some(player) = host.player(uuid) else {
         return;
     };
-    let Some(game) = Game::new(host).map(|game| game.with_player(uuid, None)) else {
+    let Some(mut game) = Game::new(host).map(|game| game.with_player(uuid, None)) else {
         return;
     };
     let place = ItemPlace::PlayerHand { player: uuid, hand };
@@ -256,10 +328,23 @@ fn open(host: &mut dyn ServerHost, uuid: u128, hand: Hand) {
     let Some(tier) = tier_of_item(&game, &held) else {
         return;
     };
-    let Some(contents) = load(&game, &held, tier.slots()) else {
+    if game.is_sneaking() {
+        return secure(&mut game, &place, &held, uuid);
+    }
+    if let Some((owner, owner_name)) = owner_of(&held)
+        && owner != uuid.to_string()
+    {
+        return tell(
+            &mut *game.host,
+            uuid,
+            &format!("Satchel belongs to {owner_name}."),
+        );
+    }
+    let slots = tier.slots(holding_of(&held));
+    let Some(contents) = load(&game, &held, slots) else {
         return;
     };
-    let wanted = menu_id(tier);
+    let wanted = menu_id(slots);
     let Some(menu) = game
         .host
         .menu_keys()
@@ -293,6 +378,71 @@ fn tier_of_item(game: &Game, held: &ItemStack) -> Option<Tier> {
     carried::tier_of(&game.item_id(held.item()))
 }
 
+/// The holding enchantment's level on a satchel; 0 for none.
+fn holding_of(held: &ItemStack) -> i32 {
+    held.enchantments()
+        .iter()
+        .find(|(id, _)| id == HOLDING)
+        .map_or(0, |(_, level)| i32::try_from(*level).unwrap_or(0))
+}
+
+/// A place, what it held and what it is to hold.
+type Edit = (ItemPlace, Option<ItemStack>, Option<ItemStack>);
+
+/// What a click on slot `index` of the player's own part of a carried item's window changes: that
+/// slot and the cursor. None when it changes nothing, on `held` itself (the item the window is of,
+/// which never moves) and on an item `allowed` refuses.
+pub(super) fn slot_edits(
+    game: &mut Game,
+    uuid: u128,
+    cursor: ItemPlace,
+    index: usize,
+    right: bool,
+    held: &ItemStack,
+    allowed: impl Fn(&str) -> bool,
+) -> Option<Vec<Edit>> {
+    let there_place = ItemPlace::PlayerSlot {
+        player: uuid,
+        slot: inventory_slot(index)?,
+    };
+    let cursor_raw = cursor.stack(&mut *game.host);
+    let there_raw = there_place.stack(&mut *game.host);
+    if there_raw.as_ref() == Some(held) {
+        return None;
+    }
+    let mut cursor_now = cursor_raw.as_ref().map(|stack| game.stack(stack));
+    let mut there = there_raw.as_ref().map(|stack| game.stack(stack));
+    if there.as_ref().is_some_and(|stack| !allowed(&stack.item)) {
+        return None;
+    }
+    let most = cursor_now
+        .as_ref()
+        .or(there.as_ref())
+        .and_then(|stack| game.key(&stack.item))
+        .and_then(|key| game.host.max_stack_size(key))
+        .unwrap_or(64);
+    if !trade(&mut there, &mut cursor_now, right, most) {
+        return None;
+    }
+    let there_new = raw(game, &there)?;
+    let cursor_new = raw(game, &cursor_now)?;
+    Some(vec![
+        (there_place, there_raw, there_new),
+        (cursor, cursor_raw, cursor_new),
+    ])
+}
+
+/// Makes every edit, or none when a place no longer holds what it did.
+pub(super) fn commit(game: &mut Game, edits: &[Edit]) -> bool {
+    game.host
+        .transaction(|host, tx| {
+            edits
+                .iter()
+                .try_for_each(|(place, old, new)| set(host, tx, place, old.as_ref(), new.as_ref()))
+        })
+        .is_ok()
+}
+
 /// A click in a satchel's window: only PICKUP with button 0 or 1. The satchel in use never moves:
 /// its own slot is refused, and so is any click that would take it onto the cursor.
 pub fn clicked(
@@ -315,7 +465,7 @@ pub fn clicked(
     let Some(menu) = host.menu(uuid, window) else {
         return;
     };
-    let Some(game) = Game::new(host).map(|game| game.with_player(uuid, None)) else {
+    let Some(mut game) = Game::new(host).map(|game| game.with_player(uuid, None)) else {
         return;
     };
     let place = ItemPlace::PlayerHand { player: uuid, hand };
@@ -325,7 +475,8 @@ pub fn clicked(
     let Some(tier) = tier_of_item(&game, &held) else {
         return;
     };
-    let Some(mut contents) = load(&game, &held, tier.slots()) else {
+    let slots = tier.slots(holding_of(&held));
+    let Some(mut contents) = load(&game, &held, slots) else {
         return;
     };
     let cursor = menu.cursor();
@@ -336,7 +487,7 @@ pub fn clicked(
     }
     let right = button == 1;
     let mut edits = Vec::new();
-    if slot < tier.slots() {
+    if slot < slots {
         // A satchel never takes a satchel.
         if let Some(item) = &cursor_now
             && !carried::accepts(&item.item)
@@ -357,38 +508,21 @@ pub fn clicked(
         };
         edits.push((cursor, cursor_raw, cursor_new));
     } else {
-        let Some(index) = slot.checked_sub(tier.slots()).and_then(inventory_slot) else {
+        let Some(index) = slot.checked_sub(slots) else {
             return;
         };
-        let there_place = ItemPlace::PlayerSlot {
-            player: uuid,
-            slot: index,
-        };
-        let there_raw = there_place.stack(&mut *game.host);
-        if there_raw.as_ref() == Some(&held) {
-            return;
-        }
-        let mut there = there_raw.as_ref().map(|stack| game.stack(stack));
-        if let Some(item) = &there
-            && !carried::accepts(&item.item)
-        {
-            return;
-        }
-        let most = cursor_now
-            .as_ref()
-            .or(there.as_ref())
-            .and_then(|stack| game.key(&stack.item))
-            .and_then(|key| game.host.max_stack_size(key))
-            .unwrap_or(64);
-        if !trade(&mut there, &mut cursor_now, right, most) {
-            return;
-        }
-        let (Some(there_new), Some(cursor_new)) = (raw(&game, &there), raw(&game, &cursor_now))
-        else {
+        let Some(moved) = slot_edits(
+            &mut game,
+            uuid,
+            cursor,
+            index,
+            right,
+            &held,
+            carried::accepts,
+        ) else {
             return;
         };
-        edits.push((there_place, there_raw, there_new));
-        edits.push((cursor, cursor_raw, cursor_new));
+        edits = moved;
     }
     let Some(new_held) = pack(&game, &held, &contents) else {
         return;
@@ -396,12 +530,7 @@ pub fn clicked(
     // The satchel is saved first: its set re-checks that the hand still holds this stack.
     let mut writes = vec![(place, Some(held.clone()), Some(new_held))];
     writes.extend(edits);
-    let committed = game.host.transaction(|host, tx| {
-        writes
-            .iter()
-            .try_for_each(|(place, old, new)| set(host, tx, place, old.as_ref(), new.as_ref()))
-    });
-    if committed.is_err() {
+    if !commit(&mut game, &writes) {
         return;
     }
     let items = pictures(&game, &contents);
@@ -515,7 +644,12 @@ fn throw(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> bool {
     true
 }
 
-struct SatchelMenu;
+/// The menu of this many slots, laid out as a chest of 9 a row.
+struct SatchelMenu(usize);
+
+const CHEST: &str = "minecraft:gui/container/generic_54";
+/// The rows the chest sheet draws.
+const SHEET_ROWS: usize = 6;
 
 #[mod_api::horizon_part]
 impl MenuPart for SatchelMenu {
@@ -524,6 +658,31 @@ impl MenuPart for SatchelMenu {
         if event.container == MenuContainer::Main {
             event.may_place = false;
         }
+    }
+
+    // Without a screen the client lists none of the menu's slots.
+    fn menu_screen(&self, _: &dyn ClientHost, _: &mut MenuScreenEvent<'_>) -> Option<Screen> {
+        let rows = self.0.div_ceil(9) as f32;
+        Some(Screen {
+            width: 176.0,
+            height: 114.0 + 18.0 * rows,
+            slots: (0..self.0)
+                .map(|i| Some([8.0 + 18.0 * (i % 9) as f32, 18.0 + 18.0 * (i / 9) as f32]))
+                .collect(),
+            inventory_x: 8.0,
+            inventory_y: 31.0 + 18.0 * rows,
+            ..Screen::default()
+        })
+    }
+
+    // shortcut: the 1-slot creative satchel shows a row of 9 squares; draw its own sheet if it matters.
+    fn menu_screen_draw(&self, _: &dyn ClientHost, event: &mut MenuScreenDrawEvent<'_>) {
+        let rows = self.0.div_ceil(9);
+        let shown = 17.0 + 18.0 * rows.min(SHEET_ROWS) as f32;
+        let mut page = Page::new(event.draw, event.origin, CHEST, [176.0, shown]);
+        let extra = 18.0 * rows.saturating_sub(SHEET_ROWS) as f32;
+        page.part([0.0, shown], [0.0, 17.0], [176.0, extra]);
+        page.part([0.0, shown + extra], [0.0, 126.0], [176.0, 96.0]);
     }
 }
 
@@ -555,13 +714,8 @@ impl ItemPart for FlorbItem {
 }
 
 pub fn register(r: &mut dyn Registrar) {
-    for tier in [
-        Tier::Basic,
-        Tier::Hardened,
-        Tier::Reinforced,
-        Tier::Resonant,
-    ] {
-        r.menu_part(&menu_id(tier), SatchelMenu);
+    for slots in carried::MENU_SIZES {
+        r.menu_part(&menu_id(slots), SatchelMenu(slots));
     }
     for name in [
         "satchel_creative",
@@ -574,7 +728,10 @@ pub fn register(r: &mut dyn Registrar) {
         r.item_part(item, SatchelItem);
     }
     for name in ["florb", "florb_magmatic"] {
-        let item = r.item_key(&format!("thermal_expansion:{name}"));
+        let id = format!("thermal_expansion:{name}");
+        let item = r.item_key(&id);
+        // The creative tab's florbs are built by key.
+        rekkit_hooks::game::remember(&id, item);
         r.item_part(item, FlorbItem);
     }
 }

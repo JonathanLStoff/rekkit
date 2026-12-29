@@ -93,16 +93,21 @@ const REACTANT_FLUIDS: &[(&str, u64)] = &[
 ];
 const COOLANTS: &[(&str, u64)] = &[("water", 20_000), ("cryotheum", 200_000), ("ice", 100_000)];
 
+/// A fluid's name without its mod: a saved tank and a pipe give `thermal_expansion:coal`.
+fn bare(name: &str) -> &str {
+    name.rsplit(':').next().unwrap_or(name)
+}
+
 /// Value of `name` in a table, 0 when absent.
 pub fn table_rf(table: &[(&str, u64)], name: &str) -> u64 {
     table
         .iter()
-        .find(|(n, _)| *n == name)
+        .find(|(n, _)| *n == name || *n == bare(name))
         .map_or(0, |(_, v)| *v)
 }
 
 fn in_table(table: &[(&str, u64)], name: &str) -> bool {
-    table.iter().any(|(n, _)| *n == name)
+    table.iter().any(|(n, _)| *n == name || *n == bare(name))
 }
 
 fn to_i(v: u64) -> i64 {
@@ -409,26 +414,57 @@ impl Dynamo {
                 return Err(AugmentError::ChainBroken);
             }
         }
+        self.augments.push(DynamoAugment { effects });
+        self.recompute();
+        Ok(())
+    }
+
+    /// Takes out the last installed augment (so a level chain never breaks) and recomputes the
+    /// rest. None when there is none.
+    pub fn remove_last_augment(&mut self) -> Option<DynamoAugment> {
+        let removed = self.augments.pop()?;
+        self.recompute();
+        Some(removed)
+    }
+
+    /// Sets the augment list an item kept (`set_placed_by`) and recomputes the effects from it.
+    pub fn restore_augments(&mut self, augments: Vec<DynamoAugment>) {
+        self.augments = augments;
+        self.recompute();
+    }
+
+    /// Every effect from the base values and the installed augments; install and removal both end
+    /// here, so they never differ.
+    fn recompute(&mut self) {
         let max_power = energy_config(self.kind.spec().base_power).max_power;
-        for &(effect, level) in &effects {
-            let i = usize::from(level);
-            match effect {
-                DynamoEffect::Efficiency => {
-                    self.fuel_mod = self.fuel_mod.saturating_add(EFFICIENCY_MOD[i]);
+        self.fuel_mod = 100;
+        self.energy_mod = 1;
+        self.energy.max_extract_rf = max_power;
+        self.coil_duct = false;
+        self.throttle = false;
+        self.redstone_augment = false;
+        for augment in &self.augments {
+            for &(effect, level) in &augment.effects {
+                let i = usize::from(level);
+                match effect {
+                    DynamoEffect::Efficiency => {
+                        self.fuel_mod = self.fuel_mod.saturating_add(EFFICIENCY_MOD[i]);
+                    }
+                    DynamoEffect::Output => {
+                        self.energy_mod = self.energy_mod.max(OUTPUT_MOD[i]);
+                        let transfer = max_power.saturating_mul(2).saturating_mul(OUTPUT_MOD[i]);
+                        self.energy.max_extract_rf = self.energy.max_extract_rf.max(transfer);
+                        self.fuel_mod = self.fuel_mod.saturating_sub(OUTPUT_EFFICIENCY_MOD[i]);
+                    }
+                    DynamoEffect::CoilDuct => self.coil_duct = true,
+                    DynamoEffect::Throttle => self.throttle = true,
+                    DynamoEffect::RedstoneControl => self.redstone_augment = true,
                 }
-                DynamoEffect::Output => {
-                    self.energy_mod = self.energy_mod.max(OUTPUT_MOD[i]);
-                    let transfer = max_power.saturating_mul(2).saturating_mul(OUTPUT_MOD[i]);
-                    self.energy.max_extract_rf = self.energy.max_extract_rf.max(transfer);
-                    self.fuel_mod = self.fuel_mod.saturating_sub(OUTPUT_EFFICIENCY_MOD[i]);
-                }
-                DynamoEffect::CoilDuct => self.coil_duct = true,
-                DynamoEffect::Throttle => self.throttle = true,
-                DynamoEffect::RedstoneControl => self.redstone_augment = true,
             }
         }
-        self.augments.push(DynamoAugment { effects });
-        Ok(())
+        if !self.redstone_augment {
+            self.redstone = Redstone::Disabled;
+        }
     }
 
     fn tank_mb(&self, tank: usize) -> u64 {

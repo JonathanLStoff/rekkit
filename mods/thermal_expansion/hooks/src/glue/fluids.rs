@@ -8,7 +8,8 @@
 use mod_api::*;
 use rekkit_hooks::Game;
 use thermal::fluid_effect::{
-    Fluid, cryotheum_damage, fluid_of_block, motion_in, potions, redstone_power, teleport_target,
+    Fluid, cryotheum_damage, fluid_of_block, is_stone_like, motion_in, potions, redstone_power,
+    teleport_target,
 };
 
 pub fn register(r: &mut dyn Registrar) {
@@ -16,6 +17,119 @@ pub fn register(r: &mut dyn Registrar) {
     for name in ["thermal_expansion:redstone", "thermal_expansion:mana"] {
         let key = r.block_key(name);
         r.block_part(key, FluidSignal);
+    }
+    for name in ["thermal_expansion:pyrotheum", "thermal_expansion:coal"] {
+        let key = r.block_key(name);
+        r.block_part(key, FireSource);
+    }
+    let petrotheum = r.block_key("thermal_expansion:petrotheum");
+    r.block_part(petrotheum, Petrotheum);
+}
+
+/// Pyrotheum and coal are fire sources that set flammable neighbours alight. Coal also burns
+/// (`BlockFluidCoal`: flammability 25, fire spread 300), which the engine reads from `fire_odds`
+/// as (ignite, burn). A fluid block gets no random tick, so they act when placed or disturbed.
+struct FireSource;
+
+#[mod_api::horizon_part]
+impl BlockPart for FireSource {
+    fn is_fire_source(&self, _: &dyn LevelHost, _: &mut IsFireSourceEvent) -> Option<bool> {
+        Some(true)
+    }
+
+    fn fire_odds(&self, level: &dyn LevelHost, event: &mut FireOddsEvent) -> Option<(i32, i32)> {
+        let coal = level
+            .state_block(event.state)
+            .is_some_and(|id| id == "thermal_expansion:coal");
+        coal.then_some((25, 300))
+    }
+
+    fn on_place(&self, level: &mut dyn LevelWriteHost, event: &mut OnPlaceEvent) -> Flow {
+        ignite(level, event.pos);
+        Flow::Continue
+    }
+
+    fn neighbor_changed_v2(
+        &self,
+        level: &mut dyn LevelWriteHost,
+        event: &mut NeighborChangedV2Event,
+    ) {
+        ignite(level, event.pos);
+    }
+}
+
+/// shortcut: the engine has no flammability query, so the wooden, wool and leaf blocks by name;
+/// upgrade when one exists.
+fn flammable(block: &str) -> bool {
+    !block.contains("crimson")
+        && !block.contains("warped")
+        && ["_planks", "_log", "_wood", "_wool", "_leaves"]
+            .iter()
+            .any(|end| block.ends_with(end))
+}
+
+fn ignite(level: &mut dyn LevelWriteHost, pos: BlockPos) {
+    let BlockPos { x, y, z } = pos;
+    let Some(fire) = level.block_state_id("minecraft:fire") else {
+        return;
+    };
+    for at in [
+        [x + 1, y, z],
+        [x - 1, y, z],
+        [x, y + 1, z],
+        [x, y - 1, z],
+        [x, y, z + 1],
+        [x, y, z - 1],
+    ] {
+        let Some(state) = level.block_state(at) else {
+            continue;
+        };
+        if level.state_block(state).is_some_and(flammable) {
+            level.set_block(
+                at,
+                fire,
+                BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS,
+            );
+        }
+    }
+}
+
+/// Petrotheum turns a stone-like block on its four sides into gravel, when placed or disturbed
+/// (a fluid block gets no random tick).
+struct Petrotheum;
+
+#[mod_api::horizon_part]
+impl BlockPart for Petrotheum {
+    fn on_place(&self, level: &mut dyn LevelWriteHost, event: &mut OnPlaceEvent) -> Flow {
+        crumble(level, event.pos);
+        Flow::Continue
+    }
+
+    fn neighbor_changed_v2(
+        &self,
+        level: &mut dyn LevelWriteHost,
+        event: &mut NeighborChangedV2Event,
+    ) {
+        crumble(level, event.pos);
+    }
+}
+
+fn crumble(level: &mut dyn LevelWriteHost, pos: BlockPos) {
+    let BlockPos { x, y, z } = pos;
+    let Some(gravel) = level.block_state_id("minecraft:gravel") else {
+        return;
+    };
+    for at in [[x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1]] {
+        let Some(state) = level.block_state(at) else {
+            continue;
+        };
+        if level.state_block(state).is_some_and(is_stone_like) {
+            level.set_block(
+                at,
+                gravel,
+                BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS,
+            );
+        }
     }
 }
 
@@ -75,6 +189,19 @@ pub fn entity_tick(host: &mut dyn ServerHost, entity: u32) {
         && let Some(next) = motion_in(fluid, motion)
     {
         let _ = handle.set_velocity(game.host, next);
+        // A fast fall in glowstone or aerotheum also loses fall distance, down to 20 at most.
+        let kept = match fluid {
+            Fluid::Glowstone => Some(0.95),
+            Fluid::Aerotheum => Some(0.5),
+            _ => None,
+        };
+        if let Some(kept) = kept
+            && motion[1] < -0.2
+            && let Some(fallen) = handle.fall_distance(&*game.host)
+        {
+            let fallen = if fallen > 20.0 { 20.0 } else { fallen * kept };
+            handle.set_fall_distance(game.host, fallen);
+        }
     }
 
     // The creeper a pyrotheum takes and the zombie or creeper a cryotheum takes (both live only).

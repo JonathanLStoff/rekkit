@@ -31,7 +31,7 @@ DYN_FACINGS = ["down", "up", "north", "south", "west", "east"]
 DYN_ROT = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 270},
            "west": {"x": 90, "y": 270}, "east": {"x": 90, "y": 90}}
 DYN_SPEC = dict(hard=15.0, res=25, sounds="minecraft:iron_block", template="minecraft:iron_block", tier="iron")
-DYN_LIGHT = 7  # TileDynamoBase.getLightValue: 7 while active, else 0
+DYN_LIGHT = 7  # TileDynamoBase.getLightValue: 7 while active, else 0; the magmatic one gives 14
 # Cell: BlockCell.HARDNESS and RESISTANCE per type (creative is unbreakable).
 CELL_HARD = {"creative": (-1.0, 1200), "basic": (5.0, 15), "hardened": (15.0, 90), "reinforced": (20.0, 120),
              "resonant": (20.0, 120)}
@@ -145,9 +145,10 @@ def dynamo_models(b):
 
 def write_dynamo(b, name):
     states = {"facing": {"type": "enum", "values": DYN_FACINGS}, "active": {"type": "boolean"}}
-    light = {"property": "active", "values": {"true": DYN_LIGHT, "false": 0}}
+    light = {"property": "active", "values": {"true": 14 if b == "dynamo_magmatic" else DYN_LIGHT, "false": 0}}
     register_block(b, name, DYN_SPEC, states, {"facing": "up", "active": "false"}, light, block_ref(b),
                    extra={"shapes": dynamo_shapes()})
+    gb.write_no_loot(b)  # the dynamo's glue drops it (pre_remove_side_effects in glue/dynamos.rs)
     copy(TE / "blocks/dynamo" / f"Dynamo_{b[len('dynamo_'):].title()}.png", ASSETS / "textures/block" / f"{b}.png")
     dynamo_models(b)
     variants = {}
@@ -158,6 +159,40 @@ def write_dynamo(b, name):
     put(ASSETS / "blockstates" / f"{b}.json", {"variants": variants})
 
 
+def cell_model(t, n):
+    # RenderCell: core, frame (inside faces 3/16 in), then TileCell#getTexture's side config and front meter.
+    creative = t == "creative"
+    tex = {"frame": f"cell_{t}", "inner": f"cell_{t}_inner", "out": "cell_config_orange",
+           "core": "cell_center_solid" if t in ("basic", "hardened") else "redstone_still",
+           "meter": "cell_meter_creative" if creative else f"cell_meter_{n}"}
+    if not creative:
+        tex["in"] = "cell_config_blue"
+
+    def box(lo, hi, faces):
+        return {"from": lo, "to": hi, "faces": {d: {"texture": f"#{k}"} for d, k in faces.items()}}
+
+    elements = [box([2.4] * 3, [13.6] * 3, {d: "core" for d in SIDES}),
+                box([0.02] * 3, [15.98] * 3, {d: "frame" for d in SIDES})]
+    for i, d in enumerate(SIDES):  # SIDES pairs opposites: down/up, north/south, west/east
+        axis, at = (1, 2, 0)[i // 2], 13 if i % 2 else 3
+        lo, hi = [0.02] * 3, [15.98] * 3
+        lo[axis] = hi[axis] = at
+        elements.append(box(lo, hi, {SIDES[i ^ 1]: "inner"}))
+    # The default sides: bottom output, the others input; a creative cell outputs everywhere.
+    elements.append(box([0.01] * 3, [15.99] * 3, {d: "out" if creative or d == "down" else "in" for d in SIDES}))
+    elements.append(box([0] * 3, [16] * 3, {"north": "meter"}))
+    return {"render_type": "minecraft:cutout",
+            "textures": {"particle": block_ref(f"cell_{t}"), **{k: block_ref(v) for k, v in tex.items()}},
+            "elements": elements}
+
+
+def cell_textures(t):
+    # (source under textures/blocks/cell, name under textures/block)
+    return [(f"Cell_{t.title()}", f"cell_{t}"), (f"Cell_{t.title()}_Inner", f"cell_{t}_inner"),
+            ("Cell_Config_Orange", "cell_config_orange"), ("Cell_Config_Blue", "cell_config_blue"),
+            ("Cell_Center_Solid", "cell_center_solid")]
+
+
 def write_cell(b, name):
     t = b[len("cell_"):]
     hard, res = CELL_HARD[t]
@@ -166,14 +201,12 @@ def write_cell(b, name):
     states = {"facing": {"type": "enum", "values": FACINGS},
               "level": {"type": "enum", "values": [str(n) for n in range(9)]}}
     register_block(b, name, spec, states, {"facing": "north", "level": "0"}, None, block_ref(f"{b}_0"))
-    copy(TE / "blocks/cell" / f"Cell_{t.title()}.png", ASSETS / "textures/block" / f"{b}.png")
-    faces = {"north": "front", "south": "side", "east": "side", "west": "side", "up": "side", "down": "side"}
+    gb.write_no_loot(b)  # the cell's glue drops it (pre_remove_side_effects in glue/cells.rs)
+    for source, dst in cell_textures(t):
+        copy(TE / "blocks/cell" / f"{source}.png", ASSETS / "textures/block" / f"{dst}.png")
     variants = {}
     for n in range(9):
-        meter = "cell_meter_creative" if t == "creative" else f"cell_meter_{n}"
-        put(ASSETS / "models/block" / f"{b}_{n}.json", {
-            "textures": {"particle": block_ref(b), "side": block_ref(b), "front": block_ref(meter)},
-            "elements": gb.cube(faces)})
+        put(ASSETS / "models/block" / f"{b}_{n}.json", cell_model(t, n))
         for f in FACINGS:
             variants[f"facing={f},level={n}"] = {"model": block_ref(f"{b}_{n}"), **({"y": ROT[f]} if ROT[f] else {})}
     put(ASSETS / "blockstates" / f"{b}.json", {"variants": variants})

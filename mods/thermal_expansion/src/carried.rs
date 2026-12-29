@@ -31,16 +31,23 @@ pub fn tier_of(item: &str) -> Option<Tier> {
         .map(|(_, tier)| *tier)
 }
 
+/// CoFHProps.STORAGE_SIZE (CoFHCore 3.1.4, read with javap). A satchel's index is its meta plus its
+/// holding level, capped at the last entry; creative (meta 0) always takes index 0.
+const STORAGE_SIZE: [usize; 13] = [1, 9, 18, 27, 36, 45, 54, 63, 72, 80, 88, 96, 104];
+
+/// Every slot count a satchel can reach: one menu each (`horizon/menu/satchel_N.json`).
+pub const MENU_SIZES: [usize; 9] = [1, 9, 18, 27, 36, 45, 54, 63, 72];
+
 impl Tier {
-    /// Slots of each tier.
-    /// shortcut: counts from memory, CoFHProps.STORAGE_SIZE not read; no holding enchantment. Upgrade when the table is read.
-    pub fn slots(self) -> usize {
-        match self {
-            Tier::Creative | Tier::Resonant => 54,
-            Tier::Basic => 27,
-            Tier::Hardened => 36,
-            Tier::Reinforced => 45,
-        }
+    /// Slots of this tier with `holding` levels of the holding enchantment (EnchantmentHolding, max 4).
+    pub fn slots(self, holding: i32) -> usize {
+        let meta = self as i32;
+        let index = if meta == 0 {
+            0
+        } else {
+            (meta + holding).clamp(0, 12)
+        };
+        STORAGE_SIZE[index as usize]
     }
 }
 
@@ -62,11 +69,34 @@ pub fn florb_of(temperature: i32) -> &'static str {
     }
 }
 
-/// shortcut: temperatures from memory (vanilla lava and water, pyrotheum), the engine exposes none. Upgrade when it does.
+/// (fluid, temperature, viscosity): `TFFluids#preInit`; water and lava are Forge's. The engine exposes neither.
+pub const FLUIDS: [(&str, i32, i32); 12] = [
+    ("minecraft:water", 300, 1000),
+    ("minecraft:lava", 1300, 6000),
+    ("thermal_expansion:redstone", 300, 1500),
+    ("thermal_expansion:glowstone", 300, 100),
+    ("thermal_expansion:ender", 300, 3000),
+    ("thermal_expansion:pyrotheum", 4000, 1200),
+    ("thermal_expansion:cryotheum", 50, 3000),
+    ("thermal_expansion:aerotheum", 300, 100),
+    ("thermal_expansion:petrotheum", 400, 1500),
+    ("thermal_expansion:mana", 350, 6000),
+    ("thermal_expansion:steam", 750, 200),
+    ("thermal_expansion:coal", 300, 2000),
+];
+
+/// Another mod's fluid counts as water.
+fn fluid_row(fluid: &str) -> (i32, i32) {
+    FLUIDS
+        .iter()
+        .find(|(id, ..)| *id == fluid)
+        .map_or((300, 1000), |&(_, heat, thick)| (heat, thick))
+}
+
 pub fn temperature_of(fluid: &str) -> i32 {
-    match fluid {
-        "minecraft:lava" => 1300,
-        "thermal_expansion:pyrotheum" => 1000,
-        _ => 300,
-    }
+    fluid_row(fluid).0
+}
+
+pub fn viscosity_of(fluid: &str) -> i32 {
+    fluid_row(fluid).1
 }

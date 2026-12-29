@@ -1,19 +1,23 @@
 //! The five dynamos: each keeps its fuel slot, tanks and RF in the block entity, ticks on the server
 //! and pushes its RF out of the coil. Only the coil face gives RF; nothing is taken in.
 
-use super::machines::{drop_of, refusal};
+use super::machines::{self, drop_of, refusal};
+use super::screens::{self, Bar, Gauge, Key, Sheet};
 use super::sides;
+use super::tools;
 use mod_api::*;
 use rekkit_core::fluid::FluidTank;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::game::face;
 use rekkit_hooks::rf::{RF, RfReceiver, RfStore, receiver};
-use rekkit_hooks::{Entity, Game, machine};
+use rekkit_hooks::{Entity, Game, bridge, machine};
+use std::collections::HashMap;
 use thermal::augment;
 use thermal::dynamo::{
-    Dynamo, DynamoInput, DynamoKind, ENERVATION_ITEMS, OTHER_RF, REACTANT_ITEMS, STEAM_ITEMS,
-    SlotItem, SlotUse, WOOD_RF, burn_rf, table_rf,
+    Dynamo, DynamoAugment, DynamoInput, DynamoKind, ENERVATION_ITEMS, OTHER_RF, REACTANT_ITEMS,
+    STEAM_ITEMS, SlotItem, SlotUse, WOOD_RF, burn_rf, table_rf,
 };
+use thermal::fluid_machine;
 use thermal::machine::AugmentError;
 
 /// The dynamo blocks, by name, and their kind.
@@ -27,6 +31,9 @@ const KINDS: [(&str, DynamoKind); 5] = [
 
 /// Every dynamo tank holds 4000 mB (`MAX_FLUID`, as `thermal::dynamo` has it).
 const TANK_MB: u32 = 4_000;
+
+/// The custom data entry a broken dynamo keeps its stored RF and augments under, as JSON.
+const KEPT: &str = "dynamo";
 
 /// One dynamo block, of one kind.
 pub struct DynamoBlock(pub DynamoKind);
@@ -68,6 +75,14 @@ fn steam_rf(game: &mut Game, id: &str) -> u64 {
 
 /// The fuel item in a slot, as the dynamo's rules read it. Magmatic and compression burn no items.
 fn classify(game: &mut Game, kind: DynamoKind, item: &ItemStack) -> SlotItem {
+    // An RF item gives its whole store and stays (the enervation dynamo's container rule).
+    if let (DynamoKind::Enervation, Some(rf)) = (kind, tools::rf_item(game, item)) {
+        return if rf == 0 {
+            SlotItem::Empty
+        } else {
+            SlotItem::Container(rf)
+        };
+    }
     let id = game.stack(item).item;
     let value = match kind {
         DynamoKind::Steam => steam_rf(game, &id),
@@ -79,6 +94,13 @@ fn classify(game: &mut Game, kind: DynamoKind, item: &ItemStack) -> SlotItem {
         SlotItem::Empty
     } else {
         SlotItem::Used(value)
+    }
+}
+
+/// Empties the RF item in the fuel slot and keeps it.
+fn drain(entity: &mut Entity) {
+    if let Some(Some(item)) = entity.items.first_mut() {
+        tools::drain(item);
     }
 }
 
@@ -97,6 +119,154 @@ fn consume(game: &mut Game, entity: &mut Entity) {
     } else {
         sides::engine_stack(game, &held)
     };
+}
+
+/// The energy bar of a dynamo or a cell: `data[0]` in pixels of 42, bottom up.
+pub const ENERGY_BAR: Bar = screens::energy([80.0, 18.0]);
+
+/// The flame (steam, reactant, enervation): `data[1]` in pixels of 16, bottom up.
+const FLAME: Bar = screens::scale(1, [98.0, 35.0]);
+
+/// The first tank (left) and the second (right); the single tank of magmatic and reactant sits right.
+const LEFT: Gauge = Gauge {
+    at: [8.0, 9.0],
+    size: [16.0, 60.0],
+    data: [2, 3],
+};
+const RIGHT: Gauge = Gauge {
+    at: [152.0, 9.0],
+    size: [16.0, 60.0],
+    data: [4, 5],
+};
+const ONLY: Gauge = Gauge {
+    at: [152.0, 9.0],
+    size: [16.0, 60.0],
+    data: [2, 3],
+};
+
+/// The fuel slot, the same place in every dynamo that takes fuel.
+const FUEL: [f32; 2] = [44.0, 35.0];
+
+const STEAM_SHEET: Sheet = Sheet {
+    kind: Key::Dynamo(DynamoKind::Steam),
+    title: "Steam Dynamo",
+    texture: "thermal_expansion:gui/dynamo_steam",
+    size: [176.0, 166.0],
+    slots: &[Some(FUEL)],
+    gauges: &[LEFT, RIGHT],
+    bars: &[ENERGY_BAR, FLAME],
+    choices: &[],
+    inventory_y: 84.0,
+};
+
+const MAGMATIC_SHEET: Sheet = Sheet {
+    kind: Key::Dynamo(DynamoKind::Magmatic),
+    title: "Magmatic Dynamo",
+    texture: "thermal_expansion:gui/dynamo_magmatic",
+    size: [176.0, 166.0],
+    slots: &[],
+    gauges: &[ONLY],
+    bars: &[ENERGY_BAR],
+    choices: &[],
+    inventory_y: 84.0,
+};
+
+const COMPRESSION_SHEET: Sheet = Sheet {
+    kind: Key::Dynamo(DynamoKind::Compression),
+    title: "Compression Dynamo",
+    texture: "thermal_expansion:gui/dynamo_compression",
+    size: [176.0, 166.0],
+    slots: &[],
+    gauges: &[LEFT, RIGHT],
+    bars: &[ENERGY_BAR],
+    choices: &[],
+    inventory_y: 84.0,
+};
+
+const REACTANT_SHEET: Sheet = Sheet {
+    kind: Key::Dynamo(DynamoKind::Reactant),
+    title: "Reactant Dynamo",
+    texture: "thermal_expansion:gui/dynamo_reactant",
+    size: [176.0, 166.0],
+    slots: &[Some(FUEL)],
+    gauges: &[ONLY],
+    bars: &[ENERGY_BAR, FLAME],
+    choices: &[],
+    inventory_y: 84.0,
+};
+
+const ENERVATION_SHEET: Sheet = Sheet {
+    kind: Key::Dynamo(DynamoKind::Enervation),
+    title: "Enervation Dynamo",
+    texture: "thermal_expansion:gui/dynamo_enervation",
+    size: [176.0, 166.0],
+    slots: &[Some(FUEL)],
+    gauges: &[],
+    bars: &[ENERGY_BAR, FLAME],
+    choices: &[],
+    inventory_y: 84.0,
+};
+
+/// The screen of a dynamo kind.
+pub fn sheet(kind: DynamoKind) -> &'static Sheet {
+    match kind {
+        DynamoKind::Steam => &STEAM_SHEET,
+        DynamoKind::Magmatic => &MAGMATIC_SHEET,
+        DynamoKind::Compression => &COMPRESSION_SHEET,
+        DynamoKind::Reactant => &REACTANT_SHEET,
+        DynamoKind::Enervation => &ENERVATION_SHEET,
+    }
+}
+
+/// The screen's values, as the menu sends them (`data_slots` 7): energy in pixels of 42, the flame
+/// (16 while the dynamo runs; the rules keep no burn maximum to scale it by), then each tank's fluid
+/// code and height in pixels of 60.
+fn screen_values(dynamo: &Dynamo) -> Vec<i32> {
+    let energy = &dynamo.energy;
+    let energy_px = screens::px(energy.stored_rf, energy.capacity_rf, screens::ENERGY_PX);
+    let mut data = vec![energy_px, if dynamo.active { 16 } else { 0 }];
+    for index in 0..2 {
+        let (code, px) = match dynamo.tanks.get(index) {
+            Some(tank) => {
+                let code = tank.fluid_id().map_or(0, fluid_machine::fluid_code);
+                let px = screens::px(
+                    u64::from(tank.amount_mb()),
+                    u64::from(tank.capacity_mb),
+                    screens::TANK_PX,
+                );
+                (code, px)
+            }
+            None => (0, 0),
+        };
+        data.extend([code, px]);
+    }
+    data.push(screens::redstone_data(
+        dynamo.redstone_augment,
+        dynamo.redstone,
+    ));
+    data
+}
+
+/// The dynamo's menu: the redstone button.
+pub struct DynamoMenu;
+
+#[mod_api::horizon_part]
+impl MenuPart for DynamoMenu {
+    fn menu_button_click(&self, _: &mut dyn ServerHost, event: &mut MenuButtonClickEvent<'_>) {
+        if event.context.id != screens::REDSTONE_ID {
+            return;
+        }
+        let Some(other) = event.entity.as_deref_mut() else {
+            return;
+        };
+        let Some(mut dynamo) = machine::load::<Dynamo>(&other.nbt) else {
+            return;
+        };
+        if dynamo.redstone_augment {
+            dynamo.redstone = dynamo.redstone.next();
+            machine::store(&mut other.nbt, &dynamo);
+        }
+    }
 }
 
 /// The tanks the engine keeps for the block, one per the spec: tank 0 takes the fuel (and the
@@ -151,7 +321,8 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: DynamoKind) {
     }
     match out.slot {
         SlotUse::Consumed => consume(game, entity),
-        SlotUse::None | SlotUse::Drained => {}
+        SlotUse::Drained => drain(entity),
+        SlotUse::None => {}
     }
     let coil = facing_name(dynamo.facing);
     if game.native_block_property(pos, "facing").as_deref() != Some(coil) {
@@ -164,11 +335,34 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: DynamoKind) {
     }
     let tanks: Vec<&FluidTank> = dynamo.tanks.iter().collect();
     machine::set_tanks(&mut entity.nbt, &tanks);
+    entity.data = screen_values(&dynamo);
     machine::store(&mut entity.nbt, &dynamo);
 }
 
 #[mod_api::horizon_part]
 impl BlockPart for DynamoBlock {
+    /// The stored RF and augments come back from the item the dynamo was broken into.
+    fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
+        let Some(stack) = event.stack else {
+            return;
+        };
+        let Some((stored, augments)) = bridge::custom_data(stack)
+            .get(KEPT)
+            .and_then(|text| ::serde_json::from_str::<(u64, Vec<DynamoAugment>)>(text).ok())
+        else {
+            return;
+        };
+        let kind = self.0;
+        if let Some(mut game) = Game::new(host) {
+            game.native_with_mod_block_entity(event.pos, |entity| {
+                let mut dynamo = Dynamo::new(kind);
+                dynamo.energy.stored_rf = stored.min(dynamo.energy.capacity_rf);
+                dynamo.restore_augments(augments);
+                machine::store(&mut entity.nbt, &dynamo);
+            });
+        }
+    }
+
     /// An augment in hand is installed into the dynamo; a refusal says why in chat.
     fn use_item_on(
         &self,
@@ -178,13 +372,17 @@ impl BlockPart for DynamoBlock {
         if event.click.hand != Hand::Main {
             return None;
         }
+        if let Some(done) = super::tools::tool_click(host, event.click) {
+            return Some(done);
+        }
         let held = event.click.stack?;
         let mut game = Game::new(host)?.with_player(event.click.player, Some(held));
         let id = game.item_id(held.item());
-        let name = id.strip_prefix("thermal_expansion:")?;
-        if !name.starts_with("augment_") {
-            return None;
-        }
+        let Some(name) = id.strip_prefix("thermal_expansion:augment_") else {
+            drop(game);
+            return super::fluid_machines::bucket_click(host, event);
+        };
+        let name = &format!("augment_{name}");
         let (pos, kind) = (event.click.pos, self.0);
         let installed = match augment::dynamo_augment(name) {
             None => Err(AugmentError::NoEffect),
@@ -212,6 +410,27 @@ impl BlockPart for DynamoBlock {
             }
         }
     }
+
+    fn use_without_item(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseWithoutItemEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let kind = self.0;
+        if let Some(done) = machines::take_augment(host, event, |game, pos| {
+            let mut dynamo = game
+                .native_with_mod_block_entity(pos, |other| saved(&other.nbt, kind))
+                .unwrap_or_else(|| Dynamo::new(kind));
+            // No dynamo gets an augment by itself (`Dynamo::new`), so every one taken out is given back.
+            let removed = dynamo.remove_last_augment()?;
+            let name = augment::dynamo_item(&removed)?.to_string();
+            game.native_with_mod_block_entity(pos, |other| machine::store(&mut other.nbt, &dynamo));
+            Some((name, true))
+        }) {
+            return Some(done);
+        }
+        screens::open_on_click(host, event)
+    }
 }
 
 #[mod_api::horizon_part]
@@ -224,7 +443,24 @@ impl BlockEntityPart for DynamoBlock {
         Some(Compound::default())
     }
 
-    /// The installed augments come out with the block, one item each.
+    fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
+        Some(screens::screen(sheet(self.0)))
+    }
+
+    /// The engine gives a press on a block's own screen to the block, and the button to the menu.
+    fn screen_click(&self, _: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
+        if event.right {
+            None
+        } else {
+            screens::redstone_click(event.at)
+        }
+    }
+
+    fn screen_draw_v2(&self, _: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
+        screens::draw(sheet(self.0), event);
+    }
+
+    /// The dynamo drops one item that keeps its stored RF and augments (`set_placed_by` reads them back).
     fn pre_remove_side_effects(
         &self,
         host: &mut dyn LevelRandomHost,
@@ -233,12 +469,18 @@ impl BlockEntityPart for DynamoBlock {
         if host.is_client_side() {
             return;
         }
+        let Some((name, _)) = KINDS.iter().find(|(_, kind)| *kind == self.0) else {
+            return;
+        };
         let dynamo = saved(&event.entity.nbt, self.0);
-        for installed in &dynamo.augments {
-            if let Some(stack) = augment::dynamo_item(installed).and_then(drop_of) {
-                event.drops.push(stack);
-            }
-        }
+        let Ok(text) = ::serde_json::to_string(&(dynamo.energy.stored_rf, &dynamo.augments)) else {
+            return;
+        };
+        let Some(mut stack) = drop_of(name) else {
+            return;
+        };
+        bridge::set_custom_data(&mut stack, &HashMap::from([(KEPT.to_string(), text)]), None);
+        event.drops.push(stack);
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
@@ -303,12 +545,30 @@ impl RfReceiver for Coil {
 
 pub fn register(r: &mut dyn Registrar) {
     for (name, kind) in KINDS {
+        machines::droppable(r, name);
         let entity = r.block_entity_type(name).blocks(&[name]).build();
         if let Err(error) = r.block_entity_part(&entity, DynamoBlock(kind)) {
             log::error!("thermal_expansion:{name}: {error:?}");
         }
+        let block = r.block_key(&format!("thermal_expansion:{name}"));
+        let menu = format!("thermal_expansion:{name}");
+        let fuel: Vec<usize> = if sheet(kind).slots.is_empty() {
+            Vec::new()
+        } else {
+            vec![0]
+        };
+        r.block_container(
+            &block,
+            ModContainer {
+                slots: 2,
+                menu: Some(menu.as_str().into()),
+                inputs: fuel.clone(),
+                outputs: Vec::new(),
+                faces: std::array::from_fn(|_| fuel.clone()),
+            },
+        );
+        r.menu_part(&menu, DynamoMenu);
         if kind.spec().tanks > 0 {
-            let block = r.block_key(&format!("thermal_expansion:{name}"));
             r.block_fluids(&block, fluids(kind));
         }
         r.block_entity_capability(&RF, &entity, move |_, at| Some(Box::new(Coil { kind, at })));

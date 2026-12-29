@@ -53,8 +53,18 @@ MACHINE_ITEM_TEX = {
     "slag": "items/material/Slag.png", "rich_slag": "items/material/SlagRich.png",
     "fertilizer": "items/material/Fertilizer.png", "rich_fertilizer": "items/material/FertilizerRich.png",
 }
+# The dusts the original names as dyes (TFItems: dyeBlack, dyeYellow).
+ORE_DYES = {"black": [f"thermal_expansion:{d}_dust" for d in ("coal", "charcoal")], "yellow": ["thermal_expansion:sulfur_dust"]}
 COLOURS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan",
            "purple", "blue", "brown", "green", "red", "black"]  # wool meta 0-15 order (ItemBlockRockwool)
+
+# Vanilla's block/block, written out (contract_check reads no vanilla parent): how a block's item is held and shown.
+AS_BLOCK = {"gui_light": "side", "display": {
+    place: {"rotation": rotation, "translation": shift, "scale": [scale] * 3} for place, rotation, shift, scale in (
+        ("gui", [30, 225, 0], [0, 0, 0], 0.625), ("ground", [0, 0, 0], [0, 3, 0], 0.25),
+        ("fixed", [0, 0, 0], [0, 0, 0], 0.5), ("on_shelf", [0, 180, 0], [0, 0, 0], 1),
+        ("thirdperson_righthand", [75, 45, 0], [0, 2.5, 0], 0.375),
+        ("firstperson_righthand", [0, 45, 0], [0, 0, 0], 0.4), ("firstperson_lefthand", [0, 225, 0], [0, 0, 0], 0.4))}}
 
 
 def ours(name):
@@ -76,6 +86,11 @@ def copy_block_tex(src_rel, name):
     anim = src.with_name(src.name + ".mcmeta")  # animated sprites keep their frame metadata
     if anim.exists():
         shutil.copyfile(anim, ASSETS / "textures/block" / f"{name}.png.mcmeta")
+
+
+def write_no_loot(b):
+    # The block's glue drops its item itself (pre_remove_side_effects), so its loot table is empty or it drops twice.
+    g.write(DATA / NS / "loot_table/blocks" / f"{b}.json", {"type": "minecraft:block", "pools": []})
 
 
 def write_block_data(b, spec, states=None, default=None, light=None):
@@ -152,6 +167,7 @@ def write_machine(m):
     light = {"property": "active", "values": {"true": LIGHT.get(m, 0), "false": 0}}
     write_block_data(m, dict(hard=5.0, res=15, sounds="minecraft:iron_block", template="minecraft:iron_block",
                              tier="iron"), states, {"facing": "north", "active": "false"}, light)
+    write_no_loot(m)
 
 
 def write_machine_item(i):
@@ -232,7 +248,7 @@ def write_extra():
         g.write(DATA / "c/tags" / kind / "glass_blocks/hardened.json",
                 {"values": [ours("hardened_glass"), ours("hardened_glass_illuminated")]})
     for c in COLOURS:
-        g.write(DATA / "c/tags/item/dyes" / f"{c}.json", {"values": [f"minecraft:{c}_dye"]})
+        g.write(DATA / "c/tags/item/dyes" / f"{c}.json", {"values": [f"minecraft:{c}_dye", *ORE_DYES.get(c, [])]})
     g.write(DATA / NS / "tags/item/rockwool.json", {"values": [ours(f"rockwool_{c}") for c in COLOURS]})
 
 

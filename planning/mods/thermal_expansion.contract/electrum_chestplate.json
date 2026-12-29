@@ -4,5 +4,127 @@
   "java": "Equipment Electrum (armor.chestplate)",
   "max_stack": 1,
   "sprite": "thermalfoundation/textures/items/armor/electrum/ElectrumChestplate.png",
-  "durability": 128
+  "durability": 128,
+  "scenarios": [
+    {
+      "for": [
+        "electrum_chestplate"
+      ],
+      "name": "electrum_chestplate has 128 durability and 4 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 8; damage reduction 4"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:electrum_chestplate",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 128\\b"
+        },
+        {
+          "equip": "thermal_expansion:electrum_chestplate",
+          "slot": "chest"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 4"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_chestplate"
+      ],
+      "name": "hand craft: electrum_chestplate, crafted from 8 electrum ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 8 electrum ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_expansion:electrum_ingot\",count:1},{Slot:2b,id:\"thermal_expansion:electrum_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:electrum_ingot\",count:1},{Slot:4b,id:\"thermal_expansion:electrum_ingot\",count:1},{Slot:5b,id:\"thermal_expansion:electrum_ingot\",count:1},{Slot:6b,id:\"thermal_expansion:electrum_ingot\",count:1},{Slot:7b,id:\"thermal_expansion:electrum_ingot\",count:1},{Slot:8b,id:\"thermal_expansion:electrum_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:electrum_chestplate",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_chestplate"
+      ],
+      "name": "electrum_chestplate has enchantability 30 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 30"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:electrum_chestplate",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:electrum_chestplate",
+          "slot": "chest"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.chest thermal_expansion:electrum_chestplate[minecraft:enchantable={value:30}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
 }

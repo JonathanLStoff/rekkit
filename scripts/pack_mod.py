@@ -237,6 +237,11 @@ def horizon_has(commit: str, pin: str | None) -> bool | None:
         return None
     target = pin or "HEAD"
     r = subprocess.run(["git", "merge-base", "--is-ancestor", commit, target], cwd=HORIZON_GIT, capture_output=True)
+    if r.returncode == 1:  # a shallow clone's history is cut off: "not an ancestor" there is not known, not false
+        shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=HORIZON_GIT,
+                                 capture_output=True, text=True)
+        if shallow.stdout.strip() == "true":
+            return None
     return {0: True, 1: False}.get(r.returncode)
 
 
@@ -403,7 +408,7 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                 if horizon_has(CREATIVE_TABS_SINCE, horizon_pin) is False:
                     raise ValidationError(
                         f"{rel}: content mods' creative tabs need Horizon {CREATIVE_TABS_SINCE[:9]} (2026-10-30) or "
-                        f"later; this mod pins {horizon_pin[:12]}. Repin native/horizon-native.json and the mixin "
+                        f"later; this mod builds against {(horizon_pin or 'the checked-out horizon/')[:24]}. Repin native/horizon-native.json and the mixin "
                         "bundle's horizon_revision to a newer Horizon.")
                 for item in validate_creative_tab_json(rel, json.loads(raw.decode("utf-8"))):
                     tab_items.append((rel, item))

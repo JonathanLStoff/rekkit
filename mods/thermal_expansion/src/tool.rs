@@ -47,6 +47,19 @@ pub fn capacitor(item: &str) -> Option<Capacitor> {
     })
 }
 
+/// The RF rates of an RF item (a capacitor, igniter, chiller, miner or pump; `ItemEnergyContainerBase`
+/// defaults: 80,000 RF, 160 in, none out). None for any other item.
+pub fn rf_rates(item: &str) -> Option<Capacitor> {
+    match item {
+        "igniter" | "chiller" | "miner" | "pump" => Some(Capacitor {
+            capacity: 80_000,
+            receive: 160,
+            send: 0,
+        }),
+        _ => capacitor(item),
+    }
+}
+
 /// RF a capacitor with `stored` takes from an offer of `offer`: up to its room and its receive rate.
 pub fn accepted(cap: Capacitor, stored: u64, offer: u64) -> u64 {
     offer
@@ -67,8 +80,16 @@ pub const IGNITER_RANGE: f64 = 32.0;
 pub const CHILLER_ENERGY: u64 = 400;
 pub const CHILLER_RANGE: f64 = 32.0;
 
+/// RF the miner takes per tick that breaks something, and its reach in blocks.
+pub const MINER_ENERGY: u64 = 1;
+pub const MINER_RANGE: f64 = 128.0;
+
 /// RF the transfuser moves per use, in either mode (it has no energy of its own).
 pub const TRANSFUSER_MOVE: u64 = 100_000;
+
+/// RF the pump takes per use that moves fluid (`ItemPump`: `energyPerUse` 200), and its reach in blocks.
+pub const PUMP_ENERGY: u64 = 200;
+pub const PUMP_RANGE: f64 = 5.0;
 
 /// The attack damage of a metal's equipment (the `Equipment` constructor's damage).
 pub fn metal_attack(metal: &str) -> Option<f32> {
