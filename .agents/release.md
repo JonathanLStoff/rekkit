@@ -1,6 +1,6 @@
 # Releasing a mod
 
-Every mod is released on its own, never bundled: the GitHub release `<id>-<version>` with `<id>.hmod`, `<id>.hnmod` and their `.minisig` signatures. [`.github/workflows/release-mods.yml`](../.github/workflows/release-mods.yml) makes it when a push to `main` carries a version of the mod that has no release yet. Agents never push, sign or publish: a person pushes (and approves the `mod-release` environment); the workflow does the rest.
+Every mod is released on its own, never bundled: the GitHub release `<id>-<version>` with one `.hmod` (the content and the `hooks/` code, zipped from `target/package/<id>`) and its `.minisig` signature. [`.github/workflows/release-mods.yml`](../.github/workflows/release-mods.yml) makes it when a push to `main` carries a version of the mod that has no release yet. Agents never push, sign or publish: a person pushes (and approves the `mod-release` environment); the workflow does the rest.
 
 ## Pre-release or full release: the art decides
 
