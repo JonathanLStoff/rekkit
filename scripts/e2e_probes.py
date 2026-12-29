@@ -44,7 +44,7 @@ STATIONS = {
     "minecraft:smithing_transform": ("minecraft:smithing_table", [300, 301, 302], 303, 4),
 }
 FUEL = "minecraft:coal"
-COMPOUND = {"none", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
+COMPOUND = {"none", "c_tick_step", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
             "c_entity_attr", "c_click_at", "c_click_slot"}
 NUMBER = r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
 
@@ -175,11 +175,13 @@ def sure_drops(loot: dict) -> list[str]:
     """The items a loot table always drops: plain item entries in pools with no conditions."""
     drops = []
     for pool in loot.get("pools", []):
-        if pool.get("conditions"):
+        if pool.get("conditions") or pool.get("condition"):
             continue
         for entry in pool.get("entries", []):
-            if entry.get("type") == "minecraft:item" and "name" in entry and not entry.get("conditions"):
-                if not any("random_chance" in json.dumps(f) or "looting" in json.dumps(f) for f in entry.get("functions", [])):
+            if entry.get("type") == "minecraft:item" and "name" in entry and not (entry.get("conditions") or entry.get("condition")):
+                changes = entry.get("functions") or entry.get("modifier") or []  # the name since 26.1
+                changes = json.dumps(changes)
+                if not re.search(r'random_chance|looting|"min": (0|-)', changes):
                     drops.append(entry["name"])
     return drops
 
@@ -284,7 +286,9 @@ def entity_steps(spec: dict, plot_index: int) -> list[dict]:
         tag = {"entity": e["id"]}
         key = f"{spec['id']}_entity_{e['name']}"
         living = not NOT_LIVING.match(e["template"] or "")
-        nbt = "{NoAI:1b,PersistenceRequired:1b,Silent:1b}" if living else "{NoGravity:1b}"
+        # Without the effect an undead mob burns to death in the noon sun before its attributes are read.
+        nbt = ("{NoAI:1b,PersistenceRequired:1b,Silent:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,"
+               "show_particles:0b}]}") if living else "{NoGravity:1b}"
         at = (ox + 0.5, y, oz + 0.5)
         part = patch("11_entity_patch", ox - 3, oz - 4, ox + 3, oz + 3, y, height=5)
         part += [tp("11_entity_stand", ox + 0.5, y, oz - 3.5), wait("11_entity_settle", 5),
@@ -820,7 +824,7 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
             cfg = {"name": cfg}
         else:
             cfg = dict(cfg)
-        for k in ("diff_from", "gauge", "size", "fill", "grow", "region", "min_changed", "max_changed", "no_magenta", "min_colors"):
+        for k in ("diff_from", "gauge", "size", "fill", "grow", "region", "min_changed", "max_changed", "no_magenta", "min_colors", "mean"):
             if k in st and k not in cfg:
                 cfg[k] = st[k]
         return [{"stage": "10_scenario_expect_photo", "cmd": "screenshot",
@@ -1117,9 +1121,16 @@ def check(step: dict, reply: dict, variables: dict) -> str | None:
             else:
                 slot = next((d for d in walk(reply) if isinstance(d, dict) and d.get("slot") == c["slot"]), None)
                 slot = (slot or {}).get("stack", slot)  # `menu` nests the item, `inventory` does not
+                none_fits = compare(0.0, c.get("op", "=="), c.get("value", 1), variables)  # "==0": none of that item
+                if none_fits and (not isinstance(reply.get("slots"), list) or c["slot"] >= 200 and reply.get("screen") == "other"):
+                    return f"{what}: no menu is open, so slot {c['slot']} says nothing ({json.dumps(reply)[:200]})"  # empty slots are left out
                 if not slot or not slot.get("item"):
+                    if none_fits:
+                        return None
                     return f"{what}: slot {c['slot']} is empty ({json.dumps(reply)[:200]})"
                 if not re.fullmatch(c["item"], slot["item"]):
+                    if none_fits:
+                        return None
                     return f"{what}: slot {c['slot']} holds {slot['item']}, expected {c['item']}"
                 got = float(slot.get("count", 1))
             if got is None:
@@ -1188,9 +1199,11 @@ def _menu_slots(menu: dict) -> list[dict]:
 
 def _open_menu(ctl) -> dict:
     """The open block's slots: `screen` shows a container's, which `menu` leaves out. {} when nothing is open
-    (`menu` would then show the player's own slots)."""
+    (`menu` would then show the player's own slots). A crafting table's screen is named "inventory" like the
+    player's own; only its 3x3 grid tells it apart."""
     _, shown = ctl("screen")
-    if shown.get("screen") in (None, "none", "playing", "inventory", "creative"):
+    table = shown.get("screen") == "inventory" and shown.get("craft_size") == 3
+    if not table and shown.get("screen") in (None, "none", "playing", "inventory", "creative"):
         return {}
     return shown if shown.get("slots") else ctl("menu")[1]
 
@@ -1241,6 +1254,23 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
             return 1, {"error": "the ui has no size", "kind": "unparsed"}
         left, top = ((int(whole) - int(own)) // 2 for whole, own in zip(ui["gui_size"], a["size"]))
         return ctl("click-at", left + a["at"][0], top + a["at"][1], *(["right"] if a.get("right") else []))
+    if cmd == "c_tick_step":
+        def clock():
+            # The server's own clock. `time query` would write in the chat, and says nothing with command feedback off.
+            told = ctl("simulation")[1].get("game_time")
+            return told if told is not None else number_in(ctl("command", "time query gametime")[1], rf"{NUMBER}\D*$")
+        start, ticks = clock(), int(a["command"].split()[-1])
+        code, reply = ctl("command", a["command"])
+        if start is None or "error" in reply or reply.get("chat") and "tepping" not in str(reply["chat"]):
+            return code, reply  # not frozen, or a game that does not tell its time: as a plain command
+        seen, moved = start, time.time()
+        while (now := clock()) is None or now < start + ticks:
+            if now is not None and now > seen:
+                seen, moved = now, time.time()
+            elif time.time() - moved > 30:
+                return 1, {"error": f"{a['command']}: the game stands still after {seen - start:.0f} ticks", "kind": "state"}
+            time.sleep(0.05)
+        return code, {**reply, "stepped": ticks}
     if cmd == "c_damage":
         _survival(ctl)
         before = _state(ctl)
@@ -1322,6 +1352,8 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
             return code, reply
         code, reply = ctl("attack", ent["id"])
         before, after = _number_near(reply, "before"), _number_near(reply, "after")
+        if after is None:
+            after = reply.get("health")  # {"health": 4.0, "health_before": 10.0}
         if before is not None and after is not None:
             reply = {**reply, "value": before - after}
         return code, reply
@@ -1352,14 +1384,22 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
         menu = _open_menu(ctl)
         if not menu:
             return 1, {"error": f"right-clicking the {a['block']} opened no menu", "kind": "state"}
+        # Each stack is picked up once and shared out: putting it back and taking it again at once is a double
+        # click, which gathers the same item back out of the grid.
+        wanted: dict[str, list[int]] = {}
         for slot, item, n in a["inputs"]:
-            for _ in range(n):
+            wanted.setdefault(item, []).extend([slot] * n)
+        for item, slots in wanted.items():
+            while slots:
                 src = next((d for d in _menu_slots(menu) if d["slot"] < 36 and d.get("item") == item), None)
                 if src is None:
-                    return 1, {"error": f"{item} is not in the inventory to put in slot {slot}", "kind": "state"}
+                    return 1, {"error": f"{item} is not in the inventory to put in slot {slots[0]}", "kind": "state"}
+                held = max(1, int(src.get("count") or 1))
                 _click_slot_real(ctl, src["slot"])
-                _click_slot_real(ctl, slot, right=True)
+                for slot in slots[:held]:
+                    _click_slot_real(ctl, slot, right=True)
                 _click_slot_real(ctl, src["slot"])
+                slots = slots[held:]
                 menu = _open_menu(ctl)
         ctl("wait", a.get("ticks", 2))
         menu = _open_menu(ctl)

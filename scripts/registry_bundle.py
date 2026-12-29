@@ -716,16 +716,18 @@ def capture_in_game_screenshots(
     try:
         # Clean bright midday showcase environment (no chat spam or mobs)
         for cmd_text in (
-            "gamerule sendCommandFeedback false",
-            "gamerule doDaylightCycle false",
-            "gamerule doWeatherCycle false",
-            "gamerule doMobSpawning false",
+            "gamerule send_command_feedback false",
+            "gamerule advance_time false",
+            "gamerule advance_weather false",
+            "gamerule spawn_mobs false",
             "time set 6000",
             "weather clear",
             "difficulty peaceful",
             "kill @e[type=!player]",
         ):
-            ctl("command", cmd_text, timeout=30)
+            _, reply = ctl("command", cmd_text, timeout=30)
+            if "<--[HERE]" in json.dumps(reply):
+                return [], f"the game cannot read {cmd_text!r}: {reply.get('chat')}"
 
         # Lay out all blocks in a clean 2D grid at y=100 with 2-block spacing
         n = len(blocks)

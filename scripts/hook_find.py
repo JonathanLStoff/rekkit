@@ -25,15 +25,17 @@ import re
 import sys
 from pathlib import Path
 
+import checkout
+
 ROOT = Path(__file__).resolve().parents[1]
-VOCAB = ROOT / "horizon" / "crates" / "horizon-mod-vocab" / "src"
+VOCAB = checkout.shared("horizon") / "crates" / "horizon-mod-vocab" / "src"
 FN = re.compile(r"^\s*(?:pub(?:\([a-z]+\))?\s+)?fn\s+([a-z_][a-z0-9_]*)")
-OWNER = re.compile(r"^(?:pub(?:\([a-z]+\))?\s+)?(?:trait|impl)\b(?:<[^>]*>)?\s*([A-Za-z]\w*)")
+OWNER = re.compile(r"^(?:pub(?:\([a-z]+\))?\s+)?(?:trait|impl)\b(?:<[^>]*>)?\s*(?:dyn\s+)?([A-Za-z]\w*)")
 
 
 def declarations():
-    """Every documented fn of the hook catalogue and of the host files."""
-    for area in ("hooks", "host"):
+    """Every documented fn of the hook catalogue, of the host files and of the registrars (`parts`)."""
+    for area in ("hooks", "host", "parts"):
         for path in sorted((VOCAB / area).glob("*.rs")):
             lines = path.read_text(encoding="utf-8").splitlines()
             owner, doc, attrs, i = "", [], [], 0
@@ -45,7 +47,7 @@ def declarations():
                 elif text.startswith("///"):
                     doc.append(text[3:].strip())
                 elif text.startswith("#[notes"):
-                    while i < len(lines) and '"#]' not in lines[i] and not lines[i].rstrip().endswith('"]'):
+                    while i < len(lines) and not re.search(r'"#*\]\s*$', lines[i]):
                         i += 1  # long prose: the guide pages have it
                 elif text.startswith("#["):
                     start = i
@@ -54,14 +56,14 @@ def declarations():
                     attrs.append(" ".join(part.strip() for part in lines[start:i + 1]))
                 elif m := FN.match(line):
                     start = i
-                    while i < len(lines) - 1 and not re.search(r"[;{]\s*$|[;{]", lines[i]):
+                    while i < len(lines) - 1 and "{" not in lines[i] and not lines[i].rstrip().endswith(";"):  # `[f64; 3]` ends nothing
                         i += 1
                     sig = "\n".join(part.rstrip() for part in lines[start:i + 1])
                     sig = re.split(r"\s*\{", sig)[0].rstrip(";").strip()
                     hook = next((a for a in attrs if a.startswith("#[hook(")), "")
-                    if area == "host" or hook:
+                    if area == "host" or hook or (area == "parts" and "Registrar" in owner):
                         yield {"name": m[1], "kind": kind(hook, owner), "doc": doc, "sig": sig,
-                               "hook": hook, "file": path.relative_to(ROOT).as_posix(), "line": start + 1}
+                               "hook": hook, "file": path.relative_to(VOCAB.parents[3]).as_posix(), "line": start + 1}
                     doc, attrs = [], []
                 elif not text:
                     doc, attrs = [], []
@@ -70,7 +72,7 @@ def declarations():
 
 def kind(hook: str, owner: str) -> str:
     if not hook:
-        return f"host {owner}"
+        return "registrar" if "Registrar" in owner else f"host {owner}"
     value = dict(re.findall(r'(\w+)\s*=\s*"([^"]*)"', hook))
     part = f", {value['scope']} part" if "scope" in value else ""
     return f"hook {value.get('side', '?')} {value.get('contract', '?')}{part}"
@@ -108,10 +110,36 @@ def find(words: list[str], limit: int) -> int:
         print(f"... {len(ranked) - limit} more: add a word, or ARGS=--limit={min(len(ranked), 100)}")
     if not ranked:
         print("Nothing matches: try fewer or other words. If the engine lacks it, report a follow_up \"horizon: ...\".")
-    return 0 if ranked else 1
+    return 0  # an answer, not a failure
+
+
+def type_source(name: str) -> str | None:
+    """A struct, enum or type alias of the vocabulary, with its doc and body."""
+    start = re.compile(rf"^\s*pub\s+(?:struct|enum|type|trait)\s+{re.escape(name)}\b")
+    for path in sorted(VOCAB.rglob("*.rs")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if not start.match(line):
+                continue
+            first = i
+            while first and lines[first - 1].strip().startswith(("///", "#[")):
+                first -= 1
+            end = i
+            if not line.rstrip().endswith(";"):
+                indent = line[:len(line) - len(line.lstrip())]
+                while end < len(lines) - 1 and lines[end].rstrip() not in (indent + "}", indent + ");"):
+                    end += 1
+            body = lines[first:end + 1]
+            more = [f"    ... {len(body) - 80} more lines"] if len(body) > 80 else []
+            return "\n".join([f"{path.relative_to(VOCAB.parents[3]).as_posix()}:{i + 1}", *body[:80], *more])
+    return None
 
 
 def show(name: str) -> int:
+    if name[:1].isupper():
+        source = type_source(name)
+        print(source or f"No type of the hook vocabulary is called {name}.")
+        return 0 if source else 1
     matches = [d for d in declarations() if d["name"] == name]
     for d in matches:
         print(f"{d['file']}:{d['line']}  [{d['kind']}]")
@@ -119,6 +147,10 @@ def show(name: str) -> int:
         if d["hook"]:
             print(f"  {d['hook'][:600]}")
         print(f"  {d['sig']}\n")
+    types = sorted({t for d in matches for t in re.findall(r"\b[A-Z]\w+", d["sig"])}
+                   - {"Option", "Vec", "Result", "String", "Box", "Self", "Some", "None"})
+    if types:
+        print(f"Types: {', '.join(types)} (hook-show NAME=<type> prints one)")
     if not matches:
         print(f"No hook or host method is called {name}: make hook-find TEXT=...")
         return 1

@@ -40,6 +40,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import atlas_sprites  # noqa: E402
+import checkout  # noqa: E402
 from art import read_png  # noqa: E402
 
 DIRS = ("north", "east", "south", "west", "up", "down")
@@ -74,7 +76,7 @@ class Sheets:
     """The original's sprite sheets, read from its archives (asset-map.json's source_archives)."""
 
     def __init__(self, mod_dir: Path, amap: dict):
-        self.archives = [ROOT / a for a in amap.get("source_archives", [])]
+        self.archives = [checkout.shared(a) for a in amap.get("source_archives", [])]
         self.size = int(amap.get("resolution", 16))
 
     @lru_cache(maxsize=None)
@@ -175,6 +177,7 @@ class Mod:
         amap_path = self.dir / "asset-map.json"
         self.amap = json.loads(amap_path.read_text(encoding="utf-8")) if amap_path.is_file() else {}
         self.sheets = Sheets(self.dir, self.amap)
+        self.made, _ = atlas_sprites.read(self.dir)  # what is wrong there, check-mods says
 
     def json(self, path: Path) -> dict:
         try:
@@ -228,6 +231,43 @@ class Mod:
     def texture_pixels(self, ref: str) -> list | None:
         got = self.whole_texture(ref)
         return got and got[2][: got[0] * got[0]]  # an animated strip's first frame
+
+
+def vanilla_texture(ref: str) -> tuple[int, int, list] | None:
+    """A texture of Minecraft's own (`minecraft:block/obsidian`), from the harness's prepared resources, else None."""
+    ns, _, rel = ref.partition(":") if ":" in ref else ("minecraft", "", ref)
+    for root in (ROOT, checkout.MAIN):  # a worktree may have a target/e2e of its own without resources
+        for path in sorted(root.glob(f"target/e2e/source/*/.local/horizon-client/*/assets/{ns}/textures/{rel}.png")):
+            return read_png(path)
+    return None
+
+
+def derived_problem(mod: "Mod", tex: str, ref: str, alpha: int) -> str | None:
+    """Why `tex` is not vanilla's `ref` drawn at `alpha` (0-255), which the original's renderer blends; None when it is.
+    Every pixel vanilla draws must have its exact colour and that alpha. Without prepared resources there is no
+    vanilla texture to compare with: then asset-map.json must say it was made from it."""
+    if entry := mod.made.get(tex):  # made while the game loads, from the player's own textures
+        if (entry["texture"], entry["alpha"]) != (ref, alpha):
+            return f"{tex} is made from {entry['texture']} at alpha {entry['alpha']}; the original draws {ref} at {alpha} of 255"
+        return None
+    ours = mod.whole_texture(tex)
+    if ours is None:
+        return f"{tex} is no texture of this mod; the original draws vanilla's {ref} at alpha {alpha} of 255"
+    theirs = vanilla_texture(ref)
+    if theirs is None:
+        if any(p[3] not in (0, alpha) for p in ours[2]) or not any(p[3] for p in ours[2]):
+            return f"{tex} is not at alpha {alpha} of 255, as the original draws vanilla's {ref}"
+        rel = f"textures/{tex.partition(':')[2]}.png"
+        made = [c for c in mod.amap.get("copies", []) if str(c.get("out", "")).endswith(rel)]
+        if not any(str(c.get("derived_from", "")).split(" ")[0] == ref for c in made):
+            return f"asset-map.json does not say {tex} is derived_from {ref}"
+        return None
+    if ours[:2] != theirs[:2]:
+        return f"{tex} is {ours[0]}x{ours[1]}; vanilla's {ref} is {theirs[0]}x{theirs[1]}"
+    want = [(*q[:3], round(q[3] * alpha / 255)) for q in theirs[2]]
+    if any(tuple(p) != q and (p[3] or q[3]) for p, q in zip(ours[2], want)):
+        return f"{tex} is not vanilla's {ref} at alpha {alpha} of 255"
+    return None
 
 
 # What eloraam's sheets hold where no sprite is.
@@ -307,7 +347,7 @@ def turns(blockstate: dict) -> bool:
 ACTING = ("interact", "use", "command", "wait", "ctl", "reload_chunk", "give", "equip", "hold", "use_item",
           "key", "tp", "look", "summon", "attack", "interact_entity", "damage", "fall", "jump_height",
           "walk_speed", "insert", "click_slot", "click_at", "place", "craft", "smelt", "state", "attribute", "blocks",
-          "build", "break", "remove", "data", "photo")
+          "build", "break", "remove", "data", "photo", "relog", "settings", "block_tag", "resource_pack")
 OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_item", "expect_entity",
              "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo")
 
@@ -322,10 +362,9 @@ def vanilla_registry() -> dict:
 @lru_cache(maxsize=1)
 def _vanilla_registry() -> dict:
     roots = [
-        ROOT / "horizon" / ".local" / "horizon-client" / "26.4.1",
-        ROOT / "horizon" / ".local" / "horizon-client" / "26.4.1",
+        checkout.shared("horizon") / ".local" / "horizon-client" / "26.4.1",
     ]
-    roots += sorted((ROOT / "target" / "e2e" / "source").glob("*/.local/horizon-client/26.*"),
+    roots += sorted(checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"),
                     key=lambda p: p.stat().st_mtime, reverse=True)
     for root in roots:
         reg = root / "command-registries.json"
@@ -370,6 +409,29 @@ def vanilla_twin(name: str, vanilla: dict) -> str | None:
         if f"minecraft:{c}" in known:
             return f"minecraft:{c}"
     return None
+
+
+def misplayed_steps(sc: dict) -> list[str]:
+    """Steps the harness may play differently from how they read: the place to look first when a scenario fails
+    though the mod seems right. Notes, not problems: many play as meant."""
+    import e2e_probes
+    width, depth, _ = e2e_probes.scenario_area(sc)
+    x_end, z_end = width - 3, max(3, depth - 3)
+    out = []
+    for i, st in enumerate(sc.get("steps", [])):
+        spots = {"setblock": st.get("setblock"), "tp": st.get("tp"), "summon": st.get("at") if "summon" in st else None}
+        for kind, at in spots.items():
+            if not isinstance(at, list) or len(at) < 3 or not all(isinstance(v, (int, float)) for v in at[:3]):
+                continue
+            x, _, z = at[:3]
+            if kind != "setblock" and (x % 1 == 0.5 or z % 1 == 0.5):
+                out.append(f"step {i}: {kind} at {at[:3]} is a block's edge: the harness adds 0.5 to x and z itself")
+            if kind != "tp" and not (-2 <= x <= x_end and -2 <= z <= z_end):
+                out.append(f"step {i}: {kind} at {at[:3]} is off the plot's floor (x -2..{x_end}, z -2..{z_end}): give a larger \"area\"")
+        text = json.dumps(st)
+        if "if items entity @e" in text and "Test failed" in text and "No entity" not in text:
+            out.append(f"step {i}: with no such entity the command answers \"No entity was found\", not \"Test failed\"")
+    return out
 
 
 def vacuous_scenario(sc: dict) -> str:
@@ -422,6 +484,11 @@ def vacuous_scenario(sc: dict) -> str:
         return (f"its only check is that the player still holds {', '.join(sorted(used))}, which is true when the item "
                 "does nothing: check what using it changes (the block it works on, its durability, a reading, a drop)")
     return ""
+
+
+def tab_item(entry: object) -> str:
+    """The item id of a creative tab's entry: a plain id, or a stack `{"id": ..., "components": {...}}`."""
+    return str(entry.get("id", "")) if isinstance(entry, dict) else str(entry)
 
 
 def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
@@ -499,6 +566,9 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f"{label} has no test level (\"level\": 1-6: {', '.join(f'{k} {v}' for k, v in LEVELS.items())})")
         if not any(k.startswith("expect") or "expect" in st for st in sc.get("steps", []) for k in st):
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author", f"{label} checks nothing (no expect step)")
+        if any("minecraft:air" in json.dumps(st["expect_blocks"]) for st in sc.get("steps", []) if "expect_blocks" in st):
+            problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith",
+                    f"{label} counts air with expect_blocks, which never counts it: use expect_block")
         vacuous = vacuous_scenario(sc)
         if vacuous:
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label} (level {sc.get('level')}) is "
@@ -606,7 +676,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         rel = f"content/assets/{ns}/textures/{path}.png"
         return rel in replaced
 
-    def check_face(name: str, label: str, tex: str | None, want: object) -> None:
+    def check_face(name: str, label: str, tex: str | None, want: object, alpha: int | None = None) -> None:
         if want == "drawn by the original's code":
             return  # no picture of it to compare with (a TextureFX)
         ref = parse_ref(want)
@@ -617,7 +687,10 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             problem(name, "model", "content-author", f"{label}: the model draws nothing there")
             return
         if isinstance(ref, str):
-            if tex != ref:
+            if alpha is not None:
+                if why := derived_problem(mod, tex, ref, alpha):
+                    problem(name, "texture", "asset-smith", f"{label}: {why}")
+            elif tex != ref:
                 problem(name, "texture", "content-author", f"{label} is {tex}; the original uses vanilla's {ref}")
             return
         if not tex.startswith("minecraft:") and is_replaced_tex(tex):
@@ -625,14 +698,14 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         if ref["index"] is None:
             whole, ours = mod.sheets.sheet(ref["sheet"], None), mod.whole_texture(tex)
             if whole is None:
-                problem(name, "contract", "content-author", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
+                problem(name, "contract", "asset-smith", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
             elif ours is None or ours[:2] != whole[:2] or any(p != q and (p[3] or q[3]) for p, q in zip(ours[2], whole[2])):
                 problem(name, "texture", "asset-smith", f"{label}: {tex} is not {ref['sheet']}")
             return
         original = mod.sheets.sprite(ref)
         where = f"sprite {ref['index']} of {ref['sheet']}"
         if original is None:
-            problem(name, "contract", "content-author", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
+            problem(name, "contract", "asset-smith", f"{label}: no {ref['sheet']} in the archives of asset-map.json")
             return
         if tex.startswith("minecraft:"):
             problem(name, "texture", "content-author", f"{label} is vanilla's {tex}; the original is {where}")
@@ -645,13 +718,13 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             really = f"; that file is sprite {got} of the sheet (swapped?)" if got is not None else ""
             problem(name, "texture", "asset-smith", f"{label}: {tex} is not {where}{really}")
 
-    def check_any(name: str, label: str, texs: list, refs: list) -> None:
+    def check_any(name: str, label: str, texs: list, refs: list, alpha: int | None = None) -> None:
         """Fine when one of the textures drawn there is one of the sprites; else the first problem."""
         first = None
         for tex in texs:
             for ref in refs:
                 mark = len(problems)
-                check_face(name, label, tex, ref)
+                check_face(name, label, tex, ref, alpha)
                 if len(problems) == mark:
                     return
                 first = first or problems[mark]
@@ -777,7 +850,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     for d in (HORIZONTAL if key == "side" else DIRS):
                         given.setdefault(d, want_faces[key])
             for d, ref in given.items():
-                check_any(name, f"face {d}", world_textures(d) or [None], [ref])
+                check_any(name, f"face {d}", world_textures(d) or [None], [ref], entry.get("face_alpha"))
         want_shape = entry.get("shape")
         if want_shape is not None and shape is not None:
             if want_shape == "full":
@@ -816,7 +889,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             definition = mod.json(mod.assets / "items" / f"{name}.json")
             model_ref = json.dumps(definition)
             refs = re.findall(r'"model":\s*"([^"]+)"', model_ref)
-            texture = None
+            texture = sheet = None
             for ref in refs:
                 ns, _, rel = ref.partition(":")
                 model = mod.json(mod.assets / "models" / f"{rel}.json") if ns == mod_id else {}
@@ -827,12 +900,14 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 if model.get("parent", "").startswith(f"{mod_id}:block/"):
                     texture = "block model"
                     break
-                # An item drawn as a 3D model: its sprite is the whole sheet that all its boxes are drawn from.
+                # An item drawn as a 3D model: its sprite is the whole sheet that all its boxes are drawn from. Not
+                # when another of its models is a flat icon: then the 3D one is only how it looks in the hand.
                 drawn = {(model.get("textures") or {}).get(f["texture"].lstrip("#"))
                          for e in model.get("elements") or [] for f in e["faces"].values()}
                 if len(drawn) == 1:
-                    texture = drawn.pop()
-                    break
+                    sheet = sheet or drawn.pop()
+            if sheet and texture in (None, "block model"):
+                texture = sheet
             if texture == "block model":
                 continue  # a block item drawn as its block: the block's faces are checked above
             sprites = entry["sprite"] if isinstance(entry["sprite"], list) else [entry["sprite"]]
@@ -900,6 +975,13 @@ def main() -> int:
             print(f"{p['for']}: [{p['kind']} -> {p['owner']}] {p['why']}")
         if len(shown) < len(found):
             print(f"... {len(found) - len(shown)} more (VERBOSE=1 shows all; OWNER=<role> shows one role's).")
+        contract = load_contract(args.mod, args.contract or ROOT / "planning" / "mods" / f"{args.mod}.features.json") or {}
+        notes = [(sc.get("name", "?"), why) for sc in contract.get("scenarios", []) for why in misplayed_steps(sc)]
+        if notes and args.owner in (None, "test-smith"):
+            print(f"NOTE: {len(notes)} step(s) in {len({n for n, _ in notes})} scenario(s) may not play as they read; look here first "
+                  "when one fails though the mod seems right" + ("" if not args.limit else " (VERBOSE=1 shows all)") + ":")
+            for name, why in notes if not args.limit else notes[:3]:
+                print(f"  {name!r} {why}")
         who = f" for {args.owner}" if args.owner else ""
         print(f"{len(found)} contract problem(s){who} in {args.mod}." if found else f"{args.mod} matches its contract{who} (files only; the harness plays its scenarios).")
     return 1 if found else 0

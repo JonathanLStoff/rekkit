@@ -9,6 +9,7 @@ import argparse
 import builtins
 import functools
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -124,10 +125,14 @@ p.add_argument("--drawn", action="store_true", help="only the scenarios that --h
 # Ticks a second: the waits count the server's ticks, so a faster clock changes none of them.
 p.add_argument("--resources", type=Path, help="prepared resources of the build in BINS (default: the harness's own)")
 p.add_argument("--rate", type=int, default=20)
+p.add_argument("--start-pack", default="", help='start the game with a resource pack of plain textures: \'{"minecraft:block/obsidian": "#00ff00"}\'')
 # BINS must hold them all: native_build.sh MOD+A+B. A scenario with "with": [A] is skipped without it.
 p.add_argument("--with", dest="others", default="", help="other mods to load beside MOD, comma-separated; none of their steps run")
 a = p.parse_args()
-k, n = map(int, a.part.split("/"))
+m = re.fullmatch(r"(\d+)/(\d+)", a.part)
+k, n = map(int, m.groups()) if m else (0, 0)
+if not 1 <= k <= n:
+    p.error(f"part {a.part!r}: parts count from 1, so 1/1 is everything and 2/3 the second of three")
 if a.only.startswith("@"):
     a.only = "|".join(re.escape(json.dumps(name)[1:-1]) for name in Path(a.only[1:]).read_text(encoding="utf-8").splitlines() if name)
 
@@ -157,6 +162,7 @@ def part(spec, plot_index=0):
         if re.match("^[0-9]_|^1[0-9]_", s["stage"]):
             break
         head.append(s)
+    rules = [s for s in steps[len(head):] if s["stage"] in h.WORLD_RULES]
     groups = []
     last = object()
     for s in steps[len(head):]:
@@ -211,7 +217,7 @@ def part(spec, plot_index=0):
                 out += [dict(back), say("10_scenario_land", "gamemode survival"),
                         say("10_scenario_land", f"gamemode {mode}"),
                         {**step, "stage": "10_scenario_settle", "args": {"ticks": 5}}]
-    return head + out
+    return head + rules + out
 
 
 h.build_action_plan = part
@@ -345,9 +351,11 @@ others = [{**h.discover_mod_spec(ROOT / "mods" / o), "blocks": [], "scenarios": 
 if a.dry:
     part(spec)
     raise SystemExit(0)
-res = a.resources or next((ROOT / "target/e2e/source").glob("*/.local/horizon-client/26.*"))
+res = a.resources or next(h.checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"))
 class Args:
     keep_home = False
+if a.start_pack:
+    os.environ["REKKIT_START_PACK"] = a.start_pack
 out = h.run_live_session(f"part_{a.name or k}", [spec, *others], a.bins.resolve(), res, Args)
 (QA_OUT / f"part_{a.name or k}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 print(out.get("status"), len(out.get("errors", [])), "errors")

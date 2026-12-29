@@ -34,7 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from contract_check import DIRS, FACE_DIRS, HORIZONTAL, load_contract  # noqa: E402
+from contract_check import DIRS, FACE_DIRS, HORIZONTAL, load_contract, tab_item  # noqa: E402
 
 ROTATIONS = {"horizontal": {"north": {}, "south": {"y": 180}, "west": {"y": 270}, "east": {"y": 90}},
              "all": {"north": {}, "south": {"y": 180}, "west": {"y": 270}, "east": {"y": 90},
@@ -224,7 +224,7 @@ def generate(mod: str, names: set[str] | None, check: bool, force: bool) -> Out:
     listed: set[str] = set()
     for t in tabs:
         try:
-            listed |= set(json.loads(t.read_text(encoding="utf-8")).get("items", []))
+            listed |= {tab_item(i) for i in json.loads(t.read_text(encoding="utf-8")).get("items", [])}
         except ValueError:
             continue
     # A fluid's own block has no item, so no tab can list it.
@@ -237,7 +237,7 @@ def generate(mod: str, names: set[str] | None, check: bool, force: bool) -> Out:
         def add(d: dict) -> None:
             d.setdefault("title", f"itemGroup.{mod}.{Path(tab).stem}")
             d.setdefault("icon", missing[0])
-            d["items"] = list(d.get("items", [])) + [m for m in missing if m not in d.get("items", [])]
+            d["items"] = list(d.get("items", [])) + [m for m in missing if m not in map(tab_item, d.get("items", []))]
         out.merge(tab, add)
     return out
 

@@ -192,12 +192,24 @@ def file_notes(mod: str, files: list[str], role: str | None) -> list[str]:
     return out
 
 
-def covered_entries(mod: str, covers: list[str]) -> list[str]:
+def second_writer(files: list[str]) -> bool:
+    """Whether a ticket writes a block's contract independently of its first writer (it edits only contract_b/)."""
+    names = [f.replace("\\", "/") for f in files]
+    return any(".contract_b/" in f for f in names) and not any(".contract/" in f for f in names)
+
+
+def covered_entries(mod: str, covers: list[str], outline_only: bool = False) -> list[str]:
+    """What the outline and the contract files say about these; outline_only leaves out the contract files, so
+    the second writer is not told of the first one's facts and scenarios (planning/test-plan.md)."""
     if not covers:
         return []
     try:
-        import contract_check
-        contract = contract_check.load_contract(mod, WORK / "planning" / "mods" / f"{mod}.features.json") or {}
+        outline = WORK / "planning" / "mods" / f"{mod}.features.json"
+        if outline_only:
+            contract = json.loads(outline.read_text(encoding="utf-8"))
+        else:
+            import contract_check
+            contract = contract_check.load_contract(mod, outline) or {}
     except Exception:  # noqa: BLE001
         return []
     out = []
@@ -224,6 +236,30 @@ def skill_sections(skill: str, headings: list[str]) -> str:
         if hit:
             parts.append("\n".join(lines[hit[2] - 1:hit[3]]))
     return "\n\n".join(parts)
+
+
+def policy(mod: str) -> str:
+    """The user's decisions on the originals' bugs (planning/classic-bug-policy.md): the rules for every mod and
+    this mod's own entry, found by its original or its new id."""
+    path = WORK / "planning" / "classic-bug-policy.md"
+    if not path.is_file():
+        return ""
+    import mod_claim  # scripts/ is on the path (tracker)
+    ids = mod_claim.mod_aliases(mod)
+    rules, own = "", []
+    for part in re.split(r"(?m)^(?=#{2,3} )", path.read_text(encoding="utf-8")):
+        part = re.sub(r"\n---\s*$", "", part.strip()).strip()
+        title, _, body = part.partition("\n")
+        named = title + "".join(re.findall(r"(?m)^Applies to:.*$", body))
+        if title.startswith("## Universal Rules"):
+            rules = body.strip()
+        elif title.startswith("### ") and ids & set(re.findall(r"`([a-z0-9_]+)`", named)):
+            own.append(f"**{title.lstrip('# ')}**\n{body.strip()}")
+    return ("The user decided these (`planning/classic-bug-policy.md`); they win over the outline and the Java. A spec "
+            "or contract that says otherwise is wrong: report it.\n\n"
+            + ("\n\n".join(own) or f"The file has no entry of its own for {mod}: the rules for all mods hold, and "
+                                     "otherwise the port does as the original.")
+            + (f"\n\n**For all mods**\n{rules}" if rules else ""))
 
 
 def checks(mod: str, role: str | None, covers: list[str]) -> list[str]:
@@ -261,14 +297,15 @@ def brief_for(mod: str, ticket: dict | None, role: str | None, title: str = "", 
         ticket_text.append("Covers: " + ", ".join(covers))
     if t.get("after"):
         ticket_text.append("After (already done): " + ", ".join(t["after"]))
-    parts: list[tuple[str, list[str] | str]] = [("The ticket", "\n".join(x for x in ticket_text if x))]
-    entries = covered_entries(mod, covers)
+    parts: list[tuple[str, list[str] | str]] = [("The ticket", "\n".join(x for x in ticket_text if x)),
+                                                 ("The user's decisions on the original's bugs", policy(mod))]
+    entries = covered_entries(mod, covers, outline_only=second_writer(files))
     if entries:
         parts.append(("What the outline and contract say about it", entries))
     parts.append(("Files you edit", file_notes(mod, files, role)))
     if role == "content-author" and covers:
         parts.append(("Generated for you", CONTENT_GEN.format(mod=mod, name=",".join(covers)) + "."))
-    if any(".contract/" in f for f in files):
+    if any(".contract/" in f or ".contract_b/" in f for f in files):
         parts.append(("The contract file's format (mod-spec skill)", skill_sections("mod-spec", CONTRACT_SECTIONS)))
     parts.append(("Spec sections", spec_sections(mod, t.get("spec", []), hints)))
     parts.append(("The original's Java", java_members(mod, t.get("java", []))))
@@ -288,8 +325,15 @@ def brief(bead: str, role: str | None) -> str:
     if not mod:
         return ""
     ticket = find_ticket(mod, tracker.label_value(issue, "key"))
-    return brief_for(mod, ticket, role or tracker.label_value(issue, "role"), issue.get("title", ""),
+    text = brief_for(mod, ticket, role or tracker.label_value(issue, "role"), issue.get("title", ""),
                      issue.get("description", ""))
+    scratch = WORK / "target" / "fleet" / "scratch" / bead
+    return text.rstrip("\n") + f"""
+
+## Scratch files
+Scripts and notes of your own go in `{scratch.as_posix()}/` (create it), never in the system's temp folder: other
+agents write there, and one has already run another's script by mistake.
+"""
 
 
 def main() -> int:
@@ -299,6 +343,7 @@ def main() -> int:
     parser.add_argument("--key")
     parser.add_argument("--role")
     args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")  # a Windows console's code page lacks some of a brief's signs
     if args.mod and args.key:
         ticket = find_ticket(args.mod, args.key)
         if not ticket:

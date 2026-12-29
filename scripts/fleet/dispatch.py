@@ -42,8 +42,11 @@ from pathlib import Path
 
 import agy
 import tracker
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import checkout  # noqa: E402
 import models
-from guard import STOP_FILE, TASK_BILLED, billed_tokens
+from guard import STOP_FILE, TASK_BILLED, billed_tokens, running_tasks
 
 ROOT = Path(__file__).resolve().parents[2]
 ROLES = ROOT / ".agents" / "agents"
@@ -106,7 +109,7 @@ def local_opencode() -> bool:
 def prompt_for(mod: str, bead: str, role: str, title: str, tool: str) -> str:
     text = (f"You are the {role} subagent for the mod {mod}. Your bead: {bead} ({title}). Your first command is "
             f"`make fleet-task BEAD={bead} ROLE={role}`: it prints your whole brief. Do the ticket, then write your "
-            f"report to target/fleet/inbox/{bead}.json and stop. Never run issuectl, git push or anything a person does.")
+            f"report to {tracker.INBOX.as_posix()}/{bead}.json and stop. Never run issuectl, git push or anything a person does.")
     if tool in ("codex", "omp"):  # no roles of its own: the role file is its instructions
         text += f" Your instructions are .agents/agents/{role}/agent.md (read it once, first)."
     return text
@@ -154,6 +157,24 @@ def read_usage(w: Worker, line: str) -> None:
         w.turns += 1
 
 
+def from_the_tool(line: str) -> bool:
+    """Whether a line of a worker's output is the tool's own word on how the run went. What the agent read (a
+    tool's result) or wrote may name a "usage limit" (`make help` does) without the model being out of quota."""
+    try:
+        event = json.loads(line)
+    except ValueError:
+        return True  # plain text: the tool's own error output
+    if not isinstance(event, dict):
+        return True
+    if event.get("type") == "user":
+        return False
+    if event.get("type") == "assistant":  # an API error is shown as a message of the assistant, marked so
+        return bool(event.get("error") or event.get("isApiErrorMessage"))
+    if event.get("type") == "result":
+        return bool(event.get("is_error"))
+    return True
+
+
 def pump(w: Worker) -> bool:
     """Read what the worker printed so far (a reader thread feeds a queue: pipes do not select on
     Windows); True while it runs or has output left."""
@@ -175,8 +196,10 @@ def start(mod: str, tool: str, model: str | None, issue: dict, solo: bool) -> Wo
     log = WORKERS / f"{bead}.jsonl"
     log.unlink(missing_ok=True)
     cmd = command(tool, model, role, prompt_for(mod, bead, role, title, tool), log)
+    # An agent and all it starts give way to what the person does on this computer (Windows children inherit it).
     proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                            encoding="utf-8", errors="replace")
+                            encoding="utf-8", errors="replace", env={**os.environ, "CARGO_BUILD_JOBS": checkout.build_jobs(4)},
+                            creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
     w = Worker(bead, role, title, proc, log, solo=solo)
     q: queue.Queue = queue.Queue()
 
@@ -192,8 +215,8 @@ def start(mod: str, tool: str, model: str | None, issue: dict, solo: bool) -> Wo
 
 def report_status(bead: str) -> str | None:
     """The status of the bead's last report, waiting or filed."""
-    waiting = tracker.INBOX / f"{bead}.json"
-    files = [waiting] if waiting.is_file() else sorted((tracker.INBOX / "done").glob(f"{bead}-*.json"))
+    waiting = [f for state in tracker.STATE_DIRS if (f := state / "inbox" / f"{bead}.json").is_file()]
+    files = waiting[:1] or sorted(tracker.filed_reports(bead), key=lambda f: f.name)
     for f in reversed(files):
         try:
             return json.loads(f.read_text(encoding="utf-8")).get("status") or "done"
@@ -217,6 +240,13 @@ def proven_roles(mod: str) -> set[str]:
     except tracker.TrackerError:
         return set()
     return {r for i in done if (r := tracker.label_value(i, "role"))}
+
+
+def own_splits(mod: str, filed: str) -> list[str]:
+    """This mod's needs-split notes in what `tracker.inbox()` filed. The inbox is shared by every conductor on
+    the machine, so another mod's note is not this run's to stop for."""
+    notes = [ln.split("Note: ", 1)[1] for ln in filed.splitlines() if "Note: " in ln and tracker.SPLIT in ln]
+    return [n for n in notes if f"mod:{mod}" in (tracker.show(n.split(":", 1)[0]).get("labels") or [])]
 
 
 def conductor_run(mod: str, tool: str, model: str | None, needs: list[str]) -> None:
@@ -262,6 +292,7 @@ def main() -> int:
     proven = proven_roles(args.mod)
     running: dict[str, Worker] = {}
     started: set[str] = set()
+    own: set[str] = set()  # every ticket this run ever started, also one to be started again
     needs: list[str] = []  # for the conductor
     person: list[str] = []  # for a person
     billed_total = 0
@@ -277,7 +308,7 @@ def main() -> int:
             billed_total += w.billed
             print(f"[dispatch] {bead} ({w.role}) ended: {status or 'no report'}, {w.turns} turns, "
                   f"{w.billed:,} tokens billed (run total {billed_total:,})", flush=True)
-            hit = models.limit_in("".join(w.tail))
+            hit = models.limit_in("".join(ln for ln in w.tail if from_the_tool(ln)))
             if hit:
                 if args.fallback:
                     models.rest(current, *hit)
@@ -302,10 +333,11 @@ def main() -> int:
             elif status == "partial":
                 started.discard(bead)  # a fresh agent goes on from its notes (fleet-inbox labels it needs-split
                 # instead when two could not finish it, and then it is not ready)
-        if tracker.INBOX.is_dir() and any(tracker.INBOX.glob("*.json")):
-            filed = tracker.inbox()
+        if tracker.reports(args.mod):
+            with checkout.machine_lock("inbox"):
+                filed = tracker.inbox(args.mod)
             print("[dispatch] " + filed.replace("\n", "\n[dispatch] "), flush=True)
-            needs += [ln.split("Note: ", 1)[1] for ln in filed.splitlines() if "Note: " in ln and tracker.SPLIT in ln]
+            needs += own_splits(args.mod, filed)
         stopping = bool(needs or person) or STOP_FILE.is_file() or billed_total >= args.budget
         if billed_total >= args.budget and not any("budget" in p for p in person):
             person.append(f"the agents of this run billed {billed_total:,} tokens, past BUDGET={args.budget:,}")
@@ -321,10 +353,21 @@ def main() -> int:
             break
         try:
             ready = [i for i in tracker.ready(args.mod) if i["id"] not in started and i["id"] not in running]
+            # A taken ticket stays open in the tracker: never start a second agent on one a subagent is working.
+            taken = {i["id"] for i in ready} & (set(running_tasks()) - own)
+            ready = [i for i in ready if i["id"] not in taken]
         except tracker.TrackerError as exc:
             person.append(f"tracker: {exc}")
             break
+        if taken and not ready and not running:
+            needs.append(f"{', '.join(sorted(taken))}: a subagent you started is working it; run fleet-dispatch again "
+                         "when it has reported")
+            continue
         if not ready and not running:
+            split = tracker.to_split(args.mod)  # also those another mod's conductor or dispatcher filed
+            if split:
+                needs += [f"{i['id']}: labelled {tracker.SPLIT}, waiting to be split" for i in split]
+                continue
             print(f"[dispatch] No ticket of {args.mod} is ready; the conductor's next step.", flush=True)
             return 0
         solo_running = any(w.solo for w in running.values())
@@ -337,9 +380,11 @@ def main() -> int:
                     continue  # its role's first ticket runs alone: wait for the others to finish
                 running[issue["id"]] = start(args.mod, tool, current.model, issue, solo=True)
                 started.add(issue["id"])
+                own.add(issue["id"])
                 break
             running[issue["id"]] = start(args.mod, tool, current.model, issue, solo=False)
             started.add(issue["id"])
+            own.add(issue["id"])
         time.sleep(5)
 
     if person:

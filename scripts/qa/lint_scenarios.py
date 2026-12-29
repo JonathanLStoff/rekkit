@@ -6,7 +6,11 @@ m = sys.argv[1]; fix = '--fix' in sys.argv; n = 0
 C = Path(f'mods/{m}/content/data/{m}/horizon'); own = {p.stem for k in ('block', 'item') for p in (C / k).glob('*.json')}
 for p in (C / 'fluid').glob('*.json'):  # a fluid file makes its block and its bucket
     f = json.loads(p.read_text()); own |= {str(f.get(k, p.stem)).split(':')[-1] for k in ('block', 'bucket_item')}
-van = json.loads(sorted(Path('target/e2e/source').glob('*/.local/horizon-client/26.*/command-registries.json'))[-1].read_text())
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import checkout  # noqa: E402
+# A worktree has no prepared resources of its own: the main checkout's then.
+FOUND = [p for base in (Path('.'), checkout.MAIN) for p in sorted((base / 'target/e2e/source').glob('*/.local/horizon-client/26.*/command-registries.json'))[-1:]]
+van = json.loads(FOUND[0].read_text())
 blocks = set(van['blocks']); items = set(van['items'])
 known = lambda i: (i.split(':')[1] in own) if i.startswith(m + ':') else (i in blocks | items or i.removeprefix('minecraft:') in blocks | items)
 STATE = re.compile(r'(?<!\\)\[((?:[a-z_]+=[a-z0-9_]+,?)+)\]')
@@ -24,7 +28,7 @@ for f in sorted(glob.glob(f'planning/mods/{m}.contract/*.json')) + [f'planning/m
                     if b is None: say(f'insert where nothing was put {v}'); n += 1
                     elif 'buffer' in b: say(f'insert into an unopened buffer {v}'); n += 1
                     if not isinstance(v[3], str) or not known(v[3]): say(f'insert {v}'); n += 1
-                if k in ('hold', 'give', 'use') and isinstance(v, str) and not known(v): say(f'{k} {v}'); n += 1
+                if k in ('hold', 'give', 'use') and isinstance(v, str) and not known(re.split(r'[\[{]', v)[0]): say(f'{k} {v}'); n += 1
                 if k in ('expect_block', 'expect_data') and isinstance(v[3], str):
                     x = STATE.sub(lambda g: r'\[(?:[^\]]*,)?' + g[1].rstrip(',').replace(',', '[^]]*,') + r'[,\]]', v[3])
                     if x != v[3]:

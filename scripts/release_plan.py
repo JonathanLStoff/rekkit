@@ -21,6 +21,7 @@ Usage:
   python3 scripts/release_plan.py --mode rel --release-tag v0.1.0 --exclude example_mod
   python3 scripts/release_plan.py --mode main --exclude example_mod
   python3 scripts/release_plan.py --mod rustpower_2
+  python3 scripts/release_plan.py --mod rustpower_2 --assets   # only list its original copied assets
 """
 from __future__ import annotations
 
@@ -141,7 +142,14 @@ def main() -> int:
     ap.add_argument("--release-tag", default="", help="Target release tag for --mode rel (e.g. v0.1.0)")
     ap.add_argument("--exclude", action="append", default=[], help="Mod IDs to exclude")
     ap.add_argument("--mod", help="Check a single mod ID")
+    ap.add_argument("--assets", action="store_true", help="Only list the original copied assets a mod (--mod) still has")
     args = ap.parse_args()
+
+    if args.assets:
+        if not args.mod or not (MODS_ROOT / args.mod).is_dir():
+            ap.error("--assets needs --mod with a folder under mods/")
+        print("\n".join(original_assets(MODS_ROOT / args.mod)) or "none")
+        return 0
 
     excludes = set(args.exclude)
     if args.mod:
@@ -173,7 +181,9 @@ def main() -> int:
             continue
         orig = original_assets(mod_dir)
         if orig:
-            print(f"  hold {mod_id} {ver}: {len(orig)} original copied asset(s) remaining (run `make assets-inf MOD={mod_id}`)")
+            print(f"  hold {mod_id} {ver}: {len(orig)} original copied asset(s) remaining "
+                  f"(list them: `make original-assets MOD={mod_id}`; "
+                  f"a person starts the agents that replace them: `make assets-inf MOD={mod_id}`)")
             continue
 
         if args.mode == "rel":

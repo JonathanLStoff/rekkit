@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXED_SIZE = {"textures/mob_effect": 18}
 
 
-# ---------------------------------------------------------------- PNG (8-bit, non-interlaced)
+# ---------------------------------------------------------------- PNG (up to 8-bit, non-interlaced)
 
 def read_png(path: Path) -> tuple[int, int, list[tuple[int, int, int, int]]]:
     data = path.read_bytes()

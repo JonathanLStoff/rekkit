@@ -26,6 +26,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import checkout
+
 ROOT = Path(__file__).resolve().parents[1]
 MODIFIERS = r"(?:(?:public|protected|private|static|final|abstract|synchronized|native|strictfp|transient|volatile|default)\s+)*"
 CLASS = re.compile(rf"^\s*{MODIFIERS}(class|interface|enum|record|@interface)\s+(\w+)([^{{]*)")
@@ -266,6 +268,8 @@ def main() -> int:
     f.add_argument("--limit", type=int, default=40)
     args = parser.parse_args()
     root = args.dir if args.dir.is_absolute() else (Path.cwd() / args.dir)
+    if not root.exists():
+        root = checkout.shared(args.dir.as_posix())  # a worktree: the main checkout's assets/
     if not root.exists():
         print(f"No such folder: {args.dir} (make decompile JAR=<archive> first)", file=sys.stderr)
         return 1

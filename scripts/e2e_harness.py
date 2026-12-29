@@ -16,6 +16,9 @@ A live run does every step itself:
      crash report fails the run. target/e2e-report/summary.json lists every step (--dry-run and
      --setup-only write setup.json instead).
 
+Steps 2-4 build Horizon alone: a mod's hooks/ crate is not in it. A session with such mods runs the build
+scripts/qa/native_build.sh made with exactly their code, and is refused if there is none or it is out of date.
+
 Exit status: 0 every session passed, 1 a mod failed, 3 only Horizon's own problems (it builds badly or
 logs the same lines with no mods: target/horizon-status.json, written by --baseline and by any live run
 at a revision it has not checked).
@@ -36,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import functools
 import hashlib
 import json
 import os
@@ -48,22 +52,37 @@ import tempfile
 import time
 import tomllib
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import checkout
 import contract_check  # noqa: E402
 import e2e_probes as probes
 import pack_mod
+import package_hooks
 
 ROOT = Path(__file__).resolve().parents[1]
 
 TARGET_ROOT = pack_mod.TARGET_ROOT
-HORIZON_ROOT = ROOT / "horizon"
+# What a test game's options.txt says. Nobody watches it, and the game draws 120 frames a second unless told otherwise.
+GAME_OPTIONS = f"onboardAccessibility:false\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\n"
+HORIZON_ROOT = checkout.shared("horizon")  # a worktree reads the main checkout's
 MODS_ROOT = ROOT / "mods"
 REPORT_DIR = TARGET_ROOT / "e2e-report"
 FAILURES_SHOWN = 25  # failures a live run prints (the rest are in summary.json)
 E2E_ROOT = TARGET_ROOT / "e2e"
+
+
+def shared_target(rel: str) -> Path:
+    """target/<rel>; in a worktree that has none, the main checkout's when that one has it."""
+    own = TARGET_ROOT / rel
+    return own if own.exists() or TARGET_ROOT != ROOT / "target" else checkout.shared(f"target/{rel}")
+
+
 MIXINS_GIT = "https://github.com/horizon-rust/horizon-mixins"
 GAME_VERSION = "26.4.1"
+RESOURCE_FORMAT = 104  # its resource packs' (the same file, RESOURCE_PACK_FORMAT)
+DATA_FORMAT = 129  # its data packs' (horizon-core version.rs, DATA_PACK_FORMAT)
 EXE = ".exe" if os.name == "nt" else ""
 # Resources carry the data version of the horizon-prepare that made them and the client refuses
 # others, so each build revision gets its own, prepared inside target/e2e/source/<rev12>.
@@ -76,7 +95,7 @@ LOG_ERROR = re.compile(
 ALLOWED_WARNINGS = ROOT / "planning" / "harness-allowed-warnings.txt"
 # What Horizon itself does at a revision, with no mods (--baseline): decides whether a failure is
 # Horizon's or the mod's.
-HORIZON_STATUS = TARGET_ROOT / "horizon-status.json"
+HORIZON_STATUS = shared_target("horizon-status.json")  # Horizon alone: the same for every checkout
 # Blockstate variants placed per block, at most (a multipart block can have thousands).
 MAX_VARIANTS = 32
 
@@ -177,7 +196,8 @@ def discover_mod_spec(mod_dir: Path) -> dict:
         for p in sorted(tab_dir.glob("*.json")):
             tdata = json.loads(p.read_text(encoding="utf-8"))
             creative_tabs.append({"id": f"{mod_id}:{p.stem}", "title": tdata.get("title", ""),
-                                  "icon": tdata.get("icon", ""), "items": tdata.get("items", [])})
+                                  "icon": contract_check.tab_item(tdata.get("icon", "")),
+                                  "items": [contract_check.tab_item(i) for i in tdata.get("items", [])]})
     lang_file = content_dir / "assets" / mod_id / "lang" / "en_us.json"
     lang = json.loads(lang_file.read_text(encoding="utf-8")) if lang_file.is_file() else {}
     for tab in creative_tabs:  # the title the tab's button shows
@@ -313,8 +333,8 @@ def build_action_plan(spec: dict, plot_index: int = 0) -> list[dict]:
                   "args": {"box": [base_x - 2, base_y - 1, base_z - 4, plot_x2, base_y - 1, base_z + 6], "block": "minecraft:stone"}})
     steps.append({"stage": "2_peaceful", "cmd": "command", "args": {"command": "difficulty peaceful"}})
     steps.append({"stage": "2_day", "cmd": "command", "args": {"command": "time set day"}})
-    steps.append({"stage": "2_no_daylight", "cmd": "command", "args": {"command": "gamerule doDaylightCycle false"}})
-    steps.append({"stage": "2_no_mob_spawning", "cmd": "command", "args": {"command": "gamerule doMobSpawning false"}})
+    steps.append({"stage": "2_no_daylight", "cmd": "command", "args": {"command": "gamerule advance_time false"}})
+    steps.append({"stage": "2_no_mob_spawning", "cmd": "command", "args": {"command": "gamerule spawn_mobs false"}})
     steps.append({"stage": "2_plot_ready", "cmd": "wait", "args": {"ticks": 10}})
     steps.append(
         tp_step("2_teleport_plot", base_x + 0.5, base_y, base_z - 2.5)
@@ -405,7 +425,7 @@ def build_action_plan(spec: dict, plot_index: int = 0) -> list[dict]:
             steps.append({"stage": "3_clear_trigger", "cmd": "command", "args": {"command": "clear"}})
             steps.append({"stage": "3_give_trigger", "cmd": "give", "args": {"item": trigger_item, "count": 1}})
             steps.append({"stage": "3_sync_inventory", "cmd": "wait", "args": {"ticks": 2}})
-            steps.append({"stage": "3_select_trigger", "cmd": "select", "args": {"slot": trigger_item}})
+            steps.append({"stage": "3_select_trigger", "cmd": "select", "args": {"slot": trigger_item.split("[")[0]}})
             steps.append(
                 {"stage": "3_look_at_block", "cmd": "look_at_block", "args": {"x": bx, "y": base_y, "z": bz}}
             )
@@ -527,7 +547,7 @@ def build_action_plan(spec: dict, plot_index: int = 0) -> list[dict]:
     ox = base_x
     for scenario in spec.get("scenarios", []):
         width, depth, _ = probes.scenario_area(scenario)
-        steps += scenario_steps(scenario, ox, base_y, 1024 + plot_index * 128, depth)
+        steps += scenario_steps(scenario, ox, base_y, 1024 + plot_index * 128, depth, mod_id)
         ox += width + 4
     return steps
 
@@ -558,7 +578,38 @@ def open_sky(x0: int, y0: int, z0: int, x1: int, z1: int, top: int = 255) -> lis
             for y in reversed(range(y0, top + 1, layers))]
 
 
-def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) -> list[dict]:
+TAG_PROBES = 30  # blocks one `block_tag` step can try, two high each, between the cleared sky and the build limit
+
+
+# The steps that hold the world still for a session: a part of the plan needs them too (qa/run_part.py).
+WORLD_RULES = ("2_peaceful", "2_day", "2_no_daylight", "2_no_mob_spawning")
+
+
+def selectors_apart(command: str) -> list[str]:
+    """The command cut into its target selectors (`@e[...]`, brackets inside included) and the text between them."""
+    parts, start = [], 0
+    for m in re.finditer(r"@[a-z]\[", command):
+        if m.start() < start:
+            continue  # inside the selector before
+        depth, end = 0, len(command)
+        for i in range(m.end() - 1, len(command)):
+            depth += {"[": 1, "]": -1}.get(command[i], 0)
+            if depth == 0:
+                end = i + 1
+                break
+        parts += [command[start:m.start()], command[m.start():end]]
+        start = end
+    return parts + [command[start:]]
+
+
+def messages(ctl, n: int) -> tuple[int, dict]:
+    """The newest `n` chat lines (newest first), without the clock's own: a counted tick step asks for it many times."""
+    code, reply = ctl("messages", 90, timeout=180)
+    return code, {k: [m for m in v if "The game time is" not in json.dumps(m)][:n] if isinstance(v, list) else v
+                  for k, v in reply.items()}
+
+
+def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mod_id: str = "") -> list[dict]:
     """A contract scenario's steps at origin (ox, oy, oz), on a cleared stone patch. Its steps:
     {"setblock": [dx, dy, dz, block]}, {"command": text}, {"wait": ticks},
     {"use": item, "on": [dx, dy, dz]} (right-click the block holding item), {"interact": [dx, dy, dz]},
@@ -567,6 +618,10 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
     {"ctl": [words...], "at": [dx, dy, dz], "expect": regex} (any horizon-ctl command, "{x}" "{y}" "{z}"
     in its words replaced by the position; the regex is matched against its JSON reply),
     {"reload_chunk": true} (forget the patch's chunk and load it again from disk: level 5, persistence),
+    {"relog": true} (leave to the title screen by the pause menu, open the same world again),
+    {"settings": {"group.key": value}} (save the mod's config file while the game runs; null: as it was),
+    {"resource_pack": {"ns:block/name": "#rrggbb"}} (a pack of plain textures switched on; null: off again),
+    {"block_tag": ["ns:tag", block, ...]} (blocks added to a tag by a data pack; none: taken out again),
     and the player, entity, inventory, worldgen and measuring steps of e2e_probes.scenario_step
     (planning/harness.md, "Scenario steps"). Each scenario starts in creative, with an empty inventory and
     no effects."""
@@ -575,6 +630,8 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
     far = oz + max(3, depth - 3)
     width, _, height = probes.scenario_area(scenario)
     out = [{"stage": "10_scenario_pin", "cmd": "command", "args": {"command": f"forceload add {ox - 2} {oz - 2} {ox + width} {far}"}},
+           # Before the move: the floor comes after it, and a player the last scenario left in survival fell to death.
+           {"stage": "10_scenario_safe", "cmd": "command", "args": {"command": "gamemode creative"}},
            tp_step("10_scenario_go", ox + 0.5, oy, oz - 1.5), {"stage": "10_scenario_loads", "cmd": "wait", "args": {"ticks": 40}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "gamemode creative"}},
            {"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "effect clear @s"}},
@@ -628,11 +685,38 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
                     {"stage": "10_scenario_pin", "cmd": "command",
                      "args": {"command": f"forceload add {ox - 2} {oz - 2} {ox + 3} {oz + 3}"}},
                     {"stage": "10_scenario_reload", "cmd": "wait", "args": {"ticks": 60}}]
+        elif st.get("relog"):
+            out += [{"stage": "10_scenario_relog", "cmd": "relog", "args": {}},
+                    {"stage": "10_scenario_relog_settle", "cmd": "wait", "args": {"ticks": 20}}]
+        elif "settings" in st:
+            values = st["settings"]
+            if values is not None and not (isinstance(values, dict) and values and all("." in k for k in values)):
+                raise HarnessError(f"scenario {name!r}: bad step {json.dumps(st)[:120]}: settings takes "
+                                   '{"group.key": value, ...}, or null to put the file back')
+            out.append({"stage": "10_scenario_settings", "cmd": "settings", "args": {"mod": mod_id, "values": values}})
+        elif "resource_pack" in st:
+            colors = st["resource_pack"]
+            if colors is not None and not good_pack(colors):
+                raise HarnessError(f"scenario {name!r}: bad step {json.dumps(st)[:120]}: resource_pack takes "
+                                   '{"minecraft:block/obsidian": "#00ff00", ...}, or null to switch it off')
+            out += [{"stage": "10_scenario_resource_pack", "cmd": "resource_pack", "args": {"colors": colors}},
+                    {"stage": "10_scenario_resource_pack_settle", "cmd": "wait", "args": {"ticks": 40}}]
+        elif "block_tag" in st:
+            names = st["block_tag"]
+            if not (isinstance(names, list) and 0 < len(names) <= 1 + TAG_PROBES
+                    and all(isinstance(n, str) and re.fullmatch(r"[a-z0-9_.-]+:[a-z0-9_./-]+", n) for n in names)):
+                raise HarnessError(f"scenario {name!r}: bad step {json.dumps(st)[:120]}: block_tag takes "
+                                   f'["ns:tag", "ns:block", ...], at most {TAG_PROBES} blocks, no tags or states among them')
+            # Above the cleared sky, in the patch's own chunk: a column to try the blocks in.
+            out.append({"stage": "10_scenario_block_tag", "cmd": "block_tag",
+                        "args": {"tag": names[0], "blocks": names[1:], "at": [ox, 256, oz]}})
         elif "setblock" in st:
             out += [{"stage": "10_scenario_setblock", "cmd": "setblock", "args": {**at(st["setblock"]), "block": st["setblock"][3]}},
                     {"stage": "10_scenario_lands", "cmd": "wait", "args": {"ticks": 5}}]
         elif "command" in st:
-            out.append({"stage": "10_scenario_command", "cmd": "command", "args": {"command": st["command"]}})
+            # A step ends when its ticks have run, however slowly this computer runs them.
+            cmd = "c_tick_step" if re.fullmatch(r"tick step \d+", st["command"]) else "command"
+            out.append({"stage": "10_scenario_command", "cmd": cmd, "args": {"command": st["command"]}})
         elif "wait" in st:
             out.append({"stage": "10_scenario_wait", "cmd": "wait", "args": {"ticks": int(st["wait"])}})
         elif "use" in st or "interact" in st:
@@ -678,6 +762,14 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
                     step["save"] = s
                     break
     out.append({"stage": "10_scenario_close", "cmd": "close", "args": {}, "allow_kinds": ["state"]})
+    # A failed step does not end a scenario, so these run whatever happened: no setting or tag outlives it.
+    used = {step["cmd"] for step in out}
+    if "settings" in used:
+        out.append({"stage": "10_scenario_settings_back", "cmd": "settings", "args": {"mod": mod_id, "values": None}})
+    if "resource_pack" in used:
+        out.append({"stage": "10_scenario_resource_pack_back", "cmd": "resource_pack", "args": {"colors": None}})
+    if "block_tag" in used:
+        out.append({"stage": "10_scenario_block_tag_back", "cmd": "block_tag", "args": {"tag": None, "blocks": [], "at": [ox, 256, oz]}})
     # What it built goes too: a ritual or machine left running drains the same player during the next scenario.
     out.append({"stage": "10_scenario_cleanup", "cmd": "fill",
                 "args": {"box": [ox - 2, oy, oz - 2, ox + width - 3, oy + height, far], "block": "minecraft:air"},
@@ -689,6 +781,13 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
     out.append({"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "difficulty peaceful"}})
     # Rain one scenario made dims the light of the next.
     out.append({"stage": "10_scenario_reset", "cmd": "command", "args": {"command": "weather clear"}})
+    # The clock stands still, so a night one scenario set would last for all that follow.
+    said = " | ".join(json.dumps(step.get("args", {})) for step in out)
+    for pattern, command in ((r"\btime (set|add)\b", "time set day"),
+                             (r"\bgamerule (minecraft:)?advance_time\b", "gamerule advance_time false"),
+                             (r"\bgamerule (minecraft:)?spawn_mobs\b", "gamerule spawn_mobs false")):
+        if re.search(pattern, said):
+            out.append({"stage": "10_scenario_reset", "cmd": "command", "args": {"command": command}})
     out.append({"stage": "10_scenario_unpin", "cmd": "command", "args": {"command": f"forceload remove {ox - 2} {oz - 2} {ox + width} {far}"},
                 "allow_kinds": ["usage", "state"]})
     for step in out:
@@ -701,7 +800,8 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6) ->
 
     def near(v):
         if isinstance(v, str):
-            return v.replace("sort=nearest", here)
+            # A selector with a distance of its own says where it looks; a second one is refused by the game.
+            return "".join(s if "distance=" in s else s.replace("sort=nearest", here) for s in selectors_apart(v))
         if isinstance(v, list):
             return [near(e) for e in v]
         return {k: near(e) for k, e in v.items()} if isinstance(v, dict) else v
@@ -878,7 +978,7 @@ def build_revision(choice: str, specs: list[dict], sub: dict) -> str:
 def unpack_source(rev: str) -> Path:
     """Horizon's tree at `rev`, unpacked once into target/e2e/source/<rev12>. Links are dropped:
     horizon-mixins refuses them and the build needs none (as the launcher does)."""
-    dest = E2E_ROOT / "source" / rev[:12]
+    dest = shared_target(f"e2e/source/{rev[:12]}")
     if (dest / ".horizon-revision").is_file():
         return dest
     print(f"[setup] Unpacking Horizon {rev[:12]} into {dest}")
@@ -996,9 +1096,10 @@ def stage_source(source: Path, rev: str, specs: list[dict], mixins_rev: str) -> 
 
 # ---------------------------------------------------------------- 4. build
 
+@checkout.locked("horizon")
 def build_game(stage: Path, rev: str, key: str) -> Path:
     """horizon-client and horizon-ctl from `stage`, copied to target/e2e/bin/<key>."""
-    bins = E2E_ROOT / "bin" / key
+    bins = shared_target(f"e2e/bin/{key}")
     if have_bins(bins):
         print(f"[setup] Using the cached build {bins}")
         return bins
@@ -1012,7 +1113,7 @@ def build_game(stage: Path, rev: str, key: str) -> Path:
         cmd += ["-p", bin_package(stage, name), "--bin", name]
     if "mods" in client_toml.get("features", {}):
         cmd += ["--features", "horizon-client/mods"]
-    env = dict(os.environ, HORIZON_GAME_BUILD_ID=rev, CARGO_TARGET_DIR=str(target))
+    env = dict(os.environ, HORIZON_GAME_BUILD_ID=rev, CARGO_TARGET_DIR=str(target), CARGO_BUILD_JOBS=checkout.build_jobs(2))
     for var in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_INCREMENTAL"):
         env.pop(var, None)
     print(f"[setup] Building horizon-client + horizon-ctl ({profile}); the first build takes a while. "
@@ -1066,6 +1167,71 @@ def prepare_build(specs: list[dict], args, sub: dict, rev: str | None = None) ->
     else:
         print(f"[setup] Using the cached build {bins}")
     return bins, rev
+
+
+def hooks_build(specs: list[dict], *, current: bool = False) -> Path | None:
+    """The newest game with exactly these mods' hooks built in (scripts/qa/native_build.sh notes it), or None
+    when none of them has a hooks/ crate. The plain build has no hooks: a mod's textures and recipes load, its
+    code does not. `current` also refuses a build made from other sources than the mods have now."""
+    hooked = [s["id"] for s in specs if (MODS_ROOT / s["id"] / "hooks" / "Cargo.toml").is_file()]
+    if not hooked:
+        return None
+    stale = ""
+    for note in sorted((ROOT / "tmp" / "qa").glob("bins_*.txt"), key=lambda p: p.stat().st_mtime, reverse=True):
+        path = note.read_text(encoding="utf-8").strip()
+        if os.name == "nt" and path[:1] == "/" and path[2:3] == "/":  # Git Bash writes /d/... for D:/...
+            path = f"{path[1]}:{path[2:]}"
+        bins, native = Path(path), Path(path) / "horizon-native-mods"
+        if not (have_bins(bins) and native.is_dir() and {p.name for p in native.iterdir()} == set(hooked)):
+            continue
+        changed = next(filter(None, (changed_since_build(bins, m) for m in hooked)), None) if current else None
+        if not changed:
+            return bins
+        stale = stale or f"The game built with the code of {', '.join(hooked)} is out of date: {changed} ({bins})."
+    raise HarnessError((stale or f"No game with the code of {', '.join(hooked)} built in; without it only their textures "
+                        "and recipes load.") + f" Build one: bash scripts/qa/native_build.sh {'+'.join(hooked)}")
+
+
+def changed_since_build(bins: Path, mod_id: str) -> str | None:
+    """The first difference between the mod now and its copy in the build, which holds its code, textures and
+    recipes. By content, not date: a checkout gives every file a new date. The manifest and lock files are left
+    out: the packager writes them, and a version bump alone changes nothing the game does."""
+    generated = {"horizon-mod.toml", "Cargo.toml", "Cargo.lock"}
+    built = bins / "horizon-native-mods" / mod_id
+    content = MODS_ROOT / mod_id / "content"
+    now = {f"{folder}/{p.relative_to(src).as_posix()}": p
+           for folder, src in package_hooks.code_folders(mod_id).items() for p in src.rglob("*.rs")}
+    now |= {p.relative_to(content).as_posix(): p for p in content.rglob("*") if p.is_file() and p.name not in generated}
+    then = {p.relative_to(built).as_posix(): p for p in built.rglob("*") if p.is_file() and p.name not in generated}
+
+    def differs(name: str) -> str | None:
+        if name not in now:
+            return f"{mod_id}/{name} was removed"
+        source = now[name].relative_to(ROOT).as_posix()
+        if name not in then:
+            return f"{source} is new"
+        new = now[name].read_bytes()
+        if name.endswith(".rs"):
+            new = package_hooks.inline_bytes(now[name], new.decode("utf-8")).encode("utf-8")
+        same = new.replace(b"\r\n", b"\n") == then[name].read_bytes().replace(b"\r\n", b"\n")
+        return None if same else f"{source} changed"
+
+    with ThreadPoolExecutor(8) as pool:  # thousands of small files
+        return next(filter(None, pool.map(differs, sorted(now.keys() | then.keys()))), None)
+
+
+def hooks_builds(sessions: list[tuple[str, str, list[dict]]]) -> dict[str, Path]:
+    """Each session's build with its mods' code (sessions without any are left out), or every missing one at once."""
+    found, missing = {}, []
+    for _, name, specs in sessions:
+        try:
+            if bins := hooks_build(specs, current=True):
+                found[name] = bins
+        except HarnessError as exc:
+            missing.append(str(exc))
+    if missing:
+        raise HarnessError("\n".join(dict.fromkeys(missing)))
+    return found
 
 
 # ---------------------------------------------------------------- 5-6. run and check
@@ -1187,14 +1353,27 @@ def resources_for(rev: str, args, *, prepare_now: bool = False) -> Path:
     )
 
 
+# Commands that do no more when run twice.
+REPEATABLE = re.compile(r"command (forceload|tp|gamerule|gamemode|time set|tick (rate|freeze|unfreeze|query))\b")
+
+
 class Ctl:
     """One horizon-ctl process per command, against one game."""
 
     def __init__(self, ctl: Path, socket: Path, cwd: Path, env: dict):
         self.base = [str(ctl), "--socket", str(socket)]
         self.cwd, self.env = cwd, env
+        self.repeated = False  # the server was held up once, and then answered
 
     def __call__(self, *words, timeout: int = 120) -> tuple[int, dict]:
+        for tries in range(3):
+            code, reply = self.once(*words, timeout=timeout)
+            self.repeated |= tries > 0 and "error" not in reply
+            if "did not answer within" not in str(reply.get("error")) or not REPEATABLE.match(" ".join(map(str, words))):
+                break  # else a busy computer held the server up; saying it again changes nothing more
+        return code, reply
+
+    def once(self, *words, timeout: int) -> tuple[int, dict]:
         try:
             result = subprocess.run(self.base + [str(w) for w in words], cwd=self.cwd, env=self.env,
                                     capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -1209,6 +1388,321 @@ class Ctl:
         if result.returncode and "error" not in reply:
             reply = {**reply, "error": result.stderr.strip() or f"exit {result.returncode}"}
         return result.returncode, reply
+
+
+def put_back(reply: dict) -> bool:
+    """A `break` that ended with the same block in place and nothing dropped."""
+    return bool("error" not in reply and reply.get("block") and reply["block"] == reply.get("block_before")
+                and not reply.get("drops") and not reply.get("picked_up"))
+
+
+def good_pack(colors) -> bool:
+    return isinstance(colors, dict) and bool(colors) and all(
+        re.fullmatch(r"[a-z0-9_.-]+:[a-z0-9_./-]+", k) and ".." not in k and isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v)
+        for k, v in colors.items())
+
+
+def write_pack(home: Path, name: str, colors: dict[str, str]) -> str:
+    """A resource pack in which each named texture is one plain colour; its id in options.txt."""
+    from art import write_png
+    root = home / "resourcepacks" / name
+    for texture, color in colors.items():
+        space, _, path = texture.partition(":")
+        rgb = tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+        write_png(root / "assets" / space / "textures" / f"{path}.png", 16, 16, [(*rgb, 255)] * 256)
+    (root / "pack.mcmeta").write_text(json.dumps({"pack": {
+        "description": "Rekkit's test pack", "pack_format": RESOURCE_FORMAT,
+        "min_format": [RESOURCE_FORMAT, 0], "max_format": [RESOURCE_FORMAT, 0]}}), encoding="utf-8")
+    return f"file/{name}"
+
+
+class StepFailed(Exception):
+    """A step on the open world that did not do what it says; its text is the scenario's failure."""
+
+
+def set_toml(text: str, dotted: str, value) -> str | None:
+    """`text` with the key `dotted` ("group.key") set to `value`, all other lines and comments kept; None when
+    the file has no such key."""
+    lines = text.splitlines(keepends=True)
+    table = ""
+    for i, line in enumerate(lines):
+        if head := re.match(r"\s*\[([^\[\]]+)\]\s*(?:#.*)?$", line):
+            table = head[1].strip() + "."
+            continue
+        entry = re.match(r"""(\s*)([\w."'-]+)(\s*=\s*)""", line)
+        if not entry or (table + entry[2]).replace('"', "").replace("'", "") != dotted:
+            continue
+        for end in range(i + 1, len(lines) + 1):  # a list or a text can span lines
+            try:
+                tomllib.loads("".join(lines[i:end]))
+                break
+            except tomllib.TOMLDecodeError:
+                pass
+        else:
+            continue
+        # JSON writes a text, a number, true or a list of them as TOML does.
+        lines[i:end] = [f"{entry[1]}{entry[2]}{entry[3]}{json.dumps(value, ensure_ascii=False)}\n"]
+        changed = "".join(lines)
+        whole = node = tomllib.loads(text)
+        *groups, key = dotted.split(".")
+        for group in groups:
+            node = node[group]
+        node[key] = value
+        if tomllib.loads(changed) != whole:
+            raise StepFailed(f"{dotted} cannot be set to {value!r} in the mod's config file")
+        return changed
+    return None
+
+
+class OpenWorld:
+    """The session's world, for the steps that need more than the control socket: leaving and opening it
+    again, the mods' config files, a data pack of its own. Each step replies as horizon-ctl does."""
+
+    STEPS = ("relog", "settings", "block_tag", "resource_pack")
+    PACK = "rekkit_test_tags"
+
+    def __init__(self, ctl: Ctl, home: Path, folder: str):
+        self.ctl, self.home, self.folder = ctl, home, folder
+        self.before: dict[Path, bytes] = {}  # each config file a scenario changed, as it was
+        self.packs: list[str] | None = None  # the resource packs selected before a scenario changed them
+        self.made = 0  # packs written; each has a name of its own, as the game may hold the last one open
+        self.tags: dict[str, dict[str, bool]] = {}  # tag -> the blocks added, and whether it had them already
+
+    def run(self, step: dict) -> tuple[int, dict]:
+        try:
+            return 0, {"ok": True, **getattr(self, step["cmd"])(**step["args"])}
+        except StepFailed as exc:
+            return 1, {"error": str(exc), "kind": "harness"}
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return 1, {"error": f"{step['cmd']}: {type(exc).__name__}: {exc}", "kind": "harness"}
+
+    def ask(self, *words) -> dict:
+        _, reply = self.ctl(*words, timeout=60)
+        if "error" in reply:
+            raise StepFailed(f"{' '.join(map(str, words))}: {reply['error']}")
+        return reply
+
+    def said(self, command: str) -> str:
+        return " ".join(map(str, self.ask("command", command).get("chat") or []))
+
+    def screen(self, want: str, seconds: float, after: str) -> None:
+        """Wait until the game shows `want`. While it saves the world it refuses every command, and says so."""
+        deadline = time.time() + seconds
+        while True:
+            _, reply = self.ctl("state", timeout=60)
+            if reply.get("screen") == want:
+                return
+            if "error" in reply and "save is in progress" not in str(reply["error"]):
+                raise StepFailed(f"relog: {after}, the game answers: {reply['error']}")
+            if time.time() > deadline:
+                raise StepFailed(f"relog: {after}, no {want} screen in {seconds:.0f} s (last: {reply.get('screen') or reply.get('error')})")
+            time.sleep(0.25)
+
+    def relog(self) -> dict:
+        started = time.time()
+        clock = self.said("tick query")  # a world is saved without its /tick settings
+        rate = re.search(r"rate: ([\d.]+)", clock)
+        if not rate:
+            raise StepFailed(f"relog: no tick rate in {clock[:200]!r}")
+        if self.ask("state").get("screen") != "playing":
+            self.ask("close")  # Escape would only close the open menu
+        self.ask("key", "escape", "tap")
+        self.screen("paused", 15, "after Escape")
+        if self.ask("status").get("renderer"):
+            self.ask("click", "save-and-quit-to-title")
+        else:  # headless: nothing is drawn to click (`ui` waits for a frame forever). The lowest button is Save and Quit to Title.
+            for _ in range(12):
+                self.ask("key", "down", "tap")
+            self.ask("key", "enter", "tap")
+        self.screen("title", 120, "after Save and Quit to Title")
+        saves = [w.get("folder") for w in self.ask("worlds").get("worlds") or []]
+        if self.folder not in saves:  # `open` would make a new one
+            raise StepFailed(f"relog: the world {self.folder!r} is not among the saved ones: {saves}")
+        self.ask("open", self.folder)
+        deadline = time.time() + 180
+        while True:
+            _, reply = self.ctl("wait-ready", 45, timeout=60)
+            if "error" not in reply:
+                break
+            if "not ready" not in str(reply["error"]):
+                raise StepFailed(f"relog: opening {self.folder!r} again: {reply['error']}")
+            if time.time() > deadline:
+                _, state = self.ctl("state", timeout=60)
+                raise StepFailed(f"relog: {self.folder!r} did not load in 180 s (screen: {state.get('screen')})")
+        self.screen("playing", 15, "back in the world")
+        if float(rate[1]) != 20:
+            self.ask("command", f"tick rate {float(rate[1]):g}")
+        if "frozen" in clock:
+            self.ask("command", "tick freeze")
+        return {"seconds": round(time.time() - started, 1)}
+
+    def polled(self) -> None:
+        """Wait until the game has looked at the config files again. It does so in the first tick of the window
+        and of the server after a second has passed since the last look, and says nothing of it."""
+        time.sleep(1.1)
+        self.ask("wait", 4)
+
+        def clock() -> int:
+            told = re.search(r"(\d+)\D*$", self.said("time query gametime"))
+            if not told:
+                raise StepFailed("settings: the game does not tell its time")
+            return int(told[1])
+        start, deadline = clock(), time.time() + 30
+        while clock() < start + 2 and "frozen" not in self.said("tick query"):
+            if time.time() > deadline:
+                raise StepFailed("settings: the server did not tick in 30 s")
+            self.ask("wait", 2)
+
+    def save_file(self, path: Path, data: bytes) -> None:
+        """Replace `path` in one go, so the game never reads half of it."""
+        new = self.home / "rekkit-config.new"
+        new.write_bytes(data)
+        for left in range(20, -1, -1):
+            try:
+                os.replace(new, path)
+                return
+            except PermissionError:  # Windows, while the game reads it
+                if not left:
+                    raise
+                time.sleep(0.05)
+
+    def settings(self, mod: str, values: dict | None) -> dict:
+        if values is None:
+            changed, self.before = self.before, {}
+            for path, data in changed.items():
+                self.save_file(path, data)
+            if changed:
+                self.polled()
+            return {"restored": [p.name for p in changed]}
+        # A mod's own files (horizon-mod-vocab ConfigPath::owned_by); a world's serverconfig/ goes before config/.
+        files = [p for root in (self.home / "saves" / self.folder / "serverconfig", self.home / "config")
+                 for p in sorted([*root.glob(f"{mod}.*"), *root.glob(f"{mod}-*"), *root.glob(f"{mod}/**/*")]) if p.is_file()]
+        if not files:
+            raise StepFailed(f"settings: {mod} has no config file (does it push one in register_configs?)")
+        texts = {}
+        for path in files:
+            try:
+                texts[path] = path.read_bytes().decode("utf-8")
+                tomllib.loads(texts[path])
+            except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+                texts.pop(path, None)  # not a settings file
+        new: dict[Path, str] = {}
+        for key, value in values.items():
+            for path, text in texts.items():
+                if (after := set_toml(new.get(path, text), key, value)) is not None:
+                    new[path] = after
+                    break
+            else:
+                raise StepFailed(f"settings: {mod} registers no key {key!r} (looked in {', '.join(p.name for p in files)})")
+        for path, text in new.items():
+            self.before.setdefault(path, path.read_bytes())
+            self.save_file(path, text.encode("utf-8"))
+        self.polled()
+        return {"saved": [p.name for p in new]}
+
+    def selected(self) -> list[str]:
+        return self.ask("options-get", "resourcePacks")["options"]["resourcePacks"]["value"]
+
+    def resource_pack(self, colors: dict[str, str] | None) -> dict:
+        """Select a pack as the player's Resource Packs screen does, and wait until the game has reloaded. The game
+        does not say when: its loading screen takes no key, so Escape opens the pause menu only once it is gone."""
+        if colors is None and self.packs is None:
+            return {"selected": self.selected()}
+        if self.packs is None:
+            self.packs = self.selected()
+        want = self.packs
+        if colors is not None:
+            self.made += 1
+            want = [*(self.packs or ["vanilla"]), write_pack(self.home, f"rekkit-test-{self.made}", colors)]
+        self.ask("options-set", "resourcePacks", json.dumps(want))
+        deadline = time.time() + 180
+        while self.ask("state").get("screen") != "paused":
+            if time.time() > deadline:
+                raise StepFailed("resource_pack: the game did not finish its reload in 180 s")
+            self.ask("key", "escape", "tap")
+            time.sleep(0.5)
+        self.ask("resume")
+        self.screen("playing", 15, "back from the pause menu")
+        if colors is None:
+            self.packs = None
+        elif want[-1] not in self.selected():
+            raise StepFailed("resource_pack: the game refused the pack and dropped it (its log says why)")
+        return {"selected": want}
+
+    def reload(self, mark: tuple[int, int, int]) -> None:
+        """/reload, and wait until it is done. It holds the server for longer than the 10 s after which the
+        `command` word gives up (and logs a warning), so the player types it, and then a /setblock at `mark`:
+        the server runs that one after it, and the client shows the block."""
+        self.ask("chat", "/reload")
+        self.ask("chat", "/setblock {} {} {} minecraft:gold_block".format(*mark))
+        deadline = time.time() + 180
+        while self.ask("block", *mark).get("block") != "minecraft:gold_block":
+            if time.time() > deadline:
+                raise StepFailed("block_tag: /reload was not done in 180 s")
+            time.sleep(0.25)
+
+    def block_tag(self, tag: str | None, blocks: list[str], at: list[int]) -> dict:
+        """Set the blocks the pack adds to `tag` (none: take it out; no tag: take every one out)."""
+        if tag is None and not self.tags:
+            return {"restored": []}
+        if tag is not None and not blocks and tag not in self.tags:
+            raise StepFailed(f"block_tag: nothing was added to {tag}, so nothing can be taken out")
+        world = self.home / "saves" / self.folder
+        if not world.is_dir():
+            raise StepFailed(f"block_tag: no world folder {world}")
+        wanted = {tag: blocks} if tag is not None else {t: [] for t in self.tags}
+        cases = [(t, b) for t, new in wanted.items() for b in dict.fromkeys([*new, *self.tags.get(t, {})])]
+        x, y, z = at
+        spots = {b: (x + i // TAG_PROBES, y + 1 + 2 * (i % TAG_PROBES), z)
+                 for i, b in enumerate(dict.fromkeys(b for _, b in cases))}
+
+        def through(t: str) -> str:
+            """A tag of the pack's own that holds just `t`. Horizon's commands know a mod's own tags only as
+            they were at launch (command_block_state_matches), but these as the last /reload left them."""
+            return f"{self.PACK}:{t.replace(':', '/')}"
+
+        def has(t: str, b: str) -> bool:
+            _, reply = self.ctl("command", "execute if block {} {} {} #{}".format(*spots[b], t), timeout=60)
+            return "Test passed" in json.dumps(reply)  # a tag that does not exist (yet) is an error
+        try:
+            for b, (bx, by, bz) in spots.items():
+                self.ask("setblock", bx, by - 1, bz, "minecraft:stone")  # a plant or sand needs a floor
+                self.ask("setblock", bx, by, bz, b)
+            had = {(t, b): self.tags.get(t, {}).get(b, None) for t, b in cases}
+            had = {k: has(*k) if v is None else v for k, v in had.items()}
+            pack = world / "datapacks" / self.PACK
+            # The pack itself stays, empty: a world that misses one it was saved with warns.
+            for t, new in wanted.items():
+                space, _, path = t.partition(":")
+                file = pack / "data" / space / "tags" / "block" / f"{path}.json"
+                if new:
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_text(json.dumps({"replace": False, "values": new}), encoding="utf-8")
+                    self.tags[t] = {**self.tags.get(t, {}), **{b: had[t, b] for b in new}}
+                else:
+                    file.unlink(missing_ok=True)
+                probe = pack / "data" / self.PACK / "tags" / "block" / space / f"{path}.json"
+                probe.parent.mkdir(parents=True, exist_ok=True)
+                probe.write_text(json.dumps({"values": [{"id": f"#{t}", "required": False}]}), encoding="utf-8")
+            (pack / "pack.mcmeta").write_text(json.dumps({"pack": {
+                "description": "Rekkit's test tags", "pack_format": DATA_FORMAT,
+                "min_format": [DATA_FORMAT, 0], "max_format": [DATA_FORMAT, 0]}}), encoding="utf-8")
+            self.reload((x, y - 1, z))
+            deadline = time.time() + 30
+            while wrong := [(t, b) for t, b in cases if has(through(t), b) != (b in wanted[t] or had[t, b])]:
+                if time.time() > deadline:
+                    raise StepFailed("block_tag: 30 s after /reload " + "; ".join(
+                        f"{b} is {'not in' if b in wanted[t] else 'still in'} #{t}" for t, b in wrong))
+                self.ask("wait", 5)
+            for t, new in wanted.items():
+                self.tags[t] = {b: had[t, b] for b in new}
+                if not new:
+                    del self.tags[t]
+        finally:
+            for bx, by, bz in [(x, y, z), *spots.values()]:
+                for dy in (0, -1):
+                    self.ctl("setblock", bx, by + dy, bz, "minecraft:air", timeout=60)
+        return {"tags": {t: list(b) for t, b in self.tags.items()}}
 
 
 # Templates whose block opens a menu on right-click (horizon-world level/interact.rs, PlayerEffect::OpenMenu);
@@ -1404,6 +1898,24 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
         return (f"photo check ({name}): magenta missing texture detected ({magenta} of {total} pixels in "
                 f"region {reg}, photo_{name}.png)")
     diff_from = cfg.get("diff_from")
+    if want := cfg.get("mean"):
+        def mean(pixels) -> list[float]:
+            some = [pixels[y * w + x] for y in range(y0, y1) for x in range(x0, x1)]
+            return [sum(p[i] for p in some) / len(some) for i in range(3)]
+        got = mean(after)
+        if want.get("from"):
+            try:
+                w2, h2, base = read_png(shots / f"photo_{want['from']}.png")
+            except (OSError, ValueError) as exc:
+                return f"photo check ({name}): missing baseline photo_{want['from']}.png ({exc})"
+            if (w, h) != (w2, h2):
+                return f"photo check ({name}): size mismatch ({w}x{h} vs {w2}x{h2})"
+            got = [a - b for a, b in zip(got, mean(base))]
+        for channel, value in zip("rgb", got):
+            low, high = want.get(channel, (-256, 256))
+            if not low <= value <= high:
+                return (f"photo check ({name}): mean {channel} of region {reg} is {value:.1f}"
+                        f"{' against photo_' + want['from'] + '.png' if want.get('from') else ''}, not {low} to {high}")
     if cfg.get("gauge"):
         return gauge_problem(shots, cfg, w, h, after)
     if diff_from:
@@ -1521,6 +2033,18 @@ def link_dir(target: Path, link: Path) -> None:
         _winapi.CreateJunction(str(target.resolve()), str(link))
 
 
+def one_per_report(fn):
+    """Two runs of one name in one checkout would write over each other's report: the second waits."""
+    @functools.wraps(fn)
+    def run(session_name, *args, **kwargs):
+        place = hashlib.sha256(f"{REPORT_DIR}/{session_name}".encode()).hexdigest()[:12]
+        with checkout.machine_lock(f"report-{place}"):
+            return fn(session_name, *args, **kwargs)
+    return run
+
+
+@one_per_report
+@checkout.playing  # each game has its own home, world, port and mouse, so they run side by side
 def run_live_session(session_name: str, specs: list[dict], bins: Path, resources: Path, args) -> dict:
     """Boot horizon-client with exactly `specs` enabled, run their action plans, collect every error."""
     client_bin, ctl_bin = bins / f"horizon-client{EXE}", bins / f"horizon-ctl{EXE}"
@@ -1542,7 +2066,12 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         # A scratch game home, laid out as Horizon's own harnesses do (tools/agent_control_e2e.py).
         (work / ".local" / "horizon-client").mkdir(parents=True)
         link_dir(resources, work / ".local" / "horizon-client" / GAME_VERSION)
-        (work / "options.txt").write_text("onboardAccessibility:false\n", encoding="utf-8")
+        options = GAME_OPTIONS
+        if start_pack := json.loads(os.environ.get("REKKIT_START_PACK") or "null"):  # run_part.py --start-pack
+            if not good_pack(start_pack):
+                raise HarnessError('REKKIT_START_PACK takes {"minecraft:block/obsidian": "#00ff00", ...}')
+            options += "resourcePacks:" + json.dumps(["vanilla", write_pack(work, "rekkit-test-start", start_pack)]) + "\n"
+        (work / "options.txt").write_text(options, encoding="utf-8")
         (work / "horizon-extras.txt").write_text("agentControl:true\n", encoding="utf-8")
         (work / "horizon-mods").mkdir()
         for spec in specs:
@@ -1563,8 +2092,16 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         ctl = Ctl(ctl_bin, socket, work, env)
 
         print(f"[{session_name}] Launching Horizon with {', '.join(s['id'] for s in specs)}")
-        code, reply = ctl("launch", "--game", client_bin, "--world", f"E2E_{session_name}", "--creative",
-                          "--offscreen", "--wait", "--resources", resources, timeout=900)
+        world = OpenWorld(ctl, work, f"E2E_{session_name}")
+        # Games that start in the same moment race for the resource packs, and one dies before it opens its socket:
+        # the next one starts once this one has. Loading the world takes a minute more, and goes on beside it.
+        with ThreadPoolExecutor(1) as pool:
+            with checkout.machine_lock("launch"):
+                launch = pool.submit(ctl, "launch", "--game", client_bin, "--world", world.folder, "--creative",
+                                     "--offscreen", "--wait", "--resources", resources, timeout=900)
+                while not launch.done() and not socket.exists():
+                    time.sleep(0.2)
+            code, reply = launch.result()
         results.append({"stage": "0_launch", "reply": reply})
         if code or "error" in reply:
             errors.append({"stage": "0_launch", "error": reply})
@@ -1603,9 +2140,24 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                     code, reply = probes.run_compound(ctl, step)
                 except (KeyError, ValueError, TypeError) as exc:
                     code, reply = 1, {"error": f"{step['cmd']}: {exc}", "kind": "harness"}
+            elif step["cmd"] in OpenWorld.STEPS:
+                words = [step["cmd"], json.dumps(step["args"])]
+                code, reply = world.run(step)
             else:
                 words = step_words(step, shots)
-                code, reply = ctl(*words, timeout=180)
+                if step["cmd"] == "messages":
+                    code, reply = messages(ctl, int(words[1]))
+                else:
+                    code, reply = ctl(*words, timeout=180)
+                for _ in range(2 if step["cmd"] == "break" else 0):
+                    if not put_back(reply):
+                        break
+                    # On a busy computer the game mines ahead of its server, which then refuses the break.
+                    print(f"  NOTE {step['stage']}: the server put {reply['block']} back after it was mined; mined again")
+                    code, reply = ctl(*words, timeout=180)
+                if step["cmd"] == "close" and "use: respawn" in str(reply.get("error")):
+                    ctl("respawn")  # the death fails its own scenario, not every one after it
+                    ctl("wait", 20)
             entry = {"i": i, "stage": step["stage"], "cmd": " ".join(map(str, words)), "reply": reply}
             for key in ("block", "item", "entity", "feature", "recipe"):
                 if step.get(key):
@@ -1621,7 +2173,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 pass
             elif "error" in reply and reply.get("kind") not in step.get("allow_kinds", []):
                 problem = reply
-            elif step.get("scenario") and any("<--[HERE]" in str(line) for line in reply.get("chat") or []):
+            elif any("<--[HERE]" in str(line) for line in reply.get("chat") or []):
                 problem = f"the game cannot read this command: {' '.join(reply['chat'])[:300]}"
             elif step.get("check"):
                 problem = probes.check(step, reply, variables)
@@ -1721,6 +2273,8 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 text = log_file.read_text(encoding="utf-8", errors="replace")
                 (shots / log_file.name).write_text(text, encoding="utf-8")
                 for line in log_errors(text, allow):
+                    if ctl and ctl.repeated and "the server thread did not answer within" in line:
+                        continue  # a busy computer; the harness asked again and it did
                     entry = {"stage": "8_game_log", "file": log_file.name, "error": line.strip()}
                     if normalize_log_line(line) in baseline:
                         entry["horizon"] = True  # Horizon logs it with no mods loaded too
@@ -1901,7 +2455,11 @@ def main() -> int:
                     for d in dirs if (d / "native" / "horizon-native.json").is_file()]
             sub = ensure_submodule(fetch=not args.no_fetch)
             rev = build_revision(args.horizon_rev, pins, sub)
-            st = run_baseline(rev, args, sub)
+            st = horizon_status()
+            if st.get("rev") == rev and st.get("built") and st.get("run") != "no-resources" and not args.rebuild:
+                print(f"[baseline] Horizon {rev[:12]} was checked {st.get('checked')}; --rebuild checks it again")
+            else:
+                st = run_baseline(rev, args, sub)
             return 0 if st["built"] and st["run"] == "ok" else 3
         except HarnessError as exc:
             print(f"[ERROR] {exc}", file=sys.stderr)
@@ -1938,6 +2496,8 @@ def main() -> int:
 
         live = not args.dry_run
         sub = None
+        # Refuse before any long build or fetch.
+        with_code = hooks_builds(sessions) if live and not args.setup_only and not args.bin_dir else {}
         if live:
             sub = ensure_submodule(fetch=not args.no_fetch)
             report["horizon"] = sub
@@ -1955,7 +2515,13 @@ def main() -> int:
                          "steps_planned": sum(len(build_action_plan(s, plot_index=i)) for i, s in enumerate(specs))}
             else:
                 try:
-                    bins, rev = prepare_build(specs, args, sub)
+                    if name in with_code:
+                        bins, rev = with_code[name], build_revision(args.horizon_rev, specs, sub)  # rev: whose resources
+                        built_on = json.loads((bins / "native-mods.json").read_text(encoding="utf-8"))["horizon"]
+                        print(f"[{name}] Using the build with the mods' code (Horizon {built_on[:12]}): {bins}")
+                    else:
+                        bins, rev = prepare_build(specs, args, sub)
+                        built_on = rev
                 except HarnessError as exc:
                     rev = build_revision(args.horizon_rev, specs, sub)
                     broken = horizon_status().get("rev") == rev and not horizon_status().get("built")
@@ -1977,7 +2543,7 @@ def main() -> int:
                 else:
                     resources = args.resources.resolve() if args.bin_dir and args.resources else resources_for(rev, args)
                     entry = run_live_session(name, specs, bins, resources, args)
-                    entry["horizon"] = rev
+                    entry["horizon"], entry["bins"] = built_on, str(bins)
                     failed |= entry["status"] == "failed"
                     horizon_only |= entry["status"] == "horizon"
             report["phases"].setdefault(phase, []).append(entry)

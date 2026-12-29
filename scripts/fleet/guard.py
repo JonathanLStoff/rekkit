@@ -115,6 +115,9 @@ REPORT_SHAPE = ('{"bead": "<id>", "role": "<role>", "status": "done|partial|bloc
 
 # ---------------------------------------------------------------- session state
 
+HANDED_OVER = "REKKIT_GUARD_HANDED_OVER"  # set for the guard another checkout's guard started
+
+
 def session_id(payload: dict) -> str | None:
     """The session, or in Claude Code a subagent of it, the hook was called for."""
     raw = payload.get("agent_id") or payload.get("session_id") or payload.get("conversationId")
@@ -164,6 +167,7 @@ class Session:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps({"fleet": self.fleet, "fleets": self.fleets, "tasks": self.tasks, "role": self.role,
+                                         "checkout": str(ROOT),
                                          "touched": sorted(self.touched), "idle_stops": self.idle_stops,
                                          "progress": self.progress,
                                          "last_seen": self.last_seen, "reads": self.reads,
@@ -548,6 +552,15 @@ def tracker_text_removed(text: str) -> str:
     return "".join(out)
 
 
+def mod_named(name: str) -> str | None:
+    """The mod's id now (a rename moves it), None when there is no such mod. A tracker that cannot answer does
+    not free a conductor."""
+    try:
+        return tracker.current_name(name)
+    except tracker.TrackerError:
+        return name
+
+
 def check_shell(payload: dict) -> str | None:
     commands = strings_named(tool_input(payload), lambda k: k in ("command", "commandline", "cmd"))
     # A heredoc's body is text being written, not commands being run.
@@ -556,17 +569,10 @@ def check_shell(payload: dict) -> str | None:
         return ("Blocked by the Rekkit fleet guard: pushing, releasing, signing, submodule changes, "
                 "history rewrites and recursive deletes are for the human. Ask them to run it.")
     session = Session(payload)
-    if m := FLEET_START.search(text):
-        mod_started = m.group(1)
-        if MULTI_MOD:
-            if mod_started not in session.fleets:
-                session.fleets.append(mod_started)
-            if session.fleet != mod_started:
-                session.fleet, session.idle_stops, session.progress = mod_started, 0, ""
-        else:
-            if session.fleet != mod_started:
-                session.fleet, session.idle_stops, session.progress = mod_started, 0, ""
-            session.fleets = [mod_started]
+    if (m := FLEET_START.search(text)) and (mod := mod_named(m.group(1))):
+        if session.fleet != mod:
+            session.fleet, session.idle_stops, session.progress = mod, 0, ""
+        session.fleets = list(dict.fromkeys([*session.fleets, mod])) if MULTI_MOD else [mod]
         # A conductor is never a role subagent: drop a bead it took by looking at a brief.
         session.tasks, session.role = [], None
         session.save()
@@ -596,13 +602,13 @@ def check_shell(payload: dict) -> str | None:
 def earlier_work(bead: str, limit: int = 40) -> str:
     """What earlier sessions did on a bead: its progress notes and the files they wrote."""
     out = []
-    notes = PROGRESS / f"{bead}.md"
-    if notes.is_file():
-        lines = [ln for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    lines = [ln for state in reversed(tracker.STATE_DIRS) if (notes := state / "progress" / f"{bead}.md").is_file()
+             for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    if lines:
         out += ["Progress notes:"] + [f"  {ln}" for ln in lines[-limit:]]
     files: dict[str, str] = {}
-    if JOURNAL.is_file():
-        for line in JOURNAL.read_text(encoding="utf-8", errors="replace").splitlines():
+    for journal_file in (f for state in reversed(tracker.STATE_DIRS) if (f := state / JOURNAL.name).is_file()):
+        for line in journal_file.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
                 e = json.loads(line)
             except ValueError:
@@ -757,8 +763,10 @@ def whole_java_read(payload: dict, paths: list[str]) -> str | None:
 INBOX_HINT = f"write your report to {tracker.INBOX}/<bead>.json as {REPORT_SHAPE}"
 
 
-def reported(bead: str) -> bool:
-    return (tracker.INBOX / f"{bead}.json").is_file() or any((tracker.INBOX / "done").glob(f"{bead}-*.json"))
+def reported(bead: str, checkout: str | None = None) -> bool:
+    """Whether the bead has a report, waiting or filed; `checkout`: the worktree its agent works in."""
+    boxes = {state / "inbox" for state in tracker.STATE_DIRS} | ({Path(checkout) / "target" / "fleet" / "inbox"} if checkout else set())
+    return any((box / f"{bead}.json").is_file() or any((box / "done").glob(f"{bead}-*.json")) for box in boxes)
 
 
 def uncommitted() -> set[str]:
@@ -784,7 +792,19 @@ def contract_differences(mod: str) -> int:
     return count
 
 
-def run_checks(units: set[str]) -> tuple[list[str], str]:
+def hooks_steps(units: set[str]) -> tuple[list[tuple[str, list]], list[str]]:
+    """The build steps of these mods' hooks crates, and the mods whose hooks cannot be built here (no Horizon
+    source). Only `make agent-gate` runs them: a first build takes minutes, more than a stop may wait."""
+    import checkout
+    mods = sorted(u for u in units if u.startswith("mods/") and (ROOT / u / "hooks" / "Cargo.toml").is_file())
+    if not (checkout.shared("horizon") / "crates" / "horizon-mod-api" / "Cargo.toml").is_file():
+        return [], mods
+    run = [sys.executable, "scripts/hooks_cargo.py"]
+    return [(u, [*run, u.split("/")[1], *cmd]) for u in mods
+            for cmd in (["fmt", "--check"], ["clippy", "--all-targets", "--", "-D", "warnings"], ["test"])], []
+
+
+def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> tuple[list[str], str]:
     """Failed mods/crates (of `units`, as mods/<id> and crates/<name>) and the end of their output: the
     syntax checks (rustfmt, clippy -D warnings, tests) and check-mods."""
     py = sys.executable
@@ -813,10 +833,12 @@ def run_checks(units: set[str]) -> tuple[list[str], str]:
                       (unit, [py, "scripts/e2e_harness.py", "--phase", "isolated", "--mod", name, "--dry-run"])]
     failed: list[str] = []
     log: list[str] = []
-    for unit, cmd in steps:
+    import checkout
+    env = {**os.environ, "CARGO_BUILD_JOBS": checkout.build_jobs(3)}
+    for unit, cmd in [*steps, *extra]:
         if unit in failed:
             continue
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
         if r.returncode:
             failed.append(unit)
             log += [f"$ {' '.join(map(str, cmd))}", *(r.stdout + r.stderr).strip().splitlines()[-40:]]
@@ -831,8 +853,9 @@ def progress_mark() -> str:
     return hashlib.sha256(f"{newest}{reports}".encode()).hexdigest()[:16]
 
 
-def running_tasks() -> list[str]:
-    """Tasks that subagents took (`make fleet-task`) and have not reported on yet, while they still act."""
+def running_tasks(mod: str | None = None) -> list[str]:
+    """Tasks that subagents took (`make fleet-task`) and have not reported on yet, while they still act: every
+    checkout's (what the limit on subagents counts), or only those of the conductor of `mod` in this one."""
     now, out = time.time(), []
     for f in STATE.glob("*.json") if STATE.is_dir() else []:
         try:
@@ -840,17 +863,20 @@ def running_tasks() -> list[str]:
         except (OSError, ValueError):
             continue
         if now - (data.get("last_seen") or f.stat().st_mtime) < LIVE_WINDOW:
-            out += [t for t in data.get("tasks") or [] if not reported(t)]
+            if mod and data.get("checkout", str(ROOT)) != str(ROOT):
+                continue
+            out += [t for t in data.get("tasks") or [] if not reported(t, data.get("checkout"))
+                    and (not mod or tracker.mod_of(t) in (mod, tracker.CORE, None))]
     return sorted(set(out))
 
 
-def wait_for_reports(fully_idle: object) -> list[str]:
-    """Wait while subagents run and none has reported; the tasks still running when it stops waiting."""
+def wait_for_reports(mods: list[str], fully_idle: object) -> list[str]:
+    """Wait while the mods' subagents run and none has reported; the tasks still running when it stops waiting."""
     end = time.time() + WAIT_FOR_REPORTS
     while True:
-        running = running_tasks()
+        running = sorted({t for mod in mods for t in running_tasks(mod)})
         if not (running or fully_idle is False) or STOP_FILE.is_file() \
-                or (tracker.INBOX.is_dir() and any(tracker.INBOX.glob("*.json"))):
+                or any(tracker.reports(mod) for mod in mods):
             return running
         if time.time() >= end:
             return running or ["background work"]
@@ -860,6 +886,13 @@ def wait_for_reports(fully_idle: object) -> list[str]:
 def gate(payload: dict, units: set[str] | None) -> str | None:
     """Why the agent must keep working, or None when it may stop."""
     session = Session(payload)
+    # Renamed mods by their name now, without those there are none of (a command misread as conducting one).
+    named = {f: mod_named(f) for f in [*session.fleets, session.fleet] if f}
+    fleets = list(dict.fromkeys(mod for mod in named.values() if mod))
+    fleet = named.get(session.fleet) or (fleets[0] if fleets else None)
+    if (fleets, fleet) != (session.fleets, session.fleet):
+        session.fleets, session.fleet = fleets, fleet
+        session.save()
     if session.touched:  # whatever ends this turn, what it changed is one version ahead of the last commit
         version_sync.sync_units(sorted(u.split("/", 1)[1] for u in session.touched))
     if payload.get("terminationReason", "") in AGY_FINAL or STOP_FILE.is_file():
@@ -876,13 +909,14 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
             problems.append(f"Before you stop, report on {', '.join(missing)}: {INBOX_HINT}. Report partial or "
                             "failed work honestly; the conductor decides what happens next.")
     still_running: list[str] = []
-    active_fleets = list(session.fleets) if session.fleets else ([session.fleet] if session.fleet else [])
+    active_fleets = list(session.fleets)
     if active_fleets:
         # Spend the wait here, not in empty turns: return as soon as a report lands.
-        still_running = wait_for_reports(payload.get("fullyIdle"))
-        waiting = sorted(p.stem for p in tracker.INBOX.glob("*.json")) if tracker.INBOX.is_dir() else []
+        still_running = wait_for_reports(active_fleets, payload.get("fullyIdle"))
+        waiting = sorted({p.stem for mod in active_fleets for p in tracker.reports(mod)})
         if waiting:
-            problems.append(f"Unfiled subagent reports ({', '.join(waiting)}): run `make fleet-inbox`, then act on them.")
+            files = " and ".join(f"`make fleet-inbox MOD={mod}`" for mod in active_fleets if tracker.reports(mod))
+            problems.append(f"Unfiled subagent reports ({', '.join(waiting)}): run {files}, then act on them.")
         remaining_fleets: list[str] = []
         for mod_id in active_fleets:
             try:
@@ -1015,6 +1049,25 @@ def prime(fmt: str, payload: dict) -> int:
     return 0
 
 
+def worktree_guard(payload: dict) -> Path | None:
+    """The guard of the git worktree the session works in, when that is not this checkout. A session started in the
+    main checkout and moved to a worktree still runs the main checkout's hooks, but its files, checks and reports
+    are the worktree's."""
+    if os.environ.get(HANDED_OVER) or not payload.get("cwd"):
+        return None
+    here = Path(str(payload["cwd"]))
+    top = next((d for d in (here, *here.parents) if (d / ".git").exists()), None)
+    if top is None or not (top / ".git").is_file() or top.resolve() == ROOT.resolve():
+        return None
+    try:
+        gitdir = Path((top / ".git").read_text(encoding="utf-8").partition("gitdir:")[2].strip())
+        ours = gitdir.parent.resolve() == (MAIN / ".git" / "worktrees").resolve()  # not a submodule or another repository
+    except OSError:
+        return None
+    guard = top / "scripts" / "fleet" / "guard.py"
+    return guard if ours and guard.is_file() else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("check", choices=["shell", "paths", "read", "spawn", "gate", "prime", "claim", "task", "stop"])
@@ -1041,11 +1094,12 @@ def main() -> int:
             return 1
         tracker.INBOX.mkdir(parents=True, exist_ok=True)
         notes = PROGRESS / f"{args.target}.md"
-        rel = notes.relative_to(MAIN).as_posix()
+        notes.parent.mkdir(parents=True, exist_ok=True)
+        rel = notes.as_posix()
         import flat
         if flat.is_flat():  # one linear session: its context is the cost, so keep it small and go on
             print(f"Flat mode: you work {args.target}{' as ' + args.role if args.role else ''} in this session, "
-                  f"no subagent. Read your role file once. Append a line to {PROGRESS.relative_to(MAIN).as_posix()}/"
+                  f"no subagent. Read your role file once. Append a line to {PROGRESS.as_posix()}/"
                   f"{args.target}.md per piece finished, write {tracker.INBOX / (args.target + '.json')} as "
                   f"{REPORT_SHAPE} when done, run `make fleet-inbox`, then take the next ticket without "
                   "stopping. The report goes to the inbox, not to issuectl by hand.")
@@ -1076,6 +1130,9 @@ def main() -> int:
               "`make fleet-start MOD=<id>` clears this.")
         return 0
     payload = read_payload() if args.format != "plain" else {}
+    if args.format != "plain" and (guard := worktree_guard(payload)):
+        return subprocess.run([sys.executable, str(guard), *sys.argv[1:]], input=json.dumps(payload), text=True,
+                              encoding="utf-8", env={**os.environ, HANDED_OVER: "1", "PYTHONUTF8": "1"}).returncode
 
     if args.check == "prime":
         return prime(args.format, payload)
@@ -1087,7 +1144,10 @@ def main() -> int:
         elif args.format == "plain" or not session_id(payload):
             units = uncommitted()
         if args.format == "plain":
-            failed, log = run_checks(units)
+            hooks, unbuilt = hooks_steps(units)
+            failed, log = run_checks(units, hooks)
+            if unbuilt:
+                print(f"NOT CHECKED: the hooks crate of {', '.join(unbuilt)}: no Horizon source here.")
             print(f"Checks fail for {', '.join(failed)}.\n{log}" if failed else
                   f"Gate passed ({', '.join(sorted(units)) or 'no changes under mods/ or crates/'}).")
             return 1 if failed else 0
