@@ -23,9 +23,8 @@ pub const ID: &str = "oxidized_shards:soul_cage";
 
 const THE_END: &str = "minecraft:the_end";
 
-/// What the client needs to draw the mob inside, under the names it is saved by. The special form
-/// is not drawn.
-const SHOWN: [&str; 2] = ["mobType", "tier"];
+/// What the client needs to draw the mob inside, under the names it is saved by.
+const SHOWN: [&str; 3] = ["mobType", "special", "tier"];
 
 /// The spawner's flames, around the cage.
 const FLAMES: i32 = 2004;

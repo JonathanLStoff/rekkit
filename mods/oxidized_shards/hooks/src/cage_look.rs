@@ -70,6 +70,14 @@ fn coats(kind: &str) -> &'static [Coat] {
                 )]
             }
         }
+        "minecraft:wither_skeleton" => {
+            const {
+                &[coat(
+                    "minecraft:wither_skeleton#main",
+                    &["entity/skeleton/wither_skeleton"],
+                )]
+            }
+        }
         "minecraft:enderman" => {
             const {
                 &[coat(
@@ -98,6 +106,14 @@ fn coats(kind: &str) -> &'static [Coat] {
         // Without its clear outer cube: a model part is not drawn see-through.
         "minecraft:slime" => const { &[coat("minecraft:slime#main", &["entity/slime/slime"])] },
         "minecraft:zombie" => const { &[coat("minecraft:zombie#main", &["entity/zombie/zombie"])] },
+        "minecraft:zombie_villager" => {
+            const {
+                &[coat(
+                    "minecraft:zombie_villager#main",
+                    &["entity/zombie_villager/zombie_villager"],
+                )]
+            }
+        }
         "minecraft:creeper" => {
             const { &[coat("minecraft:creeper#main", &["entity/creeper/creeper"])] }
         }
@@ -200,7 +216,9 @@ fn draw_mushrooms(draw: &mut dyn BlockEntityDrawContext, mushroom: BlockKey) {
 fn reaches(layer: &str) -> bool {
     matches!(
         layer,
-        "minecraft:zombie#main" | "minecraft:zombified_piglin#main"
+        "minecraft:zombie#main"
+            | "minecraft:zombie_villager#main"
+            | "minecraft:zombified_piglin#main"
     )
 }
 
@@ -233,14 +251,20 @@ fn keep(host: &mut dyn ClientHost, layer: &str) -> Option<KeptModel> {
         .ok()
 }
 
-/// The mob drawn in the cage with this data; None for an empty one. As in the original it is the
-/// plain mob: a skeleton for a wither skeleton, a zombie for a zombie villager.
+/// The mob drawn in the cage with this data; None for an empty one. It is the one the cage spawns:
+/// the original drew a skeleton for a wither skeleton and a zombie for a zombie villager.
 fn shown(nbt: &Compound) -> Option<String> {
     let cage = Cage::load(&ModBlockEntity {
         nbt: bridge::nbt(nbt),
         ..Default::default()
     });
-    Some(cage.filling?.soul.mob)
+    let soul = cage.filling?.soul;
+    let kind = match (soul.mob.as_str(), soul.special) {
+        ("minecraft:skeleton", true) => "minecraft:wither_skeleton",
+        ("minecraft:zombie", true) => "minecraft:zombie_villager",
+        (mob, _) => mob,
+    };
+    Some(kind.to_owned())
 }
 
 /// Degrees the mob has turned at `time` ticks.
@@ -350,7 +374,7 @@ pub fn register(r: &mut dyn Registrar) {
 mod tests {
     use super::*;
 
-    const KINDS: [&str; 21] = [
+    const KINDS: [&str; 23] = [
         "blaze",
         "ghast",
         "zombified_piglin",
@@ -359,9 +383,11 @@ mod tests {
         "cave_spider",
         "silverfish",
         "skeleton",
+        "wither_skeleton",
         "spider",
         "slime",
         "zombie",
+        "zombie_villager",
         "creeper",
         "witch",
         "sheep",
@@ -406,9 +432,13 @@ mod tests {
         assert_eq!(shown(&data("", false)), None);
         let kind = |mob, special| shown(&data(mob, special)).unwrap();
         assert_eq!(kind("minecraft:cow", false), "minecraft:cow");
-        // The special form is not shown.
-        assert_eq!(kind("minecraft:skeleton", true), "minecraft:skeleton");
-        assert_eq!(kind("minecraft:zombie", true), "minecraft:zombie");
+        assert_eq!(kind("minecraft:skeleton", false), "minecraft:skeleton");
+        assert_eq!(
+            kind("minecraft:skeleton", true),
+            "minecraft:wither_skeleton"
+        );
+        assert_eq!(kind("minecraft:zombie", false), "minecraft:zombie");
+        assert_eq!(kind("minecraft:zombie", true), "minecraft:zombie_villager");
     }
 
     #[test]
