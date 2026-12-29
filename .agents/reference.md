@@ -38,7 +38,9 @@ The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horiz
 | `make contract-check MOD=<id> [OWNER=<role>] [VERBOSE=1]` / `SCHEMA=1` | The port against its contract (`planning/mods/<id>.features.json`): shapes, facing, each face's and icon's sprite pixel for pixel, stack sizes, durability (40 lines; one role's; all) / the contract file's format |
 | `make content-gen MOD=<id> [NAME=a,b]` / `e2e-gen MOD=<id>` | Blockstates, block and item models, loot tables, lang and creative tab from the contract / a `tests/e2e_actions.json` draft |
 | `make fleet-contract MOD=<id>` | File each contract difference (static and the last harness run's GUI, shape and scenario failures) as a bug under its step, reopening what it touches |
-| `make pack-mods [MOD=<id>]` | Build deterministic `.hmod` and `.hnmod` in `mods/<id>/target/horizon-mod/` |
+| `make pack-mods [MOD=<id>]` | Build a deterministic `.hmod` (content only) in `target/mods/<id>/horizon-mod/`, and a `.hnmod` for a mod with `native/` |
+| `make package-mod MOD=<id>` | The mod with its `hooks/` code in `target/package/<id>`, which the release zips into the one `.hmod` it publishes |
+| `make original-assets MOD=<id>` | List the original textures and sounds a mod still ships; starts nothing |
 | `make e2e-setup` / `e2e-mod` / `e2e-all-mods` / `integration-test` | The harness: build Horizon with the mods' mixins, then boot it and run the action plans (exit 3: only Horizon's own problems) |
 | `make horizon-baseline` / `horizon-status` | Build and run Horizon alone at the pinned revision / show whether it is healthy |
 | `make play [MOD=<id>]` | Open Horizon in a window with the mod (default: all) and a world with every block placed |

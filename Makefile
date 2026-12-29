@@ -78,6 +78,16 @@ check-mods:
 pack-mods:
 	$(PYTHON) scripts/pack_mod.py $(if $(MOD),--mod "$(MOD)",)
 
+# The mod with its hooks/ code, as Horizon builds it and the release zips it: target/package/<id>.
+.PHONY: package-mod original-assets
+package-mod:
+	$(if $(MOD),,$(error Usage: make package-mod MOD=<id>))
+	$(PYTHON) scripts/package_hooks.py "$(MOD)"
+
+original-assets:
+	$(if $(MOD),,$(error Usage: make original-assets MOD=<id>))
+	$(PYTHON) scripts/release_plan.py --mod "$(MOD)" --assets
+
 registry-bundle:
 	$(PYTHON) scripts/registry_bundle.py $(if $(MOD),--mod "$(MOD)",) $(if $(AI),--ai "$(AI)",) $(if $(filter 1,$(FORCE_AI)),--force-ai,) $(if $(SCREENSHOTS),--screenshots "$(SCREENSHOTS)",) $(if $(ICON),--icon "$(ICON)",) $(if $(MC_VERSION),--mc-version "$(MC_VERSION)",) $(ARGS)
 
@@ -367,7 +377,11 @@ make test-mods        Run cargo test across all Rust mod crates under ./mods/
 make check-mods [MOD=example_mod]
                       Validate .hmod content and .hnmod native manifests/assets
 make pack-mods [MOD=example_mod]
-                      Package deterministic .hmod and .hnmod release bundles
+                      Package deterministic .hmod (content only) and, for a mod with native/, .hnmod
+make package-mod MOD=<id>
+                      The mod with its hooks/ code in target/package/<id>, which the release publishes
+make original-assets MOD=<id>
+                      List the original textures and sounds a mod still ships (starts nothing)
 make registry-bundle MOD=<id|all> [AI=auto|claude|agy|none] [FORCE_AI=1] [SCREENSHOTS=dir] [ICON=img]
                       Build git-ignored Horizon registry submission bundle in target/registry/<id>/ (no .hmod)
 make e2e-setup [MOD=a,b] [REV=submodule|pinned|latest|<sha>]

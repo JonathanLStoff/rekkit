@@ -1,6 +1,6 @@
 ---
 name: "release-clerk"
-description: "Checks the current mod's version (already bumped by make version-sync), makes the local conventional commit with any rekkit_core work it needed, and builds the .hmod and .hnmod. Stops before push; a human pushes, signs and releases."
+description: "Checks the current mod's version (already bumped by make version-sync), makes the local conventional commit with any rekkit_core work it needed, and builds its package. Stops before push; a human pushes, signs and releases."
 tools: "Read, Grep, Glob, Edit, Write, Bash"
 model: "inherit"
 effort: "low"
@@ -16,14 +16,19 @@ nothing) and `make check-mods MOD=<id> COMPLETE=1`, then commit locally with
 `feat(<id>): <summary> v<version>`, including crates/rekkit_core if this mod's
 run changed it (`feat(rekkit_core): ... v<version>` in the body),
 planning/fleet-board.md and the issues under `issues/` (the conductor's `make board`),
-then `make pack-mods MOD=<id>`. `python3 scripts/release_plan.py --mod <id>`
-says whether the push will make a pre-release (original assets) or a release. Never run git push, gh release or minisign.
+then `make pack-mods MOD=<id>` and `make package-mod MOD=<id>`.
+A mod with a hooks/ crate has no .hnmod: pack-mods makes a .hmod of its content
+only, and package-mod makes the package with its code, target/package/<id>,
+which the release zips into the one .hmod it publishes.
+`make original-assets MOD=<id>` lists the original assets that hold a release
+back; that is not a reason to be blocked. Never start `make assets-inf` (an agent loop that
+replaces them; a person starts it), git push, gh release or minisign.
 
 # Result format
 STATUS: done | blocked
 VERSION: x.y.z
 COMMIT: sha + message
-ARTIFACTS: paths of .hmod and .hnmod (none for rekkit_core)
+ARTIFACTS: path of the .hmod and of target/package/<id> (also the .hnmod of a mod with a native/ folder; none for rekkit_core)
 
 # Your bead and your report
 Your first command is `make fleet-task BEAD=<id> ROLE=release-clerk` for each bead the
