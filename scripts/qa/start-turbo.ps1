@@ -108,7 +108,22 @@ Set-Location '$WorktreePath'
 `$env:REKKIT_LANE_ID = 'lane-b'
 `$env:REKKIT_SKIP_MODS = '$laneA'
 `$env:REKKIT_WORKTREE_SYNC_TO = '$mainPosix'
-make workmax MODS="$laneB" WORKMAX_MODS=$LaneBCount WORKMAX_MAX_WORKERS=$LaneBCount WORKMAX_MAX_LEAVES=3 WORKMAX_LEAF_EFFORT=low
+`$env:REKKIT_PREFLIGHT_DONE = '1'
+`$env:REKKIT_SKIP_SETUP = '1'
+`$syncJob = Start-Job -ScriptBlock {
+  param(`$wt, `$main)
+  while (`$true) {
+    Start-Sleep -Seconds 300
+    python "`$main\scripts\qa\worktree_sync.py" rescue --path `$wt --main `$main | Out-Null
+  }
+} -ArgumentList '$WorktreePath', '$MainRepo'
+try {
+  make workmax MODS="$laneB" WORKMAX_MODS=$LaneBCount WORKMAX_MAX_WORKERS=$LaneBCount WORKMAX_MAX_LEAVES=3 WORKMAX_LEAF_EFFORT=low
+} finally {
+  Stop-Job `$syncJob -ErrorAction SilentlyContinue
+  Remove-Job `$syncJob -Force -ErrorAction SilentlyContinue
+  python '$MainRepo\scripts\qa\worktree_sync.py' rescue --path '$WorktreePath' --main '$MainRepo'
+}
 "@
 
 $scriptC = @"

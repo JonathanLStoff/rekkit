@@ -137,28 +137,32 @@ if [ -f "$ROOT/mods/rustpower_2/native/gen_runtime.py" ]; then
     "$PYTHON" "$ROOT/mods/rustpower_2/native/gen_runtime.py" >/dev/null
 fi
 
-"$PYTHON" "$ROOT/scripts/setup.py" --check --skip-smoke --skip-mod-tests
-doc_rc=$?
-case "$doc_rc" in
-  0) echo "[workit] Environment check passed." ;;
-  2) echo "[workit] Environment ready (see any '!' note above)." ;;
-  3)
-    if [ "$DRY_RUN" = 1 ]; then
-      echo "[workit] DRY RUN: setup.py --check --skip-smoke --skip-mod-tests returned 3 (would run setup.py automatically)."
-    else
-      echo "[workit] Running setup.py --skip-smoke --skip-mod-tests to finish machine setup..."
-      "$PYTHON" "$ROOT/scripts/setup.py" --skip-smoke --skip-mod-tests || { echo "ERROR: setup.py failed." >&2; exit 1; }
-    fi
-    ;;
-  *)
-    echo "ERROR: Environment check failed (exit $doc_rc). Fix the '✗' items above before running make workit." >&2
-    exit 1
-    ;;
-esac
+if [ "${REKKIT_SKIP_SETUP:-0}" != "1" ]; then
+  "$PYTHON" "$ROOT/scripts/setup.py" --check --skip-smoke --skip-mod-tests
+  doc_rc=$?
+  case "$doc_rc" in
+    0) echo "[workit] Environment check passed." ;;
+    2) echo "[workit] Environment ready (see any '!' note above)." ;;
+    3)
+      if [ "$DRY_RUN" = 1 ]; then
+        echo "[workit] DRY RUN: setup.py --check --skip-smoke --skip-mod-tests returned 3 (would run setup.py automatically)."
+      else
+        echo "[workit] Running setup.py --skip-smoke --skip-mod-tests to finish machine setup..."
+        "$PYTHON" "$ROOT/scripts/setup.py" --skip-smoke --skip-mod-tests || { echo "ERROR: setup.py failed." >&2; exit 1; }
+      fi
+      ;;
+    *)
+      echo "ERROR: Environment check failed (exit $doc_rc). Fix the '✗' items above before running make workit." >&2
+      exit 1
+      ;;
+  esac
 
-if [ "$DRY_RUN" != 1 ]; then
-  # Always ensure every pinned legacy modpack (tekkit, direwolf20, agrarian, voltz) is downloaded for contributors.
-  "$PYTHON" "$ROOT/scripts/setup.py" --packs-only || echo "[workit] WARNING: some modpack downloads failed; continuing with available packs." >&2
+  if [ "$DRY_RUN" != 1 ]; then
+    # Always ensure every pinned legacy modpack (tekkit, direwolf20, agrarian, voltz) is downloaded for contributors.
+    "$PYTHON" "$ROOT/scripts/setup.py" --packs-only || echo "[workit] WARNING: some modpack downloads failed; continuing with available packs." >&2
+  fi
+else
+  echo "[workit] Secondary worktree lane (REKKIT_SKIP_SETUP=1): skipping duplicate setup.py check."
 fi
 
 build_swarm_args() {

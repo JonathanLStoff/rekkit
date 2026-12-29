@@ -181,6 +181,14 @@ def cmd_ensure(wt: pathlib.Path, main: pathlib.Path) -> int:
     if local_src.is_file():
         local_dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(local_src, local_dst)
+    # Link gitignored assets/ via zero-byte junction/symlink so Java decompiles work in the worktree.
+    assets_src = main / "assets"
+    assets_dst = wt / "assets"
+    if assets_src.is_dir() and not assets_dst.exists():
+        if os.name == "nt":
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(assets_dst), str(assets_src)], capture_output=True)
+        else:
+            assets_dst.symlink_to(assets_src, target_is_directory=True)
     return 0
 
 
