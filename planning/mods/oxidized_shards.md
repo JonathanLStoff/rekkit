@@ -547,7 +547,7 @@ The same method, first branch. Additions to 2.5, server only:
 - Soul Stealer: 2.7.
 
 ### Creative tab
-Vanilla has no Miscellaneous or Materials tab any more: the port has one tab, `oxidized_shards:oxidized_shards`, title "Oxidized Shards", icon the soul shard. In this order: soul cage, soul forge, soul crystal; the six soul shards of 2.3, untyped (damage 0, 960, 896, 768, 512, 0: the full one is there twice, as in the original); blank soul shard, vile dust, corrupted essence, corrupted fragment, corrupted ingot, vile sword. Vile dust is added: the harness wants every item in a tab. The tab file takes stacks with components, so `build_creative_mode_tab_contents` (section 9) is not needed.
+Vanilla has no Miscellaneous or Materials tab any more: the port has one tab, `oxidized_shards:soul_shards` (a tab named like its mod keeps the original's name), title "Oxidized Shards", icon the soul shard. In this order: soul cage, soul forge, soul crystal; the six soul shards of 2.3, untyped (damage 0, 960, 896, 768, 512, 0: the full one is there twice, as in the original); blank soul shard, vile dust, corrupted essence, corrupted fragment, corrupted ingot, vile sword. Vile dust is added: the harness wants every item in a tab. The tab file takes stacks with components, so `build_creative_mode_tab_contents` (section 9) is not needed.
 
 ### other
 
