@@ -89,6 +89,8 @@ It is the number of souls a shard gains from a monster spawner. The name is the 
 - The limit of 200 cage-made mobs described above.
 - The cage checks light and place with its own table of the 1.4.7 rules, because Horizon cannot be asked for a mob's rules. Monsters therefore spawn at light 0 to 7, not only at block light 0 as in today's game.
 - Deepslate iron and gold ore work in the soul forge too.
+- Shift-click puts what the soul forge uses into it, also ingots, diamonds, stone bricks and corrupted essence, and nothing else: no coal, for example.
+- A soul cage shows the mob it spawns, also a wither skeleton or a zombie villager. The original showed a plain skeleton or zombie.
 - Thaumcraft's Brainy Zombie and Firebat are left out, as there is no such mob to name.
 - Mobs newer than 1.4.7 give no souls unless a data pack adds them.
 - The block and item id settings are gone, as ids are names now.

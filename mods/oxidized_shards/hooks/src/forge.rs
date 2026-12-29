@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
 use rekkit_hooks::{Entity, Game, bridge};
-use souls::forge::{FUEL, Forge, INPUT, OUTPUT, SLOTS, Smelt};
+use souls::forge::{FUEL, FUEL_ITEM, Forge, INPUT, OUTPUT, SLOTS, Smelt};
 
 use crate::forge_screen;
 
@@ -102,8 +102,8 @@ fn parse(game: &Game, recipe: &mod_api::Recipe) -> Option<Recipe> {
     })
 }
 
-/// Which of a menu slot's stacks go where, `ContainerSoulForge#b`: the slots tried, and whether
-/// from the last one back.
+/// Which of a menu slot's stacks go where: the slots tried, and whether from the last one back.
+/// `ContainerSoulForge#b`, but that asked for a vanilla furnace's items and fuels, not the forge's.
 fn route(slot: usize, smelts: bool, burns: bool) -> (Range<usize>, bool) {
     if slot == OUTPUT {
         (MAIN.start..HOTBAR.end, true)
@@ -161,11 +161,13 @@ fn player_slot(slot: usize) -> usize {
     }
 }
 
-/// Whether a vanilla furnace smelts it. 1.4.7's did not take stone bricks, which the forge does:
-/// they stay out, as in the original.
-fn furnace_smelts(game: &Game, stack: &ItemStack) -> bool {
-    let stack = game.stack(stack);
-    stack.item != "minecraft:stone_bricks" && game.smelt(&stack).is_some()
+/// Whether the forge smelts it, and whether the forge burns it.
+fn uses(game: &Game, stack: &ItemStack) -> (bool, bool) {
+    let item = game.stack(stack).item;
+    let smelts = recipes(game)
+        .iter()
+        .any(|recipe| recipe.inputs.contains(item.as_str()));
+    (smelts, item == FUEL_ITEM)
 }
 
 /// Moves what was shift-clicked, all or nothing; true if one of the forge's slots changed.
@@ -191,12 +193,8 @@ fn quick_move(game: &mut Game, items: &mut [Option<ItemStack>], click: &Click) -
         return false;
     }
 
-    let burns = game.host.item_burn_time(stack.item());
-    let (range, back) = route(
-        click.slot,
-        furnace_smelts(game, &stack),
-        burns.is_some_and(|ticks| ticks > 0),
-    );
+    let (smelts, burns) = uses(game, &stack);
+    let (range, back) = route(click.slot, smelts, burns);
     let targets: Vec<usize> = if back {
         range.rev().collect()
     } else {
@@ -401,11 +399,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_shift_click_goes_where_the_original_sent_it() {
+    fn a_shift_click_goes_to_the_slot_that_uses_it() {
         assert_eq!(route(OUTPUT, true, true), (3..39, true));
         assert_eq!(route(INPUT, true, false), (3..39, false));
         assert_eq!(route(FUEL, false, true), (3..39, false));
-        // what a furnace smelts goes first, also when it burns
+        // what is smelted goes to the input, also when it burns
         assert_eq!(route(3, true, true), (0..1, false));
         assert_eq!(route(38, false, true), (1..2, false));
         assert_eq!(route(29, false, false), (30..39, false));

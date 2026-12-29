@@ -279,10 +279,10 @@ Reads: `entity_type_dimensions` (box; a slime or magma cube 1, 2 or 4 times 0.52
 - `block_entity_ticks` and `block_entity_tick` for the timer; spawning only through the functions of "Cage mob functions" (`kind_for`, `counts_as`, `spawn`), after "Soul cage spawn rules" said yes. The three subclass pairs of the crowd are added by the cage.
 - `level_level_event` 2004 at the cage; `entity_broadcast_event` 20 on the mob is the puff.
 - `neighbor_changed` and `fill` read `level_has_neighbor_signal` and keep it in the block entity.
-- The client needs the mob and tier (it never draws the special form, see *Soul cage look*): `block_entity_update_tag`, and `block_entity_sync` when filled.
+- The client needs the mob and tier (and the special flag, see *Soul cage look*): `block_entity_update_tag`, and `block_entity_sync` when filled.
 
 ### Soul cage look
-- **The special flag is not drawn.** `TESoulCage#setMobType` (34-38) gives the spawner's renderer the plain name only: a wither skeleton cage shows a skeleton, a zombie villager cage a zombie. Kept.
+- **The special flag is drawn (the user, 2026-12-29):** the cage shows the mob it spawns, a wither skeleton or a zombie villager. `TESoulCage#setMobType` (34-38) gave the spawner's renderer the plain name only, so the original showed a skeleton and a zombie.
 `TESoulCage#g` on the client, and the vanilla spawner's renderer (vanilla, not in our archives). Only when filled, whether or not a player is near or a signal stops it:
 - One smoke and one flame each tick at the same random point in the block, no speed: `block_entity_client_ticks`, `add_particle`.
 - The mob spins inside: angle +4.5454545 a tick, drawn times 10 (45.45 degrees a tick, about 8 ticks a turn), between ticks interpolated. In order: to the block's bottom centre, up 0.4, turn about y, tilt -30 about x, down 0.4, scale 0.4375.
@@ -310,7 +310,7 @@ Reads: `entity_type_dimensions` (box; a slime or magma cube 1, 2 or 4 times 0.52
 A pipe therefore fills the input first (essence too, if the input is empty), and one that takes out takes the input first. Limit 64 a slot.
 
 ### Soul forge GUI
-- Shift-click asks the game's own furnace list, as the original did (`ContainerSoulForge#b`, 43). Today's list is longer than 1.4.7's, so for example stone goes to the input slot too, where the forge does nothing with it. Accepted: only stone bricks are left out.
+- Shift-click takes what the forge itself uses (the user, 2026-12-29): any input of its recipes to the input slot, corrupted essence to the fuel slot. Nothing else goes in, so no coal and no sand, with which the forge does nothing. The original asked for a vanilla furnace's items and fuels instead (`ContainerSoulForge#b`, 43).
 `ContainerSoulForge`, `GUISoulForge`. 176 x 166 on vanilla's `gui/furnace.png`. "Soul Forge" at (60, 6), "Inventory" at (8, 72), both 0x404040, no shadow. Slots: input (56, 17), fuel (56, 53), output (116, 35); the player's at (8, 84) and (8, 142).
 
 | Gauge | At | From | Size | Shows | Grows |
@@ -319,7 +319,7 @@ A pipe therefore fills the input first (essence too, if the input is empty), and
 | arrow | (79, 34) | (176, 14) | 24 x 16 | a progress: `cookTime` of the input's time | right; width `progress * 24 / time + 1`; only while fuel is left |
 
 - All three slots take any item by hand, also the output.
-- **Shift-click** (`ContainerSoulForge#b`): out of the forge to the player's inventory, from the output into the hotbar first. Into it: what a vanilla **furnace** smelts goes to the input, what is vanilla **fuel** to the fuel slot, all else swaps between hotbar and the rest. So diamonds, ingots, stone bricks and essence are not moved in, and coal goes to the fuel slot, where it does nothing.
+- **Shift-click** (`ContainerSoulForge#b`): out of the forge to the player's inventory, from the output into the hotbar first. Into it: what the forge smelts goes to the input, corrupted essence to the fuel slot, all else swaps between hotbar and the rest. The original moved in what a vanilla **furnace** smelts and burns, so coal but not diamonds, ingots, stone bricks or essence.
 - Usable within 8 blocks of the centre.
 - Port: a mod menu and `screen_draw_v2` with vanilla's furnace sprites; data slots for the four counters; `menu_quick_move`. Vanilla's `minecraft:furnace` menu would refuse items in the output slot.
 
