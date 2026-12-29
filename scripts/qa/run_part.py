@@ -3,6 +3,7 @@
 Run the harness live session over a part of the plan (contract scenarios, stage 10, unless --stages
 says otherwise). Use --affected to run only scenarios affected by uncommitted git changes (or changes
 against BASE), reserving the full suite for once-per-batch verification.
+A run that would play no test at all stops with exit code 2 before it starts a game, and says why.
 Outputs (ignored by git): target/e2e-report/part_<name>/ and tmp/qa/part_<name>.json.
 """
 import argparse
@@ -140,8 +141,9 @@ AFFECTED_TERMS: set[str] | None = None
 if a.affected is not None:
     terms, rel_files, force_full = affected_terms(a.mod, a.affected)
     if not rel_files:
-        print(f"0 affected files for {a.mod} against {a.affected}; nothing to run.")
-        raise SystemExit(0)
+        base = " Committed work is not in that: compare with origin/main." if a.affected == "HEAD" else ""
+        print(f"NOTHING RAN: no file of {a.mod} changed since {a.affected}.{base}")
+        raise SystemExit(0 if a.dry else 2)
     if force_full:
         print(f"Broad changes ({len(rel_files)} files) with no isolated block/item IDs; running full matched set.")
         AFFECTED_TERMS = None
@@ -151,6 +153,7 @@ if a.affected is not None:
         print(f"Affected filter ({len(rel_files)} file(s) -> {len(terms)} target(s)): {preview}")
 
 full = h.build_action_plan
+matched = {"all": 0, "mode": 0, "mine": 0}  # tests: that match the filters, that this mode plays, in this part
 
 
 def part(spec, plot_index=0):
@@ -182,11 +185,15 @@ def part(spec, plot_index=0):
         ]
     if a.only:
         groups = [g for g in groups if re.search(a.only, json.dumps([g[0].get("scenario"), g[0].get("for"), g[0].get("block")]))]
+    matched["all"] = len(groups)
     if a.headless or a.drawn:
         pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "ui"|"ui"')
         groups = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
     mine = groups[k - 1::n]
-    print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
+    told_already = matched["mode"] or matched["mine"]
+    matched.update(mode=len(groups), mine=len(mine))
+    if not told_already:
+        print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
     for g in mine:
         for s in g:
             if s["stage"] == "10_scenario_loads":
@@ -348,9 +355,20 @@ h.step_words = told
 spec = h.discover_mod_spec(ROOT / "mods" / a.mod)
 others = [{**h.discover_mod_spec(ROOT / "mods" / o), "blocks": [], "scenarios": [], "creative_expected": []}
           for o in a.others.split(",") if o]
+part(spec)
 if a.dry:
-    part(spec)
     raise SystemExit(0)
+if not matched["mine"]:
+    mode, other = ("--headless", "--drawn") if a.headless else ("--drawn", "--headless")
+    if matched["mode"]:
+        why = f"part {a.part} is empty, there are only {matched['mode']} tests: use fewer parts"
+    elif matched["all"]:
+        why = (f"all {matched['all']} matching tests need {'the screen (clicks, keys, photos)' if a.headless else 'no screen'}, "
+               f"which {mode} leaves out: use {other}")
+    else:
+        why = f"no test of {a.mod} matches (--only {a.only!r}, --stages {a.stages!r}{', --affected' if a.affected else ''})"
+    print(f"NOTHING RAN: {why}.")
+    raise SystemExit(2)
 res = a.resources or next(h.checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"))
 class Args:
     keep_home = False

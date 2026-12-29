@@ -26,7 +26,9 @@ Checks a hook runs:
            - the conductor of a fleet run has filed every report (`make fleet-inbox`) and its mod is
              finished in the tracker: steps 1-9 done, or the epic blocked with a reason;
            - outside a fleet run, tests and checks pass for what the session wrote.
-         While a conductor's subagents are still working, the gate waits (up to WAIT_FOR_REPORTS) for
+         In an interactive Claude Code session a conductor may end its turn while a command or subagent of its
+         own still runs in the background: the end of it wakes the session (wakes_itself).
+         Elsewhere, while a conductor's subagents are still working, the gate waits (up to WAIT_FOR_REPORTS) for
          a report instead of sending it straight back to look for work, and those waits do not count
          as idle. The agent may stop when the user cancels it, after `make fleet-stop`, or after
          MAX_IDLE_STOPS blocked stops in a row with no change in issues/ (a stuck agent).
@@ -838,7 +840,6 @@ def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> t
     syntax checks (rustfmt, clippy -D warnings, tests) and check-mods."""
     py = sys.executable
     steps: list[tuple[str, list]] = []
-    version_sync.sync_units(sorted(u.split("/", 1)[1] for u in units))
     if "crates/rekkit_core" in units:
         # A core change must keep every mod that uses it building and passing.
         units = set(units) | {f"mods/{m.parent.name}" for m in (ROOT / "mods").glob("*/Cargo.toml")
@@ -899,6 +900,23 @@ def running_tasks(mod: str | None = None) -> list[str]:
     return sorted(set(out))
 
 
+PARKED = re.compile(r"\btail\s+-[fF]|--follow\b|--watch\b|http\.server\b")  # these never end by themselves
+
+
+def wakes_itself(payload: dict) -> list[str]:
+    """What Claude Code runs in the background for this session and will wake it for when it ends: then the turn may
+    end now. Holding it here, or sending it back to work, only makes the agent poll, and a message from the user or
+    another session waits until it is done. Not in `claude -p`, which gives background work ten minutes and exits;
+    other tools send no such list."""
+    if payload.get("agent_id") or os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk"):
+        return []
+    tasks = payload.get("background_tasks")
+    return [str(t.get("description") or t.get("command") or t.get("id"))[:120] for t in tasks if isinstance(t, dict)
+            and t.get("type") in ("shell", "subagent", "workflow", "monitor")
+            and str(t.get("status", "running")).lower() in ("running", "pending", "in_progress", "queued")
+            and not PARKED.search(str(t.get("command") or ""))] if isinstance(tasks, list) else []
+
+
 def wait_for_reports(mods: list[str], fully_idle: object) -> list[str]:
     """Wait while the mods' subagents run and none has reported; the tasks still running when it stops waiting."""
     end = time.time() + WAIT_FOR_REPORTS
@@ -922,8 +940,6 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
     if (fleets, fleet) != (session.fleets, session.fleet):
         session.fleets, session.fleet = fleets, fleet
         session.save()
-    if session.touched:  # whatever ends this turn, what it changed is one version ahead of the last commit
-        version_sync.sync_units(sorted(u.split("/", 1)[1] for u in session.touched))
     if payload.get("terminationReason", "") in AGY_FINAL or STOP_FILE.is_file():
         if session.fleet or session.fleets:
             session.fleet = None
@@ -940,9 +956,13 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
     still_running: list[str] = []
     active_fleets = list(session.fleets)
     if active_fleets:
-        # Spend the wait here, not in empty turns: return as soon as a report lands.
-        still_running = wait_for_reports(active_fleets, payload.get("fullyIdle"))
+        # Spend the wait here, not in empty turns: return as soon as a report lands. Where the end of the work
+        # wakes the agent by itself, there is nothing to wait for.
+        pausing = wakes_itself(payload)
+        still_running = [] if pausing else wait_for_reports(active_fleets, payload.get("fullyIdle"))
         waiting = sorted({p.stem for mod in active_fleets for p in tracker.reports(mod)})
+        if pausing and not waiting:
+            return None
         if waiting:
             files = " and ".join(f"`make fleet-inbox MOD={mod}`" for mod in active_fleets if tracker.reports(mod))
             problems.append(f"Unfiled subagent reports ({', '.join(waiting)}): run {files}, then act on them.")
@@ -1179,6 +1199,8 @@ def main() -> int:
                 print(f"NOT CHECKED: the hooks crate of {', '.join(unbuilt)}: no Horizon source here.")
             print(f"Checks fail for {', '.join(failed)}.\n{log}" if failed else
                   f"Gate passed ({', '.join(sorted(units)) or 'no changes under mods/ or crates/'}).")
+            for due in version_sync.sync_units(sorted(u.split("/", 1)[1] for u in units), check=True):
+                print(f"Before the build that ships (native_build.sh <id> --final, or make version-sync): {due}")
             return 1 if failed else 0
         reason = gate(payload, units)
         if args.format == "agy":

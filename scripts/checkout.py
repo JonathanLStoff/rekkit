@@ -7,7 +7,8 @@ their Java), the prepared game resources and the launcher's builds. Nothing here
 
   shared(rel)        this checkout's own copy when it has one, else the main checkout's
   machine_lock(name) one holder at a time on this machine, whichever checkout asks. "horizon": one build
-  game_slot()        a test game's place: games run side by side, and beside a build, up to game_slots() of them
+  game_slot()        a test game's place: games run side by side, up to game_slots() of them; while a build
+                     compiles, no new one starts beside BESIDE_A_BUILD others
   quiet()            the computer to oneself, for a performance test: no other game or build runs meanwhile
   build_jobs(share)  how many cores one build may use, so the player can still use the computer
 
@@ -34,6 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HELD = "REKKIT_LOCKS_HELD"  # locks a parent process holds for its children: never wait for one's own
+BESIDE_A_BUILD = 3  # with 8 games beside it, a compile of one minute took six to eleven
 SLOT_FILES = 32  # more than any computer runs games; quiet() takes them all, whatever each checkout's own limit
 
 
@@ -99,8 +101,20 @@ def machine_lock(name: str):
 
 
 def game_slots() -> int:
-    """How many test games may run at once on this machine: they mostly wait, but each takes 1.5 GB of memory."""
+    """How many test games may run at once on this machine: they mostly wait, but each takes 1.5 GB of memory.
+    REKKIT_GAMES sets it, also for the time of a build."""
     return min(SLOT_FILES, max(1, int(os.environ.get("REKKIT_GAMES") or max(2, (os.cpu_count() or 4) * 2 // 3))))
+
+
+def building() -> bool:
+    """Whether another process holds the build's lock right now."""
+    if "horizon" in os.environ.get(HELD, "").split(","):
+        return False  # ours: this game is part of the job that holds it
+    with _locks_dir().joinpath("horizon.lock").open("a+b") as f:
+        if not _try_lock(f):
+            return True
+        _unlock(f)
+        return False
 
 
 @contextlib.contextmanager
@@ -114,9 +128,18 @@ def game_slot():
         mine = []
 
         def take() -> bool:
-            mine.extend(next(([f] for f in files if _try_lock(f)), []))
+            if os.environ.get("REKKIT_GAMES") or len(files) <= BESIDE_A_BUILD or not building():
+                mine.extend(next(([f] for f in files if _try_lock(f)), []))
+                return bool(mine)
+            # Games already running when a build starts go on; the next ones wait until fewer than the limit are left.
+            free = [f for f in files if _try_lock(f)]
+            if free and len(files) - len(free) < BESIDE_A_BUILD:
+                mine.append(free.pop(0))
+            for f in free:
+                _unlock(f)
             return bool(mine)
-        _wait_for("game", take, f"{len(files)} test games are running, as many as this computer takes (REKKIT_GAMES)")
+        _wait_for("game", take, f"{len(files)} test games are running, or {BESIDE_A_BUILD} beside a build: as many as this "
+                                "computer takes (REKKIT_GAMES)")
         try:
             with _children_tied():
                 yield

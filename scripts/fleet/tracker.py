@@ -901,11 +901,6 @@ def inbox(mod: str | None = None) -> str:
         progress_path.unlink(missing_ok=True)
         filed.append(f"{bead} ({status}, {len(report.get('follow_ups', []))} follow-up(s))")
     sync = core_sync() if filed else ""
-    if filed:  # the reported work is one version ahead of the last commit (bundled until committed)
-        sys.path.insert(0, str(WORK / "scripts"))
-        import version_sync
-        bumped = version_sync.sync_units()
-        sync = "\n".join(x for x in [sync, *bumped] if x)
     out = ("Filed: " + ", ".join(filed) + (f"\n{sync}" if sync else "")) if filed else "Inbox empty."
     return out + "".join(f"\nNote: {n}" for n in notes)
 

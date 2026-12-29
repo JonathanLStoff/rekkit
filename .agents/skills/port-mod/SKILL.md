@@ -57,8 +57,8 @@ Use core types (energy units, stacks, tanks, grids, side config, multiblock patt
 
 Unit tests, `check-mods` and the dry run never start the game. The contract's scenarios do (the main session or the compat-auditor runs them; other roles only read the results):
 
-1. Build a game with the mod's hooks: `scripts/qa/native_build.sh <id> <nightly tag>` (2 to 5 minutes; with `a+b` one game has both mods). It writes the build's path to `tmp/qa/bins_<id>.txt`.
-2. All scenarios, 12 parts, 3 games at a time: `scripts/qa/suite.sh "$(cat tmp/qa/bins_<id>.txt)" <prefix> <id> 3`. Chosen ones: `ONLY=<file of names>` before it. It runs without a window, so scenarios that click or read a screen are left out.
+1. Build a game with the mod's hooks: `scripts/qa/native_build.sh <id> <nightly tag>` (2 to 5 minutes, or seconds when only data changed: then nothing is compiled and it waits for no turn; with `a+b` one game has both mods). Leave the version alone until the build that ships, `--final`: a new version recompiles the mod. It writes the build's path to `tmp/qa/bins_<id>.txt`.
+2. All scenarios, 12 parts, 3 games at a time: `scripts/qa/suite.sh "$(cat tmp/qa/bins_<id>.txt)" <prefix> <id> 3`. Chosen ones: `ONLY=<file of names>` before it. It runs without a window, so scenarios that click or read a screen are left out; a run left with no test at all stops with exit code 2 and says so.
 3. Those: `scripts/qa/run_part.py <id> <bins> 1/1 --drawn --rate 60 --name <run>`.
 4. With other mods installed (a scenario says `"with": ["railcraft"]`): build `<id>+railcraft`, then `WITH=railcraft scripts/qa/suite.sh ...` or `run_part.py ... --with railcraft`.
 5. `scripts/qa/suite_report.py <prefix>` lists what failed and what never ran. An exit code of 0 is not a pass: read the report, or the log's `FAILED` line for `run_part.py`.
@@ -68,7 +68,7 @@ A failed scenario is triaged from its trace (`tmp/qa/trace_<prefix>*.jsonl`), th
 ## On Windows
 
 - Commands go through Git Bash; Python is `py -3` (plain `python` may be older than 3.11). `make` sets `PYTHONUTF8=1`; set it yourself outside make.
-- The native build needs CMake and JDK 25 on PATH, and `CMAKE` and `JAVA_HOME` set to them. Visual Studio's Build Tools hold a CMake at `Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin`; an old Java 8 is often first on PATH.
+- The native build needs CMake and JDK 25 and finds them by itself (`python scripts/build_tools.py` shows which). Set `CMAKE` or `JAVA_HOME` only for one in an unusual folder.
 - `issuectl` installs with cargo: `cargo install --locked --git https://github.com/jarimustonen/issuectl --tag v0.23.3 issuectl`.
 - Several scripts and the Makefile have CRLF line endings; Git Bash's `sed -i` strips them and the whole file shows as changed. Edit with the edit tools.
 

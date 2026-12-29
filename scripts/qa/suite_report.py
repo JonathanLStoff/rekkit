@@ -30,7 +30,8 @@ for path in reports:
 if "--names" in sys.argv:
     print("\n".join(re.sub(r" \(\d\)$", "", name) for name in bad))
     raise SystemExit
-print(f"{len(reports)} of 12 parts reported; {len(ran - {None})} scenarios started, {len(bad)} failed")
+empty = sum("NOTHING RAN: part" in p.read_text(encoding="utf-8", errors="replace") for p in QA.glob(f"{prefix}[0-9]*.log"))
+print(f"{len(reports)} of 12 parts reported{f' ({empty} more had no test to play)' if empty else ''}; {len(ran - {None})} scenarios started, {len(bad)} failed")
 for name, why in bad.items():
     print("-", name, "|", why)
 for text, count in log.most_common(12):

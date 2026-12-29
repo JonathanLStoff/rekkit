@@ -244,8 +244,8 @@ fleet-features:
 fleet-gaps:
 	$(PYTHON) scripts/fleet/tracker.py gaps $(MOD)
 
-# Every changed mod (and rekkit_core) one patch version ahead of its last commit, in lockstep; more work
-# before a commit stays on that version. The stop gate, fleet-inbox and agent-gate run it too.
+# Every mod (and rekkit_core) changed since main one patch version past main's, in lockstep, once per branch.
+# Run right before the build that ships (native_build.sh --final does): a new version recompiles the mod.
 version-sync:
 	$(PYTHON) scripts/version_sync.py $(if $(MOD),--mod $(MOD),) $(ARGS)
 
@@ -433,7 +433,7 @@ make hook-find TEXT="<words>" / hook-show NAME=<hook or host method>
 make hooks-cargo MOD=<id> [CMD="test"]
                       cargo on the mod's hooks crate (test, "clippy --all-targets -- -D warnings"), also in a worktree
 make version-sync [MOD=<id>] [ARGS=--check]
-                      Changed mods/core one patch version ahead of their last commit (once; later work bundles in)
+                      Mods/core changed since main one patch version past main's (once per branch, before the build that ships)
 make core-need MOD=<id> TITLE="<what>" [WHY="<why it is shared>"]
                       Shared code the mod needs, filed under rekkit_core (conductor; done in this mod's run)
 make tasks [MOD=<id>] / make watch [MOD=<id>]

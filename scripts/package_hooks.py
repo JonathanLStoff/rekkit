@@ -24,7 +24,7 @@ REPO = Path(__file__).resolve().parent.parent
 ID = sys.argv[1] if __name__ == "__main__" else ""  # imported (e2e_harness.py): only the helpers are used
 MOD = REPO / "mods" / ID
 HOOKS = MOD / "hooks"
-OUT = REPO / "target" / "package" / ID
+OUT = Path(os.environ.get("REKKIT_PACKAGE_DIR") or REPO / "target" / "package") / ID
 SDK = Path(os.environ["HORIZON_GIT"]) if os.environ.get("HORIZON_GIT") else checkout.shared("horizon")
 MIXINS = "4b21053b491513f3991272cca1898e39889de06c"
 API = ".horizon/sdk/api/crates/horizon-mod-api"

@@ -48,7 +48,7 @@ The whole gate again, `make check-mods MOD=<id> COMPLETE=1`, `make art MOD=<id> 
 
 ## Step 9 Package
 
-`release-clerk` checks the version (`make version-sync` bumps it as work lands), commits (with any rekkit_core change, and planning/fleet-board.md from `make board`) and packs. Merge port/<id> into main locally. Close the story.
+`release-clerk` moves the version (`make version-sync`, once per branch), commits (with any rekkit_core change, and planning/fleet-board.md from `make board`) and packs. Merge port/<id> into main locally. Close the story.
 
 ## Step 10 Finish
 

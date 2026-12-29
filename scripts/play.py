@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Play Horizon with Rekkit mods: the human's look at a finished port.
 
-Builds what is needed (the same build the harness uses), then opens Horizon in a window with the
+Uses the newest build with the mods' code (scripts/qa/native_build.sh makes it) and refuses one that is older than the
+mods' files; mods without code need none. Then opens Horizon in a window with the
 chosen mods (default: every mod) in a game folder that is kept between runs, target/play/<mods>/.
 A new world, "Rekkit test" (creative), gets a showcase plot first: every block of every mod placed
 in a row per mod at y=100, from x=0. Close the game window when done; run it again to come back.
@@ -62,7 +63,7 @@ def main() -> int:
         specs = [h.discover_mod_spec(d) for d in dirs]
         hargs = harness_args(args)
         sub = h.ensure_submodule(fetch=False)
-        hargs.bin_dir = hargs.bin_dir or h.hooks_build(specs)
+        hargs.bin_dir = hargs.bin_dir or h.hooks_build(specs, current=True)
         bins, rev = h.prepare_build(specs, hargs, sub)
         if args.bin_dir is None and hargs.bin_dir:
             print(f"[play] Using the build with the mods' code: {bins}")
@@ -70,6 +71,8 @@ def main() -> int:
         resources = h.resources_for(rev, hargs)
     except (h.HarnessError, pack_mod.ValidationError) as exc:
         print(f"[play] {exc}", file=sys.stderr)
+        if "out of date" in str(exc):
+            print("[play] To play that older build as it is: --bin-dir <its folder>", file=sys.stderr)
         return 1
 
     names = [s["id"] for s in specs]
