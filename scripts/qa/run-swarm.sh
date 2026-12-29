@@ -6,9 +6,15 @@ STOP_MINUTE=55
 UNTIL_LIMIT=1
 ORCH_MODEL="${SWARM_ORCH_MODEL:-claude-opus-5-6}"
 AGENT_MODEL="${SWARM_AGENT_MODEL:-haiku}"
+LEAF_MODEL="${SWARM_LEAF_MODEL:-sonnet}"
+TOPOLOGY="${SWARM_TOPOLOGY:-default}"
 AGENT_TEAMS="${SWARM_TEAMS:-1}"
 EFFORT="${SWARM_EFFORT:-medium}"
+WORKER_EFFORT="${SWARM_WORKER_EFFORT:-high}"
+LEAF_EFFORT="${SWARM_LEAF_EFFORT:-high}"
 MAX_SUBAGENTS="${SWARM_MAX_SUBAGENTS:-4}"
+MAX_LEAVES="${SWARM_MAX_LEAVES:-2}"
+CONCURRENT_MODS="${SWARM_CONCURRENT_MODS:-1}"
 MAX_COMPACTIONS="${SWARM_MAX_COMPACTIONS:-2}"
 MAX_TURNS="${SWARM_MAX_TURNS:-120}"
 MAX_PASSES=0
@@ -17,18 +23,27 @@ IDLE_SECONDS=180
 LIMIT_WAIT_SECONDS="${SWARM_LIMIT_WAIT_SECONDS:-${LIMIT_WAIT_SECONDS:-18000}}"
 REMOTE_CONTROL="auto"
 PINNED_MOD="${MOD:-}"
+PINNED_MODS="${MODS:-}"
+ASSET_TOOL="${ASSET_TOOL:-claude}"
 PROMPT_FILE=""
 STOP_ON_MOD_COMPLETE=0
+INLINE_FINISH=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --stop-hour) STOP_HOUR="$2"; UNTIL_LIMIT=0; shift 2 ;;
     --stop-minute) STOP_MINUTE="$2"; UNTIL_LIMIT=0; shift 2 ;;
     --until-limit) UNTIL_LIMIT=1; shift ;;
+    --topology) TOPOLOGY="$2"; shift 2 ;;
     --model|--orch-model) ORCH_MODEL="$2"; shift 2 ;;
-    --agent-model|--subagent-model) AGENT_MODEL="$2"; shift 2 ;;
+    --agent-model|--subagent-model|--worker-model) AGENT_MODEL="$2"; shift 2 ;;
+    --leaf-model) LEAF_MODEL="$2"; shift 2 ;;
     --effort) EFFORT="$2"; shift 2 ;;
-    --max-subagents) MAX_SUBAGENTS="$2"; shift 2 ;;
+    --worker-effort) WORKER_EFFORT="$2"; shift 2 ;;
+    --leaf-effort) LEAF_EFFORT="$2"; shift 2 ;;
+    --max-subagents|--max-workers) MAX_SUBAGENTS="$2"; shift 2 ;;
+    --max-leaves) MAX_LEAVES="$2"; shift 2 ;;
+    --concurrent-mods) CONCURRENT_MODS="$2"; shift 2 ;;
     --max-compactions) MAX_COMPACTIONS="$2"; shift 2 ;;
     --max-turns) MAX_TURNS="$2"; shift 2 ;;
     --agent-teams) AGENT_TEAMS=1; shift ;;
@@ -40,8 +55,11 @@ while [ $# -gt 0 ]; do
     --remote-control) REMOTE_CONTROL=1; shift ;;
     --no-remote-control) REMOTE_CONTROL=0; shift ;;
     --mod) PINNED_MOD="$2"; shift 2 ;;
+    --mods) PINNED_MODS="$2"; shift 2 ;;
+    --asset-tool) ASSET_TOOL="$2"; shift 2 ;;
     --prompt-file) PROMPT_FILE="$2"; shift 2 ;;
     --stop-on-mod-complete) STOP_ON_MOD_COMPLETE=1; shift ;;
+    --inline-finish) INLINE_FINISH=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
   esac
@@ -49,10 +67,10 @@ done
 
 DRY_RUN="${DRY_RUN:-0}"
 
-# Only Opus orchestrator sessions enable remote control by default (never Haiku/non-Opus).
+# Only Opus and Fable orchestrator sessions enable remote control by default.
 if [ "$REMOTE_CONTROL" = "auto" ]; then
   case "$ORCH_MODEL" in
-    *[Oo][Pp][Uu][Ss]*) REMOTE_CONTROL=1 ;;
+    *[Oo][Pp][Uu][Ss]*|*[Ff][Aa][Bb][Ll][Ee]*) REMOTE_CONTROL=1 ;;
     *) REMOTE_CONTROL=0 ;;
   esac
 fi
@@ -67,7 +85,13 @@ if [ "$DRY_RUN" != 1 ]; then
   command -v claude >/dev/null 2>&1 || { echo "claude CLI not found on PATH." >&2; exit 1; }
 fi
 
-[ -n "$PROMPT_FILE" ] || PROMPT_FILE="$ROOT/scripts/qa/swarm-prompt.txt"
+if [ -z "$PROMPT_FILE" ]; then
+  if [ "$TOPOLOGY" = "workmax" ]; then
+    PROMPT_FILE="$ROOT/scripts/qa/swarm-max-prompt.txt"
+  else
+    PROMPT_FILE="$ROOT/scripts/qa/swarm-prompt.txt"
+  fi
+fi
 [ -f "$PROMPT_FILE" ] || { echo "Prompt file not found: $PROMPT_FILE" >&2; exit 1; }
 
 QA_DIR="$ROOT/tmp/qa"
@@ -92,10 +116,62 @@ if [ -z "${CARGO_TARGET_DIR:-}" ] && [ -f "$ROOT/.env" ]; then
 fi
 export REKKIT_FLAT=0
 export REKKIT_MAX_SUBAGENTS="$MAX_SUBAGENTS"
-export CLAUDE_CODE_SUBAGENT_MODEL="$AGENT_MODEL"
-export CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1
-if [ "$AGENT_TEAMS" = 1 ]; then
-  export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+AGENTS_JSON=""
+if [ "$TOPOLOGY" = "workmax" ]; then
+  AGENT_TEAMS=0
+  export REKKIT_SWARM_TOPOLOGY=workmax
+  export REKKIT_MULTI_MOD=1
+  export CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=2
+  export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=0
+  export CLAUDE_CODE_SUBAGENT_EFFORT="$WORKER_EFFORT"
+  unset CLAUDE_CODE_SUBAGENT_MODEL CLAUDE_CODE_SUBAGENT_MODEL_FORCE
+  AGENTS_JSON="$("$PYTHON" - "$AGENT_MODEL" "$WORKER_EFFORT" "$LEAF_MODEL" "$LEAF_EFFORT" "$MAX_LEAVES" <<'PY'
+import json, sys
+w_model, w_effort, l_model, l_effort, max_leaves = sys.argv[1:6]
+spec = {
+    "opus-worker": {
+        "description": (
+            f"Opus ({w_effort}) mod slice lead. Owns one disjoint mod slice/bead, implements complex Rust/hooks, "
+            f"and may spawn up to {max_leaves} concurrent sonnet-worker leaf subagents."
+        ),
+        "model": w_model,
+        "effort": w_effort,
+        "prompt": (
+            f"You are an Opus {w_effort}-effort slice lead in Rekkit workmax mode. "
+            "Edit ONLY the assigned mod paths (mods/<id>/ and planning/mods/<id>*). "
+            "NEVER edit crates/rekkit_core/, crates/rekkit_hooks/, or horizon/ — report any needed shared core/hooks "
+            "additions back to the Fable 5.2 orchestrator. "
+            f"You may spawn at most {max_leaves} concurrent subagent_type='sonnet-worker' background leaf workers "
+            "(disjoint files, <=25 turns each, no make fleet-task beads for leaves). "
+            "If assigned a bead, write target/fleet/inbox/<bead>.json before returning."
+        ),
+    },
+    "sonnet-worker": {
+        "description": (
+            f"Sonnet ({l_effort}) leaf executor. Handles scoped Java batch reads, bulk content/contract JSONs, "
+            "isolated module writes, procedural art batches, or mechanical fixes. Cannot spawn subagents."
+        ),
+        "model": l_model,
+        "effort": l_effort,
+        "disallowedTools": ["Agent", "Task"],
+        "prompt": (
+            f"You are a Sonnet {l_effort}-effort leaf worker in Rekkit workmax mode. "
+            "Edit ONLY the exact disjoint file paths your parent opus-worker assigned. "
+            "NEVER spawn subagents, NEVER claim make fleet-task beads or run issuectl, and NEVER edit "
+            "crates/rekkit_core/, crates/rekkit_hooks/, or horizon/. Batch tool calls and finish within 25 turns."
+        ),
+    },
+}
+print(json.dumps(spec, separators=(",", ":")))
+PY
+)"
+else
+  unset REKKIT_SWARM_TOPOLOGY REKKIT_MULTI_MOD CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH
+  export CLAUDE_CODE_SUBAGENT_MODEL="$AGENT_MODEL"
+  export CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1
+  if [ "$AGENT_TEAMS" = 1 ]; then
+    export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+  fi
 fi
 
 CHILD_PID=""
@@ -124,15 +200,16 @@ print(int(target.timestamp()), target.strftime("%Y-%m-%d %H:%M"), target.strftim
 PY
 }
 
-# Resolve the ordered queue of incomplete mods (returns space-separated list; first entry is active mod).
+# Resolve the ordered queue of incomplete mods (returns space-separated list; first N entries are active mods).
 resolve_mod_queue() {
-  "$PYTHON" - "$ROOT" "$COMPLETED_FILE" "$NEEDS_LIVE_FILE" "$PINNED_MOD" <<'PY'
+  "$PYTHON" - "$ROOT" "$COMPLETED_FILE" "$NEEDS_LIVE_FILE" "$PINNED_MOD" "$PINNED_MODS" <<'PY'
 import os, pathlib, re, sys
 
 root = pathlib.Path(sys.argv[1])
 completed_path = pathlib.Path(sys.argv[2])
 needs_live_path = pathlib.Path(sys.argv[3])
 pinned = sys.argv[4].strip()
+pinned_many = [p.strip() for p in re.split(r"[\s,]+", sys.argv[5].strip()) if p.strip()]
 
 sys.path.insert(0, str(root / "scripts" / "fleet"))
 try:
@@ -157,7 +234,7 @@ priority_name_map = {
     "inrustrialcraft 2": "inrustrialcraft_2",
     "equivalent exchange 2": "equivalent_rust_2",
     "equivalent rust 2": "equivalent_rust_2",
-    "railcraft": "railcraft",
+    "rustyrails": "rustyrails",
     "thermal expansion": "thermal_expansion",
     "forestry": "forestry",
 }
@@ -214,6 +291,8 @@ def add(mod_id: str) -> None:
 
 if pinned:
     add(pinned)
+for pm in pinned_many:
+    add(pm)
 if active:
     add(active)
 for m in priority_order:
@@ -292,14 +371,25 @@ hit_stop_time=0
 
 INITIAL_QUEUE="$(resolve_mod_queue)"
 INITIAL_MOD="${INITIAL_QUEUE%% *}"
+INITIAL_ACTIVE_MODS="$(printf '%s\n' "$INITIAL_QUEUE" | awk -v n="$CONCURRENT_MODS" '{for(i=1;i<=NF && i<=n;i++) printf "%s%s",$i,(i<NF && i<n?", ":""); print ""}')"
 
 if [ "$DRY_RUN" = 1 ]; then
   echo "DRY RUN: scripts/qa/run-swarm.sh"
-  echo "  orch_model=$ORCH_MODEL"
-  echo "  agent_model=$AGENT_MODEL (CLAUDE_CODE_SUBAGENT_MODEL=$CLAUDE_CODE_SUBAGENT_MODEL, FORCE=$CLAUDE_CODE_SUBAGENT_MODEL_FORCE)"
-  echo "  agent_teams=$AGENT_TEAMS (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=${CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS:-0})"
-  echo "  effort=$EFFORT"
-  echo "  max_subagents=$MAX_SUBAGENTS (REKKIT_MAX_SUBAGENTS=$REKKIT_MAX_SUBAGENTS)"
+  echo "  topology=$TOPOLOGY"
+  echo "  orch_model=$ORCH_MODEL (effort=$EFFORT)"
+  if [ "$TOPOLOGY" = "workmax" ]; then
+    echo "  worker_tier=opus-worker: model=$AGENT_MODEL effort=$WORKER_EFFORT max_workers=$MAX_SUBAGENTS"
+    echo "  leaf_tier=sonnet-worker: model=$LEAF_MODEL effort=$LEAF_EFFORT max_leaves_per_worker=$MAX_LEAVES (disallowedTools=Agent,Task)"
+    echo "  nesting=CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=${CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH:-2} agent_teams=0 inline_finish=$INLINE_FINISH"
+    echo "  concurrent_mods=$CONCURRENT_MODS (active_mods=${INITIAL_ACTIVE_MODS:-<none>}) asset_tool=$ASSET_TOOL"
+  else
+    echo "  agent_model=$AGENT_MODEL (CLAUDE_CODE_SUBAGENT_MODEL=$CLAUDE_CODE_SUBAGENT_MODEL, FORCE=$CLAUDE_CODE_SUBAGENT_MODEL_FORCE)"
+    echo "  agent_teams=$AGENT_TEAMS (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=${CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS:-0})"
+    echo "  effort=$EFFORT"
+    echo "  max_subagents=$MAX_SUBAGENTS (REKKIT_MAX_SUBAGENTS=$REKKIT_MAX_SUBAGENTS)"
+    echo "  active_mod=${INITIAL_MOD:-<none>}"
+  fi
+  echo "  prompt_file=$PROMPT_FILE"
   echo "  rotate_after=compactions:$MAX_COMPACTIONS, turns:$MAX_TURNS"
   echo "  rekkit_flat=$REKKIT_FLAT"
   echo "  cargo_target_dir=${CARGO_TARGET_DIR:-<default>}"
@@ -308,12 +398,11 @@ if [ "$DRY_RUN" = 1 ]; then
   echo "  limit_wait=${LIMIT_WAIT_SECONDS}s"
   echo "  remote=$REMOTE_CONTROL"
   echo "  idle=${IDLE_SECONDS}s"
-  echo "  active_mod=${INITIAL_MOD:-<none>}"
   echo "  queue_preview=$(printf '%s\n' "$INITIAL_QUEUE" | awk '{for(i=1;i<=NF && i<=8;i++) printf "%s%s",$i,(i<NF && i<8?" -> ":""); print ""}')"
   exit 0
 fi
 
-log "Starting Rekkit swarm loop (orch=$ORCH_MODEL, agent=$AGENT_MODEL, teams=$AGENT_TEAMS, effort=$EFFORT, cargo_target_dir=${CARGO_TARGET_DIR:-default}, stops=$STOP_LABEL, limit_wait=${LIMIT_WAIT_SECONDS}s, remote=$REMOTE_CONTROL, idle=${IDLE_SECONDS}s, log=$LOG_FILE)"
+log "Starting Rekkit swarm loop (topology=$TOPOLOGY, orch=$ORCH_MODEL, worker=$AGENT_MODEL, leaf=$LEAF_MODEL, concurrent_mods=$CONCURRENT_MODS, teams=$AGENT_TEAMS, effort=$EFFORT, cargo_target_dir=${CARGO_TARGET_DIR:-default}, stops=$STOP_LABEL, limit_wait=${LIMIT_WAIT_SECONDS}s, remote=$REMOTE_CONTROL, idle=${IDLE_SECONDS}s, log=$LOG_FILE)"
 
 while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt "$STOP_EPOCH" ]; }; do
   if [ "$MAX_PASSES" -gt 0 ] && [ "$run" -gt "$MAX_PASSES" ]; then
@@ -335,33 +424,55 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
     break
   fi
 
-  ACTIVE_MOD="${MOD_QUEUE%% *}"
-  if [ "${REKKIT_NO_CLAIMS:-0}" != "1" ]; then
-    claim_out="$("$PYTHON" "$ROOT/scripts/mod_claim.py" claim "$ACTIVE_MOD" 2>&1)"
-    claim_rc=$?
-    if [ "$claim_rc" -eq 2 ]; then
-      log "Mod $ACTIVE_MOD was just claimed by another contributor; skipping to next available mod."
-      sleep 2
-      continue
-    elif [ "$claim_rc" -ne 0 ]; then
-      log "Could not claim $ACTIVE_MOD, so not starting it: $claim_out"
-      exit 1
+  ACTIVE_MODS_ARR=()
+  SKIPPED_CLAIMS=0
+  for cand in $MOD_QUEUE; do
+    [ "${#ACTIVE_MODS_ARR[@]}" -ge "$CONCURRENT_MODS" ] && break
+    if [ "${REKKIT_NO_CLAIMS:-0}" != "1" ]; then
+      claim_out="$("$PYTHON" "$ROOT/scripts/mod_claim.py" claim "$cand" 2>&1)"
+      claim_rc=$?
+      if [ "$claim_rc" -eq 2 ]; then
+        log "Mod $cand was just claimed by another contributor; skipping to next available mod."
+        SKIPPED_CLAIMS=1
+        continue
+      elif [ "$claim_rc" -ne 0 ]; then
+        log "Could not claim $cand, so not starting it: $claim_out"
+        exit 1
+      fi
     fi
+    ACTIVE_MODS_ARR+=("$cand")
+  done
+  if [ "${#ACTIVE_MODS_ARR[@]}" -eq 0 ]; then
+    if [ "$SKIPPED_CLAIMS" = 1 ]; then
+      log "All candidate mods are currently claimed by other contributors. Stopping loop."
+      break
+    fi
+    log "No claimable mods available. Stopping loop."
+    break
   fi
+  ACTIVE_MOD="${ACTIVE_MODS_ARR[0]}"
+  ACTIVE_MODS_CSV="$(IFS=,; printf '%s' "${ACTIVE_MODS_ARR[*]}" | sed 's/,/, /g')"
+
   if [ "$STOP_ON_MOD_COMPLETE" = 1 ] && [ -n "${PREV_ACTIVE_MOD:-}" ] && [ "$ACTIVE_MOD" != "$PREV_ACTIVE_MOD" ]; then
     printf '%s\n' "$PREV_ACTIVE_MOD" >"$QA_DIR/.workit-finished-mod"
     log "Mod $PREV_ACTIVE_MOD completed! Returning to make workit for rename + asset replacement."
     break
   fi
   PREV_ACTIVE_MOD="$ACTIVE_MOD"
-  QUEUE_PREVIEW="$(printf '%s\n' "$MOD_QUEUE" | awk '{for(i=1;i<=NF && i<=6;i++) printf "%s%s",$i,(i<NF && i<6?", ":""); print ""}')"
+  QUEUE_PREVIEW="$(printf '%s\n' "$MOD_QUEUE" | awk '{for(i=1;i<=NF && i<=8;i++) printf "%s%s",$i,(i<NF && i<8?", ":""); print ""}')"
 
   pass_start="$(date +%s)"
-  log "=== Starting Claude swarm pass #$run (mod=$ACTIVE_MOD, orch=$ORCH_MODEL, agent=$AGENT_MODEL, queue=[$QUEUE_PREVIEW], stop=$STOP_CLOCK) ==="
+  log "=== Starting Claude swarm pass #$run (topology=$TOPOLOGY, active=[$ACTIVE_MODS_CSV], orch=$ORCH_MODEL, worker=$AGENT_MODEL, queue=[$QUEUE_PREVIEW], stop=$STOP_CLOCK) ==="
 
   {
-    printf 'PASS #%s | ACTIVE MOD: %s | MOD QUEUE: %s\n' "$run" "$ACTIVE_MOD" "$QUEUE_PREVIEW"
-    printf 'ORCHESTRATOR MODEL: %s | AGENT MODEL: %s | AGENT TEAMS: %s | CARGO_TARGET_DIR: %s\n' "$ORCH_MODEL" "$AGENT_MODEL" "$AGENT_TEAMS" "${CARGO_TARGET_DIR:-default}"
+    if [ "$TOPOLOGY" = "workmax" ]; then
+      printf 'PASS #%s | ACTIVE MODS (%s/%s): %s | MOD QUEUE: %s\n' "$run" "${#ACTIVE_MODS_ARR[@]}" "$CONCURRENT_MODS" "$ACTIVE_MODS_CSV" "$QUEUE_PREVIEW"
+      printf 'ORCHESTRATOR: %s (%s) | WORKERS: %sx %s (%s) | LEAVES: up to %sx %s (%s) per worker | ASSET TOOL: %s | CARGO_TARGET_DIR: %s\n' \
+        "$ORCH_MODEL" "$EFFORT" "$MAX_SUBAGENTS" "$AGENT_MODEL" "$WORKER_EFFORT" "$MAX_LEAVES" "$LEAF_MODEL" "$LEAF_EFFORT" "$ASSET_TOOL" "${CARGO_TARGET_DIR:-default}"
+    else
+      printf 'PASS #%s | ACTIVE MOD: %s | MOD QUEUE: %s\n' "$run" "$ACTIVE_MOD" "$QUEUE_PREVIEW"
+      printf 'ORCHESTRATOR MODEL: %s | AGENT MODEL: %s | AGENT TEAMS: %s | CARGO_TARGET_DIR: %s\n' "$ORCH_MODEL" "$AGENT_MODEL" "$AGENT_TEAMS" "${CARGO_TARGET_DIR:-default}"
+    fi
     printf 'CURRENT TIME: %s | TARGET STOP: %s (%s)\n\n' "$(date '+%Y-%m-%d %H:%M')" "$STOP_CLOCK" "$STOP_LABEL"
     printf '%s\n' "$BASE_PROMPT"
   } >"$CURRENT_PROMPT_FILE"
@@ -373,10 +484,15 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
 
   run_headless=0
   if [ "$REMOTE_CONTROL" = 1 ]; then
-    launch_prompt="Read tmp/qa/swarm-current-prompt.txt and execute all instructions autonomously as the Opus 5.6 Swarm Orchestrator with Haiku subagents. Start immediately."
+    if [ "$TOPOLOGY" = "workmax" ]; then
+      launch_prompt="Read tmp/qa/swarm-current-prompt.txt and execute all instructions autonomously as the Fable 5.2 Workmax Orchestrator coordinating up to ${MAX_SUBAGENTS} opus-worker subagents (each with up to ${MAX_LEAVES} sonnet-worker leaves) across ${CONCURRENT_MODS} concurrent mods. Start immediately."
+    else
+      launch_prompt="Read tmp/qa/swarm-current-prompt.txt and execute all instructions autonomously as the Opus 5.6 Swarm Orchestrator with Haiku subagents. Start immediately."
+    fi
     claude_args=(--remote-control --dangerously-skip-permissions)
     [ -n "$ORCH_MODEL" ] && claude_args=(--model "$ORCH_MODEL" "${claude_args[@]}")
     [ -n "$EFFORT" ] && claude_args=(--effort "$EFFORT" "${claude_args[@]}")
+    [ -n "$AGENTS_JSON" ] && claude_args=(--agents "$AGENTS_JSON" "${claude_args[@]}")
     claude_args+=(-- "$launch_prompt")
 
     log "Remote Control enabled (foreground TTY supervisor). Watchdog idle=${IDLE_SECONDS}s, rotate=(compactions=$MAX_COMPACTIONS, turns=$MAX_TURNS), stop=$STOP_CLOCK."
@@ -431,6 +547,7 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
     claude_args=(--dangerously-skip-permissions -p "$(cat "$CURRENT_PROMPT_FILE")")
     [ -n "$ORCH_MODEL" ] && claude_args=(--model "$ORCH_MODEL" "${claude_args[@]}")
     [ -n "$EFFORT" ] && claude_args=(--effort "$EFFORT" "${claude_args[@]}")
+    [ -n "$AGENTS_JSON" ] && claude_args=(--agents "$AGENTS_JSON" "${claude_args[@]}")
 
     claude "${claude_args[@]}" 2>&1 | tee "$pass_out_file" | tee -a "$LOG_FILE"
     exit_code="${PIPESTATUS[0]}"
@@ -441,7 +558,13 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
 
   elapsed=$(( $(date +%s) - pass_start ))
   completed=$((completed + 1))
-  log "=== Finished swarm pass #$run (mod=$ACTIVE_MOD) in ${elapsed}s (exit=$exit_code) ==="
+  log "=== Finished swarm pass #$run (active=[$ACTIVE_MODS_CSV]) in ${elapsed}s (exit=$exit_code) ==="
+
+  # In workmax inline-finish mode, return to run-workit.sh between passes if any Stage-1-finished mods need draining.
+  if [ "$INLINE_FINISH" = 1 ] && [ -s "$QA_DIR/workmax-pending-finish.txt" ]; then
+    log "Pending Stage 2-4 mods found in tmp/qa/workmax-pending-finish.txt; returning to make workmax to drain them before next pass."
+    break
+  fi
 
   [ "$hit_stop_time" = 1 ] && break
   if [ "$hit_limit" = 1 ]; then

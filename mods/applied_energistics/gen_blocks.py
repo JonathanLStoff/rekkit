@@ -5,7 +5,6 @@ Sprites are sliced from gfx/block.png (16 x 16 cells, index = row * 16 + column)
 """
 import itertools
 import json
-import shutil
 from pathlib import Path
 
 from PIL import Image
@@ -371,10 +370,9 @@ def write_all():
     (asset_dir / "textures" / "block").mkdir(parents=True, exist_ok=True)
     for name, cell in SPRITES.items():
         x, y = cell % 16 * 16, cell // 16 * 16
-        sheet.crop((x, y, x + 16, y + 16)).save(asset_dir / "textures" / "block" / f"{name}.png")
-    (asset_dir / "textures" / "gui").mkdir(parents=True, exist_ok=True)
-    for src in (GFX / "gui").glob("*.png"):
-        shutil.copy(src, asset_dir / "textures" / "gui" / src.name.lower())
+        path = asset_dir / "textures" / "block" / f"{name}.png"
+        if not path.exists():  # our own art (gen_art.py): never overwrite it with the original
+            sheet.crop((x, y, x + 16, y + 16)).save(path)
 
 
 def main():

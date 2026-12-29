@@ -62,12 +62,44 @@ Agents file them through their reports (`.agents/skills/horizon-hooks/SKILL.md`)
 
 - Known difference, no engine gap: a storage bus facing another network's ME interface sees the interface's own slots only, not that network's storage (the original reads the whole other grid).
 
-## railcraft (2026-12-26)
+## rustyrails (2026-12-26)
 
 - **No hook sets a cart's top speed on a rail** (NeoForge's `IBaseRailBlockExtension.getRailMaxSpeed`): `cart_max_speed` in `game/entities/minecarts.rs` is 0.4 a tick for all. Reinforced (0.499) and high-speed track move the cart the rest of the way after its tick, which a client sees as a correction. Wanted: `BlockPart::rail_max_speed(level, event)` beside `rail_direction`, asked on both sides.
-- **The minecart family keeps its own drawing** (`register_entity_renderers` covers thrown types, mobs, item frames and general entities): Railcraft's carts show a block over the hull instead of their own model.
+- **The minecart family keeps its own drawing** (`register_entity_renderers` covers thrown types, mobs, item frames and general entities): RustyRails's carts show a block over the hull instead of their own model.
 - **A block's own tank has one fixed size, and a mod cannot stand in front of it.** The capacity is the block's, and a capability handler registered for a block with tanks cannot reach the default one behind it (reported by the worker from the code, not tried in game). So the main block of a small boiler takes up to 144000 mB water and 1152000 mB steam from a pipe on that block itself (every other boiler block answers with the structure's real size), and a steam engine without redstone takes steam and vents it where the original refuses it. Wanted: a tank capacity per position, or the default handler handed to the mod's one.
 - **A mod screen always shows the player's inventory** (reported from the code): the switch motor, animal, villager and train detector screens have none in the original. Wanted: a `Screen` without the player's slots.
-- railcraft (2026-12-26): a block's fluid tank can be limited by fluid id only, not by the block's state. `TileEngineSteam#fill` (line 134) refuses steam while the engine has no redstone; ours takes it. Needs an accept hook for tanks.
-- **`host.query` lists no minecarts**: `bind_resident_entity_attachments` (`horizon-client/src/game/modding/mod_api_host.rs`) binds mobs, paintings, dragon parts and general entities, never `Target::Cart`, so an attachment on a cart can be set and read but its query stays empty. And `entity_tick_pre` is not called for a ridden cart (`game/entities/minecarts.rs`). Railcraft keeps its own list (`glue/carts.rs`, `MET`).
+- rustyrails (2026-12-26): a block's fluid tank can be limited by fluid id only, not by the block's state. `TileEngineSteam#fill` (line 134) refuses steam while the engine has no redstone; ours takes it. Needs an accept hook for tanks.
+- **`host.query` lists no minecarts**: `bind_resident_entity_attachments` (`horizon-client/src/game/modding/mod_api_host.rs`) binds mobs, paintings, dragon parts and general entities, never `Target::Cart`, so an attachment on a cart can be set and read but its query stays empty. And `entity_tick_pre` is not called for a ridden cart (`game/entities/minecarts.rs`). RustyRails keeps its own list (`glue/carts.rs`, `MET`).
 - **Fixed upstream, not in our game build: a backed mod menu whose slot count is not a multiple of nine loses hotbar slots.** `native_menu_rules` (`game/modding/native_menu_refs.rs`) of nightly-2026-12-25-0342a42 takes a mod menu for `Kind::Chest(size / 9)`: the undercutter's 8 slots are 0 rows, 36 slots in all, so window slots 36-43 (hotbar 2-9) answer no click. Tried in game 2026-12-26: hotbar 1 and the main rows work, hotbar 2-9 do not. By the same code the relayer (3 slots) loses hotbar 7-9 and the steam locomotive (6) hotbar 4-9 (not tried). Fixed by 0f515bb333 (#28460, 2026-12-25 21:42 UTC): build on a nightly newer than 0342a42, then rerun "undercutter_cart: replaces". No change in the mod.
+
+## thermal_expansion (2026-12-28)
+
+- **A mod cannot ignite a creeper**: an entity's data can be read (`nbt()`) but not written, and `creeper_ignite` is a hook, not a call (reported from the code). The original's igniter sets off creepers beside its target. Wanted: `EntityRef::ignite` or a data merge.
+- **No key for an item's modes**: CoFH's multi-mode key steps a tool's mode. Ours is a sneak + right-click in the air (capacitors, transfuser), so no engine change is needed unless the original's key is wanted.
+
+## blood_magic (2026-12-28)
+
+- **A fluid tank's amount**: `View::tank` needs a tank's amount and fluid. The public fluid tank handle reads through `resource(&self, host: &mut dyn ServerHost, index)` (block/fluid_capability.rs), and `View::tank` has only `&self`, so it cannot call them. The read-only `fluid_tank_count`, `fluid_tank` and `fluid_tank_capacity` (host/fluids_energy.rs) exist but are reached only through the crate-internal `backend_of`. Until a read-only public tank read exists, tanks read as absent.
+- **A protection check for block changes**: `View::may_change` checks a player's `may_build` and `may_interact`; a mob's change is held only to the block's hardness. The engine has no spawn-protection or claim query: a search of `horizon-mod-vocab/src/host/` for protect, spawn, claim and game-rule names found only game rules (`level_game_rule`) and spawn limits, not spawn protection. Until the engine exposes one, a block next to spawn counts as changeable for a player.
+
+## icbm: tags on declared entities (2026-12-28)
+
+- **A mod-declared general entity keeps no tags** (seen in game): `EntityRef::add_tag` and `/tag add` do nothing on it (`raw_mut` in `commands/data.rs` has no `Target::General` arm), so `tag=` never matches it, and `/data get entity` does not find it. Until then icbm knows its missile body by its type. Wanted: tags on general entities, and `add_tag` returning false when it stores nothing.
+
+## blood_magic: lava crystal as furnace fuel (2026-12-28)
+
+- **A furnace burn time from a hook**: the lava crystal burns 200 ticks only while its owner holds 25 LP (`LavaCrystal.hasEnoughEssence`); otherwise it burns 0 and gives the holder Nausea. Horizon has no fuel hook: `ItemsHost.item_burn_time` only reads the static `cooking_fuel` component. Until an item can answer burn time per stack, the crystal burns 200 always, or not at all where its data sets no cooking fuel. Wanted: a per-stack burn-time hook (`furnace_fuel_burn_time`) that returns 0 for an underfunded crystal.
+
+## thermal_expansion: charge plate and a dropped item's age (2026-12-29)
+
+- **A dropped item's age can be read but not set**: the charge plate (`BlockPlate`, charge type) resets the age of an RF item lying on it so it does not despawn while it charges. `item_entity_age` has a getter only. Until an item entity's age can be written from a hook, an item left on a charge plate despawns after the usual five minutes. Wanted: a setter beside the getter.
+
+- **No "solid material" for a block** (thermal_expansion translocate plate): 1.7.10 asks `Material.isSolid()`; the port asks for a collision shape, so a sign or a pressure plate (solid in 1.7.10, no collision) lets the entity through. Wanted: a block's solid flag readable from a hook.
+- **`living_incoming_damage` not seen for a fall death** (one headless debug run, a pig, no line from the hook; not looked into further, no port depends on it). To confirm before anyone relies on it for fall damage.
+
+## forestry: bee effects and hives (2026-12-29)
+
+- **Place a feature from a server host**: mycophilic bees grow a huge mushroom. Wanted: `LevelRef::place_feature(self, host: &mut dyn ServerHost, feature: &str, pos: [i32; 3]) -> bool`. Until then the mushroom stays small.
+- **An avoid-player goal on a vanilla mob**: repulsion bees keep mobs away. Wanted: `EntityRef::add_avoid_player_goal(self, host, priority: i32, distance: f32, far: f64, near: f64) -> bool`. Until then the effect does nothing.
+- **Schedule a block tick from a server host**: fertile bees speed plants up. `schedule_block_tick` is only on `LevelTicksHost`. Until then the plant is random-ticked at once.
+- **A biome's climate**: temperature and rainfall of a biome (bee and tree tolerance, also asked inside a feature for hive world-gen). Until then forestry keeps a table of the vanilla biomes; a mod's biome counts as normal/normal.

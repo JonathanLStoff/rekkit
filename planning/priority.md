@@ -4,7 +4,7 @@
 | 2 | BuildRust | Pipes, quarries, engines, and automated resource extraction |
 | 3 | InrustrialCraft 2 | Electrical power, industrial machines, and processing |
 | 4 | Equivalent Rust 2 | Transmutation and resource conversion |
-| 5 | Railcraft | Rail transport and industrial logistics |
+| 5 | RustyRails | Rail transport and industrial logistics |
 | 6 | Thermal Expansion | Processing machines and energy systems |
 | 7 | Forestry | Automated farming and production chains |
 | 8 | RustBM (ICBM) & Voltz/Mekanism Companions | ICBM, Atomic Science, Assembly Line, Electric Expansion, Basic Components, Fluid Mechanics, MRFS (interop with `mekanism_horizon`) |

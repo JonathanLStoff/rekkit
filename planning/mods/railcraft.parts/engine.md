@@ -1,4 +1,4 @@
-# Engine calls for Railcraft (Horizon, read-only)
+# Engine calls for RustyRails (Horizon, read-only)
 
 Paths are relative to `horizon/` unless they start with `mods/` or `docs/` (then relative to the repo root). Facts only; guesses are marked.
 
@@ -46,7 +46,7 @@ Paths are relative to `horizon/` unless they start with `mods/` or `docs/` (then
 
 ## 6. Block change hooks (server)
 
-- `on_place(dimension, pos, state, old, moved, handled)`, on placement (`hooks/on_place.rs:21`). Used: `mods/railcraft/hooks/src/glue/tracks.rs:376`.
+- `on_place(dimension, pos, state, old, moved, handled)`, on placement (`hooks/on_place.rs:21`). Used: `mods/rustyrails/hooks/src/glue/tracks.rs:376`.
 - `on_block_placed_by(stack, placer: Option<PlayerRef>, pos, state, face, click)` (`hooks/on_block_placed_by.rs:30`). Used: `tracks.rs:387` (`set_placed_by`, which is the `set_placed_by` hook).
 - `break_block` (`hooks/break_block.rs:22`), `BreakBlockEvent`. Used: `mods/inrustrialcraft_2/hooks/src/lib.rs:140`, `mods/equivalent_rust_2/hooks/src/lib.rs:109`.
 - `remove_block` (`hooks/remove_block.rs:19`): choose the state left when your block is removed.
@@ -58,8 +58,8 @@ Paths are relative to `horizon/` unless they start with `mods/` or `docs/` (then
 - Spawn: `host.summon(dimension: &str, kind: &str, pos: [f64;3], nbt: Compound) -> Option<u32>` (`host/entities.rs:95`). Kind `minecraft:chest_minecart`, `minecraft:minecart`, etc. Use: `mods/inrustrialcraft_2/hooks/src/glue/explosives.rs:86`. Returns None on a client, a chunk not loaded, or a kind a mod refused.
 - Our data on the cart: put it in the `nbt`, or attach mod data to the entity with `AttachmentType<T>` and `Holder::Entity(id)` (`horizon/docs/modding/src/concepts/attachments.md`, around lines 50-82). Attachments are the documented route; the `nbt` route is a guess for persistence.
 - Item used on a rail: the item's `use_item_on` hook at the rail's position, then `summon` above it. Exact wiring not checked.
-- Minecart API: `host.minecart(entity) -> Option<MinecartRef>` (`host/minecarts.rs:11`), `minecart_kind` (`:27`), `minecart_is_on_rails` (`:38`), `minecart_set_push(cart, [f64;3]) -> bool` (`:90`), `minecart_set_fuel` (`:124`), `minecart_prime_fuse` (`:130`), `minecart_set_command` (`:142`). Use: `mods/railcraft/hooks/src/glue/carts.rs:230`, `tracks.rs:291-296`.
-- Velocity: `entity.set_velocity(host, [f64;3])` (used `mods/railcraft/hooks/src/glue/tracks.rs:~289`, `mods/equivalent_rust_2/hooks/src/glue/armour.rs:349`). Host side: `entity_set_velocity(entity, velocity) -> bool` (`host/entities.rs:1121`). Not for players.
+- Minecart API: `host.minecart(entity) -> Option<MinecartRef>` (`host/minecarts.rs:11`), `minecart_kind` (`:27`), `minecart_is_on_rails` (`:38`), `minecart_set_push(cart, [f64;3]) -> bool` (`:90`), `minecart_set_fuel` (`:124`), `minecart_prime_fuse` (`:130`), `minecart_set_command` (`:142`). Use: `mods/rustyrails/hooks/src/glue/carts.rs:230`, `tracks.rs:291-296`.
+- Velocity: `entity.set_velocity(host, [f64;3])` (used `mods/rustyrails/hooks/src/glue/tracks.rs:~289`, `mods/equivalent_rust_2/hooks/src/glue/armour.rs:349`). Host side: `entity_set_velocity(entity, velocity) -> bool` (`host/entities.rs:1121`). Not for players.
 - Inventory: register `r.entity_capability(&ENTITY_ITEMS, "mymod:cart", |host, entity, ()| ...)` (`docs/modding/src/concepts/capabilities/entity-items.md:34`). `ENTITY_ITEMS` (`entity/entity_capability.rs` ~line 72-90) answers chest/hopper minecarts with their container. `ENTITY_AUTOMATION` (~line 97-110) is what hoppers and loaders reach.
 - Reading a chest cart: `game.take_from_entity(cart, gate)` (`mods/buildrust/hooks/src/glue/pipe_suck.rs:131-150`); check the kind first with `cart.kind(host)`.
 - Open a menu for the cart: `player.open_mod_menu(host, menu, title, extra, None, replace)` with `pos = None` for a menu not tied to a block (the signature is at `host/players.rs:1602`; EE2 uses the call at `mods/equivalent_rust_2/hooks/src/glue/bags.rs:612`, args not checked). Its slots are the mod's `ModContainer`/menu slots; a cart-bound menu validity hook is `blockless_menu_still_valid`.

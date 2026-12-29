@@ -10,16 +10,57 @@
 #   5. Repeat for the next mod until interrupted or usage limit is hit
 set -uo pipefail
 
+MODE="${WORKIT_MODE:-workit}"
 MOD_ARG="${MOD:-}"
+MODS_ARG="${MODS:-}"
 ASSET_TOOL="${ASSET_TOOL:-claude}"
 LIMIT_WAIT_SECONDS="${LIMIT_WAIT_SECONDS:-18000}"
 DRY_RUN="${DRY_RUN:-0}"
 ALLOW_NO_MC="${ALLOW_NO_MC:-0}"
+ORCH_MODEL=""
+WORKER_MODEL=""
+LEAF_MODEL=""
+EFFORT=""
+WORKER_EFFORT=""
+LEAF_EFFORT=""
+MAX_WORKERS=""
+MAX_LEAVES=""
+CONCURRENT_MODS=""
+IDLE_SECONDS=""
+MAX_COMPACTIONS=""
+MAX_TURNS=""
+REMOTE_ARG=""
+ASSETS_ORCH_MODEL=""
+ASSETS_AGENT_MODEL=""
+ASSETS_EFFORT=""
+ASSETS_SUBAGENT_EFFORT=""
+ASSETS_MAX_SUBAGENTS=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --mode) MODE="$2"; shift 2 ;;
     --mod) MOD_ARG="$2"; shift 2 ;;
+    --mods) MODS_ARG="$2"; shift 2 ;;
     --asset-tool) ASSET_TOOL="$2"; shift 2 ;;
+    --orch-model) ORCH_MODEL="$2"; shift 2 ;;
+    --worker-model) WORKER_MODEL="$2"; shift 2 ;;
+    --leaf-model) LEAF_MODEL="$2"; shift 2 ;;
+    --effort) EFFORT="$2"; shift 2 ;;
+    --worker-effort) WORKER_EFFORT="$2"; shift 2 ;;
+    --leaf-effort) LEAF_EFFORT="$2"; shift 2 ;;
+    --max-workers) MAX_WORKERS="$2"; shift 2 ;;
+    --max-leaves) MAX_LEAVES="$2"; shift 2 ;;
+    --concurrent-mods) CONCURRENT_MODS="$2"; shift 2 ;;
+    --idle-seconds) IDLE_SECONDS="$2"; shift 2 ;;
+    --max-compactions) MAX_COMPACTIONS="$2"; shift 2 ;;
+    --max-turns) MAX_TURNS="$2"; shift 2 ;;
+    --remote-control) REMOTE_ARG="--remote-control"; shift ;;
+    --no-remote-control) REMOTE_ARG="--no-remote-control"; shift ;;
+    --assets-orch-model) ASSETS_ORCH_MODEL="$2"; shift 2 ;;
+    --assets-agent-model) ASSETS_AGENT_MODEL="$2"; shift 2 ;;
+    --assets-effort) ASSETS_EFFORT="$2"; shift 2 ;;
+    --assets-subagent-effort) ASSETS_SUBAGENT_EFFORT="$2"; shift 2 ;;
+    --assets-max-subagents) ASSETS_MAX_SUBAGENTS="$2"; shift 2 ;;
     --limit-wait-seconds) LIMIT_WAIT_SECONDS="$2"; shift 2 ;;
     --no-limit-wait) LIMIT_WAIT_SECONDS=0; shift ;;
     --allow-no-minecraft) ALLOW_NO_MC=1; shift ;;
@@ -27,6 +68,27 @@ while [ $# -gt 0 ]; do
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
   esac
 done
+
+TAG="$MODE"
+if [ "$MODE" = "workmax" ]; then
+  ORCH_MODEL="${ORCH_MODEL:-claude-fable-5-2}"
+  WORKER_MODEL="${WORKER_MODEL:-opus}"
+  LEAF_MODEL="${LEAF_MODEL:-sonnet}"
+  EFFORT="${EFFORT:-high}"
+  WORKER_EFFORT="${WORKER_EFFORT:-high}"
+  LEAF_EFFORT="${LEAF_EFFORT:-high}"
+  MAX_WORKERS="${MAX_WORKERS:-3}"
+  MAX_LEAVES="${MAX_LEAVES:-2}"
+  CONCURRENT_MODS="${CONCURRENT_MODS:-3}"
+  IDLE_SECONDS="${IDLE_SECONDS:-300}"
+  MAX_COMPACTIONS="${MAX_COMPACTIONS:-2}"
+  MAX_TURNS="${MAX_TURNS:-120}"
+  ASSETS_ORCH_MODEL="${ASSETS_ORCH_MODEL:-claude-opus-5-6}"
+  ASSETS_AGENT_MODEL="${ASSETS_AGENT_MODEL:-sonnet}"
+  ASSETS_EFFORT="${ASSETS_EFFORT:-high}"
+  ASSETS_SUBAGENT_EFFORT="${ASSETS_SUBAGENT_EFFORT:-high}"
+  ASSETS_MAX_SUBAGENTS="${ASSETS_MAX_SUBAGENTS:-3}"
+fi
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -96,44 +158,57 @@ if [ "$DRY_RUN" != 1 ]; then
   "$PYTHON" "$ROOT/scripts/setup.py" --packs-only || echo "[workit] WARNING: some modpack downloads failed; continuing with available packs." >&2
 fi
 
-if [ "$DRY_RUN" = 1 ]; then
-  echo ""
-  echo "=== [workit] DRY RUN Pipeline (limit_wait=${LIMIT_WAIT_SECONDS}s) ==="
-  echo "  1. Swarm port:      bash scripts/qa/run-swarm.sh --until-limit --limit-wait-seconds $LIMIT_WAIT_SECONDS --stop-on-mod-complete ${MOD_ARG:+--mod $MOD_ARG}"
-  echo "  2. Name switch:     $PYTHON scripts/rename_mod.py <completed_mod>"
-  echo "  3. Asset converter: bash scripts/qa/run-assets.sh --tool $ASSET_TOOL --limit-wait-seconds $LIMIT_WAIT_SECONDS --mod <renamed_mod> --stop-on-mod-complete"
-  echo "  4. Screenshots:     $PYTHON scripts/registry_bundle.py --mod <renamed_mod> --ai none -> mods/<renamed_mod>/screenshots/"
-  echo "  5. Human gate:      playtest <renamed_mod>, then run: $PYTHON scripts/rename_mod.py <renamed_mod> --approve"
-  echo ""
-  bash "$ROOT/scripts/qa/run-swarm.sh" --dry-run --limit-wait-seconds "$LIMIT_WAIT_SECONDS" ${MOD_ARG:+--mod "$MOD_ARG"}
-  bash "$ROOT/scripts/qa/run-assets.sh" --tool "$ASSET_TOOL" --dry-run --limit-wait-seconds "$LIMIT_WAIT_SECONDS" ${MOD_ARG:+--mod "$MOD_ARG"}
-  exit 0
-fi
-
-FINISHED_FLAG="$QA_DIR/.workit-finished-mod"
-
-while true; do
-  rm -f "$FINISHED_FLAG"
-  echo "=== [workit] Stage 1: Porting mod via make swam-inf (auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
-  bash "$ROOT/scripts/qa/run-swarm.sh" --until-limit --limit-wait-seconds "$LIMIT_WAIT_SECONDS" --stop-on-mod-complete ${MOD_ARG:+--mod "$MOD_ARG"}
-  rc=$?
-  MOD_ARG=""
-  if [ "$rc" -eq 130 ]; then
-    echo "[workit] Interrupted by user."
-    exit 130
+build_swarm_args() {
+  SWARM_ARGS=(--until-limit --limit-wait-seconds "$LIMIT_WAIT_SECONDS" --asset-tool "$ASSET_TOOL")
+  if [ "$MODE" = "workmax" ]; then
+    SWARM_ARGS+=(
+      --topology workmax
+      --inline-finish
+      --orch-model "$ORCH_MODEL"
+      --worker-model "$WORKER_MODEL"
+      --leaf-model "$LEAF_MODEL"
+      --effort "$EFFORT"
+      --worker-effort "$WORKER_EFFORT"
+      --leaf-effort "$LEAF_EFFORT"
+      --max-workers "$MAX_WORKERS"
+      --max-leaves "$MAX_LEAVES"
+      --concurrent-mods "$CONCURRENT_MODS"
+      --idle-seconds "$IDLE_SECONDS"
+      --max-compactions "$MAX_COMPACTIONS"
+      --max-turns "$MAX_TURNS"
+    )
+  else
+    SWARM_ARGS+=(--stop-on-mod-complete)
   fi
+  [ -n "$REMOTE_ARG" ] && SWARM_ARGS+=("$REMOTE_ARG")
+  [ -n "$MOD_ARG" ] && SWARM_ARGS+=(--mod "$MOD_ARG")
+  [ -n "$MODS_ARG" ] && SWARM_ARGS+=(--mods "$MODS_ARG")
+}
 
-  if [ ! -s "$FINISHED_FLAG" ]; then
-    echo "[workit] Swarm loop stopped without a newly completed mod (exit=$rc). Exiting."
-    exit "$rc"
+build_assets_args() {
+  local target_mod="$1"
+  ASSETS_ARGS=(--tool "$ASSET_TOOL" --limit-wait-seconds "$LIMIT_WAIT_SECONDS")
+  if [ "$MODE" = "workmax" ]; then
+    ASSETS_ARGS+=(
+      --orch-model "$ASSETS_ORCH_MODEL"
+      --agent-model "$ASSETS_AGENT_MODEL"
+      --effort "$ASSETS_EFFORT"
+      --subagent-effort "$ASSETS_SUBAGENT_EFFORT"
+      --max-subagents "$ASSETS_MAX_SUBAGENTS"
+    )
   fi
+  [ -n "$REMOTE_ARG" ] && ASSETS_ARGS+=("$REMOTE_ARG")
+  [ -n "$target_mod" ] && ASSETS_ARGS+=(--mod "$target_mod")
+}
 
-  DONE_MOD="$(tr -d '\r\n' <"$FINISHED_FLAG")"
+finalize_mod() {
+  local done_mod="$1"
   "$PYTHON" "$ROOT/scripts/update_readme_progress.py" || true
-  echo "=== [workit] Stage 2: Rust-themed rename for $DONE_MOD ==="
-  "$PYTHON" "$ROOT/scripts/rename_mod.py" "$DONE_MOD"
+  echo "=== [$TAG] Stage 2: Rust-themed rename for $done_mod ==="
+  "$PYTHON" "$ROOT/scripts/rename_mod.py" "$done_mod"
   "$PYTHON" "$ROOT/scripts/update_readme_progress.py" || true
-  NEW_MOD="$("$PYTHON" - "$ROOT" "$DONE_MOD" <<'PY'
+  local new_mod
+  new_mod="$("$PYTHON" - "$ROOT" "$done_mod" <<'PY'
 import json, pathlib, sys
 root, old = pathlib.Path(sys.argv[1]), sys.argv[2]
 for p in sorted((root / "mods").glob("*/rekkit-release.json")):
@@ -148,33 +223,36 @@ print(old)
 PY
 )"
 
-  echo "=== [workit] Stage 3: Replacing copied assets for $NEW_MOD (tool=$ASSET_TOOL, auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
-  bash "$ROOT/scripts/qa/run-assets.sh" --tool "$ASSET_TOOL" --limit-wait-seconds "$LIMIT_WAIT_SECONDS" --mod "$NEW_MOD" --stop-on-mod-complete
-  arc=$?
+  echo "=== [$TAG] Stage 3: Replacing copied assets for $new_mod (tool=$ASSET_TOOL, auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
+  build_assets_args "$new_mod"
+  bash "$ROOT/scripts/qa/run-assets.sh" "${ASSETS_ARGS[@]}" --stop-on-mod-complete
+  local arc=$?
   if [ "$arc" -eq 130 ]; then
-    echo "[workit] Interrupted by user."
+    echo "[$TAG] Interrupted by user."
     exit 130
   fi
   if [ "$arc" -eq 42 ]; then
-    echo "[workit] Hit usage/rate limit during asset replacement for $NEW_MOD. Stopping."
+    echo "[$TAG] Hit usage/rate limit during asset replacement for $new_mod. Stopping."
     exit 42
   fi
 
-  echo "=== [workit] Stage 4: Capturing Horizon screenshots for $NEW_MOD ==="
-  BIN_DIR=""
-  if [ -f "$QA_DIR/bins_${NEW_MOD}.txt" ]; then
-    cand="$(tr -d '\r\n' <"$QA_DIR/bins_${NEW_MOD}.txt")"
-    [ -d "$cand" ] && BIN_DIR="$cand"
+  echo "=== [$TAG] Stage 4: Capturing Horizon screenshots for $new_mod ==="
+  local bin_dir=""
+  if [ -f "$QA_DIR/bins_${new_mod}.txt" ]; then
+    local cand
+    cand="$(tr -d '\r\n' <"$QA_DIR/bins_${new_mod}.txt")"
+    [ -d "$cand" ] && bin_dir="$cand"
   fi
-  if [ -z "$BIN_DIR" ] && [ -f "$ROOT/scripts/qa/native_build.sh" ]; then
-    echo "[workit] Building Horizon native client for $NEW_MOD screenshots..."
-    if bash "$ROOT/scripts/qa/native_build.sh" --mod "$NEW_MOD" >/dev/null 2>&1; then
-      [ -f "$QA_DIR/bins_${NEW_MOD}.txt" ] && BIN_DIR="$(tr -d '\r\n' <"$QA_DIR/bins_${NEW_MOD}.txt")"
+  if [ -z "$bin_dir" ] && [ -f "$ROOT/scripts/qa/native_build.sh" ]; then
+    echo "[$TAG] Building Horizon native client for $new_mod screenshots..."
+    if bash "$ROOT/scripts/qa/native_build.sh" --mod "$new_mod" >/dev/null 2>&1; then
+      [ -f "$QA_DIR/bins_${new_mod}.txt" ] && bin_dir="$(tr -d '\r\n' <"$QA_DIR/bins_${new_mod}.txt")"
     fi
   fi
-  if "$PYTHON" "$ROOT/scripts/registry_bundle.py" --mod "$NEW_MOD" --ai none ${BIN_DIR:+--bin-dir "$BIN_DIR"}; then
-    mkdir -p "$ROOT/mods/$NEW_MOD/screenshots"
-    copied_shots="$("$PYTHON" - "$ROOT/target/registry/$NEW_MOD/screenshots" "$ROOT/mods/$NEW_MOD/screenshots" <<'PY'
+  if "$PYTHON" "$ROOT/scripts/registry_bundle.py" --mod "$new_mod" --ai none ${bin_dir:+--bin-dir "$bin_dir"}; then
+    mkdir -p "$ROOT/mods/$new_mod/screenshots"
+    local copied_shots
+    copied_shots="$("$PYTHON" - "$ROOT/target/registry/$new_mod/screenshots" "$ROOT/mods/$new_mod/screenshots" <<'PY'
 import pathlib, shutil, sys
 src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 n = 0
@@ -186,19 +264,91 @@ if src.is_dir():
 print(n)
 PY
 )"
-    echo "[workit] Saved ${copied_shots:-0} verified screenshot(s) to mods/$NEW_MOD/screenshots/."
+    echo "[$TAG] Saved ${copied_shots:-0} verified screenshot(s) to mods/$new_mod/screenshots/."
   else
-    echo "[workit] WARNING: Automatic screenshot capture for $NEW_MOD did not finish (missing MC 26.4.1 resources or offscreen render failed). Add PNG/JPG <= 1 MiB to mods/$NEW_MOD/screenshots/ before approving."
+    echo "[$TAG] WARNING: Automatic screenshot capture for $new_mod did not finish (missing MC 26.4.1 resources or offscreen render failed). Add PNG/JPG <= 1 MiB to mods/$new_mod/screenshots/ before approving."
   fi
 
-  # Record the renamed mod ID as completed so the next pass advances directly to the next mod.
   touch "$QA_DIR/swarm-completed.txt"
-  if ! grep -Fxq "$NEW_MOD" "$QA_DIR/swarm-completed.txt"; then
-    printf '%s\n' "$NEW_MOD" >>"$QA_DIR/swarm-completed.txt"
-  fi
+  for done_id in "$new_mod" "$done_mod"; do
+    if [ -n "$done_id" ] && ! grep -Fxq "$done_id" "$QA_DIR/swarm-completed.txt"; then
+      printf '%s\n' "$done_id" >>"$QA_DIR/swarm-completed.txt"
+    fi
+  done
   "$PYTHON" "$ROOT/scripts/update_readme_progress.py" || true
-  echo "=== [workit] Finished $NEW_MOD (ported, renamed, assets + screenshots ready). ==="
-  echo "[workit] Human approval required before Horizon PR: playtest $NEW_MOD, then run:"
-  echo "         python scripts/rename_mod.py $NEW_MOD --approve"
+  "$PYTHON" "$ROOT/scripts/qa/stage_mod.py" "$new_mod" "$done_mod" || true
+  echo "=== [$TAG] Finished $new_mod (ported, renamed, assets + screenshots ready; files staged for next commit). ==="
+  echo "[$TAG] Human approval required before Horizon PR: playtest $new_mod, then run:"
+  echo "         python scripts/rename_mod.py $new_mod --approve"
+}
+
+if [ "$DRY_RUN" = 1 ]; then
+  build_swarm_args
+  build_assets_args "$MOD_ARG"
+  echo ""
+  echo "=== [$TAG] DRY RUN Pipeline (mode=$MODE, limit_wait=${LIMIT_WAIT_SECONDS}s) ==="
+  if [ "$MODE" = "workmax" ]; then
+    echo "  1. Swarm-max port:  $ORCH_MODEL ($EFFORT) -> ${MAX_WORKERS}x $WORKER_MODEL ($WORKER_EFFORT) -> up to ${MAX_LEAVES}x $LEAF_MODEL ($LEAF_EFFORT) each, ${CONCURRENT_MODS} concurrent mods"
+    echo "  2-4. Inline finish: Fable runs rename -> assets -> screenshots in the active pool without stalling the other mods"
+    echo "  Drain fallback:     between passes, pending Stage 1 mods drain via run-assets.sh ($ASSETS_ORCH_MODEL $ASSETS_EFFORT + ${ASSETS_MAX_SUBAGENTS}x $ASSETS_AGENT_MODEL $ASSETS_SUBAGENT_EFFORT)"
+  else
+    echo "  1. Swarm port:      bash scripts/qa/run-swarm.sh ${SWARM_ARGS[*]}"
+    echo "  2. Name switch:     $PYTHON scripts/rename_mod.py <completed_mod>"
+    echo "  3. Asset converter: bash scripts/qa/run-assets.sh ${ASSETS_ARGS[*]} --stop-on-mod-complete"
+    echo "  4. Screenshots:     $PYTHON scripts/registry_bundle.py --mod <renamed_mod> --ai none -> mods/<renamed_mod>/screenshots/"
+  fi
+  echo "  5. Human gate:      playtest <renamed_mod>, then run: $PYTHON scripts/rename_mod.py <renamed_mod> --approve"
+  echo ""
+  bash "$ROOT/scripts/qa/run-swarm.sh" "${SWARM_ARGS[@]}" --dry-run
+  bash "$ROOT/scripts/qa/run-assets.sh" "${ASSETS_ARGS[@]}" --dry-run
+  exit 0
+fi
+
+FINISHED_FLAG="$QA_DIR/.workit-finished-mod"
+PENDING_FINISH_FILE="$QA_DIR/workmax-pending-finish.txt"
+
+while true; do
+  rm -f "$FINISHED_FLAG"
+  build_swarm_args
+  if [ "$MODE" = "workmax" ]; then
+    echo "=== [workmax] Stage 1+Inline: 3-mod concurrent Fable 5.2 -> 3x Opus high -> 2x Sonnet high (auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
+  else
+    echo "=== [workit] Stage 1: Porting mod via make swam-inf (auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
+  fi
+  bash "$ROOT/scripts/qa/run-swarm.sh" "${SWARM_ARGS[@]}"
+  rc=$?
+  MOD_ARG=""
+  MODS_ARG=""
+  if [ "$rc" -eq 130 ]; then
+    echo "[$TAG] Interrupted by user."
+    exit 130
+  fi
+
+  if [ "$MODE" = "workmax" ]; then
+    if [ -s "$PENDING_FINISH_FILE" ]; then
+      echo "=== [workmax] Draining pending Stage 2-4 mod(s) before next pass ==="
+      pending_mods=()
+      while IFS= read -r pm; do
+        pm="$(printf '%s' "$pm" | tr -d '\r' | awk '{print $1}')"
+        [ -n "$pm" ] && pending_mods+=("$pm")
+      done <"$PENDING_FINISH_FILE"
+      : >"$PENDING_FINISH_FILE"
+      for pm in "${pending_mods[@]}"; do
+        finalize_mod "$pm"
+      done
+      echo "[workmax] Drain complete; resuming 3-mod concurrent swarm..."
+      continue
+    fi
+    echo "[workmax] Swarm-max loop ended (exit=$rc). Exiting."
+    exit "$rc"
+  fi
+
+  if [ ! -s "$FINISHED_FLAG" ]; then
+    echo "[workit] Swarm loop stopped without a newly completed mod (exit=$rc). Exiting."
+    exit "$rc"
+  fi
+
+  DONE_MOD="$(tr -d '\r\n' <"$FINISHED_FLAG")"
+  finalize_mod "$DONE_MOD"
   echo "[workit] Advancing to next mod..."
 done
