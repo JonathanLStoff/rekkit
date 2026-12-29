@@ -43,7 +43,7 @@ FLEET_BOARD_PATH = ROOT / "planning" / "fleet-board.md"
 PRIORITY_PATH = ROOT / "planning" / "priority.md"
 PLAN_MODS_DIR = ROOT / "planning" / "mods"
 HORIZON_MODS_REPO = "horizon-rust/horizon-mods"
-WORLD_SCHEMA = 2
+WORLD_SCHEMA = 3
 
 STEPS = [
     (1, "Spec"),
@@ -330,6 +330,68 @@ def fetch_horizon_registry_status(mod_ids: set[str]) -> dict[str, dict[str, str]
     return out
 
 
+def load_active_claims(mod_names: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+    """Fetch and parse non-expired `claims/<mod>` lease branches (public fields only: claimer, timestamps)."""
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        subprocess.run(
+            ["git", "-C", str(ROOT), "fetch", "--prune", "--no-tags", "origin", "+refs/heads/claims/*:refs/rekkit-claims/*"],
+            capture_output=True, text=True, env=env, timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(ROOT), "for-each-ref", "--format=%(refname)%00%(contents)%1e", "refs/rekkit-claims/"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if r.returncode != 0:
+        return {}
+
+    aliases: dict[str, set[str]] = defaultdict(set)
+    for orig_id, entry in mod_names.items():
+        if isinstance(entry, dict):
+            new_id = str(entry.get("id") or orig_id)
+            aliases[orig_id].update((orig_id, new_id))
+            aliases[new_id].update((orig_id, new_id))
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    active: dict[str, dict[str, str]] = {}
+    for block in r.stdout.split("\x1e"):
+        block = block.strip("\r\n")
+        if "\x00" not in block:
+            continue
+        refname, body = block.split("\x00", 1)
+        mod_id = refname.removeprefix("refs/rekkit-claims/")
+        try:
+            meta = json.loads(body.strip())
+        except ValueError:
+            continue
+        if not isinstance(meta, dict):
+            continue
+        exp_raw = str(meta.get("expires_at") or "")
+        if exp_raw:
+            try:
+                exp = datetime.datetime.fromisoformat(exp_raw.replace("Z", "+00:00"))
+                if exp <= now:
+                    continue
+            except ValueError:
+                pass
+        claimer = str(meta.get("github_user") or meta.get("name") or "").strip()
+        if not claimer:
+            continue
+        info = {
+            "claimer": claimer,
+            "claimed_at": str(meta.get("claimed_at") or ""),
+            "expires_at": exp_raw,
+        }
+        for key in aliases.get(mod_id, {mod_id}):
+            active[key] = info
+    return active
+
+
 def load_release_metadata() -> dict[str, dict[str, Any]]:
     """Load mods/*/rekkit-release.json + screenshot counts + asset replacement counts."""
     out: dict[str, dict[str, Any]] = {}
@@ -399,6 +461,7 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
     rel_meta = load_release_metadata()
     horizon_provided = load_horizon_provided()
     horizon_registry = fetch_horizon_registry_status(set(rel_meta.keys()))
+    active_claims = load_active_claims(mod_names)
 
     # Map both original_id and renamed id -> display_name
     display_by_id: dict[str, str] = {}
@@ -549,6 +612,11 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
         hreg = horizon_registry.get(mod_id) or horizon_registry.get(str(rel.get("mod_id") or "")) or {}
         horizon_status = hreg.get("status") or ("ready" if horizon_ready else "")
         horizon_url = hreg.get("url") or ""
+        claim = active_claims.get(mod_id) or active_claims.get(str(rel.get("mod_id") or ""))
+        if claim and state not in ("done", "approved"):
+            state = "active"
+        else:
+            claim = None
 
         mod_cards.append(
             {
@@ -560,6 +628,9 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
                 "tier": tier,
                 "needs": needs,
                 "state": state,
+                "claimer": claim["claimer"] if claim else "",
+                "claimed_at": claim["claimed_at"] if claim else "",
+                "claim_expires": claim["expires_at"] if claim else "",
                 "priority": ep["priority"],
                 "notes": (ep["description"].splitlines()[0] if ep["description"] else ""),
                 "total_tickets": total_tickets,
@@ -1244,6 +1315,8 @@ def build_world(data: dict[str, Any]) -> dict[str, Any]:
                 "total": m["total_tickets"],
                 "open": open_by_mod[m["mod_id"]][:5],
                 "approved": r["human_approved_at"] if r["human_approved"] else "",
+                "claimer": m.get("claimer") or "",
+                "claimed_at": m.get("claimed_at") or "",
                 "horizon": r.get("horizon_status") or "",
                 "horizon_url": r.get("horizon_url") or "",
                 "shots": [f"shots/{m['mod_id']}/{s}" for s in r["screenshots"]],
