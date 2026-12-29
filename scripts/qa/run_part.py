@@ -162,6 +162,7 @@ def part(spec, plot_index=0):
         if re.match("^[0-9]_|^1[0-9]_", s["stage"]):
             break
         head.append(s)
+    rules = [s for s in steps[len(head):] if s["stage"] in h.WORLD_RULES]
     groups = []
     last = object()
     for s in steps[len(head):]:
@@ -216,7 +217,7 @@ def part(spec, plot_index=0):
                 out += [dict(back), say("10_scenario_land", "gamemode survival"),
                         say("10_scenario_land", f"gamemode {mode}"),
                         {**step, "stage": "10_scenario_settle", "args": {"ticks": 5}}]
-    return head + out
+    return head + rules + out
 
 
 h.build_action_plan = part

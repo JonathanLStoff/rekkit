@@ -20,9 +20,10 @@ impl mod_api::Hooks for ExampleModHooks {
     fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
         let id = event.stack.item().id(host);
         if id == ex::ExampleMod::BLOCK_ENDER_CHEST || id == ex::ExampleMod::ITEM_ENDER_POUCH {
-            event
-                .lines
-                .push((Text::literal("Frequency: White / White / White"), 0xAA_AAAA));
+            event.lines.push((
+                Text::literal("Frequency: White / White / White"),
+                0xFFAA_AAAA, // the top byte is the opacity: 0xAA_AAAA would draw nothing
+            ));
         }
     }
 }
