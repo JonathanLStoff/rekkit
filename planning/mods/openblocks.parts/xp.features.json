@@ -1,0 +1,91 @@
+{
+  "blocks": [
+    {"id": "tank", "name": "Tank", "java": "BlockTank + TileEntityTank",
+     "shape": "full", "facing": "none",
+     "faces": {"all": "openblocks texture 'tank' (block icon; registry name)"},
+     "gui": null, "energy": null,
+     "attributes": [
+       "L1: placed by setblock and by a player as a full cube, not opaque",
+       "L1: joined tanks draw no frame between them (edges drawn only where neighbours do not connect)",
+       "L3: holds 16000 mB of one fluid (16 buckets); accepts only its own fluid or empty",
+       "L3: right-click with a held xp bucket fills it; a full tank still uses the click and keeps the bucket",
+       "L3: right-click with an empty hand gives the player xp juice as points, up to the next level, 20 mB per point",
+       "L3: an empty bucket used on a tank with 1000 mB or more of xp juice returns a filled xp bucket",
+       "L3: comparator reads 0 when empty, else max(1, 15 x fill ratio)",
+       "L3: emits light 10 while it holds xp juice (tanksEmitLight)",
+       "L4: fluid falls into the tank below first, then balances sideways with the four horizontal neighbours",
+       "L4: a tank above is drained first, a tank below is filled first (column order)",
+       "L6: every face takes and gives fluid (sides ignored)",
+       "L5: keeps its fluid when its chunk reloads"
+     ]},
+    {"id": "xpdrain", "name": "XP Drain", "java": "BlockXPDrain + TileEntityXPDrain",
+     "shape": [0, 0, 0, 16, 1, 16], "facing": "horizontal",
+     "faces": {"all": "xpdrain registry-name texture (default block texture, path not checked)"},
+     "gui": null, "energy": null,
+     "attributes": [
+       "L1: placed as a 1/16 tall plate at the bottom of its cell, facing by player",
+       "L4: finds the first fluid tank below it (scan every 100 ticks, stops at an opaque block)",
+       "L4: an orb in its bottom 0.3 block is taken into the tank when the whole value fits (20 mB per point)",
+       "L4: a player standing in its cell loses up to 4 XP points per tick into the tank",
+       "L5: holds no state of its own"
+     ]},
+    {"id": "xpshower", "name": "XP Shower", "java": "BlockXPShower + TileEntityXPShower",
+     "shape": [7, 7, 0, 9, 9, 9], "facing": "horizontal",
+     "faces": {"all": "textures/models/xpshower.png (32x32, drawn by the TESR ModelXPShower)"},
+     "gui": null, "energy": null,
+     "attributes": [
+       "L1: placed as a 2x2 pixel pipe reaching 9 pixels out from the wall at its back, rotated by facing",
+       "L3: unpowered: pulls fluid from the block behind it into a 1000 mB buffer every 3 ticks",
+       "L3: spawns XP orbs (no-fly) of the buffer's xp at its own cell, 20 mB per point, rounded down",
+       "L3: any redstone signal stops it",
+       "L4: needs a tank (or any fluid handler) behind it to fill from",
+       "L4: a liquid spray of xp juice shows while it spawns orbs",
+       "L5: keeps its buffer when its chunk reloads"
+     ]}
+  ],
+  "items": [
+    {"id": "filledbucket", "name": "Bucket of XP Juice", "java": "ItemFilledBucket + MetasBucket.xpbucket",
+     "sprite": "not checked (MetaGeneric 'xpbucket' texture name, set by the meta item, not in these files)",
+     "max_stack": 1, "durability": null,
+     "use": "right-click a tank: fills it with 1000 mB xp juice and the bucket is used up (the empty bucket comes back)",
+     "attributes": [
+       "L2: holds 1000 mB xp juice; stack of 1",
+       "L2: right-click on a tank fills it; the empty bucket comes back when used up",
+       "L2: the contained fluid shows in the item model (contained_fluid)"
+     ]},
+    {"id": "tank_item", "name": "Tank (item)", "java": "ItemTankBlock",
+     "sprite": "the tank block's own sprite (block item)",
+     "max_stack": "not checked (ItemOpenBlock does not set it; Item default 64 expected)", "durability": null,
+     "use": "placed as the tank block; keeps its fluid in the NBT tag 'tank' through place, pick block and break",
+     "attributes": [
+       "L2: holds the fluid of its tag 'tank' (capacity 16000 mB); a plain tank has no tag",
+       "L2: name is '<fluid name> filled tank' when it holds fluid",
+       "L2: tooltip shows '<amount> mB (<percent>%)' when it holds fluid",
+       "L2: a stack of n tanks shares the fluid: each holds 1/n, the total is amount x n, rounded down per tank",
+       "L5: a placed filled tank keeps its fluid; a broken one drops the same tank item with its fluid"
+     ]}
+  ],
+  "entities": [
+    {"id": "xp_orb_no_fly", "name": "XP Orb (no fly)", "java": "EntityXPOrbNoFly extends EntityXPOrb",
+     "attributes_values": {},
+     "attributes": [
+       "L3: an experience orb of its value that does not fly to players (no follow target)",
+       "L3: falls, bounces on the ground (vy x -0.9), drags 0.98 in air",
+       "L3: rises in lava at vy 0.2 with a fizz sound",
+       "L3: despawns at 6000 ticks",
+       "L4: a player touching it takes its value after the pickup delay (vanilla pickup)"
+     ]}
+  ],
+  "features": [
+    {"id": "xpjuice", "name": "XP Juice fluid (tank-only, luminosity 10, density 800, viscosity 1500)", "spec": "xp",
+     "attributes": [
+       "L3: a tank-only fluid, stored in tanks, never a world fluid",
+       "L2: bucket and tanks hold it; its still and flowing textures are openblocks:xpjuicestill and openblocks:xpjuiceflowing"
+     ]},
+    {"id": "liquid_xp_conversion", "name": "Liquid XP conversion (LiquidXpUtils)", "spec": "xp",
+     "attributes": [
+       "L3: 20 mB per XP point (features.xpToLiquidRatio); mB to XP rounds down",
+       "L3: level tank sizes: getLiquidForLevel(level) = 20 x the points for that level"
+     ]}
+  ]
+}

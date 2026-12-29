@@ -1,0 +1,146 @@
+{
+  "blocks": [
+    {
+      "id": "paintcan",
+      "name": "paint can (display name: base-content, from en_US.lang)",
+      "java": "BlockPaintCan",
+      "attributes": [
+        "L1: registered, not opaque, hardness 0.0, rock material, placeable with entity angle in four directions",
+        "L3: model is a can: sides and bottom in white, the top (lid) in the colour, faces east right, west left, north back, south front, up top, down bottom",
+        "L3: colour and amount are kept on the item (one id, colour and amount as item components); the placed block drops that item",
+        "L3: right click with a paint brush in hand, amount above 0: the brush takes the can's colour and resets its damage, the can loses one unit; at 0 the can becomes a bucket and goes",
+        "L3: right click with an empty can (amount 0) removes it at the next click, no GUI",
+        "L3: item max stack 1, durability 30, damage shown = 30 - amount; tooltip shows the colour as #RRGGBB",
+        "L3: creative lists 16 stacks, one per colour, each at amount 30",
+        "L4: made only by the paint mixer (no recipe of its own)"
+      ]
+    },
+    {
+      "id": "paintmixer",
+      "name": "paint mixer (display name: base-content, from en_US.lang)",
+      "java": "BlockPaintMixer",
+      "attributes": [
+        "L1: registered, not opaque, rock material, placeable in four directions, drawn by the block entity renderer",
+        "L1: crafted from obsidian (ring of three) and iron ingots (shaped ooo / i i / iii)",
+        "L3: six inventory slots: paint (a paint can with damage 0 or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots",
+        "L3: each dye is worth 1.0 of its ink level; a level at or below 1.0 takes one dye from its slot per tick on the server",
+        "L3: a mix starts from the GUI's Mix button and runs 300 ticks; a missing paint input or missing ink resets the progress with nothing consumed",
+        "L3: on finish, the four CYMK parts of the colour are taken from the levels and the paint slot is overwritten with a full can of that colour (the original's behaviour, kept)",
+        "L3: the colour picker follows the paint slot's can colour while idle; milk shows white",
+        "L3: the model draws seven boxes and the can; while mixing the can jitters and its top fades from the old to the new colour over progress / 300",
+        "L4: inventory, sync fields and levels are saved with the block and its drop"
+      ]
+    },
+    {
+      "id": "canvas",
+      "name": "canvas (display name: base-content, from en_US.lang)",
+      "java": "BlockCanvas",
+      "attributes": [
+        "L1: registered, sponge material, hardness 1.0, a block item, crafted from paper and oak fences (ppp / pfp / ppp, nine results)",
+        "L3: looks like the block it was made from (painted block, meta kept): each face takes that block's texture; with no painted block it shows the canvas texture",
+        "L3: per side it stores a stack of layers; each layer has a colour, a rotation (0 to 3) and an optional stencil cover on top",
+        "L3: applyPaint on a side with a cover moves the cover to a new top layer and colours the layer under it; otherwise the side's layers are cleared and the base colour is set",
+        "L3: removePaint drops the top stencil of each painted side as a stencil item and clears the side; when every side is clean the block returns to its painted block",
+        "L3: useStencil on a side with a cover returns false for the same stencil, else drops the old stencil and takes the new one; with no cover pushes a new one",
+        "L3: plain click on a cover rotates it, sneak click removes it; any side with a cover drops its stencil when the block breaks",
+        "L3: layers per side capped at 127: the use that would add a 128th changes nothing",
+        "L3: a layer with an unknown or missing stencil name is skipped on load; the rest of the canvas loads",
+        "L4: harvest drops are the painted block's drops when the painted block is valid"
+      ]
+    },
+    {
+      "id": "canvasglass",
+      "name": "canvas glass (display name: base-content, from en_US.lang)",
+      "java": "BlockCanvasGlass",
+      "attributes": [
+        "L1: registered, glass material, glass sound, not opaque, not drawn against the same block or vanilla glass",
+        "L1: hidden from the creative tab and from NEI (no creative entry)",
+        "L3: same block entity and rules as the canvas (see canvas)",
+        "L3: only made by replacing a glass block with a brush or stencil use (no recipe)"
+      ]
+    },
+    {
+      "id": "drawingtable",
+      "name": "drawing table (display name: base-content, from en_US.lang)",
+      "java": "BlockDrawingTable",
+      "attributes": [
+        "L1: registered, wood material, placeable in four directions, top and front textures drawn",
+        "L1: crafted from planks, a crafting table, an unprepared stencil and a sketching pencil (sks / pcp / ppp)",
+        "L3: one slot accepts an empty slot or an unprepared stencil",
+        "L3: the Draw button turns the slot's unprepared stencil into a stencil of the chosen pattern, same count, pattern as damage",
+        "L3: with an empty or non-stencil slot the Draw button does nothing",
+        "L3: the GUI's left and right buttons step the pattern through the 15 stencils, wrapping at both ends",
+        "L4: the stencil made here is the same item a canvas drops and a stencil use places"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "paint_brush",
+      "name": "paint brush (display name: base-content, from en_US.lang)",
+      "java": "ItemPaintBrush",
+      "attributes": [
+        "L1: registered, stack size 1, max damage 24, no repair, creative tab",
+        "L1: two render passes: the item in its own texture, and the paint layer in the colour (tinted)",
+        "L3: plain brush (no colour) does nothing on use but takes the click; a coloured brush (one id, colour as component) paints",
+        "L3: use on a canvas side (sneak: all six sides) applies the colour through the canvas; use on another block recolours it to the nearest of the 16 colours (tolerance 16), or to nothing when none is near",
+        "L3: each change plays the slime sound and costs one damage (Unbreaking respected); at 24 uses the colour is removed and damage reset: plain again, never gone",
+        "L3: creative players are not charged; breaking a block with the brush does nothing",
+        "L3: tooltip shows the colour as #RRGGBB when coloured",
+        "L4: crafted from wool and wooden rods (w / s), and 16 shapeless recipes: any brush plus one dye of a colour gives that colour",
+        "L4: optional loot in four chests, off by default (paintBrushLoot)"
+      ]
+    },
+    {
+      "id": "squeegee",
+      "name": "squeegee (display name: base-content, from en_US.lang)",
+      "java": "ItemSqueegee",
+      "attributes": [
+        "L1: registered, default stack size 64, no metadata",
+        "L3: use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use",
+        "L3: use on any other block does nothing (default behaviour)",
+        "L4: crafted from sponge (or slime ball when no sponge is registered) and wooden rods (sss / ' w ' / ' w ')"
+      ]
+    },
+    {
+      "id": "stencil",
+      "name": "stencil (display name: base-content, from en_US.lang)",
+      "java": "ItemStencil",
+      "attributes": [
+        "L1: registered, creative tab, one id with the pattern as a component; the creative list shows 15 stacks, one per pattern",
+        "L3: icon is the pattern's cover; a pattern index out of range shows the default icon (bounds checked, a crash fix)",
+        "L3: use on a canvas side puts the pattern on that side (replacing the same pattern returns false); the stack loses one; a use on a canvas returns true even when nothing changed",
+        "L3: use on a non-canvas block returns false",
+        "L4: not crafted: the drawing table makes it, a canvas drops it, optional loot in two chests (stencilLoot, off by default)"
+      ]
+    }
+  ],
+  "entities": [],
+  "features": [
+    {
+      "id": "colour_table",
+      "name": "the 16 OpenModsLib colours",
+      "java": "ColorUtils#findNearestColor",
+      "attributes": [
+        "L1: 16 colours in ordinal order, rgb as in ColorUtils.ColorMeta (black 1973019 ... white 15790320), ore names dyeBlack ... dyeWhite (c:dyes/<name>)",
+        "L3: nearest colour lookup: squared distance under 3 * 16 * 16 counts as a match, else none",
+        "L3: vanilla block id to colour is ~id & 15; vanilla dye id to colour is id & 15",
+        "L4: used by the brush (recolour), the mixer's palette and the paint can's tooltip"
+      ]
+    },
+    {
+      "id": "canvas_layers",
+      "name": "paint layers and stencil patterns (SyncableBlockLayers, Stencil)",
+      "java": "SyncableBlockLayers",
+      "attributes": [
+        "L1: 15 stencil patterns (creeperface, border, stripes, corner, corner2, corner3, hole, spiral, thickstripes, splat, storage, heart, heart2, music, balloon), ordinal as the item damage",
+        "L3: an ordered layer list per side (bottom first); each layer has colour, rotation 0 to 3 (wraps at 4) and an optional stencil with a cover flag",
+        "L3: operations: set colour of the top layer, set or push the top stencil, move the cover to a new top layer, remove the cover, rotate the cover, clear",
+        "L3: writes to the network stream and to NBT; reads skip a bad stencil byte (layer kept, no stencil) and skip a layer with an unknown stencil name",
+        "L3: at most 127 layers per side; an add that would exceed it is refused",
+        "L4: the canvas's render queries (colour, texture and rotation per layer) read this list"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

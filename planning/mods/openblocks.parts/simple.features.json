@@ -1,0 +1,100 @@
+{
+  "blocks": [
+    {
+      "id": "ladder",
+      "name": "Jaded Ladder",
+      "java": "openblocks.common.block.BlockLadder",
+      "not_vanilla": "OpenBlocks' trapdoor-style ladder: a panel or plate that opens and closes; the vanilla ladder is a wall block and is a different thing",
+      "attributes": [
+        "L1: registered, placeable on a face, creative tab",
+        "L3: metadata shape: open panel on the facing side (4 facings), closed plate at top or bottom",
+        "L3: climbable only while open (is_ladder = bit 4)",
+        "L3: right click toggles open/closed as a trapdoor (inherited from BlockTrapDoor)",
+        "L3: hardness 3.0, wood step sound, not opaque, normal render"
+      ]
+    },
+    {
+      "id": "ropeladder",
+      "name": "ropeladder (display name chosen by base)",
+      "java": "openblocks.common.block.BlockRopeLadder",
+      "attributes": [
+        "L1: registered, placeable on a surface in four directions",
+        "L3: flat double-sided quad render, 1/64 thick, on the facing side (not a cube)",
+        "L3: collision slab 1/16 thick: a living entity collides only from its facing side; non-living always",
+        "L3: climbable from every side (is_ladder always true)",
+        "L4: placing on a surface places more ropeladders down the column, one item each unless infinite mode; stops at the world bottom and at the depth bound",
+        "L4: breaking drops the rope below as well, down the chain (depth capped)",
+        "L3: neighbour update breaks it when the cell in front is air and the block above is not a rope",
+        "L3: drops 1 item, 0 in infinite mode"
+      ]
+    },
+    {
+      "id": "path",
+      "name": "Path",
+      "java": "openblocks.common.block.BlockPath",
+      "attributes": [
+        "L1: registered, placeable only on a side-solid block below",
+        "L3: no collision (entities walk through), thin selection box 0.1 tall",
+        "L3: neighbour update: drops and removes itself when the block below stops being side-solid",
+        "L3: drawing: up to 10 non-overlapping sub-boxes per block seeded from its position; baked as model variants picked by position (not a plain cube or a single box)",
+        "L3: not opaque"
+      ]
+    },
+    {
+      "id": "scaffolding",
+      "name": "Scaffolding",
+      "java": "openblocks.common.block.BlockScaffolding",
+      "not_vanilla": "decays on ticks and drops one item; the vanilla scaffolding climbs and does not decay",
+      "attributes": [
+        "L1: registered, not opaque, hardness 0.1",
+        "L3: tick (random or scheduled): drops one item and removes itself with chance 1/scaffoldingDespawnRate (0 breaks at once)",
+        "L3: a face is not drawn against another scaffolding",
+        "L3: not climbable",
+        "L3: fuel: burns for 100 ticks (cooking-fuel burn time of the item)"
+      ]
+    },
+    {
+      "id": "sponge",
+      "name": "Sponge",
+      "java": "openblocks.common.block.BlockSponge",
+      "not_vanilla": "removes every liquid in a 7x7x7 cube (range from config); lava turns it into fire; the vanilla sponge soaks up water once and stays a sponge",
+      "attributes": [
+        "L1: registered, full cube, axe harvest level 1",
+        "L3: placement and every tick (scheduled or random) clear all liquid in the cube by setting air, then schedule the next tick 100 + 0..4 ticks later",
+        "L3: neighbour update clears liquid only and schedules nothing",
+        "L3: lava removed: block event replaces the sponge with fire (client: 20 large smoke particles)",
+        "L3: range from Config.spongeRange (default 3)",
+        "L4: clearing is capped at the 7x7x7 cube; no neighbour chain"
+      ]
+    },
+    {
+      "id": "heal",
+      "name": "heal (display name chosen by base)",
+      "java": "openblocks.common.block.BlockHeal",
+      "attributes": [
+        "L1: registered, default item block, not replaced by leaves, not flammable",
+        "L3: tile entity ticks on the server; the box is the block's own cell up one: x..x+1, y..y+2, z..z+1",
+        "L3: every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)",
+        "L1: no recipe (creative only)"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "spongeonastick",
+      "name": "Sponge on a Stick",
+      "java": "openblocks.common.item.ItemSpongeOnAStick",
+      "attributes": [
+        "L1: registered, stack size 1, creative tab",
+        "L1: durability Config.spongeMaxDamage (default 256)",
+        "L3: use on a block (use_on) soaks up every liquid in a cube of radius Config.spongeStickRange (default 3) around it; use in the air (use_item) around the player",
+        "L3: each liquid block removed costs one damage; at the limit the stack is destroyed",
+        "L3: lava among the removed blocks destroys the stack and sets the player on fire for 6 seconds",
+        "L4: recipe: sponge on top of two sticks (shaped)"
+      ]
+    }
+  ],
+  "entities": [],
+  "features": [],
+  "multiblocks": []
+}

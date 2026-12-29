@@ -1,0 +1,106 @@
+{
+  "blocks": [
+    {
+      "id": "elevator",
+      "name": "Elevator",
+      "java": "openblocks.common.block.BlockElevator",
+      "item": "openblocks.common.item.ItemElevator (block item, 16 colour subtypes)",
+      "attributes": [
+        "L1: registered as elevator, block item ItemElevator with 16 colour subtypes (metadata 0-15) in the creative tab",
+        "L1: material rock; colour tint is ColorMeta COLORS[~meta & 15].rgb for the block and the item",
+        "L3: right click with a dye stack (ore names dyeBlack..dyeWhite, one picked at random when several) sets its colour; other stacks do nothing",
+        "L3: getRotation is always NONE: a teleport never turns the player",
+        "L3: drops keep the colour as item damage",
+        "L3: recipe shaped 8 wool (any colour) around 1 ender pearl gives metadata 0 (WHITE)",
+        "L4: a player's jump key press (rising edge, client) sends a payload; the server teleports the player up to the nearest same-colour elevator within elevatorTravelDistance (20); sneak sends down",
+        "L4: stops at ABORT blocks; counts solid blocks in the way up to elevatorMaxBlockPassCount (4); also limited by the world's height",
+        "L4: a teleport needs head room at the target (canTeleportPlayer)",
+        "L4: plays openblocks:elevator.activate at the player's position (range 16) on teleport",
+        "L4: free by default (elevatorXpDrainRatio 0.0); a non-zero ratio takes XP unless creative",
+        "L5: colour survives save and reload (block state)"
+      ]
+    },
+    {
+      "id": "elevator_rotating",
+      "name": "Rotating Elevator",
+      "java": "openblocks.common.block.BlockElevatorRotating",
+      "tile_entity": "openblocks.common.tileentity.TileEntityElevatorRotating",
+      "item": "openblocks.common.item.ItemElevator (block item, 16 colour subtypes)",
+      "attributes": [
+        "L1: registered as elevator_rotating, block item ItemElevator, tile entity holds the colour",
+        "L1: rotation mode FOUR_DIRECTIONS; top face texture openblocks:elevator_rot, other faces elevator",
+        "L3: colour stored in the tile entity (SyncableEnum ColorMeta, default BLACK), set from the placed stack's metadata (WHITE for metadata 0)",
+        "L3: right click with a dye stack sets the colour and syncs on the server; other stacks do nothing",
+        "L3: harvest and pick block give the item with the colour as damage; normal drops suppressed",
+        "L3: getRotation is the block's north-facing direction (NORTH, SOUTH, EAST, WEST); a teleport turns the player to it",
+        "L3: recipes: shaped wool/iron ingot/ender pearl; shapeless white elevator plus 2 iron ingots gives a white rotating elevator (metadata 0)",
+        "L4: is a teleport source and target for an elevator of the same colour",
+        "L4: recolourBlock on the server sets the colour and syncs",
+        "L5: colour and facing survive save and reload (tile entity and metadata)"
+      ]
+    },
+    {
+      "id": "fan",
+      "name": "Fan",
+      "java": "openblocks.common.block.BlockFan",
+      "tile_entity": "openblocks.common.tileentity.TileEntityFan",
+      "item": "default block item (no itemBlock in the registry)",
+      "attributes": [
+        "L1: registered as fan with a tile entity, default item, placed only on top of a solid block",
+        "L1: material circuits; not opaque; box x and z 0.2-0.8, y 0-1; TESR-only render (no block model)",
+        "L1: renderer draws the stand, base, 8 outline parts and the blade (ModelFan) from openblocks:textures/models/fan.png",
+        "L1: recipe shaped column: iron bars, iron ingot, stone slab (Config.java line 488)",
+        "L3: angle set from the placer's head yaw on placement (synced); the model turns by it",
+        "L3: power 0-15 from neighbour redstone (level_best_neighbor_signal) when redstoneActivatedFan is true, else 15",
+        "L3: blade turns by power/15 per tick; blade speed is power/15",
+        "L4: each server tick pushes every non-player entity in the cone (half aperture 0.6 rad) up to fanRange (10), force (1 - d/range) * fanForce (0.05) * power/15, on x and z only",
+        "L4: each client tick pushes its own local player with the same cone and force (push_player); players are never pushed by the server",
+        "L4: power 0 pushes nothing; creative players are skipped",
+        "L5: the angle and power survive save and reload and sync to the client",
+        "L5: a velocity cap on the push is added by the port (the original has none beyond the linear decay; the cap value is a spec decision)"
+      ]
+    }
+  ],
+  "items": [],
+  "entities": [],
+  "features": [
+    {
+      "id": "elevator_teleport",
+      "name": "Elevator teleport (ElevatorActionHandler)",
+      "java": "openblocks.common.ElevatorActionHandler",
+      "attributes": [
+        "L4: a rising edge of the jump key (client, movement_input) sends a payload; the server moves the player up to the next same-colour elevator; sneak moves down",
+        "L4: search steps up to elevatorTravelDistance blocks and the world's height; ABORT stops; solid blocks counted up to elevatorMaxBlockPassCount",
+        "L4: target feet at level + 1.1; centred on the block when elevatorCenter is set"
+      ]
+    },
+    {
+      "id": "elevator_block_rules",
+      "name": "Elevator block rules (ElevatorBlockRules)",
+      "java": "openblocks.common.ElevatorBlockRules",
+      "attributes": [
+        "L3: actions IGNORE, ABORT, INCREMENT from the specialBlockRules config (entries modId:blockName:action), empty by default",
+        "L3: default for a block with no rule: IGNORE for half blocks when elevatorIgnoreHalfBlocks is set, else INCREMENT"
+      ]
+    },
+    {
+      "id": "elevator_event",
+      "name": "Elevator action payload (ElevatorActionEvent, IElevatorBlock)",
+      "java": "openblocks.events.ElevatorActionEvent",
+      "attributes": [
+        "L4: the client sends one payload per rising edge of jump or sneak (send_payload_to_server, declared with add_payload)",
+        "L4: the server handles it only for an IElevatorBlock under the player's feet and a player not riding (entity_is_passenger)"
+      ]
+    },
+    {
+      "id": "fan_push",
+      "name": "Fan push (TileEntityFan)",
+      "java": "openblocks.common.tileentity.TileEntityFan",
+      "attributes": [
+        "L4: the server pushes non-player entities in the cone each tick (entity_push); the client pushes the local player (push_player)",
+        "L4: the force is linear in distance and in power; only the horizontal velocity changes"
+      ]
+    }
+  ],
+  "multiblocks": []
+}
