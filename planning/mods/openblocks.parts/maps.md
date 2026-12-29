@@ -31,7 +31,7 @@ Map materials used here (base's, see `## For base`): `map_memory` (empty map rec
 - Drawn by `BlockProjectorRenderer.renderWorldBlock` in render pass 1 only, when `renderHoloCone` is on (default true) and the active bit is set. Pass 0 draws the slab (standard block render).
 - Origin: the block's centre x and z, at local height 0.5 (the slab top) rising to 1.5. Four faces (north, west, south, east), each two quads (the `renderXFace` functions). Per face: the bottom edge sits 0.25 in from the block's side (z = 0.25 for north, x = 0.25 for west, z = 0.75 for south, x = 0.75 for east) and spans `CONE_BEGIN` to `CONE_END`; the top edge sits on the block's side (z = 0 for north) and spans 0 to 1 at local height 1.0 (1 block above the slab top).
 - `CONE_BEGIN` and `CONE_END`: 0.25 and 0.75 when the grid is off (a 0.5 wide bottom edge); 0.0 and 1.0 when the grid is on (a 1.0 wide bottom edge, the grid texture).
-- UV: the cone sprite's minU, minV, maxU, maxV; the corners use the fixed pairs of the Java (the top edge at maxV, the bottom at minV for the cone's sprite corners; the bottom-inner corners at maxV).
+- UV: the cone sprite's minU, minV, maxU, maxV. The top edge (local height 1.0) uses (maxU,minV),(minU,minV); the bottom edge uses (maxU,maxV),(minU,maxV).
 - Brightness: when `coneBrightness` is not -1 it is clamped to 0..255 and used for the cone; at -1 the world brightness of the position is used (the Java: light blue in day, dark blue at night). `coneBrightness` default -1.
 - Drawn at the block's position (`tex.setTranslation(x, y + 0.5, z)`), then the translation is undone.
 

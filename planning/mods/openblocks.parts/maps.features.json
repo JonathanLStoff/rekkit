@@ -1,0 +1,231 @@
+{
+  "blocks": [
+    {
+      "id": "projector",
+      "name": "Projector",
+      "java": "BlockProjector, TileEntityProjector",
+      "attributes": [
+        "L1: registered as projector, iron material, creative tab tabOpenBlocks, half-height block (box 0,0,0 to 1,0.5,1), not opaque, not a cube, custom render in passes 0 and 1",
+        "L1: textures: stone slab sides and top (the block's default icon)",
+        "L3: meta bit 0 is active (the tile entity's map id is 0 or more); no other meta bits, the rotation is not in the meta",
+        "L3: light 10 (projectorLightLevelValue) when active and litWhenDisplayingMap is on; 0 otherwise (the setting off means no light even when active)",
+        "L3: right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles",
+        "L3: breaking drops the map in its slot (OpenBlock rule); hardness 1.0, stone step sound"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "height_map",
+      "name": "Height Map",
+      "java": "ItemHeightMap",
+      "attributes": [
+        "L1: registered as height_map, no creative tab (never in the creative list), subtypes on, no durability",
+        "L3: the damage is the map id; stack size default",
+        "L3: tooltip when the record is valid: Center X and Center Z (the record's chunk-aligned centre, in blocks) and Scale 1:N with N = 2 to the power of the record's scale",
+        "L3: tooltip when the record is empty on this client: asks the server for the record once (the stub stops repeats)",
+        "L4: the map clone recipe makes two of them from one empty map and one height map (see map_clone_recipe)"
+      ]
+    },
+    {
+      "id": "empty_map",
+      "name": "Empty Map",
+      "java": "ItemEmptyMap",
+      "attributes": [
+        "L1: registered as empty_map, creative tab tabOpenBlocks, no subtypes, meta 0; the scale is the NBT tag Scale (byte 0 to 4)",
+        "L1: creative list holds four stacks, scales 0, 1, 2 and 3",
+        "L3: tooltip Scale 1:N, N = 2 to the power of Scale",
+        "L3: upgradeToMap creates a new map id (MapDataManager.createNewMap at this scale) and gives a height_map stack (count 1, damage = the new id); used by the projector slot and the cartographer",
+        "L4: recipe: four map_memory around one map_controller, result one empty map with Scale 0"
+      ]
+    },
+    {
+      "id": "cartographer",
+      "name": "Cartographer",
+      "java": "ItemCartographer",
+      "attributes": [
+        "L1: registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer",
+        "L3: use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)",
+        "L4: recipe: assistant_base plus minecraft:ender_eye, shapeless, result one cartographer"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "cartographer",
+      "name": "Cartographer",
+      "java": "EntityCartographer (extends EntityAssistant, EntitySmoothMove, Entity)",
+      "entity_id": 705,
+      "attributes": [
+        "L1: entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable",
+        "L1: spawn position: the player's x + 1.0, the player's eye height, z",
+        "L3: any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health",
+        "L3: interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner",
+        "L5: renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "projector_block_entity",
+      "name": "Projector block entity (TileEntityProjector)",
+      "java": "TileEntityProjector",
+      "attributes": [
+        "L3: one slot, stack limit 1, accepts only a height map or an empty map",
+        "L3: a count-1 height map sets the map id to its damage; a count-1 empty map is replaced in the slot by upgradeToMap (a new id); anything else sets the id to -1; the active bit follows the id (id 0 or more)",
+        "L3: rotation 0..3, rotate(delta) sets (rotation + delta) and 3; rotation and map id are synced fields and saved with the inventory (SyncedTileEntity saves them)",
+        "L4: on sync with an id of 0 or more and no record on this client, asks the server for the map (requestMapData)",
+        "L3: markMapDirty marks only with a world and an id of 0 or more (the original's || is fixed to &&)",
+        "L3: no tick (canUpdate false)"
+      ]
+    },
+    {
+      "id": "projector_screen",
+      "name": "Projector screen (GuiProjector, ContainerProjector)",
+      "java": "GuiProjector, ContainerProjector",
+      "attributes": [
+        "L1: opens from the projector block's right click; screen 176 x 234, texture openblocks:textures/gui/projector.png, player inventory at (8, 152)",
+        "L3: one restricted slot at (79, 130) takes a height map or an empty map (one item); the id shown is the height map's damage",
+        "L3: two 13 x 13 buttons: left (7, 130) calls rotate(-1), right (152, 130) calls rotate(+1) (drawn mirrored); each click turns the hologram 90 degrees about Y on the server",
+        "L3: view 160 x 138 at (left+8, top+8) cleared to black; the map is drawn only when the id is set and the record is valid (not a stub); centre (left+88, top+77), 90 px per block",
+        "L3: trackball view starts from the player's yaw on the first frame and on a middle mouse press; the drag turns it; mouse wheel changes the height marker by 1/1000 per unit, clamped -5.0 to 10.0 (starts at 2.0); five green guide squares at heights 0 to 4 and a red one at the marker",
+        "L5: the view and the guides look right in the game (needs a look early)"
+      ]
+    },
+    {
+      "id": "projector_hologram",
+      "name": "Projector hologram (HeightMapRenderer)",
+      "java": "HeightMapRenderer, MapRenderData",
+      "attributes": [
+        "L3: one cache entry per map id, rebuilt when the record object changes (identity); the cache is bounded and an entry is freed (its planes and atlas cells) when the record is replaced or unloaded (the original never frees: fixed)",
+        "L3: build: terrain layer then liquid layer; each pixel with colour id not 0 goes to the plane of its height; colour is the MapColor RGB with alpha (terrain opaque, liquid 0x80); liquid wins where both sit on the same height and pixel",
+        "L3: one XZ plane per height that has a pixel, at y = h / 64 (0 to 3.98 blocks); a height of 255 is the top; no fixed number of planes (the port draws planes as quads coloured by cell or from one texture per map)",
+        "L5: drawn at y + 1.0 in the block's rotation (90 degrees x rotation about Y) and centred; visible through the block's top in the game",
+        "L3: a map that is not yet valid (a stub or empty) draws nothing"
+      ]
+    },
+    {
+      "id": "projector_cone",
+      "name": "Projector cone (hologram light beam, pass 1)",
+      "java": "BlockProjectorRenderer.renderWorldBlock (renderXFace)",
+      "attributes": [
+        "L1: drawn in render pass 1 only, when renderHoloCone is on (default true) and the active bit is set",
+        "L3: four faces (north, west, south, east), two quads each; the bottom edge at 0.25 in from the block's side spans 0.25 to 0.75 (grid off) or 0.0 to 1.0 (grid on, the grid sprite); the top edge sits on the block's side at local height 1.0 and spans 0 to 1",
+        "L3: UV of the cone sprite: top edge (maxU,minV),(minU,minV); bottom edge (maxU,maxV),(minU,maxV)",
+        "L3: brightness: coneBrightness (default -1 = the world's light at the position; otherwise clamped 0 to 255)",
+        "L5: a translucent light beam from the slab top to 1 block above it, visible in day and night"
+      ]
+    },
+    {
+      "id": "projector_model",
+      "name": "Projector model and animation (ModelProjector, TileEntityProjectorRenderer)",
+      "java": "ModelProjector, TileEntityProjectorRenderer",
+      "attributes": [
+        "L1: texture openblocks:textures/models/projector.png, 32 x 32; base1 plate 8 x 1 x 8 px and four arms 1 x 5 x 1 px; base2 plate 4 x 1 x 4 px with four posts 1 x 2 x 1 px",
+        "L3: while the map id is 0 or more: base1 yaw = ticks x 0.01 rad, base2 yaw = ticks x 0.3 rad, arm angle = 0.25 x sin(ticks x 0.005) + 0.25 rad; not active: all zero",
+        "L5: the block turns with its rotation; the model moves in the game"
+      ]
+    },
+    {
+      "id": "cartographer_flight",
+      "name": "Cartographer flight (EntityAssistant, EntitySmoothMove)",
+      "java": "EntityAssistant, EntitySmoothMove, EntityCartographer (owner and smoothing)",
+      "attributes": [
+        "L3: owner found each server tick by name (player_by_name), cached weakly; no owner: the target is not changed (it keeps hovering where it was)",
+        "L3: target x = owner x + offsetX, y = owner y + owner eye height, z = owner z + offsetZ; the offset is (sin(-yaw), 0, cos(-yaw)), one block from the owner; while mapping the yaw is a random angle picked every 35 ticks",
+        "L3: server smoothing: damp 0.5, cutoff 5.0 blocks, panic 128 blocks, minimal 0.01; over 128 blocks or under 0.01 it teleports to the target and stops; else the step is capped to 5 blocks, times 0.5, moved with collision; top speed 2.5 blocks per tick",
+        "L3: client smoothing: damp 0.25, cutoff 1.0, panic 8.0, minimal 0.01",
+        "L3: lost (logged out, other dimension, no name match): not removed, keeps mapping in place if it is in the mapping dimension",
+        "L4: the owner, position and the sync of changed fields reach every client (the engine's entity sync)"
+      ]
+    },
+    {
+      "id": "cartographer_mapping",
+      "name": "Cartographer mapping (MapJobs, isMapping)",
+      "java": "EntityCartographer.MapJobs, EntityCartographer (isMapping, startMapping, stopMapping, resumeMapping)",
+      "attributes": [
+        "L3: when in the mapping dimension and mapping, a countdown of 5 ticks runs down; at 0 one chunk is mapped (the job nearest, compared in the original's way) and the countdown resets to 5",
+        "L3: progress is one bit per chunk (size = chunks per side, 4 x 2^scale); start resets the record at the centre and makes jobs for every chunk; stop clears the jobs and drops the progress (the record stays); the jobs are never null (fixed)",
+        "L3: all chunks loaded takes 80 ticks at scale 0, 320 at 1, 1280 at 2, 5120 at 3 and 20480 at 4",
+        "L3: saved with the entity (isMapping, bits, size, scale, MapItem, Dimension) and resumed on load; the item's use gives the entity back with the same bits",
+        "L3: a record that is missing when a job runs is created with its two layers before mapping (or the job is dropped with a log), never a crash"
+      ]
+    },
+    {
+      "id": "cartographer_drawing",
+      "name": "Cartographer drawing (EntityCartographerRenderer, ModelCartographer)",
+      "java": "EntityCartographerRenderer, ModelCartographer, EntityCartographerRenderer.Selection",
+      "attributes": [
+        "L1: texture openblocks:textures/models/cartographer.png, 32 x 32; body cube 5 x 2 x 5 px, base 3 x 1 x 3 px turning by eyeYaw, two arms 1 x 4 x 1 px; the eye is the vanilla ender eye sprite as a flat quad of 0.1875 blocks",
+        "L3: the eye moves 1/50 of the difference to a random target each frame (client only)",
+        "L5: mapping view: a 64 x 64 dynamic texture with one cell per chunk (row x size + column), green 0xFF00FF19 mapped, dark green 0xFF00600B not, drawn as a 0.16 block quad",
+        "L5: not mapping: a 0.25 block quad (cartographer.png uv 0 to 0.5) and the centre text x,z (chunk-aligned), scaled to 12 of 16 units, at most 0.5",
+        "L5: selection overlay when the player looks at it: drawn on 9 frames of 10 (random skip); a 0.09 square and a translucent cyan cone (alpha 0.125) to a 0.25 square"
+      ]
+    },
+    {
+      "id": "map_data",
+      "name": "Map data manager and network events",
+      "java": "MapDataManager, MapDataRequestEvent, MapDataResponseEvent, MapUpdatesEvent",
+      "group": "maps",
+      "attributes": [
+        "L3: getMapData: a negative id gives INVALID, no record gives EMPTY, else the record; the shared EMPTY and INVALID are never written into (fixed)",
+        "L3: createNewMap(scale) makes a new id from the world's counter and a record with that scale, marked dirty and saved",
+        "L3: markDataUpdated marks the record dirty and adds the id to the server's set of updates",
+        "L3: saved per map id as the record's custom data (level_set_map_custom_data / level_map_custom_data; server file or client copy)",
+        "L4: the server tick sends one MapUpdatesEvent with all dirty ids to every player every 11 ticks, then clears the set (ids only)",
+        "L4: MapDataRequestEvent (client to server) answered with MapDataResponseEvent to the requester only, compressed, valid maps only; missing ids logged (report off by default)",
+        "L4: the client asks the server for the ids of a MapUpdatesEvent; a projector or a height map tooltip asks when the record is EMPTY; the client keeps a stub after a request",
+        "L3: a map larger than one payload is sent in pieces"
+      ]
+    },
+    {
+      "id": "map_record",
+      "name": "Map record (HeightMapData)",
+      "java": "HeightMapData",
+      "attributes": [
+        "L3: fields: layers (2 after reset, 0 after createNewMap), dimension, centerX and centerZ (chunk aligned: x >> 4 << 4), scale 0 to 4",
+        "L3: layer: alpha (-1 terrain, -128 liquid), height per pixel (16 bits: below 0 counts as 0, above 255 kept), colour id per pixel (MapColor 0 to 61; 0 means nothing)",
+        "L3: sizes: pixels 64 x 64 always; blocks per pixel 2^scale; blocks per side 64 x 2^scale (64 to 1024); chunks per side 4 x 2^scale (4 to 64); chunk bits size squared (16 to 4096); coverage centre - 32 x 2^s to centre + 32 x 2^s - 1",
+        "L3: four states: VALID (a real record), STUB (client placeholder after a request), EMPTY (no record), INVALID (negative id); a record that is missing when mapped is recreated with its two layers (never an index error)",
+        "L3: scale up only for an empty map (the resize recipe, up to 4); a height map keeps its scale"
+      ]
+    },
+    {
+      "id": "map_builder",
+      "name": "Map reading and chunk jobs (MapDataBuilder, BlockCount, ChunkJob)",
+      "java": "MapDataBuilder, MapDataBuilder.ChunkJob, BlockCount",
+      "attributes": [
+        "L3: resetMap at (x, z): centre x >> 4 << 4, dimension id, two layers (terrain alpha -1, liquid alpha -128), record marked dirty; old bytes kept and overwritten chunk by chunk",
+        "L3: column scan per pixel (2^s by 2^s columns, y 255 down to 0): a block counts when not air, its MapColor is not 0 and it is not in mapBlacklist (default Natura:Cloud); ground = the first non-liquid, liquid = the first liquid above the ground",
+        "L3: ground colour = the most common colour of the pixel's columns (ties to the lower id); ground height = sum of heights over the column count (integer division; columns with no ground add 0)",
+        "L3: liquid colour and height only when more than half the columns have liquid; otherwise both stay 0",
+        "L3: jobs: one bit per chunk, the jobs are every chunk whose bit is not set, in chunk order; the job chosen is the nearest whose chunk is loaded (the original's comparison of chunk and block units is kept, per the conductor); no loaded chunk means nothing happens",
+        "L3: mapping one chunk writes its pixels for both layers and marks the record dirty; pure logic with unit tests (no world in the pure part)",
+        "L5: a map of a loaded area fills in the game (speed one chunk per 5 ticks)"
+      ]
+    },
+    {
+      "id": "map_clone_recipe",
+      "name": "Map clone recipe",
+      "java": "MapCloneRecipe",
+      "group": "maps",
+      "attributes": [
+        "L4: matches a grid of exactly two items: one empty map and one height map; the height map's record must be VALID; both scales must be equal (empty map Scale and record scale); any other item makes it not match",
+        "L4: result: a copy of the height map (same id), count 2; both inputs are used up; no remainder item; shapeless, registered after the shapeless recipes"
+      ]
+    },
+    {
+      "id": "map_resize_recipe",
+      "name": "Map resize recipe",
+      "java": "MapResizeRecipe",
+      "group": "maps",
+      "attributes": [
+        "L4: shaped 3 x 3, pattern: corners empty; some column i has map_memory in row 0, an empty map with Scale below 4 in row 1, map_memory in row 2; other cells not checked (the original's loose match)",
+        "L4: result: a copy of the middle empty map, count 1, Scale = min(scale + 1, 4); a scale-4 map does not resize",
+        "L4: registered as shaped, after the shaped recipes"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

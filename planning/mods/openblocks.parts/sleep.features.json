@@ -1,0 +1,69 @@
+{
+  "blocks": [],
+  "items": [
+    {
+      "id": "sleepingbag",
+      "name": "not checked (lang file; base-content copies it)",
+      "java": "openblocks.common.item.ItemSleepingBag",
+      "attributes": [
+        "L1: registered as an iron chest-armour item (armour type 1, render index 2), creative tab from base",
+        "L2: only the chest slot takes it; right click swaps it into the chest and returns any chestplate to the hand",
+        "L3: right click with no chestplate uses the bag up from the hand; with one, the chestplate takes the bag's place in the hand",
+        "L3: right click stores the hotbar index (0-8) in the bag's Slot tag",
+        "L3: the tick after a right click, the sleep checks run: refused -> the bag comes off, the chestplate goes back to the chest",
+        "L3: refusals: oh_no_ground (block under not solid enough, or feet block in the way), tile.bed.noSleep (daytime), tile.bed.notSafe (mob within 8x5x8), no message for no sky",
+        "L4: a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot",
+        "L3: spawn point and exact position are stored before sleeping and restored on waking; the bag never sets a spawn",
+        "L3: sleepers count for the night skip while asleep in the bag",
+        "L4: no bed block is placed; a bed-like block of the mod is the nearest way (see sleep.md, Gap)",
+        "L3: the chest model and texture are drawn on the worn player; other sleeping players in a bag are drawn at height offset 1.7",
+        "L2: the port does not reproduce the vanilla isInBed read (no class patch; see sleep.md, Gap)",
+        "L3: crafting, shaped rows 'cc ' / 'www' / 'ccw' (c carpet, w wool, any colour), 1 bag out"
+      ]
+    }
+  ],
+  "entities": [],
+  "features": [
+    {
+      "id": "sleep_bag_checks",
+      "name": "sleeping bag can-sleep checks and refusal messages",
+      "java": "openblocks.common.item.ItemSleepingBag#canPlayerSleep, vanillaCanSleep, findDefaultChatComponent",
+      "attributes": [
+        "L3: refuses when asleep or dead, silently",
+        "L3: ground check: feet block not suffocating, block below at least 0.5 solid in each axis",
+        "L3: vanilla status order: no sky, daytime, mobs within 8x5x8; first hit wins",
+        "L3: result ALLOW / DEFAULT / DENY decides the sleep and the chat",
+        "L2: maps to the engine's can_player_sleep problems"
+      ]
+    },
+    {
+      "id": "sleep_bag_spawn_position",
+      "name": "spawn point and position kept across the bag sleep",
+      "java": "openblocks.common.item.ItemSleepingBag#storeOriginalSpawn, restoreOriginalSpawn, storeOriginalPosition, restoreOriginalPosition",
+      "attributes": [
+        "L3: spawn stored in the Spawn tag only when there is a bed location; restored and the tag removed on waking",
+        "L3: exact position stored in the Position tag and restored on waking",
+        "L3: the bag never sets a spawn point of its own"
+      ]
+    },
+    {
+      "id": "sleep_bag_isinbed_patch",
+      "name": "isInBed class patch (asm) for the bag",
+      "java": "openblocks.asm.EntityPlayerVisitor, openblocks.asm.OpenBlocksClassTransformer, openblocks.OpenBlocksCorePlugin, openblocks.Hooks",
+      "attributes": [
+        "L2: no class patch in the port; the vanilla isInBed answer while worn is a gap (horizon follow-up)",
+        "L2: the IsInBedHookSuccess safety: when the patch is missing the bag says sleeping_bag_broken and comes off"
+      ]
+    },
+    {
+      "id": "sleep_bag_render",
+      "name": "chest model of the sleeping bag and other players' height",
+      "java": "openblocks.client.model.ModelSleepingBag, openblocks.client.SleepingBagRenderHandler",
+      "attributes": [
+        "L3: chest armour model: panel 18x26x7, pillow 8x18x1, texture 128x64",
+        "L3: other players asleep in a bag: yOffset 1.7; the local player is unchanged"
+      ]
+    }
+  ],
+  "multiblocks": []
+}
