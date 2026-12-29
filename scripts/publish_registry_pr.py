@@ -542,12 +542,18 @@ def main() -> int:
         run_git(["push", "--force", "fork", f"HEAD:refs/heads/{branch}"], cwd=work, env=env)
 
     # Open or update the single PR for this mod on horizon-rust/horizon-mods
-    open_prs = gh_json(["pr", "list", "--repo", UPSTREAM_REPO, "--head", f"{owner}:{branch}", "--state", "open", "--json", "number,url"], env)
+    # REST API accepts `head=<owner>:<branch>` cleanly for cross-repo fork PRs (unlike `gh pr list --head`).
+    open_prs = gh_json(["api", f"repos/{UPSTREAM_REPO}/pulls?state=open&head={owner}:{branch}"], env)
     if isinstance(open_prs, list) and open_prs:
         pr_num = str(open_prs[0]["number"])
-        pr_url = open_prs[0]["url"]
+        pr_url = open_prs[0].get("html_url") or open_prs[0].get("url", "")
         subprocess.run(
-            ["gh", "pr", "edit", pr_num, "--repo", UPSTREAM_REPO, "--title", pr_title, "--body", pr_body],
+            [
+                "gh", "api", "-X", "PATCH",
+                f"repos/{UPSTREAM_REPO}/pulls/{pr_num}",
+                "-f", f"title={pr_title}",
+                "-f", f"body={pr_body}",
+            ],
             env=env, check=True,
         )
         print(f"Updated existing PR #{pr_num} on {UPSTREAM_REPO}: {pr_url}")
