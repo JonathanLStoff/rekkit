@@ -1,0 +1,143 @@
+{
+  "tickets": [
+    {
+      "key": "sleep-sleeping-bag-contract-a",
+      "title": "sleeping_bag: contract (writer A)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 60,
+      "covers": ["sleeping_bag", "sleep_bag_checks", "sleep_bag_spawn_position", "sleep_bag_isinbed_patch", "sleep_bag_render"],
+      "files": [
+        "planning/mods/openblocks.contract/sleeping_bag.json"
+      ],
+      "spec": ["sleeping_bag"],
+      "java": [
+        "openblocks.common.item.ItemSleepingBag#func_77659_a",
+        "openblocks.common.item.ItemSleepingBag#onArmorTick",
+        "openblocks.common.item.ItemSleepingBag#canPlayerSleep",
+        "openblocks.common.item.ItemSleepingBag#getOutOfSleepingBag",
+        "openblocks.common.item.ItemSleepingBag#sleepSafe"
+      ],
+      "after": [],
+      "description": "Write the contract for sleeping_bag from the Java: chest armour (type 1, iron, render index 2), stack size 1, the right click swap, the refusals and their messages, the sleep and waking, the spawn and position restore, the recipe, and a scenario per attribute of planning/mods/openblocks.features.json (sleep.features.json). Done: the file exists and make contract-check passes for sleeping_bag."
+    },
+    {
+      "key": "sleep-sleeping-bag-contract-b",
+      "title": "sleeping_bag: contract (writer B)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 60,
+      "covers": ["sleeping_bag", "sleep_bag_checks", "sleep_bag_spawn_position", "sleep_bag_isinbed_patch", "sleep_bag_render"],
+      "files": [
+        "planning/mods/openblocks.contract_b/sleeping_bag.json"
+      ],
+      "spec": ["sleeping_bag"],
+      "java": [
+        "openblocks.common.item.ItemSleepingBag#func_77659_a",
+        "openblocks.common.item.ItemSleepingBag#onArmorTick",
+        "openblocks.common.item.ItemSleepingBag#canPlayerSleep",
+        "openblocks.common.item.ItemSleepingBag#getOutOfSleepingBag",
+        "openblocks.common.item.ItemSleepingBag#sleepSafe"
+      ],
+      "after": [],
+      "description": "Write the contract for sleeping_bag from the Java, independently of writer A: chest armour (type 1, iron, render index 2), stack size 1, the right click swap, the refusals and their messages, the sleep and waking, the spawn and position restore, the recipe, and a scenario per attribute of planning/mods/openblocks.features.json (sleep.features.json). Done: the file exists and make contract-check passes for sleeping_bag."
+    },
+    {
+      "key": "sleep-sleeping-bag-content",
+      "title": "sleeping_bag: data files (item, item model, recipe)",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 60,
+      "covers": ["sleeping_bag"],
+      "files": [
+        "mods/openblocks/content/items/sleeping_bag.json",
+        "mods/openblocks/content/models/item/sleeping_bag.json",
+        "mods/openblocks/content/recipes/sleeping_bag.json"
+      ],
+      "spec": ["sleeping_bag"],
+      "java": [],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "sleep-sleeping-bag-contract-a",
+        "sleep-sleeping-bag-contract-b"
+      ],
+      "description": "Write the data files for sleeping_bag under mods/openblocks/content/ (item file, item model, recipe; the layout is the one base-content fixes; record any other file in your notes). The recipe is shaped: rows 'cc ' / 'www' / 'ccw', c carpet (any colour), w wool (any colour, tag minecraft:wool), one bag out. Textures and sounds are named in the For base list of the part outline, never in this ticket's files."
+    },
+    {
+      "key": "sleep-sleeping-bag-rules",
+      "title": "sleeping_bag: chest right click, sleep checks, sleeping in place",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 150,
+      "covers": ["sleeping_bag", "sleep_bag_checks", "sleep_bag_isinbed_patch"],
+      "files": [
+        "mods/openblocks/src/sleep/sleeping_bag.rs",
+        "mods/openblocks/hooks/src/sleep/sleeping_bag.rs"
+      ],
+      "spec": ["sleeping_bag", "Gap"],
+      "java": [
+        "openblocks.common.item.ItemSleepingBag#func_77659_a",
+        "openblocks.common.item.ItemSleepingBag#onArmorTick",
+        "openblocks.common.item.ItemSleepingBag#canPlayerSleep",
+        "openblocks.common.item.ItemSleepingBag#vanillaCanSleep",
+        "openblocks.common.item.ItemSleepingBag#findDefaultChatComponent",
+        "openblocks.common.item.ItemSleepingBag#sleepSafe"
+      ],
+      "after": [
+        "sleep-sleeping-bag-content"
+      ],
+      "description": "Build the sleeping_bag item and its hooks: the chest-slot right click with the Slot tag and the chestplate swap; each tick while worn, the sleep checks in the Java's order (not asleep and alive, the ground check, the no-sky / daytime / mob status, the can_player_sleep problems, the refusal messages), and sleeping in place with no bed block through the nearest way in the outline's Gap (a bed-like block placed for the night and taken away on waking). The isInBed patch has no port: keep the Gap follow-up open and do not fake it. Done: contract-check clean for sleeping_bag's checks and sleep; levels 1, 3 and 5 pass; the Gap is reported, not hidden."
+    },
+    {
+      "key": "sleep-sleeping-bag-return",
+      "title": "sleeping_bag: getting out, spawn and position restore on waking",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": ["sleeping_bag", "sleep_bag_spawn_position"],
+      "files": [
+        "mods/openblocks/src/sleep/sleeping_bag_return.rs",
+        "mods/openblocks/hooks/src/sleep/sleeping_bag_return.rs"
+      ],
+      "spec": ["sleeping_bag"],
+      "java": [
+        "openblocks.common.item.ItemSleepingBag#tryReturnToSlot",
+        "openblocks.common.item.ItemSleepingBag#getOutOfSleepingBag",
+        "openblocks.common.item.ItemSleepingBag#storeOriginalSpawn",
+        "openblocks.common.item.ItemSleepingBag#restoreOriginalSpawn",
+        "openblocks.common.item.ItemSleepingBag#storeOriginalPosition",
+        "openblocks.common.item.ItemSleepingBag#restoreOriginalPosition"
+      ],
+      "after": [
+        "sleep-sleeping-bag-content"
+      ],
+      "description": "Build the return path of the sleeping_bag: the Slot tag back to the hotbar slot (0-8) with the chestplate swap, else the inventory, else dropped at the feet; on waking, the Spawn tag restored only when stored and the Position tag restored exactly, each tag removed. The bag never sets a spawn point. Done: contract-check clean for sleeping_bag's return and spawn scenarios; levels 1, 3 and 5 pass."
+    },
+    {
+      "key": "sleep-sleeping-bag-render",
+      "title": "sleeping_bag: chest model and the sleeper's height",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": ["sleeping_bag", "sleep_bag_render"],
+      "files": [
+        "mods/openblocks/src/sleep/sleeping_bag_render.rs",
+        "mods/openblocks/hooks/src/sleep/sleeping_bag_render.rs"
+      ],
+      "spec": ["sleeping_bag", "Drawn on the sleeper"],
+      "java": [
+        "openblocks.client.model.ModelSleepingBag#ModelSleepingBag",
+        "openblocks.client.model.ModelSleepingBag#func_78088_a",
+        "openblocks.client.SleepingBagRenderHandler#onPrePlayerRender",
+        "openblocks.common.item.ItemSleepingBag#getArmorModel",
+        "openblocks.common.item.ItemSleepingBag#getArmorTexture"
+      ],
+      "after": [
+        "sleep-sleeping-bag-content",
+        "sleep-sleeping-bag-rules"
+      ],
+      "description": "Draw the sleeping_bag as the chest armour: panel 18x26x7 at the origin, pillow 8x18x1 at z 3 turned 90 degrees on z, texture 128x64 at openblocks:textures/models/sleepingbag.png for the chest slot only. For other players asleep in a bag (not the local player), the sleeper's height offset is 1.7. Done: contract-check clean for sleeping_bag's render scenarios; level 3 passes."
+    }
+  ]
+}

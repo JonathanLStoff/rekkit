@@ -143,7 +143,8 @@
     "L4: right click with a shovel (item tag minecraft:shovels) drops every stack once and clears the inventory; damages the shovel by 2 only when something dropped",
     "L4: each robbery that drops something rolls graveSpecialAction (0.03): rain and thunder for 700 ticks, sound openblocks:grave.rob; the grave stays",
     "L4: server tick roll, chance skeletonSpawnRate (0.002) per tick when not peaceful, spawns a skeleton (below 0.5) or a bat (else) at the grave's block centre when fewer than 5 hostile mobs are within 7 blocks on each side and the mob can spawn there; bats are capped too (port rule)",
-    "L4: set_placed_by: username is the held stack's custom name or the placer's name; a creative placer gets a copy of their 36 main stacks (open question O2)"
+    "L4: set_placed_by: username is the held stack's custom name or the placer's name; a creative placer gets a copy of their 36 main stacks (open question O2)",
+    "L4: set_placed_by: username is the held stack's custom name or the placer's name; a creative placer gets a copy of their 36 main stacks (kept: conductor's answer O2)"
    ]
   },
   {
@@ -920,7 +921,22 @@
    "name": "Sleeping Bag",
    "original": "sleepingBag",
    "java": "ItemSleepingBag",
-   "group": "sleep"
+   "group": "sleep",
+   "attributes": [
+    "L1: registered as an iron chest-armour item (armour type 1, render index 2), creative tab from base",
+    "L2: only the chest slot takes it; right click swaps it into the chest and returns any chestplate to the hand",
+    "L3: right click with no chestplate uses the bag up from the hand; with one, the chestplate takes the bag's place in the hand",
+    "L3: right click stores the hotbar index (0-8) in the bag's Slot tag",
+    "L3: the tick after a right click, the sleep checks run: refused -> the bag comes off, the chestplate goes back to the chest",
+    "L3: refusals: oh_no_ground (block under not solid enough, or feet block in the way), tile.bed.noSleep (daytime), tile.bed.notSafe (mob within 8x5x8), no message for no sky",
+    "L4: a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot",
+    "L3: spawn point and exact position are stored before sleeping and restored on waking; the bag never sets a spawn",
+    "L3: sleepers count for the night skip while asleep in the bag",
+    "L4: no bed block is placed; a bed-like block of the mod is the nearest way (see sleep.md, Gap)",
+    "L3: the chest model and texture are drawn on the worn player; other sleeping players in a bag are drawn at height offset 1.7",
+    "L2: the port does not reproduce the vanilla isInBed read (no class patch; see sleep.md, Gap)",
+    "L3: crafting, shaped rows 'cc ' / 'www' / 'ccw' (c carpet, w wool, any colour), 1 bag out"
+   ]
   },
   {
    "id": "paint_brush",
@@ -1504,7 +1520,8 @@
     "L3: restore <player> <file> (3 args): main stacks into slots 0 to 35 by index, overwriting (port: a displaced stack is dropped at the player's feet, policy 1); reply restored_inventory, else cant_restore_player",
     "L3: spawn <file> [main or sub-inventory key] [slot index] (2 to 4 args): drops the chosen stacks at the sender's block; no success reply; errors cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot",
     "L4: tab completion: sub-commands, player names (store, restore arg 2), store files (restore arg 3, spawn arg 2), main plus sub-inventory keys (spawn arg 3); the username is argument 1 for every sub-command except spawn",
-    "L4: open question O1: restore and spawn may be run again and give the same stacks again"
+    "L4: open question O1: restore and spawn may be run again and give the same stacks again",
+    "L4: decided O1: restore and spawn may be run again and give the same stacks again (an operator's command, like /give)"
    ]
   },
   {
@@ -1545,7 +1562,8 @@
     "L3: no grave when the server is client-side, the grave block is missing, the player is a fake player, the drops event is cancelled, the drop list is empty, keepInventory is on, or openblocks:spawn_graves is off: vanilla drops everything",
     "L3: each drop is STORE by default (the API's DELETE and DROP are not ported); STORE stacks go to the grave, DROP stacks drop as vanilla",
     "L4: requiresGraveInInv (default false, creative exempt): one grave block item is taken from the store list or the drops; without one the STORE stacks are lost in the original (port: dropped at the death spot, policy 1)",
-    "L4: the grave is placed one tick later from a callback holding the death position (floored), the stacks (no weak references in the port)"
+    "L4: the grave is placed one tick later from a callback holding the death position (floored), the stacks (no weak references in the port)",
+    "L4: requiresGraveInInv (default false, creative exempt): one grave block item is taken from the store list or the drops; without one the STORE stacks are lost in the original (port: they drop as vanilla drops would, no stack lost)"
    ]
   },
   {
@@ -1559,7 +1577,8 @@
     "L3: contents: Inventory (36 main stacks; grave files hold the loot), Created (ms), Type, PlayerName, PlayerUUID; death and command files add Location (doubles) and SubInventories (empty in the port); grave files add PlayerLocation (ints), Placed, and GraveLocation when placed",
     "L3: armour is never stored; the store is a copy and removes nothing",
     "L4: restore and spawn read a file by its id (the name without inventory- and .dat); a missing file gives an error to the command, a file with no Inventory tag restores nothing and still reports success (the port reports it)",
-    "L4: open question O1: stacks in a store file exist again in the grave, world or player; restore and spawn must take them out of the file (recommended) so each stack exists once"
+    "L4: open question O1: stacks in a store file exist again in the grave, world or player; restore and spawn must take them out of the file (recommended) so each stack exists once",
+    "L4: decided O1: a store file is a copy; restore and spawn leave the file and put the copies into the player or the world (the displaced stack of a restore goes to a free slot or drops at the player's feet)"
    ]
   },
   {
@@ -1718,7 +1737,8 @@
     "L1: on every world load the rule openblocks:spawn_graves is set to true when not already set",
     "L1: openblocks:spawn_graves declared as a boolean game rule, default true, set on each world load when not set (base declares it, death reads it)",
     "L3: keepInventory (minecraft:keep_inventory) on: no grave and no drops; the death dump still runs",
-    "L3: settings: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249, dumpStiffsStuff true"
+    "L3: settings: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249, dumpStiffsStuff true",
+    "L3: settings: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249 (port -58, 313), dumpStiffsStuff true"
    ]
   },
   {
@@ -2121,7 +2141,8 @@
     "L3: polite test: loaded, mineable by the player, and air or replaceable (port: the engine's canBeReplaced: air, grass, water, snow layers; lava is not)",
     "L4: destructiveGraves (default false) adds a second pass: loaded, mineable, hardness 0 or more (bedrock out), no tile entity; any such block is replaced and not dropped",
     "L4: base: with graveBase (default true) and air one below, the cell below becomes dirt; the grave then stands on soil",
-    "L4: no place: the backup file (Placed false) is written and every loot stack is spawned in the world at its own position; with the rule of a lost callback (weak refs) fixed in the port"
+    "L4: no place: the backup file (Placed false) is written and every loot stack is spawned in the world at its own position; with the rule of a lost callback (weak refs) fixed in the port",
+    "L3: the start Y is clamped to minGraveY..maxGraveY (6..249 in the original; -58..313 in the port); cells outside that band are skipped"
    ]
   },
   {

@@ -6,12 +6,18 @@
       "role": "test-smith",
       "step": 2,
       "effort_k": 60,
-      "covers": ["hangglider", "hang_glider"],
+      "covers": [
+        "hangglider",
+        "hang_glider"
+      ],
       "files": [
         "planning/mods/openblocks.contract/hangglider.json",
         "planning/mods/openblocks.contract/hang_glider.json"
       ],
-      "spec": ["hangglider", "hang_glider"],
+      "spec": [
+        "hangglider",
+        "hang_glider"
+      ],
       "java": [
         "ItemHangGlider#func_77659_a",
         "ItemHangGlider#spawnGlider",
@@ -27,12 +33,18 @@
       "role": "test-smith",
       "step": 2,
       "effort_k": 60,
-      "covers": ["hangglider", "hang_glider"],
+      "covers": [
+        "hangglider",
+        "hang_glider"
+      ],
       "files": [
         "planning/mods/openblocks.contract_b/hangglider.json",
         "planning/mods/openblocks.contract_b/hang_glider.json"
       ],
-      "spec": ["hangglider", "hang_glider"],
+      "spec": [
+        "hangglider",
+        "hang_glider"
+      ],
       "java": [
         "ItemHangGlider#func_77659_a",
         "ItemHangGlider#spawnGlider",
@@ -48,13 +60,20 @@
       "role": "domain-builder",
       "step": 3,
       "effort_k": 120,
-      "covers": ["glider_flight"],
-      "files": [
-        "mods/openblocks/src/glider/flight.rs",
-        "mods/openblocks/src/glider/mod.rs"
+      "covers": [
+        "glider_flight"
       ],
-      "spec": ["flight", "hang_glider"],
-      "java": ["EntityHangGlider#func_70071_h_", "EntityHangGlider#fixPositions"],
+      "files": [
+        "mods/openblocks/src/glider/flight.rs"
+      ],
+      "spec": [
+        "flight",
+        "hang_glider"
+      ],
+      "java": [
+        "EntityHangGlider#func_70071_h_",
+        "EntityHangGlider#fixPositions"
+      ],
       "after": [
         "base-scaffold",
         "glider-hangglider-contract-a",
@@ -68,21 +87,27 @@
       "role": "domain-builder",
       "step": 3,
       "effort_k": 120,
-      "covers": ["thermal_lift"],
-      "files": [
-        "mods/openblocks/src/glider/thermal.rs",
-        "mods/openblocks/src/glider/mod.rs"
+      "covers": [
+        "thermal_lift"
       ],
-      "spec": ["thermal lift", "hang_glider"],
-      "java": ["EntityHangGlider#getNoise", "EntityHangGlider#func_70071_h_"],
+      "files": [
+        "mods/openblocks/src/glider/thermal.rs"
+      ],
+      "spec": [
+        "thermal lift",
+        "hang_glider"
+      ],
+      "java": [
+        "EntityHangGlider#getNoise",
+        "EntityHangGlider#func_70071_h_"
+      ],
       "after": [
         "base-scaffold",
         "base-config",
-        "glider-flight",
         "glider-hangglider-contract-a",
         "glider-hangglider-contract-b"
       ],
-      "description": "Pure Rust: the noise value from a two-octave perlin on the world seed (sampled at x/20, z/20, divided by 4; the port's own perlin, reported as a difference from the vanilla one), the strong flag at 0.7, the height envelope (70, 110, 136, bonus 100 and its divisors), the day envelope on time mod 24000, the overworld-only rule, the rain rule (-0.5 in rain biomes, replacing the value, not when strong), and the setting (off gives 0). Unit tests for each envelope at its edges (69, 70, 110, 136, 236, 999, 1000, 11000, 12000), the strong and rain cases, and the setting off. Adds its line to src/glider/mod.rs after flight. Done: cargo test passes for thermal.rs; the level-3 scenarios of thermal_lift pass at their level."
+      "description": "Pure Rust: the noise value from a two-octave perlin on the world seed (sampled at x/20, z/20, divided by 4; the port's own perlin, reported as a difference from the vanilla one), the strong flag at 0.7, the height envelope (70, 110, 136, bonus 100 and its divisors), the day envelope on time mod 24000, the overworld-only rule, the rain rule (-0.5 in rain biomes, replacing the value, not when strong), and the setting (off gives 0). Unit tests for each envelope at its edges (69, 70, 110, 136, 236, 999, 1000, 11000, 12000), the strong and rain cases, and the setting off. Done: cargo test passes for thermal.rs; the level-3 scenarios of thermal_lift pass at their level."
     },
     {
       "key": "glider-vario",
@@ -90,13 +115,16 @@
       "role": "domain-builder",
       "step": 3,
       "effort_k": 120,
-      "covers": ["variometer_sound"],
+      "covers": [
+        "variometer_sound"
+      ],
       "files": [
         "mods/openblocks/src/glider/vario.rs",
-        "mods/openblocks/src/glider/beeper.rs",
-        "mods/openblocks/src/glider/mod.rs"
+        "mods/openblocks/src/glider/beeper.rs"
       ],
-      "spec": ["variometer"],
+      "spec": [
+        "variometer"
+      ],
       "java": [
         "EntityHangGlider#updateVario",
         "Vario#incVolume",
@@ -106,12 +134,10 @@
       ],
       "after": [
         "base-scaffold",
-        "glider-flight",
-        "glider-thermal",
         "glider-hangglider-contract-a",
         "glider-hangglider-contract-b"
       ],
-      "description": "Pure Rust: vario.rs holds the average-to-frequency rule (sink: 300 to 600 Hz, beep rate 0; lift: 600 to 2000 Hz, beep rate 4 to 24), the five-tick window with its divide by 4.0, the volume steps (start 2560, then varioVolume << 8, range 2 to 20 by 2), and the watchdog rule (11 missed wakes of 50 ms). beeper.rs holds the sample rule: 44100 Hz 16-bit mono, 5512-sample buffers, the 50 Hz per buffer glide, the linear sweep within a buffer, the phase kept between buffers, the amplitude max(volume * master, 2), the gate (N = 44100 / rate, none at rate 0). Unit tests for each frequency edge, the window, the volume steps and clamps, the watchdog count, and the gate and the continuous tone. Adds its line to src/glider/mod.rs after flight. Done: cargo test passes for vario.rs and beeper.rs; the level-3 scenarios of variometer_sound pass at their level."
+      "description": "Pure Rust: vario.rs holds the average-to-frequency rule (sink: 300 to 600 Hz, beep rate 0; lift: 600 to 2000 Hz, beep rate 4 to 24), the five-tick window with its divide by 4.0, the volume steps (start 2560, then varioVolume << 8, range 2 to 20 by 2), and the watchdog rule (11 missed wakes of 50 ms). beeper.rs holds the sample rule: 44100 Hz 16-bit mono, 5512-sample buffers, the 50 Hz per buffer glide, the linear sweep within a buffer, the phase kept between buffers, the amplitude max(volume * master, 2), the gate (N = 44100 / rate, none at rate 0). Unit tests for each frequency edge, the window, the volume steps and clamps, the watchdog count, and the gate and the continuous tone. Done: cargo test passes for vario.rs and beeper.rs; the level-3 scenarios of variometer_sound pass at their level."
     },
     {
       "key": "glider-hangglider-content",
@@ -119,14 +145,22 @@
       "role": "content-author",
       "step": 3,
       "effort_k": 40,
-      "covers": ["hangglider"],
+      "covers": [
+        "hangglider"
+      ],
       "files": [
         "mods/openblocks/content/items/hangglider.json",
         "mods/openblocks/content/models/item/hangglider.json",
         "mods/openblocks/content/recipes/hangglider.json"
       ],
-      "spec": ["hangglider", "For base"],
-      "java": ["Config:650-650", "ItemHangGlider:14-19"],
+      "spec": [
+        "hangglider",
+        "For base"
+      ],
+      "java": [
+        "Config:650-650",
+        "ItemHangGlider:14-19"
+      ],
       "after": [
         "base-scaffold",
         "base-content",
@@ -142,13 +176,17 @@
       "role": "domain-builder-pro",
       "step": 3,
       "effort_k": 150,
-      "covers": ["hang_glider"],
+      "covers": [
+        "hang_glider"
+      ],
       "files": [
         "mods/openblocks/src/glider/entity.rs",
-        "mods/openblocks/src/glider/mod.rs",
         "mods/openblocks/hooks/src/glider/entity.rs"
       ],
-      "spec": ["hang_glider", "flight"],
+      "spec": [
+        "hang_glider",
+        "flight"
+      ],
       "java": [
         "EntityHangGlider#fixPositions",
         "EntityHangGlider#func_70071_h_",
@@ -174,12 +212,16 @@
       "role": "domain-builder-pro",
       "step": 3,
       "effort_k": 100,
-      "covers": ["hangglider"],
+      "covers": [
+        "hangglider"
+      ],
       "files": [
         "mods/openblocks/src/glider/item.rs",
         "mods/openblocks/hooks/src/glider/item.rs"
       ],
-      "spec": ["hangglider"],
+      "spec": [
+        "hangglider"
+      ],
       "java": [
         "ItemHangGlider#func_77659_a",
         "ItemHangGlider#despawnGlider",
@@ -199,12 +241,18 @@
       "role": "domain-builder-pro",
       "step": 3,
       "effort_k": 120,
-      "covers": ["variometer_keys", "variometer_sound"],
+      "covers": [
+        "variometer_keys",
+        "variometer_sound"
+      ],
       "files": [
         "mods/openblocks/hooks/src/glider/keys.rs",
         "mods/openblocks/hooks/src/glider/audio.rs"
       ],
-      "spec": ["variometer", "variometer keys"],
+      "spec": [
+        "variometer",
+        "variometer keys"
+      ],
       "java": [
         "KeyInputHandler#setup",
         "KeyInputHandler#onKeyInput",
@@ -225,14 +273,21 @@
       "role": "domain-builder-pro",
       "step": 3,
       "effort_k": 150,
-      "covers": ["hang_glider_render", "glider_pose"],
+      "covers": [
+        "hang_glider_render",
+        "glider_pose"
+      ],
       "files": [
         "mods/openblocks/src/glider/render.rs",
         "mods/openblocks/hooks/src/glider/render.rs",
         "mods/openblocks/hooks/src/glider/pose.rs",
         "mods/openblocks/hooks/src/glider/hand.rs"
       ],
-      "spec": ["hang glider render", "glider pose", "hand item (the hang glider in the hand)"],
+      "spec": [
+        "hang glider render",
+        "glider pose",
+        "hand item (the hang glider in the hand)"
+      ],
       "java": [
         "EntityHangGliderRenderer#func_76986_a",
         "EntityHangGliderRenderer#interpolateRotation",

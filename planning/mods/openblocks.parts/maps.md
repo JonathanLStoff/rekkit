@@ -56,7 +56,7 @@ Map materials used here (base's, see `## For base`): `map_memory` (empty map rec
 
 ### projector (hologram: `HeightMapRenderer`)
 - Client only. One cache entry per map id (`MapRenderData`), created on first draw and never removed. The entry rebuilds when the record object changes (identity hash differs from the last drawn object).
-- Build: for layer 0 (terrain) then layer 1 (liquid), each pixel with colour id not 0: its height h (0 to 255, unsigned) selects a plane `levels[h]` (a 64 x 64 int array, allocated on first use); the pixel gets the MapColor's RGB with alpha `layer.alpha << 24`. Terrain alpha -1 is opaque; liquid alpha -128 gives 0x80 alpha. Where terrain and liquid both sit on the same height and pixel, the liquid (layer 1) wins.
+- Build: for layer 0 (terrain) then layer 1 (liquid), each pixel with colour id not 0: its height h (the port: 0 to 319 in 16 bits; the Java: an unsigned byte) selects a plane `levels[h]` (a 64 x 64 int array, allocated on first use); the pixel gets the MapColor's RGB with alpha `layer.alpha << 24`. Terrain alpha -1 is opaque; liquid alpha -128 gives 0x80 alpha. Where terrain and liquid both sit on the same height and pixel, the liquid (layer 1) wins.
 - One plane per height that has any pixel: an XZ quad from (0, h/64, 0) to (1, h/64, 1) (`PLANE_HEIGHT` 0.015625 per height unit). A height of 255 is 3.98 blocks up. Texture: one 64 x 64 cell of a `DynamicTextureAtlas` per plane (`atlas` cell size 64); pixel column = map X, pixel row = map Y (the cell's U runs with world x, V with world z). The atlas capacity is not checked (the number of planes can reach 256).
 - The display list is compiled once per rebuild (GL list, `GL_COMPILE`, lighting off, culling off, blending on, white vertex colour). Draw: bind the atlas and call the list.
 - Placement in the projector: the map is drawn at local y + 1.0 (translate 0,1,0) in pass 1 and later, inside the block's rotation (90 degrees x rotation, about Y) and its 0.5 centring.
@@ -86,10 +86,10 @@ Map materials used here (base's, see `## For base`): `map_memory` (empty map rec
 ### The map record (`HeightMapData`, the world's saved data)
 - Saved as one world data entry named `height_map_<id>` (`getMapName`). The id comes from the world's unique id counter for `height_map` (`createNewMap`).
 - Fields: `layers` (an array; 2 after `resetMap`, 0 right after `createNewMap`), `dimension` (int), `centerX` and `centerZ` (ints, chunk aligned: `x >> 4 << 4`), `scale` (a byte, 0 to 4).
-- Layer: `alpha` (a byte: -1 for the terrain, -128 for the liquid), `heightMap` (byte[4096], 0 to 255 unsigned), `colorMap` (byte[4096], a MapColor id 0 to 61; 0 means nothing there).
+- Layer: `alpha` (a byte: -1 for the terrain, -128 for the liquid), `heightMap` (the Java: byte[4096], 0 to 255 unsigned; the port: 4096 heights of 16 bits, 0 to 319), `colorMap` (byte[4096], a MapColor id 0 to 61; 0 means nothing there).
 - Pixel index = 64 x row + column: row = map Y (world z direction), column = map X (world x direction).
 - NBT: `Dimension`, `CenterX`, `CenterZ`, `Scale`, `Layers` (a list of compounds: `Alpha`, `Height` and `Color` as byte arrays).
-- Stream (network): int dimension, int centerX, int centerZ, byte scale, VLI layer count, then per layer: byte alpha, 4096 height bytes, 4096 colour bytes. One layer is 8193 bytes; two layers with the 13-byte header and the count is 16,400 bytes raw (sent compressed; the compressed size is not checked).
+- Stream (network): int dimension, int centerX, int centerZ, byte scale, VLI layer count, then per layer: byte alpha, 4096 heights, 4096 colour bytes. In the Java one layer is 8193 bytes and a map 16,400 raw; in the port, with 16-bit heights, 12,289 and 24,592 (sent compressed; the compressed size is not checked).
 - Record states: VALID (a real record, `isValid` true); STUB (the client's placeholder after a request, `isValid` false, `isEmpty` false); EMPTY (no record: the shared `HeightMapData.EMPTY`, `isEmpty` true); INVALID (a negative id: the shared `HeightMapData.INVALID`, `isValid` false, `isEmpty` false).
 
 ### Map size and scale (all numbers)
@@ -105,13 +105,13 @@ Map materials used here (base's, see `## For base`): `map_memory` (empty map rec
 - `createJobs(bits)`: the chunks of the map in order (chunk x outer, chunk z inner), bit number i = chunk index. Every chunk whose bit is not set becomes a job, with its pixel corner (mapMinX, mapMinY).
 - Job choice (`doNextChunk`): all jobs are sorted by squared distance to the cartographer's (x, z); the first job whose chunk exists in the world (`chunk exists`) is mapped (the chunk is then loaded with `provideChunk`). When no chunk exists, nothing happens. The distance uses the cartographer's block coordinates against chunk coordinates (see Hazards).
 - Mapping one chunk (`ChunkJob.mapChunk`): for each pixel of the chunk (pixelsPerChunk squared), the `BlockCount.average` of the blocks under the pixel (2^s by 2^s columns, from the chunk's block corner), then `colorMap` and `heightMap` are written for the terrain layer (ground) and the liquid layer, and the record is marked dirty.
-- Column scan (`BlockCount.average`), for each column of the pixel, from y 255 down to 0:
+- Column scan (`BlockCount.average`), for each column of the pixel, from the world's top (the Java: y 255) down to its bottom (a height below 0 is kept as 0):
   - A block is valid when it is not air, its material's MapColor id is not 0, and it is not in the map blacklist (`Config.mapBlacklist`, default `Natura:Cloud`; entries `mod:block`, read on first use; a bad entry logs a warning, a missing block is a warning, reconfig clears the cache).
   - Ground: the first valid non-liquid block from the top. Its y is the height, its colour is its MapColor (from the block's metadata at that y).
   - Liquid: the first valid liquid block from the top, recorded only when it is above the ground (the scan stops at the ground). With no ground the scan runs to y 0.
   - Ground colour: the most common colour among the pixel's columns (ties go to the lower colour id). Ground height: the sum of the ground heights divided by the column count (2^s squared, integer division); columns with no ground add 0 but count.
   - Liquid colour: only when more than half of the columns (count > 2^s squared / 2) have liquid: the most common liquid colour; liquid height: the sum of the liquid heights over those columns divided by their count. Otherwise the liquid colour and height stay 0.
-- Heights are stored as bytes (the cast of an int 0 to 255).
+- Heights: 16 bits in the port, below 0 as 0 (the Java casts to a byte).
 - Speed: one chunk per cartographer job (see the cartographer). Cost per chunk is not measured.
 
 ### The manager (`MapDataManager`, server and client)

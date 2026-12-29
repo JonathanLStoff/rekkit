@@ -1,6 +1,6 @@
 # OpenBlocks: group `sleep` (part sleep)
 
-One item, the sleeping bag (`sleepingBag`), and the asm patch that lets a player sleep in it. No block, no tile entity, no screen, no entity. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack). Java paths under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`. Registry: `OpenBlocks.java` 578-579 (`@RegisterItem(name = "sleepingBag", unlocalizedName = "sleepingbag", textureName = "sleepingbag")`). Id in the port: `sleepingbag` (lowercase of the registry name; the unlocalized name is the same word). Display name: from the jar's lang file, copied by `base-content` (not checked here).
+One item, the sleeping bag (`sleepingBag`), and the asm patch that lets a player sleep in it. No block, no tile entity, no screen, no entity. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack). Java paths under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`. Registry: `OpenBlocks.java` 578-579 (`@RegisterItem(name = "sleepingBag", unlocalizedName = "sleepingbag", textureName = "sleepingbag")`). Id in the port: `sleeping_bag` (the merged outline's id; the registry name lowercased, with the underscore the outline uses). Display name: from the jar's lang file, copied by `base-content` (not checked here).
 
 ## Engine features already found
 
@@ -13,7 +13,7 @@ One item, the sleeping bag (`sleepingBag`), and the asm patch that lets a player
 
 ## Items
 
-### sleepingbag (class `ItemSleepingBag`, extends `ItemArmor`)
+### sleeping_bag (class `ItemSleepingBag`, extends `ItemArmor`)
 
 - Constructor (51-54): `ArmorMaterial.IRON`, render index 2, armour type 1 (chest). Creative tab `OpenBlocks.tabOpenBlocks` (base's). Stack size 1 (an armour item). Durability: the iron chest value of the material, not checked here. Whether the bag takes damage while worn (vanilla armour damage): not checked.
 - Only the chest slot: `isValidArmor` (86-88) is true for armour type 1 only.
