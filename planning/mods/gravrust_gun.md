@@ -272,8 +272,9 @@ None open. Decided by the conductor:
 - Q3. `fail` and `gravigun.stop` stay silent, as the original; `fail` is shipped unused.
 - Q4. The distance pull obeys the same lists and hardness rule as a near pick up.
 - Q5. With fuel on, creative and `keepInventory` players use the gun free.
-- Q6. Chest-type is chests, trapped chests and ender chests, by tag.
-- Glass is plain glass only, by tag.
+- Q6. Chest-type is chests, trapped chests and ender chests, by tag; also copper chests and shulker boxes (the user, 2026-12-29).
+- Newer blocks that are no solid full cube (the user, 2026-12-29): slime, honey, copper grates, mangrove roots and cakes with a candle are lifted and pulled, frosted and brittle ice only lifted, like ice. Trial spawners, vaults and chorus flowers stay refused.
+- Glass is plain, stained and tinted glass, by `#minecraft:impermeable`; panes stay refused (the user, 2026-12-29).
 - An unrolled chest that cannot be placed rolls its loot before it spills.
 - Opening a screen ends a pull.
 - Lightning also changes a gun in the off hand.
@@ -342,9 +343,9 @@ Tags (ours, a pack may extend them):
 
 | Tag | Holds |
 |---|---|
-| `gravrust_gun:chest_type` | chest, trapped chest, ender chest (decided) |
-| `gravrust_gun:grabable_shapes` | glass (plain only, decided), glowstone, cake, TNT, ice, the spawner (a normal cube in 1.4.7, not solid render today), `#minecraft:slabs`, `#minecraft:anvil` |
-| `gravrust_gun:pullable_shapes` | glass, glowstone, cake, TNT, the spawner: the distance pull's shorter list |
+| `gravrust_gun:chest_type` | chest, trapped chest, ender chest, `#minecraft:copper_chests`, `#minecraft:shulker_boxes` (decided) |
+| `gravrust_gun:grabable_shapes` | glass, also stained and tinted (`#minecraft:impermeable`, decided), glowstone, cake, TNT, ice, the spawner (a normal cube in 1.4.7, not solid render today), `#minecraft:slabs`, `#minecraft:anvil`; slime, honey, copper grates, mangrove roots, `#minecraft:candle_cakes`, frosted and brittle ice (decided) |
+| `gravrust_gun:pullable_shapes` | the same glass, glowstone, cake, TNT, the spawner, slime, honey, copper grates, mangrove roots, `#minecraft:candle_cakes`: the distance pull's shorter list |
 | `gravrust_gun:cannot_grab` | empty, for other mods |
 
 ### Picking up
