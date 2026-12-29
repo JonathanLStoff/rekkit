@@ -175,11 +175,13 @@ def sure_drops(loot: dict) -> list[str]:
     """The items a loot table always drops: plain item entries in pools with no conditions."""
     drops = []
     for pool in loot.get("pools", []):
-        if pool.get("conditions"):
+        if pool.get("conditions") or pool.get("condition"):
             continue
         for entry in pool.get("entries", []):
-            if entry.get("type") == "minecraft:item" and "name" in entry and not entry.get("conditions"):
-                if not any("random_chance" in json.dumps(f) or "looting" in json.dumps(f) for f in entry.get("functions", [])):
+            if entry.get("type") == "minecraft:item" and "name" in entry and not (entry.get("conditions") or entry.get("condition")):
+                changes = entry.get("functions") or entry.get("modifier") or []  # the name since 26.1
+                changes = json.dumps(changes)
+                if not re.search(r'random_chance|looting|"min": (0|-)', changes):
                     drops.append(entry["name"])
     return drops
 
@@ -284,7 +286,9 @@ def entity_steps(spec: dict, plot_index: int) -> list[dict]:
         tag = {"entity": e["id"]}
         key = f"{spec['id']}_entity_{e['name']}"
         living = not NOT_LIVING.match(e["template"] or "")
-        nbt = "{NoAI:1b,PersistenceRequired:1b,Silent:1b}" if living else "{NoGravity:1b}"
+        # Without the effect an undead mob burns to death in the noon sun before its attributes are read.
+        nbt = ("{NoAI:1b,PersistenceRequired:1b,Silent:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,"
+               "show_particles:0b}]}") if living else "{NoGravity:1b}"
         at = (ox + 0.5, y, oz + 0.5)
         part = patch("11_entity_patch", ox - 3, oz - 4, ox + 3, oz + 3, y, height=5)
         part += [tp("11_entity_stand", ox + 0.5, y, oz - 3.5), wait("11_entity_settle", 5),
@@ -1244,10 +1248,12 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
         return ctl("click-at", left + a["at"][0], top + a["at"][1], *(["right"] if a.get("right") else []))
     if cmd == "c_tick_step":
         def clock():
-            return number_in(ctl("command", "time query gametime")[1], rf"{NUMBER}\D*$")
+            # The server's own clock. `time query` would write in the chat, and says nothing with command feedback off.
+            told = ctl("simulation")[1].get("game_time")
+            return told if told is not None else number_in(ctl("command", "time query gametime")[1], rf"{NUMBER}\D*$")
         start, ticks = clock(), int(a["command"].split()[-1])
         code, reply = ctl("command", a["command"])
-        if start is None or "error" in reply or "tepping" not in str(reply.get("chat")):
+        if start is None or "error" in reply or reply.get("chat") and "tepping" not in str(reply["chat"]):
             return code, reply  # not frozen, or a game that does not tell its time: as a plain command
         seen, moved = start, time.time()
         while (now := clock()) is None or now < start + ticks:
