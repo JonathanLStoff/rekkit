@@ -201,7 +201,7 @@ fn tooltip_line(data: &HashMap<String, String>) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::Value;
+    use ::serde_json::Value;
 
     const MODEL: &str =
         include_str!("../../../../content/assets/thaumrust_3/items/essentia_phial.json");
@@ -215,7 +215,7 @@ mod tests {
     }
 
     fn json(text: &str) -> Value {
-        serde_json::from_str(text).expect("valid JSON")
+        ::serde_json::from_str(text).expect("valid JSON")
     }
 
     #[test]

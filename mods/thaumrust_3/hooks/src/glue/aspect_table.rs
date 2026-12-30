@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 
+use ::serde_json::{Value, json};
 use mod_api::*;
-use serde_json::{Value, json};
 use tc::aspects::objects_mods;
 use tc::aspects::table::{AspectTable, Facts};
 use tc::net::{TableParts, table_messages};
@@ -97,7 +97,7 @@ impl ServerReloadListener for Loader {
             };
             match table.load(bytes) {
                 Ok(()) => {
-                    rows.extend(serde_json::from_slice::<Vec<Value>>(bytes).unwrap_or_default());
+                    rows.extend(::serde_json::from_slice::<Vec<Value>>(bytes).unwrap_or_default());
                 }
                 Err(why) => {
                     log::error!("thaumrust_3: item_aspects file {id} is left out: {why}");

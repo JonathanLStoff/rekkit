@@ -6,8 +6,7 @@ const VIS: u32 = 0xFFC5_3AFF;
 
 pub const FOLIAGE: &str = "thaumrust_3:greatwood_leaves";
 
-pub const FIXED: [(&str, &[u32]); 61] = [
-    ("thaumrust_3:silverwood_leaves", &[0xFF88_99AA]),
+pub const FIXED: [(&str, &[u32]); 60] = [
     ("thaumrust_3:tallow_candle", &[0xFFF0_F0F0]),
     ("thaumrust_3:orange_tallow_candle", &[0xFFEB_8844]),
     ("thaumrust_3:magenta_tallow_candle", &[0xFFC3_54CD]),

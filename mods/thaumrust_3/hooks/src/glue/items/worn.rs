@@ -228,7 +228,7 @@ mod tests {
 
     fn haste_adds(attribute: &str, level: u32) -> f64 {
         let file = include_str!("../../../../content/data/thaumrust_3/enchantment/haste.json");
-        let file: serde_json::Value = serde_json::from_str(file).unwrap();
+        let file: ::serde_json::Value = ::serde_json::from_str(file).unwrap();
         let effects = file["effects"]["minecraft:attributes"].as_array().unwrap();
         let effect = effects.iter().find(|e| e["attribute"] == attribute);
         let amount = &effect.unwrap()["amount"];
@@ -261,7 +261,7 @@ mod tests {
         let item = include_str!(
             "../../../../content/data/thaumrust_3/horizon/item/boots_of_the_traveller.json"
         );
-        let item: serde_json::Value = serde_json::from_str(item).unwrap();
+        let item: ::serde_json::Value = ::serde_json::from_str(item).unwrap();
         let parts = &item["components"];
         assert_eq!(item["rarity"], "rare");
         assert_eq!(parts["minecraft:enchantable"]["value"], 25);

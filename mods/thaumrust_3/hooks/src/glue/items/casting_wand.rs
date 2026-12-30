@@ -562,7 +562,7 @@ mod tests {
     #[test]
     fn a_boiling_crucible_crafts_or_spills_when_sneaking() {
         let text = r#"{"heat":151,"full":true,"water_mb":1000}"#;
-        let mut hot: Crucible = serde_json::from_str(text).unwrap();
+        let mut hot: Crucible = ::serde_json::from_str(text).unwrap();
         assert!(hot.is_boiling());
         assert_eq!(crucible_work(&hot, false), None);
         hot.add(Aspect::Metal, 8);

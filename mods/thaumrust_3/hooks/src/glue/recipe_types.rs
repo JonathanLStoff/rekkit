@@ -1,5 +1,6 @@
 use std::sync::{Arc, RwLock};
 
+use ::serde_json::Value;
 use mod_api::*;
 use tc::recipes::book::{RecipeBook, TYPES};
 
@@ -34,10 +35,17 @@ fn cached(cache: &Cache, host: &dyn Host) -> Arc<RecipeBook> {
     book
 }
 
+pub fn own_json(file: &impl ToString) -> Value {
+    ::serde_json::from_str(&file.to_string()).unwrap_or_default()
+}
+
 fn load(host: &dyn Host) -> RecipeBook {
     let kinds = TYPES.map(|kind| host.recipes_of_type(kind));
     let recipes = kinds.iter().flat_map(|recipes| recipes.iter());
-    let (book, refused) = RecipeBook::load(recipes.map(|recipe| (&*recipe.id, &*recipe.json)));
+    let files: Vec<(&str, Value)> = recipes
+        .map(|recipe| (&*recipe.id, own_json(&*recipe.json)))
+        .collect();
+    let (book, refused) = RecipeBook::load(files.iter().map(|(id, file)| (*id, file)));
     for (id, why) in refused {
         log::error!("thaumrust_3: recipe {id} is left out: {why}");
     }

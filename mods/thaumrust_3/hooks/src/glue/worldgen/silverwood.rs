@@ -148,13 +148,13 @@ impl FeatureType for Silverwood {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::Value;
+    use ::serde_json::Value;
     use tc::aura::node::NodeType;
     use tc::worldgen::biomes::trees_generate;
 
     macro_rules! data {
         ($path:literal) => {
-            serde_json::from_str::<Value>(include_str!(concat!(
+            ::serde_json::from_str::<Value>(include_str!(concat!(
                 "../../../../content/data/thaumrust_3/",
                 $path
             )))

@@ -71,7 +71,7 @@ fn workbench_page(page: &mut PageDraw<'_>, key: &str) {
     let Some(recipe) = Workbench::find(key, page.cycle, by_id) else {
         return;
     };
-    let Some(shown) = Workbench::read(&recipe.json) else {
+    let Some(shown) = Workbench::read(&recipe_types::own_json(&*recipe.json)) else {
         return;
     };
     page.heading(shown.title);

@@ -1,7 +1,7 @@
 use std::sync::{Arc, PoisonError, RwLock};
 
+use ::serde_json::{Map, Value};
 use mod_api::*;
-use serde_json::{Map, Value};
 use tc::aspects::bonus::{self, Gear, with_bonus};
 use tc::aspects::derive::{Game, Input, ItemAspects, Kind, Recipe as Source, Recipes};
 use tc::aspects::list::AspectList;
@@ -114,6 +114,7 @@ fn items_of(host: &dyn Host, tag: &str) -> Vec<String> {
 
 fn by_hand(host: &dyn Host, recipe: &Recipe) -> Option<Source> {
     let result = recipe.results.first()?;
+    let file = recipe_types::own_json(&*recipe.json);
     Some(Source {
         kind: Kind::Crafting,
         output: result.item().id(host),
@@ -121,7 +122,7 @@ fn by_hand(host: &dyn Host, recipe: &Recipe) -> Option<Source> {
         ingredients: recipe
             .ingredients
             .iter()
-            .map(|ingredient| taken(ingredient, &recipe.json))
+            .map(|ingredient| taken(ingredient, &file))
             .collect(),
         cost: 0,
         aspects: AspectList::new(),
@@ -232,7 +233,7 @@ fn inputs(wanted: &grid::Ingredient, items_of: &dyn Fn(&str) -> Vec<String>) -> 
 fn components(tags: &grid::Tags) -> Value {
     let mut components = Map::new();
     for (name, text) in tags {
-        let value = serde_json::from_str(text).unwrap_or(Value::Null);
+        let value = ::serde_json::from_str(text).unwrap_or(Value::Null);
         let entry = name
             .strip_prefix(CUSTOM_DATA)
             .and_then(|rest| rest.strip_prefix('/'));
@@ -342,7 +343,7 @@ fn harvest_level(tool: &Value, durability: i32) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
+    use ::serde_json::json;
     use tc::aspects::aspect::Aspect::{self, *};
 
     struct NoGame;

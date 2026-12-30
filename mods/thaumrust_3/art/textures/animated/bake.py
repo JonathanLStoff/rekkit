@@ -1,13 +1,12 @@
-"""Makes Thaumcraft 3's six animated sprites (ClientProxy:220-225).
+"""Makes ThaumRust 3's four glowing sprites.
 
     py -3 mods/thaumrust_3/art/textures/animated/bake.py
 
 Each is written over the still sprite, where the models and renderers look for it.
 
-Three are the original's own frames, copied. Three were computed every tick; they are
-run here with the original's formula, its random numbers drawn from a table that repeats
-every FRAMES ticks. Under a repeating input the simulation settles into a repeating
-state, so the last frame leads into the first exactly as any frame leads into the next.
+The shapes are our own. Their light comes from a simulation whose random numbers are drawn
+from a table that repeats every FRAMES ticks. Under a repeating input it settles into a
+repeating state, so the last frame leads into the first exactly as any frame leads into the next.
 """
 import json
 import math
@@ -17,7 +16,6 @@ from pathlib import Path
 from PIL import Image
 
 MOD = Path(__file__).resolve().parents[3]
-SRC = MOD.parents[1] / "assets/extracted/thaumrust_3/thaumcraft/resources"
 OUT = MOD / "content/assets/thaumrust_3/textures"
 SIZE = 16
 FRAMES = 128
@@ -28,11 +26,49 @@ def write_meta(name, frametime):
     (OUT / f"{name}.png.mcmeta").write_text(json.dumps(meta, indent=2) + "\n", newline="\n")
 
 
-def mask(sheet, index):
-    """The pixels the original animates: those fully opaque in the still sprite."""
-    x, y = index % 16 * SIZE, index // 16 * SIZE
-    tile = Image.open(SRC / sheet).convert("RGBA").crop((x, y, x + SIZE, y + SIZE))
-    return [a == 255 for a in tile.getchannel("A").tobytes()]
+# Our own veins in the infused stone, clear of its edges; 9 is brightest.
+VEINS = """
+................
+................
+...4......4.....
+...5......5.....
+....6....57.....
+.4..695..8964...
+..575.76.6..54..
+.4.....587....4.
+........6.......
+...4....75......
+..595..6..5.....
+.4..6586...684..
+....4.4....5964.
+...4........5.5.
+...........4....
+................
+"""
+# Our own liquid in the essentia phial, inside the glass of art/textures/item/essentia_phial.pixels.
+LIQUID = """
+................
+................
+................
+................
+................
+................
+................
+................
+......8898......
+......7887......
+......8776......
+......7876......
+......6765......
+................
+................
+................
+"""
+
+
+def facets(rows):
+    """How bright each pixel may get, 0 to 1; nothing where the stone shows."""
+    return [None if c == "." else int(c) / 9 for c in "".join(rows.split())]
 
 
 def settle(step, state):
@@ -119,17 +155,16 @@ def bake(name, frames, shown, alpha):
     write_meta(name, 1)
 
 
+def drawn(name, frames, rows):
+    """One of our own shapes, its light rising and falling with the simulation but never going out."""
+    most = facets(rows)
+    lit = [[(0.55 + 0.45 * v) * (m or 0) for v, m in zip(frame, most)] for frame in frames]
+    bake(name, lit, [m is not None for m in most], lambda v: 255)
+
+
 def main():
-    for source, name, delay in (
-        ("at_fluxgoo.png", "block/flux_goo_all", 1),
-        ("at_thaumometer.png", "item/thaumometer_needle", 1),
-        ("at_candle.png", "block/tallow_candle", 2),
-    ):
-        # Written anew, not copied: at_thaumometer.png is interlaced, which our tools do not read.
-        Image.open(SRC / source).convert("RGBA").save(OUT / f"{name}.png", optimize=True)
-        write_meta(name, delay)
-    bake("item/essentia_phial_overlay", potion(177), mask("ss_core.png", 177), lambda v: 0 if v < 0.5 else 127)
-    bake("block/infused_stone_overlay", lava(22), mask("ss_world.png", 22), lambda v: 255)
+    drawn("item/essentia_phial_overlay", potion(177), LIQUID)
+    drawn("block/infused_stone_overlay", lava(22), VEINS)
     bake("block/jar_liquid", lava(18), [True] * (SIZE * SIZE), lambda v: 255)
     bake("block/arcane_glow", lava(18), [True] * (SIZE * SIZE), lambda v: 255)
 

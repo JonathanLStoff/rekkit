@@ -1,9 +1,9 @@
 use crate::glue::blocks::thaumonomicon_map;
 use crate::glue::tooltip::GREY;
 use crate::glue::{config, net, research};
+use ::serde_json::{Value, json};
 use mod_api::text::TextStyle;
 use mod_api::*;
-use serde_json::{Value, json};
 use tc::items::research_items::{
     CHEAT_SHEET, CHEAT_SHEET_LINE, DISCOVERY, LEARN_SOUND, NOT_UNDERSTOOD, NOTES, PAGE_SOUND,
     THAUMONOMICON, TOOLS, Use, overlay_colour, right_click, teaches_all, tooltip, use_ink,
@@ -76,7 +76,7 @@ fn from_data(data: &Compound) -> Option<Note> {
         "progress": field("progress"),
         "failed": field("failed"),
     });
-    serde_json::from_value(note).ok()
+    ::serde_json::from_value(note).ok()
 }
 
 fn bytes(value: &Value) -> Vec<u8> {
@@ -85,7 +85,7 @@ fn bytes(value: &Value) -> Vec<u8> {
 }
 
 fn to_tag(note: &Note) -> Option<Tag> {
-    let saved = serde_json::to_value(note).ok()?;
+    let saved = ::serde_json::to_value(note).ok()?;
     let progress = note.counts().iter().map(|&(_, count)| count).collect();
     let fields: Compound = [
         ("project".into(), Tag::String(note.key().into())),

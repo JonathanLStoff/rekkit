@@ -393,7 +393,7 @@ fn click_hint() -> Text {
 mod tests {
     use super::*;
     use crate::glue::named_item::resolve;
-    use serde_json::Value;
+    use ::serde_json::Value;
     use std::collections::HashMap;
     use std::path::{Path, PathBuf};
     use tc::recipes::book::{RecipeBook, TYPES};
@@ -404,7 +404,7 @@ mod tests {
     }
 
     fn json(path: &Path) -> Value {
-        serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+        ::serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
     }
 
     fn shipped_recipes(dir: &Path, id: &str, found: &mut HashMap<String, Value>) {

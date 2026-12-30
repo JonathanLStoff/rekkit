@@ -325,6 +325,10 @@ art:
 	$(PYTHON) scripts/art.py --mod $(MOD) $(ARGS)
 	$(if $(wildcard mods/$(MOD)/art/gui.json),$(PYTHON) scripts/gui_art.py --mod $(MOD) $(ARGS),)
 
+art-image:
+	$(if $(MOD),,$(error Usage: make art-image MOD=<id> [ONLY=<regex>] [ARGS="--print | --sheet | --accept"]))
+	$(PYTHON) scripts/art_image.py --mod $(MOD) $(if $(ONLY),--only "$(ONLY)",) $(ARGS)
+
 play:
 	$(PYTHON) scripts/play.py $(if $(MOD),--mod "$(MOD)",) $(ARGS)
 
@@ -463,6 +467,8 @@ make token-audit [SAMPLES=s0-start,s3a-full] [N=2] [MODEL=<agy model>]
                       Token-audit samples on agy, compared with the baseline (planning/token_audit/)
 make art MOD=<id>     mods/<id>/art/*.svg|*.pixels -> PNGs at the original size and palette
                       mods/<id>/art/gui.json -> its screens, each drawn from its slots and bars
+make art-image MOD=<id> [ONLY=<regex>] [ARGS="--print|--sheet|--accept"]
+                      New textures from the shared prompts in planning/art-prompts/ (agy images, cleaned to size)
 make check-mods MOD=<id> COMPLETE=1
                       Also fail on any asset Minecraft 26.4.1 needs that the mod lacks
 make play [MOD=<id>]  Open Horizon in a window with the mod (default: all mods) and a showcase world

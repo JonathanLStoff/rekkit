@@ -81,7 +81,7 @@ pub fn register(r: &mut dyn Registrar) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::Value;
+    use ::serde_json::Value;
     use std::collections::BTreeMap;
 
     fn files() -> BTreeMap<String, Value> {
@@ -95,7 +95,7 @@ mod tests {
         paths
             .filter_map(|path| {
                 let text = std::fs::read_to_string(&path).unwrap();
-                let file: Value = serde_json::from_str(&text).unwrap();
+                let file: Value = ::serde_json::from_str(&text).unwrap();
                 let name = path.file_stem().unwrap().to_str().unwrap();
                 file.get("attributes")?;
                 Some((format!("thaumrust_3:{name}"), file))
