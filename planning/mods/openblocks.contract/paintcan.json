@@ -1,0 +1,399 @@
+{
+  "id": "paintcan",
+  "name": "Paint Can",
+  "original": "paintcan",
+  "java": "BlockPaintCan (renderPass 0 body, 1 lid): material rock, hardness 0.0 (set by the constructor), FOUR_DIRECTIONS with ENTITY_ANGLE placement, not opaque, pick-block suppressed. Textures are fixed per world side (not turned by facing): north = paintcan_side (front), south = paintcan_front (back), east = paintcan_right, west = paintcan_left, up = paintcan_top, down = paintcan_bottom. Pass 0 draws every side but the top in white (16777215); pass 1 draws only the up side in the block's colour (TileEntityPaintCan.color), so the lid is tinted. TileEntityPaintCan: color and amount are StoreOnDrop; no tick. Right-click on the server with a paint brush held and amount > 0: the brush takes the colour, its damage is set to 0, amount -1, sound game.neutral.swim.splash (0.1, 1.2); at amount <= 0, checked on every right-click, the block drops a bucket and is removed. No GUI. Item: ItemPaintCan (ItemOpenBlock of the block): max stack 1, max damage 30. NBT color (int) and amount (int); no tag reads 0. Damage shown = 30 - amount, durability for display 1 - amount / 30. Tooltip #RRGGBB of the colour. The item's sprite is the lid (paintcan_top).",
+  "shape": [
+    4,
+    0,
+    4,
+    11.2,
+    11,
+    12
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "top": "openblocks/textures/blocks/paintcan_top.png",
+    "bottom": "openblocks/textures/blocks/paintcan_bottom.png",
+    "front": "openblocks/textures/blocks/paintcan_side.png",
+    "back": "openblocks/textures/blocks/paintcan_front.png",
+    "left": "openblocks/textures/blocks/paintcan_left.png",
+    "right": "openblocks/textures/blocks/paintcan_right.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0.0,
+  "sprite": "openblocks/textures/blocks/paintcan_top.png",
+  "max_stack": 1,
+  "durability": 30,
+  "use": "placed like a block on the side clicked (ENTITY_ANGLE: it turns to the player); its colour and amount go to the placed block. Its lid takes the colour, the sides stay white. Right-click with a paint brush held takes the colour from the can (see the block); an empty can (amount 0) goes at the next click. Sounds: game.neutral.swim.splash (0.1, 1.2) when the brush takes colour; a person listens.",
+  "scenarios": [
+    {
+      "name": "paint can placed in four directions by setblock and by a player",
+      "for": [
+        "paintcan"
+      ],
+      "level": 1,
+      "covers": [
+        "registered, not opaque, hardness 0.0, rock material, placeable with entity angle in four directions"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=east]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=west]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "hold": "openblocks:paintcan[custom_data={color:255,amount:30}]"
+        },
+        {
+          "use": "openblocks:paintcan[custom_data={color:255,amount:30}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "paintcan.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "color\\W+255\\b"
+        }
+      ]
+    },
+    {
+      "name": "paint can lid takes the colour, the sides stay white",
+      "for": [
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "model is a can: sides and bottom in white, the top (lid) in the colour, faces east right, west left, north back, south front, up top, down bottom"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680,amount:30}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "photo": "red"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:65280,amount:30}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_photo": {
+            "name": "green",
+            "diff_from": "red"
+          }
+        }
+      ]
+    },
+    {
+      "name": "paint brush takes the can's colour, the can loses a unit each time, and the empty can goes at the next click",
+      "for": [
+        "paintcan",
+        "paint_brush"
+      ],
+      "level": 3,
+      "covers": [
+        "right click with a paint brush in hand, amount above 0: the brush takes the can's colour and resets its damage, the can loses one unit; at 0 the can becomes a bucket and goes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:65280,amount:2}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[damage=5]"
+        },
+        {
+          "use": "openblocks:paint_brush[damage=5]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "color[^0-9]+65280"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "damage[^0-9]+0\\b"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "amount\\W+1\\b"
+          ]
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:65280}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "amount\\W+0\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "paintcan"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,distance=..6] Item"
+          ],
+          "expect": "minecraft:bucket"
+        }
+      ]
+    },
+    {
+      "name": "empty paint can goes at the next right click, with no screen",
+      "for": [
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "right click with an empty can (amount 0) removes it at the next click, no GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,amount:0}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,distance=..6] Item"
+          ],
+          "expect": "minecraft:bucket"
+        }
+      ]
+    },
+    {
+      "name": "paint can item has max stack 1 and shows damage 30 minus its amount",
+      "for": [
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "item max stack 1, durability 30, damage shown = 30 - amount; tooltip shows the colour as #RRGGBB"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:paintcan[custom_data={color:255,amount:12}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 18"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "max_stack_size[^0-9]+1\\b"
+        }
+      ]
+    }
+  ]
+}

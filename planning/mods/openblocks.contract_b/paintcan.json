@@ -1,0 +1,136 @@
+{
+  "id": "paintcan",
+  "name": "Paint Can",
+  "original": "paintcan",
+  "java": "BlockPaintCan (renderPass 0 body, 1 lid): material rock, hardness 0.0 (set by the constructor), FOUR_DIRECTIONS with ENTITY_ANGLE placement, not opaque, pick-block suppressed. Textures are fixed per world side (not turned by facing): north = paintcan_side (front), south = paintcan_front (back), east = paintcan_right, west = paintcan_left, up = paintcan_top, down = paintcan_bottom. Pass 0 draws every side but the top in white (16777215); pass 1 draws only the up side in the block's colour (TileEntityPaintCan.color), so the lid is tinted. TileEntityPaintCan: color and amount are StoreOnDrop; no tick. Right-click on the server with a paint brush held and amount > 0: the brush takes the colour, its damage is set to 0, amount -1, sound game.neutral.swim.splash (0.1, 1.2); at amount <= 0, checked on every right-click, the block drops a bucket and is removed. No GUI. Item: ItemPaintCan (ItemOpenBlock of the block): max stack 1, max damage 30. NBT color (int) and amount (int); no tag reads 0. Damage shown = 30 - amount, durability for display 1 - amount / 30. Tooltip #RRGGBB of the colour. The item's sprite is the lid (paintcan_top).",
+  "shape": [
+    4,
+    0,
+    4,
+    11.2,
+    11,
+    12
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "top": "openblocks/textures/blocks/paintcan_top.png",
+    "bottom": "openblocks/textures/blocks/paintcan_bottom.png",
+    "front": "openblocks/textures/blocks/paintcan_side.png",
+    "back": "openblocks/textures/blocks/paintcan_front.png",
+    "left": "openblocks/textures/blocks/paintcan_left.png",
+    "right": "openblocks/textures/blocks/paintcan_right.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0.0,
+  "sprite": "openblocks/textures/blocks/paintcan_top.png",
+  "max_stack": 1,
+  "durability": 30,
+  "use": "placed like a block on the side clicked (ENTITY_ANGLE: it turns to the player); its colour and amount go to the placed block. Its lid takes the colour, the sides stay white. Right-click with a paint brush held takes the colour from the can (see the block); an empty can (amount 0) goes at the next click. Sounds: game.neutral.swim.splash (0.1, 1.2) when the brush takes colour; a person listens.",
+  "scenarios": [
+    {
+      "name": "paint can drops the item with its colour and amount when broken",
+      "for": [
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "colour and amount are kept on the item (one id, colour and amount as item components); the placed block drops that item"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,amount:20}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,distance=..3] Item"
+          ],
+          "expect": "paintcan[\\s\\S]*color[^0-9]+255[\\s\\S]*amount[^0-9]+20\\b"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "paint can keeps its colour and amount through a chunk reload",
+      "for": [
+        "paintcan"
+      ],
+      "level": 5,
+      "covers": [
+        "colour and amount are kept on the item (one id, colour and amount as item components); the placed block drops that item"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,amount:12}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "amount\\W+12\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "color\\W+255\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}
