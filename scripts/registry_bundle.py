@@ -635,6 +635,55 @@ def _capture_creative_inventory_shots(ctl, mod_id: str, raw_dir: Path, max_shots
     return shots
 
 
+def _discover_mod_items(mod_dir: Path, mod_id: str) -> list[str]:
+    """Return sorted `<mod_id>:<item>` IDs declared in content/data/<mod_id>/horizon/item/*.json or content/assets/<mod_id>/items/*.json."""
+    found: set[str] = set()
+    for rel in (
+        Path("content") / "data" / mod_id / "horizon" / "item",
+        Path("content") / "assets" / mod_id / "items",
+    ):
+        d = mod_dir / rel
+        if d.is_dir():
+            for p in d.rglob("*.json"):
+                if p.is_file():
+                    found.add(f"{mod_id}:{p.relative_to(d).with_suffix('').as_posix()}")
+    return sorted(found)
+
+
+def _capture_player_inventory_fallback(
+    ctl,
+    items: list[str],
+    raw_dir: Path,
+    max_shots: int,
+) -> list[Path]:
+    """Give up to 36 mod items per page into the player's inventory and capture the in-game inventory screen."""
+    shots: list[Path] = []
+    if not items or max_shots <= 0:
+        return shots
+    chunk_size = 36
+    for page_idx, start in enumerate(range(0, len(items), chunk_size), start=1):
+        if len(shots) >= max_shots:
+            break
+        batch = items[start : start + chunk_size]
+        ctl("close", timeout=15)
+        ctl("command", "clear @p", timeout=30)
+        for item_id in batch:
+            ctl("command", f"give @p {item_id} 1", timeout=30)
+        ctl("command", "gamemode survival @p", timeout=30)
+        ctl("wait", 4)
+        ctl("key", "e", "tap")
+        ctl("wait", 6)
+        ctl("scroll-at", 2, 2, 0)
+        ctl("wait", 2)
+        out_png = raw_dir / f"inventory_items_{page_idx}.png"
+        scode, sreply = ctl("screenshot", out_png, timeout=60)
+        if not scode and "error" not in sreply and out_png.is_file():
+            shots.append(out_png)
+        ctl("close", timeout=15)
+        ctl("command", "gamemode creative @p", timeout=30)
+    return shots
+
+
 def capture_in_game_screenshots(
     mod_dir: Path,
     mod_id: str,
@@ -644,10 +693,11 @@ def capture_in_game_screenshots(
     resources_override: str | None,
     windowed: bool = False,
 ) -> tuple[list[Path], str]:
-    """Launch Horizon with the mod, place every block on a showcase platform, and capture screenshots."""
+    """Launch Horizon with the mod, place blocks on an in-world showcase platform, and capture in-game inventory shots for items."""
     blocks = _discover_mod_blocks(mod_dir, mod_id)
-    if not blocks:
-        return [], "mod declares no blocks"
+    items = _discover_mod_items(mod_dir, mod_id)
+    if not blocks and not items:
+        return [], "mod declares no blocks or items"
 
     bins = _find_bins_for_mod(mod_id, bin_dir_override)
     if not bins:
@@ -707,7 +757,7 @@ def capture_in_game_screenshots(
     if not windowed:
         launch_args.append("--offscreen")
 
-    print(f"[{mod_id}] Launching Horizon ({bins.name}) to capture {len(blocks)} block(s)...")
+    print(f"[{mod_id}] Launching Horizon ({bins.name}) to capture {len(blocks)} block(s) and {len(items)} item(s)...")
     code, reply = ctl(*launch_args, timeout=300)
     if code or "error" in reply:
         return [], f"failed to launch Horizon: {reply.get('error') or reply}"
@@ -729,97 +779,105 @@ def capture_in_game_screenshots(
             if "<--[HERE]" in json.dumps(reply):
                 return [], f"the game cannot read {cmd_text!r}: {reply.get('chat')}"
 
-        # Lay out all blocks in a clean 2D grid at y=100 with 2-block spacing
-        n = len(blocks)
-        cols = min(max(4, math.ceil(math.sqrt(n * 1.4))), 12)
-        rows = math.ceil(n / cols)
-        spacing = 2
-        base_y = 100
-        max_x = (cols - 1) * spacing
-        max_z = (rows - 1) * spacing
-        pad = 2
+        hud_hidden = False
+        if blocks:
+            # Lay out all blocks in a clean 2D grid at y=100 with 2-block spacing
+            n = len(blocks)
+            cols = min(max(4, math.ceil(math.sqrt(n * 1.4))), 12)
+            rows = math.ceil(n / cols)
+            spacing = 2
+            base_y = 100
+            max_x = (cols - 1) * spacing
+            max_z = (rows - 1) * spacing
+            pad = 2
 
-        # Teleport player near the showcase first so chunks around the platform are loaded
-        center_x = max_x / 2.0 + 0.5
-        center_z = max_z / 2.0 + 0.5
-        ctl("tp", center_x, base_y + 1, -pad - 2)
-        ctl("wait", 10)
+            # Teleport player near the showcase first so chunks around the platform are loaded
+            center_x = max_x / 2.0 + 0.5
+            center_z = max_z / 2.0 + 0.5
+            ctl("tp", center_x, base_y + 1, -pad - 2)
+            ctl("wait", 10)
 
-        # Clear sky space and build a clean smooth stone showcase platform
-        _fill_chunked(ctl, -pad, base_y, -pad, max_x + pad, base_y + 16, max_z + pad, "minecraft:air")
-        _fill_chunked(ctl, -pad, base_y - 1, -pad, max_x + pad, base_y - 1, max_z + pad, "minecraft:smooth_stone")
-        # Subtle border around the showcase platform
-        ctl("command", f"fill {-pad} {base_y - 1} {-pad} {max_x + pad} {base_y - 1} {-pad} minecraft:polished_andesite")
-        ctl("command", f"fill {-pad} {base_y - 1} {max_z + pad} {max_x + pad} {base_y - 1} {max_z + pad} minecraft:polished_andesite")
-        ctl("command", f"fill {-pad} {base_y - 1} {-pad} {-pad} {base_y - 1} {max_z + pad} minecraft:polished_andesite")
-        ctl("command", f"fill {max_x + pad} {base_y - 1} {-pad} {max_x + pad} {base_y - 1} {max_z + pad} minecraft:polished_andesite")
+            # Clear sky space and build a clean smooth stone showcase platform
+            _fill_chunked(ctl, -pad, base_y, -pad, max_x + pad, base_y + 16, max_z + pad, "minecraft:air")
+            _fill_chunked(ctl, -pad, base_y - 1, -pad, max_x + pad, base_y - 1, max_z + pad, "minecraft:smooth_stone")
+            # Subtle border around the showcase platform
+            ctl("command", f"fill {-pad} {base_y - 1} {-pad} {max_x + pad} {base_y - 1} {-pad} minecraft:polished_andesite")
+            ctl("command", f"fill {-pad} {base_y - 1} {max_z + pad} {max_x + pad} {base_y - 1} {max_z + pad} minecraft:polished_andesite")
+            ctl("command", f"fill {-pad} {base_y - 1} {-pad} {-pad} {base_y - 1} {max_z + pad} minecraft:polished_andesite")
+            ctl("command", f"fill {max_x + pad} {base_y - 1} {-pad} {max_x + pad} {base_y - 1} {max_z + pad} minecraft:polished_andesite")
 
-        for idx, block_id in enumerate(blocks):
-            r, c = divmod(idx, cols)
-            bx = c * spacing
-            bz = r * spacing
-            ctl("command", f"setblock {bx} {base_y} {bz} {block_id} replace", timeout=30)
+            for idx, block_id in enumerate(blocks):
+                r, c = divmod(idx, cols)
+                bx = c * spacing
+                bz = r * spacing
+                ctl("command", f"setblock {bx} {base_y} {bz} {block_id} replace", timeout=30)
 
-        # Hide HUD and wait for all block meshes to finish uploading
-        ctl("key", "f1", "tap")
-        ctl("wait", 20)
+            # Hide HUD and wait for all block meshes to finish uploading
+            ctl("key", "f1", "tap")
+            hud_hidden = True
+            ctl("wait", 20)
 
-        span = max(max_x + 2, max_z + 2, 6)
-        dist = max(6.0, span * 0.72)
-        height = max(4.5, span * 0.42)
+            span = max(max_x + 2, max_z + 2, 6)
+            dist = max(6.0, span * 0.72)
+            height = max(4.5, span * 0.42)
 
-        # Reserve up to 3 slots (of SHOT_MAX_COUNT=8) for creative inventory item shots
-        world_budget = max(2, SHOT_MAX_COUNT - 3)
-        shots_plan: list[tuple[str, tuple[float, float, float], tuple[float, float, float]]] = [
-            (
-                "01_overview_front",
-                (center_x - dist * 0.65, base_y + height, center_z - dist * 0.85),
-                (center_x, base_y + 0.5, center_z),
-            ),
-            (
-                "02_overview_back",
-                (center_x + dist * 0.65, base_y + height, center_z + dist * 0.85),
-                (center_x, base_y + 0.5, center_z),
-            ),
-        ]
+            # Reserve up to 3 slots (of SHOT_MAX_COUNT=8) for in-game inventory item shots
+            world_budget = max(2, SHOT_MAX_COUNT - 3)
+            shots_plan: list[tuple[str, tuple[float, float, float], tuple[float, float, float]]] = [
+                (
+                    "01_overview_front",
+                    (center_x - dist * 0.65, base_y + height, center_z - dist * 0.85),
+                    (center_x, base_y + 0.5, center_z),
+                ),
+                (
+                    "02_overview_back",
+                    (center_x + dist * 0.65, base_y + height, center_z + dist * 0.85),
+                    (center_x, base_y + 0.5, center_z),
+                ),
+            ]
 
-        # Add close-up section shots so every block is clearly visible up close
-        rows_per_section = max(3, math.ceil(rows / max(1, world_budget - len(shots_plan))))
-        sec_idx = 0
-        for r0 in range(0, rows, rows_per_section):
-            if len(shots_plan) >= world_budget:
-                break
-            r1 = min(rows - 1, r0 + rows_per_section - 1)
-            sec_idx += 1
-            sec_z = ((r0 + r1) / 2.0) * spacing + 0.5
-            sec_span = max(max_x + 2, (r1 - r0 + 1) * spacing + 2, 6)
-            sec_dist = max(5.5, sec_span * 0.68)
-            sec_h = max(3.8, sec_span * 0.38)
-            shots_plan.append((
-                f"{len(shots_plan) + 1:02d}_blocks_section_{sec_idx}",
-                (center_x - sec_dist * 0.35, base_y + sec_h, sec_z - sec_dist * 0.88),
-                (center_x, base_y + 0.5, sec_z),
-            ))
+            # Add close-up section shots so every block is clearly visible up close
+            rows_per_section = max(3, math.ceil(rows / max(1, world_budget - len(shots_plan))))
+            sec_idx = 0
+            for r0 in range(0, rows, rows_per_section):
+                if len(shots_plan) >= world_budget:
+                    break
+                r1 = min(rows - 1, r0 + rows_per_section - 1)
+                sec_idx += 1
+                sec_z = ((r0 + r1) / 2.0) * spacing + 0.5
+                sec_span = max(max_x + 2, (r1 - r0 + 1) * spacing + 2, 6)
+                sec_dist = max(5.5, sec_span * 0.68)
+                sec_h = max(3.8, sec_span * 0.38)
+                shots_plan.append((
+                    f"{len(shots_plan) + 1:02d}_blocks_section_{sec_idx}",
+                    (center_x - sec_dist * 0.35, base_y + sec_h, sec_z - sec_dist * 0.88),
+                    (center_x, base_y + 0.5, sec_z),
+                ))
 
-        for shot_name, cam_pos, target_pos in shots_plan[:world_budget]:
-            cx, cy, cz = cam_pos
-            tx, ty, tz = target_pos
-            yaw, pitch = _camera_angles(cx, cy, cz, tx, ty, tz)
-            ctl("tp", tx, base_y + 1, max(-pad - 2, tz - 6))
-            ctl("camera", "pose", f"{cx:.2f}", f"{cy:.2f}", f"{cz:.2f}", f"{yaw:.2f}", f"{pitch:.2f}", "--fov", "65")
-            ctl("wait", 8)
-            out_png = raw_dir / f"{shot_name}.png"
-            scode, sreply = ctl("screenshot", out_png, timeout=60)
-            if not scode and "error" not in sreply and out_png.is_file():
-                captured.append(out_png)
+            for shot_name, cam_pos, target_pos in shots_plan[:world_budget]:
+                cx, cy, cz = cam_pos
+                tx, ty, tz = target_pos
+                yaw, pitch = _camera_angles(cx, cy, cz, tx, ty, tz)
+                ctl("tp", tx, base_y + 1, max(-pad - 2, tz - 6))
+                ctl("camera", "pose", f"{cx:.2f}", f"{cy:.2f}", f"{cz:.2f}", f"{yaw:.2f}", f"{pitch:.2f}", "--fov", "65")
+                ctl("wait", 8)
+                out_png = raw_dir / f"{shot_name}.png"
+                scode, sreply = ctl("screenshot", out_png, timeout=60)
+                if not scode and "error" not in sreply and out_png.is_file():
+                    captured.append(out_png)
+        else:
+            ctl("wait", 15)
 
-        # Capture creative inventory tab(s) showing all items of this mod
+        # Capture in-game creative tab(s) showing all items of this mod; fall back to player inventory screen if items live in vanilla tabs
         inv_budget = SHOT_MAX_COUNT - len(captured)
         if inv_budget > 0:
-            # Keep the overview camera behind the open inventory and restore HUD visibility
-            ctl("key", "f1", "tap")
-            ctl("wait", 3)
-            captured.extend(_capture_creative_inventory_shots(ctl, mod_id, raw_dir, inv_budget))
+            if hud_hidden:
+                ctl("key", "f1", "tap")
+                ctl("wait", 3)
+            inv_shots = _capture_creative_inventory_shots(ctl, mod_id, raw_dir, inv_budget)
+            if not inv_shots and items:
+                inv_shots = _capture_player_inventory_fallback(ctl, items, raw_dir, inv_budget)
+            captured.extend(inv_shots)
     finally:
         ctl("close", timeout=15)
         ctl("camera", "off", timeout=15)
@@ -827,7 +885,7 @@ def capture_in_game_screenshots(
 
     if not captured:
         return [], "Horizon launched but no screenshots were written"
-    return captured, f"captured in-game in Horizon ({len(blocks)} blocks + creative inventory across {len(captured)} shot(s))"
+    return captured, f"captured in-game in Horizon ({len(blocks)} blocks, {len(items)} items across {len(captured)} shot(s))"
 
 
 def collect_screenshots(
@@ -893,12 +951,7 @@ def collect_screenshots(
         except OSError:
             continue
 
-    if not saved:
-        sheet = make_showcase_sheet(mod_dir, mod_id, mod_name, summary, shots_dir / "01_texture_showcase")
-        if sheet:
-            saved.append(f"screenshots/{sheet.name}")
-            source_note = "auto-generated texture showcase fallback (no in-game capture available)"
-    return saved, source_note or "none"
+    return saved, source_note or "none (in-game capture required — 2D sprite sheet fallback disabled)"
 
 
 def bundle_mod(
