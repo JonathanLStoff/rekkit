@@ -20,7 +20,7 @@ Numbers are from the Java unless marked "not checked". Vanilla 1.7.10 names are 
 - Jump (`onJump`): the side that runs the jump applies multiplier m = base + min(sqrt(fall distance), cap) to the velocity: horizontal x 5m, vertical x m (the velocity the player already has: standing still, horizontal is 0). The stored boost is removed on the jump. Each side moves its own player.
 - Attack (`onDamage`, server, `LivingAttackEvent`): only an `EntityPlayerMP` victim, and the damage type name is `arrow`, `player` or `mob`. The pieces tried are chestplate (index 2), helmet (3), leggings (1), in random order (shuffled each hit). The first piece with the enchantment and enough gunpowder: one durability off it, gunpowder taken, one blast at the victim with the armour blast power (1.0 / 2.0 / 4.0). At most one blast per hit. Boots are not in this list.
 - Recursion guard: the blast's damage type is not in the list (`explosion`, `explosion.player` are not checked, but they are not `arrow`, `player` or `mob`), so a blast cannot trigger another blast.
-- Hazard: the blast hurts the wearer at its centre (nothing excludes them in the Java; vanilla blast damage).
+- The blast does not hurt its wearer: line 49 hands them to the explosion as its source entity, which a vanilla blast leaves out. The port passes the wearer as the source too.
 
 ### Last Stand enchantment (EnchantmentLastStand, LastStandEnchantmentsHandler)
 - Class `openblocks.enchantments.EnchantmentLastStand`; id 212 (`lastStandEnchantmentId`, above 0 enables it). Config.java:842-845.
@@ -211,7 +211,7 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 - Snowballs (200) and creepers (15) per trigger: a player's own delay limits them; there is no server-wide cap (conductor's answer). A forced check skips the delay, so at most one prank per player and tick check.
 - Luck overflow with `/luck` wraps in the Java; the port clamps.
 - Explosive's jump: no key is pressed or held, so none can stick (conductor's answer).
-- The armour blast hurts the wearer (no exclusion in the Java).
+- The armour blast does not hurt the wearer: they are its source entity (line 49).
 - Last Stand: an invalid formula text is not checked (the evaluator's behaviour).
 - Skyblock: the cap follows the build top (`level_height`); the dimension flags are the Java's own (the Nether and the End).
 
