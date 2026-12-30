@@ -1,0 +1,784 @@
+{
+  "id": "target",
+  "name": "Target",
+  "java": "BlockTarget (TileEntityTarget, TileEntityTargetRenderer, ModelTarget)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    1.6,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/models/target.png"
+  },
+  "gui": null,
+  "energy": null,
+  "use": "No right-click action; a player places it on a block's top face. Enabling plays openblocks:target.open and disabling plays openblocks:target.close, both at volume 0.5 and pitch 1.0, at the block; the sound is for a person to listen to.",
+  "scenarios": [
+    {
+      "name": "placed on a block's top face by a player, turned to the player",
+      "level": 1,
+      "covers": [
+        "sits on top of a solid block, FOUR_DIRECTIONS rotation; a 1 by 1 by 0.1 board when powered, a flat 1 by 0.1 by 1 plate when not; the model's board turns 0 or -90 degrees"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:target",
+          "count": 1
+        },
+        {
+          "use": "openblocks:target",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "target.*facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "enabled exactly when powered, from placement and from a neighbour change",
+      "level": 3,
+      "covers": [
+        "enabled exactly when powered (neighbour changes and placement); the enable sends openblocks:target.open, the disable openblocks:target.close, volume 0.5"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "active\\W+0"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "active\\W+1"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "active\\W+0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arrow at the bullseye gives strength 15",
+      "level": 3,
+      "covers": [
+        "an arrow that enters the board counts on its second collision in a row; strength 15 - min(15, floor(distance * 32)) from the bullseye, 0 at 0.47 blocks or more"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0,
+            1.55,
+            -1.0
+          ],
+          "nbt": "{NoGravity:1b,Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arrow 0.30 blocks from the bullseye gives strength 6, not 5 (floor, not round)",
+      "level": 3,
+      "covers": [
+        "an arrow that enters the board counts on its second collision in a row; strength 15 - min(15, floor(distance * 32)) from the bullseye, 0 at 0.47 blocks or more"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0.3,
+            1.55,
+            -1.0
+          ],
+          "nbt": "{NoGravity:1b,Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+6\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arrow 0.46 blocks from the bullseye gives strength 1",
+      "level": 3,
+      "covers": [
+        "an arrow that enters the board counts on its second collision in a row; strength 15 - min(15, floor(distance * 32)) from the bullseye, 0 at 0.47 blocks or more"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0.46,
+            1.55,
+            -1.0
+          ],
+          "nbt": "{NoGravity:1b,Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+1\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arrow 0.47 blocks from the bullseye gives strength 0 (the hit still lands, see 0.46)",
+      "level": 3,
+      "covers": [
+        "an arrow that enters the board counts on its second collision in a row; strength 15 - min(15, floor(distance * 32)) from the bullseye, 0 at 0.47 blocks or more"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0.47,
+            1.55,
+            -1.0
+          ],
+          "nbt": "{NoGravity:1b,Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an arrow that crosses the board in one collision does not score",
+      "level": 3,
+      "covers": [
+        "an arrow that enters the board counts on its second collision in a row; strength 15 - min(15, floor(distance * 32)) from the bullseye, 0 at 0.47 blocks or more"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            -1.0,
+            1.55,
+            0.0
+          ],
+          "nbt": "{NoGravity:1b,Motion:[1.0d,0.0d,0.0d]}"
+        },
+        {
+          "wait": 6
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "strength holds for 10 ticks after a hit on all three open sides, then drops to 0",
+      "level": 3,
+      "covers": [
+        "strength is weak and strong power on all sides for 10 ticks after a hit, then 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0,
+            1.55,
+            -1.0
+          ],
+          "nbt": "{NoGravity:1b,Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a target hit lights a neighbouring lamp for 10 ticks",
+      "level": 4,
+      "covers": [
+        "a target hit powers a neighbouring redstone lamp for its 10 ticks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0,
+            1.55,
+            -1.0
+          ],
+          "nbt": "{NoGravity:1b,Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "wait": 6
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp.*lit[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arrows stuck in the board drop as arrow items when it closes",
+      "level": 3,
+      "covers": [
+        "arrows stuck in the target drop as items when it closes (the fake player collects them first; a failed collision drops an arrow item)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0,
+            1.55,
+            0
+          ],
+          "nbt": "{NoGravity:1b,inGround:1b,pickup:1b}"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:arrow",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:arrow",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        }
+      ]
+    }
+  ],
+  "not_vanilla": "A different block of the same name: a board that folds up and down by redstone, stands only while enabled, has its own model and scores an arrow by its distance from the bullseye; the game's target is a plain cube."
+}

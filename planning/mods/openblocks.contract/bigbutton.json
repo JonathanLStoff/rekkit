@@ -1,0 +1,148 @@
+{
+  "id": "bigbutton",
+  "name": "Big Button",
+  "java": "BlockBigButton (TileEntityBigButton, ContainerBigButton, GuiBigButton)",
+  "shape": [1, 1, 0, 15, 15, 2],
+  "facing": "horizontal",
+  "faces": {"all": "openblocks/textures/blocks/bigbutton.png"},
+  "gui": {
+    "size": [176, 142],
+    "title": "Big Button",
+    "slots": [[80, 23]],
+    "gauges": []
+  },
+  "energy": null,
+  "use": "Right-click presses it for getTickTime() ticks (its one slot's stack count, 1 when empty). Click sounds: random.click at volume 0.3 and pitch 0.6 on press, pitch 0.5 on release, at the block; the sound is for a person to listen to. Sneak + right-click opens its one-slot screen (canOpenGui is false).",
+  "scenarios": [
+    {
+      "name": "placed on a solid wall face by a player, turned to the wall",
+      "level": 1,
+      "covers": ["placed on a wall face (SURFACE placement, FOUR_DIRECTIONS rotation), only where the wall behind is solid; not opaque, not a cube; box 0.0625 to 0.9375 wide, 0.125 deep raised and 0.0625 pressed"],
+      "steps": [
+        {"setblock": [0, 0, 1, "minecraft:stone"]},
+        {"give": "openblocks:bigbutton", "count": 1},
+        {"use": "openblocks:bigbutton", "on": [0, 0, 1]},
+        {"wait": 2},
+        {"expect_block": [0, 0, 0, "bigbutton.*facing[^a-z]+north"]}
+      ]
+    },
+    {
+      "name": "not placed on a wall that is not solid, placed on a solid one",
+      "level": 1,
+      "covers": ["placed on a wall face (SURFACE placement, FOUR_DIRECTIONS rotation), only where the wall behind is solid; not opaque, not a cube; box 0.0625 to 0.9375 wide, 0.125 deep raised and 0.0625 pressed"],
+      "steps": [
+        {"setblock": [0, 0, 1, "minecraft:iron_bars"]},
+        {"setblock": [2, 0, 1, "minecraft:stone"]},
+        {"give": "openblocks:bigbutton", "count": 2},
+        {"use": "openblocks:bigbutton", "on": [0, 0, 1]},
+        {"wait": 2},
+        {"expect_block": [0, 0, 0, "minecraft:air"]},
+        {"use": "openblocks:bigbutton", "on": [2, 0, 1]},
+        {"wait": 2},
+        {"expect_block": [2, 0, 0, "bigbutton"]}
+      ]
+    },
+    {
+      "name": "a press holds for the slot's stack count of ticks (8): pressed at 6, released by 12",
+      "level": 3,
+      "covers": ["right-click presses it for getTickTime() ticks (its one slot's stack count, 1 when empty; a 0 count must hold 1 tick, see the bug note); click sounds random.click 0.3 at 0.6 and 0.5"],
+      "steps": [
+        {"setblock": [-1, 0, 0, "minecraft:stone"]},
+        {"setblock": [-1, 1, 0, "minecraft:redstone_wire"]},
+        {"setblock": [0, 1, 1, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bigbutton[facing=north]"]},
+        {"insert": [0, 1, 0, "minecraft:cobblestone", 8]},
+        {"wait": 2},
+        {"interact": [0, 1, 0]},
+        {"wait": 6},
+        {"expect_block": [-1, 1, 0, "redstone_wire.*power[^a-z0-9]+15\\b"]},
+        {"wait": 6},
+        {"expect_block": [-1, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]}
+      ]
+    },
+    {
+      "name": "an empty slot holds the press for 1 tick, not 0",
+      "level": 3,
+      "covers": ["right-click presses it for getTickTime() ticks (its one slot's stack count, 1 when empty; a 0 count must hold 1 tick, see the bug note); click sounds random.click 0.3 at 0.6 and 0.5"],
+      "steps": [
+        {"setblock": [-1, 0, 0, "minecraft:stone"]},
+        {"setblock": [-1, 1, 0, "minecraft:redstone_wire"]},
+        {"setblock": [0, 1, 1, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bigbutton[facing=north]"]},
+        {"wait": 2},
+        {"command": "tick freeze"},
+        {"interact": [0, 1, 0]},
+        {"expect_block": [-1, 1, 0, "redstone_wire.*power[^a-z0-9]+15\\b"]},
+        {"command": "tick step 1"},
+        {"wait": 3},
+        {"expect_block": [-1, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]},
+        {"command": "tick unfreeze"}
+      ]
+    },
+    {
+      "name": "weak power 15 on each open side while pressed, 0 after release",
+      "level": 3,
+      "covers": ["weak power 15 on every side while pressed; strong power 15 only on the wall side"],
+      "steps": [
+        {"setblock": [-1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 0, -1, "minecraft:stone"]},
+        {"setblock": [-1, 1, 0, "minecraft:redstone_wire"]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_wire"]},
+        {"setblock": [0, 1, -1, "minecraft:redstone_wire"]},
+        {"setblock": [0, 1, 1, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bigbutton[facing=north]"]},
+        {"insert": [0, 1, 0, "minecraft:cobblestone", 8]},
+        {"wait": 2},
+        {"interact": [0, 1, 0]},
+        {"wait": 6},
+        {"expect_block": [-1, 1, 0, "redstone_wire.*power[^a-z0-9]+15\\b"]},
+        {"expect_block": [1, 1, 0, "redstone_wire.*power[^a-z0-9]+15\\b"]},
+        {"expect_block": [0, 1, -1, "redstone_wire.*power[^a-z0-9]+15\\b"]},
+        {"wait": 6},
+        {"expect_block": [-1, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]},
+        {"expect_block": [1, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]},
+        {"expect_block": [0, 1, -1, "redstone_wire.*power[^a-z0-9]+0\\b"]}
+      ]
+    },
+    {
+      "name": "sneak and right-click opens the one-slot screen with the slot's contents",
+      "level": 3,
+      "covers": ["sneak + right-click opens the screen (canOpenGui is false, so the screen opens only through sneak)"],
+      "steps": [
+        {"setblock": [0, 1, 1, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bigbutton[facing=north]"]},
+        {"insert": [0, 1, 0, "minecraft:cobblestone", 3]},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"interact": [0, 1, 0]},
+        {"wait": 5},
+        {"key": "shift", "action": "up"},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"expect_slot": [300, "minecraft:cobblestone", "==3"]},
+        {"ctl": ["close"]}
+      ]
+    },
+    {
+      "name": "a press lights the lamp it is attached to and the wire beside it",
+      "level": 4,
+      "covers": ["powers the block it is attached to and the wire beside it through bluewire while pressed"],
+      "steps": [
+        {"setblock": [0, 1, 1, "minecraft:redstone_lamp"]},
+        {"setblock": [-1, 0, 0, "minecraft:stone"]},
+        {"setblock": [-1, 1, 0, "minecraft:redstone_wire"]},
+        {"setblock": [0, 1, 0, "openblocks:bigbutton[facing=north]"]},
+        {"insert": [0, 1, 0, "minecraft:cobblestone", 8]},
+        {"wait": 2},
+        {"expect_block": [0, 1, 1, "redstone_lamp.*lit[^a-z]+false"]},
+        {"interact": [0, 1, 0]},
+        {"wait": 4},
+        {"expect_block": [0, 1, 1, "redstone_lamp.*lit[^a-z]+true"]},
+        {"expect_block": [-1, 1, 0, "redstone_wire.*power[^a-z0-9]+15\\b"]},
+        {"wait": 8},
+        {"expect_block": [0, 1, 1, "redstone_lamp.*lit[^a-z]+false"]},
+        {"expect_block": [-1, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]}
+      ]
+    }
+  ]
+}
