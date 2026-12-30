@@ -210,6 +210,9 @@ def part(spec, plot_index=0):
             def say(stage, cmd_text, _step=step):
                 return {**_step, "stage": stage, "cmd": "command", "args": {"command": cmd_text}}
             if st == "10_scenario_reset" and text == "gamemode creative":
+                # No platform is there yet: on a busy computer survival can last long enough for a deadly fall.
+                # The reset clears the effects right after.
+                out.append(say("10_scenario_land", "effect give @s minecraft:resistance 30 255 true"))
                 out.append(say("10_scenario_land", "gamemode survival"))
             if text.startswith("gamemode "):
                 mode = text.split()[1]
