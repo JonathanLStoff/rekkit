@@ -1,0 +1,154 @@
+{
+  "type": "item",
+  "id": "scoop",
+  "java": "ItemScoop",
+  "sprite": "forestry/textures/items/scoop.png",
+  "max_stack": 1,
+  "durability": 10,
+  "use": null,
+  "scenarios": [
+    {
+      "for": [
+        "scoop"
+      ],
+      "name": "a scoop takes a hive's bees (2)",
+      "level": 2,
+      "covers": [
+        "harvests beehives (scoop level 0) and drops their bees"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:beehive_forest"
+          ]
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:scoop"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "forestry:bee_princess_ge",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "scoop"
+      ],
+      "name": "a scoop has 10 uses (2)",
+      "level": 2,
+      "covers": [
+        "durability 10, efficiency 4.0"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:beehive_forest"
+          ]
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:scoop[damage=9]"
+        },
+        {
+          "expect_item": [
+            "forestry:scoop",
+            "==1"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "forestry:scoop",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "scoop"
+      ],
+      "name": "a used scoop stays used (5)",
+      "level": 5,
+      "covers": [
+        "durability persists"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{Items:[{Slot:0b,id:\"forestry:scoop\",count:1,components:{\"minecraft:damage\":7}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "damage\"?\\s*:\\s*7"
+          ]
+        }
+      ]
+    }
+  ]
+}

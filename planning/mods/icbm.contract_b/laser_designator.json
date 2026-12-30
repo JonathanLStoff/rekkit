@@ -1,0 +1,676 @@
+{
+  "id": "laser_designator",
+  "name": "laserDesignator",
+  "java": "icbm.zhapin.dianqi.ItLeiSheZhiBiao",
+  "sprite": "icbm/textures/items.png#6",
+  "max_stack": 1,
+  "durability": 100,
+  "use": "right-click a launcher to take its frequency; right-click in air within 400 blocks calls an air strike",
+  "attributes": [
+    "L1: item laser_designator (ItemID9 3908), icon 6",
+    "L2: sets the missile target (IItemFrequency)",
+    "L4: crafted as rcp-laser-designator",
+    "L2: right-click a launcher sets the designator frequency to the launcher's frequency",
+    "L2: right-click in air within 400 blocks calls an air strike on the hit block with all launchers of the same frequency in a 200-block box",
+    "L3: strike timer: 5 s countdown (20 ticks each message), then one launch every 40 ticks",
+    "L4: hides the holder from radar scans (implements IItemFrequency)",
+    "L5: saves frequency and strike state in NBT"
+  ],
+  "scenarios": [
+    {
+      "name": "laser_designator: the item exists, one to a slot",
+      "for": [
+        "laser_designator"
+      ],
+      "level": 1,
+      "covers": [
+        "item laser_designator (ItemID9 3908), icon 6"
+      ],
+      "steps": [
+        {
+          "give": "icbm:laser_designator",
+          "count": 2
+        },
+        {
+          "expect_item": [
+            "icbm:laser_designator",
+            "==2"
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "icbm:laser_designator",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "laser designator: right-click on a launcher takes its frequency",
+      "for": [
+        "laser_designator"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click a launcher sets the designator frequency to the launcher's frequency"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:launcher_control_panel_t1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{frequency:7}}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "icbm:laser_designator[custom_data={joules:60000.0d}]",
+          "count": 1
+        },
+        {
+          "use": "icbm:laser_designator",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Laser designator frequency Set: 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "f",
+            "regex": "frequency: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$f == 7"
+        }
+      ]
+    },
+    {
+      "name": "laser designator: crafted from radar gun, elite circuit and remote",
+      "for": [
+        "laser_designator"
+      ],
+      "level": 4,
+      "covers": [
+        "crafted as rcp-laser-designator"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "icbm:radar_gun",
+          "count": 1
+        },
+        {
+          "give": "icbm:remote_detonator",
+          "count": 1
+        },
+        {
+          "give": "inrustrialcraft_2:advanced_circuit",
+          "count": 1
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 305
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 309
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "icbm:laser_designator",
+            "==1"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "laser designator: an air strike targets and launches the matching launcher",
+      "for": [
+        "laser_designator"
+      ],
+      "level": 2,
+      "covers": [
+        "sets the missile target (IItemFrequency)",
+        "right-click in air within 400 blocks calls an air strike on the hit block with all launchers of the same frequency in a 200-block box"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:condensed_missile"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "icbm:launcher_control_panel_t1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            40,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "icbm:laser_designator[custom_data={frequency:1234,joules:60000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:laser_designator"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            4
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Calling air strike into designated position!"
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            2,
+            "target"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "j",
+            "regex": "joules: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$j == 55000"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            1,
+            "icbm:condensed_missile",
+            "==0"
+          ]
+        },
+        {
+          "wait": 200
+        }
+      ],
+      "area": [
+        10,
+        46
+      ]
+    },
+    {
+      "name": "laser designator: countdown, then launches 40 ticks apart",
+      "for": [
+        "laser_designator"
+      ],
+      "level": 3,
+      "covers": [
+        "strike timer: 5 s countdown (20 ticks each message), then one launch every 40 ticks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:condensed_missile"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "icbm:launcher_control_panel_t1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:condensed_missile"
+        },
+        {
+          "interact": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            2,
+            "icbm:launcher_control_panel_t1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            40,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "icbm:laser_designator[custom_data={frequency:1234,joules:60000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:laser_designator"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            4
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 125
+        },
+        {
+          "expect_message": "Calling air strike in: 5"
+        },
+        {
+          "expect_message": "Calling air strike in: 1"
+        },
+        {
+          "expect_message": "Incoming air strike!"
+        },
+        {
+          "data": [
+            1,
+            1,
+            2,
+            "joules"
+          ],
+          "save": "a"
+        },
+        {
+          "data": [
+            5,
+            1,
+            2,
+            "joules"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "min($a,$b) == 0"
+        },
+        {
+          "expect_value": "max($a,$b) > 0"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            1,
+            1,
+            2,
+            "joules"
+          ],
+          "save": "c"
+        },
+        {
+          "data": [
+            5,
+            1,
+            2,
+            "joules"
+          ],
+          "save": "d"
+        },
+        {
+          "expect_value": "max($c,$d) == 0"
+        },
+        {
+          "wait": 200
+        }
+      ],
+      "area": [
+        10,
+        46
+      ]
+    },
+    {
+      "name": "laser designator: frequency and countdown are item NBT",
+      "for": [
+        "laser_designator"
+      ],
+      "level": 5,
+      "covers": [
+        "saves frequency and strike state in NBT"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:condensed_missile"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "icbm:launcher_control_panel_t1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            40,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "icbm:laser_designator[custom_data={frequency:1234,joules:60000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:laser_designator"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            4
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "f",
+            "regex": "frequency: ?(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "c",
+            "regex": "countDown: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$f == 1234"
+        },
+        {
+          "expect_value": "$c > 0"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "area": [
+        10,
+        46
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "sigil_of_the_phantom_bridge",
+  "name": "Sigil of the Phantom Bridge",
+  "java": "SigilOfTheBridge (reg sigilOfTheBridge)",
+  "reg": "sigilOfTheBridge",
+  "sprite": "textures/items/BridgeSigil_deactivated.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "active/passive toggle; tickDelay 200; LP sigilBridgeCost",
+  "attributes": [
+    "L2: sprites BridgeSigil_deactivated, BridgeSigil_activated",
+    "L3: active toggle, builds a bridge (placement not read)",
+    "L3: getEnergyForTenSeconds 100"
+  ],
+  "scenarios": [
+    {
+      "name": "Sigil of the Phantom Bridge: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:sigil_of_the_phantom_bridge",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:sigil_of_the_phantom_bridge",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigil of the Phantom Bridge: sprite L2: sprites BridgeSigil_deactivated, BridgeSigil_activated",
+      "level": 2,
+      "covers": [
+        "L2: sprites BridgeSigil_deactivated, BridgeSigil_activated"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_phantom_bridge"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_phantom_bridge"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L3: active toggle, builds a bridge (placement not read)",
+      "reason": "no step can test it; see notes"
+    },
+    {
+      "attribute": "L3: getEnergyForTenSeconds 100",
+      "reason": "passive drain not measurable"
+    }
+  ],
+  "notes": "Java: the bridge placement in func_77663_a was not read for writer B."
+}

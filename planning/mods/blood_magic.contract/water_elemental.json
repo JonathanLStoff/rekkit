@@ -1,0 +1,914 @@
+{
+  "kind": "entity",
+  "id": "water_elemental",
+  "name": "Water Elemental",
+  "java": "WayofTime.alchemicalWizardry.common.entity.mob.EntityWaterElemental",
+  "attributes": [
+    "L3: spawns as Water Elemental, speed 0.3, 100 health untamed, armor 10, silent, stopped by walls, flies toward random waypoints (within 16 blocks per axis) or its target; at half health or less gains Reciprocation II for 100 ticks (1 in 200 chance per tick)",
+    "L4: hits a player within 4 blocks and in sight (after 10 ticks of charging, then every 50 ticks) and gives Drowning III (amplifier 2) for 100 ticks and Inhibit for 150 ticks; no direct damage from the hit",
+    "L4: targets the closest living thing within 10 blocks, not only players (creative players are ignored)"
+  ],
+  "scenarios": [
+    {
+      "name": "water_elemental spawns with its untamed health",
+      "level": 3,
+      "covers": [
+        "spawns as Water Elemental, speed 0.3, 100 health untamed, armor 10, silent, stopped by walls, flies toward random waypoints (within 16 blocks per axis) or its target; at half health or less gains Reciprocation II for 100 ticks (1 in 200 chance per tick)"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "blood_magic:water_elemental",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "blood_magic:water_elemental",
+            ">=1"
+          ],
+          "radius": 4
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_magic:water_elemental,limit=1]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 100"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=blood_magic:water_elemental,limit=1]",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 10"
+        },
+        {
+          "attribute": "minecraft:follow_range",
+          "target": "@e[type=blood_magic:water_elemental,limit=1]",
+          "save": "follow_range"
+        },
+        {
+          "expect_value": "$follow_range == 16"
+        }
+      ]
+    },
+    {
+      "name": "water_elemental gives a player its own effect in aggro range",
+      "level": 4,
+      "covers": [
+        "hits a player within 4 blocks and in sight (after 10 ticks of charging, then every 50 ticks) and gives Drowning III (amplifier 2) for 100 ticks and Inhibit for 150 ticks; no direct damage from the hit"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "tag @p remove bm_hit"
+        },
+        {
+          "command": "tag @p remove bm_inh"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "blood_magic:water_elemental",
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:drowning\",amplifier:2b}]}] run tag @p add bm_hit"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"blood_magic:inhibit\"}]}] run tag @p add bm_inh"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @p[tag=bm_hit]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @p[tag=bm_inh]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tag @p remove bm_hit"
+        },
+        {
+          "command": "tag @p remove bm_inh"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "water_elemental attacks a passive pig",
+      "level": 4,
+      "covers": [
+        "targets the closest living thing within 10 blocks, not only players (creative players are ignored)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "tag @p remove bm_pig"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "summon": "blood_magic:water_elemental",
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:pig][nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run tag @p add bm_pig"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @p[tag=bm_pig]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tag @p remove bm_pig"
+        }
+      ]
+    }
+  ],
+  "attributes_values": {
+    "minecraft:max_health": 100
+  }
+}

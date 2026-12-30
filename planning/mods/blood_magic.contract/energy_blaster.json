@@ -1,0 +1,195 @@
+{
+  "id": "energy_blaster",
+  "name": "Energy Blaster",
+  "java": "EnergyBlast extends EnergyItems (reg energyBlaster)",
+  "attributes": [
+    "L2: durability 250",
+    "L3: costs 150 LP per shot",
+    "L3: damage 12 (not driven: no step reads the damage a shot deals)"
+  ],
+  "notes": "Sneak right-click toggles active (EnergyBlast.java:50-56); an active blaster fires a projectile on a right-click every 15 ticks for 150 LP a shot (:58-74). UNTESTED [L2: durability 250]: no step reads an item's damage value up to its maximum; the scenario below only proves the starting damage is 0. [L3: damage 12]: the damage scenario fires one shot (wait 10 is under the 15-tick delay at EnergyBlast.java:62-73) and reads zombie health: 20 - 12*(1-0.4/25) = 8.192 (zombie armour 2; EnergyBlastProjectile.doDamage uses the mob DamageSource, EnergyBlastProjectile.java:421-427, so armour applies). UNTESTED [L3: costs 150 LP per shot]: the 150 LP is checked only. Activation by sneak right-click is not sent by the harness, so the scenario starts active.",
+  "sprite": "textures/items/EnergyBlaster_activated.png",
+  "max_stack": 1,
+  "durability": 250,
+  "use": "Sneak right-click toggles it active; an active blaster fires a blast every 15 ticks for 150 LP a shot.",
+  "scenarios": [
+    {
+      "name": "energy blaster is given with no damage [b]",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "blood_magic:energy_blaster",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:energy_blaster"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 250"
+        }
+      ],
+      "for": [
+        "energy_blaster"
+      ]
+    },
+    {
+      "name": "active energy blaster takes 150 LP on a shot",
+      "for": [
+        "energy_blaster"
+      ],
+      "level": 3,
+      "covers": [
+        "costs 150 LP per shot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:energy_blaster[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "hold": "blood_magic:energy_blaster[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 150"
+        }
+      ],
+      "notes": "EnergyBlast.java:66 syphons getEnergyUsed 150 before the spawn at :72 (survival only). A blaster that does nothing keeps the 5000 LP. The upkeep at :91-94 draws 50 only on its 100-tick cycle, so the test is >= 150. The damage of 12 is not read here."
+    },
+    {
+      "name": "energy_blaster: L2: durability 250 [w]",
+      "for": [
+        "energy_blaster"
+      ],
+      "level": 2,
+      "covers": [
+        "durability 250"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:energy_blaster",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:energy_blaster"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "blood_magic:energy_blaster"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 250"
+        }
+      ]
+    },
+    {
+      "name": "active energy blaster shot hits a zombie for 12 [energy_blaster]",
+      "for": [
+        "energy_blaster"
+      ],
+      "level": 3,
+      "covers": [
+        "damage 12",
+        "damage 12 (not driven: no step reads the damage a shot deals)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "execute as @s at @s run tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "nbt": "{NoAI:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:-1}]}"
+        },
+        {
+          "give": "blood_magic:energy_blaster[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "hold": "blood_magic:energy_blaster[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "abs($h - 8.192) < 0.05"
+        }
+      ]
+    }
+  ]
+}

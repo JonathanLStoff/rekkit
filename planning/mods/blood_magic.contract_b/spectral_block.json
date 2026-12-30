@@ -1,0 +1,102 @@
+{
+  "id": "spectral_block",
+  "name": "Spectral Block",
+  "java": "SpectralBlock (registry spectralBlock); TESpectralBlock",
+  "meta": 0,
+  "hardness": null,
+  "resistance": null,
+  "material": "rock",
+  "drops": "none",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/SpectralBlock.png"
+  },
+  "gui": null,
+  "energy": null,
+  "tile_entity": "TESpectralBlock",
+  "attributes": [
+    "L1: placed by hand or by a block item used on it (right-click with a block)",
+    "L3: vanishes after its duration (ticksRemaining in the TE)",
+    "L2: sides shown only where the neighbour's meta differs"
+  ],
+  "scenarios": [
+    {
+      "name": "Spectral Block: L1 right-click with a block replaces it",
+      "level": 1,
+      "covers": [
+        "L1: placed by hand or by a block item used on it (right-click with a block)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spectral_block"
+          ]
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spectral Block: L3 vanishes after its duration",
+      "level": 3,
+      "covers": [
+        "L3: vanishes after its duration (ticksRemaining in the TE)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spectral_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L2: sides shown only where the neighbour's meta differs",
+      "reason": "shouldSideBeRendered (func_149646_a :39-49) is a render rule; a photo cannot assert it without a reference picture"
+    }
+  ],
+  "notes": "Java: SpectralBlock.func_149727_a (:56-76): sneaking returns false; an ItemBlock in hand sets the block to its meta and uses one item (not in creative); empty hand returns true; other items false. TESpectralBlock.func_145845_h (:21-27) counts ticksRemaining down and sets air at 0; the field starts at 0 and the duration is set only by createSpectralBlockAtLocation, so a block placed by setblock vanishes on its first tick (doubtful reading: no duration is set in this step list)."
+}

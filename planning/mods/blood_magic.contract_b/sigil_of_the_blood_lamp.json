@@ -1,0 +1,106 @@
+{
+  "id": "sigil_of_the_blood_lamp",
+  "name": "Sigil of the Blood Lamp",
+  "java": "SigilBloodLight (reg itemBloodLightSigil)",
+  "reg": "itemBloodLightSigil",
+  "sprite": "textures/items/BloodLightSigil.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click fires a blood light projectile; LP 5x sigilBloodLightCost",
+  "attributes": [
+    "L3: right-click fires a blood light projectile",
+    "L3: costs 5x sigilBloodLightCost LP"
+  ],
+  "scenarios": [
+    {
+      "name": "Sigil of the Blood Lamp: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:sigil_of_the_blood_lamp",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:sigil_of_the_blood_lamp",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigil of the Blood Lamp: sprite L2: sprite BloodLightSigil",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_blood_lamp"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_blood_lamp"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sigil of the Blood Lamp: L3: right-click fires a blood light projectile",
+      "level": 3,
+      "covers": [
+        "L3: right-click fires a blood light projectile"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_blood_lamp"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_blood_lamp"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s"
+        },
+        {
+          "expect_message": "950"
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L3: costs 5x sigilBloodLightCost LP",
+      "reason": "config cost is not read, so the 950 figure is a guess"
+    }
+  ],
+  "notes": "Java: SigilBloodLight.func_77659_a (:80-98): syphons getEnergyUsed()*5 then spawns EntityBloodLightProjectile(10). Doubtful: the 950 assumes the config default 10 (sigilBloodLightCost not read). The projectile itself is not seen by a step."
+}

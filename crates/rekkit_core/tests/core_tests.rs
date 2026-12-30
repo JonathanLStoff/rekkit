@@ -2,7 +2,7 @@
 //!
 //! Covers:
 //! 1. IC2 EU voltage tiers, over-voltage explosion threshold, and cable distance losses.
-//! 2. BuildRust / Thermal Expansion MJ buffers, thermal engine stages, and 5% conduit loss.
+//! 2. BuildRust / Thermal Rustpansion MJ buffers, thermal engine stages, and 5% conduit loss.
 //! 3. RustPower 2 Blutricity ($V, I, Q$) Ohm's law charge transfer and operating voltage threshold.
 //! 4. Applied Energistics (`AE1`) idle drain & power-off state, plus cross-mod `convert_energy` ratios.
 //! 5. ItemStack merging, sided Inventory insertion/extraction, and comparator signal (`0..=15`).

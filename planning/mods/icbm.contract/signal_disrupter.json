@@ -1,0 +1,625 @@
+{
+  "id": "signal_disrupter",
+  "name": "Signal Disrupter",
+  "java": "ItemID10 3909",
+  "sprite": "icbm/textures/items.png#7",
+  "use": "right-click opens the frequency screen (GUI id 5)",
+  "attributes": [
+    "L1: an item, stack size 1 (it has NBT)",
+    "L2: right-click opens the frequency screen (GUI id 5); tooltip shows its frequency",
+    "L3: holds up to 80000 J at 25 V, can discharge, drains 1 J per server tick while in any inventory",
+    "L4: frequency typed in the screen",
+    "L4: frequency clamped to 0 to 9999",
+    "L5: frequency kept in the stack's NBT",
+    "L4: a proximity detector of the same frequency sees a player who carries it"
+  ],
+  "scenarios": [
+    {
+      "name": "two signal disrupters take two slots",
+      "for": [
+        "signal_disrupter"
+      ],
+      "level": 1,
+      "covers": [
+        "an item, stack size 1 (it has NBT)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s icbm:signal_disrupter"
+        },
+        {
+          "give": "icbm:signal_disrupter",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)icbm:signal_disrupter.*icbm:signal_disrupter"
+        }
+      ]
+    },
+    {
+      "name": "signal disrupter right-click opens the frequency screen",
+      "for": [
+        "signal_disrupter"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click opens the frequency screen (GUI id 5); tooltip shows its frequency"
+      ],
+      "steps": [
+        {
+          "give": "icbm:signal_disrupter",
+          "count": 1
+        },
+        {
+          "hold": "icbm:signal_disrupter"
+        },
+        {
+          "photo": "before"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "diff_from": "before",
+            "region": [
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "signal disrupter holds 80000 J and drains 1 J per tick in the inventory",
+      "for": [
+        "signal_disrupter"
+      ],
+      "level": 3,
+      "covers": [
+        "holds up to 80000 J at 25 V, can discharge, drains 1 J per server tick while in any inventory"
+      ],
+      "steps": [
+        {
+          "give": "icbm:signal_disrupter[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:signal_disrupter"
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "j0",
+            "regex": "joules\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$j0 >= 79000"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "j1",
+            "regex": "joules\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$j0 - $j1 >= 50"
+        }
+      ]
+    },
+    {
+      "name": "signal disrupter keeps its frequency in the stack NBT",
+      "for": [
+        "signal_disrupter"
+      ],
+      "level": 5,
+      "covers": [
+        "frequency kept in the stack's NBT"
+      ],
+      "steps": [
+        {
+          "give": "icbm:signal_disrupter[custom_data={frequency:1234}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:signal_disrupter"
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "f",
+            "regex": "frequency\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$f == 1234"
+        }
+      ]
+    },
+    {
+      "name": "signal disrupter of a detector's frequency is detected by it",
+      "for": [
+        "proximity_detector",
+        "signal_disrupter"
+      ],
+      "level": 4,
+      "covers": [
+        "a proximity detector of the same frequency sees a player who carries it",
+        "a disrupter and a detector with the same number are paired"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            3,
+            1,
+            5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "icbm:proximity_detector"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            3,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "give": "icbm:signal_disrupter[custom_data={frequency:1234,joules:500}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            3,
+            "lit[^a-z]+false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234,inverted:1b}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234,inverted:1b}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234,inverted:1b}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234,inverted:1b}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234,inverted:1b}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234,inverted:1b}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234,inverted:1b}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000,frequency:1234,inverted:1b}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            3,
+            "lit[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "signal disrupter frequency typed in its screen is kept in the stack",
+      "for": [
+        "signal_disrupter"
+      ],
+      "level": 4,
+      "covers": [
+        "frequency typed in the screen"
+      ],
+      "steps": [
+        {
+          "give": "icbm:signal_disrupter",
+          "count": 1
+        },
+        {
+          "hold": "icbm:signal_disrupter"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            100,
+            56
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "1234"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "f",
+            "regex": "frequency\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$f == 1234"
+        }
+      ]
+    },
+    {
+      "name": "signal disrupter frequency keeps at most four digits, never above 9999",
+      "level": 4,
+      "covers": [
+        "frequency clamped to 0 to 9999"
+      ],
+      "steps": [
+        {
+          "give": "icbm:signal_disrupter",
+          "count": 1
+        },
+        {
+          "hold": "icbm:signal_disrupter"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            100,
+            56
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "-12345"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "f",
+            "regex": "frequency\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$f == 1234"
+        }
+      ]
+    }
+  ],
+  "max_stack": 1,
+  "energy": "IC2 electric item, 25 V, 80000 J max",
+  "features": [
+    {
+      "id": "frequency_key",
+      "attributes": [
+        "L2: a frequency is a number 0 to 9999 typed in the screen",
+        "L5: stored in the disrupter's NBT and in the detector's saved state",
+        "L4: a disrupter and a detector with the same number are paired"
+      ]
+    }
+  ]
+}

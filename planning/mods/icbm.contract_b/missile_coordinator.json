@@ -1,0 +1,398 @@
+{
+  "id": "missile_coordinator",
+  "name": "Missile Coordinator",
+  "java": "icbm.zhapin.jiqi.TYinDaoQi (BJiQi.YinDaoQi)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "missile_coordinator_off.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L1: placed from BJiQi (missile_coordinator)",
+    "L1: placed as a single block",
+    "L3: block function: a block with a facing and a model; nothing reads the facing; no own tick and no GUI",
+    "L5: saves fangXiang (byte)",
+    "L6: a wrench right-click does not turn it; facing is set only when placed (4 directions from the placer's yaw)"
+  ],
+  "scenarios": [
+    {
+      "name": "missile coordinator: placed from its item (1)",
+      "for": [
+        "missile_coordinator"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from BJiQi (missile_coordinator)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "icbm:missile_coordinator",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "icbm:missile_coordinator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missile coordinator: placed as a single block (1)",
+      "for": [
+        "missile_coordinator"
+      ],
+      "level": 1,
+      "covers": [
+        "placed as a single block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "icbm:missile_coordinator",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            2,
+            2,
+            2
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 1"
+        }
+      ]
+    },
+    {
+      "name": "missile coordinator: right-click opens no screen (3)",
+      "for": [
+        "missile_coordinator"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: a block with a facing and a model; nothing reads the facing; no own tick and no GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:missile_coordinator"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "mc_before"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "mc_after",
+            "diff_from": "mc_before",
+            "max_changed": 20000
+          }
+        }
+      ]
+    },
+    {
+      "name": "missile coordinator: its facing byte survives a chunk reload (5)",
+      "for": [
+        "missile_coordinator"
+      ],
+      "level": 5,
+      "covers": [
+        "saves fangXiang (byte)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "icbm:missile_coordinator",
+          "count": 1
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "use": "icbm:missile_coordinator",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "fangXiang[^a-z]+2"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "fangXiang[^a-z]+2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missile coordinator: faces the way the placer looks (6)",
+      "for": [
+        "missile_coordinator"
+      ],
+      "level": 6,
+      "covers": [
+        "a wrench right-click does not turn it; facing is set only when placed (4 directions from the placer's yaw)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "icbm:missile_coordinator",
+          "count": 1
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            45
+          ]
+        },
+        {
+          "use": "icbm:missile_coordinator",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "fangXiang[^a-z]+3"
+          ]
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "icbm:missile_coordinator",
+          "count": 1
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "use": "icbm:missile_coordinator",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "fangXiang[^a-z]+2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missile coordinator: a wrench does not turn it (6)",
+      "for": [
+        "missile_coordinator"
+      ],
+      "level": 6,
+      "covers": [
+        "a wrench right-click does not turn it; facing is set only when placed (4 directions from the placer's yaw)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:missile_coordinator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {fangXiang:2b}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "fangXiang[^a-z]+2"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "icbm:missile_coordinator"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    }
+  ]
+}

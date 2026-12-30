@@ -1,0 +1,164 @@
+{
+  "kind": "block",
+  "id": "demon_portal",
+  "name": "Demon Portal",
+  "java": "BlockDemonPortal (registry \"demonPortalMain\", unlocalised demonPortal)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/DemonPortal.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L1: very hard to break (hardness 1000, explosion resistance 6000); a player breaking it removes every demon of its hoard (notifyPortalOfBreak)",
+    "L3: right-click does nothing: the TE's rightClickBlock is empty and the block returns false (no GUI)"
+  ],
+  "scenarios": [
+    {
+      "name": "demon portal survives a player break",
+      "level": 1,
+      "covers": [
+        "very hard to break (hardness 1000, explosion resistance 6000); a player breaking it removes every demon of its hoard (notifyPortalOfBreak)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            29
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:demon_portal"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 180
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:demon_portal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "demon portal right click opens no screen [demon_portal]",
+      "for": [
+        "demon_portal"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click does nothing: the TE's rightClickBlock is empty and the block returns false (no GUI)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:demon_portal"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "(?s)^(?!.*\"container\")"
+        }
+      ]
+    }
+  ]
+}

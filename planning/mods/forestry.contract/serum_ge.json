@@ -1,0 +1,205 @@
+{
+  "type": "item",
+  "sprite": "forestry/textures/items/liquids/jar.contents.png",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "for": [
+        "serum_ge"
+      ],
+      "name": "serum_ge 0 (1)",
+      "level": 1,
+      "covers": [
+        "stack size 1; name from the species; colour pass 0 is the species serum colour"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{Items:[{Slot:0b,id:\"forestry:serum_ge\",count:1,components:{\"minecraft:custom_data\":{butterfly:'{\"genome\":[\"lepiMonarch\"]}'}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"forestry:serum_ge\",count:1,components:{\"minecraft:custom_data\":{butterfly:'{\"genome\":[\"lepiMonarch\"]}'}}}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: 1b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "serum_ge"
+      ],
+      "name": "serum_ge 1 (2)",
+      "level": 2,
+      "covers": [
+        "only used in the mating recipe (one butterfly + one serum); no block or ground use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "use": "forestry:serum_ge[custom_data={butterfly:'{\"genome\":[\"lepiMonarch\"]}'}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "forestry:serum_ge",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @a"
+        }
+      ]
+    },
+    {
+      "for": [
+        "serum_ge"
+      ],
+      "name": "serum_ge 2 (5)",
+      "level": 5,
+      "covers": [
+        "the genome is stored in the stack NBT"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{Items:[{Slot:0b,id:\"forestry:serum_ge\",count:1,components:{\"minecraft:custom_data\":{butterfly:'{\"genome\":[\"lepiMonarch\"]}'}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lepiMonarch"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lepiMonarch"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "serum_ge"
+      ],
+      "name": "serum_ge mates a butterfly in a crafting grid (2)",
+      "level": 2,
+      "covers": [
+        "only used in the mating recipe (one butterfly + one serum); no block or ground use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"forestry:butterfly_ge\",count:1,components:{\"minecraft:custom_data\":{butterfly:'{\"genome\":[\"lepiMonarch\"]}'}}},{Slot:1b,id:\"forestry:serum_ge\",count:1,components:{\"minecraft:custom_data\":{butterfly:'{\"genome\":[\"lepiMonarch\"]}'}}}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mate\\W.*lepiMonarch"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "type": "item",
+  "id": "wrench",
+  "java": "ItemWrench",
+  "sprite": "forestry/textures/items/wrench.png",
+  "max_stack": 64,
+  "use": "right-click a block: rotates it around the clicked side",
+  "scenarios": [
+    {
+      "for": [
+        "wrench"
+      ],
+      "name": "the wrench turns a furnace (2)",
+      "level": 2,
+      "covers": [
+        "right-click rotates a block whose rotateBlock accepts the clicked side (ItemWrench onItemUseFirst)"
+      ],
+      "steps": [
+        {
+          "hold": "forestry:wrench"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:furnace[facing=north]"
+          ]
+        },
+        {
+          "use": "forestry:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:furnace.*facing[^a-z]+(east|south|west)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wrench"
+      ],
+      "name": "the wrench turns block after block and is in the wrench tag (4)",
+      "level": 4,
+      "covers": [
+        "harvest level wrench 0; canWrench is always true"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "hold": "forestry:wrench"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @p weapon.mainhand #c:tools/wrench"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:furnace[facing=north]"
+          ]
+        },
+        {
+          "use": "forestry:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:furnace.*facing[^a-z]+(east|south|west)"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:furnace[facing=north]"
+          ]
+        },
+        {
+          "use": "forestry:wrench",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:furnace.*facing[^a-z]+(east|south|west)"
+          ]
+        },
+        {
+          "expect_item": [
+            "forestry:wrench",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

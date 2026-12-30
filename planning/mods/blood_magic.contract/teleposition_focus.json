@@ -1,0 +1,310 @@
+{
+  "id": "teleposition_focus",
+  "name": "Teleposition Focus",
+  "java": "TelepositionFocus(1)",
+  "sprite": "textures/items/TeleposerFocus.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Teleposer focus at level 1; right-click on a teleposer stores that teleposer as its target.",
+  "attributes": [
+    "L3: stores a target that is another teleposer; level 1 gives a 1-block swap",
+    "L2: max stack 1",
+    "L3: focus level 1",
+    "L2: tooltip reads \"An Enderpearl imbued with blood\"; once linked also the owner, the coordinates and the dimension"
+  ],
+  "notes": "Max stack 1 and level 1 from the registration (the registration call is not read). The level-1 swap is the focus's own scenario: a linked focus in the slot of a teleposer swaps the one block above each teleposer with the target's. Storing a target by right-click writes NBT on the focus, which no step reads; the swap proves the stored link. Tooltip: the description, then on a linked focus \"Current Owner: <name>\", \"Coords: <x>, <y>, <z>\", \"Bound Dimension: <id>\" (the original writes a dimension number).",
+  "scenarios": [
+    {
+      "name": "stack holds 1, the one past it starts slot 1 [teleposition_focus]",
+      "for": [
+        "teleposition_focus"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:teleposition_focus",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:teleposition_focus",
+            "==1"
+          ]
+        }
+      ],
+      "notes": "TelepositionFocus: max stack 1"
+    },
+    {
+      "name": "level 1 focus swaps one block with the teleposer it links to [teleposition_focus]",
+      "for": [
+        "teleposition_focus"
+      ],
+      "level": 3,
+      "covers": [
+        "stores a target that is another teleposer; level 1 gives a 1-block swap",
+        "focus level 1"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "hold": "blood_magic:teleposition_focus"
+        },
+        {
+          "interact": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:oak_log\\[axis=x\\]"
+          ]
+        }
+      ],
+      "notes": "Level 1: only the block one above each teleposer changes. Same steps as the teleposer's swap scenario."
+    },
+    {
+      "name": "tooltip describes the focus, paper of the same name has none [teleposition_focus]",
+      "for": [
+        "teleposition_focus"
+      ],
+      "level": 2,
+      "covers": [
+        "tooltip reads \"An Enderpearl imbued with blood\"; once linked also the owner, the coordinates and the dimension"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:paper[item_name=\"Teleposition Focus\"]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "name_only"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with blood_magic:teleposition_focus"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "focus_lines",
+            "diff_from": "name_only",
+            "region": [
+              0.36,
+              0.78,
+              0.62,
+              0.86
+            ],
+            "min_changed": 300
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with blood_magic:teleposition_focus[custom_data={owner:\"00000000-0000-4000-8000-0000000000aa\",owner_name:\"Someone\",xCoord:\"1\",yCoord:\"2\",zCoord:\"3\",dimensionId:\"minecraft:overworld\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "linked_lines"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "notes": "The photos' places are blank_slate's. linked_lines is for a person to read: owner, coordinates and dimension under the description."
+    }
+  ]
+}

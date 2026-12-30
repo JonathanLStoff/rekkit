@@ -1,0 +1,752 @@
+{
+  "id": "sigil_of_the_green_grove",
+  "name": "Sigil of the Green Grove",
+  "java": "SigilOfGrowth (applyBonemeal every 100 ticks; isActive toggle)",
+  "sprite": [
+    "textures/items/GrowthSigil_deactivated.png",
+    "textures/items/GrowthSigil_activated.png"
+  ],
+  "max_stack": 1,
+  "durability": null,
+  "use": "Active/passive toggle; every 100 ticks applies bone meal to plants in range; LP cost sigilGrowthCost (default 150).",
+  "attributes": [
+    "L2: sprites GrowthSigil_deactivated, GrowthSigil_activated",
+    "L2: right-click toggles active and syphons LP once",
+    "L3: applies bone meal to crops every 100 ticks while active",
+    "L3: getEnergyForTenSeconds 50 (tooltip figure); draws 150 per 100 ticks (sigilGrowthCost)"
+  ],
+  "notes": "The crop growth is not proven: a crop's age cannot be read by a step. The LP draw is tested. UNTESTED [sprites GrowthSigil_deactivated, GrowthSigil_activated]: the sprite is a pixel compare of the icon the Java registers; no step reads an item's or block's icon | UNTESTED [applies bone meal to crops every 100 ticks while active]: a crop's age cannot be read, so the bone meal effect has no check | UNTESTED [getEnergyForTenSeconds 50]: the charge figure feeds the energy bar and the tooltip; no step reads it",
+  "scenarios": [
+    {
+      "name": "right-click on sigil_of_the_green_grove syphons LP once [sigil_of_the_green_grove]",
+      "for": [
+        "sigil_of_the_green_grove"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click toggles active and syphons LP once"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a > 0"
+        }
+      ],
+      "notes": "SigilOfGrowth.java:104 syphons on activation. A sigil that does nothing keeps the 5000 LP."
+    },
+    {
+      "name": "active sigil_of_the_green_grove draws LP while held [sigil_of_the_green_grove]",
+      "for": [
+        "sigil_of_the_green_grove"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 220
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a > 0"
+        }
+      ],
+      "notes": "Active grove draws LP over 100 ticks (the LP cost is per the Java, not per crop). Active state by the isActive NBT key (the energy items' key; not read per sigil)."
+    },
+    {
+      "name": "passive sigil_of_the_green_grove draws no LP while held [sigil_of_the_green_grove]",
+      "for": [
+        "sigil_of_the_green_grove"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a == 0"
+        }
+      ],
+      "notes": "The passive state must not draw. The toggle click itself is not tested."
+    },
+    {
+      "name": "sigil_of_the_green_grove: L2: sprites GrowthSigil_deactivated, GrowthSigil_activated [w]",
+      "for": [
+        "sigil_of_the_green_grove"
+      ],
+      "level": 2,
+      "covers": [
+        "sprites GrowthSigil_deactivated, GrowthSigil_activated"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_green_grove",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "deactivated",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        },
+        {
+          "photo": "deact"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "act"
+        },
+        {
+          "expect_photo": {
+            "name": "activated",
+            "diff_from": "deact",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "green grove sigil draws 150 LP per 100 ticks while active [sigil_of_the_green_grove]",
+      "for": [
+        "sigil_of_the_green_grove"
+      ],
+      "level": 3,
+      "covers": [
+        "getEnergyForTenSeconds 50 (tooltip figure); draws 150 per 100 ticks (sigilGrowthCost)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 270"
+        },
+        {
+          "expect_value": "abs(($b - $a) - 1.5 * ($t2 - $t1)) <= 165"
+        }
+      ],
+      "notes": "SigilOfGrowth: tickDelay 100, charge getEnergyUsed() = sigilGrowthCost 150 (glue Kind::GreenGrove). A 200-tick window holds two charges, 300."
+    },
+    {
+      "name": "green grove sigil grows at least one of nine wheat blocks while active [sigil_of_the_green_grove]",
+      "for": [
+        "sigil_of_the_green_grove"
+      ],
+      "level": 3,
+      "covers": [
+        "applies bone meal to crops every 100 ticks while active"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            1,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            2,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            1,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            2,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            1,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            2,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "give": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~ ~ ~3 ~ ~2 minecraft:air replace minecraft:wheat[age=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            3,
+            0,
+            2,
+            "minecraft:wheat",
+            ">=1"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ],
+      "notes": "gamerule random_tick_speed 0 stops the engine's own random ticks, so only the glue grows the wheat: sigil.rs grow_round calls each block's random tick on every tick while active, for the block whose (game time + offset) is a multiple of 50, so each block gets 1 random tick per 50 ticks. Window 2000 ticks: 40 random ticks per block. The wheat grows on a random tick with chance 1/26 (vanilla crop at brightness 9+, growth speed 1). One block misses with (25/26)^40 = 0.21. Scenario fails only if all nine miss: (25/26)^(9*40) = (25/26)^360 = e^-14.12 = 7.4e-7, under 1e-6 (the least window for that is 1961 ticks). time set day keeps the light at 9+. Assumes expect_blocks matches a block state regex (as expect_block does) and setblock origin is the player's. A failure before the last step leaves random_tick_speed at 0."
+    },
+    {
+      "name": "green grove control: the same wheat field with no active sigil stays at age 0 [sigil_of_the_green_grove]",
+      "for": [
+        "sigil_of_the_green_grove"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            1,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            2,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            1,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            2,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            1,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            2,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_green_grove"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~ ~ ~3 ~ ~2 minecraft:air replace minecraft:wheat[age=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            3,
+            0,
+            2,
+            "minecraft:wheat",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ],
+      "notes": "The control for the scenario above: the same field, sigil given and bound but never used, so it is not active. With random_tick_speed 0 nothing ticks the wheat, so every block stays at age 0 (zero is exact, not a chance). If this scenario grows wheat, the positive scenario's growth is not the sigil's."
+    }
+  ]
+}

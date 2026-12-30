@@ -1,0 +1,65 @@
+{
+  "id": "endothermic_missile",
+  "name": "Endothermic missile",
+  "java": "icbm/zhapin/daodan/ItDaoDan.java (meta 16)",
+  "sprite": "icbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click does nothing: launched by platforms and cruise launchers only",
+  "attributes": [
+    "L1: item endothermic_missile meta 16 (ItemID4 3903), base texture 32",
+    "L2: right click launches a missile of kind endothermic (missile slice)",
+    "L4: shapeless missile_module + endothermic_explosives (rcp-endothermic-missile)",
+    "L1: item stack 1, meta 16 = kind id, icon index 32 on items.png, creative tab ICBM",
+    "L1: drawn as the endothermic model with /icbm/textures/MissileEndothermic.png (RItDaoDan)",
+    "L2: not fired by the hand-held rocket launcher (meta 13 and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind endothermic",
+    "L5: the kind is the meta, saved with the item stack",
+    "L7: a banned spot (missile flag or ban_endothermic) drops it back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "endothermic_missile: a charged launcher does not fire it",
+      "for": [
+        "endothermic_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: not fired by the hand-held rocket launcher (meta 13 and up); launched by platforms and cruise launchers only"
+      ],
+      "steps": [
+        {
+          "give": "icbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "icbm:endothermic_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==0"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "icbm:endothermic_missile",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

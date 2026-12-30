@@ -1,0 +1,113 @@
+{
+  "id": "void_sigil",
+  "name": "Void Sigil",
+  "java": "SigilVoid (extends ItemBucket) (reg voidSigil)",
+  "reg": "voidSigil",
+  "sprite": "textures/items/VoidSigil.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "empties liquids into the void; LP cost sigilVoidCost",
+  "attributes": [
+    "L2: sprite VoidSigil",
+    "L3: removes liquid, LP cost from sigilVoidCost (default not read)"
+  ],
+  "scenarios": [
+    {
+      "name": "Void Sigil: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:void_sigil",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:void_sigil",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Void Sigil: sprite L2: sprite VoidSigil",
+      "level": 2,
+      "covers": [
+        "L2: sprite VoidSigil"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:void_sigil"
+        },
+        {
+          "hold": "blood_magic:void_sigil"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Void Sigil: L3: removes liquid",
+      "level": 3,
+      "covers": [
+        "L3: removes liquid, LP cost from sigilVoidCost (default not read)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "use": "blood_magic:void_sigil",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    }
+  ],
+  "untested": [],
+  "notes": "Java: SigilVoid extends ItemBucket; the LP cost is config sigilVoidCost (not read)."
+}

@@ -1,0 +1,663 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "gui": null,
+  "energy": {
+    "role": "consumer",
+    "in": [
+      "all"
+    ]
+  },
+  "faces": {
+    "bottom": "gfx/forestry/blocks/blocks.png#48",
+    "top": "gfx/forestry/blocks/blocks.png#49",
+    "front": "gfx/forestry/blocks/blocks.png#50",
+    "back": "gfx/forestry/blocks/blocks.png#51",
+    "left": "gfx/forestry/blocks/blocks.png#52",
+    "right": "gfx/forestry/blocks/blocks.png#53"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "harvester_sapling"
+      ],
+      "name": "Logger takes its crop (3)",
+      "level": 3,
+      "covers": [
+        "scans 21x13x21 (offset -10,-2,-10), cuts the first leaves column found and follows it up and down; windfall saplings and apples from the area"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:harvester_sapling{energy:5000}"
+          ],
+          "at": [
+            3,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "harvester_cacti",
+        "harvester_herbaceous",
+        "harvester_mushroom",
+        "harvester_netherwart",
+        "harvester_peat",
+        "harvester_reeds",
+        "harvester_sapling",
+        "harvester_seeds",
+        "planter_bog",
+        "planter_herbaceous",
+        "planter_mushroom",
+        "planter_netherwarts",
+        "planter_saplings",
+        "planter_seeds"
+      ],
+      "name": "harvesters work beside their planters and open no screen (4)",
+      "level": 4,
+      "covers": [
+        "no GUI (openGui is empty)",
+        "a Logger next to a sapling planter cuts the trees the Arboretum grows",
+        "no GUI",
+        "works next to a Farm (planter_seeds) on the same crop",
+        "works next to a Pumpkin Farm (planter_herbaceous)",
+        "works on the bog earth the Peat Bog lays",
+        "cactus is not planted by any planter here; it grows on its own",
+        "works next to a Mushroom Farm (planter_mushroom)",
+        "sugar cane is not planted by any planter here",
+        "works next to an Infernal Farm (planter_netherwarts)",
+        "with a BuildCraft pipe or an inventory touching it, the disposal items leave; with no outlet the disposal rows fill and the planter reports NODISPOSAL",
+        "a Combine harvester next to the farm reaps the wheat (cereal provider) and the disposal stays separate",
+        "the Pumpkin Harvester harvests the fruit (herbaceous provider)",
+        "the Turbary harvests the laid bog earth as peat, the cut block becomes dirt",
+        "the Mushroom Picker harvests the caps (fungal provider)",
+        "an Infernal Combine harvests the nether wart (infernal provider)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            8,
+            0,
+            8,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:harvester_sapling{energy:5000}"
+          ],
+          "at": [
+            11,
+            2,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:planter_saplings{IsCleared:1b,energy:5000,Items:[{Slot:8b,id:\"minecraft:dirt\",count:1}]}"
+          ],
+          "at": [
+            11,
+            1,
+            8
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            1,
+            8,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "interact": [
+            11,
+            2,
+            8
+          ]
+        },
+        {
+          "setblock": [
+            26,
+            -1,
+            8,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            26,
+            0,
+            8,
+            "minecraft:wheat[age=7]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:harvester_seeds{energy:5000}"
+          ],
+          "at": [
+            29,
+            2,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:planter_seeds{IsCleared:1b,energy:5000,Items:[]}"
+          ],
+          "at": [
+            29,
+            1,
+            8
+          ]
+        },
+        {
+          "interact": [
+            29,
+            2,
+            8
+          ]
+        },
+        {
+          "setblock": [
+            44,
+            0,
+            8,
+            "minecraft:pumpkin"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:harvester_herbaceous{energy:5000}"
+          ],
+          "at": [
+            47,
+            2,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:planter_herbaceous{IsCleared:1b,energy:5000,Items:[]}"
+          ],
+          "at": [
+            47,
+            1,
+            8
+          ]
+        },
+        {
+          "interact": [
+            47,
+            2,
+            8
+          ]
+        },
+        {
+          "setblock": [
+            62,
+            0,
+            8,
+            "forestry:soil_bog_earth[maturity=3]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:harvester_peat{energy:5000}"
+          ],
+          "at": [
+            65,
+            2,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:planter_bog{IsCleared:1b,energy:5000,Items:[]}"
+          ],
+          "at": [
+            65,
+            1,
+            8
+          ]
+        },
+        {
+          "interact": [
+            65,
+            2,
+            8
+          ]
+        },
+        {
+          "setblock": [
+            80,
+            -1,
+            8,
+            "minecraft:sand"
+          ]
+        },
+        {
+          "setblock": [
+            80,
+            0,
+            8,
+            "minecraft:cactus"
+          ]
+        },
+        {
+          "setblock": [
+            80,
+            1,
+            8,
+            "minecraft:cactus"
+          ]
+        },
+        {
+          "setblock": [
+            80,
+            2,
+            8,
+            "minecraft:cactus"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:harvester_cacti{energy:5000}"
+          ],
+          "at": [
+            83,
+            4,
+            8
+          ]
+        },
+        {
+          "interact": [
+            83,
+            4,
+            8
+          ]
+        },
+        {
+          "setblock": [
+            98,
+            0,
+            8,
+            "minecraft:red_mushroom_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:harvester_mushroom{energy:5000}"
+          ],
+          "at": [
+            101,
+            2,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:planter_mushroom{IsCleared:1b,energy:5000,Items:[]}"
+          ],
+          "at": [
+            101,
+            1,
+            8
+          ]
+        },
+        {
+          "interact": [
+            101,
+            2,
+            8
+          ]
+        },
+        {
+          "setblock": [
+            117,
+            -1,
+            8,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            116,
+            -1,
+            8,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            116,
+            0,
+            8,
+            "minecraft:sugar_cane"
+          ]
+        },
+        {
+          "setblock": [
+            116,
+            1,
+            8,
+            "minecraft:sugar_cane"
+          ]
+        },
+        {
+          "setblock": [
+            116,
+            2,
+            8,
+            "minecraft:sugar_cane"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:harvester_reeds{energy:5000}"
+          ],
+          "at": [
+            119,
+            4,
+            8
+          ]
+        },
+        {
+          "interact": [
+            119,
+            4,
+            8
+          ]
+        },
+        {
+          "setblock": [
+            134,
+            -1,
+            8,
+            "minecraft:soul_sand"
+          ]
+        },
+        {
+          "setblock": [
+            134,
+            0,
+            8,
+            "minecraft:nether_wart[age=3]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:harvester_netherwart{energy:5000}"
+          ],
+          "at": [
+            137,
+            2,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:planter_netherwarts{IsCleared:1b,energy:5000,Items:[]}"
+          ],
+          "at": [
+            137,
+            1,
+            8
+          ]
+        },
+        {
+          "interact": [
+            137,
+            2,
+            8
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            8,
+            0,
+            8
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            12,
+            1,
+            8,
+            "minecraft:dirt",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            26,
+            0,
+            8
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            29,
+            2,
+            8,
+            "minecraft:wheat",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            29,
+            1,
+            8,
+            "minecraft:wheat",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            44,
+            0,
+            8
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            47,
+            2,
+            8,
+            "minecraft:pumpkin",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            47,
+            1,
+            8,
+            "minecraft:pumpkin",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            62,
+            0,
+            8,
+            62,
+            0,
+            8,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            65,
+            2,
+            8,
+            "forestry:peat",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            65,
+            1,
+            8,
+            "forestry:peat",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            80,
+            2,
+            8
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            83,
+            4,
+            8,
+            "minecraft:cactus",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            98,
+            0,
+            8
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            116,
+            2,
+            8
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            119,
+            4,
+            8,
+            "minecraft:sugar_cane",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            134,
+            0,
+            8
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            137,
+            2,
+            8,
+            "minecraft:nether_wart",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            137,
+            1,
+            8,
+            "minecraft:nether_wart",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        146,
+        18
+      ]
+    }
+  ]
+}

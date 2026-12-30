@@ -1,0 +1,2399 @@
+{
+  "id": "tool_forger",
+  "name": "Tool Forger",
+  "java": "BlockSpellParadigm extends BlockOrientable (TESpellParadigmBlock, meta 3)",
+  "shape": [
+    5,
+    5,
+    5,
+    11,
+    11,
+    11
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "textures/models/SpellParadigmTool.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: paradigm block for tool; server side only; a cast with no effects costs 100 LP; the tool goes into held slot 0",
+    "L3: right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+    "L3: ice_tool_default: left click on a living entity gives slow for 200 ticks at amplifier P",
+    "L3: ice_tool_defensive: summon freezes water and places snow over the owner's area (horizontal 2P+2, vertical 3P+2); living entities there get slow for 200 ticks at amplifier 2Q",
+    "L3: wind_tool_defensive: left click pushes the target along the look direction (horizontal 0.5(1+0.8P)) with vertical lift 0.5(1+0.8P)(0.1+0.3Q)",
+    "L3: wind_tool_environmental: when a block breaks, item entities within 0.5 + P(P+1)/2 of it are collected by the player (server side)",
+    "L3: wind_tool_offensive: left click gives heavy heart for 100(2P+1)/(Q+1) ticks (0 when Q >= 1); returns a cost of 100(0.5Q+1)(P+1) x 0.85^C (caller not read)",
+    "L3: earth_tool_environmental: on a block hit, breaks a box of half-width P across the face and depth 2Q into the block; returns 0",
+    "L3: earth_tool_offensive: drops filter: keeps only ItemBlock drops not in the mundane list (stone, cobblestone and four others); other drops are removed",
+    "L3: fire_tool_default: drops are replaced by their furnace-smelted result where one exists",
+    "L3: fire_tool_offensive: left click sets the target on fire for 3+4P seconds; returns a cost of 10(1+P) x 0.85^C (caller not read)",
+    "L3: fire_tool_environmental: on block break, in a cube of radius P, listed stone-like blocks are replaced by another block with chance 0.35+0.15Q; returns 250(1-0.1P) x 0.85^C per block changed",
+    "L3: the output end of the model points to the output side, and turns with it",
+    "L3: a crystal linked to a tool forger in another dimension or an unloaded chunk still makes the tool"
+  ],
+  "notes": "Tool paradigm, server side; the tool goes into held slot 0. No scenario: the cast needs a held tool and the facts do not cover the tool effects. UNTESTED [L3: paradigm block for tool; server side only; a cast with no effects ]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: ice_tool_default: left click on a living entity gives slow for 200]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: ice_tool_defensive: summon freezes water and places snow over the ]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: wind_tool_defensive: left click pushes the target along the look d]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: wind_tool_environmental: when a block breaks, item entities within]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: wind_tool_offensive: left click gives heavy heart for 100(2P+1)/(Q]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: earth_tool_environmental: on a block hit, breaks a box of half-wid]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: earth_tool_offensive: drops filter: keeps only ItemBlock drops not]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: fire_tool_default: drops are replaced by their furnace-smelted res]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: fire_tool_offensive: left click sets the target on fire for 3+4P s]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts | UNTESTED [L3: fire_tool_environmental: on block break, in a cube of radius P, li]: tool cast needs a held tool in slot 0 and the tool effects are not in the facts Original meta 3 (the port has one id per meta, no meta state). Shape: the box of the model's fixed core, the one part that never turns (what contract-check measures); the ends turn around it and reach the block's faces. The hit outline is another box: no setBlockBounds in BlockOrientable or its subclasses, so it is the full cube. Not opaque (func_149662_c false). Facing stays none: nothing turns it to the player as placed (no onBlockPlacedBy); it starts input DOWN, output UP and turns by clicks, and the renderer turns the model's ends with the sides (Model*.render(..., getInputDirection(), getOutputDirection())): the input and output state properties.",
+  "scenarios": [
+    {
+      "name": "tool cast with no effects costs 100 LP [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "paradigm block for tool; server side only; a cast with no effects costs 100 LP"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "($b1 - $a1) == 100"
+        }
+      ],
+      "notes": "SpellParadigmTool.getDefaultCost 100 (SpellParadigmTool.java:122-124); castSpell syphons the cost before prepareTool (63-72). The tool in slot 0 is not checked: its id is not in the facts, so the attribute stays open."
+    },
+    {
+      "name": "right-click advances the output side [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+        "the output end of the model points to the output side, and turns with it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*output=up"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o1"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o2"
+        },
+        {
+          "expect_value": "$o1 == 1"
+        },
+        {
+          "expect_value": "$o2 == 2"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*output=north"
+          ]
+        }
+      ],
+      "notes": "output DOWN,UP,NORTH,... from UP (TEOrientable, BlockOrientable.java:24-63). Sneak (input side) cannot be sent by the harness: that part is not asserted."
+    },
+    {
+      "name": "block registers and places [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:tool_forger"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        }
+      ],
+      "notes": "existence only"
+    },
+    {
+      "name": "Tool Forger places as its own block [b]",
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:tool_forger (existence only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_magic:tool_forger"
+          ]
+        }
+      ],
+      "for": [
+        "tool_forger"
+      ]
+    },
+    {
+      "name": "tool cast with no effects: LP 100 and the tool in held slot 0 [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "paradigm block for tool; server side only; a cast with no effects costs 100 LP; the tool goes into held slot 0"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "($b1 - $a1) == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem.id"
+          ],
+          "expect": "data: .{1,2}blood_magic:(?!complex_spell_crystal)"
+        }
+      ],
+      "notes": "SpellParadigmTool.getDefaultCost 100; the held item after the cast is the tool, not the crystal. The tool's id is not asserted."
+    },
+    {
+      "name": "ice tool default: left click slows the cow for 200 ticks at amplifier 0 (power 0) [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_tool_default: left click on a living entity gives slow for 200 ticks at amplifier P"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:default_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=cow,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "cow",
+          "at": [
+            2,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "active_effects[{id:\"minecraft:slowness\"}].duration"
+          },
+          "save": "d1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=cow,limit=1,sort=nearest] active_effects[0]"
+          ],
+          "expect": "^(?!.*amplifier).*slowness"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$d1 > 150 && $d1 <= 200"
+        }
+      ],
+      "notes": "Left click by the tool (ToolDefaultIce#onLeftClickEntity): slowness for 200 ticks at amplifier = power. Power is 0 in this chain, so only amplifier 0 is read; a power above 0 needs an upgrade block whose id is not in the facts."
+    },
+    {
+      "name": "ice tool defensive: summon slows living bodies in the owner's box for 200 ticks at amplifier 0 (potency 0) [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_tool_defensive: summon freezes water and places snow over the owner's area (horizontal 2P+2, vertical 3P+2); living entities there get slow for 200 ticks at amplifier 2Q"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=cow,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            -2.5,
+            0,
+            0.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "cow",
+          "at": [
+            -1.5,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "active_effects[0].duration"
+          },
+          "save": "d1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=cow,limit=1,sort=nearest] active_effects[0]"
+          ],
+          "expect": "^(?!.*amplifier).*slowness"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=cow,limit=1,sort=nearest] active_effects[0].id"
+          ],
+          "expect": "slowness"
+        },
+        {
+          "expect_value": "$d1 > 100 && $d1 <= 200"
+        }
+      ],
+      "notes": "onSummonTool: the cow is 1 block out, inside the box of 2 out and 2 up for power 0. The freezing of water and snow is not checked: the port does not do it (src/spell/impact/ice_tool.rs says so)."
+    },
+    {
+      "name": "wind tool defensive: a hit throws the cow along the look, twice the push and the knock-back (power 0, potency 0) [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_tool_defensive: left click pushes the target along the look direction (horizontal 0.5(1+0.8P)) with vertical lift 0.5(1+0.8P)(0.1+0.3Q)"
+      ],
+      "proves": "ToolDefensiveWind#onLeftClickEntity: lift = velocity x (0.1+0.3Q), velocity = 0.5(1+0.8P)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=cow,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "cow",
+          "at": [
+            2,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Motion[0]"
+          },
+          "save": "mx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Motion[1]"
+          },
+          "save": "my"
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Motion[2]"
+          },
+          "save": "mz"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($mx*$mx + $mz*$mz) > 1.0 && ($mx*$mx + $mz*$mz) < 1.4"
+        },
+        {
+          "expect_value": "$my > 0.08 && $my < 0.5"
+        }
+      ],
+      "notes": "Java runs the effect twice, before the game's own knock-back and after it: at power 0, potency 0 the push adds 0.5 of the look and 0.05 up each time, the knock-back halves the motion and adds 0.4 away from the attacker (0.45 to 0.5 / 2 + 0.4 + 0.45 to 0.5 across; the lift of the knock-back needs ground under the cow). Read in the frozen tick of the blow."
+    },
+    {
+      "name": "wind tool environmental: a broken block's item drops within 0.5 are collected by the player [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_tool_environmental: when a block breaks, item entities within 0.5 + P(P+1)/2 of it are collected by the player (server side)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "glass"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s minecraft:cobblestone"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=item,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "item",
+          "at": [
+            4,
+            0.5,
+            0
+          ],
+          "nbt": "{NoGravity:1b,Item:{id:\"cobblestone\",count:1}}"
+        },
+        {
+          "break": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "ToolEnvironmentalWind, range 0.5 at power 0: the cobblestone item at the centre of the glass block is taken to the player, who picks it up. Glass drops nothing. Frozen so the item is not pushed out of the glass."
+    },
+    {
+      "name": "wind tool offensive: left click gives heavy heart for 100 ticks at amplifier 0 (potency 0) [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_tool_offensive: left click gives heavy heart for 100(2P+1)/(Q+1) ticks (0 when Q >= 1); returns a cost of 100(0.5Q+1)(P+1) x 0.85^C (caller not read)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=cow,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "cow",
+          "at": [
+            2,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "active_effects[0].duration"
+          },
+          "save": "d1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=cow,limit=1,sort=nearest] active_effects[0].id"
+          ],
+          "expect": "blood_magic:heavy_heart"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$d1 > 80 && $d1 <= 100"
+        }
+      ],
+      "notes": "ToolOffensiveWind: 100 * (2*0+1) = 100 ticks at power 0; the whole-number division by potency+1 makes it 0 when potency >= 1 (not in this chain). The returned LP cost is not asserted: its caller is not read."
+    },
+    {
+      "name": "fire tool offensive: left click sets the cow alight for 3 seconds (power 0) [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "fire_tool_offensive: left click sets the target on fire for 3+4P seconds; returns a cost of 10(1+P) x 0.85^C (caller not read)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=cow,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "cow",
+          "at": [
+            2,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Fire"
+          },
+          "save": "f1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$f1 > 40 && $f1 <= 60"
+        }
+      ],
+      "notes": "ToolOffensiveFire: 3 + 4 * power seconds = 60 ticks at power 0, read under tick freeze. The returned LP cost is not asserted: its caller is not read."
+    },
+    {
+      "name": "earth tool environmental: breaking the stone also breaks the 3x1x3 layer across its top face (power 1, potency 0) [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_tool_environmental: on a block hit, breaks a box of half-width P across the face and depth 2Q into the block; returns 0"
+      ],
+      "proves": "ToolEnvironmentalEarth#digSurroundingArea: P=1, Q=0 on the UP face breaks the 3x1x3 layer at the struck height",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "clear @s blood_magic:dynamic_mace"
+        },
+        {
+          "give": "blood_magic:dynamic_mace[custom_data={bmSpell:'[{\"element\":\"Earth\",\"modifier\":\"Default\",\"levels\":{\"power\":0,\"cost\":0,\"potency\":0}},{\"element\":\"Earth\",\"modifier\":\"Environmental\",\"levels\":{\"power\":1,\"cost\":0,\"potency\":0}}]'}]"
+        },
+        {
+          "tp": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 90"
+          ]
+        },
+        {
+          "hold": "blood_magic:dynamic_mace"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            3,
+            0,
+            -1,
+            5,
+            0,
+            1,
+            "minecraft:stone",
+            "0"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        }
+      ],
+      "notes": "Struck block (4,0,0) from above, so the face is UP. The 8 neighbours in the layer go with it; (4,0,2) lies outside the box and must stay. bmSpell is read from the held stack's custom data (glue/tool.rs tool_of). If the look or the break step does not hit the UP face, the box is across a side face and this scenario fails: check the face first."
+    },
+    {
+      "name": "earth tool offensive: a stone drop is removed, so no item is left (power 0) [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_tool_offensive: drops filter: keeps only ItemBlock drops not in the mundane list (stone, cobblestone and four others); other drops are removed"
+      ],
+      "proves": "ToolOffensiveEarth#handleItemsOnBlockBroken with isMundaneBlock: a mundane block (stone) drops nothing with Earth Offensive",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "clear @s blood_magic:dynamic_mace"
+        },
+        {
+          "give": "blood_magic:dynamic_mace[custom_data={bmSpell:'[{\"element\":\"Earth\",\"modifier\":\"Default\",\"levels\":{\"power\":0,\"cost\":0,\"potency\":0}},{\"element\":\"Earth\",\"modifier\":\"Offensive\",\"levels\":{\"power\":0,\"cost\":0,\"potency\":0}}]'}]"
+        },
+        {
+          "tp": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 90"
+          ]
+        },
+        {
+          "hold": "blood_magic:dynamic_mace"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s minecraft:cobblestone"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=item,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "(?s)^(?!.*minecraft:cobblestone)"
+        }
+      ],
+      "notes": "Stone is in the mundane list, so the stone drop is removed. Without the effect one item is left. A non-mundane block (for example iron ore with a stone pickaxe) keeps its drop; not in this scenario."
+    },
+    {
+      "name": "fire tool environmental: stone-like neighbours in the cube turn to lava, each with chance 0.35+0.15Q (power 1, potency 3) [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "fire_tool_environmental: on block break, in a cube of radius P, listed stone-like blocks are replaced by another block with chance 0.35+0.15Q; returns 250(1-0.1P) x 0.85^C per block changed"
+      ],
+      "proves": "ToolEnvironmentalFire#onBlockBroken: each stone-like cell in the cube changes with chance 0.80 (Q=3); with 8 such cells the chance that none changes is 0.2^8, about 3e-6",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 30"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "clear @s blood_magic:dynamic_mace"
+        },
+        {
+          "give": "blood_magic:dynamic_mace[custom_data={bmSpell:'[{\"element\":\"Earth\",\"modifier\":\"Default\",\"levels\":{\"power\":0,\"cost\":0,\"potency\":0}},{\"element\":\"Fire\",\"modifier\":\"Environmental\",\"levels\":{\"power\":1,\"cost\":0,\"potency\":3}}]'}]"
+        },
+        {
+          "tp": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 90"
+          ]
+        },
+        {
+          "hold": "blood_magic:dynamic_mace"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            3,
+            0,
+            -1,
+            5,
+            0,
+            1,
+            "minecraft:lava",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "Cube radius P=1 round the struck block, shifted one block into its face, so the 3x3 layer here (and the cells below it) covers it whichever way the shift goes. Each stone cell changes with chance 0.35+0.15*3 = 0.80, so the random draw is not a risk. Lava is the replacement. Not checked: the LP cost per changed block."
+    },
+    {
+      "name": "fire tool default: a broken iron ore drops its furnace result, an iron ingot (power 0)",
+      "level": 3,
+      "covers": [
+        "fire_tool_default: drops are replaced by their furnace-smelted result where one exists"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:earth_former"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "clear @s minecraft:iron_ingot"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=item,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "iron_ore"
+          ]
+        },
+        {
+          "tp": [
+            -1,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 90"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            -1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute as @e[type=item,distance=..12] run tp @s @p"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_ingot",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fire tool default: a broken dirt block keeps its drop, since it has no furnace result (power 0)",
+      "level": 3,
+      "covers": [
+        "fire_tool_default: drops are replaced by their furnace-smelted result where one exists"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:earth_former"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "clear @s minecraft:dirt"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=item,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "dirt"
+          ]
+        },
+        {
+          "tp": [
+            -1,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 90"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            -1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute as @e[type=item,distance=..12] run tp @s @p"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a crystal linked to a tool forger in the overworld makes the tool in the nether for 100 LP [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "a crystal linked to a tool forger in another dimension or an unloaded chunk still makes the tool"
+      ],
+      "notes": "ItemComplexSpellCrystal looks the paradigm up in the dimension the crystal holds, not the player's. The player stands in a closed bedrock room in the nether. The fizz of the cast is a sound: a person hears it.",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run forceload add ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run fill ~-7 ~-1 ~-7 ~7 ~7 ~7 minecraft:bedrock hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s {x} 100 {z} 0 -60"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "($b - $a) == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem.id"
+          ],
+          "expect": "data: .{1,2}blood_magic:(?!complex_spell_crystal)"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z} 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run forceload remove ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        }
+      ]
+    },
+    {
+      "name": "a crystal linked to a tool forger in an unloaded chunk makes the tool for 100 LP [tool_forger]",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "a crystal linked to a tool forger in another dimension or an unloaded chunk still makes the tool"
+      ],
+      "notes": "The original's tile lookup loads the forger's chunk. The harness pins the plot's chunks, so they are let go first and pinned again after, as its reload_chunk step does; the 'if loaded' check proves the chunk was gone.",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:tool_forger"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "forceload remove all"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @s ~4000 ~50 ~ 0 -60"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "($b - $a) == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem.id"
+          ],
+          "expect": "data: .{1,2}blood_magic:(?!complex_spell_crystal)"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z} 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload add ~-2 ~-2 ~3 ~3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 60
+        }
+      ]
+    }
+  ]
+}

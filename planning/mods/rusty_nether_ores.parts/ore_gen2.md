@@ -6,12 +6,12 @@ An ore generates only if its material is installed (Q7). In the port that is one
 | Ores | Generate with |
 |---|---|
 | Coal, Diamond, Gold, Iron, Lapis, Redstone, Copper, Emerald | always |
-| Tin, Silver | thermal_expansion, inrustrialcraft_2 or rustpower_2 |
-| Lead, Platinum, Nickel, Mithril | thermal_expansion |
+| Tin, Silver | thermal_rustpansion, inrustrialcraft_2 or rustpower_2 |
+| Lead, Platinum, Nickel, Mithril | thermal_rustpansion |
 | Uranium, Iridium | inrustrialcraft_2 |
 | Nikolite, Ruby, Peridot, Sapphire, Tungsten | rustpower_2 |
 | Steel | railcraft |
-| Sulfur, Saltpeter | railcraft or thermal_expansion |
+| Sulfur, Saltpeter | railcraft or thermal_rustpansion |
 | Osmium, Titanium, Adamantium, Rutile, Amber, Tennantite, Salt, Magnesium | never: no ported mod has the material |
 
 ### Vein shape

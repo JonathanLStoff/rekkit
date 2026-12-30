@@ -1,0 +1,2746 @@
+{
+  "id": "melee_aggregator",
+  "name": "Melee Aggregator",
+  "java": "BlockSpellParadigm extends BlockOrientable (TESpellParadigmBlock, meta 2)",
+  "shape": [
+    5,
+    5,
+    5,
+    11,
+    11,
+    11
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "textures/models/SpellParadigmMelee.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: paradigm block for melee; a cast with no effects costs 0 LP; no paradigm enhancement exists for melee",
+    "L3: right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+    "L3: ice_melee_default: target's hurt-resistant time drops by Q+1 (floor 0)",
+    "L3: ice_melee_defensive: places ice on air in a strip of half-width P and height P+2, at range Q+1 ahead of the player",
+    "L3: ice_melee_environmental: spawns P+1 snowballs about 3 blocks from the target",
+    "L3: ice_melee_offensive: target's upward velocity is 0.3P+0.9 and up to 2 ice blocks are placed at its column",
+    "L3: wind_melee_default: living target is pulled toward the player at speed 0.5+0.7P; non-living target is not affected",
+    "L3: wind_melee_defensive: living target gets upward velocity 0.5+0.5P",
+    "L3: wind_melee_environmental: item entities within radius 5Q+3 of the hit point are collected by the player",
+    "L3: wind_melee_offensive: living target is pushed away at speed 1+P with a 0.5 vertical offset",
+    "L3: earth_melee_default: every breakable non-air block without a tile entity in a cube of radius Q becomes a falling block entity; the source block is cleared (the falling block takes it)",
+    "L3: earth_melee_defensive: swaps a row of half-width Q+1 down column by column, depth int(2+0.5Q^2+0.5Q), from the look direction",
+    "L3: earth_melee_environmental: in a cube of radius Q, blocks with a dust form drop 3 x dust at the hit point and are set to air",
+    "L3: earth_melee_offensive: smashes only stone to cobblestone, cobblestone to gravel, gravel to sand, in a cube of radius Q around the hit point",
+    "L3: fire_melee_default: living target set on fire for 3P+3 seconds; non-living returns false",
+    "L3: fire_melee_defensive: places fire-block field_150480_ab on air in a strip (half-width Q+1, length 5P+3, 3 high) from the look direction",
+    "L3: fire_melee_environmental: evaporates water in a cube of radius Q around the hit point",
+    "L3: fire_melee_offensive: living target gets fire fuse potion for 20(7-P) ticks at amplifier Q; non-living returns false",
+    "L3: the output end of the model points to the output side, and turns with it"
+  ],
+  "notes": "Melee paradigm. Its effects need a living target: not set up in this pass. UNTESTED [L3: ice_melee_default: target's hurt-resistant time drops by Q+1 (floo]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: ice_melee_defensive: places ice on air in a strip of half-width P ]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: ice_melee_environmental: spawns P+1 snowballs about 3 blocks from ]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: ice_melee_offensive: target's upward velocity is 0.3P+0.9 and up t]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: wind_melee_default: living target is pulled toward the player at s]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: wind_melee_defensive: living target gets upward velocity 0.5+0.5P]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: wind_melee_environmental: item entities within radius 5Q+3 of the ]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: wind_melee_offensive: living target is pushed away at speed 1+P wi]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: earth_melee_default: every breakable non-air block without a tile ]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: earth_melee_defensive: swaps a row of half-width Q+1 down column b]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: earth_melee_environmental: in a cube of radius Q, blocks with a du]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: earth_melee_offensive: smashes every block in a cube of radius Q a]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: fire_melee_default: living target set on fire for 3P+3 seconds; no]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: fire_melee_defensive: places fire-block field_150480_ab on air in ]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: fire_melee_environmental: evaporates water in a cube of radius Q a]: melee effects need a living target and the facts are silent on them | UNTESTED [L3: fire_melee_offensive: living target gets fire fuse potion for 20(7]: melee effects need a living target and the facts are silent on them Original meta 2 (the port has one id per meta, no meta state). Shape: the box of the model's fixed core, the one part that never turns (what contract-check measures); the ends turn around it and reach the block's faces. The hit outline is another box: no setBlockBounds in BlockOrientable or its subclasses, so it is the full cube. Not opaque (func_149662_c false). Facing stays none: nothing turns it to the player as placed (no onBlockPlacedBy); it starts input DOWN, output UP and turns by clicks, and the renderer turns the model's ends with the sides (Model*.render(..., getInputDirection(), getOutputDirection())): the input and output state properties.",
+  "scenarios": [
+    {
+      "name": "melee cast with no effects costs 0 LP and leaves a zombie unhurt [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "paradigm block for melee; a cast with no effects costs 0 LP; no paradigm enhancement exists for melee"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=husk,distance=..16]"
+        },
+        {
+          "summon": "husk",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=husk,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": {
+            "entity": "@e[type=husk,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h2 == $h1"
+        },
+        {
+          "expect_value": "($b1 - $a1) == 0"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "notes": "SpellParadigmMelee.getDefaultCost 0 (SpellParadigmMelee.java:45-47); with no effect lists castSpell (19-30) changes nothing, so the zombie's Health is unchanged. Living-target effects need a chain and are open."
+    },
+    {
+      "name": "right-click advances the output side [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+        "the output end of the model points to the output side, and turns with it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*output=up"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o1"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o2"
+        },
+        {
+          "expect_value": "$o1 == 1"
+        },
+        {
+          "expect_value": "$o2 == 2"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*output=north"
+          ]
+        }
+      ],
+      "notes": "output DOWN,UP,NORTH,... from UP (TEOrientable, BlockOrientable.java:24-63). Sneak (input side) cannot be sent by the harness: that part is not asserted."
+    },
+    {
+      "name": "block registers and places [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:melee_aggregator"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        }
+      ],
+      "notes": "existence only"
+    },
+    {
+      "name": "Melee Aggregator places as its own block [b]",
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:melee_aggregator (existence only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_magic:melee_aggregator"
+          ]
+        }
+      ],
+      "for": [
+        "melee_aggregator"
+      ]
+    },
+    {
+      "name": "ice melee defensive: strip of ice at range 1 [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_melee_defensive: places ice on air in a strip of half-width P and height P+2, at range Q+1 ahead of the player"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            2,
+            0,
+            1,
+            2,
+            "minecraft:ice",
+            "2"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        }
+      ],
+      "notes": "P=0 Q=0: half-width 0, height 2, range Q+1=1 from the feet block (0,0,1) along +z: ice at (0,0,2),(0,1,2)."
+    },
+    {
+      "name": "ice melee environmental: snowball per body [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_melee_environmental: spawns P+1 snowballs about 3 blocks from the target"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_entity": [
+            "snowball",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ],
+      "notes": "One body in reach (the cow at (0.5,0,3.5)), P+1=1 snowball thrown at it; read straight after the cast."
+    },
+    {
+      "name": "ice melee offensive: cow lifted and ice in its column [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_melee_offensive: target's upward velocity is 0.3P+0.9 and up to 2 ice blocks are placed at its column"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Motion[1]"
+          },
+          "save": "my"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            3,
+            0,
+            1,
+            3,
+            "minecraft:ice",
+            "2"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$my > 0.8"
+        }
+      ],
+      "notes": "Cow at block (0,0,3): Motion y set to 0.9 before the ice is placed in its column, so the read is taken before any tick."
+    },
+    {
+      "name": "wind melee default: cow pulled, boat not affected [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_melee_default: living target is pulled toward the player at speed 0.5+0.7P; non-living target is not affected"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=oak_boat,distance=..16]"
+        },
+        {
+          "summon": "minecraft:oak_boat",
+          "at": [
+            2,
+            0,
+            3
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": {
+            "entity": "@e[type=oak_boat,limit=1,sort=nearest]",
+            "path": "Motion[2]"
+          },
+          "save": "bz0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Motion[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "data": {
+            "entity": "@e[type=oak_boat,limit=1,sort=nearest]",
+            "path": "Motion[2]"
+          },
+          "save": "bz1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$cz < -0.3"
+        },
+        {
+          "expect_value": "abs($bz1 - $bz0) < 0.01"
+        }
+      ],
+      "notes": "Cow at (0.5,0,3.5) is 2 blocks out: speed 0.5 toward the caster gives Motion z of about -0.7 (sqrt-distance divisor). Boat is non-living and must not move.",
+      "note": null
+    },
+    {
+      "name": "wind melee defensive: cow lifted to 0.5 [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_melee_defensive: living target gets upward velocity 0.5+0.5P"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Motion[1]"
+          },
+          "save": "my"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$my > 0.3"
+        }
+      ],
+      "notes": "Motion y after one tick of 0.5 lift (gravity takes about 0.08)."
+    },
+    {
+      "name": "wind melee environmental: item in reach collected [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_melee_environmental: item entities within radius 5Q+3 of the hit point are collected by the player"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=item,distance=..16]"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoGravity:1b,Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ]
+        }
+      ],
+      "notes": "Box centre (0,1,6) from the look, radius 3: the item at (0.5,0,4.5) is inside and the creative player takes it up."
+    },
+    {
+      "name": "wind melee offensive: cow thrown away from caster [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_melee_offensive: living target is pushed away at speed 1+P with a 0.5 vertical offset"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Motion[2]"
+          },
+          "save": "mz"
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Motion[1]"
+          },
+          "save": "my"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$mz > 1.0"
+        },
+        {
+          "expect_value": "$my > 0.2"
+        }
+      ],
+      "notes": "Cow 2 blocks out: speed 1 with the 0.5 offset gives Motion z about 1.41 and y about 0.35 before one tick of drag and gravity."
+    },
+    {
+      "name": "earth melee default: block becomes falling block, source cleared [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_melee_default: every breakable non-air block without a tile entity in a cube of radius Q becomes a falling block entity; the source block is cleared (the falling block takes it)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:earth_former"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            3,
+            "minecraft:stone",
+            "1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            3,
+            0,
+            1,
+            3,
+            "minecraft:stone",
+            "0"
+          ]
+        }
+      ],
+      "proves": "MeleeDefaultEarth: the source block is cleared and a falling block entity is spawned in its place",
+      "notes": "Cube radius Q=0 at the centre (0,1,3), 2 blocks out along the look. The source block is cleared: the spawned falling block takes it."
+    },
+    {
+      "name": "earth melee defensive: row swapped down column by column [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_melee_defensive: swaps a row of half-width Q+1 down column by column, depth int(2+0.5Q^2+0.5Q), from the look direction"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:earth_former"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            3,
+            0,
+            1,
+            3,
+            "minecraft:dirt",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            -1,
+            3,
+            0,
+            -1,
+            3,
+            "minecraft:stone",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            3,
+            0,
+            2,
+            3,
+            "minecraft:dirt",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            3,
+            "minecraft:stone",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "Depth int(2+0)=2 with half-width Q+1=1: y1<->y-1 and y2<->y0 at x -1..1, z 3."
+    },
+    {
+      "name": "earth melee environmental: dust blocks give dust and go [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_melee_environmental: in a cube of radius Q, blocks with a dust form drop 3 x dust at the hit point and are set to air"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:earth_former"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "Iron ore at the centre (0,1,3). The dust item id is not asserted (ore dust is an oredict item)."
+    },
+    {
+      "name": "earth melee offensive: stone in the cube is smashed [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_melee_offensive: smashes only stone to cobblestone, cobblestone to gravel, gravel to sand, in a cube of radius Q around the hit point"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:earth_former"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            3,
+            0,
+            1,
+            3,
+            "minecraft:stone",
+            "0"
+          ]
+        }
+      ],
+      "notes": "Radius 0 cube at (0,1,3): stone is no longer stone after the smash."
+    },
+    {
+      "name": "fire melee default: cow set on fire for 3 seconds [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "fire_melee_default: living target set on fire for 3P+3 seconds; non-living returns false"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Fire"
+          },
+          "save": "fi"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$fi >= 40"
+        }
+      ],
+      "notes": "Ignite 3*0+3 = 3 s, so Fire is about 60 ticks; one tick and drain leave it above 40."
+    },
+    {
+      "name": "fire melee defensive: fire blocks in strip [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "fire_melee_defensive: places fire-block field_150480_ab on air in a strip (half-width Q+1, length 5P+3, 3 high) from the look direction"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -1,
+            -1,
+            2,
+            1,
+            1,
+            4,
+            "minecraft:fire",
+            ">=9"
+          ]
+        }
+      ],
+      "notes": "Strip half-width 1, length 3 from the block in front of the feet, 3 high, starting one block down. Checks for fire, not lava."
+    },
+    {
+      "name": "fire melee environmental: water evaporated at the centre [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "fire_melee_environmental: evaporates water in a cube of radius Q around the hit point"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            3,
+            0,
+            1,
+            3,
+            "minecraft:water",
+            "==0"
+          ]
+        }
+      ],
+      "notes": "Radius 0 cube at (0,1,3): the water source goes."
+    },
+    {
+      "name": "fire melee offensive: cow gets fire fuse 140 ticks [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "fire_melee_offensive: living target gets fire fuse potion for 20(7-P) ticks at amplifier Q; non-living returns false"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "active_effects[0].duration"
+          },
+          "save": "fd"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$fd >= 130"
+        }
+      ],
+      "notes": "P=0: 20*(7-0)=140 ticks at amplifier 0; five ticks drain at most 5."
+    },
+    {
+      "name": "ice melee default: shortened hurt resistance lets a second blow land [melee_aggregator]",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_melee_default: target's hurt-resistant time drops by Q+1 (floor 0)"
+      ],
+      "notes": "MeleeDefaultIce: hurtResistantTime -= potency+1, min 0. Potency 5: two casts take 12 of the 20 ticks, under the half at which a second blow of equal damage lands. Ticks frozen so the resistance cannot run out by itself.",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 100000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:demonic_spell_augmentor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "blood_magic:demonic_spell_augmentor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:demonic_spell_augmentor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "blood_magic:demonic_spell_augmentor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "blood_magic:demonic_spell_augmentor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h1 < 10"
+        },
+        {
+          "expect_value": "$h2 < $h1"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    }
+  ]
+}

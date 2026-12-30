@@ -105,7 +105,7 @@ RESOURCE_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
 ENTITY_TYPE_KEYS = {"template", "shadow_radius", "shadow_strength", "item", "damage", "attributes",
                     "passenger_attachments", "sounds", "width", "height", "allowed_in_peaceful", "baby",
                     "experience_multiplier"}
-MOB_EFFECT_KEYS = {"category", "color"}
+MOB_EFFECT_KEYS = {"category", "color", "sort_order", "attribute_modifiers"}  # Horizon's reader checks their contents
 CREATIVE_TAB_KEYS = {"title", "icon", "items", "before", "after"}
 # Content mods' own creative tabs (data/<id>/horizon/creative_tab/) arrived in this Horizon commit.
 CREATIVE_TABS_SINCE = "74ff545e60fbda2377255effa9c52fc0c346ec5d"

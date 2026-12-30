@@ -1,0 +1,223 @@
+{
+  "id": "bound_shovel",
+  "name": "Bound Shovel",
+  "java": "BoundShovel (dig speed 12.0, attack modifier +9, harvest level 5, enchantability 30)",
+  "sprite": [
+    "textures/items/BoundShovel_activated.png",
+    "textures/items/SheathedItem.png"
+  ],
+  "max_stack": 1,
+  "durability": 1000,
+  "use": "Use binds an unowned tool to its holder; sneak-use switches it on or off. Active: dig speed 12.0, attack modifier +9; a use breaks what it mines in 11x11 from the holder's feet up to 10 above for 10000 LP and drops the lot, stacked, at the holder's eyes; 20 LP every 200 ticks. No LP for a block mined by hand. Passive: mines nothing and hits nothing. It never wears.",
+  "attributes": [
+    "L2: sprites BoundShovel_activated, SheathedItem",
+    "L3: digSpeed 12.0, attack 5.0, harvest level 5 shovel",
+    "L3: LP use 5 per use"
+  ],
+  "notes": "Corrected from the Java: the outline's \"attack 5.0\" is a field nothing reads; the attack is the bound material's 8 plus the class's own, +9. The outline's \"LP use 5 per use\" is set but never drawn for this tool; the scenario reads the 10000 LP of the area break. A holder whose owner is short of LP is hurt for a hundredth of the cost (the area break kills) and the action goes on. disableBoundToolsRightClick and the Inhibit effect stop the area break only. Port differences: a block is only broken where the player may change it; experience drops from the area break. The sheathed look of a passive tool needs the texture sheathed_item, not drawn yet: until then the active icon is always shown. UNTESTED [sprites]: no step reads an icon",
+  "scenarios": [
+    {
+      "name": "bound_shovel L2 sprite",
+      "level": 2,
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:bound_shovel",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:bound_shovel"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ],
+      "covers": [
+        "sprites BoundShovel_activated, SheathedItem"
+      ]
+    },
+    {
+      "name": "bound_shovel L3 dig speed 12 and harvest tier",
+      "level": 3,
+      "steps": [
+        {
+          "give": "blood_magic:bound_shovel",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:bound_shovel"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand *[minecraft:tool={default_mining_speed:1.0f,damage_per_block:0,rules:[{blocks:\"#minecraft:mineable/shovel\",speed:12.0f,correct_for_drops:true}]}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "dmg"
+        },
+        {
+          "expect_value": "$dmg >= 9.9 and $dmg <= 10.1"
+        }
+      ],
+      "covers": [
+        "digSpeed 12.0, attack 5.0, harvest level 5 shovel"
+      ]
+    },
+    {
+      "name": "bound_shovel L3 LP charge on the area break",
+      "level": 3,
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 50000"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "give": "blood_magic:bound_shovel",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:bound_shovel"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand *[minecraft:custom_data~{isActive:\"true\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a == 10000"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand *[minecraft:custom_data~{isActive:\"false\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "covers": [
+        "LP use 5 per use"
+      ]
+    }
+  ]
+}

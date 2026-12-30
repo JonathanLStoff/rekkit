@@ -1,0 +1,159 @@
+{
+  "id": "combinational_catalyst",
+  "name": "Combinational Catalyst",
+  "java": "potion.CombinationalCatalyst",
+  "sprite": "textures/items/CombinationalCatalyst.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "Combination catalyst for the flask craft: CombinedPotionRegistry at the writing table",
+  "attributes": [
+    "L2: sprite CombinationalCatalyst",
+    "L3: catalyst (effect not read)"
+  ],
+  "notes": "CombinationalCatalyst.java:10-18 sets only the tab and the sprite; the effect is the table's (not read). UNTESTED [sprite CombinationalCatalyst]: the sprite is a pixel compare of the icon the Java registers; no scenario step reads an item's icon | UNTESTED [catalyst (effect not read)]: the writing table's potion and recipe branches need items placed in numbered slots and a read of the output slot; the insert step fills the first free slot only, so the branch is not driven here",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it starts a second stack [combinational_catalyst]",
+      "for": [
+        "combinational_catalyst"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:combinational_catalyst",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:combinational_catalyst",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "CombinationalCatalyst.java has no size set: the vanilla default 64 applies; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "combinational_catalyst: L2: sprite CombinationalCatalyst [w]",
+      "for": [
+        "combinational_catalyst"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite CombinationalCatalyst"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:combinational_catalyst",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:combinational_catalyst"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "combinational catalyst merges two flask effects into flame cloak [combinational_catalyst]",
+      "for": [
+        "combinational_catalyst"
+      ],
+      "level": 3,
+      "covers": [
+        "catalyst (effect not read)"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:apprentice_blood_orb",
+            1
+          ]
+        },
+        {
+          "ctl": ["command", "item replace block {x} {y} {z} container.1 with blood_magic:potion_flask[custom_data={flask:'{\"effects\":[{\"effect\":\"minecraft:speed\",\"tick_duration\":2400,\"concentration\":0,\"duration_factor\":0},{\"effect\":\"minecraft:regeneration\",\"tick_duration\":450,\"concentration\":0,\"duration_factor\":0}],\"throwable\":false}'}]"]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:combinational_catalyst",
+            1
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "flame_cloak"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:combinational_catalyst",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:potion_flask",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "Speed and regeneration combine to flame cloak; the catalyst is spent and the flask is in the output."
+    }
+  ]
+}

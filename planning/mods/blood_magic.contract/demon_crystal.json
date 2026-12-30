@@ -1,0 +1,356 @@
+{
+  "kind": "item",
+  "id": "demon_crystal",
+  "name": "Demon Crystal",
+  "java": "DemonPlacer",
+  "sprite": "textures/items/DemonPlacer.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click a block: places the demon named by the stack's NBT demonName (the port keeps it as custom data demon_id) against the clicked face; right-click water: places it on the water; the stack's name names the demon, and it is tamed to the stored owner if that player is in the game",
+  "attributes": [
+    "L2: max stack 1",
+    "L2: sprite DemonPlacer",
+    "L3: right-clicking a block (or water) places the demon named by the stack's demonName tag (SummoningRegistry id) against the clicked face; a named stack names the demon; a stored owner name tames it to that player",
+    "L3: used up in survival when a demon appears, kept in creative; a stack with no or an unknown demonName does nothing and is kept"
+  ],
+  "scenarios": [
+    {
+      "name": "demon_crystal L2 sprite",
+      "level": 2,
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:demon_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:demon_crystal"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ],
+      "covers": [
+        "sprite DemonPlacer"
+      ]
+    },
+    {
+      "name": "demon_crystal: L2: max stack 1 [w]",
+      "for": [
+        "demon_crystal"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:demon_crystal",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:demon_crystal",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "demon crystal places its fallen angel on the clicked face",
+      "level": 3,
+      "covers": [
+        "right-clicking a block (or water) places the demon named by the stack's demonName tag (SummoningRegistry id) against the clicked face; a named stack names the demon; a stored owner name tames it to that player",
+        "used up in survival when a demon appears, kept in creative; a stack with no or an unknown demonName does nothing and is kept"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s blood_magic:demon_crystal[custom_data={demon_id:\"AW001FallenAngel\"}] 1"
+        },
+        {
+          "hold": "blood_magic:demon_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "use": "blood_magic:demon_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "blood_magic:fallen_angel",
+            ">=1"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_item": [
+            "blood_magic:demon_crystal",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=blood_magic:fallen_angel]"
+        }
+      ],
+      "for": [
+        "demon_crystal"
+      ]
+    },
+    {
+      "name": "demon crystal is kept in creative",
+      "level": 3,
+      "covers": [
+        "used up in survival when a demon appears, kept in creative; a stack with no or an unknown demonName does nothing and is kept"
+      ],
+      "for": [
+        "demon_crystal"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s blood_magic:demon_crystal[custom_data={demon_id:\"AW001FallenAngel\"}] 1"
+        },
+        {
+          "hold": "blood_magic:demon_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "use": "blood_magic:demon_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "blood_magic:fallen_angel",
+            ">=1"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_item": [
+            "blood_magic:demon_crystal",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=blood_magic:fallen_angel]"
+        },
+        {
+          "command": "gamemode survival"
+        }
+      ]
+    },
+    {
+      "name": "demon crystal without a demon name does nothing",
+      "level": 3,
+      "covers": [
+        "used up in survival when a demon appears, kept in creative; a stack with no or an unknown demonName does nothing and is kept"
+      ],
+      "for": [
+        "demon_crystal"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s blood_magic:demon_crystal 1"
+        },
+        {
+          "hold": "blood_magic:demon_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "use": "blood_magic:demon_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "blood_magic:fallen_angel",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_item": [
+            "blood_magic:demon_crystal",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "demon crystal passes its item name to the demon",
+      "level": 3,
+      "covers": [
+        "right-clicking a block (or water) places the demon named by the stack's demonName tag (SummoningRegistry id) against the clicked face; a named stack names the demon; a stored owner name tames it to that player"
+      ],
+      "for": [
+        "demon_crystal"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s blood_magic:demon_crystal[custom_data={demon_id:\"AW001FallenAngel\"},custom_name=\"Bob\"] 1"
+        },
+        {
+          "hold": "blood_magic:demon_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "use": "blood_magic:demon_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=blood_magic:fallen_angel,name=Bob]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=blood_magic:fallen_angel]"
+        }
+      ]
+    }
+  ]
+}

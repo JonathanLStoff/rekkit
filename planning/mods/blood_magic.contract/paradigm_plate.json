@@ -1,0 +1,87 @@
+{
+  "id": "paradigm_plate",
+  "name": "Paradigm Plate",
+  "java": "ItemComponents meta 8",
+  "sprite": "textures/items/baseItemParadigmBackPlate.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "crafting component; right-click does nothing (ItemComponents.java:70-72 returns the stack)",
+  "attributes": [
+    "L2: sprite baseItemParadigmBackPlate",
+    "L2: max stack 64"
+  ],
+  "notes": "Java: ItemComponents meta 8 (ITEM_NAMES[8] = ParadigmBackPlate, ItemComponents.java:17-51). Outline said meta 9; the Java index is 8, so the port must use 8. UNTESTED [L2: sprite baseItemParadigmBackPlate]: sprite is a pixel compare of the icon named in ItemComponents.java:66; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it goes to a second stack [paradigm_plate]",
+      "for": [
+        "paradigm_plate"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:paradigm_plate",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:paradigm_plate",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemComponents.java:56 sets the max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "paradigm_plate: L2: sprite baseItemParadigmBackPlate [w]",
+      "for": [
+        "paradigm_plate"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseItemParadigmBackPlate"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:paradigm_plate",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:paradigm_plate"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -9,12 +9,12 @@ closed: 2026-12-27
 closed_by: conductor
 ---
 
-# rusty_nether_ores: test the thermal_expansion fallback for sulfur and saltpeter
+# rusty_nether_ores: test the thermal_rustpansion fallback for sulfur and saltpeter
 
-Needs a session with thermal_expansion and without railcraft; a 'with' list cannot say that a mod must be absent.
+Needs a session with thermal_rustpansion and without railcraft; a 'with' list cannot say that a mod must be absent.
 
 ## Resolution
 
 ### 2026-12-28T03:55:22Z · @conductor
 
-With thermal_expansion alone, the three supplier scenarios pass.
+With thermal_rustpansion alone, the three supplier scenarios pass.

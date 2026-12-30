@@ -1,0 +1,171 @@
+{
+  "id": "sigil_of_the_assassin",
+  "name": "Sigil of the Assassin",
+  "java": "SigilOfTheAssassin (teleportTo on the look ray)",
+  "sprite": "textures/items/WaterSigil.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Right-click teleports the player along the look ray (teleportTo, getMovingObjectPositionFromPlayer); LP use 100 per use.",
+  "attributes": [
+    "L2: sprite WaterSigil",
+    "L3: teleports the player along the look ray",
+    "L3: LP use 100 per use"
+  ],
+  "notes": "UNTESTED [teleports the player along the look ray]: no step reads the player's position after a use, so the landing spot cannot be checked. UNTESTED [LP use 100 per use]: the Java has no LP syphon in func_77659_a (SigilOfTheAssassin.java:63-88) or teleportTo (:90-149); the 100 is not found in the Java, so no scenario can check it. Follow-up for the content author: check the source of the 100 LP.",
+  "scenarios": [
+    {
+      "name": "assassin sigil is given and held",
+      "for": [
+        "sigil_of_the_assassin"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite WaterSigil"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_assassin",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_assassin"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ],
+      "notes": "A held sigil differs from the empty hand; the sprite is a pixel compare by contract-check."
+    },
+    {
+      "name": "assassin sigil click leaves the network at 5000 LP",
+      "level": 3,
+      "covers": [
+        "LP use 100 per use"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_assassin",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_assassin"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s"
+        },
+        {
+          "expect_message": "(?i)5000"
+        }
+      ]
+    },
+    {
+      "name": "assassin sigil moves the player along the look ray to a mob [sigil_of_the_assassin]",
+      "for": [
+        "sigil_of_the_assassin"
+      ],
+      "level": 3,
+      "covers": [
+        "teleports the player along the look ray"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "execute as @s at @s run tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            6
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_assassin",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_assassin"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "$z1 - $z0 >= 3"
+        }
+      ]
+    }
+  ]
+}

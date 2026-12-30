@@ -1,0 +1,87 @@
+{
+  "id": "imbued_runic_plate",
+  "name": "Imbued Runic Plate",
+  "java": "ItemComponents meta 17",
+  "sprite": "textures/items/baseItemScribedRunicPlate.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "crafting component; right-click does nothing (ItemComponents.java:70-72 returns the stack)",
+  "attributes": [
+    "L2: sprite baseItemScribedRunicPlate",
+    "L2: max stack 64"
+  ],
+  "notes": "Java: ItemComponents meta 17 (ITEM_NAMES[17] = ScribedRunicPlate, ItemComponents.java:17-51). Outline said meta 18; the Java index is 17, so the port must use 17. UNTESTED [L2: sprite baseItemScribedRunicPlate]: sprite is a pixel compare of the icon named in ItemComponents.java:66; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it goes to a second stack [imbued_runic_plate]",
+      "for": [
+        "imbued_runic_plate"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:imbued_runic_plate",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:imbued_runic_plate",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemComponents.java:56 sets the max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "imbued_runic_plate: L2: sprite baseItemScribedRunicPlate [w]",
+      "for": [
+        "imbued_runic_plate"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseItemScribedRunicPlate"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:imbued_runic_plate",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:imbued_runic_plate"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "id": "alchemic_chemistry_set",
+  "name": "Alchemic Chemistry Set",
+  "java": "BlockWritingTable (registry blockWritingTable); TEWritingTable; container ContainerWritingTable",
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "item_icon": "drawn by the original's code: TEWritingTableItemRenderer draws ModelWritingTable with textures/models/WritingTable.png in 3D",
+  "max_stack": null,
+  "durability": null,
+  "use": "Right-click opens the container; the orb and recipe inputs are placed in the slots above",
+  "attributes": [
+    "L3: 7 slots (orb, 5 inputs, output); crafts a recipe in 100 ticks, draining LP from the orb network per tick",
+    "L3: right-click opens its container (GUI id 0)",
+    "L5: drops its contents when broken"
+  ],
+  "notes": "Hardness 2, explosion resistance 3 (Java setResistance(5)), material wood. Collision pillar [7,0,7,9,15,9] plus base [0,0,0,16,2,16]; TESR draws it. Slot layout from ContainerWritingTable.java:16-22. Java: TEWritingTable.func_145845_h uses a 100-tick progress; getResultingItemStack reads inv[1..5] with the orb inv[0] (AlchemyRecipeRegistry). The recipe scenario uses simple_catalyst from src/alchemy/recipes.rs (sugar, redstone x2, glowstone dust, gunpowder); its registration in the Java was not located in this pass, so the recipe's amount and tier are not checked against the Java. The insert step fills the first free slot, so the inputs go in slot order: orb, then the five inputs. UNTESTED [the output slot refuses input and the orb slot takes only orbs]: no step places into a numbered slot.",
+  "scenarios": [
+    {
+      "name": "chemistry set crafts simple catalyst from five inputs and a charged orb [alchemic_chemistry_set]",
+      "for": [
+        "alchemic_chemistry_set"
+      ],
+      "level": 3,
+      "covers": [
+        "7 slots (orb, 5 inputs, output); crafts a recipe in 100 ticks, draining LP from the orb network per tick"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "give": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "hold": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:sugar",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:redstone",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:redstone",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:glowstone_dust",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:gunpowder",
+            1
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:simple_catalyst",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "100 ticks of progress with the orb's LP syphoned each tick; the catalyst lands in the output slot."
+    },
+    {
+      "name": "chemistry set crafts nothing without LP [alchemic_chemistry_set]",
+      "for": [
+        "alchemic_chemistry_set"
+      ],
+      "level": 3,
+      "covers": [
+        "7 slots (orb, 5 inputs, output); crafts a recipe in 100 ticks, draining LP from the orb network per tick"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "give": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "hold": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:sugar",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:redstone",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:redstone",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:glowstone_dust",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:gunpowder",
+            1
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:simple_catalyst",
+            "==0"
+          ]
+        }
+      ],
+      "notes": "With an empty network the per-tick syphon fails and the output stays empty."
+    },
+    {
+      "name": "right-click opens alchemic_chemistry_set's container [alchemic_chemistry_set]",
+      "for": [
+        "alchemic_chemistry_set"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click opens its container (GUI id 0)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "slots"
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "no_magenta": true
+          }
+        }
+      ],
+      "notes": "GuiWritingTable 176x222, slots per ContainerWritingTable.java:16-22 (the gui field); GUI id 0"
+    },
+    {
+      "name": "alchemic_chemistry_set keeps an item and drops it on break [alchemic_chemistry_set]",
+      "for": [
+        "alchemic_chemistry_set"
+      ],
+      "level": 5,
+      "covers": [
+        "drops its contents when broken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "TEWritingTable holds its inventory; the break drops it (ContainerWritingTable slots 0-6)"
+    }
+  ],
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    15,
+    16
+  ],
+  "facing": "none",
+  "gui": {
+    "class": "GuiWritingTable",
+    "container": "ContainerWritingTable",
+    "size": [
+      176,
+      222
+    ],
+    "texture": "textures/gui/WritingTable.png",
+    "title": "Alchemic Chemistry Set",
+    "slots": [
+      {
+        "index": 0,
+        "x": 152,
+        "y": 110,
+        "role": "blood orb"
+      },
+      {
+        "index": 1,
+        "x": 80,
+        "y": 18,
+        "role": "input"
+      },
+      {
+        "index": 2,
+        "x": 33,
+        "y": 52,
+        "role": "input"
+      },
+      {
+        "index": 3,
+        "x": 51,
+        "y": 110,
+        "role": "input"
+      },
+      {
+        "index": 4,
+        "x": 109,
+        "y": 110,
+        "role": "input"
+      },
+      {
+        "index": 5,
+        "x": 127,
+        "y": 52,
+        "role": "input"
+      },
+      {
+        "index": 6,
+        "x": 80,
+        "y": 67,
+        "role": "output"
+      }
+    ],
+    "player_inventory": "27 slots at x=8+18j, y=140+18i; hotbar 9 at x=8+18i, y=198"
+  },
+  "energy": null
+}

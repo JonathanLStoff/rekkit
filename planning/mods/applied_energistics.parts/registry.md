@@ -362,7 +362,7 @@ Grinder entries from ore dictionary (`AppEngRecipeManager#addOreDiciontaryEntire
 
 ### 3.8 IC2 / TE / ballistic integrations (recipes added only if the mod is present)
 - IC2 macerator: `up.T` x2 -> Flour; Quartz Crystal -> Quartz Dust; Quartz Block -> Quartz Dust x10. Compressor: Quartz Dust x4 -> Quartz Crystal.
-- Thermal Expansion pulverizer (cost 240): Quartz Crystal -> Quartz Dust x4; Quartz Block -> Quartz Dust x10.
+- Thermal Rustpansion pulverizer (cost 240): Quartz Crystal -> Quartz Dust x4; Quartz Block -> Quartz Dust x10.
 - BC assembly (`AssemblyRecipe`, cost 60000 basic, 100000 advanced).
 
 ## 4. World generation (`AppEng#generate`)

@@ -1,0 +1,359 @@
+{
+  "id": "mimic_block",
+  "name": "Mimic block",
+  "java": "MimicBlock (registry blockMimic); TEMimicBlock",
+  "sprite": null,
+  "max_stack": null,
+  "durability": null,
+  "use": "Looks and hits like the stored block; breaks into nothing and leaves air when its time ends.",
+  "attributes": [
+    "L1: breaks into nothing",
+    "L2: looks and hits like the stored block; hit particles use the stored block",
+    "L3: stored block's breakable and collision rules apply",
+    "L3: when its duration (ticksRemaining) ends it leaves air: it only ever took the place of air",
+    "L3: a mimic made with aquasalus drowns the living inside it"
+  ],
+  "notes": "Hardness 2, explosion resistance 3 (Java setResistance(5)), material water, no drops. Hardness is the mimic's own: MimicBlock overrides none. The scenarios set the stored block through the Block key of the entity (the Java does not save it). UNTESTED [breaks into nothing] beyond the item count. UNTESTED hit particles: no step reads particles and a crumb lives only while mining; needs a drawn game watched by eye. The photo scenario needs a drawn game. The stored block is a look only and never comes back as a block: the original leaves air, and putting it back would make a block from nothing (the ticket and the outline say otherwise and are wrong). A block may be placed into it (water material). Only the water omega set's key makes one in play; the port has no such key.",
+  "scenarios": [
+    {
+      "name": "mimic breaks into nothing",
+      "level": 1,
+      "covers": [
+        "breaks into nothing"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_magic:mimic_block{Block:\"minecraft:stone\",ticksRemaining:100000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:mimic_block"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "iron_pickaxe"
+        },
+        {
+          "command": "kill @e[type=item,distance=..16]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "a player stands on a mimic of stone [mimic_block]",
+      "level": 3,
+      "covers": [
+        "stored block's breakable and collision rules apply"
+      ],
+      "for": [
+        "mimic_block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~2 ~ blood_magic:mimic_block{Block:\"minecraft:stone\",ticksRemaining:100000}"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~0.5 ~3 ~0.5 if entity @s[distance=..0.3] run setblock {x} {y} {z} minecraft:gold_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:gold_block",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a player falls through a mimic of a torch [mimic_block]",
+      "level": 3,
+      "covers": [
+        "stored block's breakable and collision rules apply"
+      ],
+      "for": [
+        "mimic_block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~2 ~ blood_magic:mimic_block{Block:\"minecraft:torch\",ticksRemaining:100000}"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~0.5 ~0 ~0.5 if entity @s[distance=..0.3] run setblock {x} {y} {z} minecraft:gold_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:gold_block",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a mimic of glowstone looks unlike a mimic of stone [mimic_block]",
+      "level": 2,
+      "covers": [
+        "looks and hits like the stored block; hit particles use the stored block"
+      ],
+      "for": [
+        "mimic_block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~1 ~ blood_magic:mimic_block{Block:\"minecraft:stone\",ticksRemaining:100000}"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 3"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "mimic_stone"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~1 ~ blood_magic:mimic_block{Block:\"minecraft:glowstone\",ticksRemaining:100000}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "mimic_glow",
+            "diff_from": "mimic_stone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.58
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a mimic leaves air when its time ends [mimic_block]",
+      "level": 3,
+      "covers": [
+        "when its duration (ticksRemaining) ends it leaves air: it only ever took the place of air"
+      ],
+      "for": [
+        "mimic_block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_magic:mimic_block{Block:\"minecraft:stone\",ticksRemaining:40}"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:mimic_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "blood_magic:mimic_block",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a water mimic drowns a player inside it [mimic_block]",
+      "level": 3,
+      "covers": [
+        "a mimic made with aquasalus drowns the living inside it"
+      ],
+      "for": [
+        "mimic_block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_magic:mimic_block{Block:\"minecraft:water\",reagent:\"blood_magic:aquasalus\",ticksRemaining:100000}"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"blood_magic:drowning\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:gold_block",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ],
+  "shape": "full",
+  "facing": "none",
+  "gui": null,
+  "energy": null,
+  "tile_entity": "TEMimicBlock",
+  "tile_entity_id": "containerMimic",
+  "faces": {
+    "all": "drawn by the original's code"
+  }
+}

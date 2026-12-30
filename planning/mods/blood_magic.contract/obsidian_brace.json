@@ -1,0 +1,87 @@
+{
+  "id": "obsidian_brace",
+  "name": "Obsidian Brace",
+  "java": "ItemComponents meta 25",
+  "sprite": "textures/items/baseItemObsidianBrace.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "crafting component; right-click does nothing (ItemComponents.java:70-72 returns the stack)",
+  "attributes": [
+    "L2: sprite baseItemObsidianBrace",
+    "L2: max stack 64"
+  ],
+  "notes": "Java: ItemComponents meta 25 (ITEM_NAMES[25] = ObsidianBrace, ItemComponents.java:17-51). Outline said meta 26; the Java index is 25, so the port must use 25. UNTESTED [L2: sprite baseItemObsidianBrace]: sprite is a pixel compare of the icon named in ItemComponents.java:66; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it goes to a second stack [obsidian_brace]",
+      "for": [
+        "obsidian_brace"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:obsidian_brace",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:obsidian_brace",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemComponents.java:56 sets the max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "obsidian_brace: L2: sprite baseItemObsidianBrace [w]",
+      "for": [
+        "obsidian_brace"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseItemObsidianBrace"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:obsidian_brace",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:obsidian_brace"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,835 @@
+{
+  "id": "meteor",
+  "size": [
+    0.5,
+    0.5
+  ],
+  "attributes_values": {},
+  "quirks": [
+    "An ID past the list does nothing."
+  ],
+  "scenarios": [
+    {
+      "name": "meteor: flies straight without gravity",
+      "level": 3,
+      "covers": [
+        "L3: flies and hits on impact, registered for tracking"
+      ],
+      "area": [
+        10,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "nbt": "{Motion:[0.2d,0d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:99}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_magic:meteor,limit=1,distance=..60]",
+            "path": "Pos[0]"
+          },
+          "save": "x0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_magic:meteor,limit=1,distance=..60]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_magic:meteor,limit=1,distance=..60]",
+            "path": "Pos[0]"
+          },
+          "save": "x1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_magic:meteor,limit=1,distance=..60]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "expect_value": "$x1 - $x0 >= 1.5"
+        },
+        {
+          "expect_value": "abs($y1 - $y0) < 0.01"
+        }
+      ]
+    },
+    {
+      "name": "meteor: gone after maxTicksInAir",
+      "level": 3,
+      "covers": [
+        "L3: flies and hits on impact, registered for tracking"
+      ],
+      "area": [
+        10,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            0,
+            4,
+            0
+          ],
+          "nbt": "{Motion:[0.05d,0d,0d],projectileDamage:10,maxTicksInAir:20,meteorID:99}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "wait": 35
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 40
+        }
+      ]
+    },
+    {
+      "name": "meteor: disappears on a block hit",
+      "level": 3,
+      "covers": [
+        "L3: flies and hits on impact, registered for tracking"
+      ],
+      "area": [
+        10,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            -1,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            -1,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            -1,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            1,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Motion:[0.5d,0d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:99}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 40
+        }
+      ]
+    },
+    {
+      "name": "meteor: nether star meteor fills radius 3 with stone and ores",
+      "level": 4,
+      "covers": [
+        "L4: meteor impact runs a MeteorParadigm"
+      ],
+      "area": [
+        12,
+        12,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            5,
+            44,
+            5
+          ],
+          "nbt": "{Motion:[0d,-0.5d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:3}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:stone",
+            ">=40"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:diamond_ore",
+            ">=8"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:nether_quartz_ore",
+            ">=20"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:emerald_ore",
+            ">=4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "meteor: diamond meteor has radius 5",
+      "level": 4,
+      "covers": [
+        "L4: meteor impact runs a MeteorParadigm"
+      ],
+      "area": [
+        12,
+        12,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            5,
+            44,
+            5
+          ],
+          "nbt": "{Motion:[0d,-0.5d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:0}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:stone",
+            ">=100"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:diamond_ore",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "meteor: iron block meteor has radius 7",
+      "level": 4,
+      "covers": [
+        "L4: meteor impact runs a MeteorParadigm"
+      ],
+      "area": [
+        12,
+        12,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            5,
+            44,
+            5
+          ],
+          "nbt": "{Motion:[0d,-0.5d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:2}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:stone",
+            ">=100"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:iron_ore",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "meteor: tennebrae fills with obsidian",
+      "level": 4,
+      "covers": [
+        "L4: meteor impact runs a MeteorParadigm"
+      ],
+      "area": [
+        12,
+        12,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            5,
+            44,
+            5
+          ],
+          "nbt": "{Motion:[0d,-0.5d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:3,hasTennebrae:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:obsidian",
+            ">=40"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "meteor: crystallos fills with ice",
+      "level": 4,
+      "covers": [
+        "L4: meteor impact runs a MeteorParadigm"
+      ],
+      "area": [
+        12,
+        12,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            5,
+            44,
+            5
+          ],
+          "nbt": "{Motion:[0d,-0.5d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:3,hasCrystallos:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:ice",
+            ">=40"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "meteor: incendium fills with nether blocks",
+      "level": 4,
+      "covers": [
+        "L4: meteor impact runs a MeteorParadigm"
+      ],
+      "area": [
+        12,
+        12,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            5,
+            44,
+            5
+          ],
+          "nbt": "{Motion:[0d,-0.5d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:3,hasIncendium:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:netherrack",
+            ">=5"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:soul_sand",
+            ">=5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "meteor: terrae grows the radius by 1",
+      "level": 4,
+      "covers": [
+        "L4: meteor impact runs a MeteorParadigm"
+      ],
+      "area": [
+        12,
+        12,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            5,
+            44,
+            5
+          ],
+          "nbt": "{Motion:[0d,-0.5d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:3,hasTerrae:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:stone",
+            ">=110"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "meteor: orbis terrae grows the radius by 2",
+      "level": 4,
+      "covers": [
+        "L4: meteor impact runs a MeteorParadigm"
+      ],
+      "area": [
+        12,
+        12,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            5,
+            44,
+            5
+          ],
+          "nbt": "{Motion:[0d,-0.5d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:3,hasOrbisTerrae:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            34,
+            0,
+            10,
+            46,
+            10,
+            "minecraft:stone",
+            ">=180"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "meteor: an unknown meteorID places nothing",
+      "level": 4,
+      "covers": [
+        "L4: meteor impact runs a MeteorParadigm"
+      ],
+      "area": [
+        12,
+        12,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=blood_magic:meteor,distance=..60]"
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "summon": "blood_magic:meteor",
+          "at": [
+            5,
+            44,
+            5
+          ],
+          "nbt": "{Motion:[0d,-0.5d,0d],projectileDamage:10,maxTicksInAir:600,meteorID:99}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "blood_magic:meteor",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_block": [
+            5,
+            40,
+            5,
+            "minecraft:obsidian"
+          ]
+        }
+      ]
+    }
+  ]
+}

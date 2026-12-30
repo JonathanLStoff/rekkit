@@ -1,0 +1,829 @@
+{
+  "id": "shrapnel_explosives",
+  "name": "Shrapnel explosive",
+  "java": "BZhaDan + TZhaDan",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "icbm/textures/blocks.png#19",
+    "top": "icbm/textures/blocks.png#20",
+    "side": "icbm/textures/blocks.png#21"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0,
+  "resistance": 0,
+  "notes": "Explosive 1, tier 1, fuse 100 ticks, radius 20. Placed facing is the way the player looks (down when placed from above and close, up from below). Fire or lava beside it lights it and sets the lit entity burning; an explosion shortens the fuse to between a half and three quarters. Mined, it drops itself; lit, it drops nothing. Fires 30 x 30 arrow-like fragments all round; no block damage.",
+  "scenarios": [
+    {
+      "name": "shrapnel_explosives: placed from its item, a player stands 1.0 above the floor on it (1)",
+      "for": [
+        "shrapnel_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+        "placed from shrapnel_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "icbm:shrapnel_explosives"
+        },
+        {
+          "use": "icbm:shrapnel_explosives",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "icbm:shrapnel_explosives"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "icbm:shrapnel_explosives[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "state": "position.1",
+          "save": "top"
+        },
+        {
+          "expect_value": "abs($top - $floor - 1.0) < 0.05"
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "icbm:shrapnel_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shrapnel_explosives: placed looking south it faces south (2)",
+      "for": [
+        "shrapnel_explosives"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "icbm:shrapnel_explosives"
+        },
+        {
+          "use": "icbm:shrapnel_explosives",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "icbm:shrapnel_explosives.*facing[^a-z]+south"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shrapnel_explosives: redstone, fire and flint and steel light it, 100 tick fuse, no drop (3)",
+      "for": [
+        "shrapnel_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:shrapnel_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},limit=1]",
+            "path": "fuse"
+          },
+          "save": "f"
+        },
+        {
+          "expect_value": "$f <= 100 && $f > 80"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},distance=..12]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 55
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},distance=..32]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "remove": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:shrapnel_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:fire"
+          ],
+          "at": [
+            2,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 230
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "icbm:shrapnel_explosives"
+          ]
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "wait": 230
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "shrapnel_explosives: flint and steel lights it, a wrench turns its facing (4)",
+      "for": [
+        "shrapnel_explosives"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "icbm:shrapnel_explosives[facing=down]"
+          ]
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "icbm:shrapnel_explosives.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "icbm:shrapnel_explosives.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 230
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "shrapnel_explosives: kind and facing survive a relog and chunk reload (5)",
+      "for": [
+        "shrapnel_explosives"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: explosive id saved as tile entity explosiveID; facing kept as metadata"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:shrapnel_explosives[facing=east]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "relog": true
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "icbm:shrapnel_explosives.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 230
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "shrapnel_explosives: holds no items, redstone on top or a side lights it (6)",
+      "for": [
+        "shrapnel_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:shrapnel_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data block {x} {y} {z} Items"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 230
+        },
+        {
+          "remove": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:shrapnel_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:shrapnel_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 230
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "shrapnel_explosives: placing it in an explosive ban drops the item (1)",
+      "for": [
+        "shrapnel_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "icbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "icbm:shrapnel_explosives"
+        },
+        {
+          "use": "icbm:shrapnel_explosives",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "icbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shrapnel_explosives: its blast does what this kind does (3)",
+      "for": [
+        "shrapnel_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind shrapnel runs the blast (explosion slice)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            6,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "effect give @e[type=minecraft:pig,distance=..2] minecraft:slowness infinite 255"
+          ],
+          "at": [
+            6,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:shrapnel_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            2,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:pig,distance=..8]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        12
+      ]
+    }
+  ]
+}

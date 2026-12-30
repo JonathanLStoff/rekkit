@@ -1,0 +1,87 @@
+{
+  "id": "living_brace",
+  "name": "Living Brace",
+  "java": "ItemComponents meta 31",
+  "sprite": "textures/items/baseItemLifeBrace.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "crafting component; right-click does nothing (ItemComponents.java:70-72 returns the stack)",
+  "attributes": [
+    "L2: sprite baseItemLifeBrace",
+    "L2: max stack 64"
+  ],
+  "notes": "Java: ItemComponents meta 31 (ITEM_NAMES[31] = LifeBrace, ItemComponents.java:17-51). Outline said meta 30; the Java index is 31, so the port must use 31. UNTESTED [L2: sprite baseItemLifeBrace]: sprite is a pixel compare of the icon named in ItemComponents.java:66; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it goes to a second stack [living_brace]",
+      "for": [
+        "living_brace"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:living_brace",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:living_brace",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemComponents.java:56 sets the max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "living_brace: L2: sprite baseItemLifeBrace [w]",
+      "for": [
+        "living_brace"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseItemLifeBrace"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:living_brace",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:living_brace"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

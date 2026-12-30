@@ -1,0 +1,597 @@
+{
+  "id": "explosive",
+  "name": "Lit explosive",
+  "java": "EZhaDan",
+  "kind": "entity",
+  "size": [
+    0.98,
+    0.98
+  ],
+  "tracking": {
+    "range": 50,
+    "update": 5
+  },
+  "notes": "Spawns with an upward speed of 0.2 and 0.02 sideways in a random direction; gravity 0.045 a tick. Fuse is the kind's own (default 100 ticks); set off by another blast it is half that plus up to a quarter at random. Smoke and a fuse sound. Saves fuse, kind and metadata, not its facing. In a banned region it drops as its block item.",
+  "scenarios": [
+    {
+      "name": "explosive: it falls from where it was lit",
+      "for": [
+        "explosive"
+      ],
+      "level": 1,
+      "covers": [
+        "placement and hitbox: entity 0.98 x 0.98, falls with gravity, drifts sideways on spawn"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            5,
+            3,
+            "icbm:repulsive_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            5,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "remove": [
+            3,
+            5,
+            2
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..2]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 120
+        }
+      ]
+    },
+    {
+      "name": "explosive: it burns its kind's fuse",
+      "for": [
+        "explosive"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: fuse counts down from the kind's fuse (base 100), then createBaoZha; fuse on a blast-set-off block is onBeiZha (50 to 74)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "icbm:repulsive_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "remove": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 105
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..12]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "explosive: set off by a blast it burns about half its fuse",
+      "for": [
+        "explosive"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: fuse counts down from the kind's fuse (base 100), then createBaoZha; fuse on a blast-set-off block is onBeiZha (50 to 74)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            4,
+            1,
+            3,
+            "icbm:repulsive_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "remove": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..12]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test failed"
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "explosive: kind and fuse survive a chunk reload",
+      "for": [
+        "explosive"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: fuse (byte), kind, metadata and orientation saved and synced"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "icbm:repulsive_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "remove": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..12]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "explosive: a banned region drops it as its item",
+      "for": [
+        "explosive"
+      ],
+      "level": 2,
+      "covers": [
+        "all mods together: a banned region drops the lit explosive as an item"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "icbm:repulsive_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "remove": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "icbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..12]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "icbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        }
+      ]
+    },
+    {
+      "name": "explosive: a lit block is an entity, not a block",
+      "for": [
+        "explosive"
+      ],
+      "level": 1,
+      "covers": [
+        "lit explosive block entity, tracking 50 update 5"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "icbm:repulsive_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "remove": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:repulsive_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 140
+        }
+      ]
+    },
+    {
+      "name": "explosive: it counts down and explodes",
+      "for": [
+        "explosive"
+      ],
+      "level": 3,
+      "covers": [
+        "counts down its fuse and explodes"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "icbm:incendiary_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "remove": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:incendiary_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:incendiary_explosives\"}},distance=..12]"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_blocks": [
+            -2,
+            1,
+            -2,
+            11,
+            3,
+            11,
+            "minecraft:fire",
+            ">=1"
+          ]
+        },
+        {
+          "command": "gamerule fire_tick false"
+        }
+      ],
+      "area": [
+        14,
+        14
+      ]
+    }
+  ]
+}

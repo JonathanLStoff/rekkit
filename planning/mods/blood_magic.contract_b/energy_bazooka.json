@@ -1,0 +1,63 @@
+{
+  "id": "energy_bazooka",
+  "name": "Energy Bazooka",
+  "java": "EnergyBazooka extends EnergyItems (registry energyBazooka)",
+  "sprite": "AlchemicalWizardry:EnergyBazooka_activated (passive AlchemicalWizardry:SheathedItem)",
+  "max_stack": 1,
+  "durability": 250,
+  "use": "Sneak right-click toggles it active; an active bazooka fires EntityEnergyBazookaMainProjectile every 150 ticks for 20000 LP a shot and knocks the player back at speed 3.0.",
+  "notes": "EnergyBazooka.java:25-32: max stack 1 (func_77625_d(1)), max damage 250 (func_77656_e), setEnergyUsed(20000), damage 12. Use (:50-80): owner check or sneak toggles active (:52-56); the shot needs active and delay 0 (:58-64); non-creative syphon of getEnergyUsed() (:66, value 20000 by the ctor); delay 150 (:73); recoil 3.0 (:77-80). Icons: active EnergyBazooka_activated, passive SheathedItem (:35-47). Not tested here: the 20000 LP draw (creative skips it, and no step sets a soul network's LP), the damage 12 (the projectile's damage is not exposed to a step), and the max damage 250 (the inventory dump shows damage only). The sneak toggle is not in the step list this writer used.",
+  "scenarios": [
+    {
+      "name": "Energy Bazooka: L2: durability 250 starts at 0 damage",
+      "level": 2,
+      "covers": [
+        "L2: durability 250 (starts at 0 damage; the maximum is not proven here)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "blood_magic:energy_bazooka",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:energy_bazooka"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 0"
+        }
+      ]
+    },
+    {
+      "name": "Energy Bazooka: passive sprite SheathedItem",
+      "level": 2,
+      "covers": [
+        "L2: passive sprite SheathedItem (EnergyBazooka.java:38; not listed in features.json)"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:energy_bazooka"
+        },
+        {
+          "hold": "blood_magic:energy_bazooka"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L2: durability 250",
+    "L3: LP use 20000 per shot",
+    "L3: damage 12"
+  ]
+}

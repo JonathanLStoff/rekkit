@@ -1,0 +1,130 @@
+{
+  "id": "electrum_boots",
+  "name": "Electrum Boots",
+  "java": "Equipment Electrum (armor.boots)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/electrum/ElectrumBoots.png",
+  "durability": 104,
+  "scenarios": [
+    {
+      "for": [
+        "electrum_boots"
+      ],
+      "name": "electrum_boots has 104 durability and 2 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 8; damage reduction 2"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:electrum_boots",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 104\\b"
+        },
+        {
+          "equip": "thermal_rustpansion:electrum_boots",
+          "slot": "feet"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 2"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_boots"
+      ],
+      "name": "hand craft: electrum_boots, crafted from 4 electrum ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 4 electrum ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:electrum_ingot\",count:1},{Slot:2b,id:\"thermal_rustpansion:electrum_ingot\",count:1},{Slot:3b,id:\"thermal_rustpansion:electrum_ingot\",count:1},{Slot:5b,id:\"thermal_rustpansion:electrum_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:electrum_boots",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_boots"
+      ],
+      "name": "electrum_boots has enchantability 30 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 30"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:electrum_boots",
+          "count": 1
+        },
+        {
+          "equip": "thermal_rustpansion:electrum_boots",
+          "slot": "feet"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet thermal_rustpansion:electrum_boots[minecraft:enchantable={value:30}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

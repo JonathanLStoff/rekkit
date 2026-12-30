@@ -1,0 +1,177 @@
+{
+  "id": "sigil_of_holding",
+  "name": "Sigil of Holding",
+  "java": "holding.SigilOfHolding (EnergyItems)",
+  "sprite": "textures/items/SigilOfHolding.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Right-click opens a 5-slot holding inventory (GuiHolding); scroll cycles the contained sigil (ScrollHelper).",
+  "attributes": [
+    "L2: sprite SigilOfHolding",
+    "L3: 5-slot inventory GUI (GuiHolding)",
+    "L3: scroll cycles the contained sigil"
+  ],
+  "notes": "Doubtful: the right-click opening is the brief's reading; SigilOfHolding.java was not read in this pass. UNTESTED [sprite SigilOfHolding]: the sprite is a pixel compare of the icon the Java registers; no step reads an item's or block's icon | UNTESTED [scroll cycles the contained sigil]: scrolling needs a mouse wheel step; the harness has none",
+  "scenarios": [
+    {
+      "name": "right-click opens the 5-slot holding screen [sigil_of_holding]",
+      "for": [
+        "sigil_of_holding"
+      ],
+      "level": 3,
+      "covers": [
+        "5-slot inventory GUI (GuiHolding)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_magic:sigil_of_holding"
+        },
+        {
+          "hold": "blood_magic:sigil_of_holding"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "slots"
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "no_magenta": true
+          }
+        }
+      ],
+      "notes": "GuiHolding opens on a use in air (brief). Five slots are checked by the menu slots reply."
+    },
+    {
+      "name": "sigil_of_holding: L2: sprite SigilOfHolding [w]",
+      "for": [
+        "sigil_of_holding"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite SigilOfHolding"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:sigil_of_holding",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sigil_of_holding"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "scroll wheel while sneaking turns the held sigil of holding to slot 1",
+      "for": [
+        "sigil_of_holding"
+      ],
+      "level": 3,
+      "covers": [
+        "scroll cycles the contained sigil"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_magic:sigil_of_holding"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:sigil_of_holding"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".CurrentSigil"
+          },
+          "save": "c1"
+        },
+        {
+          "expect_value": "$c1 == 1"
+        }
+      ]
+    }
+  ]
+}

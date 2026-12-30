@@ -1,0 +1,448 @@
+{
+  "id": "ritual_diviner",
+  "name": "Ritual Diviner",
+  "java": "ItemRitualDiviner (unlocalized ritualDiviner)",
+  "sprite": "textures/items/RitualDiviner.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "on a master stone places the first missing stone of the current ritual (from the main inventory) and goes on with one each 5 ticks while carried; the stone, the block and 100 LP go together or not at all; sneak + right click takes the next ritual, sneak + swing the previous one; a use on another block turns the side",
+  "attributes": [
+    "L2: sprite RitualDiviner",
+    "L3: LP use 100 per use",
+    "L3: shows the current ritual's stone counts when sneaking",
+    "L3: a short network places no stone and keeps it in the inventory",
+    "L3: a use on another block turns the side the ritual is tuned to"
+  ],
+  "custom_data": {
+    "ritual": "current ritual id (absent when unset)",
+    "direction": "side number, 0 to 4",
+    "stored": "x,y,z of the master stone being built, empty when none"
+  },
+  "notes": "The tier is the component minecraft:custom_model_data strings: dusk (may place dusk stones) or dawn (dusk and dawn), none for the plain one. A short network refuses the stone; the original let the holder pay it in health, after it had taken the stone. The sneak counts are lines of the tooltip: read by a photo (drawn).",
+  "scenarios": [
+    {
+      "name": "diviner places a rune stone on the master layout for 100 LP",
+      "level": 3,
+      "covers": [
+        "LP use 100 per use"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:master_ritual_stone"
+          ]
+        },
+        {
+          "give": "blood_magic:ritual_stone",
+          "count": 4
+        },
+        {
+          "command": "bloodmagic network set @s 2000"
+        },
+        {
+          "command": "give @s blood_magic:ritual_diviner[custom_data={ritual:\"ritual_water\"}] 1"
+        },
+        {
+          "hold": "blood_magic:ritual_diviner"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_magic:ritual_diviner",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            "blood_magic:ritual_stone",
+            4
+          ]
+        },
+        {
+          "expect_item": [
+            "blood_magic:ritual_stone",
+            "==0"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$after == $before - 400"
+        }
+      ]
+    },
+    {
+      "name": "a network with 250 LP places two stones and leaves two in the inventory",
+      "level": 3,
+      "covers": [
+        "a short network places no stone and keeps it in the inventory"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:master_ritual_stone"
+          ]
+        },
+        {
+          "give": "blood_magic:ritual_stone",
+          "count": 4
+        },
+        {
+          "command": "bloodmagic network set @s 250"
+        },
+        {
+          "command": "give @s blood_magic:ritual_diviner[custom_data={ritual:\"ritual_water\"}] 1"
+        },
+        {
+          "hold": "blood_magic:ritual_diviner"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_magic:ritual_diviner",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            "blood_magic:ritual_stone",
+            2
+          ]
+        },
+        {
+          "expect_item": [
+            "blood_magic:ritual_stone",
+            "==2"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$after == 50"
+        }
+      ]
+    },
+    {
+      "name": "a use on a plain block tunes the ritual diviner to north",
+      "level": 3,
+      "covers": [
+        "a use on another block turns the side the ritual is tuned to"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "blood_magic:ritual_diviner"
+        },
+        {
+          "hold": "blood_magic:ritual_diviner"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_magic:ritual_diviner",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Ritual tuned to face: NORTH"
+        }
+      ]
+    },
+    {
+      "name": "ritual_diviner: sprite",
+      "level": 2,
+      "covers": [
+        "sprite RitualDiviner"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:ritual_diviner",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:ritual_diviner"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sneaking over a tuned ritual diviner shows its stone counts, over a stick nothing more [ritual_diviner]",
+      "level": 3,
+      "covers": [
+        "shows the current ritual's stone counts when sneaking"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "div_stick"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "div_stick_shift",
+            "diff_from": "div_stick",
+            "region": [
+              0.36,
+              0.5,
+              0.68,
+              0.8
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with blood_magic:ritual_diviner[custom_data={ritual:\"ritual_water\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "div_plain",
+            "diff_from": "div_stick",
+            "region": [
+              0.36,
+              0.5,
+              0.68,
+              0.8
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "div_shift",
+            "diff_from": "div_plain",
+            "region": [
+              0.36,
+              0.5,
+              0.68,
+              0.8
+            ],
+            "min_changed": 600
+          }
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

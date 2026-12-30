@@ -1,0 +1,80 @@
+{
+  "id": "sigil_of_magnetism",
+  "name": "Sigil of Magnetism",
+  "java": "SigilOfMagnetism (IHolding) (reg sigilOfMagnetism)",
+  "reg": "sigilOfMagnetism",
+  "sprite": "textures/items/SigilOfMagnetism_deactivated.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "active/passive toggle; pulls items every tickDelay 300",
+  "attributes": [
+    "L2: sprites SigilOfMagnetism_deactivated, SigilOfMagnetism_activated",
+    "L3: active toggle, pulls items (tickDelay 300)",
+    "L3: getEnergyForTenSeconds 25"
+  ],
+  "scenarios": [
+    {
+      "name": "Sigil of Magnetism: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:sigil_of_magnetism",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:sigil_of_magnetism",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigil of Magnetism: sprite L2: sprites SigilOfMagnetism_deactivated, SigilOfMagnetism_activated",
+      "level": 2,
+      "covers": [
+        "L2: sprites SigilOfMagnetism_deactivated, SigilOfMagnetism_activated"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:sigil_of_magnetism"
+        },
+        {
+          "hold": "blood_magic:sigil_of_magnetism"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L3: active toggle, pulls items (tickDelay 300)",
+      "reason": "no step can test it; see notes"
+    },
+    {
+      "attribute": "L3: getEnergyForTenSeconds 25",
+      "reason": "passive drain not measurable"
+    }
+  ],
+  "notes": "Java: pulling every 300 ticks (outline). A pull test needs an item entity 300 ticks out; not in this list."
+}

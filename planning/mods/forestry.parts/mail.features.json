@@ -1,0 +1,203 @@
+{
+  "blocks": [
+    {
+      "id": "mail_mailbox",
+      "name": "Mailbox",
+      "java": "BlockMail meta 0 (BlockMailType.MAILBOX, TileMailbox)",
+      "shape": "block (BlockMail extends BlockBase; shape not read)",
+      "facing": "per TileForestry orientation (rotateAfterPlacement 79-96); faces 0,1,2,2,2,2,0,7",
+      "gui": {
+        "size": "not read",
+        "title": "Mailbox",
+        "slots": "84 letter slots 12 x 7 at (8+18j, 8+18i); player inventory at (35,145)"
+      },
+      "energy": null,
+      "attributes": [
+        "L1: placed block, rotates with the player (TileForestry); hitbox not read",
+        "L3: links the owner's POBox on first update; a letter in hand is sent through the post office (doLodge true), else opens the opener's own 84-slot box",
+        "L4: GUI of 84 letter slots that players take letters from; a refused letter keeps the letter and sends chat for.chat.mail.<state>",
+        "L5: the box is the POBox_<address> save; the tile keeps its address (TileTrader-style tile NBT is not used here)",
+        "L6: no sides; the box has automation disabled, so hoppers cannot touch it"
+      ]
+    },
+    {
+      "id": "mail_trade_station",
+      "name": "Trade Station",
+      "java": "BlockMail meta 1 (BlockMailType.TRADESTATION, TileTrader)",
+      "shape": "block (BlockMail extends BlockBase; shape not read)",
+      "facing": "per TileForestry orientation; faces 0,1,2,3,4,4,0,7",
+      "gui": {
+        "size": "not read",
+        "title": "Trade Station",
+        "slots": "trade good (78,109); offer 1-4 at (69,55),(87,55),(69,73),(87,73); stamps 11-14 at (15,37),(33,37),(15,55),(33,55); paper 5-10 at (15,73),(33,73),(15,91),(33,91),(15,109),(33,109); receive 15-29 at (123+18c,19+18r) 5x3; send 30-39 at (123+18c,91+18r) 5x2; player inventory at (33,138)"
+      },
+      "energy": null,
+      "attributes": [
+        "L1: placed unlinked; a name screen (GuiTradeName) opens until a valid unique alphanumeric name is set",
+        "L3: handles trade letters through TradeStation.handleLetter (13 steps); replies with a stamped letter and, if the owner is set, a confirm letter",
+        "L4: name screen (unlinked, data 1) and trader screen (linked, data 0) with the 40-slot station inventory and error icons (NO_PAPER, NO_STAMPS, NO_SUPPLIES, NO_TRADE, NO_SPACE_INVENTORY)",
+        "L5: the station is the TradePO_<name> save (owner, address, VRT, IVL, 40 slots); the tile keeps its address in its own NBT",
+        "L6: hoppers fill paper 5-10, stamps 11-14 and goods 30-39 (identical to slot 0); a hopper drains only the receive buffer 15-29"
+      ]
+    },
+    {
+      "id": "mail_stamp_collector",
+      "name": "Stamp Collector",
+      "java": "BlockMail meta 2 (BlockMailType.PHILATELIST, TileStampCollector)",
+      "shape": "block (BlockMail extends BlockBase; shape not read)",
+      "facing": "per TileForestry orientation; faces 0,1,2,3,2,2,0,7",
+      "gui": {
+        "size": "not read",
+        "title": "Stamp Collector",
+        "slots": "filter slot 0 at (80,19); buffer 1-27 at (8+18j,46+18i) 9x3; player inventory at (8,111)"
+      },
+      "energy": null,
+      "attributes": [
+        "L1: placed block; hitbox not read",
+        "L3: every 20 ticks takes one stamp from the post office (any tier, or the filter's tier) and stows it in buffer 1-27; the stow leftover is ignored today (bug F4)",
+        "L4: filter slot accepts only stamps; buffer accepts only stamps",
+        "L5: the buffer is in the tile inventory, saved with the tile (TileForestry NBT, not read)",
+        "L6: sides not read beyond the inventory's canSlotAccept"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "letters",
+      "name": "Letter",
+      "java": "ItemLetter (ItemWithGui); meta = size << 4 | state",
+      "attributes": [
+        "L2: right-click with a stack of one opens the letter screen; a larger stack gives chat for.chat.mail.wrongstacksize",
+        "L5: the letter is its NBT (PRC, SDR, CRC, RC<i>, TXT, 22 slots); meta holds FRESH 0, STAMPED 1, OPENED 2, EMPTIED 3 and EMPTY 0, SMALL 1, BIG 2",
+        "L4: a stamped letter is what the trade station, the mailbox and the post office accept; a stack of letters is not a letter"
+      ]
+    },
+    {
+      "id": "catalogue",
+      "name": "Catalogue",
+      "java": "ItemCatalogue (ItemWithGui)",
+      "attributes": [
+        "L2: right-click opens the catalogue (GuiCatalogue) over the active trade stations, paged and filtered all, online, offline",
+        "L4: Use fills the letter screen's recipient with the station and closes the catalogue"
+      ]
+    },
+    {
+      "id": "stamps_1n",
+      "name": "Stamp (1n)",
+      "java": "ItemStamps meta 0 (EnumStampDefinition.P_1)",
+      "attributes": [
+        "L2: a stamp of value 1; counts toward a letter's postage (value x count) in the postage slots 18-21 and in station stamps 11-14",
+        "L5: a stamp's value is its tier, not its NBT; post office stock is counted per tier (CPS0 to CPS8)"
+      ]
+    },
+    {
+      "id": "stamps_2n",
+      "name": "Stamp (2n)",
+      "java": "ItemStamps meta 1 (EnumStampDefinition.P_2)",
+      "attributes": [
+        "L2: a stamp of value 2; counts toward a letter's postage (value x count) in the postage slots and in station stamps",
+        "L5: post office stock is counted per tier (CPS index 2)"
+      ]
+    },
+    {
+      "id": "stamps_5n",
+      "name": "Stamp (5n)",
+      "java": "ItemStamps meta 2 (EnumStampDefinition.P_5)",
+      "attributes": [
+        "L2: a stamp of value 5; counts toward a letter's postage and station postage",
+        "L5: post office stock is counted per tier (CPS index 5)"
+      ]
+    },
+    {
+      "id": "stamps_10n",
+      "name": "Stamp (10n)",
+      "java": "ItemStamps meta 3 (EnumStampDefinition.P_10)",
+      "attributes": [
+        "L2: a stamp of value 10; counts toward a letter's postage and station postage",
+        "L5: post office stock is counted per tier (CPS index 10)"
+      ]
+    },
+    {
+      "id": "stamps_20n",
+      "name": "Stamp (20n)",
+      "java": "ItemStamps meta 4 (EnumStampDefinition.P_20)",
+      "attributes": [
+        "L2: a stamp of value 20; counts toward a letter's postage and station postage",
+        "L5: post office stock is counted per tier (CPS index 20)"
+      ]
+    },
+    {
+      "id": "stamps_50n",
+      "name": "Stamp (50n)",
+      "java": "ItemStamps meta 5 (EnumStampDefinition.P_50)",
+      "attributes": [
+        "L2: a stamp of value 50; counts toward a letter's postage and station postage",
+        "L5: post office stock is counted per tier (CPS index 50)"
+      ]
+    },
+    {
+      "id": "stamps_100n",
+      "name": "Stamp (100n)",
+      "java": "ItemStamps meta 6 (EnumStampDefinition.P_100)",
+      "attributes": [
+        "L2: a stamp of value 100; counts toward a letter's postage and station postage",
+        "L5: post office stock is counted per tier (CPS index 100)"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "letters_delivery",
+      "name": "Letters and delivery",
+      "java": "PostOffice, PostRegistry, PostalCarrier, POBox, MailAddress",
+      "attributes": [
+        "L3: lodgeLetter checks in order: already mailed, not postpaid, not mailable; then each recipient's carrier; the first failure is returned and nothing is charged",
+        "L5: PostOffice saves CPS0 to CPS8; POBox saves address and 84 letters; TradeStation saves its 40 slots, owner, address, VRT and IVL",
+        "L3: delivery is immediate (no interval); a player letter goes into the recipient's POBox, a trader letter into the station's handleLetter"
+      ]
+    },
+    {
+      "id": "trade_station",
+      "name": "Trade station logic",
+      "java": "TradeStation.handleLetter, TileTrader, InventoryTradeStation, CommandMailVirtualize",
+      "attributes": [
+        "L3: trade steps: paper, offer, trade good stock, receive buffer, postage, reply lodge, then consume paper, stamps and goods; a notice goes to the owner",
+        "L4: refusals are INSUFFICIENT_PAPER, INSUFFICIENT_OFFER, INSUFFICIENT_TRADE_GOOD, INSUFFICIENT_BUFFER, INSUFFICIENT_STAMPS",
+        "L6: hopper sides: insert paper, stamps and goods; extract the receive buffer only",
+        "L4: /forestry mail virtualize <name> toggles virtual (skips paper, goods, buffer and stamp checks, stamps counted at 99)"
+      ]
+    },
+    {
+      "id": "mailbox",
+      "name": "Mailbox behaviour",
+      "java": "TileMailbox, ContainerMailbox, POBox",
+      "attributes": [
+        "L3: a letter in hand is sent through the post office; a refused letter stays in hand with chat for.chat.mail.<state>",
+        "L4: the 84-slot box opens for the opener's own POBox; players take letters out",
+        "L5: POBox saved as POBox_<address>; linked once per tile"
+      ]
+    },
+    {
+      "id": "mail_alert",
+      "name": "Mail alert",
+      "java": "EventHandlerMailAlert, GuiMailboxInfo, POBoxInfo, PacketPOBoxInfoUpdate",
+      "attributes": [
+        "L1: a 98 x 17 overlay at the screen's right and bottom (config positions; defaults not read)",
+        "L4: shows player letters and trade letters counts; plays random.levelup when new mail arrives",
+        "L4: sent on login and whenever a letter is stored in the player's POBox"
+      ]
+    },
+    {
+      "id": "stamp_postage",
+      "name": "Stamps and postage",
+      "java": "EnumStampDefinition, ItemStamps, Letter.requiredPostage, Letter.isPostPaid, PostOffice.collectPostage",
+      "attributes": [
+        "L2: postage owed is 1 plus each attachment; paid when stamp value x count >= owed",
+        "L3: greedy tier split (100, 50, 20, 10, 5, 2, 1) for station replies; collected stamps are withdrawn per tier by the stamp collector",
+        "L5: collected postage counts are saved per tier (CPS0 to CPS8)"
+      ]
+    }
+  ],
+  "entities": [],
+  "multiblocks": []
+}

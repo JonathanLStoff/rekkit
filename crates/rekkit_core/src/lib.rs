@@ -7,7 +7,7 @@
 //! - [`inventory`]: [`ItemStack`], fixed-size [`Inventory`], sided slot insertion/extraction, and
 //!   redstone comparator fill signal calculation (`0..=15`).
 //! - [`fluid`]: [`FluidStack`] and millibucket [`FluidTank`] with NBT persistence helpers.
-//! - [`side`]: 6-face [`Direction`], 6-bit [`ConnectionMask`] (`API 32`), and Thermal Expansion
+//! - [`side`]: 6-face [`Direction`], 6-bit [`ConnectionMask`] (`API 32`), and Thermal Rustpansion
 //!   6-color [`SideMode`] / [`SideConfig`].
 //! - [`grid`]: [`BlockPos`], [`UnionFind`], and [`GridGraph`] (connected components + RustPower 2
 //!   Dijkstra pneumatic tube routing with color tags and restrictor weights).
@@ -254,7 +254,7 @@ pub mod energy {
         }
     }
 
-    /// Minecraft Joules (`MJ`) energy buffer for BuildRust, Thermal Expansion, Forestry, and RustyRails.
+    /// Minecraft Joules (`MJ`) energy buffer for BuildRust, Thermal Rustpansion, Forestry, and RustyRails.
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     pub struct MjBuffer {
         pub stored_mj: f64,
@@ -264,7 +264,7 @@ pub mod energy {
     }
 
     impl MjBuffer {
-        /// Thermal Expansion Redstone Energy Conduit fixed 5% transmission loss factor.
+        /// Thermal Rustpansion Redstone Energy Conduit fixed 5% transmission loss factor.
         pub const CONDUIT_EFFICIENCY: f64 = 0.95;
 
         pub fn new(capacity_mj: f64, max_in_mj: f64, max_out_mj: f64) -> Self {
@@ -291,7 +291,7 @@ pub mod energy {
             extracted
         }
 
-        /// Transmit MJ through a Thermal Expansion Redstone Energy Conduit (fixed 5% loss).
+        /// Transmit MJ through a Thermal Rustpansion Redstone Energy Conduit (fixed 5% loss).
         pub fn transmit_via_conduit(&mut self, dest: &mut MjBuffer, max_mj: f64) -> f64 {
             let raw = self.extract(max_mj);
             let delivered = raw * Self::CONDUIT_EFFICIENCY;
@@ -429,7 +429,7 @@ pub mod energy {
     pub enum EnergyUnit {
         /// InrustrialCraft 2 Energy Unit (`1 MJ = 2.5 EU`).
         EU,
-        /// BuildRust / Thermal Expansion / Forestry / RustyRails Minecraft Joule (`1 MJ = 2.5 EU`).
+        /// BuildRust / Thermal Rustpansion / Forestry / RustyRails Minecraft Joule (`1 MJ = 2.5 EU`).
         MJ,
         /// Applied Energistics Unit (`1 EU = 2 AE`, `1 MJ = 5 AE`).
         AE,
@@ -1013,7 +1013,7 @@ pub mod side {
         }
     }
 
-    /// Thermal Expansion / CoFH 6-color side IO role.
+    /// Thermal Rustpansion / CoFH 6-color side IO role.
     #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
     pub enum SideMode {
         /// Grey / Open: no connection.
@@ -1905,7 +1905,17 @@ pub mod util {
             }
             ((self.next_u64() % 100) as u32) < percent
         }
+
+        pub fn unit(&mut self) -> f64 {
+            (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
+        }
+
+        pub fn gaussian(&mut self) -> f64 {
+            let radius = (-2.0 * (1.0 - self.unit()).ln()).sqrt();
+            radius * (std::f64::consts::TAU * self.unit()).cos()
+        }
     }
 }
 
+pub mod eu;
 pub mod pipe;

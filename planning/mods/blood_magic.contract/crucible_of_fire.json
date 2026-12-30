@@ -1,0 +1,515 @@
+{
+  "id": "crucible_of_fire",
+  "name": "Crucible of Fire",
+  "java": "BlockSpellEffect extends BlockOrientable (TESpellEffectBlock)",
+  "shape": [
+    3,
+    3,
+    3,
+    13,
+    13,
+    13
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "textures/models/SpellEffectFire.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: adds a fire effect to the buffered effect list of the spell being built",
+    "L2: 4 metas",
+    "L3: orientable rule applies",
+    "L3: the output end of the model points to the output side and the input end to the input side, and turns with it"
+  ],
+  "notes": "Fire effect, projectile default cost 5 (cost.rs). Sneak (input side) cannot be sent by the harness: not asserted. UNTESTED [4 metas]: the port has one block id per element or modifier, no meta state, so no item-use scenario tests the Java metas; the four ids are each chain-tested in their own file. Shape: the box of the model's fixed core, the one part that never turns (what contract-check measures); the ends turn around it and reach the block's faces. The hit outline is another box: no setBlockBounds in BlockOrientable or its subclasses, so it is the full cube. Not opaque (func_149662_c false). Facing stays none: nothing turns it to the player as placed (no onBlockPlacedBy); it starts input DOWN, output UP and turns by clicks, and the renderer turns the model's ends with the sides (Model*.render(..., getInputDirection(), getOutputDirection())): the input and output state properties.",
+  "scenarios": [
+    {
+      "name": "block registers and places [crucible_of_fire]",
+      "for": [
+        "crucible_of_fire"
+      ],
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:crucible_of_fire"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        }
+      ],
+      "notes": "existence only"
+    },
+    {
+      "name": "Crucible of Fire places as its own block [b]",
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:crucible_of_fire (existence only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_magic:crucible_of_fire"
+          ]
+        }
+      ],
+      "for": [
+        "crucible_of_fire"
+      ]
+    },
+    {
+      "name": "right-click advances the output side [crucible_of_fire]",
+      "for": [
+        "crucible_of_fire"
+      ],
+      "level": 3,
+      "covers": [
+        "orientable rule applies",
+        "the output end of the model points to the output side and the input end to the input side, and turns with it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*input=down.*output=up"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o1"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o2"
+        },
+        {
+          "expect_value": "$o1 == 1"
+        },
+        {
+          "expect_value": "$o2 == 2"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*input=down.*output=north"
+          ]
+        }
+      ],
+      "notes": "output DOWN,UP,NORTH,... from UP (TEOrientable, BlockOrientable.java:24-63). Sneak (input side) cannot be sent by the harness: that part is not asserted."
+    },
+    {
+      "name": "crucible_of_fire chain: adds a fire effect to the buffered effect list of the spell being built",
+      "for": [
+        "crucible_of_fire"
+      ],
+      "level": 3,
+      "covers": [
+        "adds a fire effect to the buffered effect list of the spell being built"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "($b1 - $a1) == 5"
+        }
+      ],
+      "notes": "Projectile paradigm, one chain of 1 spell blocks; LP per cast is cost.rs effect_cost summed (crystal.rs total_cost, one effect: sqrt 1), expected 5."
+    },
+    {
+      "name": "crucible_of_fire: L2: 4 metas [w]",
+      "for": [
+        "crucible_of_fire"
+      ],
+      "level": 2,
+      "covers": [
+        "4 metas"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 180 20"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:crucible_of_fire"
+          ]
+        },
+        {
+          "photo": "m0"
+        },
+        {
+          "expect_photo": {
+            "name": "crucible_of_fire_differs",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:ice_maker"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:ice_maker"
+          ]
+        },
+        {
+          "photo": "m1"
+        },
+        {
+          "expect_photo": {
+            "name": "ice_maker_differs",
+            "diff_from": "m0",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:earth_former"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:earth_former"
+          ]
+        },
+        {
+          "photo": "m2"
+        },
+        {
+          "expect_photo": {
+            "name": "earth_former_differs",
+            "diff_from": "m1",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:wind_generator"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:wind_generator"
+          ]
+        },
+        {
+          "photo": "m3"
+        },
+        {
+          "expect_photo": {
+            "name": "wind_generator_differs",
+            "diff_from": "m2",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

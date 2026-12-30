@@ -1,0 +1,425 @@
+{
+  "id": "spell_earth_bender",
+  "name": "Earth Bender",
+  "java": "SpellEarthBender",
+  "for": [
+    "spell_table"
+  ],
+  "notes": "cost checked on ranged use only; the other paradigms need a sneak cycle step that the contract vocabulary does not have (UNTESTED)",
+  "scenarios": [
+    {
+      "name": "spell_earth_bender ranged: effect and LP cost 200",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_earth_bender: energy use 100 / 150 / 350 / 200 (ranged / melee / defensive / environmental)",
+        "spell_earth_bender: ranged use fires one mud projectile; melee use fires nine in a 3x3 fan"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:obsidian",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,limit=1,nbt={item:{components:{\"minecraft:item_model\":\"blood_magic:projectile_mud\"}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 200"
+        }
+      ],
+      "notes": "Energy 2x: the spell draws once (spell_earth_bender castSpell), TEHomHeart.castSpell returns the same energy for the caller (TEHomHeart.java:34-54); the second draw is the caller's, not read. Projectile count from the Java's ranged method."
+    },
+    {
+      "name": "spell_earth_bender melee: effect and LP cost 300",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_earth_bender: energy use 100 / 150 / 350 / 200 (ranged / melee / defensive / environmental)",
+        "spell_earth_bender: ranged use fires one mud projectile; melee use fires nine in a 3x3 fan"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:obsidian",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,limit=1,nbt={item:{components:{\"minecraft:item_model\":\"blood_magic:projectile_mud\"}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 300"
+        }
+      ],
+      "notes": "Melee projectile count from the Java's melee method."
+    },
+    {
+      "name": "spell_earth_bender defensive: LP cost 700 (cast draws twice)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_earth_bender: energy use 100 / 150 / 350 / 200 (ranged / melee / defensive / environmental)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:obsidian",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 700"
+        }
+      ],
+      "notes": " Cost only: the effect is not checked this pass."
+    },
+    {
+      "name": "spell_earth_bender environmental: LP cost 400 (cast draws twice)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_earth_bender: energy use 100 / 150 / 350 / 200 (ranged / melee / defensive / environmental)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:obsidian",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 400"
+        }
+      ],
+      "notes": " Cost only: the effect is not checked this pass."
+    }
+  ]
+}

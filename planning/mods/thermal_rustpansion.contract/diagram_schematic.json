@@ -1,0 +1,132 @@
+{
+  "id": "diagram_schematic",
+  "name": "Schematic Diagram",
+  "java": "ItemDiagram (Types schematic)",
+  "max_stack": 64,
+  "sprite": "thermalexpansion/textures/items/diagram/Schematic.png",
+  "scenarios": [
+    {
+      "for": [
+        "diagram_schematic"
+      ],
+      "name": "hand craft: diagram_schematic, crafted from 2 paper (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 2 paper and blue dye (shapeless)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"minecraft:paper\",count:1},{Slot:1b,id:\"minecraft:paper\",count:1},{Slot:2b,id:\"minecraft:blue_dye\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:diagram_schematic",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "diagram_schematic"
+      ],
+      "name": "schematic's recipe is cleared by a sneaking right-click in the air (2)",
+      "level": 2,
+      "covers": [
+        "sneak right-click clears its stored data"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:diagram_schematic[custom_data={schematic:'{\"cells\":[{\"item\":\"thermal_rustpansion:slag\",\"ore\":null,\"fluid\":null,\"mb\":0},{\"item\":\"thermal_rustpansion:slag\",\"ore\":null,\"fluid\":null,\"mb\":0},null,{\"item\":\"minecraft:dirt\",\"ore\":null,\"fluid\":null,\"mb\":0},{\"item\":\"minecraft:water_bucket\",\"ore\":null,\"fluid\":\"minecraft:water\",\"mb\":1000},null,null,null,null],\"output\":{\"item\":\"minecraft:clay_ball\",\"count\":4}}'}]",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:diagram_schematic"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @p SelectedItem.components.\"minecraft:custom_data\".schematic"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data entity @p SelectedItem.components.\"minecraft:custom_data\".schematic"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "id": "invar_bow",
+  "name": "Invar Bow",
+  "java": "Equipment Invar (tool.bow)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/invar/InvarBow.png",
+  "durability": 450,
+  "scenarios": [
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "invar_bow has 450 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 450 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:invar_bow",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 450\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "invar_bow has enchantability 16 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 16"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:invar_bow",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:invar_bow"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_rustpansion:invar_bow[minecraft:enchantable={value:16}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "invar_bow shoots arrows of damage 2.75 at full speed (2)",
+      "level": 2,
+      "covers": [
+        "arrow damage 1 + 3.0/8, arrow speed 2.0"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "thermal_rustpansion:invar_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_rustpansion:invar_bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.5"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "up"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "damage"
+          },
+          "save": "damage"
+        },
+        {
+          "expect_value": "$up > 1.6"
+        },
+        {
+          "expect_value": "$damage == 2.75"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        }
+      ]
+    }
+  ]
+}

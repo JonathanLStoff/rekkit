@@ -1,0 +1,270 @@
+{
+ "tickets": [
+  {
+   "key": "armour-bound",
+   "title": "Bound helmet, plate, leggings and boots",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "bound_helmet",
+    "bound_plate",
+    "bound_leggings",
+    "bound_boots"
+   ],
+   "files": [
+    "mods/blood_magic/src/omega/bound.rs",
+    "mods/blood_magic/hooks/src/glue/omega.rs"
+   ],
+   "spec": [
+    "blood_magic: item registry (slice: items)",
+    "Event hooks (AlchemicalWizardryEventHooks, custom-potion logic left out)",
+    "Design: rules that hold everywhere"
+   ],
+   "java": [
+    "BoundArmour",
+    "AlchemicalWizardryEventHooks"
+   ],
+   "after": [
+    "scaffold-mod",
+    "core-world",
+    "core-network",
+    "core-network-hooks",
+    "sigils-base",
+    "contracts-armour-a",
+    "contracts-armour-b"
+   ],
+   "description": "Four bound pieces (BoundArmour types 0 helmet, 1 plate, 2 leggings, 3 boots), bound to the owner by UUID through core-network-hooks, with the LP gauge (ILPGauge) read from the owner's soul network. The passive state is the sheathed item. Armour upgrades (sigils) sit in the armour's upgrade slots. The anvil cancels any combine that has a bound piece as input (onAnvilUpdateEvent). Done: make contract-check clean for the four; the level 1, 3 and 5 scenarios pass."
+  },
+  {
+   "key": "armour-forge",
+   "title": "Soul armour forge, filled and empty sockets",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "soul_armour_forge",
+    "empty_socket",
+    "filled_socket"
+   ],
+   "files": [
+    "mods/blood_magic/src/omega/forge.rs",
+    "mods/blood_magic/hooks/src/glue/forge.rs"
+   ],
+   "spec": [
+    "Soul armour forge (ArmourForge)",
+    "Design: rules that hold everywhere"
+   ],
+   "java": [
+    "ArmourForge",
+    "BlockSocket",
+    "EmptySocket",
+    "TESocket"
+   ],
+   "after": [
+    "armour-bound",
+    "scaffold-mod",
+    "core-acts",
+    "core-world",
+    "contracts-armour-a",
+    "contracts-armour-b"
+   ],
+   "description": "Right-click on the server with the forge layout. Every component offset must hold a TESocket, otherwise nothing happens. Each socket is emptied to air (may_change first); an ArmourUpgrade item in a socket is added to the bound piece, other items are lost (kept, it is the original's rule). A lightning bolt strikes 5 above the forge at a random offset within radius 5, and the bound piece for the type drops 1 above the forge. Done: make contract-check clean for the three; the level 1 and 4 scenarios pass."
+  },
+  {
+   "key": "armour-omega",
+   "title": "Omega armour: paradigms, substitution, reagent drain, regen, revert",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 200,
+   "covers": [
+    "omega_armour"
+   ],
+   "files": [
+    "mods/blood_magic/src/omega/paradigm.rs",
+    "mods/blood_magic/hooks/src/glue/omega.rs"
+   ],
+   "spec": [
+    "Omega armour (OmegaArmour, OmegaParadigm, OmegaRegistry, OmegaStructureHandler)",
+    "Event hooks (AlchemicalWizardryEventHooks, custom-potion logic left out)"
+   ],
+   "java": [
+    "OmegaParadigm",
+    "OmegaRegistry",
+    "OmegaArmour"
+   ],
+   "after": [
+    "armour-bound",
+    "scaffold-mod",
+    "core-world",
+    "core-acts",
+    "alchemy-recipes-match",
+    "contracts-armour-a",
+    "contracts-armour-b"
+   ],
+   "description": "Activation needs all four bound pieces worn; convertPlayerArmour swaps each for the paradigm's omega piece. Substitute copies NBT, caps enchantability at 70 and enchant levels at 30, drops illegal enchants and merges pairs at half count. Reagent drain 1.0 per tick from the player's reagent unless stalling is on. Regen each tickRate ticks (Haste divides it by 1.5^(amp+1), min 1) heals min(reagent / costPerPoint, healPerTick, missing) and costs that reagent; a hit sets a 400 tick cooldown. Missing a piece sets reagent and max reagent to 0; reagent at 0 reverts every omega piece (revertArmour). Additional HP absorbs damage first. isStructureIntact stays true, as the original stub (name it in the contract). Done: make contract-check clean for omega_armour; its level 1, 3 and 4 scenarios pass."
+  },
+  {
+   "key": "armour-omega-water-earth",
+   "title": "Water and earth omega armour (8 pieces)",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 170,
+   "covers": [
+    "water_omega_helmet",
+    "water_omega_plate",
+    "water_omega_leggings",
+    "water_omega_boots",
+    "earth_omega_helmet",
+    "earth_omega_plate",
+    "earth_omega_leggings",
+    "earth_omega_boots"
+   ],
+   "files": [
+    "mods/blood_magic/src/omega/elements.rs",
+    "mods/blood_magic/hooks/src/glue/omega.rs"
+   ],
+   "spec": [
+    "Omega armour (OmegaArmour, OmegaParadigm, OmegaRegistry, OmegaStructureHandler)",
+    "blood_magic: item registry (slice: items)"
+   ],
+   "java": [
+    "OmegaArmourWater",
+    "OmegaArmourEarth",
+    "OmegaParadigmWater",
+    "OmegaParadigmEarth"
+   ],
+   "after": [
+    "armour-omega",
+    "contracts-armour-a",
+    "contracts-armour-b"
+   ],
+   "description": "Water and earth omega pieces (OmegaArmourWater, OmegaArmourEarth; paradigms OmegaParadigmWater, OmegaParadigmEarth) for the four slots each. Earth pieces are passive-sheathed. Each element's paradigm hook (empty-hand interact, HP bar depletion) follows its paradigm class. Done: make contract-check clean for the eight ids; the level 1 and 2 scenarios pass for each."
+  },
+  {
+   "key": "armour-omega-wind-fire",
+   "title": "Wind and fire omega armour (8 pieces)",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 170,
+   "covers": [
+    "wind_omega_helmet",
+    "wind_omega_plate",
+    "wind_omega_leggings",
+    "wind_omega_boots",
+    "fire_omega_helmet",
+    "fire_omega_plate",
+    "fire_omega_leggings",
+    "fire_omega_boots"
+   ],
+   "files": [
+    "mods/blood_magic/src/omega/elements.rs",
+    "mods/blood_magic/hooks/src/glue/omega.rs"
+   ],
+   "spec": [
+    "Omega armour (OmegaArmour, OmegaParadigm, OmegaRegistry, OmegaStructureHandler)",
+    "blood_magic: item registry (slice: items)"
+   ],
+   "java": [
+    "OmegaArmourWind",
+    "OmegaArmourFire",
+    "OmegaParadigmWind",
+    "OmegaParadigmFire"
+   ],
+   "after": [
+    "armour-omega-water-earth",
+    "contracts-armour-a",
+    "contracts-armour-b"
+   ],
+   "description": "Wind and fire omega pieces (OmegaArmourWind, OmegaArmourFire; paradigms OmegaParadigmWind, OmegaParadigmFire) for the four slots each, with the passive-sheathed state. Same file as the water and earth ticket, so this one runs after it. Done: make contract-check clean for the eight ids; the level 1 and 2 scenarios pass for each."
+  },
+  {
+   "key": "armour-glyphs",
+   "title": "Glyphs and the omega structure check",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "glyph_of_the_adept_enchanter",
+    "glyph_of_arcane_potential",
+    "stability_glyph",
+    "omega_glyphs"
+   ],
+   "files": [
+    "mods/blood_magic/src/omega/glyph.rs",
+    "mods/blood_magic/hooks/src/glue/omega.rs"
+   ],
+   "spec": [
+    "Gap fill: omega structure check and glyphs",
+    "Omega armour (OmegaArmour, OmegaParadigm, OmegaRegistry, OmegaStructureHandler)"
+   ],
+   "java": [
+    "OmegaStructureHandler",
+    "BlockEnchantmentGlyph",
+    "BlockStabilityGlyph"
+   ],
+   "after": [
+    "armour-omega-wind-fire",
+    "armour-omega",
+    "contracts-armour-a",
+    "contracts-armour-b"
+   ],
+   "description": "Structure stability is a flood fill over a (2*expLim+1)^3 box from the offset: air and spectral containers join; other blocks are walls. Each wall adds its neighbour count; glyphs add per-face stability, and enchantment glyphs add enchantability and level. Reaching the box edge returns the empty parameter (open structure). Glyph numbers per meta are read from the block classes. The structure check result feeds armour-omega through OmegaStructureParameters. Done: make contract-check clean for the four; the level 1 and 3 scenarios pass."
+  },
+  {
+   "key": "armour-inhibitor",
+   "title": "Armour inhibitor",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "armour_inhibitor"
+   ],
+   "files": [
+    "mods/blood_magic/src/omega/inhibitor.rs",
+    "mods/blood_magic/hooks/src/glue/omega.rs"
+   ],
+   "spec": [
+    "blood_magic: item registry (slice: items)"
+   ],
+   "java": [
+    "ArmourInhibitor"
+   ],
+   "after": [
+    "armour-glyphs",
+    "core-network",
+    "contracts-armour-a",
+    "contracts-armour-b"
+   ],
+   "description": "Armour inhibitor (EnergyItems) with its deactivated and activated item states; its effect on worn omega and bound armour follows the class (the spec has no behaviour notes, so read it with java-show). LP from the owner's soul network. Done: make contract-check clean; the level 1 and 3 scenarios pass."
+  },
+  {
+   "key": "armour-blood-letters",
+   "title": "Blood Letter's Pack (chain armour)",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "blood_letters_pack"
+   ],
+   "files": [
+    "mods/blood_magic/src/omega/bloodpack.rs",
+    "mods/blood_magic/hooks/src/glue/omega.rs"
+   ],
+   "spec": [
+    "blood_magic: item registry (slice: items)"
+   ],
+   "java": [
+    "ItemBloodLetterPack"
+   ],
+   "after": [
+    "armour-inhibitor",
+    "contracts-armour-a",
+    "contracts-armour-b",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Chain-material armour piece (ItemBloodLetterPack, armour type 0, ArmourUpgrade, IAltarManipulator). It is not named in the plan's armour lane; it is armour, so it is here. Its altar manipulation follows the altar lane's blood altar rules; the altar key is not known yet (reported). Done: make contract-check clean; the level 1 and 4 scenarios pass."
+  }
+ ]
+}

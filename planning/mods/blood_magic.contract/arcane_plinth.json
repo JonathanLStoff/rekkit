@@ -1,0 +1,686 @@
+{
+  "kind": "block",
+  "id": "arcane_plinth",
+  "name": "Arcane Plinth",
+  "java": "BlockPlinth (registry \"blockPlinth\", unlocalised bloodPlinth)",
+  "shape": [
+    1,
+    0,
+    1,
+    15,
+    14,
+    15
+  ],
+  "facing": "none",
+  "faces": {
+    "top": "textures/blocks/ArcanePlinth.png",
+    "side": "textures/blocks/BloodSocket.png",
+    "bottom": "textures/blocks/BloodSocket.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: holds one item, same click rules as the Arcane Pedestal",
+    "L5: its item drops when broken",
+    "L2: draws the item it holds above it: still, a block upright and any other item lying flat",
+    "L6: its slot holds one item: a hopper adds nothing to a full one",
+    "L4: with a master or higher blood orb in it and six fitting items on the arcane pedestals around it, uses the items up one at a time, lightning striking each pedestal, and summons the demon",
+    "L4: taking its orb by hand ends a summon"
+  ],
+  "scenarios": [
+    {
+      "name": "arcane_plinth holds one stone: click puts it in, empty hand takes it back",
+      "level": 3,
+      "covers": [
+        "holds one item, same click rules as the Arcane Pedestal"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:arcane_plinth"
+          ]
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "use": "minecraft:stone",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane_plinth drops its item when broken",
+      "level": 5,
+      "covers": [
+        "its item drops when broken"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:arcane_plinth"
+          ]
+        },
+        {
+          "hold": "minecraft:diamond"
+        },
+        {
+          "use": "minecraft:diamond",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==0"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "blood_magic:arcane_plinth",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane_plinth shows the item it holds",
+      "level": 2,
+      "covers": [
+        "draws the item it holds above it: still, a block upright and any other item lying flat"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:arcane_plinth"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 30"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "arcane_plinth_empty"
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_block",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "arcane_plinth_full",
+            "diff_from": "arcane_plinth_empty",
+            "min_changed": 200,
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a hopper leaves one stone in the arcane_plinth",
+      "level": 6,
+      "covers": [
+        "its slot holds one item: a hopper adds nothing to a full one"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:arcane_plinth"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            3
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane_plinth summons a water elemental from six aquasalus",
+      "level": 4,
+      "area": [
+        10,
+        10
+      ],
+      "covers": [
+        "with a master or higher blood orb in it and six fitting items on the arcane pedestals around it, uses the items up one at a time, lightning striking each pedestal, and summons the demon"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:arcane_plinth"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -2,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            -2,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            0,
+            -2,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            2,
+            0,
+            0,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            1,
+            0,
+            2,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            -2,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            -2,
+            0,
+            0,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            2,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:master_blood_orb",
+            1
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            -2,
+            "blood_magic:aquasalus",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            2,
+            "blood_magic:aquasalus",
+            "==1"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            2,
+            "blood_magic:aquasalus",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:master_blood_orb",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:arcane_plinth"
+          ]
+        },
+        {
+          "expect_entity": [
+            "blood_magic:water_elemental",
+            ">=1"
+          ],
+          "radius": 24
+        }
+      ]
+    },
+    {
+      "name": "arcane_plinth stops a summon when its orb is taken",
+      "level": 4,
+      "area": [
+        10,
+        10
+      ],
+      "covers": [
+        "taking its orb by hand ends a summon"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:arcane_plinth"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -2,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            -2,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "blood_magic:arcane_pedestal"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            0,
+            -2,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            2,
+            0,
+            0,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            1,
+            0,
+            2,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            -2,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            -2,
+            0,
+            0,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            2,
+            "blood_magic:aquasalus",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:master_blood_orb",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "blood_magic:master_blood_orb",
+            "==1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:master_blood_orb",
+            1
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            2,
+            "blood_magic:aquasalus",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "blood_magic:water_elemental",
+            "==0"
+          ],
+          "radius": 24
+        }
+      ]
+    }
+  ]
+}

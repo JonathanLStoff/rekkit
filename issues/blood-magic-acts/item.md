@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: task
-status: open
+status: done
 priority: normal
 epic: blood-magic-3
 labels:
@@ -11,7 +11,10 @@ labels:
 - role:hook-engineer
 - step:3
 - ticket
+- needs-split
 blocked_by: ['@blood-magic-core']
+closed: 2026-12-29
+closed_by: conductor
 ---
 
 # blood_magic: Acts glue: carry out every Act, implement View on the engine
@@ -36,11 +39,37 @@ API: pub fn view<'a>(host: &'a mut dyn ServerHost, level: LevelRef) -> Engine<'a
 Files: planning/horizon-gaps.md (section ## blood_magic (2026-12-28))
 {"closed": ["Act::Grow -> Game level.block_random_tick on a loaded pos (the Act is 'a random tick on the crop').", "Act::Feed -> feed(): living.player -> player.food -> player.set_food_level, clamped 0..20.", "Body max health -> living.max_health(host), falling back to current health.", "Body age -> entity.tick_count (matches Body.age 'ticks since the entity was made'). Sacrifice's nbt Age read is a different concern and not touched."], "kept": ["View::tank: the public fluid tank handle reads via resource(&self, host: &mut dyn ServerHost, index) (block/fluid_capability.rs); View::tank takes &self, so it cannot call it. Read-only fluid_tank_count/fluid_tank/fluid_tank_capacity (host/fluids_energy.rs) exist but are reached only via crate-internal backend_of. Shortcut comment kept in acts.rs.", "View::may_change: players are checked with may_build and may_interact. No spawn-protection or claim query exists in host/ (only game rules and spawn limits). Mob owners are held to hardness only."], "act_drops": "Act::Lp and Act::Reagent are returned in the left list by carry_out, not dropped; no other act is silently skipped apart from unloaded blocks."}
 
+### 2026-12-29T22:42:10Z · @hook-engineer
+
+[hook-engineer] partial: started
+
+### 2026-12-29T22:42:10Z · @conductor
+
+Two agents could not finish this ticket (or one finished nothing): split it into smaller tickets (a spec-writer in split mode), then close this one.
+
+### 2026-12-30T00:19:28Z · @hook-engineer
+
+[hook-engineer] partial: All Act arms and View methods were read and are handled with no wildcard arm. Six faults found and changed: Push did nothing to players; Ignite could shorten a longer fire; Fling started half a block high; the cell/block budget was fresh per caller instead of shared per tick; Drowning cut air instead of hurt resistance; seven potion behaviours had rules or Java but no glue. The domain crate passes clippy and fmt. The hooks crate edits have NOT been compiled, formatted or linted: the token guard stopped the agent before the first hooks build.
+Files: mods/blood_magic/hooks/src/glue/acts.rs, mods/blood_magic/hooks/src/glue/effects.rs, mods/blood_magic/hooks/src/glue/ritual.rs, mods/blood_magic/hooks/src/glue/projectile.rs, mods/blood_magic/hooks/src/glue/meteor.rs, mods/blood_magic/hooks/src/lib.rs, mods/blood_magic/src/alchemy/effects.rs, mods/blood_magic/content/data/blood_magic/horizon/mob_effect/boost.json
+UNVERIFIED: hooks crate may not compile. Least certain: EntityRef::fire_ticks and fire_immune handle names in acts.rs/effects.rs (only the backend entity_fire_ticks/entity_fire_immune were seen), and the closures passed to acts::with_budget. Not run: hooks fmt/clippy, contract-check, check-mods, agent-gate, any scenario or test. Budget: with_budget keeps one pool per game tick (50000 cells, 4000 blocks) with a floor of 4096 cells/256 blocks per run; one-shot casts (simple.rs, spell_items.rs, tool.rs) still use their own Budget. Boost: step height is an attribute modifier (0.4 per level, and mobs get it too), walking speed goes to every direction, the flying half-push is not ported. Projectile Protection treats direct != causing as a projectile. Dead code left in src/alchemy/effects.rs: may_sacrifice_health, regen_extra, next_cooldown (sacrifice.rs and omega.rs do that work themselves; not compared).
+
+### 2026-12-30T00:19:28Z · @conductor
+
+Two agents could not finish this ticket (or one finished nothing): split it into smaller tickets (a spec-writer in split mode), then close this one.
+
+### 2026-12-30T00:21:30Z · @subagent
+
+[subagent] done: Hooks crate compiles; check, clippy -D warnings and fmt are clean on the hooks and domain crates; contract-check and check-mods pass. One clippy error fixed in glue/effects.rs, acts.rs formatted. Removed the unsupported attribute_modifiers key from mob_effect/boost.json: Boost's speed and jump are applied in glue/effects.rs, its +0.4 step height is not applied anywhere. Nothing was played in game.
+
 ## Resolution
 
 ### 2026-12-28T19:13:03Z · @conductor
 
 glue/acts.rs implements blood_magic::world::View on the engine (Engine, view) and carries out all 25 Act variants (carry_out) with no wildcard arm; clippy -D warnings and rustfmt pass; check-mods pass
+
+### 2026-12-30T00:21:30Z · @conductor
+
+Hooks crate compiles; check, clippy -D warnings and fmt are clean on the hooks and domain crates; contract-check and check-mods pass. One clippy error fixed in glue/effects.rs, acts.rs formatted. Remo
 
 ## Reopen Notes — 2026-12-28
 

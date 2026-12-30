@@ -1,0 +1,87 @@
+{
+  "id": "potency_core",
+  "name": "Potency Core",
+  "java": "ItemComponents meta 24",
+  "sprite": "textures/items/baseItemPotencyCore.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "crafting component; right-click does nothing (ItemComponents.java:70-72 returns the stack)",
+  "attributes": [
+    "L2: sprite baseItemPotencyCore",
+    "L2: max stack 64"
+  ],
+  "notes": "Java: ItemComponents meta 24 (ITEM_NAMES[24] = PotencyCore, ItemComponents.java:17-51). Outline said meta 25; the Java index is 24, so the port must use 24. UNTESTED [L2: sprite baseItemPotencyCore]: sprite is a pixel compare of the icon named in ItemComponents.java:66; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it goes to a second stack [potency_core]",
+      "for": [
+        "potency_core"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:potency_core",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:potency_core",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemComponents.java:56 sets the max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "potency_core: L2: sprite baseItemPotencyCore [w]",
+      "for": [
+        "potency_core"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseItemPotencyCore"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:potency_core",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:potency_core"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "id": "water_sigil",
+  "name": "Water Sigil",
+  "java": "SigilWater (extends ItemBucket) (reg waterSigil)",
+  "reg": "waterSigil",
+  "sprite": "textures/items/WaterSigil.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "places water from the bucket path; LP cost sigilWaterCost",
+  "attributes": [
+    "L2: sprite WaterSigil",
+    "L3: places water, LP cost from config sigilWaterCost (default not read)"
+  ],
+  "scenarios": [
+    {
+      "name": "Water Sigil: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:water_sigil",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:water_sigil",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Water Sigil: sprite L2: sprite WaterSigil",
+      "level": 2,
+      "covers": [
+        "L2: sprite WaterSigil"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:water_sigil"
+        },
+        {
+          "hold": "blood_magic:water_sigil"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Water Sigil: L3: places water",
+      "level": 3,
+      "covers": [
+        "L3: places water, LP cost from config sigilWaterCost (default not read)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "blood_magic:water_sigil",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:(flowing_)?water.*"
+          ]
+        }
+      ]
+    }
+  ],
+  "untested": [],
+  "notes": "Java: SigilWater extends ItemBucket; the LP cost is the config value sigilWaterCost (not read). The LP part is not tested."
+}

@@ -1,0 +1,1003 @@
+{
+  "id": "camouflage",
+  "name": "Camouflage",
+  "java": "BYinXing",
+  "facing": "none",
+  "faces": {
+    "all": "icbm/textures/blocks.png#11"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L1: a non-opaque cube, hardness 0.3, resistance 1.0",
+    "L2: right-click with a full-cube block copies its id and metadata; the stack is kept",
+    "L3: looks like the copied block on every face, grass colour for grass; collision can be turned off (walk-through)",
+    "L4: wrench toggles one face's look; sneak wrench toggles collision",
+    "L5: saves the copied block, the six face flags and the collision flag",
+    "L6: no sides, no energy, no items",
+    "L4: an EMP clears the copy and all face flags",
+    "L4: no copy hides faces against the same block"
+  ],
+  "scenarios": [
+    {
+      "name": "camouflage is a placeable non-opaque cube",
+      "for": [
+        "camouflage"
+      ],
+      "level": 1,
+      "covers": [
+        "a non-opaque cube, hardness 0.3, resistance 1.0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "camouflage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "camouflage copies the stone it is clicked with and keeps the stack",
+      "for": [
+        "camouflage"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click with a full-cube block copies its id and metadata; the stack is kept"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "use": "minecraft:stone",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "copied_block.{0,4}minecraft:stone"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.count"
+          },
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 1"
+        }
+      ]
+    },
+    {
+      "name": "camouflage is not copied from glass or a slab",
+      "for": [
+        "camouflage"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click with a full-cube block copies its id and metadata; the stack is kept"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "give": "minecraft:glass",
+          "count": 1
+        },
+        {
+          "use": "minecraft:glass",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "minecraft:smooth_stone_slab",
+          "count": 1
+        },
+        {
+          "use": "minecraft:smooth_stone_slab",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?s)^(?!.*(glass|slab)).*$"
+        }
+      ]
+    },
+    {
+      "name": "camouflage copying stone looks unlike its own picture",
+      "for": [
+        "camouflage"
+      ],
+      "level": 3,
+      "covers": [
+        "looks like the copied block on every face, grass colour for grass; collision can be turned off (walk-through)"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            3,
+            1,
+            5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.4",
+            "{z}.5"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "own"
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "use": "minecraft:stone",
+          "on": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "copy",
+            "diff_from": "own",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "camouflage wrench turns the clicked face to glass and back",
+      "for": [
+        "camouflage"
+      ],
+      "level": 4,
+      "covers": [
+        "wrench toggles one face's look; sneak wrench toggles collision"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "inrustrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:wrench"
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            1,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "glass_up\\D+1"
+          ]
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            1,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "glass_up\\D+0"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "camouflage sneak wrench turns its collision off, the player falls through, and back",
+      "for": [
+        "camouflage"
+      ],
+      "level": 4,
+      "covers": [
+        "wrench toggles one face's look; sneak wrench toggles collision"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            3,
+            1,
+            5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "give": "inrustrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:wrench"
+        },
+        {
+          "tp": [
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "s0"
+        },
+        {
+          "expect_value": "$s0 > 0"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            3,
+            1,
+            3
+          ],
+          "face": "up"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            3,
+            "solid[^a-z]+false"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "s1"
+        },
+        {
+          "expect_value": "$s1 <= $s0 - 0.9"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            3,
+            1,
+            3
+          ],
+          "face": "up"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            3,
+            "solid[^a-z]+true"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "camouflage keeps its copy, face flags and collision across a reload",
+      "for": [
+        "camouflage"
+      ],
+      "level": 5,
+      "covers": [
+        "saves the copied block, the six face flags and the collision flag"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "use": "minecraft:stone",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "inrustrialcraft_2:wrench",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:wrench"
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            1,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            1,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "copied_block.{0,4}minecraft:stone"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "glass_up\\D+1"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "solid[^a-z]+false"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "camouflage has no inventory",
+      "for": [
+        "camouflage"
+      ],
+      "level": 6,
+      "covers": [
+        "no sides, no energy, no items"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            2,
+            1,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            1,
+            2,
+            1,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "camouflage: an EMP pulse clears a camouflage's copy and face flags",
+      "level": 4,
+      "covers": [
+        "an EMP clears the copy and all face flags"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {glass_up:1b}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "use": "minecraft:stone",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "copied_block.{0,4}minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "icbm:emp_tower"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {joules:1000000,radius:10}"
+          ],
+          "at": [
+            4,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "copied_block"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "glass_up\\D+1"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?s)^(?!.*copied_block: ?\"[^\"])(?!.*glass_[a-z]+: ?1b).*block data"
+        }
+      ]
+    },
+    {
+      "name": "camouflage beside camouflage hides the shared faces: glass outer faces show what is behind both",
+      "for": [
+        "camouflage"
+      ],
+      "level": 4,
+      "covers": [
+        "no copy hides faces against the same block"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            3,
+            "minecraft:gold_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            3,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            3,
+            "icbm:camouflage"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{glass_west:1b}}"
+          ],
+          "at": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{glass_east:1b}}"
+          ],
+          "at": [
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "tp": [
+            5,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.5",
+            "{z}.5"
+          ],
+          "at": [
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "gold"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            3,
+            "minecraft:coal_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "coal",
+            "diff_from": "gold",
+            "region": [
+              0.47,
+              0.47,
+              0.53,
+              0.53
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "shape": "full"
+}

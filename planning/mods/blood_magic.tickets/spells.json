@@ -1,0 +1,967 @@
+{
+ "tickets": [
+  {
+   "key": "spells-chain",
+   "title": "Spell chain: effects, buffer, enhancement limits, meta mapping",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 170,
+   "covers": [
+    "spell_chain"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/mod.rs",
+    "mods/blood_magic/src/spell/chain.rs",
+    "mods/blood_magic/src/spell/effect.rs",
+    "mods/blood_magic/src/spell/impact/mod.rs"
+   ],
+   "spec": [
+    "Chain (tile entities, common/tileEntity TESpell*)",
+    "Table block meta (common/tileEntity TESpell*Block getters, meta read from the world)"
+   ],
+   "java": [
+    "TESpellBlock#modifySpellParadigm",
+    "TESpellBlock#getTileAtOutput",
+    "TESpellBlock#canInputRecieveOutput",
+    "TESpellEnhancementBlock#getLimit",
+    "SpellEffect#enhanceEffect",
+    "SpellEffect#getTag"
+   ],
+   "after": [
+    "core-world",
+    "scaffold-mod"
+   ],
+   "description": "Spell chain and effect data. mod.rs declares every spell module and creates empty stubs (no bodies yet) for: cost.rs, paradigm.rs, projectile.rs, projectile_weather.rs, crystal.rs, tool.rs, blaster.rs, bazooka.rs, table.rs, core.rs, core_element.rs, simple/{earth_bender,explosions,fire_burst,frozen_water,holy_blast,lightning_bolt,teleport,watery_grave,wind_gust}.rs and impact/{earth,fire,ice,wind}_{proj,self,melee,tool}.rs. impact/mod.rs is the dispatch keyed by (element, modifier, paradigm) and calls those stubs; a missing key returns no impact. chain.rs: the paradigm block runs the chain from its output: each block applies its change, then passes the paradigm to the block at its output side only if that block accepts input from that side (the conduit passes straight through). Effect blocks (meta 0 fire, 1 ice, 2 wind, 3 earth; any other meta gives fire) push a new SpellEffect onto the buffer. Modifier blocks (0 default, 1 offensive, 2 defensive, 3 environmental; other gives default) set the modifier of the last buffered effect. Enhancement blocks (0-4 power, 5-9 cost, 10-14 potency; other gives cost) add one level to the last buffered effect while its level is below the limit (limits 1 to 5 by meta order); above the limit nothing happens; with an empty buffer they enhance the paradigm (melee: nothing). effect.rs: SpellEffect keeps type, modifier, power, cost and potency counts. Five element and paradigm pairs have no impact body (tool default and defensive earth, tool defensive fire, projectile defensive wind, tool default wind): they keep their paradigm change and cost, add no impact. Keep that quirk. Rules return core-world Acts; no engine calls. Done: make contract-check MOD=blood_magic clean for spell_chain; its L3 scenarios (buffer order, limit at 5, meta mapping) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-cost",
+   "title": "Spell effect cost table and spell total",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "spell_effect_table",
+    "spell_cost_formula"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/cost.rs"
+   ],
+   "spec": [
+    "Element x modifier x paradigm effects: cost formula (cse getCostOfEffect)",
+    "Paradigms (api/spell; Particle Generator = projectile, Self Augmentator = self, Melee Aggregator = melee, Tool Forger = tool)"
+   ],
+   "java": [
+    "CSEProjectileDefaultEarth#getCostOfEffect",
+    "ComplexSpellEffect#getCostOfEffect",
+    "SpellEffect#getCostOfEffect"
+   ],
+   "after": [
+    "spells-chain",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Cost of one effect as pure functions of power P, potency Q and cost C enhancements: all 64 rows of the four element tables in the spec (earth, fire, ice, wind; 16 paradigm and modifier rows each), times 0.85^C except where the row says otherwise, as ints truncated as the Java does. Spell total: sum of the effect costs times sqrt(number of buffered effects), truncated to int. An effect with no row for its paradigm, type and modifier costs 0. Default paradigm cost with no effects: projectile 50, self 100, melee 0, tool 100. Tool offensive wind's value is the table's 0; the open question about which return is charged stays open (say so in the report). Use the CSE class names from the spec for each row (CSE<Paradigm><Modifier><Element>). Done: make contract-check MOD=blood_magic clean for spell_effect_table and spell_cost_formula; L3 cost scenarios for one row per paradigm and the sqrt total pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-impact-earth-proj",
+   "title": "Earth projectile impacts (4)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/earth_proj.rs"
+   ],
+   "spec": [
+    "Impact bodies: Earth and Fire, projectile and self (impactEffects/earth, fire)"
+   ],
+   "java": [
+    "ProjectileDefaultEarth",
+    "ProjectileDefensiveEarth",
+    "ProjectileEnvironmentalEarth",
+    "ProjectileOffensiveEarth",
+    "ProjectileImpactEffect"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: ProjectileDefaultEarth, ProjectileDefensiveEarth, ProjectileEnvironmentalEarth (per tick, budgeted), ProjectileOffensiveEarth. Read the base ProjectileImpactEffect for the entity and tile hook shapes. Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-earth-self",
+   "title": "Earth self impacts (4)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/earth_self.rs"
+   ],
+   "spec": [
+    "Impact bodies: Earth and Fire, projectile and self (impactEffects/earth, fire)"
+   ],
+   "java": [
+    "SelfDefaultEarth",
+    "SelfDefensiveEarth",
+    "SelfEnvironmentalEarth",
+    "SelfOffensiveEarth",
+    "SelfSpellEffect"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: SelfDefaultEarth, SelfDefensiveEarth, SelfEnvironmentalEarth, SelfOffensiveEarth. Read the base SelfSpellEffect for the self hook shape. Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-earth-melee",
+   "title": "Earth melee and tool impacts (4 melee, 2 tool)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/earth_melee.rs"
+   ],
+   "spec": [
+    "Impact bodies: Earth and Fire melee (impactEffects/earth, fire; part 1)",
+    "Impact bodies: Earth and Fire melee and tool (part 2; Earth tool digSurroundingArea and ToolOffensiveEarth#isMundaneBlock: see below)"
+   ],
+   "java": [
+    "MeleeDefaultEarth",
+    "MeleeDefensiveEarth",
+    "MeleeEnvironmentalEarth",
+    "MeleeOffensiveEarth",
+    "ToolEnvironmentalEarth",
+    "ToolOffensiveEarth"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Melee classes: MeleeDefaultEarth (centred, falling-block entities), MeleeDefensiveEarth (teleposer-style swap), MeleeEnvironmentalEarth (dust drops x3), MeleeOffensiveEarth (smash). Tool classes: ToolEnvironmentalEarth (dig area, DigAreaEffect), ToolOffensiveEarth (drops filter by mundane list). ToolDefaultEarth and ToolDefensiveEarth have no impact body: they only set dig speed (CSE), keep that. Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-fire-proj",
+   "title": "Fire projectile impacts (4)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/fire_proj.rs"
+   ],
+   "spec": [
+    "Impact bodies: Earth and Fire, projectile and self (impactEffects/earth, fire)"
+   ],
+   "java": [
+    "ProjectileDefaultFire",
+    "ProjectileDefensiveFire",
+    "ProjectileEnvironmentalFire",
+    "ProjectileOffensiveFire"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: ProjectileDefaultFire, ProjectileDefensiveFire, ProjectileEnvironmentalFire (per tick), ProjectileOffensiveFire. The fire-block field name in the spec is unverified: find the vanilla block it means before you write it. Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-fire-self",
+   "title": "Fire self impacts (4)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/fire_self.rs"
+   ],
+   "spec": [
+    "Impact bodies: Earth and Fire, projectile and self (impactEffects/earth, fire)"
+   ],
+   "java": [
+    "SelfDefaultFire",
+    "SelfDefensiveFire",
+    "SelfEnvironmentalFire",
+    "SelfOffensiveFire"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: SelfDefaultFire, SelfDefensiveFire, SelfEnvironmentalFire, SelfOffensiveFire (potion customPotionFlameCloak, AlchemicalWizardry static field). Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-fire-melee",
+   "title": "Fire melee impacts (4)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/fire_melee.rs"
+   ],
+   "spec": [
+    "Impact bodies: Earth and Fire melee (impactEffects/earth, fire; part 1)"
+   ],
+   "java": [
+    "MeleeDefaultFire",
+    "MeleeDefensiveFire",
+    "MeleeEnvironmentalFire",
+    "MeleeOffensiveFire"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: MeleeDefaultFire (entity), MeleeDefensiveFire (look strip of fire-defence blocks), MeleeEnvironmentalFire (centred evaporate), MeleeOffensiveFire (customPotionFireFuse). Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-fire-tool",
+   "title": "Fire tool impacts (3)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/fire_tool.rs"
+   ],
+   "spec": [
+    "Impact bodies: Earth and Fire melee and tool (part 2; Earth tool digSurroundingArea and ToolOffensiveEarth#isMundaneBlock: see below)"
+   ],
+   "java": [
+    "ToolDefaultFire",
+    "ToolOffensiveFire",
+    "ToolEnvironmentalFire"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: ToolDefaultFire (drops smelted), ToolOffensiveFire (left click, 3+4P seconds, returns 10(1+P) x 0.85^C), ToolEnvironmentalFire (on break, chance 0.35+0.15Q, returns cost 250(1-0.1P) x 0.85^C). ToolDefensiveFire has no impact body: CSE only. The cost returns: check their caller in the tool ticket (spells-mace) and say what you find. Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-ice-proj",
+   "title": "Ice projectile impacts (4)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/ice_proj.rs"
+   ],
+   "spec": [
+    "Impact bodies: Ice (impactEffects/ice, all 16 read)"
+   ],
+   "java": [
+    "ProjectileDefaultIce",
+    "ProjectileDefensiveIce",
+    "ProjectileEnvironmentalIce",
+    "ProjectileOffensiveIce"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: ProjectileDefaultIce, ProjectileDefensiveIce (cube of radius P+1 and Q, freezes water then snow), ProjectileEnvironmentalIce (per tick), ProjectileOffensiveIce (slow 60(P+1) ticks, amplifier Q). Block ice and snow are the vanilla blocks the spec names by field: find them before you write. Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-ice-self",
+   "title": "Ice self impacts (4)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/ice_self.rs"
+   ],
+   "spec": [
+    "Impact bodies: Ice (impactEffects/ice, all 16 read)"
+   ],
+   "java": [
+    "SelfDefaultIce",
+    "SelfDefensiveIce",
+    "SelfEnvironmentalIce",
+    "SelfOffensiveIce"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: SelfDefaultIce (upward velocity 0.4P+0.75), SelfDefensiveIce (customPotionIceCloak 300(2P+1) ticks), SelfEnvironmentalIce (strip 5P+3 long, width Q+1), SelfOffensiveIce (up to P+1 entities slowed 60(1+P) ticks). Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-ice-melee",
+   "title": "Ice melee and tool impacts (4 melee, 2 tool)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/ice_melee.rs"
+   ],
+   "spec": [
+    "Impact bodies: Ice (impactEffects/ice, all 16 read)"
+   ],
+   "java": [
+    "MeleeDefaultIce",
+    "MeleeDefensiveIce",
+    "MeleeEnvironmentalIce",
+    "MeleeOffensiveIce",
+    "ToolDefaultIce",
+    "ToolDefensiveIce"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Melee: MeleeDefaultIce (hurt-resistant time minus Q+1), MeleeDefensiveIce (compass strip ice at range Q+1), MeleeEnvironmentalIce (P+1 snowballs), MeleeOffensiveIce (upward velocity 0.3P+0.9). Tool: ToolDefaultIce (slow 200 ticks, returns 0), ToolDefensiveIce (cube 2P+2 by 3P+2, slow then freeze). No ToolEnvironmentalIce or ToolOffensiveIce body is named in the spec: check the Java for one; if it is there, add it; if not, the cost row stands alone. Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-wind-proj",
+   "title": "Wind projectile impacts (3)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/wind_proj.rs"
+   ],
+   "spec": [
+    "Impact bodies: Wind (impactEffects/wind, 14 of 16 read; ProjectileDefensiveWind and ToolDefaultWind absent)"
+   ],
+   "java": [
+    "ProjectileDefaultWind",
+    "ProjectileEnvironmentalWind",
+    "ProjectileOffensiveWind",
+    "ProjectileImpactEffect"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: ProjectileDefaultWind (copies horizontal velocity), ProjectileEnvironmentalWind (collects items for a player shooter), ProjectileOffensiveWind (heavy heart 100(2P+1)/(Q+1): note Java integer division, keep it). ProjectileDefensiveWind has no impact body: the CSE sets silk touch only. Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-wind-self",
+   "title": "Wind self impacts (4)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/wind_self.rs"
+   ],
+   "spec": [
+    "Impact bodies: Wind (impactEffects/wind, 14 of 16 read; ProjectileDefensiveWind and ToolDefaultWind absent)"
+   ],
+   "java": [
+    "SelfDefaultWind",
+    "SelfDefensiveWind",
+    "SelfEnvironmentalWind",
+    "SelfOffensiveWind"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: SelfDefaultWind (extinguish, zero fall distance), SelfDefensiveWind (heavy heart 200 ticks within 1.5P+1.5), SelfEnvironmentalWind (push from a point 0.7 below), SelfOffensiveWind (velocity = look x (1.5+0.4P)). Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-impact-wind-melee",
+   "title": "Wind melee impacts (4 melee, 3 tool)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/spell/impact/wind_melee.rs"
+   ],
+   "spec": [
+    "Impact bodies: Wind (impactEffects/wind, 14 of 16 read; ProjectileDefensiveWind and ToolDefaultWind absent)"
+   ],
+   "java": [
+    "MeleeDefaultWind",
+    "MeleeDefensiveWind",
+    "MeleeEnvironmentalWind",
+    "MeleeOffensiveWind",
+    "ToolDefensiveWind",
+    "ToolEnvironmentalWind",
+    "ToolOffensiveWind"
+   ],
+   "after": [
+    "spells-chain",
+    "core-world",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Melee: MeleeDefaultWind (pull -(0.5+0.7P)), MeleeDefensiveWind (upward 0.5+0.5P), MeleeEnvironmentalWind (items within 5Q+3 collected), MeleeOffensiveWind (push at 1+P). Tool: ToolDefensiveWind, ToolEnvironmentalWind (items within 0.5 + P(P+1)/2), ToolOffensiveWind (returns 100(0.5Q+1)(P+1) x 0.85^C; the caller is not read, so say what you find). ToolDefaultWind has no body. Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve)."
+  },
+  {
+   "key": "spells-blocks-paradigm",
+   "title": "Paradigm blocks and spell conduit: registration and models",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "particle_generator",
+    "self_augmentator",
+    "melee_aggregator",
+    "tool_forger",
+    "spell_conduit"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/spell.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/block/spell_paradigm.json",
+    "mods/blood_magic/content/assets/blood_magic/models/block/spell_conduit.json"
+   ],
+   "spec": [
+    "Chain (tile entities, common/tileEntity TESpell*)",
+    "Table block meta (common/tileEntity TESpell*Block getters, meta read from the world)"
+   ],
+   "java": [
+    "TESpellParadigmBlock#getResourceLocationForMeta",
+    "TESpellBlock#canInputRecieveOutput",
+    "TESpellParadigmBlock#setInputDirection"
+   ],
+   "after": [
+    "spells-chain",
+    "contracts-spells_one-a",
+    "contracts-spells_one-b"
+   ],
+   "description": "Blocks: shape, facing and face sprites from the contract; the spell blocks are BlockOrientable (facing is the output side). Register each id in glue/spell.rs with the blood_magic: namespace; one model file per family. Paradigm meta 0 projectile (particle_generator), 1 self (self_augmentator), 2 melee (melee_aggregator), 3 tool (tool_forger); any other meta gives self. The conduit (BlockConduit) passes the chain straight through: it accepts input only from the side its orientation allows, then outputs. The paradigm block keeps its input direction. Done: make contract-check MOD=blood_magic clean for these five ids; their L1 and L3 scenarios (faces, facing, pass-through) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-blocks-modifier-effect",
+   "title": "Spell modifier and effect blocks: registration and models",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "default_spell_modifier",
+    "offensive_spell_modifier",
+    "defensive_spell_modifier",
+    "environmental_spell_modifier",
+    "crucible_of_fire",
+    "ice_maker",
+    "wind_generator",
+    "earth_former"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/spell.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/block/spell_modifier.json",
+    "mods/blood_magic/content/assets/blood_magic/models/block/spell_effect.json"
+   ],
+   "spec": [
+    "Chain (tile entities, common/tileEntity TESpell*)",
+    "Table block meta (common/tileEntity TESpell*Block getters, meta read from the world)"
+   ],
+   "java": [
+    "TESpellModifierBlock#getSpellModifier",
+    "TESpellEffectBlock#getSpellEffect",
+    "TESpellModifierBlock#getResourceLocationForMeta",
+    "TESpellEffectBlock#getResourceLocationForMeta"
+   ],
+   "after": [
+    "spells-blocks-paradigm",
+    "spells-chain",
+    "contracts-spells_one-a",
+    "contracts-spells_one-b"
+   ],
+   "description": "Blocks: shape, facing and face sprites from the contract; the spell blocks are BlockOrientable (facing is the output side). Register each id in glue/spell.rs with the blood_magic: namespace; one model file per family. Modifier meta 0 default, 1 offensive, 2 defensive, 3 environmental (other gives default). Effect meta 0 Crucible of Fire, 1 Ice Maker, 2 Wind Generator, 3 Earth Former (other gives fire); each use makes a new SpellEffect of that type. Done: make contract-check MOD=blood_magic clean for these eight ids; their L1 and L3 scenarios pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-blocks-enhancement",
+   "title": "Spell enhancement blocks: 15 blocks, registration and models",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "unstable_spell_empowerer",
+    "standard_spell_empowerer",
+    "reinforced_spell_empowerer",
+    "imbued_spell_empowerer",
+    "demonic_spell_empowerer",
+    "unstable_spell_dampener",
+    "standard_spell_dampener",
+    "reinforced_spell_dampener",
+    "imbued_spell_dampener",
+    "demonic_spell_dampener",
+    "unstable_spell_augmentor",
+    "standard_spell_augmentor",
+    "reinforced_spell_augmentor",
+    "imbued_spell_augmentor",
+    "demonic_spell_augmentor"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/spell.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/block/spell_enhancement.json"
+   ],
+   "spec": [
+    "Chain (tile entities, common/tileEntity TESpell*)",
+    "Table block meta (common/tileEntity TESpell*Block getters, meta read from the world)"
+   ],
+   "java": [
+    "TESpellEnhancementBlock#getSpellEnhancement",
+    "TESpellEnhancementBlock#getLimit",
+    "TESpellEnhancementBlock#enhancementType",
+    "TESpellEnhancementBlock#getResourceLocationForMeta"
+   ],
+   "after": [
+    "spells-blocks-modifier-effect",
+    "spells-chain",
+    "contracts-spells_one-a",
+    "contracts-spells_one-b"
+   ],
+   "description": "Blocks: shape, facing and face sprites from the contract; the spell blocks are BlockOrientable (facing is the output side). Register each id in glue/spell.rs with the blood_magic: namespace; one model file per family. Meta 0-4 power (empowerer tiers unstable, standard, reinforced, imbued, demonic), 5-9 cost (dampener), 10-14 potency (augmentor); any other meta gives cost. Limits 1 to 5 by tier order. Above the limit the block does nothing (doBadStuff is empty). Done: make contract-check MOD=blood_magic clean for the 15 ids; L1 and L3 scenarios (each tier's limit, each kind) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-spell-table",
+   "title": "Spell table block (BlockHomHeart, TEHomHeart)",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "spell_table"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/table.rs",
+    "mods/blood_magic/hooks/src/glue/spell.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/block/spell_table.json"
+   ],
+   "spec": [
+    "Spell table (BlockHomHeart and TEHomHeart)"
+   ],
+   "java": [
+    "BlockHomHeart",
+    "TEHomHeart"
+   ],
+   "after": [
+    "spells-blocks-enhancement",
+    "contracts-spells_one-a",
+    "contracts-spells_one-b"
+   ],
+   "description": "Spell table (BlockHomHeart, a BlockContainer with TEHomHeart, 5 methods) holds the spells it is given; the spec has no section for it (its Java was not read by the spec writer): read BlockHomHeart and TEHomHeart, then write what the block holds, how it opens, what it drops and what it does with the simple spell items (the HomSpell items in spells-simple-a and -b). Register it in glue/spell.rs after the enhancement blocks. Done: make contract-check MOD=blood_magic clean for spell_table; its L1 and L3 scenarios pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-paradigms",
+   "title": "Paradigm casting: projectile, self, melee, tool (engine side for block and projectile)",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "spell_paradigm_projectile",
+    "spell_paradigm_self",
+    "spell_paradigm_melee",
+    "spell_paradigm_tool"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/paradigm.rs",
+    "mods/blood_magic/hooks/src/glue/spell.rs",
+    "mods/blood_magic/hooks/src/glue/projectile.rs"
+   ],
+   "spec": [
+    "Paradigms (api/spell; Particle Generator = projectile, Self Augmentator = self, Melee Aggregator = melee, Tool Forger = tool)"
+   ],
+   "java": [
+    "TESpellParadigmBlock#castSpell",
+    "EntitySpellProjectile#onImpact"
+   ],
+   "after": [
+    "spells-blocks-paradigm",
+    "spells-cost",
+    "spells-spell-table",
+    "spells-projectiles-b",
+    "spells-chain",
+    "core-network",
+    "core-acts",
+    "core-network-hooks"
+   ],
+   "description": "Casting in paradigm.rs (pure): the chain's order is castSpell reads its paradigm, runs the chain (modifySpellParadigm), applies the effects, then casts. Projectile: pay the cost (core-network syphon, before the spawn), then spawn one spell projectile with the buffered effects (glue/projectile.rs). Self: apply the effects first (so enhancements count), pay, then run each self effect. Melee: pay, run entity effects and world effects (world effects server side only). Tool: server side only; pay, prepare the tool from the crystal, put it in held slot 0 and run onSummonTool (the item side is spells-mace). The paid cost is LP from the owner's soul network, never EU or RF. The open question on a failed syphon (does the spell still run) is in the spec: read SoulNetworkHandler's syphon path in the Java and keep what it does. Done: make contract-check MOD=blood_magic clean for the four spell_paradigm_* features; L3 (cost paid, effects applied) and L4 (LP powers the cast) scenarios pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-projectiles-a",
+   "title": "Spell projectiles A: fire, ice, explosion, holy, energy blast",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 140,
+   "covers": [
+    "fire_projectile",
+    "ice_projectile",
+    "explosion_projectile",
+    "holy_projectile",
+    "energy_blast_projectile"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/projectile.rs",
+    "mods/blood_magic/hooks/src/glue/projectile.rs"
+   ],
+   "spec": [
+    "Paradigms (api/spell; Particle Generator = projectile, Self Augmentator = self, Melee Aggregator = melee, Tool Forger = tool)",
+    "Simple spells (common/spell/simple)",
+    "Spell projectile bodies (fire, ice, explosion, holy, lightning, water, mud, teleport, wind)"
+   ],
+   "java": [
+    "EntitySpellProjectile#onImpact",
+    "FireProjectile",
+    "IceProjectile",
+    "ExplosionProjectile",
+    "HolyProjectile"
+   ],
+   "after": [
+    "spells-chain",
+    "spells-cost",
+    "core-world",
+    "core-acts",
+    "contracts-demons-a",
+    "contracts-demons-b"
+   ],
+   "description": "EntitySpellProjectile base in projectile.rs: the impact list, the update list, the spell effect list, ricochet count, penetration, damage, silk touch and blocks broken. Kinds: FireProjectile, IceProjectile, ExplosionProjectile (flaming, power 6 for Explosions), HolyProjectile (power 8), EnergyBlastProjectile (the blaster and bazooka base). The impacts run through the chain's impact functions and return Acts; the glue (glue/projectile.rs) spawns the entity with its owner and carries the entity data. The numbers for each use are in the spec's Simple spells and Paradigms sections. Done: make contract-check MOD=blood_magic clean for the five entity ids; L3 scenarios (impact per kind, ricochet count) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/. Read only if the spec leaves a doubt: EnergyBlastProjectile."
+  },
+  {
+   "key": "spells-projectiles-b",
+   "title": "Spell projectiles B: wind gust, lightning, water, mud, teleport",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "wind_gust_projectile",
+    "lightning_bolt_projectile",
+    "water_projectile",
+    "mud_projectile",
+    "teleport_projectile"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/projectile_weather.rs",
+    "mods/blood_magic/hooks/src/glue/projectile.rs"
+   ],
+   "spec": [
+    "Simple spells (common/spell/simple)",
+    "Paradigms (api/spell; Particle Generator = projectile, Self Augmentator = self, Melee Aggregator = melee, Tool Forger = tool)",
+    "Spell projectile bodies (fire, ice, explosion, holy, lightning, water, mud, teleport, wind)"
+   ],
+   "java": [
+    "EntitySpellProjectile#onImpact",
+    "WindGustProjectile",
+    "LightningBoltProjectile",
+    "WaterProjectile",
+    "MudProjectile"
+   ],
+   "after": [
+    "spells-projectiles-a",
+    "contracts-demons-a",
+    "contracts-demons-b"
+   ],
+   "description": "The other five spell projectiles, on the base in projectile.rs from projectiles-a: WindGustProjectile (power 8), LightningBoltProjectile (power 8; flagged for the Environmental use), WaterProjectile (power 8), MudProjectile (power 8; Earth Bender ranged), TeleportProjectile (power 8, flag true for ranged, false for melee). Keep the inverted owner checks the spec records for the simple spells. Done: make contract-check MOD=blood_magic clean for the five entity ids; L3 scenarios (impact per kind, teleport flag) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/. Read only if the spec leaves a doubt: TeleportProjectile."
+  },
+  {
+   "key": "spells-simple-a",
+   "title": "Simple spells A: Earth Bender, Explosions, Fire Burst, Frozen Water, Holy Blast",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "spell_earth_bender",
+    "spell_explosions",
+    "spell_fire_burst",
+    "spell_frozen_water",
+    "spell_holy_blast"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/simple/earth_bender.rs",
+    "mods/blood_magic/src/spell/simple/explosions.rs",
+    "mods/blood_magic/src/spell/simple/fire_burst.rs",
+    "mods/blood_magic/src/spell/simple/frozen_water.rs",
+    "mods/blood_magic/src/spell/simple/holy_blast.rs",
+    "mods/blood_magic/hooks/src/glue/spell_items.rs"
+   ],
+   "spec": [
+    "Simple spells (common/spell/simple)",
+    "HomSpell trigger items (AlchemicalWizardry 1434-1442)"
+   ],
+   "java": [
+    "SpellEarthBender",
+    "SpellExplosions",
+    "SpellFireBurst",
+    "SpellFrozenWater",
+    "SpellHolyBlast"
+   ],
+   "after": [
+    "spells-cores-b",
+    "spells-projectiles-b",
+    "spells-chain",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Simple spell held on an item (HomSpell): the paradigm index 0..3 (ranged, melee, defensive, environmental) is kept on the item; sneak plus use cycles it and does nothing else; a normal use checks owner and not sneaking, pays the item's energy (creative players skip it) and runs the effect. Energies in the setEnergies order (ranged, melee, defensive, environmental). The held item's registry id is not in the spec: find it (java-outline GREP=HomSpell) and report it if it is not in features.json. Keep every quirk the spec names. Energies per use: Earth Bender 100 / 150 / 350 / 200; Explosions 400 / 500 / 1900 / 1500 (its use returns null, not the item: keep it); Fire Burst 100 / 300 / 400 / 100; Frozen Water 100 / 200 / 150 / 100; Holy Blast 100 / 300 / 500 / 400. Done: make contract-check MOD=blood_magic clean for these features; L3 scenarios per use (ranged, melee, defensive, environmental) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/. The LP is drawn twice: the cost first (no LP, no cast), then the value castSpell returns, whose failure is ignored: keep that quirk, never below 0 LP."
+  },
+  {
+   "key": "spells-simple-b",
+   "title": "Simple spells B: Lightning Bolt, Teleport, Watery Grave, Wind Gust",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "spell_lightning_bolt",
+    "spell_teleport",
+    "spell_watery_grave",
+    "spell_wind_gust"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/simple/lightning_bolt.rs",
+    "mods/blood_magic/src/spell/simple/teleport.rs",
+    "mods/blood_magic/src/spell/simple/watery_grave.rs",
+    "mods/blood_magic/src/spell/simple/wind_gust.rs",
+    "mods/blood_magic/hooks/src/glue/spell_items.rs"
+   ],
+   "spec": [
+    "Simple spells (common/spell/simple)",
+    "HomSpell trigger items (AlchemicalWizardry 1434-1442)"
+   ],
+   "java": [
+    "SpellLightningBolt",
+    "SpellTeleport",
+    "SpellWateryGrave",
+    "SpellWindGust"
+   ],
+   "after": [
+    "spells-simple-a",
+    "spells-chain",
+    "contracts-spell_fx-a",
+    "contracts-spell_fx-b"
+   ],
+   "description": "Simple spell held on an item (HomSpell): the paradigm index 0..3 (ranged, melee, defensive, environmental) is kept on the item; sneak plus use cycles it and does nothing else; a normal use checks owner and not sneaking, pays the item's energy (creative players skip it) and runs the effect. Energies in the setEnergies order (ranged, melee, defensive, environmental). The held item's registry id is not in the spec: find it (java-outline GREP=HomSpell) and report it if it is not in features.json. Keep every quirk the spec names. Energies per use: Lightning Bolt 75 / 200 / 700 / 700 (the owner check is inverted in its ranged and melee uses: keep it); Teleport 500 / 300 / 500 / 1000 (inverted owner check in all four uses: keep it); Watery Grave 250 / 350 / 500 / 750 (inverted in all four); Wind Gust 300 / 400 / 300 / 500. Done: make contract-check MOD=blood_magic clean for these features; L3 scenarios per use pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-cores-a",
+   "title": "Spell crafting parts A: paradigm cores, plate, cables, braces",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "projectile_core",
+    "self_core",
+    "melee_core",
+    "tool_core",
+    "paradigm_plate",
+    "input_spell_cable",
+    "output_spell_cable",
+    "empty_core",
+    "wooden_brace",
+    "stone_brace",
+    "obsidian_brace",
+    "living_brace",
+    "quartz_rod",
+    "magicales_cable"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/core.rs",
+    "mods/blood_magic/hooks/src/glue/spell_items.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/item/spell_core.json"
+   ],
+   "spec": [
+    "Complex spells (common/spell/complex, api/spell)",
+    "Cores and plates"
+   ],
+   "java": [],
+   "after": [
+    "spells-chain",
+    "contracts-spells_two-a",
+    "contracts-spells_two-b"
+   ],
+   "description": "Plain crafting items (outline has no Java class for them; the spec has no section: find each registration in ModItems (ranges of 97-464) and the item's use in the spell chain, or report it as a follow_up). Model: one shared model file per group, one texture per item. Recipes are the content lane's. Paradigm cores (projectile, self, melee, tool) pick the paradigm the crystal carries; paradigm plate and the input and output cables carry the chain; braces, empty core, quartz rod and magicales cable are the build materials. Done: make contract-check MOD=blood_magic clean for these 14 items; L1 and L3 scenarios pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-cores-b",
+   "title": "Spell crafting parts B: element cores, modifier cores, runic plates",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "fire_core",
+    "icy_core",
+    "gusty_core",
+    "earthen_core",
+    "unattuned_core",
+    "offensive_core",
+    "defensive_core",
+    "environmental_core",
+    "power_core",
+    "reduction_core",
+    "potency_core",
+    "cracked_runic_plate",
+    "runic_plate",
+    "imbued_runic_plate",
+    "soul_runic_plate"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/core_element.rs",
+    "mods/blood_magic/hooks/src/glue/spell_items.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/item/spell_core_element.json"
+   ],
+   "spec": [
+    "Complex spells (common/spell/complex, api/spell)",
+    "Cores and plates"
+   ],
+   "java": [],
+   "after": [
+    "spells-cores-a",
+    "contracts-spells_two-a",
+    "contracts-spells_two-b"
+   ],
+   "description": "Plain crafting items (outline has no Java class for them; the spec has no section: find each registration in ModItems (ranges of 97-464) and the item's use in the spell chain, or report it as a follow_up). Model: one shared model file per group, one texture per item. Recipes are the content lane's. Element cores (fire, icy, gusty, earthen) name the element the effect block adds; modifier and enhancement cores (unattuned, offensive, defensive, environmental, power, reduction, potency) name the modifier or counts; runic plates (cracked, imbued, soul, runic) are the chain's plates. The spec's recipe counts are in content. Done: make contract-check MOD=blood_magic clean for these 15 items; L1 and L3 scenarios pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-crystal",
+   "title": "Complex spell crystal and unbound crystal",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "complex_spell_crystal",
+    "unbound_crystal"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/crystal.rs",
+    "mods/blood_magic/hooks/src/glue/spell_items.rs"
+   ],
+   "spec": [
+    "Complex spells (common/spell/complex, api/spell)",
+    "Spell table (BlockHomHeart and TEHomHeart)"
+   ],
+   "java": [
+    "ItemComplexSpellCrystal",
+    "BlankSpell"
+   ],
+   "after": [
+    "spells-simple-b",
+    "spells-paradigms",
+    "contracts-spells_two-a",
+    "contracts-spells_two-b",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "ItemComplexSpellCrystal (extends EnergyItems) stores the chain's effect list, the paradigm and an LP store; BlankSpell is the unbound crystal (the blank the spell is written into). The spec does not cover the crystal NBT (paradigm list, LP store): read the crystal's methods in ranges and keep its tag layout as the Java has it. The LP store is rekkit_core's energy item, not EU. Done: make contract-check MOD=blood_magic clean for both ids; L3 scenarios (store LP, carry effects, unbound fill) and L4 (LP powers a cast) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-mace",
+   "title": "Dynamic mace: tool paradigm and melee-tool casting",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 170,
+   "covers": [
+    "dynamic_mace"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/tool.rs",
+    "mods/blood_magic/hooks/src/glue/spell_items.rs"
+   ],
+   "spec": [
+    "Paradigms (api/spell; Particle Generator = projectile, Self Augmentator = self, Melee Aggregator = melee, Tool Forger = tool)",
+    "Cost classes without an impact body; CSE modifyParadigm (cse/*)"
+   ],
+   "java": [
+    "ItemSpellMultiTool#onLeftClickEntity",
+    "ItemSpellMultiTool#onBlockStartBreak",
+    "ItemSpellMultiTool#loadParadigmFromStack",
+    "ItemSpellMultiTool#getDigSpeed"
+   ],
+   "after": [
+    "spells-crystal",
+    "spells-paradigms",
+    "contracts-spells_two-a",
+    "contracts-spells_two-b"
+   ],
+   "description": "ItemSpellMultiTool (601 lines, 35 methods): a tool that holds a SpellParadigmTool loaded from the crystal (setContainedCrystal, loadParadigmFromStack, dig speed per tool class from the CSE, harvest level, crit chance, duration, silk touch, fortune, item attack, tool strings). tool.rs (pure): the tool paradigm's cast and its tool-class settings: dig speed for pickaxe, shovel and axe from power 7, 9, 12, 16, 21, 27 (levels 0-5), harvest level from potency+2. Left click on an entity runs the tool impact (ToolOffensive*, ToolDefensive*, ToolDefault*, see the impact tickets); break block runs the break impact (ToolEnvironmentalEarth/Fire). Keep the CSE-only tool quirks: tool default and defensive earth change digging, not a hit; the tool's returned cost values are charged as the spec's open question says. Pay LP from the owner's soul network (core-network). Done: make contract-check MOD=blood_magic clean for dynamic_mace; L3 scenarios per tool class and break, L4 (LP powers the swing) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/."
+  },
+  {
+   "key": "spells-blaster",
+   "title": "Energy blaster",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "energy_blaster"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/blaster.rs",
+    "mods/blood_magic/hooks/src/glue/spell_items.rs"
+   ],
+   "spec": [
+    "Paradigms (api/spell; Particle Generator = projectile, Self Augmentator = self, Melee Aggregator = melee, Tool Forger = tool)",
+    "Energy Blaster and Energy Bazooka"
+   ],
+   "java": [
+    "EnergyBlast",
+    "EnergyBlastProjectile"
+   ],
+   "after": [
+    "spells-mace",
+    "spells-projectiles-a",
+    "contracts-spells_one-a",
+    "contracts-spells_one-b"
+   ],
+   "description": "EnergyBlast (extends EnergyItems, 10 methods): one EnergyBlastProjectile per use, LP paid from the owner's soul network before the spawn (core-network). The projectile is energy_blast_projectile (projectiles-a). The spec has no section for the blaster: read the 10 methods in ranges and keep its numbers as the Java has them; do not invent any. Done: make contract-check MOD=blood_magic clean for energy_blaster; L3 scenarios (fires once, LP paid) and L4 (LP powers it) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/. Not in the spec: read the EnergyBlaster and EnergyBazooka constructors for damage, LP per shot and durability."
+  },
+  {
+   "key": "spells-bazooka",
+   "title": "Energy bazooka and its two projectiles",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "energy_bazooka",
+    "energy_bazooka_main",
+    "energy_bazooka_secondary"
+   ],
+   "files": [
+    "mods/blood_magic/src/spell/bazooka.rs",
+    "mods/blood_magic/hooks/src/glue/spell_items.rs",
+    "mods/blood_magic/hooks/src/glue/projectile.rs"
+   ],
+   "spec": [
+    "Energy Blaster and Energy Bazooka",
+    "Energy Bazooka projectile family"
+   ],
+   "java": [
+    "EnergyBazooka",
+    "EntityEnergyBazookaMainProjectile",
+    "EntityEnergyBazookaSecondaryProjectile"
+   ],
+   "after": [
+    "spells-blaster",
+    "spells-projectiles-b",
+    "contracts-spells_two-a",
+    "contracts-spells_two-b",
+    "contracts-demons-a",
+    "contracts-demons-b"
+   ],
+   "description": "EnergyBazooka fires the main projectile (EntityEnergyBazookaMainProjectile, extends EnergyBlastProjectile) and the secondary (EntityEnergyBazookaSecondaryProjectile, 28 methods). The Java decides how the secondary is spawned: read it in ranges and keep it. LP from the owner's soul network (core-network). The spec has no section for the bazooka: say in the report what the spec lacks. Done: make contract-check MOD=blood_magic clean for the three ids; L3 scenarios (main and secondary spawn, LP paid) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/. Not in the spec: read the EnergyBazooka constructor and the secondary projectile (getRicochetMax) in the Java."
+  }
+ ]
+}

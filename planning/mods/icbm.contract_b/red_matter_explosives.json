@@ -1,0 +1,901 @@
+{
+  "id": "red_matter_explosives",
+  "name": "Red Matter explosive",
+  "java": "BZhaDan + TZhaDan",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "icbm/textures/blocks.png#115",
+    "top": "icbm/textures/blocks.png#116",
+    "side": "icbm/textures/blocks.png#117"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0,
+  "resistance": 0,
+  "notes": "Explosive 21, tier 4, fuse 100 ticks, radius 35. Placed facing is the way the player looks (down when placed from above and close, up from below). Fire or lava beside it lights it and sets the lit entity burning; an explosion shortens the fuse to between a half and three quarters. Mined, it drops itself; lit, it drops nothing. A burning explosion of strength 5, then every tick the nearest 6 breakable blocks within 35 are eaten (fluids removed for free, one in five thrown as a flying block), and everything but creative players is pulled in; non-living things within 4 blocks vanish, with a strength 3 explosion there every 5 ticks. It never ends by itself: only an antimatter blast (or a region ban) removes it. There is no lifetime option.",
+  "scenarios": [
+    {
+      "name": "red_matter_explosives: placed from its item, a player stands 1.0 above the floor on it (1)",
+      "for": [
+        "red_matter_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+        "placed from red_matter_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "icbm:red_matter_explosives"
+        },
+        {
+          "use": "icbm:red_matter_explosives",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "icbm:red_matter_explosives"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "icbm:red_matter_explosives[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "state": "position.1",
+          "save": "top"
+        },
+        {
+          "expect_value": "abs($top - $floor - 1.0) < 0.05"
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "icbm:red_matter_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "red_matter_explosives: placed looking south it faces south (2)",
+      "for": [
+        "red_matter_explosives"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "icbm:red_matter_explosives"
+        },
+        {
+          "use": "icbm:red_matter_explosives",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "icbm:red_matter_explosives.*facing[^a-z]+south"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "red_matter_explosives: redstone, fire and flint and steel light it, no drop (3)",
+      "for": [
+        "red_matter_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:red_matter_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:red_matter_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:red_matter_explosives\"}},limit=1]",
+            "path": "fuse"
+          },
+          "save": "f"
+        },
+        {
+          "expect_value": "$f <= 100 && $f > 80"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "remove": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:red_matter_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:fire"
+          ],
+          "at": [
+            2,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:red_matter_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "icbm:red_matter_explosives"
+          ]
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:red_matter_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "red_matter_explosives: flint and steel lights it, a wrench turns its facing (4)",
+      "for": [
+        "red_matter_explosives"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "icbm:red_matter_explosives[facing=down]"
+          ]
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "icbm:red_matter_explosives.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "icbm:red_matter_explosives.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:red_matter_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "red_matter_explosives: kind and facing survive a relog and chunk reload (5)",
+      "for": [
+        "red_matter_explosives"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: explosive id saved as tile entity explosiveID; facing kept as metadata"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:red_matter_explosives[facing=east]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "relog": true
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "icbm:red_matter_explosives.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:red_matter_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "red_matter_explosives: holds no items, redstone on top or a side lights it (6)",
+      "for": [
+        "red_matter_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:red_matter_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data block {x} {y} {z} Items"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:red_matter_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "remove": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:red_matter_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:red_matter_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "red_matter_explosives: placing it in an explosive ban drops the item (1)",
+      "for": [
+        "red_matter_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "icbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "icbm:red_matter_explosives"
+        },
+        {
+          "use": "icbm:red_matter_explosives",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "icbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "red_matter_explosives: its blast does what this kind does (3)",
+      "for": [
+        "red_matter_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind red_matter runs the blast (explosion slice)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:obsidian"
+          ],
+          "at": [
+            3,
+            60,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            60,
+            13,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            60,
+            3,
+            "minecraft:bedrock"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            60,
+            3,
+            "icbm:red_matter_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            2,
+            60,
+            3
+          ]
+        },
+        {
+          "wait": 215
+        },
+        {
+          "command": "icbm ban -30000000 -64 -30000000 30000000 319 30000000 explosive"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            3,
+            60,
+            8,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "command": "icbm unban -30000000 -64 -30000000 30000000 319 30000000 explosive"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            3,
+            60,
+            13,
+            3,
+            60,
+            13,
+            "minecraft:obsidian",
+            "==0"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            60,
+            3,
+            "minecraft:bedrock"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            60,
+            8,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "remove": [
+            3,
+            60,
+            8
+          ]
+        },
+        {
+          "remove": [
+            5,
+            60,
+            3
+          ]
+        }
+      ],
+      "area": [
+        10,
+        18
+      ]
+    }
+  ]
+}

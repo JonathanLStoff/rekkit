@@ -1,0 +1,216 @@
+{
+  "id": "divination_sigil",
+  "name": "Divination Sigil",
+  "java": "SigilDivination (IReagentManipulator, IBindable, ISigil)",
+  "sprite": "textures/items/DivinationSigil.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Right-click reports the owner's LP; on a reagent handler it lists each reagent and amount; getEnergyForTenSeconds 25.",
+  "attributes": [
+    "L3: right-click reports owner LP",
+    "L3: on a reagent handler lists reagent and amount"
+  ],
+  "notes": "The readout is a chat message (SigilDivination.java:65, 'message.divinationsigil.currentessence' + getCurrentEssence(owner) + 'LP'); expect_message reads it. [on a reagent handler lists reagent and amount]: tested on the alchemy relay only; the calcinator and crystal belljar take the same branch (reagent.rs amounts) with no scenario yet.",
+  "scenarios": [
+    {
+      "name": "divination sigil right-click prints the owner's LP [divination_sigil]",
+      "for": [
+        "divination_sigil"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1234"
+        },
+        {
+          "give": "blood_magic:divination_sigil"
+        },
+        {
+          "hold": "blood_magic:divination_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Current Essence: 1234LP"
+        }
+      ],
+      "notes": "Item use: the sigil reads the network it is bound to and prints it. A sigil that does nothing prints nothing."
+    },
+    {
+      "name": "divination sigil reports the owner's current LP, not a fixed value [divination_sigil]",
+      "for": [
+        "divination_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click reports owner LP"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 777"
+        },
+        {
+          "give": "blood_magic:divination_sigil"
+        },
+        {
+          "hold": "blood_magic:divination_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Current Essence: 777LP"
+        }
+      ],
+      "notes": "A second value, so a readout hard-coded to one number fails."
+    },
+    {
+      "name": "divination sigil on an alchemy relay lists its reagent and amount [divination_sigil]",
+      "for": [
+        "divination_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "on a reagent handler lists reagent and amount"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:alchemy_relay"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":2000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":2000}}},{\"tank\":{\"capacity_mb\":2000,\"contents\":null}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "blood_magic:divination_sigil"
+        },
+        {
+          "hold": "blood_magic:divination_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_magic:divination_sigil",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "aquasalus.*2000"
+        }
+      ],
+      "notes": "SigilDivination.func_77659_a (java 71-103): on an IReagentHandler it sends each tank's reagent key and amount, with sendMessage(..., true) in Java (the action bar). The port (glue/sigil.rs use_on, Divination) sends the same text as chat, 'Reagent: <key>,Amount: <n>', like the LP lines, so expect_message reads it. Tank key from the relay contract. SigilSeer.func_77659_a (java 37-44) only binds and returns the stack: it has no reagent branch, so sight does not share it."
+    },
+    {
+      "name": "divination sigil on a master ritual stone lists its held reagent and amount [divination_sigil]",
+      "for": [
+        "divination_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "on a reagent handler lists reagent and amount"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:master_ritual_stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Reagents:[{id:\"aquasalus\",amount:500}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "blood_magic:divination_sigil"
+        },
+        {
+          "hold": "blood_magic:divination_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_magic:divination_sigil",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "aquasalus.*500"
+        }
+      ],
+      "notes": "TEMasterStone implements IMasterRitualStone (a segmented reagent handler, 3 tanks of 1000). The port keeps the stone's reagents in the saved Stone state (Reagents list of id and amount, glue/sigil.rs reads it through machine::load), so the listing reads that list, not tanks. Key names from src/ritual/mod.rs (Stone PascalCase, Reagent id and amount). Divergence: the port has no tank contents for the stone, so a Java tank fill does not show here."
+    }
+  ]
+}

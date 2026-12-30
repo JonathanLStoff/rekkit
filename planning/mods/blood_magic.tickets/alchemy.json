@@ -1,0 +1,350 @@
+{
+ "tickets": [
+  {
+   "key": "alchemy-recipes-match",
+   "title": "Alchemy recipe match, tiers and table tick rules",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 140,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/alchemy/mod.rs",
+    "mods/blood_magic/src/alchemy/recipe.rs"
+   ],
+   "spec": [
+    "Alchemic chemistry set (TEWritingTable, block writing table)"
+   ],
+   "java": [
+    "AlchemyRecipe#doesRecipeMatch",
+    "AlchemyRecipeRegistry",
+    "TEWritingTable"
+   ],
+   "after": [
+    "core-world",
+    "core-network",
+    "scaffold-mod"
+   ],
+   "description": "Pure recipe logic. AlchemyRecipe.doesRecipeMatch: the orb level must reach the recipe tier; inputs are unordered and each recipe slot needs a distinct input with the same item and meta (meta 32767 = any); a block input never matches a non-block recipe item; recipes shorter than 5 pad with null. Output: an empty output slot takes the result; the same item with room adds its count; inputs are consumed one each (containers return their container). Crafting: 100 progress, speed 1 (5 while accelerationTime > 0); LP is syphoned each tick (amountUsed x speed) through core-network; an empty network stalls the craft with no error. Potion branches belong to the flask and agents tickets. Done: the match and LP rules compile; the table's L3 scenarios (craft at tier, stall without LP) pass when the writing table ticket lands."
+  },
+  {
+   "key": "alchemy-recipe-table",
+   "title": "Alchemy recipe table: the 79 registerRecipe calls",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "alchemy_recipes",
+    "strengthened_catalyst",
+    "concentrated_catalyst"
+   ],
+   "files": [
+    "mods/blood_magic/src/alchemy/recipes.rs"
+   ],
+   "spec": [
+    "Blood Magic alchemy part (spec-writer pass, partial)"
+   ],
+   "java": [
+    "AlchemicalWizardry:1150-1350",
+    "AlchemicalWizardry:1351-1550",
+    "AlchemicalWizardry:1551-1750",
+    "AlchemicalWizardry:1751-1978"
+   ],
+   "after": [
+    "alchemy-recipes-match",
+    "alchemy-flask",
+    "alchemy-agents",
+    "alchemy-reagents",
+    "scaffold-mod",
+    "contracts-alchemy-a",
+    "contracts-alchemy-b"
+   ],
+   "description": "Const table of every AlchemicalWizardry registerRecipe call in load (the four Java ranges given; the spec states 79 calls and gives only the counts for the spell plates and crystal: cracked_runic_plate 2, imbued_runic_plate 1, soul_runic_plate 1, complex_spell_crystal 1). Each row: inputs (item, meta, 32767 any), tier, LP, result (item, count), in Java order. Every item must be in features.json or the content lane; a missing one goes to follow_up. Done: the table holds all 79 rows (count against the Java), the alchemy_recipes L3 scenarios per tier pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first. Also covers strengthened_catalyst, concentrated_catalyst."
+  },
+  {
+   "key": "alchemy-flask",
+   "title": "Potion flask: effect maths, combine, ingredient recipes",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "potion_flask",
+    "alchemy_potion_ingredients",
+    "potion_strength",
+    "combinational_catalyst"
+   ],
+   "files": [
+    "mods/blood_magic/src/alchemy/potion.rs",
+    "mods/blood_magic/hooks/src/glue/flask.rs"
+   ],
+   "spec": [
+    "Alchemy potions (flask, agents, catalysts)"
+   ],
+   "java": [
+    "AlchemyPotionHelper#getPotionEffect",
+    "CombinedPotionRegistry#getResultantPotion",
+    "AlchemicalPotionCreationHandler",
+    "AlchemyFlask",
+    "AlchemicalWizardry:2571-2675"
+   ],
+   "after": [
+    "core-world",
+    "scaffold-mod",
+    "contracts-alchemy-a",
+    "contracts-alchemy-b"
+   ],
+   "description": "AlchemyFlask keeps a list of potion helpers (potion id, tickDuration, concentration, durationFactor) in its NBT. Effect duration = tickDuration x 0.5^concentration x 2.6666667^durationFactor; amplifier = concentration; instant health and harm (vanilla 6 and 7) use duration 1. A combined flask takes the average duration and average concentration (CombinedPotionRegistry). Ingredient to potion mapping is initAlchemyPotionRecipes (AlchemicalWizardry:2571-2675). Flask + ingredient + power or lengthening catalyst (100 ticks) consumes the flask, ingredient and catalyst and sets concentration or duration factor by catalyst level. Blank slate + flask makes it throwable. Done: the duration and combine maths compile; L3 scenarios for each formula and the combination pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first."
+  },
+  {
+   "key": "alchemy-agents",
+   "title": "Binding and filling agents, catalysts, binding explosion",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "standard_binding_agent",
+    "weak_binding_agent",
+    "weak_filling_agent",
+    "standard_filling_agent",
+    "enhanced_filling_agent",
+    "mundane_power_catalyst",
+    "average_power_catalyst",
+    "greater_power_catalyst",
+    "mundane_lengthening_catalyst",
+    "average_lengthening_catalyst",
+    "greater_lengthening_catalyst",
+    "binding_agents",
+    "filling_agents",
+    "binding_explosion"
+   ],
+   "files": [
+    "mods/blood_magic/src/alchemy/agent.rs",
+    "mods/blood_magic/hooks/src/glue/flask.rs"
+   ],
+   "spec": [
+    "Alchemy potions (flask, agents, catalysts)",
+    "Gap fills (spec-writer, alchemy-gaps pass)"
+   ],
+   "java": [
+    "StandardBindingAgent",
+    "WeakFillingAgent",
+    "EnhancedFillingAgent",
+    "MundanePowerCatalyst",
+    "MundaneLengtheningCatalyst"
+   ],
+   "after": [
+    "alchemy-flask",
+    "core-acts",
+    "scaffold-mod",
+    "contracts-alchemy-a",
+    "contracts-alchemy-b"
+   ],
+   "description": "Binding agents: success rate 0.4^n (weak) and 0.65^n (standard), n = potion effects in the flask; failure = 1 - rate and consumes the flask, ingredient and agent, then explodes at (x, y+1, z) with power 2.0 and no block damage (binding_explosion, an Explode act). Filling agents reduce the flask's damage by the amount for n (read the weak, standard and enhanced classes; the spec gives no amounts). Catalysts: mundane, average and greater tiers (levels 1, 2, 3); power sets concentration, lengthening sets the duration factor. Done: success rate and explosion L3 scenarios pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first."
+  },
+  {
+   "key": "alchemy-writing-table",
+   "title": "Alchemic chemistry set: writing table block and screen",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "alchemic_chemistry_set",
+    "writing_table"
+   ],
+   "files": [
+    "mods/blood_magic/src/alchemy/table.rs",
+    "mods/blood_magic/hooks/src/glue/alchemy.rs",
+    "mods/blood_magic/hooks/src/glue/alchemy_screen.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/block/writing_table.json"
+   ],
+   "spec": [
+    "Alchemic chemistry set (TEWritingTable, block writing table)",
+    "Hazards and hooks"
+   ],
+   "java": [
+    "TEWritingTable",
+    "BlockWritingTable"
+   ],
+   "after": [
+    "alchemy-recipes-match",
+    "alchemy-recipe-table",
+    "alchemy-flask",
+    "alchemy-agents",
+    "core-network",
+    "core-acts",
+    "core-network-hooks",
+    "scaffold-mod",
+    "contracts-alchemy-a",
+    "contracts-alchemy-b"
+   ],
+   "description": "Writing table (BlockWritingTable, TEWritingTable). 7 slots: 0 = blood orb, 1-5 recipe inputs, 6 output; side DOWN exposes slot 6 for extraction, the other sides expose 0-5 (the contract gives the side table). Runs the recipe match from alchemy-recipes-match each tick it crafts and the potion branches from the flask and agents tickets. Screen (alchemy_screen.rs): slots as the contract's photo shows, progress gauge over 100 ticks. Syphons LP through core-network each tick; with an empty network the craft stalls. Done: the table's L3 scenarios (slots, sides, craft, stall without LP) and the screen photo pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first."
+  },
+  {
+   "key": "alchemy-effects",
+   "title": "Custom potion effects: 17 potions and their event logic",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/alchemy/effects.rs",
+    "mods/blood_magic/hooks/src/glue/effects.rs"
+   ],
+   "spec": [
+    "Custom potion effects (common/potion)",
+    "Gap fills (spec-writer, alchemy-gaps pass)",
+    "Custom potion details (ids, colour, icon, bad flag)"
+   ],
+   "java": [
+    "PotionSoulFray",
+    "AlchemicalWizardryEventHooks"
+   ],
+   "after": [
+    "core-acts",
+    "scaffold-mod"
+   ],
+   "description": "The 17 custom potions. Ids come from the config defaults (Drowning 100, Flight 104, SoulFray 111; the rest are in BloodMagicConfiguration). The potion classes are empty beyond ctor and name, so the behaviour is in AlchemicalWizardryEventHooks: SoulFray clears curative items each tick and subtracts 0.25 x (1 + level) (line 156); Flight is checked at line 497 and applied by RitualEffectFlight for 600 ticks (with aether) or 20. Inhibit, Demon Cloak and Deaf are not read in the spec: read them. Effects are applied through Effect acts. The outline has no feature id for these potions: say so in follow_up. Done: L3 scenarios for SoulFray and Flight pass; the others are reported. Hooks check the blood_magic: namespace first."
+  },
+  {
+   "key": "alchemy-reagents",
+   "title": "Reagents, reagent items and reagent tanks",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "reagents",
+    "incendium",
+    "magicales",
+    "sanctus",
+    "aether",
+    "simple_catalyst",
+    "crepitous",
+    "crystallos",
+    "terrae",
+    "aquasalus",
+    "tenebrae",
+    "offensa",
+    "praesidium",
+    "orbis_terrae",
+    "virtus",
+    "reductus",
+    "potentia"
+   ],
+   "files": [
+    "mods/blood_magic/src/alchemy/reagent.rs",
+    "mods/blood_magic/hooks/src/glue/reagent.rs"
+   ],
+   "spec": [
+    "Reagents (api/alchemy/energy)"
+   ],
+   "java": [
+    "ReagentRegistry",
+    "AlchemicalWizardry:3051-3103"
+   ],
+   "after": [
+    "core-acts",
+    "scaffold-mod",
+    "contracts-alchemy-a",
+    "contracts-alchemy-b"
+   ],
+   "description": "15 reagents with colours as the spec gives (sanctus 255,255,0; incendium 255,0,0; ... potentia 64,81,208), plus simple_catalyst as a reagent. Each listed source item (initReagentRegistries, AlchemicalWizardry:3051-3103) gives 1000 units of its reagent. The reagent tank is rekkit_core's fluid tank carrying a reagent id; conduits use 2000 per tank, the belljar 16000. Reagent items are the registered reagents (glue/reagent.rs). Done: the colours and 1000-per-item rule are L3 scenarios that pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first."
+  },
+  {
+   "key": "alchemy-relay",
+   "title": "Alchemy relay, reagent conduit, router, segmenter and cleanser",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "alchemy_relay",
+    "reagent_conduit",
+    "alchemic_router",
+    "alchemic_segmenter",
+    "alchemic_cleanser"
+   ],
+   "files": [
+    "mods/blood_magic/src/alchemy/conduit.rs",
+    "mods/blood_magic/hooks/src/glue/reagent.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/block/alchemy_relay.json"
+   ],
+   "spec": [
+    "Gap fills (spec-writer, alchemy-gaps pass)",
+    "Reagents (api/alchemy/energy)"
+   ],
+   "java": [
+    "TEReagentConduit",
+    "BlockReagentConduit",
+    "ItemAttunedCrystal",
+    "ItemTankSegmenter",
+    "ItemDestinationClearer"
+   ],
+   "after": [
+    "alchemy-reagents",
+    "core-acts",
+    "contracts-alchemy-a",
+    "contracts-alchemy-b"
+   ],
+   "description": "Reagent conduit base (2 tanks of 2000, 20 units per tick, max 5 connections, colour averaged over the tanks). The alchemy relay is BlockReagentConduit -> TEReagentConduit; it stops when redstone-powered. The alchemic router (ItemAttunedCrystal) makes links between relays, the segmenter (ItemTankSegmenter) splits tanks, the cleanser (ItemDestinationClearer) clears a link's destination. The link rules are not in the spec: read them from TEReagentConduit and the three items. Done: L3 scenarios (20 units per tick, stop when powered, link by router, segment, clear) pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first."
+  },
+  {
+   "key": "alchemy-calcinator",
+   "title": "Alchemic calcinator",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "alchemic_calcinator"
+   ],
+   "files": [
+    "mods/blood_magic/src/alchemy/calcinator.rs",
+    "mods/blood_magic/hooks/src/glue/alchemy.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/block/alchemic_calcinator.json"
+   ],
+   "spec": [
+    "Reagents (api/alchemy/energy)"
+   ],
+   "java": [
+    "TEAlchemicCalcinator#tickProgress",
+    "BlockAlchemicCalcinator"
+   ],
+   "after": [
+    "alchemy-writing-table",
+    "alchemy-relay",
+    "alchemy-reagents",
+    "core-network",
+    "core-acts",
+    "contracts-alchemy-a",
+    "contracts-alchemy-b"
+   ],
+   "description": "TEAlchemicCalcinator extends the reagent conduit. LP 10 per tick from the orb in slot 0 (core-network); input slot 1; 200 ticks per reagent unit; fills a 2000-unit buffer tank. The buffer transfer rate is 20 (check the value in tickProgress). Done: L3 scenarios (one unit per 200 ticks, 10 LP per tick drained) and L4 (no LP stalls the calcinator) pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first."
+  },
+  {
+   "key": "alchemy-belljar",
+   "title": "Crystal belljar",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "crystal_belljar"
+   ],
+   "files": [
+    "mods/blood_magic/src/alchemy/belljar.rs",
+    "mods/blood_magic/hooks/src/glue/reagent.rs",
+    "mods/blood_magic/content/assets/blood_magic/models/block/crystal_belljar.json"
+   ],
+   "spec": [
+    "Gap fills (spec-writer, alchemy-gaps pass)",
+    "Reagents (api/alchemy/energy)"
+   ],
+   "java": [
+    "TEBellJar",
+    "BlockBelljar"
+   ],
+   "after": [
+    "alchemy-relay",
+    "contracts-alchemy-a",
+    "contracts-alchemy-b"
+   ],
+   "description": "BlockBelljar -> TEBellJar, which extends TEReagentConduit: 1 tank of 16000, 1 connection. Redstone output is 15 x amount / capacity. Done: L3 scenarios (redstone level by fill, single connection) pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first."
+  }
+ ]
+}

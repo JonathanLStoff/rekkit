@@ -1,0 +1,5479 @@
+{
+  "id": "basic_modules",
+  "spec": "2.5",
+  "attributes": [
+    "L4: WorldProbe gives the sea level and counts animals, mobs and players",
+    "L4: AreaProbe gives light, rain, daytime, thunder and height",
+    "L4: BiomeProbe gives six pairs",
+    "L4: InventoryInfo gives empty and used slots, size and item count of a container",
+    "L4: InventoryContent gives each full slot's number and its item as count*id@damage",
+    "L4: LivingEntities gives a creature's name, type, health and distance",
+    "L4: Players lists players and no other creature"
+  ],
+  "scenarios": [
+    {
+      "name": "basic_modules: world probe",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "WorldProbe gives the sea level and counts animals, mobs and players"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:red_transmitter_card",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with ccsensors:red_transmitter_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:world_sensor_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:pig]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "P=function(...) return peripheral.call(\"left\",...) end P(\"setReading\",\"Sensor\",\"WorldProbe\") t={P(\"getSensorReading\",\"Sensor\")} m={} for i=1,#t,2 do m[t[i]]=t[i+1] end os.setComputerLabel(\"=\"..tostring(#t==8 and t[1]==\"SeaLevel\" and tonumber(t[2])~=nil and tonumber(m.AnimalCount)>=1 and m.MobCount~=nil and tonumber(m.PlayerCount)>=1))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: area probe",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "AreaProbe gives light, rain, daytime, thunder and height"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:purple_transmitter_card",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with ccsensors:purple_transmitter_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:world_sensor_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "weather rain"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "P=function(...) return peripheral.call(\"left\",...) end P(\"setReading\",\"Sensor\",\"AreaProbe\") t={P(\"getSensorReading\",\"Sensor\")} m={} for i=1,#t,2 do m[t[i]]=t[i+1] end os.setComputerLabel(\"=\"..tostring(#t==12 and tostring(m.isRaining)==\"true\" and tonumber(m.RainStrength)>0 and \"rain\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=rain"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "weather clear"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time set noon"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "P=function(...) return peripheral.call(\"left\",...) end P(\"setReading\",\"Sensor\",\"AreaProbe\") t={P(\"getSensorReading\",\"Sensor\")} m={} for i=1,#t,2 do m[t[i]]=t[i+1] end os.setComputerLabel(\"=\"..tostring(tostring(m.isRaining)==\"false\" and tostring(m.isDaytime)==\"true\" and tostring(m.isThunderStorm)==\"false\" and \"noon\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=noon"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time set midnight"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "P=function(...) return peripheral.call(\"left\",...) end P(\"setReading\",\"Sensor\",\"AreaProbe\") t={P(\"getSensorReading\",\"Sensor\")} m={} for i=1,#t,2 do m[t[i]]=t[i+1] end os.setComputerLabel(\"=\"..tostring(tostring(m.isDaytime)==\"false\" and tonumber(m.LightLevel)~=nil and tonumber(m.SensorHeight)~=nil and \"night\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=night"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: biome probe",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "BiomeProbe gives six pairs"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:blue_transmitter_card",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with ccsensors:blue_transmitter_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:world_sensor_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "P=function(...) return peripheral.call(\"left\",...) end P(\"setReading\",\"Sensor\",\"BiomeProbe\") t={P(\"getSensorReading\",\"Sensor\")} m={} for i=1,#t,2 do m[t[i]]=t[i+1] end os.setComputerLabel(\"=\"..tostring(#t==12 and t[1]==\"BiomeName\" and t[3]==\"BiomeTemperature\" and t[5]==\"BiomeRainfall\" and t[7]==\"hasSnow\" and t[9]==\"CreatureSpawnChance\" and t[11]==\"isHighHumidity\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: inventory info",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "InventoryInfo gives empty and used slots, size and item count of a container"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:cyan_transmitter_card",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with ccsensors:cyan_transmitter_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:inventory_sensor_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 5"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "P=function(...) return peripheral.call(\"left\",...) end P(\"setSensorRange\",\"Sensor\",2) P(\"setReading\",\"Sensor\",\"InventoryInfo\") t={P(\"getSensorReading\",\"Sensor\")} m={} for i=1,#t,2 do m[t[i]]=t[i+1] end os.setComputerLabel(\"=\"..tostring(tonumber(m.EmptySlots)==26 and tonumber(m.UsedSlots)==1 and tonumber(m.Size)==27 and tonumber(m.TotalItems)==5))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: inventory content",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "InventoryContent gives each full slot's number and its item as count*id@damage"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:green_transmitter_card",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with ccsensors:green_transmitter_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:inventory_sensor_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 5"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "P=function(...) return peripheral.call(\"left\",...) end P(\"setSensorRange\",\"Sensor\",2) P(\"setReading\",\"Sensor\",\"InventoryContent\") t={P(\"getSensorReading\",\"Sensor\")} m={} for i=1,#t,2 do m[t[i]]=t[i+1] end os.setComputerLabel(\"=\"..tostring(#t==2 and tonumber(t[1])==0 and t[2]==\"5*minecraft:stone@0\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: living entities",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "LivingEntities gives a creature's name, type, health and distance"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with ccsensors:yellow_transmitter_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:proximity_sensor_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:pig]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "P=function(...) return peripheral.call(\"left\",...) end P(\"setReading\",\"Sensor\",\"LivingEntities\") t={P(\"getSensorReading\",\"Sensor\")} m={} for i=1,#t,2 do m[t[i]]=t[i+1] end ok=false for i=2,#t-2 do if t[i-1]==\"type\" and t[i]==\"minecraft:pig\" then ok=t[i-3]==\"name\" and t[i+1]==\"health\" and tonumber(t[i+2])==10 and t[i+5]==\"distance\" and (tonumber(t[i+6])==2 or tonumber(t[i+6])==3) end end os.setComputerLabel(\"=\"..tostring(ok))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: players",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "Players lists players and no other creature"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:white_transmitter_card",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with ccsensors:white_transmitter_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:proximity_sensor_card 1"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:pig]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "P=function(...) return peripheral.call(\"left\",...) end P(\"setReading\",\"Sensor\",\"Players\") t={P(\"getSensorReading\",\"Sensor\")} m={} for i=1,#t,2 do m[t[i]]=t[i+1] end ok=true for i=1,#t do if t[i]==\"minecraft:pig\" then ok=false end end os.setComputerLabel(\"=\"..tostring(m.ArmorValue~=nil and ok))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: WorldProbe counts two animals, one mob, one player (4) [b]",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "WorldProbe gives the sea level and counts animals, mobs and players"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        17,
+        7
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:world_sensor_card 1"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "k=\"\" for i=1,#t,2 do k=k..t[i]..\",\" end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..#t..\",\"..tostring(k==\"SeaLevel,AnimalCount,MobCount,PlayerCount,\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=8,true\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..t[2]..\",\"..t[4]..\",\"..t[6]..\",\"..t[8])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=(?:-63|0|63),0,0,1\\W"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            14,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..t[4]..\",\"..t[6]..\",\"..t[8])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=2,1,1\\W"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: AreaProbe follows light, weather, time and the roof (4) [b]",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "AreaProbe gives light, rain, daytime, thunder and height"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:world_sensor_card 1"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 120
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"AreaProbe\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "k=\"\" for i=1,#t,2 do k=k..t[i]..\",\" end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..#t..\",\"..tostring(k==\"LightLevel,RainStrength,isRaining,isDaytime,isThunderStorm,SensorHeight,\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=12,true\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"AreaProbe\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..t[2]..\",\"..t[4]..\",\"..tostring(t[6])..\",\"..tostring(t[8])..\",\"..tostring(t[10]))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=15,0,false,true,false\\W"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"AreaProbe\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..tostring(t[2]<15))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=true\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"AreaProbe\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "a=t[12]=={y}+1"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..tostring(a))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=true\\W"
+          ]
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "weather rain"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"AreaProbe\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..t[4]..\",\"..tostring(t[6])..\",\"..tostring(t[8])..\",\"..tostring(t[10])..\",\"..tostring(t[2]<8))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=1,true,false,false,true\\W"
+          ]
+        },
+        {
+          "command": "weather thunder"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"AreaProbe\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..tostring(t[6])..\",\"..tostring(t[10]))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=true,true\\W"
+          ]
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: BiomeProbe tells a jungle from snowy plains (4) [b]",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "BiomeProbe gives six pairs"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        10,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:world_sensor_card 1"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "fillbiome ~-3 ~-1 ~-3 ~8 ~6 ~5 minecraft:jungle"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"BiomeProbe\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "k=\"\" for i=1,#t,2 do k=k..t[i]..\",\" end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..#t..\",\"..tostring(k==\"BiomeName,BiomeTemperature,BiomeRainfall,hasSnow,CreatureSpawnChance,isHighHumidity,\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=12,true\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "function r(v) return math.floor(v*100+0.5) end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"BiomeProbe\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..t[2]..\",\"..r(t[4])..\",\"..r(t[6])..\",\"..tostring(t[8])..\",\"..tostring(t[12]))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=jungle,95,90,false,true\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "function r(v) return math.floor(v*100+0.5) end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..r(t[10]))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=10\\W"
+          ]
+        },
+        {
+          "command": "fillbiome ~-3 ~-1 ~-3 ~8 ~6 ~5 minecraft:snowy_plains"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "function r(v) return math.floor(v*100+0.5) end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..t[2]..\",\"..r(t[4])..\",\"..r(t[6])..\",\"..tostring(t[8])..\",\"..tostring(t[12]))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=snowy_plains,0,50,true,false\\W"
+          ]
+        },
+        {
+          "command": "fillbiome ~-3 ~-1 ~-3 ~8 ~6 ~5 minecraft:plains"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: InventoryInfo of a chest, then of a chest and a furnace (4) [b]",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "InventoryInfo gives empty and used slots, size and item count of a container"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:inventory_sensor_card 1"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:stone 5"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with minecraft:dirt 12"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:iron_pickaxe 1"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"InventoryInfo\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "k=\"\" for i=1,#t,2 do k=k..t[i]..\",\" end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..tostring(k==\"EmptySlots,UsedSlots,Size,TotalItems,\")..\",\"..t[2]..\",\"..t[4]..\",\"..t[6]..\",\"..t[8])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=true,24,3,27,18\\W"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 2"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..#t..\",\"..t[2]..\",\"..t[10]..\",\"..t[12]..\",\"..t[14]..\",\"..t[16])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=16,24,2,1,3,2\\W"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: InventoryContent gives slot and item, and only the item named (4) [b]",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "InventoryContent gives each full slot's number and its item as count*id@damage"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:inventory_sensor_card 1"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 5"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:iron_pickaxe[damage=7] 1"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"InventoryContent\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..#t..\",\"..t[1]..\",\"..t[2])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=4,0,5\\*minecraft:stone@0\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..t[3]..\",\"..t[4])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=26,1\\*minecraft:iron_pickaxe@7\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\",\"minecraft:iron_pickaxe\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..#t..\",\"..t[1])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=2,26\\W"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 2"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..#t..\",\"..t[5]..\",\"..t[6])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=6,1,2\\*minecraft:coal@0\\W"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: LivingEntities gives a hurt pig's pairs and leaves a minecart out (4) [b]",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "LivingEntities gives a creature's name, type, health and distance"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        7
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:proximity_sensor_card 1"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:7f}"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:minecart",
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "function f(w) n=0 q=0 for i=1,#t-1 do if t[i]==\"name\" then n=n+1 if t[i+1]==w then q=i end end end end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"LivingEntities\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "f(\"pig\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "k=\"\" for i=q,q+10,2 do k=k..t[i]..\",\" end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..n..\",\"..tostring(k==\"name,type,health,maxhealth,distance,id,\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=3,true\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "function f(w) n=0 q=0 for i=1,#t-1 do if t[i]==\"name\" then n=n+1 if t[i+1]==w then q=i end end end end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "f(\"pig\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "a=t[q+3]:lower():find(\"pig\")~=nil"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..tostring(a)..\",\"..t[q+5]..\",\"..t[q+7]..\",\"..t[q+9]..\",\"..type(t[q+11]))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=true,7,10,3,number\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "function f(w) n=0 q=0 for i=1,#t-1 do if t[i]==\"name\" then n=n+1 if t[i+1]==w then q=i end end end end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "f(\"husk\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..t[q+5]..\",\"..t[q+7])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=20,20\\W"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "basic_modules: Players gives the player's nine pairs and no pig (4) [b]",
+      "for": [
+        "basic_modules"
+      ],
+      "level": 4,
+      "covers": [
+        "Players lists players and no other creature"
+      ],
+      "with": [
+        "computercraft"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "kill @e[type=!minecraft:player]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "computercraft:computer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "ccsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "ccsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccsensors:yellow_transmitter_card",
+          "on": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with ccsensors:proximity_sensor_card 1"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "experience set @s 7 levels"
+        },
+        {
+          "equip": "minecraft:iron_chestplate",
+          "slot": "chest"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p.setReading(\"Sensor\",\"Players\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "k=\"\" for i=1,#t,2 do k=k..t[i]..\",\" end"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..#t..\",\"..tostring(k==\"name,level,type,health,maxhealth,distance,id,ArmorValue,heldItem,\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=18,true\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..(#t[2]>0 and \"ok\" or \"no\")..\",\"..t[4]..\",\"..t[6]..\",\"..t[8]..\",\"..t[10])"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=ok,7,Player,20,20\\W"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"-\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "p=peripheral.wrap(\"left\")"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "t={p.getSensorReading(\"Sensor\")}"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..t[16]..\",\"..tostring(t[18]:find(\"stick\")~=nil))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "label\\W+=6,true\\W"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    }
+  ]
+}

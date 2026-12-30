@@ -1,0 +1,976 @@
+{
+  "id": "standard_spell_empowerer",
+  "name": "Standard Spell Empowerer",
+  "java": "BlockSpellEnhancement extends BlockOrientable (TESpellEnhancementBlock)",
+  "shape": [
+    1,
+    1,
+    1,
+    15,
+    15,
+    15
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "textures/models/SpellEnhancementPower2.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: adds one power level to the last buffered effect while its power is below 2",
+    "L2: 15 metas, one per empowerer, dampener or augmentor tier",
+    "L3: orientable rule applies (sneak and right-click change its input and output sides)",
+    "L3: the output end of the model points to the output side and the input end to the input side, and turns with it"
+  ],
+  "notes": "Defensive ice projectile, 75 x (2 power + 1); the chain has 3 blocks so the limit 2 is tested. Sneak (input side) cannot be sent by the harness: not asserted. UNTESTED [15 metas, one per empowerer, dampener or augmentor tier]: the port has one block id per tier and kind, no meta state, so no item-use scenario tests the Java metas; each id is chain-tested in its own file. Shape: the box of the model's fixed core and frame, the parts that never turn (what contract-check measures); the ends turn around it and reach the block's faces. The hit outline is another box: no setBlockBounds in BlockOrientable or its subclasses, so it is the full cube. Not opaque (func_149662_c false). Facing stays none: nothing turns it to the player as placed (no onBlockPlacedBy); it starts input DOWN, output UP and turns by clicks, and the renderer turns the model's ends with the sides (Model*.render(..., getInputDirection(), getOutputDirection())): the input and output state properties.",
+  "scenarios": [
+    {
+      "name": "block registers and places [standard_spell_empowerer]",
+      "for": [
+        "standard_spell_empowerer"
+      ],
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:standard_spell_empowerer"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        }
+      ],
+      "notes": "existence only"
+    },
+    {
+      "name": "Standard Spell Empowerer places as its own block [b]",
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:standard_spell_empowerer (existence only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        }
+      ],
+      "for": [
+        "standard_spell_empowerer"
+      ]
+    },
+    {
+      "name": "right-click advances the output side [standard_spell_empowerer]",
+      "for": [
+        "standard_spell_empowerer"
+      ],
+      "level": 3,
+      "covers": [
+        "orientable rule applies (sneak and right-click change its input and output sides)",
+        "the output end of the model points to the output side and the input end to the input side, and turns with it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*input=down.*output=up"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o1"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o2"
+        },
+        {
+          "expect_value": "$o1 == 1"
+        },
+        {
+          "expect_value": "$o2 == 2"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*input=down.*output=north"
+          ]
+        }
+      ],
+      "notes": "output DOWN,UP,NORTH,... from UP (TEOrientable, BlockOrientable.java:24-63). Sneak (input side) cannot be sent by the harness: that part is not asserted."
+    },
+    {
+      "name": "standard_spell_empowerer chain: adds one power level to the last buffered effect while its power is below 2",
+      "for": [
+        "standard_spell_empowerer"
+      ],
+      "level": 3,
+      "covers": [
+        "adds one power level to the last buffered effect while its power is below 2"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_magic:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_magic:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_magic:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "($b1 - $a1) == 375"
+        }
+      ],
+      "notes": "Defensive ice projectile, 75 x (2 power + 1); 3 blocks of this tier, so the limit 2 must hold; expected 375 (cost.rs). UNTESTED [15 metas, one per empowerer, dampener or augmentor tier]: the port has one block id per tier and kind, no meta state, so no item-use scenario tests the Java metas; each id is chain-tested in its own file."
+    },
+    {
+      "name": "standard_spell_empowerer: L2: 15 metas, one per empowerer, dampener or augmentor tier [w]",
+      "for": [
+        "standard_spell_empowerer"
+      ],
+      "level": 2,
+      "covers": [
+        "15 metas, one per empowerer, dampener or augmentor tier"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 180 20"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_spell_empowerer"
+          ]
+        },
+        {
+          "photo": "m0"
+        },
+        {
+          "expect_photo": {
+            "name": "standard_spell_empowerer_differs",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_spell_dampener"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_spell_dampener"
+          ]
+        },
+        {
+          "photo": "m1"
+        },
+        {
+          "expect_photo": {
+            "name": "standard_spell_dampener_differs",
+            "diff_from": "m0",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_spell_augmentor"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_spell_augmentor"
+          ]
+        },
+        {
+          "photo": "m2"
+        },
+        {
+          "expect_photo": {
+            "name": "standard_spell_augmentor_differs",
+            "diff_from": "m1",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:reinforced_spell_empowerer"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:reinforced_spell_empowerer"
+          ]
+        },
+        {
+          "photo": "m3"
+        },
+        {
+          "expect_photo": {
+            "name": "reinforced_spell_empowerer_differs",
+            "diff_from": "m2",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:reinforced_spell_dampener"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:reinforced_spell_dampener"
+          ]
+        },
+        {
+          "photo": "m4"
+        },
+        {
+          "expect_photo": {
+            "name": "reinforced_spell_dampener_differs",
+            "diff_from": "m3",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:reinforced_spell_augmentor"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:reinforced_spell_augmentor"
+          ]
+        },
+        {
+          "photo": "m5"
+        },
+        {
+          "expect_photo": {
+            "name": "reinforced_spell_augmentor_differs",
+            "diff_from": "m4",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:imbued_spell_empowerer"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:imbued_spell_empowerer"
+          ]
+        },
+        {
+          "photo": "m6"
+        },
+        {
+          "expect_photo": {
+            "name": "imbued_spell_empowerer_differs",
+            "diff_from": "m5",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:imbued_spell_dampener"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:imbued_spell_dampener"
+          ]
+        },
+        {
+          "photo": "m7"
+        },
+        {
+          "expect_photo": {
+            "name": "imbued_spell_dampener_differs",
+            "diff_from": "m6",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:imbued_spell_augmentor"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:imbued_spell_augmentor"
+          ]
+        },
+        {
+          "photo": "m8"
+        },
+        {
+          "expect_photo": {
+            "name": "imbued_spell_augmentor_differs",
+            "diff_from": "m7",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:demonic_spell_empowerer"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:demonic_spell_empowerer"
+          ]
+        },
+        {
+          "photo": "m9"
+        },
+        {
+          "expect_photo": {
+            "name": "demonic_spell_empowerer_differs",
+            "diff_from": "m8",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:demonic_spell_dampener"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:demonic_spell_dampener"
+          ]
+        },
+        {
+          "photo": "m10"
+        },
+        {
+          "expect_photo": {
+            "name": "demonic_spell_dampener_differs",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:demonic_spell_augmentor"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:demonic_spell_augmentor"
+          ]
+        },
+        {
+          "photo": "m11"
+        },
+        {
+          "expect_photo": {
+            "name": "demonic_spell_augmentor_differs",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:unstable_spell_empowerer"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:unstable_spell_empowerer"
+          ]
+        },
+        {
+          "photo": "m12"
+        },
+        {
+          "expect_photo": {
+            "name": "unstable_spell_empowerer_differs",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:unstable_spell_dampener"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:unstable_spell_dampener"
+          ]
+        },
+        {
+          "photo": "m13"
+        },
+        {
+          "expect_photo": {
+            "name": "unstable_spell_dampener_differs",
+            "diff_from": "m12",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:unstable_spell_augmentor"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:unstable_spell_augmentor"
+          ]
+        },
+        {
+          "photo": "m14"
+        },
+        {
+          "expect_photo": {
+            "name": "unstable_spell_augmentor_differs",
+            "diff_from": "m13",
+            "no_magenta": true,
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,400 @@
+{
+  "blocks": [
+    {
+      "id": "fermenter",
+      "name": "Fermenter",
+      "java": "TileFermenter, InventoryFermenter, ContainerFermenter, GuiFermenter (BlockFactoryTesrType meta 3)",
+      "shape": "TESR machine, 1x1x1 (BlockFactoryTesrType)",
+      "facing": null,
+      "gui": {
+        "size": null,
+        "title": "Fermenter",
+        "slots": [
+          {
+            "index": 0,
+            "kind": "filtered",
+            "at": [
+              85,
+              23
+            ],
+            "accepts": "FermenterRecipeManager.isResource"
+          },
+          {
+            "index": 1,
+            "kind": "filtered",
+            "at": [
+              75,
+              57
+            ],
+            "accepts": "FuelManager.fermenterFuel"
+          },
+          {
+            "index": 2,
+            "kind": "output",
+            "at": [
+              150,
+              58
+            ]
+          },
+          {
+            "index": 3,
+            "kind": "filtered",
+            "at": [
+              150,
+              22
+            ],
+            "accepts": "fillable container"
+          },
+          {
+            "index": 4,
+            "kind": "filtered",
+            "at": [
+              10,
+              40
+            ],
+            "accepts": "container of an accepted fluid"
+          }
+        ],
+        "tanks": [
+          {
+            "at": [
+              35,
+              19
+            ],
+            "role": "resource input 10000"
+          },
+          {
+            "at": [
+              125,
+              19
+            ],
+            "role": "product output 10000"
+          }
+        ],
+        "gauges": [
+          "fuel burn (store, 4x16 at 98,46 grows up)",
+          "fermentation (progress, 4x16 at 74,32 grows up)"
+        ]
+      },
+      "energy": {
+        "base_ctor": [
+          2000,
+          8000
+        ],
+        "per_work_cycle": 4200,
+        "source": "TilePowered (engines-powered-base)"
+      },
+      "attributes": [
+        "L1: placed as a TESR machine (meta 3); hitbox one block",
+        "L2: a fertilizer compound or compost is accepted into the fuel slot; a resource item and a matching fluid start a recipe",
+        "L3: each work cycle moves min(fermentationTime, fuelCurrentFerment) times the recipe modifier and resource modifier into the product tank and drains fuelCurrentFerment from the resource tank; the recipe ends when fermentationTime is 0 or less",
+        "L3: no work while NO_RECIPE, NO_FUEL, NO_RESOURCE, NO_RESOURCE_LIQUID or NO_SPACE_TANK",
+        "L4: two tank widgets and two gauges; slot 4 empties into the resource tank and slot 3 fills slot 2 from the product tank",
+        "L5: saves both tanks, the timers (fermentationTime, fuelBurnTime, fuelCurrentFerment), the current recipe and the resource modifier",
+        "L6: slot 2 is extract-only on every side; fluid resource tank is input-only; product tank is output (side rule in rekkit_core::fluid)",
+        "L3: fermenter fuel and biomass feed the other factories with the same recipe managers"
+      ]
+    },
+    {
+      "id": "moistener",
+      "name": "Moistener",
+      "java": "TileMoistener, InventoryMoistener, ContainerMoistener, GuiMoistener (BlockFactoryTesrType meta 4)",
+      "shape": "TESR machine, 1x1x1 (BlockFactoryTesrType)",
+      "facing": null,
+      "gui": {
+        "size": null,
+        "title": "Moistener",
+        "slots": [
+          {
+            "index": "0-5",
+            "kind": "filtered",
+            "at": "39..57..75 x 16 and 34",
+            "accepts": "FuelManager.moistenerResource"
+          },
+          {
+            "index": "6-8",
+            "kind": "filtered",
+            "at": "39,57,75 x 58",
+            "accepts": "FuelManager.moistenerResource"
+          },
+          {
+            "index": 9,
+            "kind": "working",
+            "at": [
+              105,
+              37
+            ]
+          },
+          {
+            "index": 10,
+            "kind": "filtered",
+            "at": [
+              143,
+              55
+            ],
+            "accepts": "container of accepted fluid (water)"
+          },
+          {
+            "index": 11,
+            "kind": "watched",
+            "at": [
+              143,
+              19
+            ],
+            "accepts": "MoistenerRecipeManager.isResource"
+          }
+        ],
+        "tanks": [
+          {
+            "at": [
+              16,
+              16
+            ],
+            "role": "water 10000"
+          }
+        ],
+        "gauges": [
+          "production (progress, 16x16 at 124,36)",
+          "burn (store, 29x54 at 93,18 shrinks from top)"
+        ]
+      },
+      "energy": null,
+      "attributes": [
+        "L1: placed as a TESR machine (meta 4); hitbox one block",
+        "L2: wheat, mouldy wheat and decaying wheat go into the stash or reservoir; the resource slot takes wheat for the recipe",
+        "L3: works only when light at y+1 is 11 or lower; speed 1 to 4 by light (9 or more: 1, 7 or more: 2, 5 or more: 3, else 4); burns 1 mB water per tick of work",
+        "L3: each resource ages through stages in the working slot (burnTime from moistenerValue) and the product (time per item from the recipe) goes to the output route",
+        "L4: slot 10 empties a water container into the tank every 20 ticks; two gauges and one tank widget",
+        "L5: saves burnTime, totalTime, productionTime, timePerItem, currentProduct, pendingProduct and the tank",
+        "L6: stash and reservoir products are extract-only; slot 10 is extract-only; the working and resource slots are not extractable",
+        "L4: mouldy and decaying wheat chain feeds mulch into the squeezer and the fermenter"
+      ]
+    },
+    {
+      "id": "squeezer",
+      "name": "Squeezer",
+      "java": "TileSqueezer, InventorySqueezer, ContainerSqueezer, GuiSqueezer (BlockFactoryTesrType meta 5)",
+      "shape": "TESR machine, 1x1x1 (BlockFactoryTesrType)",
+      "facing": null,
+      "gui": {
+        "size": null,
+        "title": "Squeezer",
+        "slots": [
+          {
+            "index": "0-8",
+            "kind": "filtered 3x3",
+            "at": "17/35/53 x 21/39/57",
+            "accepts": "SqueezerRecipeManager.canUse"
+          },
+          {
+            "index": 9,
+            "kind": "output (remnant)",
+            "at": [
+              97,
+              60
+            ]
+          },
+          {
+            "index": 10,
+            "kind": "filtered",
+            "at": [
+              147,
+              24
+            ],
+            "accepts": "empty container"
+          },
+          {
+            "index": 11,
+            "kind": "output",
+            "at": [
+              147,
+              60
+            ]
+          }
+        ],
+        "tanks": [
+          {
+            "at": [
+              122,
+              18
+            ],
+            "role": "product output 10000"
+          }
+        ],
+        "sockets": 1,
+        "gauges": [
+          "progress (progress, 43x18 at 75,41 grows right)"
+        ]
+      },
+      "energy": {
+        "per_work_cycle": "processingTime * 200",
+        "base_ctor": [
+          1100,
+          5000
+        ],
+        "source": "TilePowered (engines-powered-base)"
+      },
+      "attributes": [
+        "L1: placed as a TESR machine (meta 5); hitbox one block",
+        "L2: nine input slots take recipe inputs and filled containers of container recipes; empty containers go to slot 10",
+        "L3: a recipe runs when a full input set is present; one work cycle removes one set, fills the product tank, and rolls the remnant chance into slot 9",
+        "L3: no work while NO_RESOURCE, NO_RECIPE, NO_SPACE_TANK or NO_SPACE_INVENTORY (remnant room is checked even when the roll fails)",
+        "L4: one circuit socket and a product tank; slot 10 is filled from the tank into slot 11 every 20 ticks",
+        "L5: saves the recipe state, the tank, the socket and the progress data",
+        "L6: slots 9 and 11 are extract-only on every side; slots 0 to 8 are not extractable",
+        "L4: squeezer juice and seed oil feed the still and the fermenter's neighbours; mulch goes to the fermenter"
+      ]
+    },
+    {
+      "id": "still",
+      "name": "Still",
+      "java": "TileStill, InventoryStill, ContainerStill, GuiStill (BlockFactoryTesrType meta 6)",
+      "shape": "TESR machine, 1x1x1 (BlockFactoryTesrType)",
+      "facing": null,
+      "gui": {
+        "size": null,
+        "title": "Still",
+        "slots": [
+          {
+            "index": 0,
+            "kind": "output",
+            "at": [
+              150,
+              54
+            ]
+          },
+          {
+            "index": 1,
+            "kind": "filtered",
+            "at": [
+              150,
+              18
+            ],
+            "accepts": "empty container"
+          },
+          {
+            "index": 2,
+            "kind": "filtered",
+            "at": [
+              10,
+              36
+            ],
+            "accepts": "container of accepted fluid"
+          }
+        ],
+        "tanks": [
+          {
+            "at": [
+              35,
+              15
+            ],
+            "role": "input 10000"
+          },
+          {
+            "at": [
+              125,
+              15
+            ],
+            "role": "product output 10000"
+          }
+        ],
+        "gauges": [
+          "progress (progress, 4x17 at 84,17, drawn as a column)",
+          "fixed icon 14x14 at 81,57"
+        ]
+      },
+      "energy": {
+        "per_recipe_time": 200,
+        "base_ctor": [
+          1100,
+          8000
+        ],
+        "source": "TilePowered (engines-powered-base)"
+      },
+      "attributes": [
+        "L1: placed as a TESR machine (meta 6); hitbox one block",
+        "L2: an empty container in slot 1 is filled from the product tank into slot 0; a fluid container in slot 2 empties into the input tank",
+        "L3: a unit of input (cyclesPerUnit times input amount) is drained into a buffer before the output room is checked; one work cycle fills cyclesPerUnit times the output",
+        "L3: no work while NO_RECIPE, NO_SPACE_TANK or NO_RESOURCE_LIQUID; a full output still takes one unit into the buffer",
+        "L4: two tank widgets and one progress column",
+        "L5: saves both tanks, the buffered liquid, the current recipe and the energy state",
+        "L6: slot 0 is extract-only on every side; slot 1 and slot 2 take containers only",
+        "L3: still output feeds the other factories through the same recipe managers"
+      ]
+    },
+    {
+      "id": "raintank",
+      "name": "Rain tank",
+      "java": "TileRaintank, InventoryRaintank, ContainerRaintank, GuiRaintank (BlockFactoryPlainType meta 1)",
+      "shape": "plain block, 1x1x1 (BlockFactoryPlainType)",
+      "facing": null,
+      "gui": {
+        "size": null,
+        "title": "Rain tank",
+        "slots": [
+          {
+            "index": 0,
+            "kind": "filtered",
+            "at": [
+              116,
+              19
+            ],
+            "accepts": "container that water can fill"
+          },
+          {
+            "index": 1,
+            "kind": "output",
+            "at": [
+              116,
+              55
+            ]
+          }
+        ],
+        "tanks": [
+          {
+            "at": [
+              53,
+              17
+            ],
+            "role": "water 30000"
+          }
+        ],
+        "gauges": [
+          "fill (progress, 24-p x 16 at 80,39)"
+        ]
+      },
+      "energy": null,
+      "attributes": [
+        "L1: placed as a plain block (meta 1); hitbox one block",
+        "L2: an empty container in slot 0 is filled with water from the tank over 12 checks (240 ticks) and moved to slot 1",
+        "L3: fills 10 mB water every 20 ticks while under open sky, raining, in a rain biome; errors NO_RAIN_BIOME, NO_SKY_RAIN_TANK and NOT_RAINING stop the fill",
+        "L4: a water tank widget and a fill gauge",
+        "L5: saves the water tank, fillingTime and the remembered empty container",
+        "L6: slot 1 is extract-only on every side; the tank accepts only water",
+        "L4: rain water is the water source for the moistener and the fermenter's neighbours"
+      ]
+    },
+    {
+      "id": "rainmaker",
+      "name": "Rainmaker",
+      "java": "TileMill (core/tiles), TileMillRainmaker, InventoryRainmaker (BlockFactoryTesrType meta 7)",
+      "shape": "TESR machine, 1x1x1 (BlockFactoryTesrType)",
+      "facing": null,
+      "gui": null,
+      "energy": null,
+      "attributes": [
+        "L1: placed as a TESR machine (meta 7); hitbox one block",
+        "L2: a rain substrate goes into slot 0 (iodine charge only when dry, dissipation charge only when raining) or is right-clicked with: charge becomes 1",
+        "L3: charged cycles run at speed (0.01 for iodine, 0.075 for dissipation); after 7 charge level the machine activates: iodine sets rain on for its duration, dissipation stops rain",
+        "L4: thunder sound and particles on activation; no gauge",
+        "L5: saves Charge, Progress, Stage, Duration and Reverse",
+        "L6: no sides beyond the slot; no energy",
+        "L4: rain set by the rainmaker is what the rain tank and the moistener's world read"
+      ]
+    }
+  ],
+  "items": [],
+  "features": [],
+  "entities": [],
+  "multiblocks": []
+}

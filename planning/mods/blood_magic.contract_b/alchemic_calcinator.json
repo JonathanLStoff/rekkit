@@ -1,0 +1,116 @@
+{
+  "id": "alchemic_calcinator",
+  "name": "Alchemic Calcinator",
+  "java": "BlockAlchemicCalcinator.java:20-26 (Material rock, hardness 2, resistance 5, unlocalised alchemicCalcinator)",
+  "reg": "TEAlchemicCalcinator (containerAlchemicCalcinator)",
+  "shape": "TESR (getRenderType -1, BlockAlchemicCalcinator:36-38); no bounds set",
+  "facing": "none",
+  "faces": {
+    "model": "textures/models/AlchemicalCalcinator.png",
+    "fluid": "textures/models/Reagent.png"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "name": "Alchemic Calcinator: L3: slot 1 takes a stick",
+      "level": 3,
+      "covers": [
+        "L3: slot 0 takes a blood orb (IBloodOrb) and slot 1 takes any other item, one at a time; an empty-hand click returns slot 1, then slot 0; no GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:alchemic_calcinator"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alchemic Calcinator: L5: drops its items when broken",
+      "level": 5,
+      "covers": [
+        "L5: drops its items when broken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:alchemic_calcinator"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: pulls LP from the orb in slot 0 (10 per tick), turns a reagent item into 1000 units per 200 ticks into a 2000-unit buffer",
+    "L3: slot 0 takes a blood orb (IBloodOrb) and slot 1 takes any other item, one at a time; an empty-hand click returns slot 1, then slot 0; no GUI",
+    "L5: drops its items when broken",
+    "L4: func_149744_f returns true (name not read); sides not read"
+  ],
+  "energy": null,
+  "notes": "Not tested: the 10 LP per tick, 200 ticks per reagent, 1000 units per item and the 2000-unit buffer (TEAlchemicCalcinator.tickProgress:94-133, ReagentContainer(2000) :21) need a blood orb on a soul network with LP, which no step sets here. DOUBTFUL OUTLINE READING: the Java has TEAlchemicCalcinator.func_94041_b (:273-275) return true for every slot, so slot 0 also takes any item (only the tick checks IBloodOrb). The outline said slot 0 takes only a blood orb; the scenario above checks slot 1 only. The Java has no registerIcons on this block: faces are the TESR model textures (models/AlchemicalCalcinator.png, models/Reagent.png), not block sprites; the model itself is not read. Attributes with no scenario here (no step reaches them, or the Java gives no number to check): L3: pulls LP from the orb in slot 0 (10 per tick), turns a reagent item into 1000 units per 200 ticks into a 2000-unit buffer; L4: func_149744_f returns true (name not read); sides not read."
+}

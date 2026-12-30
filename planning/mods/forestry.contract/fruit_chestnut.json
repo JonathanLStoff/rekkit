@@ -1,0 +1,105 @@
+{
+  "type": "item",
+  "id": "fruit_chestnut",
+  "java": "ItemFruit meta 2",
+  "sprite": "forestry/textures/items/fruits/chestnut.png",
+  "max_stack": 64,
+  "use": "right-click: eaten",
+  "scenarios": [
+    {
+      "for": [
+        "fruit_chestnut"
+      ],
+      "name": "fruit_chestnut is in its shared tag (4)",
+      "level": 4,
+      "covers": [
+        "ore dictionary cropChestnut; not damageable"
+      ],
+      "steps": [
+        {
+          "hold": "forestry:fruit_chestnut"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @p weapon.mainhand #c:crops/chestnut"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "fruit_chestnut"
+      ],
+      "name": "eating fruit_chestnut (values) (2)",
+      "level": 2,
+      "covers": [
+        "eaten: heal 1, saturation 0.2 (ItemForestryFood)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "effect give @a minecraft:hunger 7 255"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodLevel"
+          },
+          "save": "food"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodSaturationLevel"
+          },
+          "save": "sat"
+        },
+        {
+          "hold": "forestry:fruit_chestnut"
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "forestry:fruit_chestnut",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodLevel"
+          },
+          "save": "fed"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodSaturationLevel"
+          },
+          "save": "full"
+        },
+        {
+          "expect_value": "$fed == $food + 1"
+        },
+        {
+          "expect_value": "abs($full - min($fed, $sat + 0.4)) < 0.05"
+        }
+      ]
+    }
+  ]
+}

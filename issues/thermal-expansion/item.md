@@ -6,15 +6,15 @@ status: in-progress
 priority: high
 labels:
 - mod
-- mod:thermal_expansion
+- mod:thermal_rustpansion
 - needs:rekkit_core
-- path:mods/thermal_expansion
+- path:mods/thermal_rustpansion
 - tier:Std
 - wave:1
 beads_id: rk-7n26
 ---
 
-# thermal_expansion
+# thermal_rustpansion
 
 rk-6xj
 

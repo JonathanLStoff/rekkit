@@ -1,0 +1,885 @@
+{
+  "id": "hypersonic_explosives",
+  "name": "Hypersonic explosive",
+  "java": "BZhaDan + TZhaDan",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "icbm/textures/blocks.png#98",
+    "top": "icbm/textures/blocks.png#99",
+    "side": "icbm/textures/blocks.png#100"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0,
+  "resistance": 0,
+  "notes": "Explosive 19, tier 3, fuse 100 ticks, radius 12. Placed facing is the way the player looks (down when placed from above and close, up from below). Fire or lava beside it lights it and sets the lit entity burning; an explosion shortens the fuse to between a half and three quarters. Mined, it drops itself; lit, it drops nothing. At once, every block with blast resistance above 70 (such as obsidian; not bedrock or fluids) within a cube reaching 24 blocks is removed, and so is one further block material. Then a sphere growing to radius 12, one block every 4 ticks, destroys what its rays of strength 70 reach, lights explosive blocks, and flings entities up and outward.",
+  "scenarios": [
+    {
+      "name": "hypersonic_explosives: placed from its item, a player stands 1.0 above the floor on it (1)",
+      "for": [
+        "hypersonic_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+        "placed from hypersonic_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "icbm:hypersonic_explosives"
+        },
+        {
+          "use": "icbm:hypersonic_explosives",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "icbm:hypersonic_explosives"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "icbm:hypersonic_explosives[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "state": "position.1",
+          "save": "top"
+        },
+        {
+          "expect_value": "abs($top - $floor - 1.0) < 0.05"
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "icbm:hypersonic_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hypersonic_explosives: placed looking south it faces south (2)",
+      "for": [
+        "hypersonic_explosives"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "icbm:hypersonic_explosives"
+        },
+        {
+          "use": "icbm:hypersonic_explosives",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "icbm:hypersonic_explosives.*facing[^a-z]+south"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hypersonic_explosives: redstone, fire and flint and steel light it, no drop (3)",
+      "for": [
+        "hypersonic_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:hypersonic_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},limit=1]",
+            "path": "fuse"
+          },
+          "save": "f"
+        },
+        {
+          "expect_value": "$f <= 100 && $f > 80"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "remove": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:hypersonic_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:fire"
+          ],
+          "at": [
+            2,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "icbm:hypersonic_explosives"
+          ]
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "hypersonic_explosives: flint and steel lights it, a wrench turns its facing (4)",
+      "for": [
+        "hypersonic_explosives"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "icbm:hypersonic_explosives[facing=down]"
+          ]
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "icbm:hypersonic_explosives.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "use": "inrustrialcraft_2:wrench",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "icbm:hypersonic_explosives.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "hypersonic_explosives: kind and facing survive a relog and chunk reload (5)",
+      "for": [
+        "hypersonic_explosives"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: explosive id saved as tile entity explosiveID; facing kept as metadata"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:hypersonic_explosives[facing=east]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "relog": true
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "icbm:hypersonic_explosives.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "hypersonic_explosives: holds no items, redstone on top or a side lights it (6)",
+      "for": [
+        "hypersonic_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:hypersonic_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data block {x} {y} {z} Items"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "remove": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "icbm:hypersonic_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},distance=..6]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:tnt,distance=..40]"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "hypersonic_explosives: placing it in an explosive ban drops the item (1)",
+      "for": [
+        "hypersonic_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "icbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "icbm:hypersonic_explosives"
+        },
+        {
+          "use": "icbm:hypersonic_explosives",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "icbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hypersonic_explosives: its blast does what this kind does (3)",
+      "for": [
+        "hypersonic_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind hypersonic runs the blast (explosion slice)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:obsidian"
+          ],
+          "at": [
+            3,
+            40,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            40,
+            21,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            40,
+            21,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            40,
+            3,
+            "icbm:hypersonic_explosives"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:redstone_block"
+          ],
+          "at": [
+            2,
+            40,
+            3
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},distance=..12]"
+          ],
+          "at": [
+            3,
+            40,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,nbt={block_state:{Name:\"icbm:hypersonic_explosives\"}},distance=..32]"
+          ],
+          "at": [
+            3,
+            40,
+            3
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_block": [
+            3,
+            40,
+            21,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            40,
+            21,
+            "minecraft:dirt"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        24
+      ]
+    }
+  ]
+}

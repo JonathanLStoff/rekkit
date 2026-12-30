@@ -1,0 +1,241 @@
+{
+ "tickets": [
+  {
+   "key": "blasts_basic-explosive-core",
+   "title": "Blast core: the tick, ray and sphere scheduling, block budget",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 80,
+   "covers": [],
+   "files": [
+    "mods/icbm/src/blasts/mod.rs",
+    "mods/icbm/hooks/src/glue/blast.rs"
+   ],
+   "spec": [
+    "blasts_basic: explosive tick and ray",
+    "blasts_basic: entity damage"
+   ],
+   "java": [
+    "ZhaPin#createBaoZha",
+    "ZhaPin#doDamageEntities",
+    "ZhaPin#onDamageEntity",
+    "ExYaSuo#doBaoZha"
+   ],
+   "after": [
+    "carriers-registry"
+   ],
+   "description": "Owns the blast tick every kind runs on: ZhaPin dispatch (doBaoZha callCount, radius, proceduralInterval, the before/each/after stages), ray and sphere scheduling, and the per-tick block budget (never loads a chunk; the final crater equals the original). blasts_waves and blasts_big build on its trait. kinds, tiers and fuses come from explosive.rs (carriers-registry). Shared core for every basic blast: the 16^3 shell ray with its per-step resistance and decay (pure, no engine types), the removal pass in reverse order with its drop and k calls, the entity damage formula and the synchronous createBaoZha path (pre event, blast, post event). Per-tick block budget; never load a chunk. Glue in hooks registers nothing new here; it only exposes the ray and damage to the kind modules. Done: the explosive core compiles and the shared ray matches the Java counts (1352 rays, step 0.3, 0.225 decay) in the level 3 scenarios of the condensed kind."
+  },
+  {
+   "key": "blasts_basic-condensed",
+   "title": "Condensed blast",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 40,
+   "covers": [
+    "blast_condensed"
+   ],
+   "files": [
+    "mods/icbm/src/blasts/condensed.rs"
+   ],
+   "spec": [
+    "blasts_basic: condensed blast"
+   ],
+   "java": [
+    "ExYaSuo#doBaoZha",
+    "ExYaSuo#getRadius",
+    "ExYaSuo#getEnergy"
+   ],
+   "after": [
+    "blasts_basic-explosive-core"
+   ],
+   "description": "Condensed kind on the core: radius 2 damage at power 10 for entities within 4 blocks, the shell ray for blocks, sound random.explode volume 4.0. Done: its level 3 scenarios pass (blocks removed match the ray, damage by distance)."
+  },
+  {
+   "key": "blasts_basic-breaching",
+   "title": "Breaching blast: layered drill",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 45,
+   "covers": [
+    "blast_breaching"
+   ],
+   "files": [
+    "mods/icbm/src/blasts/breaching.rs"
+   ],
+   "spec": [
+    "blasts_basic: breaching blast"
+   ],
+   "java": [
+    "ExTuPuo#doBaoZha"
+   ],
+   "after": [
+    "blasts_basic-explosive-core"
+   ],
+   "description": "Breaching kind: up to 8 layers along the source direction (DOWN by default), each a radius-4 shell blast at power 3.5 with the drop-then-k removal order; stop at blocks above the cap and at force fields. Done: level 3 scenarios pass for stop conditions and layer count."
+  },
+  {
+   "key": "blasts_basic-push",
+   "title": "Repulsive and attractive blasts",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 40,
+   "covers": [
+    "blast_repulsive",
+    "blast_attractive"
+   ],
+   "files": [
+    "mods/icbm/src/blasts/repulsive.rs",
+    "mods/icbm/src/blasts/attractive.rs"
+   ],
+   "spec": [
+    "blasts_basic: repulsive and attractive blasts"
+   ],
+   "java": [
+    "ExTuiLa#doBaoZha",
+    "ExTuiLa#pushEntities"
+   ],
+   "after": [
+    "blasts_basic-explosive-core"
+   ],
+   "description": "Repulsive and attractive kinds: the shell block blast with radius 20 push (not getRadius 16); push modifier (1-r)*3 outward, r*4 inward; set the velocity-changed flag. Done: level 3 scenarios pass for push direction and falloff at both kinds."
+  },
+  {
+   "key": "blasts_basic-shards",
+   "title": "Shrapnel, anvil and fragmentation sprays",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "blast_shrapnel",
+    "blast_anvil",
+    "blast_fragmentation"
+   ],
+   "files": [
+    "mods/icbm/src/blasts/shrapnel.rs",
+    "mods/icbm/src/blasts/anvil.rs",
+    "mods/icbm/src/blasts/fragmentation.rs"
+   ],
+   "spec": [
+    "blasts_basic: shrapnel, anvil and fragmentation blasts"
+   ],
+   "java": [
+    "ExQunDan#doBaoZha",
+    "ExQunDan#getRadius"
+   ],
+   "after": [
+    "blasts_basic-fragment"
+   ],
+   "description": "The three sprays: grid counts 30, 20, 15 (halved for grenades, integer division), 360 / amount rotation as int, the nudge and heading per fragment. Anvil fragments set the anvil flag; fragmentation sets the explosive flag. Done: level 3 scenarios pass for counts (900, 400, 225) and grenade halving."
+  },
+  {
+   "key": "blasts_basic-fragment",
+   "title": "Fragment entity: flight and hits",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "fragment"
+   ],
+   "files": [
+    "mods/icbm/src/fragment.rs",
+    "mods/icbm/hooks/src/glue/fragment.rs"
+   ],
+   "spec": [
+    "blasts_basic: fragment entity"
+   ],
+   "java": [
+    "ESuiPian#j_",
+    "ESuiPian#setArrowHeading",
+    "ESuiPian#explode",
+    "ESuiPian#f"
+   ],
+   "after": [
+    "contracts-missiles-a",
+    "contracts-missiles-b"
+   ],
+   "description": "The fragment entity: per-tick flight, stick and break loose, hit damage, anvil damage and the explosive explode path, save and load. The explode centre is the last stuck cell (kept, flagged). Glue in hooks spawns and despawns through the 26.4.1 entity hooks. Done: its contract sets pass at levels 1, 3, 5 and 7."
+  },
+  {
+   "key": "blasts_basic-incendiary",
+   "title": "Incendiary blast: fire and ice clearing",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 40,
+   "covers": [
+    "blast_incendiary"
+   ],
+   "files": [
+    "mods/icbm/src/blasts/incendiary.rs"
+   ],
+   "spec": [
+    "blasts_basic: incendiary blast"
+   ],
+   "java": [
+    "ExHuo#doBaoZha",
+    "ExHuo#onYinZha",
+    "ExHuo#getRadius"
+   ],
+   "after": [
+    "blasts_basic-explosive-core"
+   ],
+   "description": "Incendiary kind: radius 14 (7 grenade) shell rays, chance cut at distance*0.55, fire on air over solid ground, clear the ice-like block, explosionfire sound, lava particle on fuse. Server only in the port (the Java has no check; kept as a no-op on clients, flagged). Done: level 3 scenarios pass for fire placement and clearing."
+  },
+  {
+   "key": "blasts_basic-effects",
+   "title": "Toxin, Virus and Frost Bite potion effects",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 50,
+   "covers": [
+    "blast_poison",
+    "blast_contagion",
+    "blast_frostbite"
+   ],
+   "files": [
+    "mods/icbm/src/effects.rs",
+    "mods/icbm/hooks/src/glue/effects.rs"
+   ],
+   "spec": [
+    "blasts_basic: poison, contagion and frostbite effects"
+   ],
+   "java": [
+    "PDaDu#a",
+    "PChuanRanDu#a",
+    "PDongShang#a",
+    "Du#doPoisonEntity",
+    "ZhuYaoZhaPin#shiBaoHu"
+   ],
+   "after": [],
+   "description": "The three custom potions: Toxin (id 21) and Virus (id 22) on duration % 40, Frost Bite (id 23) on duration % 20 with its water, block and health-kill rules; Virus spread to the nearest mob within 13 with the spread gate as the port intends (not blocked), flagged. Glue registers the potions through the 26.4.1 effect hooks in the icbm namespace. Done: level 3 and 4 scenarios pass for each potion."
+  },
+  {
+   "key": "blasts_basic-chemical",
+   "title": "Chemical and contagious poison clouds",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 50,
+   "covers": [
+    "blast_chemical",
+    "blast_contagious"
+   ],
+   "files": [
+    "mods/icbm/src/blasts/chemical.rs",
+    "mods/icbm/src/blasts/contagious.rs"
+   ],
+   "spec": [
+    "blasts_basic: chemical and contagious blasts"
+   ],
+   "java": [
+    "ExDuQi#doBaoZha",
+    "ExBianZhong#doBaoZha",
+    "Du#doPoisonEntity"
+   ],
+   "after": [
+    "blasts_basic-effects",
+    "blasts_basic-explosive-core"
+   ],
+   "description": "Chemical and contagious clouds: cube of 14 (chemical) or 20 (contagious), halved to 7 or 10 for grenades, poisonEntity for each living entity, the gasleak sound, and the mutation step (pd to qk, qu to qr) with the mutant-not-spawned quirk kept and flagged. Done: level 3 scenarios pass for cube bounds and the effect durations."
+  }
+ ]
+}

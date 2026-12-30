@@ -1,0 +1,1007 @@
+{
+  "id": "dagger_of_sacrifice",
+  "name": "Dagger of Sacrifice",
+  "java": "DaggerOfSacrifice (extends EnergyItems)",
+  "sprite": "textures/items/DaggerOfSacrifice.png",
+  "max_stack": 1,
+  "durability": 100,
+  "use": "hit a mob to sacrifice it into a nearby altar's tank",
+  "attributes": [
+    "L3: a hit on a non-boss, non-player, adult mob below 0.5 HP does not kill it; a hit at or above 0.5 HP kills it into an altar in range",
+    "L3: mob LP amounts: 500 default, villager 2000, slime 150, enderman 200, animal 250",
+    "L3: LP goes into the altar's main tank with the sacrifice multiplier (1 + 0.1 per sacrifice upgrade)",
+    "L2: durability 100",
+    "L3: takes no LP from the owner: its energy cost of 100 is set but never drawn"
+  ],
+  "scenarios": [
+    {
+      "name": "dagger kills a full-health zombie: 500 LP into the altar",
+      "level": 3,
+      "covers": [
+        "a hit on a non-boss, non-player, adult mob below 0.5 HP does not kill it; a hit at or above 0.5 HP kills it into an altar in range",
+        "mob LP amounts: 500 default, villager 2000, slime 150, enderman 200, animal 250"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:dagger_of_sacrifice",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:dagger_of_sacrifice"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($l1+$o1)-($l0+$o0) == 500"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "dagger leaves a zombie below 0.5 HP alive: no LP",
+      "level": 3,
+      "covers": [
+        "a hit on a non-boss, non-player, adult mob below 0.5 HP does not kill it; a hit at or above 0.5 HP kills it into an altar in range"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:dagger_of_sacrifice",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:dagger_of_sacrifice"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:0.4f}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($l1+$o1)-($l0+$o0) == 0"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "dagger sacrifices a villager for 2000 LP",
+      "level": 3,
+      "covers": [
+        "mob LP amounts: 500 default, villager 2000, slime 150, enderman 200, animal 250"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:dagger_of_sacrifice",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:dagger_of_sacrifice"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "attack": "minecraft:villager"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($l1+$o1)-($l0+$o0) == 2000"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "dagger sacrifices a slime for 150 LP",
+      "level": 3,
+      "covers": [
+        "mob LP amounts: 500 default, villager 2000, slime 150, enderman 200, animal 250"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:dagger_of_sacrifice",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:dagger_of_sacrifice"
+        },
+        {
+          "summon": "minecraft:slime",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Size:3}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "attack": "minecraft:slime"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($l1+$o1)-($l0+$o0) == 150"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "dagger sacrifices an enderman for 200 LP",
+      "level": 3,
+      "covers": [
+        "mob LP amounts: 500 default, villager 2000, slime 150, enderman 200, animal 250"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:dagger_of_sacrifice",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:dagger_of_sacrifice"
+        },
+        {
+          "summon": "minecraft:enderman",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "attack": "minecraft:enderman"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($l1+$o1)-($l0+$o0) == 200"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "dagger sacrifices a cow for 250 LP",
+      "level": 3,
+      "covers": [
+        "mob LP amounts: 500 default, villager 2000, slime 150, enderman 200, animal 250"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:dagger_of_sacrifice",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:dagger_of_sacrifice"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($l1+$o1)-($l0+$o0) == 250"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "dagger LP goes into the altar tank (multiplier 1.0, no sacrifice upgrade)",
+      "level": 3,
+      "covers": [
+        "LP goes into the altar's main tank with the sacrifice multiplier (1 + 0.1 per sacrifice upgrade)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:dagger_of_sacrifice",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:dagger_of_sacrifice"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($l1+$o1)-($l0+$o0) == 500"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "dagger takes no LP from the owner network on a hit",
+      "level": 3,
+      "covers": [
+        "takes no LP from the owner: its energy cost of 100 is set but never drawn"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:dagger_of_sacrifice",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:dagger_of_sacrifice"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$n0 == $n1"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "dagger has max durability 100",
+      "level": 2,
+      "covers": [
+        "durability 100"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:dagger_of_sacrifice",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:dagger_of_sacrifice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?i)max_?damage\"?: ?100"
+        }
+      ]
+    }
+  ]
+}
