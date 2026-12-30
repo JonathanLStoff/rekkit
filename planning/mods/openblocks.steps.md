@@ -99,6 +99,7 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 ## What the harness does around a step
 
 - `interact` and `use` EMPTY the inventory first, unless the step has `"keep": true` or `use` names the item just held. A click with a held item on a block: `{"hold": "openblocks:x"}, {"interact": [0, 0, 0], "keep": true}`.
+- `reload_chunk` moves the player away and back: whatever follows its player (glider, crane magnet) goes along and is still there. "Not saved" is proved by `{"relog": true}`.
 - After every `setblock`, `use` and `interact` the harness waits 5 ticks: a machine that is ready works from its `setblock` on. A `reload_chunk` lasts some 260 ticks, 60 of them with the block loaded again. Never count single ticks across such steps: check an end state, or a range.
 - `area` is `[width, depth]` or `[width, depth, height]`; a scenario that builds higher than 4 needs the height, else its blocks stay for the next one. x runs from -2 to width - 3, z from -2 to depth - 3.
 - `insert` takes a plain item id; an item with components goes in by `item replace block` in a `ctl` command.
