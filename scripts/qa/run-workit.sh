@@ -251,17 +251,23 @@ PY
 )"
 
   echo "=== [$TAG] Stage 3: Replacing copied assets for $new_mod (tool=$ASSET_TOOL, auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
-  build_assets_args "$new_mod"
-  bash "$ROOT/scripts/qa/run-assets.sh" "${ASSETS_ARGS[@]}" --stop-on-mod-complete
-  local arc=$?
-  if [ "$arc" -eq 130 ]; then
-    echo "[$TAG] Interrupted by user."
-    exit 130
+  if [ "$ASSET_TOOL" = "rdflow" ] || [ -f "/x/rd-flow-64/.venv/Scripts/python.exe" ] || [ -f "X:/rd-flow-64/.venv/Scripts/python.exe" ]; then
+    echo "[$TAG] Generating original Oxidized Forge 64x64 textures locally via Retro-Diffusion/rd-flow-64..."
+    "$PYTHON" "$ROOT/scripts/qa/rd_flow_retexture.py" --mod "$new_mod" --size 64 || echo "[$TAG] WARNING: rd_flow_retexture.py returned non-zero for $new_mod; continuing." >&2
+  else
+    build_assets_args "$new_mod"
+    bash "$ROOT/scripts/qa/run-assets.sh" "${ASSETS_ARGS[@]}" --stop-on-mod-complete
+    local arc=$?
+    if [ "$arc" -eq 130 ]; then
+      echo "[$TAG] Interrupted by user."
+      exit 130
+    fi
+    if [ "$arc" -eq 42 ]; then
+      echo "[$TAG] Hit usage/rate limit during asset replacement for $new_mod. Stopping."
+      exit 42
+    fi
   fi
-  if [ "$arc" -eq 42 ]; then
-    echo "[$TAG] Hit usage/rate limit during asset replacement for $new_mod. Stopping."
-    exit 42
-  fi
+  "$PYTHON" "$ROOT/scripts/qa/clean_spec.py" --mod "$new_mod" || true
 
   echo "=== [$TAG] Stage 4: Capturing Horizon screenshots for $new_mod ==="
   local bin_dir=""
