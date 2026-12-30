@@ -114,7 +114,7 @@ impl BlockEntityPart for MixerScreen {
             let press = open.choice.press(event.at);
             open.typing = press == Press::Type;
             match press {
-                Press::Mix => return Some(open.choice.selected as i32),
+                Press::Mix => return Some(open.choice.colour() as i32),
                 Press::Type => open.field.move_cursor_to_end(false),
                 Press::Picked => open.write_number(),
                 Press::Nothing => {}
@@ -208,7 +208,7 @@ fn draw_choice(draw: &mut dyn DrawContext, choice: &Choice, at: impl Fn([f32; 4]
         draw.sprite(SHEET, from, at(to), None);
     }
 
-    draw.fill(at(PREVIEW), 0xFF00_0000 | choice.shown);
+    draw.fill(at(PREVIEW), 0xFF00_0000 | choice.colour());
     for (colour, place) in swatches() {
         draw.fill(at(place), 0xFF00_0000 | colour.rgb());
     }

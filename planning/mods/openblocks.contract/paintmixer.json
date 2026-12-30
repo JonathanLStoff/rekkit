@@ -2030,6 +2030,203 @@
           ]
         }
       ]
+    },
+    {
+      "name": "the slider changes the colour that Mix sends: the can gets the colour the screen shows",
+      "level": 3,
+      "covers": [
+        "on finish, the four CYMK parts of the colour are taken from the levels and the paint slot is overwritten with a full can of that colour (the original's behaviour, kept)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:255,amount:30}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:65280,lvlCyan:2.0f,lvlMagenta:2.0f,lvlYellow:2.0f,lvlBlack:2.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+255(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "slider_before"
+        },
+        {
+          "ctl": [
+            "drag-at",
+            "163",
+            "115",
+            "190",
+            "115",
+            "211",
+            "115"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "slider_after",
+            "diff_from": "slider_before",
+            "min_changed": 200,
+            "region": [
+              0.342,
+              0.467,
+              0.425,
+              0.496
+            ],
+            "mean": {
+              "r": [
+                111,
+                151
+              ],
+              "g": [
+                235,
+                256
+              ],
+              "b": [
+                108,
+                148
+              ]
+            }
+          }
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\\bcolor\\W+65280(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+255(?![0-9])"
+          ]
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+([5-9][0-9]|[12][0-9][0-9])\\b"
+          ]
+        },
+        {
+          "wait": 320
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+8650624(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\\bcolor\\W+8650624(?![0-9])"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "photo": "slider_done"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
     }
   ]
 }

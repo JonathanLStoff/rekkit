@@ -88,14 +88,13 @@ pub enum Press {
     Nothing,
 }
 
-/// The chosen colour, as every part of the screen shows it.
+/// The chosen colour, as every part of the screen shows it and the button sends it: in the original
+/// the slider changes only what is shown, not what is sent.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Choice {
-    /// What the button sends.
-    pub selected: u32,
-    /// What the field beside the hex number shows. The slider changes only this and the number, not
-    /// what is sent, as in the original.
-    pub shown: u32,
+    /// The colour that was picked, typed or given, and the tone it had: the slider back there gives
+    /// it again, which the rounded point would not.
+    first: (u32, i32),
     /// The point in the picker: hue to the right, darkness down.
     pub point: [i32; 2],
     /// How pale the colour is, 0 to 255. The slider stands there too.
@@ -107,17 +106,27 @@ impl Choice {
         let colour = colour & WHITE;
         // `setFromColor`.
         let [hue, pure, bright] = hsb(colour);
+        let tone = 255 - (pure * 255.0) as i32;
         Self {
-            selected: colour,
-            shown: colour,
+            first: (colour, tone),
             point: [(hue * 100.0) as i32, ((1.0 - bright) * 50.0) as i32],
-            tone: 255 - (pure * 255.0) as i32,
+            tone,
+        }
+    }
+
+    /// The colour the screen shows and the button sends.
+    pub fn colour(&self) -> u32 {
+        let (first, tone) = self.first;
+        if self.tone == tone {
+            first
+        } else {
+            self.at_point()
         }
     }
 
     /// The number in the hex field after anything but typing.
     pub fn text(&self) -> String {
-        format!("{:06X}", self.shown)
+        format!("{:06X}", self.colour())
     }
 
     /// The hex field holds this now. What is no number changes nothing.
@@ -153,11 +162,17 @@ impl Choice {
             return false;
         }
         let to = (off / step()).floor().min(255.0) as i32;
+        // Several tones share a pixel of the slider; on the first one's pixel it is the first.
+        let first = self.first.1;
+        let to = if handle(to) == handle(first) {
+            first
+        } else {
+            to
+        };
         if to == self.tone {
             return false;
         }
         self.tone = to;
-        self.shown = self.at_point();
         true
     }
 
@@ -168,8 +183,7 @@ impl Choice {
             return false;
         };
         self.point = [x as i32, y as i32];
-        self.selected = self.at_point();
-        self.shown = self.selected;
+        self.first = (self.at_point(), self.tone);
         true
     }
 
@@ -181,8 +195,12 @@ impl Choice {
 
     /// Where the slider's handle stands.
     pub fn handle(&self) -> f32 {
-        (SLIDER[0] + 1.0 + step() * (self.tone + 1) as f32).floor()
+        handle(self.tone)
     }
+}
+
+fn handle(tone: i32) -> f32 {
+    (SLIDER[0] + 1.0 + step() * (tone + 1) as f32).floor()
 }
 
 /// How far the slider's handle moves for one of its 256 values.
@@ -240,7 +258,7 @@ mod tests {
         let mut choice = Choice::of(0xFF_0000);
         assert_eq!((choice.point, choice.tone), ([0, 0], 0));
         assert_eq!(choice.press([118.0, 26.0]), Press::Picked);
-        assert_eq!(choice.selected, 11_743_532);
+        assert_eq!(choice.colour(), 11_743_532);
         assert_eq!(choice.text(), "B3312C");
         assert_eq!(choice, Choice::of(11_743_532));
     }
@@ -249,34 +267,89 @@ mod tests {
     fn the_picker_gives_hue_and_darkness() {
         let mut choice = Choice::of(0xFF_0000);
         assert_eq!(choice.press([60.0, 20.0]), Press::Picked);
-        assert_eq!(choice.selected, 0x00_FFFF);
+        assert_eq!(choice.colour(), 0x00_FFFF);
         assert!(choice.drag([60.0, 45.0], true));
-        assert_eq!(choice.selected, 0x00_8080);
+        assert_eq!(choice.colour(), 0x00_8080);
         // The row under the colours is black.
         assert_eq!(choice.press([10.0, 70.0]), Press::Picked);
-        assert_eq!(choice.selected, 0);
+        assert_eq!(choice.colour(), 0);
         assert_eq!(choice.press([10.0, 71.0]), Press::Nothing);
     }
 
+    /// What the button sends; it is what the number shows.
+    fn sent(choice: &mut Choice) -> u32 {
+        assert_eq!(choice.press([140.0, 63.0]), Press::Mix);
+        assert_eq!(choice.text(), format!("{:06X}", choice.colour()));
+        choice.colour()
+    }
+
     #[test]
-    fn the_slider_changes_what_is_shown_and_not_what_is_sent() {
+    fn the_button_sends_what_the_slider_shows() {
         let mut choice = Choice::of(0xFF_0000);
         assert!(!choice.drag([13.0, 80.0], true));
         assert!(!choice.drag([60.0, 80.0], false));
+        assert_eq!(sent(&mut choice), 0xFF_0000);
+        assert!(choice.drag([59.0, 80.0], true));
+        assert_eq!((choice.tone, choice.text().as_str()), (128, "FF8080"));
+        assert_eq!(sent(&mut choice), 0xFF_8080);
         assert!(choice.drag([109.0, 80.0], true));
-        assert_eq!((choice.tone, choice.shown), (255, 0xFF_FFFF));
-        assert_eq!(choice.selected, 0xFF_0000);
+        assert_eq!((choice.tone, sent(&mut choice)), (255, 0xFF_FFFF));
         assert_eq!(choice.press([60.0, 80.0]), Press::Nothing);
+    }
+
+    #[test]
+    fn the_slider_pales_a_colour_from_the_picker() {
+        let mut choice = Choice::of(0xFF_0000);
+        assert_eq!(choice.press([60.0, 20.0]), Press::Picked);
+        assert!(choice.drag([59.0, 80.0], true));
+        assert_eq!(sent(&mut choice), 0x80_FFFF);
+        // The picker keeps the slider's tone.
+        assert_eq!(choice.press([10.0, 20.0]), Press::Picked);
+        assert_eq!(sent(&mut choice), 0xFF_8080);
+    }
+
+    #[test]
+    fn the_slider_changes_a_colour_from_the_palette() {
+        let mut choice = Choice::of(0xFF_0000);
+        assert_eq!(choice.press([118.0, 26.0]), Press::Picked);
+        assert!(choice.drag([109.0, 80.0], true));
+        assert_eq!(sent(&mut choice), 0xB8_B8B8);
+    }
+
+    #[test]
+    fn a_number_typed_after_the_slider_wins() {
+        let mut choice = Choice::of(0xFF_0000);
+        assert!(choice.drag([59.0, 80.0], true));
+        choice.typed("123456");
+        assert_eq!(sent(&mut choice), 0x12_3456);
+    }
+
+    #[test]
+    fn the_slider_back_at_its_first_place_gives_the_first_colour() {
+        let palette = Colour::all().map(Colour::rgb);
+        for colour in palette.chain([0x12_3456, 0xFF_0000, 0xFF_FFFF, 0, 0xFE_FDFC]) {
+            let mut choice = Choice::of(colour);
+            let first = choice.clone();
+            // The mouse holds the handle by its middle.
+            let back = [first.handle() + 3.0, 80.0];
+            assert!(!choice.drag(back, true));
+            for away in [20.0, 60.0, 109.0] {
+                choice.drag([away, 80.0], true);
+                choice.drag(back, true);
+                assert_eq!(choice, first);
+                assert_eq!(sent(&mut choice), colour);
+            }
+        }
     }
 
     #[test]
     fn typing_takes_hex_numbers_only() {
         let mut choice = Choice::of(0);
         choice.typed("00FF00");
-        assert_eq!(choice.selected, 0x00_FF00);
+        assert_eq!(choice.colour(), 0x00_FF00);
         for text in ["", "xyz", "FFFFFFFF"] {
             choice.typed(text);
-            assert_eq!(choice.selected, 0x00_FF00);
+            assert_eq!(choice.colour(), 0x00_FF00);
         }
     }
 
@@ -285,7 +358,7 @@ mod tests {
         let mut choice = Choice::of(5);
         assert_eq!(choice.press([140.0, 63.0]), Press::Mix);
         assert_eq!(choice.press([70.0, 95.0]), Press::Type);
-        assert_eq!(choice.selected, 5);
+        assert_eq!(choice.colour(), 5);
     }
 
     #[test]
