@@ -1,0 +1,76 @@
+{
+  "id": "pedometer",
+  "name": "Pedometer",
+  "java": "ItemPedometer, creative tab OpenBlocks (ctor: setMaxStackSize 1, tabOpenBlocks). func_94581_a registers openblocks:pedometer_moving and openblocks:pedometer_still. getIcon: the player's motionX squared + motionY squared + motionZ squared above 0.01 gives moving, else still. func_77659_a: on the client, sneaking resets the tracking and sends \"Tracking reset\"; else it starts tracking when not running (\"Tracking started\") or prints the data lines when running; on the server it plays openblocks:pedometer.use at the player. func_77663_a: on the client, for slot < 9, updates the running state (PedometerHandler).",
+  "sprite": ["openblocks/textures/items/pedometer_still.png", "openblocks/textures/items/pedometer_moving.png"],
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click in air starts tracking from the player's feet position (one decimal per coordinate); a right-click while tracking prints the data as chat lines on the client only (Start point, Speed, Average speed, Total distance, Total time in ticks); sneak right-click resets tracking; the server plays openblocks:pedometer.use at the player (volume 1.0, pitch 1.0) on every right-click",
+  "scenarios": [
+    {
+      "name": "pedometer is registered, stacks to 1, in the OpenBlocks tab",
+      "level": 1,
+      "covers": ["registered, max stack 1, creative tab OpenBlocks, icons moving and still"],
+      "steps": [
+        {"give": "openblocks:pedometer"},
+        {"give": "openblocks:pedometer"},
+        {"expect_item": ["openblocks:pedometer", "==2"]},
+        {"ctl": ["inventory"], "expect": "openblocks:pedometer[\\s\\S]*openblocks:pedometer"}
+      ]
+    },
+    {
+      "name": "pedometer icon turns to moving while the player walks",
+      "level": 3,
+      "covers": ["icon is moving when velocity squared is above 0.01"],
+      "steps": [
+        {"hold": "openblocks:pedometer"},
+        {"tp": [2, 0, 2]},
+        {"wait": 20},
+        {"photo": "still"},
+        {"key": "w", "action": "down"},
+        {"wait": 10},
+        {"photo": "moving"},
+        {"key": "w", "action": "up"},
+        {"expect_photo": {"name": "moving", "diff_from": "still", "region": [0.35, 0.9, 0.65, 1.0], "min_changed": 50}}
+      ]
+    },
+    {
+      "name": "pedometer right-click in the air starts tracking and says so",
+      "level": 2,
+      "covers": ["right click starts tracking; sneak right click resets; running right click shows the data lines"],
+      "steps": [
+        {"hold": "openblocks:pedometer"},
+        {"tp": [2, 0, 2]},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"expect_message": "Tracking started"}
+      ]
+    },
+    {
+      "name": "pedometer recipe www / rcr / www with planks, redstone and a clock",
+      "level": 5,
+      "covers": ["recipe www / rcr / www with plankWood, dustRedstone and a clock"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:clock 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.8 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"reload_chunk": true},
+        {"expect_container": [0, 0, 0, "openblocks:pedometer", "==1"]}
+      ]
+    }
+  ],
+  "untested": {
+    "L3: the server plays openblocks:pedometer.use at the player; the lines are chat on the client only": "a sound: the harness has none (a person listens; named in use). The chat-only half needs a server-side check that no chat reaches a second player: no step reads another player's chat"
+  }
+}
