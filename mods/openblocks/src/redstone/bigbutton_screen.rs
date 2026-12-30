@@ -5,9 +5,6 @@ pub const SIZE: [f32; 2] = [176.0, 142.0];
 pub const SLOT: [f32; 2] = [80.0, 23.0];
 /// The player's first row; the hotbar is 58 below it.
 pub const INVENTORY: [f32; 2] = [8.0, 60.0];
-pub const TITLE_Y: f32 = 6.0;
-/// "Inventory" stands 94 above the foot of every screen of the library.
-pub const INVENTORY_LABEL: [f32; 2] = [8.0, SIZE[1] - 94.0];
 
 /// A piece of the sheet, `[x, y, w, h]`, and where on the screen it is stretched to.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -71,6 +68,5 @@ mod tests {
         assert_eq!(slots[0], [8.0, 60.0]);
         assert_eq!(slots[26], [152.0, 96.0]);
         assert_eq!(slots[27], [8.0, 118.0]);
-        assert_eq!(INVENTORY_LABEL, [8.0, 48.0]);
     }
 }

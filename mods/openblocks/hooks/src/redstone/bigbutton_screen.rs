@@ -1,15 +1,12 @@
 //! The big button's one slot and its screen, drawn from the library's sheet as the original's.
 
 use mod_api::*;
-use ox::redstone::bigbutton_screen::{
-    INVENTORY, INVENTORY_LABEL, Piece, SIZE, SLOT, TITLE_Y, panel, player_slots, slot_frame,
-};
-use rekkit_hooks::page::LABEL;
+use ox::redstone::bigbutton_screen::{INVENTORY, SIZE, SLOT, slot_frame};
 
 use super::bigbutton::BUTTON;
+use crate::base::panel::Panel;
 
 const MENU: &str = "openblocks:bigbutton";
-const SHEET: &str = "openblocks:gui/components";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let block = r.block_key(BUTTON);
@@ -48,24 +45,12 @@ impl BlockEntityPart for ButtonScreen {
     }
 
     fn screen_draw_v2(&self, host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
-        let (draw, origin) = (&mut *event.draw, event.origin);
-        let slots = std::iter::once(SLOT).chain(player_slots(INVENTORY));
-        for piece in panel(SIZE).into_iter().chain(slots.map(slot_frame)) {
-            lay(draw, origin, piece);
-        }
-        let say = |key: &str| host.translate(key).unwrap_or_default();
-        let title = say("openblocks.gui.bigbutton");
-        let left = ((SIZE[0] - draw.text_width(&title)) / 2.0).floor();
-        let mut text = |text: &str, [x, y]: [f32; 2]| {
-            let at = [origin[0] + x, origin[1] + y];
-            draw.text(text, at, 0xFF00_0000 | LABEL, false);
+        let panel = Panel {
+            size: SIZE,
+            title: "openblocks.gui.bigbutton",
+            frames: &[slot_frame(SLOT)],
+            inventory: INVENTORY,
         };
-        text(&title, [left, TITLE_Y]);
-        text(&say("container.inventory"), INVENTORY_LABEL);
+        panel.draw(host, &mut *event.draw, event.origin);
     }
-}
-
-fn lay(draw: &mut dyn DrawContext, origin: [f32; 2], Piece { from, to }: Piece) {
-    let to = [origin[0] + to[0], origin[1] + to[1], to[2], to[3]];
-    draw.sprite(SHEET, from, to, None);
 }
