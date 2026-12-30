@@ -198,3 +198,7 @@ The user, 2026-12-29 late: merge the newest main again, play the full tests, fix
 ### 2026-12-30T09:22:35Z · @conductor
 
 Full run after the second merge of main: 2,709 scenarios, 52 failed at first. Harness: a read of blocks right after a command that changes blocks now waits 2 ticks. Three scenarios that count real time play in real time. Three bugs of the mod found and fixed: the Wand of Equal Trade's short left-click, the brain in a jar not turning to players, no cracks on hurt golems. 11 scenarios with Thermal Rustpansion and 2 flat-world ones pass. Not played after the merge: 21 scenarios that need buildrust, rustpower_2 or inrustrialcraft_2, whose submodules a person must fetch.
+
+### 2026-12-30T09:31:15Z · @conductor
+
+Steps 0 to 9 are closed; step 10 waits for a person: the playtest (py -3 scripts/play.py --mod thaumrust_3 --bin-dir target/e2e/bin/241c96ae1f61-15e080101954 --resources target/e2e/source/241c96ae1f61/.local/horizon-client/26.4.1; plain make play first needs bash scripts/qa/native_build.sh thaumrust_3), fetching the buildrust, rustpower_2 and inrustrialcraft_2 submodules for 21 scenarios, the push and the PR. thaumrust-3-once stays open: seen once, not reproduced in 70 tries.
