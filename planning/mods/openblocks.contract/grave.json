@@ -1,0 +1,192 @@
+{
+  "id": "grave",
+  "name": "Grave",
+  "java": "BlockGrave (extends OpenBlock: material ground, FOUR_DIRECTIONS rotation set by the placer's look, not rotatable with the tool, setBlockBounds 0,0,0,1,0.2,1 = pixels [0,0,0,16,3.2,16], resistance 2000, not opaque, TESR_ONLY render so no block model, quantity dropped 0, canEntityDestroy false, hardness 1.0 and stone sound from OpenBlock; the block item is the default ItemBlock, max stack 64). TileEntityGrave (registered with the block; one GenericInventory 'grave' of as many slots as the loot it is given, saved as the 'Items' list; SyncableString perishedUsername; SyncableBoolean onSoil, true by default, saved under its field name; the death message saved as the NBT string 'Message'; onBlockPlacedBy: the held stack's custom name or else the placer's name, and a creative placer's inventory copied; updateBlockBelow on added and on neighbour change: onSoil = block below is dirt or grass; tick: when not peaceful, chance skeletonSpawnRate per tick, below 0.5 a skeleton else a bat, at the block centre, only when fewer than 5 IMob within the box grown by 7). Drawn by TileEntityGraveRenderer with ModelGrave; texture openblocks/textures/models/grave.png (128 x 32).",
+  "shape": [0, 0, 0, 16, 3.2, 16],
+  "hardness": 1.0,
+  "facing": "horizontal",
+  "faces": {"all": "openblocks/textures/models/grave.png"},
+  "gui": null,
+  "energy": null,
+  "use": "Right click with nothing or a non-shovel item: the death message goes to the clicking player as the grave_msg line '%s (day: %.1f)'; the click is always used, so nothing is placed on the grave. Right click with a shovel (item tag minecraft:shovels): every stack drops once at the grave, the inventory is cleared, the block-break effect plays at the grave, and the shovel takes 2 damage only when something dropped; each such robbery rolls graveSpecialAction (0.03): rain and thunder for 700 ticks and the sound openblocks:grave.rob (volume 1, pitch 1), which a person checks by ear.",
+  "scenarios": [
+    {
+      "name": "a wrench does not turn a grave: the grave set facing east stays east",
+      "level": 1,
+      "covers": ["not opaque, TESR-only render (no block model), four-direction rotation, not rotatable with the tool"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:grave[facing=east]"]}, {"wait": 2},
+        {"hold": "openblocks:wrench"},
+        {"use": "openblocks:wrench", "on": [0, 0, 0]}, {"wait": 2},
+        {"expect_block": [0, 0, 0, "facing[^a-z]+east"]}
+      ]
+    },
+    {
+      "name": "a grave item places a block with a tile entity (its Items list exists)",
+      "level": 1,
+      "covers": ["registered as grave with its tile entity, default item block (the grave item), creative tab tabOpenBlocks"],
+      "steps": [
+        {"give": "openblocks:grave"},
+        {"expect_item": ["openblocks:grave", ">=1"]},
+        {"setblock": [0, 0, 0, "openblocks:grave[facing=north]"]}, {"wait": 2},
+        {"expect_data": [0, 0, 0, "Items\\W+\\["]}
+      ]
+    },
+    {
+      "name": "a grave stands 0.2 high on the block below: the cell above it is air",
+      "level": 1,
+      "covers": ["bounds 1 x 0.2 x 1 (collision and selection), hardness 1.0, resistance 2000, step sound stone, ground material"],
+      "steps": [
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"setblock": [0, 0, 0, "openblocks:grave[facing=north]"]}, {"wait": 2},
+        {"expect_block": [0, 0, 0, "openblocks:grave"]},
+        {"expect_block": [0, 1, 0, "minecraft:air"]}
+      ]
+    },
+    {
+      "name": "a creeper blast next to a grave leaves it and its stacks (resistance 2000, no entity destroys it)",
+      "level": 3,
+      "covers": ["no entity destroys it (canEntityDestroy false)", "bounds 1 x 0.2 x 1 (collision and selection), hardness 1.0, resistance 2000, step sound stone, ground material"],
+      "steps": [
+        {"command": "difficulty easy"}, {"command": "gamerule mob_griefing true"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"setblock": [0, 0, 0, "openblocks:grave[facing=north]"]},
+        {"insert": [0, 0, 0, "minecraft:diamond", 3]},
+        {"summon": "minecraft:creeper", "at": [0, 0, 3], "nbt": "{ExplosionRadius:4b,Fuse:1s}"},
+        {"wait": 60},
+        {"expect_entity": ["minecraft:creeper", "==0"], "radius": 8},
+        {"expect_block": [0, 0, 0, "grave[^a-z_]"]},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==3"]},
+        {"command": "difficulty peaceful"}
+      ]
+    },
+    {
+      "name": "the owner breaks the grave: each stack drops once and no grave item drops",
+      "level": 3,
+      "covers": ["drops no block item on break; breaking drops the tile entity's inventory once (OpenBlock)"],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"setblock": [0, 0, 0, "openblocks:grave[facing=north]"]},
+        {"insert": [0, 0, 0, "minecraft:diamond", 3]},
+        {"insert": [0, 0, 0, "minecraft:gold_ingot", 2]},
+        {"break": [0, 0, 0]},
+        {"wait": 10},
+        {"expect_blocks": [-2, 0, -2, 3, 0, 3, "openblocks:grave", "==0"]},
+        {"expect_entity": ["minecraft:item", "==2"], "radius": 3}
+      ]
+    },
+    {
+      "name": "a grave keeps its username, its onSoil and its stacks after its chunk reloads",
+      "level": 5,
+      "covers": ["tile entity holds one GenericInventory of as many slots as the loot entries it was given; username, death message and onSoil are saved and synced"],
+      "steps": [
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"setblock": [0, 0, 0, "openblocks:grave[facing=north]"]},
+        {"insert": [0, 0, 0, "minecraft:diamond", 3]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {perishedUsername:\"Bob\"}"], "at": [0, 0, 0]},
+        {"wait": 2},
+        {"reload_chunk": true},
+        {"expect_data": [0, 0, 0, "perishedUsername[^a-z]+Bob"]},
+        {"expect_data": [0, 0, 0, "onSoil\\W+0b"]},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==3"]}
+      ]
+    },
+    {
+      "name": "right click on a grave shows its death message, and the message survives a reload",
+      "level": 5,
+      "covers": ["right click without a shovel shows the death message to the clicking player; the click is always used"],
+      "steps": [
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"setblock": [0, 0, 0, "openblocks:grave[facing=north]"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {Message:'{\"text\":\"Bob (day: 1.0)\"}'}"], "at": [0, 0, 0]},
+        {"wait": 2},
+        {"interact": [0, 0, 0]},
+        {"expect_message": "Bob \\(day: 1\\.0\\)"},
+        {"reload_chunk": true},
+        {"interact": [0, 0, 0]},
+        {"expect_message": "Bob \\(day: 1\\.0\\)"}
+      ]
+    },
+    {
+      "name": "a shovel robs a grave once: the stacks drop, the shovel loses 2, a second rob costs nothing",
+      "level": 4,
+      "covers": ["right click with a shovel (item tag minecraft:shovels) drops every stack once and clears the inventory; damages the shovel by 2 only when something dropped"],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"setblock": [0, 0, 0, "openblocks:grave[facing=north]"]},
+        {"insert": [0, 0, 0, "minecraft:diamond", 2]},
+        {"insert": [0, 0, 0, "minecraft:gold_ingot", 1]},
+        {"hold": "minecraft:wooden_shovel"},
+        {"use": "minecraft:wooden_shovel", "on": [0, 0, 0]},
+        {"wait": 5},
+        {"expect_block": [0, 0, 0, "grave[^a-z_]"]},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==0"]},
+        {"expect_entity": ["minecraft:item", "==2"], "radius": 3},
+        {"ctl": ["inventory"], "expect": "\"damage\": 2\\b"},
+        {"use": "minecraft:wooden_shovel", "on": [0, 0, 0]},
+        {"wait": 5},
+        {"ctl": ["inventory"], "expect": "\"damage\": 2\\b"},
+        {"expect_entity": ["minecraft:item", "==2"], "radius": 3}
+      ]
+    },
+    {
+      "name": "destructive pass replaces a stone where no cell is free, and drops nothing",
+      "level": 4,
+      "covers": ["destructiveGraves (default false) adds a second pass: loaded, mineable, hardness 0 or more (bedrock out), no tile entity; any such block is replaced and not dropped"],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "gamerule immediate_respawn true"},
+        {"command": "gamerule keep_inventory false"},
+        {"settings": {"graves.spawnRange": 0, "graves.destructiveGraves": true}},
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"give": "minecraft:diamond"},
+        {"tp": [0, 0, 0]},
+        {"command": "kill @s"},
+        {"wait": 40},
+        {"tp": [0, 0, -2]},
+        {"expect_block": [0, 0, 0, "grave[^a-z_]"]},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==1"]},
+        {"expect_entity": ["minecraft:item", "==0"], "radius": 3}
+      ]
+    },
+    {
+      "name": "requiresGraveInInv on, two grave items carried: one is used up, the grave keeps the other and the 3 stacks",
+      "level": 4,
+      "covers": ["requiresGraveInInv (default false, creative exempt): one grave block item is taken from the store list or the drops; without one the STORE stacks are lost in the original (port: they drop as vanilla drops would, no stack lost)"],
+      "steps": [
+        {"settings": {"graves.requiresGraveInInv": true}},
+        {"command": "gamemode survival"},
+        {"command": "gamerule immediate_respawn true"},
+        {"command": "gamerule keep_inventory false"},
+        {"give": "openblocks:grave", "count": 2},
+        {"give": "minecraft:diamond", "count": 3},
+        {"tp": [0, 0, 0]},
+        {"command": "kill @s"},
+        {"wait": 40},
+        {"tp": [0, 0, -2]},
+        {"expect_block": [0, 0, 0, "grave[^a-z_]"]},
+        {"expect_container": [0, 0, 0, "openblocks:grave", "==1"]},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==3"]},
+        {"expect_item": ["openblocks:grave", "==0"]},
+        {"expect_entity": ["minecraft:item", "==0"], "radius": 3}
+      ]
+    },
+    {
+      "name": "a creative placer's grave holds a copy of the 36 main stacks, and the placer keeps theirs",
+      "level": 4,
+      "covers": ["set_placed_by: username is the held stack's custom name or the placer's name; a creative placer gets a copy of their 36 main stacks (kept: conductor's answer O2)"],
+      "steps": [
+        {"command": "gamemode creative"},
+        {"give": "minecraft:diamond", "count": 2},
+        {"hold": "openblocks:grave"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"use": "openblocks:grave", "on": [0, -1, 0]},
+        {"wait": 5},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==2"]},
+        {"expect_item": ["minecraft:diamond", "==2"]}
+      ]
+    }
+  ]
+}
