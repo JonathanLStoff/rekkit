@@ -2017,7 +2017,7 @@ pub mod util {
         }
 
         /// A float from 0 up to but not 1, in the 24 bits an `f32` holds exactly.
-        pub fn unit(&mut self) -> f32 {
+        pub fn unit_f32(&mut self) -> f32 {
             (self.next_u64() >> 40) as f32 / (1u32 << 24) as f32
         }
 

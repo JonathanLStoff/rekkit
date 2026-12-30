@@ -119,7 +119,7 @@ pub const ENTRIES: &[Entry] = &[
         &[(Metallum, 16), (Void, 5), (Exchange, 5)],
         5,
         -4,
-        Item("thermal_expansion:lead_nugget"),
+        Item("thermal_rustpansion:lead_nugget"),
     )
     .parents(&["BASTRANS"])
     .hidden()

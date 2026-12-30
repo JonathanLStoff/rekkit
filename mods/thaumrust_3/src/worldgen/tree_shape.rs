@@ -238,8 +238,8 @@ impl Tier {
             };
             let node_y = y + layer - 1;
             for _ in 0..tries.max(1) {
-                let out = self.width * f64::from(radius) * (f64::from(rng.unit()) + 0.328);
-                let angle = f64::from(rng.unit()) * 2.0 * PI;
+                let out = self.width * f64::from(radius) * (f64::from(rng.unit_f32()) + 0.328);
+                let angle = f64::from(rng.unit_f32()) * 2.0 * PI;
                 let at = [
                     (out * angle.sin() + f64::from(x) + 0.5).floor() as i32,
                     node_y,

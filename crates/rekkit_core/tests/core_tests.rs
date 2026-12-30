@@ -304,7 +304,7 @@ fn below_draws_what_a_remainder_draws_for_small_n() {
 #[test]
 fn unit_is_from_0_up_to_but_not_1() {
     let mut rng = XorShift64::new(7);
-    let drawn: Vec<f32> = (0..50_000).map(|_| rng.unit()).collect();
+    let drawn: Vec<f32> = (0..50_000).map(|_| rng.unit_f32()).collect();
     assert!(drawn.iter().all(|v| (0.0..1.0).contains(v)));
     let mean = drawn.iter().sum::<f32>() / drawn.len() as f32;
     assert!((0.49..0.51).contains(&mean), "{mean}");

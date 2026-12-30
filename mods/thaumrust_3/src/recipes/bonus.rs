@@ -161,7 +161,7 @@ fn is_first(ingots: &[String], index: usize) -> Vec<Value> {
     earlier.chain([exists(&ingots[index])]).collect()
 }
 
-const NUGGET_MODS: [&str; 2] = ["rustpower_2", "thermal_expansion"];
+const NUGGET_MODS: [&str; 2] = ["rustpower_2", "thermal_rustpansion"];
 
 pub fn nugget_recipes(metal: Metal, ingots: &[String]) -> Vec<(String, Value)> {
     let Some(nugget) = nugget(metal) else {
@@ -461,7 +461,7 @@ mod tests {
                 made(&["a:x", "b:x"]),
                 [ingot("a:x"), nuggets.clone(), nuggets]
             );
-            for owner in ["a", "rustpower_2", "thermal_expansion"] {
+            for owner in ["a", "rustpower_2", "thermal_rustpansion"] {
                 let other = ours.replace("thaumrust_3", owner);
                 assert_eq!(made(&["a:x", &other]), [ingot("a:x")]);
             }

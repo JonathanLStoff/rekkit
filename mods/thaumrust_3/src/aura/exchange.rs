@@ -98,7 +98,7 @@ fn update_node(
     };
     let aspect = biome(node.pos);
     let from_type = type_flux(rng, node, aspect);
-    let overfull = node.level > node.base && rng.unit() > node.base as f32 / node.level as f32;
+    let overfull = node.level > node.base && rng.unit_f32() > node.base as f32 / node.level as f32;
     update.change(nodes, key, &flux_change(from_type));
     if overfull {
         update.change(nodes, key, &flux_change(random_flux(rng, aspect, 1)));
@@ -116,7 +116,7 @@ fn update_node(
 
         let draws = node.level < node.base
             && node.level < other.level
-            && rng.unit() > node.level as f32 / other.level as f32;
+            && rng.unit_f32() > node.level as f32 / other.level as f32;
         if draws {
             let flux = random_flux(rng, biome(node.pos), 1);
             let gain = NodeChange {

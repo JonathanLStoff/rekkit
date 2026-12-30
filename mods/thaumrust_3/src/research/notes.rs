@@ -233,7 +233,7 @@ pub fn press(
         };
         let mut chance = chance as f32 / 100.0;
         for _ in 0..tries(amount) {
-            if rng.unit() <= chance && note.learn(aspect, needed) {
+            if rng.unit_f32() <= chance && note.learn(aspect, needed) {
                 chance *= AFTER_SUCCESS;
                 progressed = true;
             }
@@ -289,7 +289,7 @@ pub struct Experiment {
 
 impl Experiment {
     pub fn gives_item(&self, rng: &mut XorShift64) -> bool {
-        rng.unit() < self.item_chance
+        rng.unit_f32() < self.item_chance
     }
 }
 
