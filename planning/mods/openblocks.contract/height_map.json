@@ -17,34 +17,179 @@
     {
       "name": "height map keeps its damage as its own subtype and has no durability",
       "level": 1,
-      "covers": ["registered as height_map, no creative tab (never in the creative list), subtypes on, no durability"],
+      "covers": [
+        "registered as height_map, no creative tab (never in the creative list), subtypes on, no durability"
+      ],
       "steps": [
-        {"hold": "openblocks:height_map[damage=7]"},
-        {"ctl": ["inventory"], "expect": "damage\\W+7\\b"}
+        {
+          "hold": "openblocks:height_map[damage=7]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "damage\\W+7\\b"
+        }
       ]
     },
     {
       "name": "the map clone recipe: a scale 0 empty map and the height map the cartographer made of it make two height maps (count 2)",
       "level": 4,
-      "for": ["height_map", "empty_map", "cartographer"],
-      "covers": ["the map clone recipe makes two of them from one empty map and one height map (see map_clone_recipe)"],
+      "for": [
+        "height_map",
+        "empty_map",
+        "cartographer"
+      ],
+      "covers": [
+        "the map clone recipe makes two of them from one empty map and one height map (see map_clone_recipe)"
+      ],
       "steps": [
-        {"summon": "openblocks:cartographer", "at": [0, 1, 0]}, {"wait": 5},
-        {"hold": "openblocks:empty_map[custom_data={Scale:0b}]"},
-        {"key": "shift", "action": "down"}, {"wait": 5},
-        {"interact_entity": "openblocks:cartographer", "keep": true}, {"wait": 5},
-        {"key": "shift", "action": "up"}, {"wait": 5},
-        {"key": "shift", "action": "down"}, {"wait": 5},
-        {"interact_entity": "openblocks:cartographer"}, {"wait": 5},
-        {"key": "shift", "action": "up"}, {"wait": 5},
-        {"expect_item": ["openblocks:height_map", "==1"]},
-        {"setblock": [0, 0, 0, "minecraft:chest"]},
-        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with openblocks:empty_map[custom_data={Scale:0b}] 1"], "at": [0, 1, 0]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.1 from entity @s weapon.mainhand"], "at": [0, 1, 0]},
-        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
-        {"expect_container": [0, 0, 0, "openblocks:height_map", "==2"]},
-        {"command": "kill @e[type=openblocks:cartographer]"}
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "openblocks:cartographer",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "openblocks:cartographer"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:empty_map[custom_data={Scale:0b}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:height_map",
+            "==2"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "a give of 64 height maps with damage 7: one stack of 64 that keeps damage 7 (the map id) [b]",
+      "level": 3,
+      "covers": [
+        "the damage is the map id; stack size default"
+      ],
+      "steps": [
+        {
+          "command": "give @s openblocks:height_map[damage=7] 64"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"count\"\\W+64\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "damage\\W+7\\b"
+        }
       ]
     }
   ]

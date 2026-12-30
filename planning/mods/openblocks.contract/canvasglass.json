@@ -1,178 +1,250 @@
 {
- "id": "canvasglass",
- "name": "Glass Canvas",
- "java": "BlockCanvasGlass extends BlockCanvas (+ TileEntityCanvas): material glass (Material.glass), sound glass, isOpaqueCube and renderAsNormalBlock false, shouldSideBeRendered false against itself and vanilla glass; no creative entry (getSubBlocks empty); no recipe",
- "shape": "full",
- "facing": "none",
- "faces": {
-  "all": "openblocks/textures/blocks/canvas.png"
- },
- "gui": null,
- "energy": null,
- "hardness": 1.0,
- "use": "Glass material and glass sound, not opaque, not drawn against itself or vanilla glass (BlockCanvasGlass 17-29). Hidden from the creative tab and NEI: getSubBlocks adds nothing. Made only by a paint brush or stencil use on a glass block: BlockCanvas.replaceBlock turns glass (Material glass) into canvasglass and keeps the glass as paintedBlock (minecraft:glass). Same TileEntityCanvas and rules as the canvas (see the canvas's use text).",
- "scenarios": [
-  {
-   "name": "a glass canvas is placed as its own block",
-   "for": [
-    "canvasglass"
-   ],
-   "level": 1,
-   "covers": [
-    "registered, glass material, glass sound, not opaque, not drawn against the same block or vanilla glass"
-   ],
-   "steps": [
-    {
-     "setblock": [
-      0,
-      0,
-      0,
-      "openblocks:canvasglass"
-     ]
-    },
-    {
-     "expect_block": [
-      0,
-      0,
-      0,
-      "openblocks:canvasglass"
-     ]
-    }
-   ]
+  "id": "canvasglass",
+  "name": "Glass Canvas",
+  "java": "BlockCanvasGlass extends BlockCanvas (+ TileEntityCanvas): material glass (Material.glass), sound glass, isOpaqueCube and renderAsNormalBlock false, shouldSideBeRendered false against itself and vanilla glass; no creative entry (getSubBlocks empty); no recipe",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "openblocks/textures/blocks/canvas.png"
   },
-  {
-   "name": "a brush on a glass block makes a glass canvas that keeps the glass and paints one side",
-   "for": [
-    "canvasglass",
-    "paint_brush"
-   ],
-   "level": 3,
-   "covers": [
-    "only made by replacing a glass block with a brush or stencil use (no recipe)"
-   ],
-   "steps": [
+  "gui": null,
+  "energy": null,
+  "hardness": 1.0,
+  "use": "Glass material and glass sound, not opaque, not drawn against itself or vanilla glass (BlockCanvasGlass 17-29). Hidden from the creative tab and NEI: getSubBlocks adds nothing. Made only by a paint brush or stencil use on a glass block: BlockCanvas.replaceBlock turns glass (Material glass) into canvasglass and keeps the glass as paintedBlock (minecraft:glass). Same TileEntityCanvas and rules as the canvas (see the canvas's use text).",
+  "scenarios": [
     {
-     "setblock": [
-      0,
-      0,
-      0,
-      "minecraft:glass"
-     ]
+      "name": "a glass canvas is placed as its own block",
+      "for": [
+        "canvasglass"
+      ],
+      "level": 1,
+      "covers": [
+        "registered, glass material, glass sound, not opaque, not drawn against the same block or vanilla glass"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvasglass"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:canvasglass"
+          ]
+        }
+      ]
     },
     {
-     "expect_blocks": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "minecraft:glass",
-      "==1"
-     ]
+      "name": "a brush on a glass block makes a glass canvas that keeps the glass and paints one side",
+      "for": [
+        "canvasglass",
+        "paint_brush"
+      ],
+      "level": 3,
+      "covers": [
+        "only made by replacing a glass block with a brush or stencil use (no recipe)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:glass",
+            "==1"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:16711680}]"
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:16711680}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "openblocks:canvasglass",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "paintedBlock\\W+minecraft:glass\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[^0-9-]*16777215[^0-9-]+16777215[^0-9-]+16711680[^0-9]"
+          ]
+        }
+      ]
     },
     {
-     "hold": "openblocks:paint_brush[custom_data={color:16711680}]"
+      "name": "a stencil use on a glass block makes a glass canvas that takes the stencil",
+      "for": [
+        "canvasglass",
+        "stencil"
+      ],
+      "level": 3,
+      "covers": [
+        "only made by replacing a glass block with a brush or stencil use (no recipe)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "hold": "openblocks:stencil[damage=2]"
+        },
+        {
+          "use": "openblocks:stencil[damage=2]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:canvasglass"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stencilsNorth\\W+size\\W+1[^0-9]"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "STRIPES"
+          ]
+        }
+      ]
     },
     {
-     "use": "openblocks:paint_brush[custom_data={color:16711680}]",
-     "on": [
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "wait": 5
-    },
-    {
-     "expect_blocks": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "openblocks:canvasglass",
-      "==1"
-     ]
-    },
-    {
-     "expect_data": [
-      0,
-      0,
-      0,
-      "paintedBlock\\W+minecraft:glass\\b"
-     ]
-    },
-    {
-     "expect_data": [
-      0,
-      0,
-      0,
-      "baseColors[^0-9-]*16777215[^0-9-]+16777215[^0-9-]+16711680[^0-9]"
-     ]
+      "name": "a glass canvas keeps layers and a squeegee clears its side [b]",
+      "for": [
+        "canvasglass",
+        "squeegee"
+      ],
+      "level": 3,
+      "covers": [
+        "same block entity and rules as the canvas (see canvas)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvasglass"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {stencilsNorth:{size:1,layer_0:{color:16777215,rotation:0b,stencil:\"BORDER\",hasStencilCover:1b}}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stencilsNorth\\W+size\\W+1[^0-9]"
+          ]
+        },
+        {
+          "hold": "openblocks:squeegee"
+        },
+        {
+          "use": "openblocks:squeegee",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stencilsNorth\\W+size\\W+0[^0-9]"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        }
+      ]
     }
-   ]
-  },
-  {
-   "name": "a stencil use on a glass block makes a glass canvas that takes the stencil",
-   "for": [
-    "canvasglass",
-    "stencil"
-   ],
-   "level": 3,
-   "covers": [
-    "only made by replacing a glass block with a brush or stencil use (no recipe)"
-   ],
-   "steps": [
-    {
-     "setblock": [
-      0,
-      0,
-      0,
-      "minecraft:glass"
-     ]
-    },
-    {
-     "hold": "openblocks:stencil[damage=2]"
-    },
-    {
-     "use": "openblocks:stencil[damage=2]",
-     "on": [
-      0,
-      0,
-      0
-     ]
-    },
-    {
-     "wait": 5
-    },
-    {
-     "expect_block": [
-      0,
-      0,
-      0,
-      "openblocks:canvasglass"
-     ]
-    },
-    {
-     "expect_data": [
-      0,
-      0,
-      0,
-      "stencilsNorth\\W+size\\W+1[^0-9]"
-     ]
-    },
-    {
-     "expect_data": [
-      0,
-      0,
-      0,
-      "STRIPES"
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }

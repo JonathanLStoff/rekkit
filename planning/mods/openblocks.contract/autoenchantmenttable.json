@@ -887,6 +887,417 @@
           }
         }
       ]
+    },
+    {
+      "name": "input from the chest on its input side with the input flag: the pickaxe moves in [b]",
+      "level": 3,
+      "covers": [
+        "three side sets (input, output, XP) and three auto flags with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputSides:32b,automaticSlots:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no side and no flag set: a chest beside the table keeps its pickaxe [b]",
+      "level": 3,
+      "covers": [
+        "three side sets (input, output, XP) and three auto flags with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "XP side with its flag fills 80 mB a tick, then the whole tank beside it [b]",
+      "level": 4,
+      "covers": [
+        "fills its tank from neighbours on the XP faces, 80 mB per tick"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:4000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpSides:32b,automaticSlots:4b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+(6[4-9]\\d|[7-8]\\d\\d|9[0-6]\\d)\\b"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+4000(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "XP side without the XP flag leaves the tank beside it alone [b]",
+      "level": 3,
+      "covers": [
+        "three side sets (input, output, XP) and three auto flags with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:4000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpSides:32b,automaticSlots:3b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount\\W+4000(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inventory kept across a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "saves the 2-slot inventory; tank, sides, flags and target level must be saved too"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "expect_slot": [
+            300,
+            "iron_pickaxe",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tank, sides, flags and target level kept across a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "saves the 2-slot inventory; tank, sides, flags and target level must be saved too"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {targetLevel:7,inputSides:32b,outputSides:16b,xpSides:8b,automaticSlots:7b,tank:{FluidName:\"xpjuice\",Amount:1234}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "targetLevel\\W+7(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "inputSides\\W+32(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "outputSides\\W+16(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "xpSides\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "automaticSlots\\W+7(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1234(?![0-9])"
+          ]
+        }
+      ]
     }
   ]
 }

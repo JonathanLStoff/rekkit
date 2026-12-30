@@ -814,6 +814,843 @@
           ]
         }
       ]
+    },
+    {
+      "name": "the pencil places a block in the block state of mode 0 (shape block, view normal) [b]",
+      "level": 1,
+      "covers": [
+        "registered with TileEntityImaginary and block item imaginary, TESR only (no block model), not opaque, hardness 0.3, cloth sound, place sound openblocks:crayon.place"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "shape[^a-z]+block"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "view[^a-z]+normal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "panel, half panel and stairs modes place their shapes; stairs face the player [b]",
+      "level": 1,
+      "covers": [
+        "block state shape (block, panel, half_panel, stairs), facing (stairs), view (normal, solid_only, ghost): 21 states"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:1b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:1b}]",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "shape[^a-z]+panel"
+          ]
+        },
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:2b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:2b}]",
+          "on": [
+            2,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "shape[^a-z]+half_panel"
+          ]
+        },
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:3b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:3b}]",
+          "on": [
+            3,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "shape[^a-z]+stairs"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "facing[^a-z]+south"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inverted block mode places an inverted block entity (IsInverted 1, Type 0 block) [b]",
+      "level": 1,
+      "covers": [
+        "block state shape (block, panel, half_panel, stairs), facing (stairs), view (normal, solid_only, ghost): 21 states"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:4b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:4b}]",
+          "on": [
+            -1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "IsInverted\\W+(1b|true)"
+          ]
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "Type\\W+0(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "eight sneak clicks wrap the mode back to block (the tooltip says Placement mode: Block) [b]",
+      "level": 3,
+      "covers": [
+        "eight modes with cost (block 1.0, panel 0.5, half 0.5, stairs 0.75; inverted 1.5, 1.0, 1.0, 1.25); sneak right click in the air cycles the mode"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Placement mode: Block"
+        }
+      ]
+    },
+    {
+      "name": "a stairs placement in survival costs 0.75 uses (10 to 9.25) [b]",
+      "level": 3,
+      "covers": [
+        "eight modes with cost (block 1.0, panel 0.5, half 0.5, stairs 0.75; inverted 1.5, 1.0, 1.0, 1.25); sneak right click in the air cycles the mode",
+        "placing needs uses >= cost; uses fall by cost outside creative; at 0 the stack goes to size 0"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:3b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:3b}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Uses\\W+9\\.25"
+        }
+      ]
+    },
+    {
+      "name": "a stack with less uses than the mode's cost places nothing (0.4 under a panel's 0.5), and 0.5 places the panel [b]",
+      "level": 3,
+      "covers": [
+        "placing needs uses >= cost; uses fall by cost outside creative; at 0 the stack goes to size 0"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:0.4f,Mode:1b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:0.4f,Mode:1b}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:0.5f,Mode:1b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:0.5f,Mode:1b}]",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "shape[^a-z]+panel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "creative placement keeps the uses at 10.0 [b]",
+      "level": 3,
+      "covers": [
+        "placing needs uses >= cost; uses fall by cost outside creative; at 0 the stack goes to size 0"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Uses\\W+10\\.0"
+        }
+      ]
+    },
+    {
+      "name": "a mode out of range (9) places as the block mode [b]",
+      "level": 3,
+      "covers": [
+        "Uses float, Mode 0 to 7, Color int: bad data clamped or ignored, never a crash"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:9b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:9b}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "shape[^a-z]+block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a crayon stores its colour in the block entity (red 11743532) [b]",
+      "level": 3,
+      "covers": [
+        "saved in the block entity only; bad data clamped or ignored"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b,Color:11743532}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b,Color:11743532}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Color\\W+11743532"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a crayon block is saved in the block entity and kept after a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "saved in the block entity only; bad data clamped or ignored"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:4b,Color:11743532}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:4b,Color:11743532}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Color\\W+11743532"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "IsInverted\\W+(1b|true)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "breaking an imaginary block drops nothing [b]",
+      "level": 3,
+      "covers": [
+        "no drops; middle-click pick is clone_item_stack (creative only)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "a pencil block stops a player without glasses (falls, lands at y 1) [b]",
+      "level": 4,
+      "covers": [
+        "a player sees, selects and walks into a block by the visibility rule (imaginary_visibility_rule); mobs and items pass through"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[1]"
+          ],
+          "expect": "1\\.0"
+        }
+      ]
+    },
+    {
+      "name": "crayon glasses of the crayon's colour make the crayon solid (lands at y 1) [b]",
+      "level": 4,
+      "covers": [
+        "a player sees, selects and walks into a block by the visibility rule (imaginary_visibility_rule); mobs and items pass through"
+      ],
+      "steps": [
+        {
+          "equip": "openblocks:crayon_glasses[custom_data={Color:2437522}]",
+          "slot": "head"
+        },
+        {
+          "hold": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b,Color:2437522}]"
+        },
+        {
+          "use": "openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b,Color:2437522}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[1]"
+          ],
+          "expect": "1\\.0"
+        }
+      ]
+    },
+    {
+      "name": "two crayons mixed in the crafter: one crayon whose Color is the average (127,0,127 = 8323199) with 1.8 uses; each input keeps a remainder of 9.0 uses [b]",
+      "level": 4,
+      "covers": [
+        "crafting remainder is a copy with uses - 1 (null at 0) through crafting_remainder"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:imaginary[custom_data={Color:16711680,Uses:10.0f}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:imaginary[custom_data={Color:255,Uses:10.0f}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:imaginary",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block 0 0 0 Items"
+          ],
+          "expect": "Uses[^a-z]+1\\.8"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block 0 0 0 Items"
+          ],
+          "expect": "Color[^a-z]+8323199"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block 0 1 0 Items[0]"
+          ],
+          "expect": "Uses[^a-z]+9\\.0"
+        }
+      ]
+    },
+    {
+      "name": "pencil glasses recipe leaves the pencil's remainder with uses 9.0 in the crafter [b]",
+      "level": 4,
+      "covers": [
+        "crafting remainder is a copy with uses - 1 (null at 0) through crafting_remainder"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:imaginary[custom_data={Uses:10.0f,Mode:0b}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:pencil_glasses",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:imaginary[custom_data={Uses:9.0f}]",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pencil with 1 use leaves no remainder (null at 0) [b]",
+      "level": 4,
+      "covers": [
+        "crafting remainder is a copy with uses - 1 (null at 0) through crafting_remainder"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:imaginary[custom_data={Uses:1.0f,Mode:0b}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:pencil_glasses",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:imaginary",
+            "==0"
+          ]
+        }
+      ]
     }
   ]
 }

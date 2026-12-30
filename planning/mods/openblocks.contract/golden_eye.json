@@ -10,128 +10,880 @@
     {
       "name": "the golden eye stacks to 1: two given eyes fill two slots",
       "level": 1,
-      "covers": ["registered, stack size 1, max damage 100 (durability bar shows the damage), creative tab OpenBlocks with two stacks: damage 0 and damage 100"],
+      "covers": [
+        "registered, stack size 1, max damage 100 (durability bar shows the damage), creative tab OpenBlocks with two stacks: damage 0 and damage 100"
+      ],
       "steps": [
-        {"give": "openblocks:golden_eye", "count": 2},
-        {"expect_slot": [0, "openblocks:golden_eye", "==1"]},
-        {"expect_slot": [1, "openblocks:golden_eye", "==1"]}
+        {
+          "give": "openblocks:golden_eye",
+          "count": 2
+        },
+        {
+          "expect_slot": [
+            0,
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        }
       ]
     },
     {
       "name": "the damage is the item's own and never goes under 0: an eye of damage 15 is not crafted with two pearls, with one it comes out at 5 with its Structure tag",
       "level": 2,
-      "covers": ["stored data: the Structure tag (the entry of the structure list it learned); the damage is the item's damage"],
+      "covers": [
+        "stored data: the Structure tag (the entry of the structure list it learned); the damage is the item's damage"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "minecraft:chest"]},
-        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with openblocks:golden_eye[damage=15,custom_data={Structure:\"#minecraft:village\"}] 1"], "at": [0, 1, 0]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:ender_pearl 1"], "at": [0, 1, 0]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:ender_pearl 1"], "at": [0, 1, 0]},
-        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
-        {"wait": 20},
-        {"expect_container": [0, 0, 0, "openblocks:golden_eye", "==0"]},
-        {"remove": [1, 1, 0]},
-        {"wait": 10},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:air"], "at": [0, 1, 0]},
-        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
-        {"wait": 20},
-        {"expect_container": [0, 0, 0, "openblocks:golden_eye", "==1"]},
-        {"ctl": ["command", "data get block {x} {y} {z} Items"], "at": [0, 0, 0], "expect": "(?<!max_)damage[^0-9]+5(?![0-9])"},
-        {"ctl": ["command", "data get block {x} {y} {z} Items"], "at": [0, 0, 0], "expect": "Structure[^a-z#]+#minecraft:village"}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:golden_eye[damage=15,custom_data={Structure:\"#minecraft:village\"}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:ender_pearl 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:ender_pearl 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<!max_)damage[^0-9]+5(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        }
       ]
     },
     {
       "name": "needs a village within 100 chunks and a stronghold: a sneak click learns nothing from a list with no structure here, then replaces the old tag with the nearest entry of the list",
       "level": 3,
-      "covers": ["sneak right click (server) learns the nearest structure of golden_eye.structures: one search per list entry, nearest by squared distance, replaces the tag; none found: nothing happens"],
+      "covers": [
+        "sneak right click (server) learns the nearest structure of golden_eye.structures: one search per list entry, nearest by squared distance, replaces the tag; none found: nothing happens"
+      ],
       "steps": [
-        {"state": "position.0", "save": "px"},
-        {"state": "position.1", "save": "py"},
-        {"state": "position.2", "save": "pz"},
-        {"command": "locate structure #minecraft:village", "save": {"name": "vx", "regex": "\\[(-?\\d+), ~"}},
-        {"command": "locate structure #minecraft:village", "save": {"name": "vz", "regex": "~, (-?\\d+)\\]"}},
-        {"command": "locate structure minecraft:stronghold", "save": {"name": "hx", "regex": "\\[(-?\\d+), ~"}},
-        {"command": "locate structure minecraft:stronghold", "save": {"name": "hz", "regex": "~, (-?\\d+)\\]"}},
-        {"settings": {"golden_eye.structures": ["minecraft:end_city"]}},
-        {"hold": "openblocks:golden_eye[damage=7,custom_data={Structure:\"minecraft:end_city\"}]"},
-        {"key": "shift", "action": "down"},
-        {"wait": 5},
-        {"use_item": true},
-        {"wait": 20},
-        {"key": "shift", "action": "up"},
-        {"wait": 5},
-        {"ctl": ["inventory"], "expect": "Structure[^a-z#]+minecraft:end_city"},
-        {"wait": 20},
-        {"settings": {"golden_eye.structures": ["minecraft:stronghold", "#minecraft:village"]}},
-        {"key": "shift", "action": "down"},
-        {"wait": 5},
-        {"use_item": true},
-        {"wait": 20},
-        {"key": "shift", "action": "up"},
-        {"wait": 5},
-        {"ctl": ["inventory"], "expect": "Structure[^a-z#]+(#minecraft:village|minecraft:stronghold)"},
-        {"ctl": ["inventory"], "expect": "(?<!max_)damage[^0-9]+7(?![0-9])"},
-        {"expect_item": ["openblocks:golden_eye", "==1"]},
-        {"command": "scoreboard objectives add eye_near dummy"},
-        {"command": "execute store success score @s eye_near if items entity @s weapon.mainhand openblocks:golden_eye[custom_data~{Structure:\"#minecraft:village\"}]"},
-        {"command": "scoreboard players get @s eye_near", "save": {"name": "v", "regex": "has (-?\\d+)"}},
-        {"command": "scoreboard objectives remove eye_near"},
-        {"expect_value": "($v - 0.5) * (sqrt(($hx - $px) * ($hx - $px) + ($hz - $pz) * ($hz - $pz)) - sqrt(($vx - $px) * ($vx - $px) + ($vz - $pz) * ($vz - $pz))) > 0"}
+        {
+          "state": "position.0",
+          "save": "px"
+        },
+        {
+          "state": "position.1",
+          "save": "py"
+        },
+        {
+          "state": "position.2",
+          "save": "pz"
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "vx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "vz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "hx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "hz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "settings": {
+            "golden_eye.structures": [
+              "minecraft:end_city"
+            ]
+          }
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=7,custom_data={Structure:\"minecraft:end_city\"}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+minecraft:end_city"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "settings": {
+            "golden_eye.structures": [
+              "minecraft:stronghold",
+              "#minecraft:village"
+            ]
+          }
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+(#minecraft:village|minecraft:stronghold)"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?<!max_)damage[^0-9]+7(?![0-9])"
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "command": "scoreboard objectives add eye_near dummy"
+        },
+        {
+          "command": "execute store success score @s eye_near if items entity @s weapon.mainhand openblocks:golden_eye[custom_data~{Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "command": "scoreboard players get @s eye_near",
+          "save": {
+            "name": "v",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "command": "scoreboard objectives remove eye_near"
+        },
+        {
+          "expect_value": "($v - 0.5) * (sqrt(($hx - $px) * ($hx - $px) + ($hz - $pz) * ($hz - $pz)) - sqrt(($vx - $px) * ($vx - $px) + ($vz - $pz) * ($vz - $pz))) > 0"
+        }
       ]
     },
     {
       "name": "needs a village within 100 chunks: no throw at damage 100, without a tag or for a structure that is not found; at damage 99 the eye leaves the hand and flies with damage 100",
       "level": 3,
-      "covers": ["right click without sneak (server): needs damage under 100 and a Structure tag; one search for the stored entry; found: damage +1 before the copy, the entity spawns with a copy of the stack, sound random.bow volume 0.5 pitch 0.4/(rand*0.4+0.8) at the player, hand stack set to size 0; not found: nothing happens"],
+      "covers": [
+        "right click without sneak (server): needs damage under 100 and a Structure tag; one search for the stored entry; found: damage +1 before the copy, the entity spawns with a copy of the stack, sound random.bow volume 0.5 pitch 0.4/(rand*0.4+0.8) at the player, hand stack set to size 0; not found: nothing happens"
+      ],
       "steps": [
-        {"command": "locate structure #minecraft:village", "save": {"name": "sx", "regex": "\\[(-?\\d+), ~"}},
-        {"command": "locate structure #minecraft:village", "save": {"name": "sz", "regex": "~, (-?\\d+)\\]"}},
-        {"command": "gamemode survival"},
-        {"hold": "openblocks:golden_eye[damage=100,custom_data={Structure:\"#minecraft:village\"}]"},
-        {"use_item": true},
-        {"wait": 25},
-        {"expect_item": ["openblocks:golden_eye", "==1"]},
-        {"expect_entity": ["openblocks:golden_eye", "==0"], "radius": 8},
-        {"command": "clear @s"},
-        {"hold": "openblocks:golden_eye"},
-        {"use_item": true},
-        {"wait": 25},
-        {"expect_item": ["openblocks:golden_eye", "==1"]},
-        {"expect_entity": ["openblocks:golden_eye", "==0"], "radius": 8},
-        {"command": "clear @s"},
-        {"hold": "openblocks:golden_eye[damage=5,custom_data={Structure:\"minecraft:end_city\"}]"},
-        {"use_item": true},
-        {"wait": 25},
-        {"expect_item": ["openblocks:golden_eye", "==1"]},
-        {"ctl": ["inventory"], "expect": "(?<!max_)damage[^0-9]+5(?![0-9])"},
-        {"expect_entity": ["openblocks:golden_eye", "==0"], "radius": 8},
-        {"command": "clear @s"},
-        {"hold": "openblocks:golden_eye[damage=99,custom_data={Structure:\"#minecraft:village\"}]"},
-        {"command": "tick freeze"},
-        {"use_item": true},
-        {"expect_item": ["openblocks:golden_eye", "==0"]},
-        {"expect_entity": ["openblocks:golden_eye", "==1"], "radius": 8},
-        {"ctl": ["command", "data get entity @e[type=openblocks:golden_eye,limit=1,sort=nearest] SpawningItem"], "expect": "damage[^0-9]+100(?![0-9])"},
-        {"ctl": ["command", "data get entity @e[type=openblocks:golden_eye,limit=1,sort=nearest] SpawningItem"], "expect": "Structure[^a-z#]+#minecraft:village"},
-        {"command": "tick unfreeze"},
-        {"wait": 80}
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=100,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:golden_eye"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=5,custom_data={Structure:\"minecraft:end_city\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?<!max_)damage[^0-9]+5(?![0-9])"
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=99,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:golden_eye,limit=1,sort=nearest] SpawningItem"
+          ],
+          "expect": "damage[^0-9]+100(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:golden_eye,limit=1,sort=nearest] SpawningItem"
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 80
+        }
       ]
     },
     {
       "name": "the recharge recipe: an eye of damage 100 with two ender pearls comes out at damage 80 with its Structure tag",
       "level": 4,
-      "covers": ["the recharge recipe (golden_eye_recharge_recipe) lowers the damage by 10 per pearl and keeps the Structure tag"],
+      "covers": [
+        "the recharge recipe (golden_eye_recharge_recipe) lowers the damage by 10 per pearl and keeps the Structure tag"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "minecraft:chest"]},
-        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with openblocks:golden_eye[damage=100,custom_data={Structure:\"#minecraft:village\"}] 1"], "at": [0, 1, 0]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:ender_pearl 1"], "at": [0, 1, 0]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:ender_pearl 1"], "at": [0, 1, 0]},
-        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
-        {"wait": 20},
-        {"expect_container": [0, 0, 0, "openblocks:golden_eye", "==1"]},
-        {"ctl": ["command", "data get block {x} {y} {z} Items"], "at": [0, 0, 0], "expect": "(?<!max_)damage[^0-9]+80(?![0-9])"},
-        {"ctl": ["command", "data get block {x} {y} {z} Items"], "at": [0, 0, 0], "expect": "Structure[^a-z#]+#minecraft:village"}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:golden_eye[damage=100,custom_data={Structure:\"#minecraft:village\"}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:ender_pearl 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:ender_pearl 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<!max_)damage[^0-9]+80(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks and a stronghold: with goldenEyeDebug a throw prints its structure and a learn prints every structure it found [b]",
+      "level": 3,
+      "covers": [
+        "eyeDebug (base's setting): a debug chat line with the structure and its position on learn and on a throw that found its structure"
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "hx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "hz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "settings": {
+            "debug.goldenEyeDebug": true,
+            "golden_eye.structures": [
+              "minecraft:stronghold",
+              "#minecraft:village"
+            ]
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=0,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "Debug: found structure #minecraft:village at \\(-?\\d+,-?\\d+,-?\\d+\\)"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "hold": "openblocks:golden_eye"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Debug: found structure minecraft:stronghold at \\(-?\\d+,-?\\d+,-?\\d+\\)"
+        }
+      ]
+    },
+    {
+      "name": "the player gets the eye's own stack back: a summoned eye with damage 37 ends and is picked up with its damage and Structure [b]",
+      "level": 4,
+      "covers": [
+        "the stack the entity keeps is the item the player gets back when the flight ends (see golden_eye entity)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:golden_eye",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{SpawningItem:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":37,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?<!max_)damage[^0-9]+37(?![0-9])"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "8 gold nuggets around one ender eye craft one eye that is still empty: damage 100 [b]",
+      "level": 5,
+      "covers": [
+        "a used-up eye (damage 100; shaped: 8 gold nuggets around one ender eye) crafts in the game, and a learned eye flies to its structure and drops back"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:ender_eye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<!max_)damage[^0-9]+100(?![0-9])"
+        }
       ]
     }
   ]

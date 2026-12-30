@@ -347,6 +347,495 @@
           "expect_value": "$back_y1 - $back_y0 >= 1"
         }
       ]
+    },
+    {
+      "name": "rope ladder breaks with no drop when the wall in front of it is removed [b]",
+      "level": 3,
+      "covers": [
+        "neighbour update breaks it when the cell in front is air and the block above is not a rope"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "rope ladder with a rope above it stays when the wall in front of it is removed [b]",
+      "level": 3,
+      "covers": [
+        "neighbour update breaks it when the cell in front is air and the block above is not a rope"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:ropeladder.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "openblocks:ropeladder.*facing[^a-z]+south"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a broken rope ladder drops one item, none in infinite mode [b]",
+      "level": 3,
+      "covers": [
+        "drops 1 item, 0 in infinite mode"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,distance=..6] Item.count"
+          ],
+          "expect": "\\b1(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=item,distance=..6]"
+        },
+        {
+          "settings": {
+            "ladder.infiniteMode": true
+          }
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "settings": {
+            "ladder.infiniteMode": false
+          }
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "breaking the top rope ladder of four drops the ropes below it down to the lowest cell above the floor [b]",
+      "level": 4,
+      "covers": [
+        "breaking drops the rope below as well, down the chain"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            3,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            "openblocks:ropeladder",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "placing a rope ladder on a wall with 3 in hand fills the column down to y 1; the stack keeps the last one [b]",
+      "level": 4,
+      "covers": [
+        "placing on a surface places more ropeladders down the column, one item each unless infinite mode; stops one cell above the world's lowest cell"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:ropeladder",
+          "count": 3
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:ropeladder",
+          "on": [
+            0,
+            2,
+            -1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            "openblocks:ropeladder",
+            "==2"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:ropeladder",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "infinite mode: a rope ladder column runs down to the first cell above the floor, six ropes from a wall at y 5 [b]",
+      "level": 4,
+      "covers": [
+        "placing on a surface places more ropeladders down the column, one item each unless infinite mode; stops one cell above the world's lowest cell"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "ladder.infiniteMode": true
+          }
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:ropeladder",
+          "count": 1
+        },
+        {
+          "tp": [
+            0,
+            5,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:ropeladder",
+          "on": [
+            0,
+            5,
+            -1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            5,
+            0,
+            "openblocks:ropeladder",
+            "==6"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "settings": {
+            "ladder.infiniteMode": false
+          }
+        }
+      ],
+      "area": [
+        6,
+        6,
+        9
+      ]
     }
   ]
 }

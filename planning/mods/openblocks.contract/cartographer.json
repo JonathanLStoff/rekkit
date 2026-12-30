@@ -8,7 +8,10 @@
   "use": "right-click in the air: spawns an EntityCartographer on the server (creative keeps the stack, else one is taken); the cartographer's NBT is the stack's tag (MapItem, Dimension). Sound: none in the original's use.",
   "entity_id": 705,
   "tracking_range": 64,
-  "size": [0.2, 0.2],
+  "size": [
+    0.2,
+    0.2
+  ],
   "attributes": [
     "L1: registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer",
     "L3: use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)",
@@ -23,116 +26,570 @@
     {
       "name": "cartographer item is registered and held",
       "level": 1,
-      "covers": ["registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer"],
+      "covers": [
+        "registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer"
+      ],
       "steps": [
-        {"hold": "openblocks:cartographer"},
-        {"ctl": ["inventory"], "expect": "cartographer"}
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "cartographer"
+        }
       ]
     },
     {
       "name": "a summoned cartographer is found by its entity id",
       "level": 1,
-      "covers": ["entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable"],
+      "covers": [
+        "entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable"
+      ],
       "steps": [
-        {"summon": "openblocks:cartographer", "at": [0, 1, 0]}, {"wait": 5},
-        {"expect_entity": ["openblocks:cartographer", "==1"], "radius": 6},
-        {"command": "kill @e[type=openblocks:cartographer]"}
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
       ]
     },
     {
       "name": "a cartographer used in the air spawns at the player's x plus 1, eye height and the same z",
       "level": 1,
-      "covers": ["spawn position: the player's x + 1.0, the player's eye height, z"],
+      "covers": [
+        "spawn position: the player's x + 1.0, the player's eye height, z"
+      ],
       "steps": [
-        {"state": "position.0", "save": "sx"},
-        {"state": "position.1", "save": "sy"},
-        {"state": "position.2", "save": "sz"},
-        {"hold": "openblocks:cartographer"},
-        {"use_item": true},
-        {"data": {"entity": "@e[type=openblocks:cartographer,limit=1]", "path": "Pos[0]"}, "save": "cx"},
-        {"data": {"entity": "@e[type=openblocks:cartographer,limit=1]", "path": "Pos[1]"}, "save": "cy"},
-        {"data": {"entity": "@e[type=openblocks:cartographer,limit=1]", "path": "Pos[2]"}, "save": "cz"},
-        {"expect_value": "($cx - $sx) > 0.9"},
-        {"expect_value": "($cx - $sx) < 1.1"},
-        {"expect_value": "($cy - $sy) > 1.5"},
-        {"expect_value": "($cy - $sy) < 1.7"},
-        {"expect_value": "($cz - $sz) > -0.1"},
-        {"expect_value": "($cz - $sz) < 0.1"},
-        {"command": "kill @e[type=openblocks:cartographer]"}
+        {
+          "state": "position.0",
+          "save": "sx"
+        },
+        {
+          "state": "position.1",
+          "save": "sy"
+        },
+        {
+          "state": "position.2",
+          "save": "sz"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:cartographer,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "cx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:cartographer,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "cy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:cartographer,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "expect_value": "($cx - $sx) > 0.9"
+        },
+        {
+          "expect_value": "($cx - $sx) < 1.1"
+        },
+        {
+          "expect_value": "($cy - $sy) > 1.5"
+        },
+        {
+          "expect_value": "($cy - $sy) < 1.7"
+        },
+        {
+          "expect_value": "($cz - $sz) > -0.1"
+        },
+        {
+          "expect_value": "($cz - $sz) < 0.1"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
       ]
     },
     {
       "name": "a sneaking click with a held height map gives it to a cartographer: any hit then drops the cartographer with the map inside",
       "level": 3,
-      "covers": ["any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"],
+      "covers": [
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"
+      ],
       "steps": [
-        {"summon": "openblocks:cartographer", "at": [0, 1, 0]}, {"wait": 5},
-        {"hold": "openblocks:height_map[damage=0]"},
-        {"key": "shift", "action": "down"}, {"wait": 5},
-        {"interact_entity": "openblocks:cartographer", "keep": true}, {"wait": 5},
-        {"key": "shift", "action": "up"}, {"wait": 5},
-        {"expect_item": ["openblocks:height_map", "==0"]},
-        {"attack": "openblocks:cartographer"}, {"wait": 5},
-        {"expect_entity": ["openblocks:cartographer", "==0"], "radius": 6},
-        {"expect_entity": ["minecraft:item", ">=1"], "radius": 3},
-        {"ctl": ["command", "data get entity @e[type=item,nbt={Item:{id:\"openblocks:cartographer\"}},limit=1]"], "expect": "height_map"},
-        {"command": "kill @e[type=item,distance=..6]"}
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:height_map[damage=0]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "openblocks:cartographer",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "attack": "openblocks:cartographer"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,nbt={Item:{id:\"openblocks:cartographer\"}},limit=1]"
+          ],
+          "expect": "height_map"
+        },
+        {
+          "command": "kill @e[type=item,distance=..6]"
+        }
       ]
     },
     {
       "name": "a held height map is not taken without sneaking",
       "level": 3,
-      "covers": ["interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"],
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+      ],
       "steps": [
-        {"summon": "openblocks:cartographer", "at": [0, 1, 0]}, {"wait": 5},
-        {"hold": "openblocks:height_map[damage=0]"},
-        {"interact_entity": "openblocks:cartographer", "keep": true}, {"wait": 5},
-        {"expect_item": ["openblocks:height_map", "==1"]},
-        {"command": "kill @e[type=openblocks:cartographer]"}
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:height_map[damage=0]"
+        },
+        {
+          "interact_entity": "openblocks:cartographer",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
       ]
     },
     {
       "name": "an empty hand sneaking at a cartographer that holds a map takes the map back",
       "level": 3,
-      "covers": ["interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"],
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+      ],
       "steps": [
-        {"summon": "openblocks:cartographer", "at": [0, 1, 0]}, {"wait": 5},
-        {"hold": "openblocks:height_map[damage=0]"},
-        {"key": "shift", "action": "down"}, {"wait": 5},
-        {"interact_entity": "openblocks:cartographer", "keep": true}, {"wait": 5},
-        {"key": "shift", "action": "up"}, {"wait": 5},
-        {"expect_item": ["openblocks:height_map", "==0"]},
-        {"key": "shift", "action": "down"}, {"wait": 5},
-        {"interact_entity": "openblocks:cartographer"}, {"wait": 5},
-        {"key": "shift", "action": "up"}, {"wait": 5},
-        {"expect_item": ["openblocks:height_map", "==1"]},
-        {"command": "kill @e[type=openblocks:cartographer]"}
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:height_map[damage=0]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "openblocks:cartographer",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "openblocks:cartographer"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
       ]
     },
     {
       "name": "shapeless crafting of an assistant base and an ender eye makes one cartographer",
       "level": 4,
-      "covers": ["recipe: assistant_base plus minecraft:ender_eye, shapeless, result one cartographer"],
+      "covers": [
+        "recipe: assistant_base plus minecraft:ender_eye, shapeless, result one cartographer"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "minecraft:chest"]},
-        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with openblocks:assistant_base 1"], "at": [0, 1, 0]},
-        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:ender_eye 1"], "at": [0, 1, 0]},
-        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
-        {"expect_container": [0, 0, 0, "openblocks:cartographer", "==1"]}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:assistant_base 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:ender_eye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:cartographer",
+            "==1"
+          ]
+        }
       ]
     },
     {
       "name": "a summoned cartographer is drawn and still there after its chunk reloads",
       "level": 5,
-      "covers": ["renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)"],
+      "covers": [
+        "renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)"
+      ],
       "steps": [
-        {"photo": "empty"},
-        {"summon": "openblocks:cartographer", "at": [0, 1, 0]}, {"wait": 5},
-        {"expect_photo": {"name": "cartographer", "diff_from": "empty"}},
-        {"reload_chunk": true},
-        {"expect_entity": ["openblocks:cartographer", ">=1"], "radius": 6},
-        {"command": "kill @e[type=openblocks:cartographer]"}
+        {
+          "photo": "empty"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "cartographer",
+            "diff_from": "empty"
+          }
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "two cartographers given at once are two stacks of 1: max stack 1 [b]",
+      "level": 1,
+      "covers": [
+        "registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer"
+      ],
+      "steps": [
+        {
+          "command": "give @s openblocks:cartographer 2"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"count\"\\W+1\\b"
+        }
+      ]
+    },
+    {
+      "name": "a cartographer used in the air in survival is spawned as an entity and the one item is taken [b]",
+      "level": 3,
+      "covers": [
+        "use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "a cartographer used in the air in creative is spawned and the stack is kept [b]",
+      "level": 3,
+      "covers": [
+        "use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "a hit on the cartographer kills it and drops one cartographer item at its place [b]",
+      "level": 2,
+      "covers": [
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "openblocks:cartographer"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,nbt={Item:{id:\"openblocks:cartographer\"}},limit=1]"
+          ],
+          "expect": "openblocks:cartographer"
+        },
+        {
+          "command": "kill @e[type=item,distance=..6]"
+        }
       ]
     }
   ]

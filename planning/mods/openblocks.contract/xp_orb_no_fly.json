@@ -144,6 +144,65 @@
           "radius": 1.5
         }
       ]
+    },
+    {
+      "name": "a player standing on an orb of value 50 takes it: level 4 and 10 points into it [b]",
+      "level": 4,
+      "area": [
+        30,
+        6
+      ],
+      "covers": [
+        "a player touching it takes its value after the pickup delay (vanilla pickup)"
+      ],
+      "steps": [
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1
+          ]
+        },
+        {
+          "summon": "openblocks:xp_orb_no_fly",
+          "at": [
+            3,
+            0,
+            -1
+          ],
+          "nbt": "{Value:50s}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:xp_orb_no_fly",
+            "==0"
+          ],
+          "radius": 2
+        },
+        {
+          "command": "experience query @s levels",
+          "save": "lv"
+        },
+        {
+          "command": "experience query @s points",
+          "save": "pt"
+        },
+        {
+          "expect_value": "$lv == 4"
+        },
+        {
+          "expect_value": "$pt == 10"
+        }
+      ]
     }
   ]
 }

@@ -720,6 +720,321 @@
           "expect": "passed"
         }
       ]
+    },
+    {
+      "name": "lifted stone is drawn as a block in the magnet, not on the ground [b]",
+      "level": 1,
+      "for": [
+        "mounted_block",
+        "crane_control",
+        "crane_backpack"
+      ],
+      "covers": [
+        "drawn as an item-style cube of its carried block state at (x, y + 0.5, z), full brightness, terrain atlas; a half chest is drawn as a single chest"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "stone"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "carried"
+        },
+        {
+          "expect_photo": {
+            "name": "carried",
+            "diff_from": "stone",
+            "min_changed": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "lifted chest is released by the control's click into its own cell with its apples, none doubled [b]",
+      "level": 4,
+      "for": [
+        "mounted_block",
+        "crane_control",
+        "crane_backpack"
+      ],
+      "covers": [
+        "taking it out of the world reads the state and the block entity's data, removes the block without side effects (no content drop), once; a failed spawn puts the block back; nothing is lost or doubled, the items are counted before, during and after (answer 7)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air[^a-z]"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "lifted stone is placed once after a death [b]",
+      "level": 4,
+      "for": [
+        "mounted_block",
+        "crane_control",
+        "crane_backpack"
+      ],
+      "covers": [
+        "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            2,
+            2,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "lifted stone is placed once after a relog [b]",
+      "level": 4,
+      "for": [
+        "mounted_block",
+        "crane_control",
+        "crane_backpack"
+      ],
+      "covers": [
+        "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            2,
+            2,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
     }
   ]
 }

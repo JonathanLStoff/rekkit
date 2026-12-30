@@ -10,23 +10,25 @@
     {
       "name": "tasty clay is registered and can be eaten at full hunger",
       "level": 1,
-      "covers": ["registered, food 1 with saturation 0.1, not wolf food, always edible, texture yum_yum"],
+      "covers": [
+        "registered, food 1 with saturation 0.1, not wolf food, always edible, texture yum_yum"
+      ],
       "steps": [
-        {"hold": "openblocks:tasty_clay"},
-        {"use_item": 2},
-        {"wait": 5},
-        {"expect_item": ["openblocks:tasty_clay", "==0"]}
-      ]
-    },
-    {
-      "name": "right-clicking tasty clay eats it up",
-      "level": 2,
-      "covers": [],
-      "steps": [
-        {"hold": "openblocks:tasty_clay"},
-        {"use_item": 2},
-        {"wait": 5},
-        {"expect_item": ["openblocks:tasty_clay", "==0"]}
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:tasty_clay",
+            "==0"
+          ]
+        }
       ]
     },
     {
@@ -34,16 +36,235 @@
       "level": 3,
       "covers": [],
       "steps": [
-        {"hold": "openblocks:tasty_clay"},
-        {"use_item": 2},
-        {"wait": 5},
-        {"hold": "openblocks:tasty_clay"},
-        {"use_item": 2},
-        {"wait": 5},
-        {"expect_item": ["openblocks:tasty_clay", "==0"]},
-        {"command": "kill @s"},
-        {"wait": 20},
-        {"expect_entity": ["minecraft:item", "==2"], "radius": 6}
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:tasty_clay",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==2"
+          ],
+          "radius": 6
+        }
+      ]
+    },
+    {
+      "name": "eating one tasty clay adds exactly one brick to the player's count [b]",
+      "level": 3,
+      "covers": [
+        "eaten, the player's brick count goes up by one"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "command": "data get entity @s",
+          "save": {
+            "name": "bricks_before",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "data get entity @s",
+          "save": {
+            "name": "bricks_after",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$bricks_after == $bricks_before + 1"
+        }
+      ]
+    },
+    {
+      "name": "clay ball, milk bucket and brown dye craft two tasty clay, kept after a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "recipe shapeless clay_ball + milk_bucket + brown dye, yields 2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:brown_dye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:tasty_clay",
+            "==2"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:tasty_clay",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clay ball and milk bucket alone craft no tasty clay [b]",
+      "level": 2,
+      "covers": [
+        "recipe shapeless clay_ball + milk_bucket + brown dye, yields 2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:tasty_clay",
+            "==0"
+          ]
+        }
       ]
     }
   ]

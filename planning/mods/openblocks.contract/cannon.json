@@ -496,6 +496,482 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a cannon with no stack in any neighbour fires nothing, and fires within 20 ticks once a stack appears [b]",
+      "for": [
+        "cannon"
+      ],
+      "level": 3,
+      "covers": [
+        "with no stack found, nothing happens; no own storage; no energy, no fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 100
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "default aim: a shot flies south along pitch 45, yaw 0 and speed 1.4 and lands about 49 blocks away [b]",
+      "for": [
+        "cannon",
+        "entity_item_projectile"
+      ],
+      "level": 4,
+      "covers": [
+        "fires an EntityItemProjectile (entity_item_projectile) at block centre (+0.5, +0.5, +0.5) with pickup delay 20 and the motion from pitch, yaw and speed",
+        "state: pitch starts 45.0, yaw 0.0, speed 1.4; pitch eases 1/20 of the gap per tick, speed eases 1/20, yaw turns 3 degrees a tick and snaps when within 3"
+      ],
+      "area": [
+        6,
+        60
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 40
+        }
+      ]
+    },
+    {
+      "name": "a shot aimed at a stone block 8 blocks south lands beyond it, about 9 to 10 blocks south of the cannon [b]",
+      "for": [
+        "cannon",
+        "entity_item_projectile"
+      ],
+      "level": 3,
+      "covers": [
+        "pointing: the pointer item (base's) calls onPointingStart and onPointingEnd; the end sets the target: the lob scale is 5 + horizontal + 4 x vertical distance clamped to 20..75; pitch, yaw and speed come from the trajectory"
+      ],
+      "area": [
+        6,
+        14
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            8,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:pointer"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:pointer",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:pointer",
+          "on": [
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 9
+        }
+      ]
+    },
+    {
+      "name": "a target more than 128 blocks away is refused: the next shot keeps the default aim and lands about 49 blocks away [b]",
+      "for": [
+        "cannon"
+      ],
+      "level": 3,
+      "covers": [
+        "targets more than 128 blocks from the cannon are refused (the target stays as it was)"
+      ],
+      "area": [
+        6,
+        140
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            130,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:pointer"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:pointer",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Selected cannon for targeting"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            126
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:pointer",
+          "on": [
+            0,
+            0,
+            130
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Pointed cannon at -?\\d+, -?\\d+, -?\\d+"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 40
+        }
+      ]
+    },
+    {
+      "name": "the aim line is drawn in the picture only while the player holds the pointer [b]",
+      "for": [
+        "cannon"
+      ],
+      "level": 3,
+      "covers": [
+        "render range 32 blocks beyond its own box; the aim line (200 points, gravity 0.04 a tick) draws only while the player holds the pointer"
+      ],
+      "area": [
+        6,
+        60
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -10
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "hold": "openblocks:pointer"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "pointed"
+        },
+        {
+          "expect_photo": {
+            "name": "pointed",
+            "diff_from": "bare",
+            "region": [
+              0,
+              0,
+              1,
+              0.6
+            ],
+            "min_changed": 150
+          }
+        }
+      ]
     }
   ]
 }

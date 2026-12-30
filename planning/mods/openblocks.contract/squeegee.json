@@ -341,6 +341,108 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a squeegee on a canvas side with no stencil turns that side's colour white and drops nothing: the other five colours stay [b]",
+      "level": 2,
+      "covers": [
+        "use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {baseColors:[I;16711680,65280,255,16776960,65535,16711935]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:squeegee"
+        },
+        {
+          "use": "openblocks:squeegee",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "baseColors[\\s\\S]*16711680\\W+65280\\W+16777215\\W+16776960\\W+65535\\W+16711935"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "a squeegee on an oak stairs block does nothing: the stairs keep their facing and the squeegee stays [b]",
+      "level": 3,
+      "covers": [
+        "use on any other block does nothing (default behaviour)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_stairs[facing=north]"
+          ]
+        },
+        {
+          "hold": "openblocks:squeegee"
+        },
+        {
+          "use": "openblocks:squeegee",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:squeegee",
+            "==1"
+          ]
+        }
+      ]
     }
   ]
 }

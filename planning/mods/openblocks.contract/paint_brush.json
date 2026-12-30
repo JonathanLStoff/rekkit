@@ -70,6 +70,40 @@
       ]
     },
     {
+      "name": "a right click with a blue brush paints the canvas it points at",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[^]]*[^0-9]255(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
       "name": "plain brush does nothing on a canvas and keeps no damage; a coloured brush paints it",
       "for": [
         "paint_brush",
@@ -313,6 +347,366 @@
         },
         {
           "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "coloured paint brush on a stone block leaves the stone alone [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 3,
+      "covers": [
+        "use on a canvas side (sneak: all six sides) applies the colour through the canvas; use on another block recolours it to the nearest of the 16 colours (tolerance 16), or to nothing when none is near"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "baseColors[^]]*255"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "creative players are not charged; in survival a break with the brush breaks stone as a bare hand does [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 3,
+      "covers": [
+        "creative players are not charged; breaking a block with the brush is as bare-handed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "damage[^0-9]+0\\b"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,distance=..3] Item"
+          ],
+          "expect": "cobblestone"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "paint brush is crafted from white wool and two sticks in the shape w / _s_ / __s [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 4,
+      "covers": [
+        "crafted from wool and wooden rods (w / s), and 16 shapeless recipes: any brush plus one dye of a colour gives that colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paint_brush",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plain paint brush and a cyan dye craft a brush of that colour [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 4,
+      "covers": [
+        "crafted from wool and wooden rods (w / s), and 16 shapeless recipes: any brush plus one dye of a colour gives that colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paint_brush 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cyan_dye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paint_brush",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "optional chest loot gives no paint brush while paintBrushLoot is off [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 4,
+      "covers": [
+        "optional loot in four chests, off by default (paintBrushLoot)"
+      ],
+      "steps": [
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "expect_item": [
+            "openblocks:paint_brush",
+            "==0"
+          ]
         }
       ]
     }

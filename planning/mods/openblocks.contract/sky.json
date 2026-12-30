@@ -414,6 +414,293 @@
           "expect_photo": "sky_open_air"
         }
       ]
+    },
+    {
+      "name": "normal and inverted sky items place their variant (normal: inverted false; item data inverted:1: inverted true) [b]",
+      "level": 1,
+      "covers": [
+        "registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:sky"
+        },
+        {
+          "use": "openblocks:sky",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "inverted[^a-z]+false"
+          ]
+        },
+        {
+          "hold": "openblocks:sky[custom_data={inverted:1}]"
+        },
+        {
+          "use": "openblocks:sky[custom_data={inverted:1}]",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "inverted[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a redstone block turns a normal sky active after a tick, and off again [b]",
+      "level": 4,
+      "covers": [
+        "a redstone signal to the block flips it: a neighbour update schedules a tick one tick later, the tick writes the powered bit; the state follows the signal"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sky[inverted=false,powered=false]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+false"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flip recipe: normal sky and a redstone torch make an inverted sky [b]",
+      "level": 3,
+      "covers": [
+        "recipe: normal and inverted flip with a redstone torch (shapeless, both ways)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone_torch 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sky[custom_data={inverted:1}]",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flip recipe: inverted sky and a redstone torch make a normal sky [b]",
+      "level": 3,
+      "covers": [
+        "recipe: normal and inverted flip with a redstone torch (shapeless, both ways)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky[custom_data={inverted:1}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone_torch 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sky",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inverted sky in hand shows the Inverted tooltip [b]",
+      "level": 3,
+      "covers": [
+        "material iron; inverted items show the tooltip for inverted"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:sky[custom_data={inverted:1}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Inverted"
+        }
+      ]
     }
   ]
 }

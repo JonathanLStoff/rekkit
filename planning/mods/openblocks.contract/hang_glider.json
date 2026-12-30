@@ -454,6 +454,133 @@
           "radius": 3
         }
       ]
+    },
+    {
+      "name": "sneaking in the glider dives with the sneak numbers: 20 ticks move the player more than 6 blocks forward [b]",
+      "for": [
+        "hangglider",
+        "hang_glider"
+      ],
+      "level": 4,
+      "covers": [
+        "the flight (feature glider_flight) moves the player: vertical and forward numbers on the owner's client and the server copy"
+      ],
+      "steps": [
+        {
+          "command": "time set 18000"
+        },
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "tp": [
+            0,
+            30,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.2",
+          "save": "sz0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.2",
+          "save": "sz1"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_value": "$sz1 - $sz0 > 6"
+        }
+      ]
+    },
+    {
+      "name": "the glider is removed when its owner dies [b]",
+      "for": [
+        "hangglider",
+        "hang_glider"
+      ],
+      "level": 3,
+      "covers": [
+        "removed when invalid (not held, other dimension, player dead, toggled off by the item, or entity dead); the player's record is cleared on removal"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule keep_inventory true"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=openblocks:hang_glider]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "gamerule immediate_respawn false"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
     }
   ]
 }

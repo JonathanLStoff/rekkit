@@ -458,6 +458,273 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a new epic eraser: stack size 1, max damage 15 and the glint [b]",
+      "level": 1,
+      "covers": [
+        "registered, stack size 1, max damage 15 (durability bar), glint, creative tab OpenBlocks, texture epic_eraser"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:epic_eraser"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "max_stack_size[^0-9]+1\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "max_damage[^0-9]+15\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "enchantment_glint_override[^a-z]+true"
+        }
+      ]
+    },
+    {
+      "name": "an eraser of damage 13 comes back from a craft with damage 14 [b]",
+      "level": 3,
+      "covers": [
+        "container copy with damage + 1 while damage < 14: fifteen crafts in all"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:epic_eraser[damage=13] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:paper[lore=[\"x\"]] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "damage[^a-z]+14(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "an eraser of damage 14 is used up by a craft: no eraser is left in the crafter [b]",
+      "level": 3,
+      "covers": [
+        "container copy with damage + 1 while damage < 14: fifteen crafts in all"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:epic_eraser[damage=14] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:paper[lore=[\"x\"]] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:epic_eraser",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an eraser and a lore item: the copy has lost its lore and keeps its other data (custom_data keep 1) [b]",
+      "level": 4,
+      "covers": [
+        "recipe: lapis, slimeball and white wool, shapeless (epic_eraser_recipe); removes Lore and SillyLore from an item (EpicEraserRecipe)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:epic_eraser 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:paper[lore=[\"x\"],custom_data={keep:1}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items[0].components"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\\{\\W{0,4}minecraft:custom_data\\W+keep\\W+1\\s*\\}\\s*\\}"
+        }
+      ]
     }
   ]
 }

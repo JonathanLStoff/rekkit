@@ -366,6 +366,289 @@
           ]
         }
       ]
+    },
+    {
+      "name": "registered: a projector given and placed on the stone floor is inactive (active=false, no map id) [b]",
+      "level": 1,
+      "covers": [
+        "registered as projector, iron material, creative tab tabOpenBlocks, half-height block (box 0,0,0 to 1,0.5,1), not opaque, not a cube, custom render in passes 0 and 1"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:projector"
+        },
+        {
+          "use": "openblocks:projector",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the active bit follows the map id: an empty map put in the slot is upgraded to a height map, the block turns active=true and mapId is 0 or more [b]",
+      "level": 3,
+      "covers": [
+        "meta bit 0 is active (the tile entity's map id is 0 or more); no other meta bits, the rotation is not in the meta"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "openblocks:empty_map",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "mapId[^-0-9]*[0-9]"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the slot of the screen takes an empty map held in the hand: the click upgrades it and the block turns active [b]",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:empty_map"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "redstone power next to the projector changes nothing: it stays active=false [b]",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the left rotate button (7, 130) turns the projector from rotation 0 to 3 (the wrap of -1 & 3) [b]",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "click_at": [
+            13,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "rotation[^-0-9]*3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the right rotate button (152, 130) turns the projector from rotation 0 to 1 [b]",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "click_at": [
+            158,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "rotation[^-0-9]*1"
+          ]
+        }
+      ]
     }
   ]
 }

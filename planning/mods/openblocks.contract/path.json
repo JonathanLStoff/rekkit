@@ -137,6 +137,126 @@
           "expect_value": "$z_1 - $z_0 > 1.5"
         }
       ]
+    },
+    {
+      "name": "path drops itself when the block below it is removed [b]",
+      "level": 3,
+      "covers": [
+        "neighbour update: drops and removes itself when the block below stops being side-solid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:path"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:path"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "a field of nine paths is drawn as scattered boxes, not as a floor of cubes [b]",
+      "level": 3,
+      "covers": [
+        "drawing: up to 10 non-overlapping sub-boxes per block seeded from its position; baked as model variants picked by position (not a plain cube or a single box)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            3,
+            -4
+          ]
+        },
+        {
+          "look": [
+            0,
+            35
+          ]
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "command": "fill 0 0 0 2 0 2 openblocks:path"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            2,
+            "openblocks:path",
+            "==9"
+          ]
+        },
+        {
+          "photo": "paths"
+        },
+        {
+          "expect_photo": {
+            "name": "paths",
+            "diff_from": "bare",
+            "min_changed": 300
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "paths",
+            "min_colors": 8
+          }
+        }
+      ]
     }
   ]
 }

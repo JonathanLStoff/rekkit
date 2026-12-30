@@ -745,6 +745,186 @@
           "expect": "elevator_rotating[^}]*damage\\W+0(?![0-9])"
         }
       ]
+    },
+    {
+      "name": "a rotating elevator with no dye has the colour BLACK in its tile entity [b]",
+      "level": 3,
+      "covers": [
+        "colour stored in the tile entity (SyncableEnum ColorMeta, default BLACK), set from the placed stack's metadata (WHITE for metadata 0)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator_rotating[facing=south]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block 0 0 0"
+          ],
+          "expect": "(?i)color\\W+black"
+        }
+      ]
+    },
+    {
+      "name": "a stack of metadata 0 placed on the floor gives a WHITE rotating elevator [b]",
+      "level": 3,
+      "covers": [
+        "colour stored in the tile entity (SyncableEnum ColorMeta, default BLACK), set from the placed stack's metadata (WHITE for metadata 0)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:elevator_rotating[damage=0]"
+        },
+        {
+          "use": "openblocks:elevator_rotating[damage=0]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block 0 0 0"
+          ],
+          "expect": "(?i)color\\W+white"
+        }
+      ]
+    },
+    {
+      "name": "two black rotating elevators stacked 4 apart teleport the player up [b]",
+      "level": 4,
+      "covers": [
+        "is a teleport source and target for an elevator of the same colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator_rotating[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:elevator_rotating[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "5\\.[01]\\d*d"
+        }
+      ]
+    },
+    {
+      "name": "a white plain elevator jumps up to a white rotating elevator 4 blocks above [b]",
+      "level": 4,
+      "covers": [
+        "is a teleport source and target for an elevator of the same colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:elevator_rotating[facing=south]"
+          ]
+        },
+        {
+          "use": "minecraft:white_dye",
+          "on": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "5\\.[01]\\d*d"
+        }
+      ]
     }
   ]
 }

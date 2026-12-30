@@ -394,6 +394,110 @@
           "expect": "max_stack_size[^0-9]+1\\b"
         }
       ]
+    },
+    {
+      "name": "paint can drops the item with its colour and amount when broken [b]",
+      "for": [
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "colour and amount are kept on the item (one id, colour and amount as item components); the placed block drops that item"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,amount:20}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,distance=..3] Item"
+          ],
+          "expect": "paintcan[\\s\\S]*color[^0-9]+255[\\s\\S]*amount[^0-9]+20(?![0-9])"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "paint can keeps its colour and amount through a chunk reload [b]",
+      "for": [
+        "paintcan"
+      ],
+      "level": 5,
+      "covers": [
+        "colour and amount are kept on the item (one id, colour and amount as item components); the placed block drops that item"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,amount:12}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "amount\\W+12(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "color\\W+255(?![0-9])"
+          ]
+        }
+      ]
     }
   ]
 }
