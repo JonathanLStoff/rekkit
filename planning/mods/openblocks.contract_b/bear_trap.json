@@ -30,56 +30,268 @@
     {
       "name": "a spider on the trap makes the comparator read 3",
       "level": 3,
-      "covers": ["comparator output 1 + the trapped mob's creature attribute ordinal, 0 when empty; no redstone power out"],
+      "covers": [
+        "comparator output 1 + the trapped mob's creature attribute ordinal, 0 when empty; no redstone power out"
+      ],
       "steps": [
-        {"command": "difficulty easy"},
-        {"setblock": [0, 0, 0, "minecraft:stone"]},
-        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
-        {"setblock": [1, 0, 0, "minecraft:stone"]},
-        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
-        {"setblock": [2, 0, 0, "minecraft:stone"]},
-        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
-        {"wait": 20},
-        {"summon": [0, 2, 0, "minecraft:spider"]},
-        {"wait": 40},
-        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+3\\b"]}
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bear_trap[axis=z]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:comparator[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "summon": [
+            0,
+            2,
+            0,
+            "minecraft:spider"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+3\\b"
+          ]
+        }
       ]
     },
     {
       "name": "an armor stand inside the trap does not close it",
       "level": 3,
-      "covers": ["a mob (EntityCreature only) that walks onto it, while unlocked, shut and past 15 ticks since its block entity was made (placed or loaded; opening it does not reset them), closes it on its UUID: sound openblocks:beartrap.close 0.5"],
+      "covers": [
+        "a mob (EntityCreature only) that walks onto it, while unlocked, shut and past 15 ticks since its block entity was made (placed or loaded; opening it does not reset them), closes it on its UUID: sound openblocks:beartrap.close 0.5"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "minecraft:stone"]},
-        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
-        {"setblock": [1, 0, 0, "minecraft:stone"]},
-        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
-        {"setblock": [2, 0, 0, "minecraft:stone"]},
-        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
-        {"wait": 20},
-        {"summon": [0, 1, 0, "minecraft:armor_stand"]},
-        {"wait": 60},
-        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bear_trap[axis=z]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:comparator[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "summon": [
+            0,
+            1,
+            0,
+            "minecraft:armor_stand"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        }
       ]
     },
     {
       "name": "a shut trap holds a cow at the block centre",
       "level": 3,
-      "covers": ["while shut, the mob is pinned to the block centre with zero velocity and fall distance every server tick; a dead or unloaded mob opens the trap"],
+      "covers": [
+        "while shut, the mob is pinned to the block centre with zero velocity and fall distance every server tick; a dead or unloaded mob opens the trap"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "minecraft:stone"]},
-        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
-        {"setblock": [1, 0, 0, "minecraft:stone"]},
-        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
-        {"setblock": [2, 0, 0, "minecraft:stone"]},
-        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
-        {"wait": 20},
-        {"summon": [0, 2, 0, "minecraft:cow"]},
-        {"wait": 60},
-        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+1\\b"]},
-        {"ctl": ["command", "execute if entity @e[type=minecraft:cow,x=0.5,y=1,z=0.5,distance=..0.05]"], "expect": "success"},
-        {"wait": 40},
-        {"ctl": ["command", "execute if entity @e[type=minecraft:cow,x=0.5,y=1,z=0.5,distance=..0.05]"], "expect": "success"}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bear_trap[axis=z]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:comparator[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "summon": [
+            0,
+            2,
+            0,
+            "minecraft:cow"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+1\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~.5 ~ ~.5 if entity @e[type=minecraft:cow,distance=..0.05]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~.5 ~ ~.5 if entity @e[type=minecraft:cow,distance=..0.05]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        }
       ]
     }
   ]

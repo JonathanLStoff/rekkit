@@ -4,78 +4,349 @@
   "java": "BlockRopeLadder (extends OpenBlock; ctor: Material.field_151594_q, hardness 0.4 (func_149711_c), Block.soundTypeLadder, FOUR_DIRECTIONS, SURFACE placement; not opaque (func_149662_c false); isLadder always true). Drawn by BlockRopeLadderRenderer.renderWorldBlock as one double-sided quad, not a cube: 1/64 thick (RENDER_THICKNESS 0.015625) on the north plane of its cell, side-0 icon. Default state meta 0 = XP_YP, whose north() is NORTH, so the quad and the slab sit at z 0..1/64. Collision func_149743_a: a slab 1/16 thick on the same plane; a living entity collides only when BlockUtils.get2dOrientation(entity) equals the rope's north(), any other entity always collides. Selection box func_149633_g and func_149719_a: 1/64 thick. Drop func_149745_a: 1, or 0 in infinite mode (setting ladder.infiniteMode). afterBlockPlaced (BlockRopeLadder.java:132-146): after the placed block, y-- and stop unless y > the world's lowest cell (decision 9: the original stops at y <= 0, the port at y <= min_y) and the stack holds more than 1 (unless infinite) and the cell is air; each one takes one item unless infinite. breakBlock func_149749_a: when the cell below is this block, drops it and removes it, chaining down (decision 9). Neighbour update func_149695_a: when the cell in front (north()) is air and the cell above is not this block, removes itself with no drop (the Java calls setBlock air only).",
   "use": "right-click a face of a block: placed on that face, facing the player; on a surface it also places more rope ladders down the column, one item each unless infinite mode",
   "hardness": 0.4,
-  "shape": [0, 0, 0, 16, 16, 0.25],
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    0.25
+  ],
   "facing": "horizontal",
-  "faces": {"all": "openblocks/textures/blocks/ropeladder.png"},
+  "faces": {
+    "all": "openblocks/textures/blocks/ropeladder.png"
+  },
   "gui": null,
   "energy": null,
   "scenarios": [
-    {"name": "rope ladder placed on a wall's south face faces the player, and on a wall's north face faces north", "level": 1,
-     "covers": ["registered, placeable on a surface in four directions"],
-     "steps": [
-       {"setblock": [0, 0, -1, "minecraft:stone"]},
-       {"give": "openblocks:ropeladder", "count": 1},
-       {"tp": [0, 0, 2]},
-       {"look": [180, 0]},
-       {"use": "openblocks:ropeladder", "on": [0, 0, -1]},
-       {"wait": 5},
-       {"expect_block": [0, 0, 0, "openblocks:ropeladder.*facing[^a-z]+south"]},
-       {"setblock": [1, 0, 1, "minecraft:stone"]},
-       {"give": "openblocks:ropeladder", "count": 1},
-       {"tp": [1, 0, -2]},
-       {"look": [0, 0]},
-       {"use": "openblocks:ropeladder", "on": [1, 0, 1]},
-       {"wait": 5},
-       {"expect_block": [1, 0, 0, "openblocks:ropeladder.*facing[^a-z]+north"]}
-     ]},
-    {"name": "a rope ladder on a wall shows as a thin quad in the photo", "level": 3,
-     "covers": ["flat double-sided quad render, 1/64 thick, on the facing side (not a cube)"],
-     "steps": [
-       {"setblock": [0, 0, -1, "minecraft:stone"]},
-       {"setblock": [0, 1, -1, "minecraft:stone"]},
-       {"tp": [0, 1, 2]},
-       {"look": [180, 0]},
-       {"photo": "wall"},
-       {"setblock": [0, 1, 0, "openblocks:ropeladder[facing=south]"]},
-       {"wait": 5},
-       {"photo": "rope"},
-       {"expect_photo": {"name": "rope", "diff_from": "wall", "min_changed": 200}},
-       {"expect_block": [0, 1, 0, "openblocks:ropeladder.*facing[^a-z]+south"]}
-     ]},
-    {"name": "a walker from the facing side is stopped by the rope's slab, one from its back walks through", "level": 3,
-     "covers": ["collision slab 1/16 thick: a living entity collides only from its facing side; non-living always"],
-     "steps": [
-       {"setblock": [0, 0, 0, "openblocks:ropeladder[facing=south]"]},
-       {"tp": [0, 0, 2]},
-       {"look": [180, 0]},
-       {"key": "forward", "seconds": 1},
-       {"state": "position.2", "save": "front_z"},
-       {"expect_value": "$front_z < 0.6"},
-       {"tp": [0, 0, -2]},
-       {"look": [0, 0]},
-       {"key": "forward", "seconds": 1},
-       {"state": "position.2", "save": "back_z"},
-       {"expect_value": "$back_z > 1.5"}
-     ]},
-    {"name": "a player climbs a rope ladder from its front and from its back", "level": 3,
-     "covers": ["climbable from every side (is_ladder always true)"],
-     "steps": [
-       {"setblock": [0, 0, 0, "openblocks:ropeladder[facing=south]"]},
-       {"setblock": [0, 1, 0, "openblocks:ropeladder[facing=south]"]},
-       {"setblock": [0, 2, 0, "openblocks:ropeladder[facing=south]"]},
-       {"tp": [0, 0, 2]},
-       {"look": [180, 0]},
-       {"key": "forward", "seconds": 1},
-       {"state": "position.1", "save": "front_y0"},
-       {"key": "jump", "seconds": 2},
-       {"state": "position.1", "save": "front_y1"},
-       {"expect_value": "$front_y1 - $front_y0 >= 1"},
-       {"tp": [0, 0, 0]},
-       {"look": [0, 0]},
-       {"state": "position.1", "save": "back_y0"},
-       {"key": "jump", "seconds": 2},
-       {"state": "position.1", "save": "back_y1"},
-       {"expect_value": "$back_y1 - $back_y0 >= 1"}
-     ]}
+    {
+      "name": "rope ladder placed on a wall's south face faces the player, and on a wall's north face faces north",
+      "level": 1,
+      "covers": [
+        "registered, placeable on a surface in four directions"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:ropeladder",
+          "count": 1
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:ropeladder",
+          "on": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:ropeladder.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:ropeladder",
+          "count": 1
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:ropeladder",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "openblocks:ropeladder.*facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a rope ladder on a wall shows as a thin quad in the photo",
+      "level": 3,
+      "covers": [
+        "flat double-sided quad render, 1/64 thick, on the facing side (not a cube)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "photo": "wall"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "rope"
+        },
+        {
+          "expect_photo": {
+            "name": "rope",
+            "diff_from": "wall",
+            "min_changed": 200
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:ropeladder.*facing[^a-z]+south"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a walker from the facing side is stopped by the rope's slab, one from its back walks through",
+      "level": 3,
+      "covers": [
+        "collision slab 1/16 thick: a living entity collides only from its facing side; non-living always"
+      ],
+      "steps": [
+        {
+          "state": "position.2",
+          "save": "sz"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "key": "forward",
+          "seconds": 1
+        },
+        {
+          "state": "position.2",
+          "save": "front_z"
+        },
+        {
+          "expect_value": "($front_z - $sz - 1.5) < 0.6"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "key": "forward",
+          "seconds": 1
+        },
+        {
+          "state": "position.2",
+          "save": "back_z"
+        },
+        {
+          "expect_value": "($back_z - $sz - 1.5) > 1.5"
+        }
+      ]
+    },
+    {
+      "name": "a player climbs a rope ladder from its front and from its back",
+      "level": 3,
+      "covers": [
+        "climbable from every side (is_ladder always true)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:ropeladder[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "key": "forward",
+          "seconds": 1
+        },
+        {
+          "state": "position.1",
+          "save": "front_y0"
+        },
+        {
+          "key": "jump",
+          "seconds": 2
+        },
+        {
+          "state": "position.1",
+          "save": "front_y1"
+        },
+        {
+          "expect_value": "$front_y1 - $front_y0 >= 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.1",
+          "save": "back_y0"
+        },
+        {
+          "key": "jump",
+          "seconds": 2
+        },
+        {
+          "state": "position.1",
+          "save": "back_y1"
+        },
+        {
+          "expect_value": "$back_y1 - $back_y0 >= 1"
+        }
+      ]
+    }
   ]
 }
