@@ -76,6 +76,9 @@ ComputerCraft turtles and adapters (`integration`), the changelog pages and the 
 9. The rope ladder's column and its chain break stop where the original's do, one cell above the world's lowest cell (`y > min_y` for the original's `y > 0`). The world's height is the only depth bound; no other cap.
 10. The target's strength is neither saved nor sent (the Java does neither); only its enabled state and rotation are. "Bluewire" in its outline means any redstone component beside it. A non-arrow projectile was only ever Flan's Mod's bullet: left out.
 11. `/dev/null` takes the whole picked-up stack whenever a matching one is held and destroys what does not fit, as `ItemDevNull#onItemPickUp` does.
+12. The big button tells its neighbours on press and on release: `SyncMap#sync` calls `onSync` on the server too, which notifies the button's own cell and the cell it hangs on. The time left of a press is saved with the pressed flag, so that a reloaded button is released (the original would stay pressed: a stall, fixed).
+13. `OpenBlock` sets hardness 1.0 and stone sound for every block that sets none itself (path, target's own is 0.3, the button).
+14. Scaffolding ticks at random only: nothing in the original schedules a tick for it.
 
 ## How a part is written
 

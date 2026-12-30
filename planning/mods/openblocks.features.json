@@ -11,9 +11,6 @@
    "attributes": [
     "L1: registered, placeable on a face, creative tab",
     "L3: metadata shape: open panel on the facing side (4 facings), closed plate at top or bottom",
-    "L3: climbable only while open (isLadder = bit 4)",
-    "L3: right click toggles open/closed as a trapdoor (inherited behaviour, to check in the contract)",
-    "L3: hardness 3.0, wood sound, not opaque, normal render",
     "L3: climbable only while open (is_ladder = bit 4)",
     "L3: right click toggles open/closed as a trapdoor (inherited from BlockTrapDoor)",
     "L3: hardness 3.0, wood step sound, not opaque, normal render"
@@ -70,17 +67,10 @@
    "item": "ItemElevator",
    "group": "transport",
    "attributes": [
-    "L1: registered as elevator, block item ItemElevator with 16 colour subtypes in the creative tab",
-    "L1: colour is the block metadata 0-15; item tint follows the colour",
-    "L3: right click with a colour-giving stack sets its colour (random pick when several); other stacks do nothing",
     "L3: getRotation is always NONE: a teleport never turns the player",
     "L3: drops keep the colour as item damage",
-    "L4: teleports the player to the nearest same-colour elevator within elevatorTravelDistance (20) on jump (up) or sneak (down)",
-    "L4: stops at ABORT blocks; counts solid blocks in the way up to elevatorMaxBlockPassCount (4)",
     "L4: a teleport needs head room at the target (canTeleportPlayer)",
-    "L4: plays openblocks:elevator.activate on teleport",
     "L4: free by default (elevatorXpDrainRatio 0.0); a non-zero ratio takes XP unless creative",
-    "L5: colour survives save and reload (metadata)",
     "L1: registered as elevator, block item ItemElevator with 16 colour subtypes (metadata 0-15) in the creative tab",
     "L1: material rock; colour tint is ColorMeta COLORS[~meta & 15].rgb for the block and the item",
     "L3: right click with a dye stack (ore names dyeBlack..dyeWhite, one picked at random when several) sets its colour; other stacks do nothing",
@@ -102,11 +92,8 @@
    "attributes": [
     "L1: registered as elevator_rotating, block item ItemElevator, tile entity holds the colour",
     "L1: rotation mode FOUR_DIRECTIONS; top face texture openblocks:elevator_rot, other faces elevator",
-    "L3: colour stored in the tile entity (SyncableEnum ColorMeta, default BLACK), set from the placed stack's metadata",
-    "L3: right click with a colour-giving stack sets the colour and syncs; other stacks do nothing",
     "L3: harvest and pick block give the item with the colour as damage; normal drops suppressed",
     "L3: getRotation is the block's north-facing direction (NORTH, SOUTH, EAST, WEST); a teleport turns the player to it",
-    "L4: is a teleport target and source for elevator (same colour matches)",
     "L4: recolourBlock on the server sets the colour and syncs",
     "L5: colour and facing survive save and reload (tile entity and metadata)",
     "L3: colour stored in the tile entity (SyncableEnum ColorMeta, default BLACK), set from the placed stack's metadata (WHITE for metadata 0)",
@@ -124,7 +111,6 @@
    "group": "simple",
    "attributes": [
     "L1: registered, default item block, not replaced by leaves, not flammable",
-    "L3: tile entity ticks on the server; every 20 world ticks players standing in the 1x2x1 column above get regeneration (1 tick, amplifier 10) and effect 23 (1 tick), creative players excluded",
     "L1: no recipe (creative only)",
     "L3: tile entity ticks on the server; the box is the block's own cell up one: x..x+1, y..y+2, z..z+1",
     "L3: every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
@@ -143,8 +129,8 @@
     "L3: an arrow that enters the board counts on its second collision in a row; strength 15 - min(15, floor(distance * 32)) from the bullseye, 0 at 0.47 blocks or more",
     "L3: strength is weak and strong power on all sides for 10 ticks after a hit, then 0",
     "L3: arrows stuck in the target drop as items when it closes (the fake player collects them first; a failed collision drops an arrow item)",
-    "L4: a target hit powers a neighbouring lamp or door through bluewire for its 10 ticks",
-    "L5: enabled state, strength and the board's rotation save and sync to clients"
+    "L4: a target hit powers a neighbouring redstone lamp for its 10 ticks",
+    "L5: the enabled state and the board's rotation save and sync to clients (the strength does neither)"
    ]
   },
   {
@@ -167,7 +153,6 @@
     "L4: right click with a shovel (item tag minecraft:shovels) drops every stack once and clears the inventory; damages the shovel by 2 only when something dropped",
     "L4: each robbery that drops something rolls graveSpecialAction (0.03): rain and thunder for 700 ticks, sound openblocks:grave.rob; the grave stays",
     "L4: server tick roll, chance skeletonSpawnRate (0.002) per tick when not peaceful, spawns a skeleton (below 0.5) or a bat (else) at the grave's block centre when fewer than 5 hostile mobs are within 7 blocks on each side and the mob can spawn there; bats are capped too (port rule)",
-    "L4: set_placed_by: username is the held stack's custom name or the placer's name; a creative placer gets a copy of their 36 main stacks (open question O2)",
     "L4: set_placed_by: username is the held stack's custom name or the placer's name; a creative placer gets a copy of their 36 main stacks (kept: conductor's answer O2)"
    ]
   },
@@ -235,9 +220,7 @@
     "L1: 25 kinds kept as a component of the item (NBT entity = trophy name); the block's trophy is read on placement, default PigZombie",
     "L3: collision box 0.2..0.8 wide and 0.8 tall; selection box to 1.0 tall; not opaque",
     "L3: picking the block or harvesting it gives the trophy item back, with the current cooldown in the item's NBT; normal drops suppressed",
-    "L3: each kind draws its mob's model at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing",
     "L4: click (server) plays the mob's living sound and runs the kind's behaviour when the cooldown is zero; the cooldown is set to the behaviour's return value",
-    "L3: each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton, gap), ender pearl (enderman, gap), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
     "L4: the tick behaviour runs on the server every tick and counts the cooldown down to zero",
     "L3: each kind draws its mob as boxes with the vanilla mob texture at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing",
     "L3: each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton, summon), ender pearl (enderman, summon), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
@@ -286,16 +269,12 @@
    "tile_entity": "TileEntityCannon",
    "group": "world",
    "attributes": [
-    "L1: registered, placed only on top of a solid block (canPlaceBlockOnSide = on top of a solid block), not opaque, tile entity renders through TESR only (no block model)",
     "L3: no collision box (getCollisionBoundingBox returns null); its own selection bounds 0.3..0.6 x 0.0..0.7 x 0.3..0.7",
     "L3: state: pitch starts 45.0, yaw 0.0, speed 1.4; pitch eases 1/20 of the gap per tick, speed eases 1/20, yaw turns 3 degrees a tick and snaps when within 3",
-    "L4: every 20 game ticks while it has a redstone signal, takes one stack from the first neighbour inventory (all six sides, InventoryUtils) that has one and fires it",
     "L4: fires an EntityItemProjectile (entity_item_projectile) at block centre (+0.5, +0.5, +0.5) with pickup delay 20 and the motion from pitch, yaw and speed",
     "L3: with no stack found, nothing happens; no own storage; no energy, no fluid",
-    "L3: pointing: a player holding the pointer (MetasGenericUnstackable.pointer) and clicking the cannon sets its target: the lob scale is 5 + horizontal + 4 x vertical distance clamped to 20..75; pitch, yaw and speed come from the trajectory",
     "L3: pointer start message openblocks.misc.selected_cannon, end message openblocks.misc.pointed_cannon",
     "L4: fire plays sound openblocks:cannon.activate (volume 0.2, pitch 1.0) at the block centre and sends 20 smoke particles (4 are large) to the client, sets the recoil timer to 0",
-    "L1: recipe shaped ' d ', ' f ', 'iri': d field_150367_z (dispenser, name not checked), f iron block (field_150411_aY), i ingot iron, r redstone block",
     "L3: render range 32 blocks beyond its own box; the aim line (200 points, gravity 0.04 a tick) draws only while the player holds the pointer",
     "L5: model and aim line: four parts drawn with texture openblocks:textures/models/cannon.png (body, shooter, base, wheel; the wheel draws six times with 30 and 180 degree turns); recoil over 12 ticks with keyframes 0.0, 0.5, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0; the shooter moves back 3 x ease and pitches by ease/2; the model turns to 180 - yaw; the aim line is the cannon's trajectory (200 points)",
     "L1: registered, placed only on top of a solid block (canPlaceBlockOnSide = on top of a solid block), not opaque, rock material, tile entity renders through TESR only (no block model)",
@@ -337,10 +316,7 @@
    "not_vanilla": "OpenBlocks sponge: shapeless wool + slimeball, not vanilla minecraft:sponge",
    "attributes": [
     "L1: registered, full cube, axe harvest level 1",
-    "L3: on placement, on neighbour update and on its scheduled tick (100 to 104 ticks): removes all liquid in the cube by setting air",
-    "L3: lava removed: block event dries it to the vanilla sponge after 20 smoke particles on the client",
     "L3: range from Config.spongeRange (default 3)",
-    "L4: neighbour chains between sponges are capped (rule 2)",
     "L3: placement and every tick (scheduled or random) clear all liquid in the cube by setting air, then schedule the next tick 100 + 0..4 ticks later",
     "L3: neighbour update clears liquid only and schedules nothing",
     "L3: lava removed: block event replaces the sponge with fire (client: 20 large smoke particles)",
@@ -391,16 +367,9 @@
    "group": "transport",
    "attributes": [
     "L1: registered as fan with a tile entity, default item, placed only on top of a solid block",
-    "L1: not opaque; box x and z 0.2-0.8, y 0-1; TESR-only render (no block model)",
     "L1: renderer draws the stand, base, 8 outline parts and the blade (ModelFan) from openblocks:textures/models/fan.png",
     "L3: angle set from the placer's head yaw on placement (synced); the model turns by it",
-    "L3: power 0-15 from redstone (neighbour power) when redstoneActivatedFan is true, else 15",
-    "L3: blade turns by power/15 per tick; speed is power/15",
-    "L4: each server tick pushes entities in the cone (half aperture 0.6 rad) up to fanRange (10) blocks, force (1 - d/range) * fanForce(0.05) * power/15",
-    "L4: the push changes x and z velocity only; creative players are skipped",
-    "L4: power 0 pushes nothing",
     "L5: the angle and power survive save and reload and sync to the client",
-    "L5: a velocity guard on the push is added by the port (the original has none beyond the linear decay)",
     "L1: material circuits; not opaque; box x and z 0.2-0.8, y 0-1; TESR-only render (no block model)",
     "L1: recipe shaped column: iron bars, iron ingot, stone slab (Config.java line 488)",
     "L3: power 0-15 from neighbour redstone (level_best_neighbor_signal) when redstoneActivatedFan is true, else 15",
@@ -439,11 +408,6 @@
    "group": "redstone",
    "attributes": [
     "L1: FOUR_DIRECTIONS rotation, default placement, not opaque, drawn by its block entity with ModelVillage (main 16 by 14 by 14, step, roof)",
-    "L3: scans its villages every 10 server ticks: radius, centre offset, door count, villager count and identity hash, synced to clients",
-    "L3: redstone signal 15 (weak and strong) while a village it stands in can breed (villagers below 0.35 times its doors), else 0; the neighbours update when this changes",
-    "L3: the client draws each village while powered: a 1500-point sphere at its radius and a 16 by 6 by 16 box at its centre, in the colour of its identity hash",
-    "L4: powers a comparator, wire or door beside it through bluewire while villagers can breed",
-    "L5: the village list syncs to clients every 10 ticks; the view distance is 256 blocks",
     "L3: every 10 server ticks marks the chunk sections around it (at most 9 by 5 by 9) that level_is_village calls villages, synced to clients (the port's one difference: no village records)",
     "L3: redstone signal 15 (weak and strong) while the block stands in a village, else 0; the neighbours update when this changes",
     "L3: the client draws the outer edges of each marked section as thin boxes while powered, one colour",
@@ -462,7 +426,6 @@
     "L1: registered, placeable only on a side-solid block below",
     "L3: no collision (entities walk through), thin selection box 0.1 tall",
     "L3: neighbour update: drops and removes itself when the block below stops being side-solid",
-    "L3: procedural render: up to 10 non-overlapping sub-boxes per block, seeded from its position (path is not a cube): the engine hook is a gap, see the part's open questions",
     "L3: not opaque",
     "L3: drawing: up to 10 non-overlapping sub-boxes per block seeded from its position; baked as model variants picked by position (not a plain cube or a single box)"
    ]
@@ -540,15 +503,10 @@
    "tile_entity": "TileEntityBlockBreaker",
    "group": "world",
    "attributes": [
-    "L1: registered, tile entity attached, placed with its facing (OpenBlock rotation), creative tab",
     "L3: textures: UP blockBreaker, UP while activated blockBreaker_active, DOWN blockBreaker_bottom, EAST/WEST/NORTH/SOUTH blockBreaker_side (faces are the unrotated ones, then rotated by facing)",
     "L3: target block is the one on the side `getOrientation().up()` points to; nothing happens when that cell is not loaded",
-    "L3: a rising redstone edge breaks the target once; a falling edge does nothing; the active texture shows for 5 ticks after the edge",
-    "L3: refuses air, bedrock (Blocks field_150357_h, name not checked) and blocks with hardness -1 (unbreakable)",
-    "L4: breaks as a player does (tool effects, the block's own break events) through a connectionless player for the level",
     "L4: drops go into the inventory on the side opposite the target (one neighbour inventory); what does not fit stays in the world as item entities",
     "L3: the one-slot inventory refuses every stack: nothing can be put in by hand or by a pipe",
-    "L1: recipe shaped iron ingot, cobblestone, redstone dust, field_151046_w (name not checked): 'icc', 'src', 'icc'",
     "L3: no energy, no fluid, no GUI, no sound of its own beyond the piston sound on each break (tile.piston.in, 0.5 volume, pitch 0.6 to 0.75)",
     "L1: registered, tile entity attached, placed with its facing (OpenBlock rotation), the mod's creative tab",
     "L3: a rising redstone edge (neighbor_changed, server) breaks the target once; a falling edge does nothing; the active texture shows for 5 ticks after the edge",
@@ -565,15 +523,9 @@
    "tile_entity": "TileEntityBlockPlacer",
    "group": "world",
    "attributes": [
-    "L1: registered, tile entity with a 9-slot inventory, creative tab",
     "L3: textures: UP blockPlacer, EAST/WEST/NORTH/SOUTH blockPlacer_side, DOWN blockPlacer_bottom",
-    "L3: on a rising redstone edge (and only then) it uses the first non-empty slot, scanning slot 0 upward",
     "L3: target is the cell `getOrientation().up()` points to; the placement does nothing when that cell holds a block that is not air and not replaceable",
-    "L4: uses the held stack as a survival player beside the target face would (level_use_item_on_block): a bucket empties, a block item places its block, the returned stack replaces the slot",
     "L3: an empty slot set does nothing; a refused use leaves the stack where it was",
-    "L1: recipe shaped iron ingot, cobblestone, redstone dust, field_150331_J (piston, name not checked): 'icc', 'src', 'icc'",
-    "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.blockplacer",
-    "L3: no energy, no fluid, no tick (canUpdate-style: it acts from its redstone input only)",
     "L1: registered, tile entity with a 9-slot inventory, the mod's creative tab",
     "L3: on a rising redstone edge (neighbor_changed, server, and only then) it uses the first non-empty slot, scanning slot 0 upward",
     "L4: uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket empties, a block item places its block, the returned stack replaces the slot",
@@ -590,13 +542,8 @@
    "tile_entity": "TileEntityItemDropper",
    "group": "world",
    "attributes": [
-    "L1: registered, tile entity with a 9-slot inventory, creative tab",
     "L3: textures: DOWN itemDropper_down; the other faces: not checked (the OpenBlock default)",
-    "L3: on a rising redstone edge it drops one item from the first non-empty slot (slot 0 upward), splitting one from the stack",
-    "L3: the item is dropped at the block's own position, pushed DOWN (dropItemAt with ForgeDirection.DOWN); exact offset and motion: not checked",
     "L3: an empty inventory does nothing on an edge; the dropper never runs a per-tick update (canUpdate false)",
-    "L2: opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.itemdropper",
-    "L1: recipe shaped iron ingot, cobblestone, redstone dust, field_150438_bZ (hopper, per the spec's vacuum hopper row): 'icc', 'src', 'icc'",
     "L3: no energy, no fluid, no side config (this class does not expose its inventory to pipes; the inventory callback is the only hook)",
     "L1: registered, tile entity with a 9-slot inventory, the mod's creative tab",
     "L3: on a rising redstone edge (neighbor_changed, server) it drops one item from the first non-empty slot (slot 0 upward), splitting one from the stack",
@@ -616,8 +563,6 @@
     "L1: registered, placeable on a surface in four directions",
     "L3: flat double-sided quad render, 1/64 thick, on the facing side (not a cube)",
     "L3: collision slab 1/16 thick: a living entity collides only from its facing side; non-living always",
-    "L3: climbable from every side (isLadder always true)",
-    "L4: placing on a surface places more ropeladders down the column, one item each unless infinite mode",
     "L4: breaking drops the rope below as well, down the chain (depth capped)",
     "L3: neighbour update breaks it when the cell in front is air and the block above is not a rope",
     "L3: drops 1 item, 0 in infinite mode",
@@ -637,9 +582,7 @@
     "L3: one input slot at (30, 30) in the screen; the player's inventory at y 90; the slot's item is kept in NBT",
     "L3: drawn as a standing piggy (10 boxes, texture textures/models/piggy.png) over the block; not opaque; no block model",
     "L3: the screen shows the mod name of the item's namespace, or Vanilla / Unknown; the authors line; both empty with no item",
-    "L3: the Donate button is drawn but never opens an address (groups decision 2 and the task's rule); open question on keeping it",
     "L4: no web address is opened and no donation URL table is ported (DonationUrlManager and the donateUrl IMC are not ported)",
-    "L3: the optional loot entry (loot/donationStation, default off) is base's chest list",
     "L3: the Donate button stays at (31, 60), its text says that no address is opened, and clicking it does nothing",
     "L3: the optional loot entry (loot/donationStation, default off) is decor's own: the setting and its chest entry"
    ],
@@ -761,12 +704,10 @@
    "note": "meta 0 inverted, meta 1 normal (original recipe comments: not checked)",
    "attributes": [
     "L1: registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)",
-    "L3: material iron; not a redstone conductor; inverted items show the tooltip for inverted",
     "L3: active = powered XOR inverted; an active block has an empty selection box and no model; an inactive one is an ordinary cube with texture sky_inactive",
     "L4: a redstone signal to the block flips it: a neighbour update schedules a tick one tick later, the tick writes the powered bit; the state follows the signal",
     "L3: recipe: 6 normal from glass, ender eye and end stone in the shape geg / gsg / geg",
     "L3: recipe: normal and inverted flip with a redstone torch (shapeless, both ways)",
-    "L3: the active sky shows the world's sky through a hole: no engine hook for this (gap, follow-up horizon)",
     "L3: material iron; inverted items show the tooltip for inverted",
     "L3: the active sky shows the world's sky through it: a mod pipeline writes depth at RenderLevelStage::AfterSky with alpha 0 (no engine gap)"
    ]
@@ -833,7 +774,6 @@
    "group": "simple",
    "attributes": [
     "L1: registered, not opaque, hardness 0.1",
-    "L3: random tick: removes itself and drops one item with chance 1/scaffoldingDespawnRate (0 breaks at once)",
     "L3: a face is not drawn against another scaffolding",
     "L3: not climbable",
     "L3: fuel: burns for 100 ticks (cooking-fuel burn time of the item)",
@@ -882,7 +822,6 @@
     "L1: registered, armour in the helmet slot only, iron material, render index 2, creative tab OpenBlocks",
     "L3: worn helmet draws the glasses model with texture glasses.png",
     "L3: loot into the dungeon chest when sonicGlassesLoot is on (weight 2)",
-    "L4: worn glasses drive the sound overlay (sound_overlay feature)",
     "L5: recipe ihi / oso / blank with ingotIron, iron_helmet, obsidian and wooden stick",
     "L4: worn glasses drive the sound events (sound_events feature)"
    ]
@@ -1021,9 +960,7 @@
     "L4: a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot",
     "L3: spawn point and exact position are stored before sleeping and restored on waking; the bag never sets a spawn",
     "L3: sleepers count for the night skip while asleep in the bag",
-    "L4: no bed block is placed; a bed-like block of the mod is the nearest way (see sleep.md, Gap)",
     "L3: the chest model and texture are drawn on the worn player; other sleeping players in a bag are drawn at height offset 1.7",
-    "L2: the port does not reproduce the vanilla isInBed read (no class patch; see sleep.md, Gap)",
     "L3: crafting, shaped rows 'cc ' / 'www' / 'ccw' (c carpet, w wool, any colour), 1 bag out",
     "L4: no block is placed: the sleep at the feet cell is living_set_sleeping_pos, waking goes through living_stop_sleeping / living_clear_sleeping_pos (sleep.md, Conductor's answers)",
     "L3: the worn bag keeps the sleeper asleep through can_continue_sleeping (Some(true) while worn; Some(false) at day, when the bag is gone or the ground is gone)"
@@ -1183,7 +1120,7 @@
    "group": "gadgets",
    "attributes": [
     "L1: registered, max stack 1, creative tab OpenBlocks, three icons (transparent, full, overload)",
-    "L3: holds one stack in its own tag; absorbs matching pickups (item, damage, NBT) and zeroes them when all fit",
+    "L3: holds one stack in its own tag; a matching pickup (item, damage, NBT) is taken whole: what does not fit is destroyed; an empty one or another item takes nothing",
     "L3: insert only at nesting depth below 7; depth above 5 gives the stack achievement",
     "L3: right click in air opens the screen only when sneaking (devNullSneakGui)",
     "L3: protected hotbar slot cannot be taken or dropped from the container",
@@ -1201,7 +1138,6 @@
    "attributes": [
     "L1: registered, stack size 1, creative tab",
     "L1: durability Config.spongeMaxDamage (default 256)",
-    "L3: use on a block soaks up every liquid in a cube of radius Config.spongeStickRange (default 3) around it; use in the air soaks up around the player",
     "L3: each liquid block removed costs one damage; at the limit the stack is destroyed",
     "L3: lava among the removed blocks destroys the stack and sets the player on fire for 6 seconds",
     "L4: recipe: sponge on top of two sticks (shaped)",
