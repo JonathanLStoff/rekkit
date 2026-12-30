@@ -173,7 +173,7 @@ Notation: "grave" = the grave's inventory; "world" = item entities in the world;
 | O. `/ob_inventory spawn` | world: each spawned stack once, at the sender's block position; the file stays | the file stays (copies) | copy by design (O1) |
 | P. `/ob_inventory store` | file: a copy of the player's 36 main stacks; the player keeps them | the file (a snapshot) | a snapshot |
 
-Armour is not in any store file: the store writes the 36 main slots only (`player.inventory`'s 36). Armour and the death drops reach the grave (path A) or the world (paths C to G, I) only. Restore does not put armour back.
+Store files of a player (`death`, `command`) hold the armour too: `storeInventory` copies the whole `InventoryPlayer`, whose size is 40 (36 main slots and 4 of armour; `PlayerInventoryStore.java` 77-88, 121-130), and `restore` puts back every slot (258-). Where this part says "36 main stacks" of such a file, read 40.
 
 ## The store on disk (`PlayerInventoryStore`)
 
@@ -217,6 +217,7 @@ Armour is not in any store file: the store writes the 36 main slots only (`playe
 ## Port rules (decided; the conductor's answers below)
 
 - **Every stack has one live place (policy 1)**: after a death each stack is in exactly one of the grave, the world or the player (the table above). Paths G, I, J and the displaced stacks of N are fixed: nothing is lost, nothing is doubled.
+- **The newest 2048 store files are kept (user's decision, 2026-12-30)**: the original keeps all, but the engine gives a mod 4096 files in a world and the maps need room. Older ones are deleted (`KEPT` in `src/death/store.rs`).
 - **Store files are copies (O1, decided)**: `restore` and `spawn` read a file and leave it; running them again gives the stacks again. `store` takes a snapshot. A file is never a live place.
 - **Creative grave (O2, decided)**: the grave made by a creative placer holds a copy of the placer's main inventory, as in the original.
 - **Skeletons**: the 5-mob cap counts hostile mobs and bats (port cap, above).
