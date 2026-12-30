@@ -48,6 +48,14 @@ Write the state out in every `setblock` that depends on it (`"openblocks:blockbr
 - **Colour**: `color=white` ... `color=black`, as vanilla names them. A flag: the original field's own name in lower case with `_` (`active`, `is_shut`, `is_locked`, `powered`), `true` or `false`.
 - The player of a scenario stands at z -1.5 and looks south: what they place has `facing=north`.
 
+## Facts and machine proofs
+
+- Every block's file has the keys `gui` and `energy` (`null` where the original has none; no OpenBlocks block has energy). A `gui` has `size`, `title`, `slots` and `gauges` (`[]` when its screen draws none).
+- A block whose `gui.gauges` is not empty needs three proofs. One scenario may give more than one; it names them in `"proves": [...]`:
+  - `repeat`: three or more of an input in one stack (`{"insert": [x, y, z, item, 3]}`, or `count:3` in a summoned item), then `expect_container` on what is left or made.
+  - `stall`: it runs until its tank or output is full and stops, then goes on by itself when there is room. The steps in this order: a `wait`, a reading (`expect_data`, `expect_container` or a `save`), a `setblock` that makes room (a tank, a chest or a drain beside it), a `wait`, a reading.
+  - `gauge`: photos of the open screen at two fills or more: `{"photo": "empty"}` first, then `{"expect_photo": {"name": "full", "diff_from": "empty", "gauge": [x, y, w, h], "fill": 1, "grow": "up"}}` and one at another `fill` (0.5).
+
 ## Reading redstone and block states
 
 `expect_block` matches a regex against the block's reply in JSON, so a property is not next to its value. Write `"redstone_lamp.*lit[^a-z]+true"`, `"redstone_wire.*power[^a-z0-9]+15\\b"`, `"facing[^a-z]+south"`. `make contract-check` calls a scenario of level 2 and up a placeholder unless it both acts and reads a change; a `expect_block` counts only when its regex holds a `[`, as those do. That a block appeared somewhere: `{"expect_blocks": [x1,y1,z1,x2,y2,z2, "minecraft:stone", "==1"]}` (never for air).
