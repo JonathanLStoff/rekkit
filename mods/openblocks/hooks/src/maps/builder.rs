@@ -134,7 +134,6 @@ fn see(
 /// `MapJobs.runJob`: draws the chunk nearest to the block `at` (x and z) that is loaded and not yet
 /// drawn, and sets its bit. False if there is none. The chunks of a map are all drawn when every
 /// bit is set.
-#[expect(dead_code, reason = "the cartographer's mapping job calls it")]
 pub fn run_job(
     host: &dyn ServerHost,
     level: LevelRef,

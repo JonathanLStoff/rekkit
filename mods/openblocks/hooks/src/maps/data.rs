@@ -183,7 +183,7 @@ impl IPayloadHandler for Ask {
 // ---- this client's copies --------------------------------------------------
 
 /// What this client knows of a map. The record is another object after every change.
-#[expect(dead_code, reason = "the cartographer's drawing reads it")]
+#[expect(dead_code, reason = "the projector's hologram reads it")]
 pub fn copy(id: Option<u32>) -> State<Arc<Record>> {
     lock(&COPIES).get(id)
 }

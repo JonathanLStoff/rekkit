@@ -22,8 +22,8 @@
 //! - A `Restart` key keeps the value the game started with, as in the original, where only the keys
 //!   marked `@OnLineModifiable` change in a running game. A `settings` step on one does nothing.
 //!   A few keys without that mark are `Live` here all the same: `crane.doCraneCollisionCheck`,
-//!   `features.explosiveEnchantGrief`, `sponge.spongeStickUseCount`, `cursor.cursorMaxDistance` and
-//!   `tomfoolery.weAreSeriousPeople`.
+//!   `features.explosiveEnchantGrief`, `sponge.spongeStickUseCount`, `cursor.cursorMaxDistance`,
+//!   `projector.lightUpWhenWorking` and `tomfoolery.weAreSeriousPeople`.
 //! - Pure code takes the value as a parameter, so that its tests choose it; the hook reads it.
 //! - In a test nothing is loaded, so `settings()` gives the defaults.
 //!
@@ -320,7 +320,7 @@ settings! {
             "Sponge on a stick range (distance from center)";
     }
     projector: Projector {
-        Restart light_up_when_working "lightUpWhenWorking": bool = true,
+        Live light_up_when_working "lightUpWhenWorking": bool = true,
             "Projector will light up whenever it is displaying a map";
         Restart render_holographic_cone "renderHolographicCone": bool = true,
             "Projector will render a holographic cone whenever active";

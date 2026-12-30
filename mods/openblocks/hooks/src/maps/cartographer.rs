@@ -6,8 +6,9 @@ use ox::maps::builder::Bits;
 use ox::maps::cartographer::*;
 use ox::maps::data::NUMBERS;
 use ox::maps::items::{EMPTY_MAP, HEIGHT_MAP};
+use ox::maps::mapping::Countdown;
 
-use super::{data, items};
+use super::{data, items, mapping};
 use crate::luggage::footstep::roll;
 
 const CARTOGRAPHER: &str = "openblocks:cartographer";
@@ -44,7 +45,6 @@ pub struct Kept {
 
 impl Kept {
     /// The number of its map.
-    #[expect(dead_code, reason = "the cartographer's mapping job reads it")]
     pub fn map_id(&self, host: &dyn Host) -> Option<u32> {
         let map = ItemStack::from_nbt(host, self.map.as_ref()?)?;
         items::id_of(&map).filter(|id| *id < NUMBERS)
@@ -109,11 +109,13 @@ pub static KEPT: AttachmentType<Kept> = AttachmentType {
     sync: true,
 };
 
-/// Where it is going. Never saved, as in the original: after a reload it is where it is.
+/// Where it is going, and when it draws. Never saved, as in the original: after a reload it is
+/// where it is.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Flight {
     course: Course,
     target: Option<[f64; 3]>,
+    countdown: Countdown,
 }
 
 static FLIGHT: AttachmentType<Flight> = AttachmentType {
@@ -252,6 +254,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     if let Some(feet) = owner.and_then(|owner| owner.position(&*host)) {
         flight.target = Some(target(feet, aside));
     }
+    let is_due = flight.countdown.tick(mapping::works(&*host, level, &kept));
     if let Err(error) = FLIGHT.set(host.attachments(), holder(entity), flight) {
         log::error!("{KIND}: its way is lost: {error:?}");
     }
@@ -262,6 +265,8 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     }
     if touches_cactus(&*host, level, entity) {
         hit(host, entity);
+    } else if is_due {
+        mapping::draw_next(host, level, entity, kept);
     }
     Some(())
 }

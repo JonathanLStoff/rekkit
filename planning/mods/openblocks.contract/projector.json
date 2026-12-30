@@ -159,9 +159,6 @@
     },
     {
       "name": "right click opens the projector's one-slot screen; the slot refuses a stone and takes an empty map, which becomes a height map",
-      "for": [
-        "projector"
-      ],
       "level": 3,
       "covers": [
         "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
@@ -170,20 +167,21 @@
         {
           "setblock": [
             0,
-            0,
+            1,
             0,
             "openblocks:projector[active=false]"
           ]
         },
         {
-          "interact": [
-            0,
-            0,
-            0
-          ]
+          "hold": "minecraft:stone"
         },
         {
-          "wait": 5
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
         },
         {
           "ctl": [
@@ -192,49 +190,76 @@
           "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
         },
         {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
           "ctl": [
             "close"
           ]
         },
         {
-          "setblock": [
-            2,
-            0,
-            0,
-            "openblocks:projector[active=false]"
-          ]
-        },
-        {
-          "insert": [
-            2,
-            0,
-            0,
-            "minecraft:stone",
-            1
-          ]
-        },
-        {
           "expect_container": [
-            2,
             0,
+            1,
             0,
             "minecraft:stone",
             "==0"
           ]
         },
         {
-          "insert": [
-            2,
+          "expect_item": [
+            "minecraft:stone",
+            ">=1"
+          ]
+        },
+        {
+          "expect_block": [
             0,
+            1,
             0,
-            "openblocks:empty_map",
-            1
+            "active[^a-z]+false"
+          ]
+        },
+        {
+          "hold": "openblocks:empty_map"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "with_map"
+          }
+        },
+        {
+          "ctl": [
+            "close"
           ]
         },
         {
           "expect_container": [
-            2,
             0,
+            1,
             0,
             "openblocks:height_map",
             "==1"
@@ -244,10 +269,6 @@
     },
     {
       "name": "breaking the projector drops the height map in its slot",
-      "for": [
-        "projector",
-        "height_map"
-      ],
       "level": 3,
       "covers": [
         "breaking drops the map in its slot (OpenBlock rule); hardness 1.0, stone step sound"
@@ -299,7 +320,12 @@
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,limit=1,distance=..6] Item"
+            "execute positioned {x} {y} {z} run data get entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:height_map\"}},sort=nearest,limit=1] Item"
+          ],
+          "at": [
+            0,
+            0,
+            0
           ],
           "expect": "^(?=[\\s\\S]*openblocks:height_map(?![a-z_]))(?=[\\s\\S]*floats[^0-9]+2(?![0-9]))"
         }
@@ -412,13 +438,18 @@
           ]
         },
         {
-          "insert": [
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:empty_map 1"
+          ],
+          "at": [
             0,
             1,
-            0,
-            "openblocks:empty_map",
-            1
+            0
           ]
+        },
+        {
+          "wait": 5
         },
         {
           "wait": 5
@@ -648,6 +679,904 @@
             0,
             "rotation[^-0-9]*1"
           ]
+        }
+      ]
+    },
+    {
+      "name": "a projector keeps its map and its turn over a relog",
+      "level": 5,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[3.0f]}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "click_at": [
+            158,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            158,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "ggm_screen"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "rotation[^-0-9]*2"
+          ]
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "rotation[^-0-9]*2"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "mapId[^-0-9]*3(?![0-9])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hoppers bring one map and take it away again",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper[facing=down,enabled=true]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:empty_map 3"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "openblocks:empty_map",
+            "==2"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+false"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            -1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "mapId[^-0-9]*-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hopper brings no stone",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:hopper[facing=west]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 5"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:stone",
+            "==5"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it gives light while it has a map, and none when the setting is off",
+      "level": 3,
+      "covers": [
+        "light 10 (projectorLightLevelValue) when active and litWhenDisplayingMap is on; 0 otherwise (the setting off means no light even when active)"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-off"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-off"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[0.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-on"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-on"
+        },
+        {
+          "settings": {
+            "projector.lightUpWhenWorking": false
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[0.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-off"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-off"
+        },
+        {
+          "settings": {
+            "projector.lightUpWhenWorking": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-off"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-off"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[0.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-on"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-on"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "a projector is made with glowstone on the left",
+      "level": 4,
+      "covers": [
+        "registered as projector, iron material, creative tab tabOpenBlocks, half-height block (box 0,0,0 to 1,0.5,1), not opaque, not a cube, custom render in passes 0 and 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glowstone_dust 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:lapis_lazuli 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:projector",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a projector is made with glowstone on the right",
+      "level": 4,
+      "covers": [
+        "registered as projector, iron material, creative tab tabOpenBlocks, half-height block (box 0,0,0 to 1,0.5,1), not opaque, not a cube, custom render in passes 0 and 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:lapis_lazuli 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:glowstone_dust 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:projector",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a projector is half a block from every side, in the world and in a slot",
+      "level": 5,
+      "covers": [
+        "textures: stone slab sides and top (the block's default icon)"
+      ],
+      "steps": [
+        {
+          "photo": "ggs_none"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[0.0f]}] 1"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ggs_front",
+            "diff_from": "ggs_none"
+          }
+        },
+        {
+          "hold": "openblocks:projector"
+        },
+        {
+          "tp": [
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "look": [
+            140,
+            40
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "ggs_back"
         }
       ]
     }

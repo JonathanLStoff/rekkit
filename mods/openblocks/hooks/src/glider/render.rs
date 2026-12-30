@@ -170,7 +170,8 @@ pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEve
     }
 }
 
-fn light(host: &dyn ClientHost, eyes: [f64; 3]) -> Option<f32> {
+/// How bright it is at a place, 0 to 1.
+pub fn light(host: &dyn ClientHost, eyes: [f64; 3]) -> Option<f32> {
     let level = host.local_player()?.entity().level(host)?;
     let at = eyes.map(|c| c.floor() as i32);
     let block = level.brightness(host, LightLayer::Block, at)?;
