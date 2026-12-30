@@ -122,6 +122,16 @@ Applies to: `enderstorage`, `chickenchunks`, `dimensional_anchors`, `additional_
 - **Bugs, dupes & leaks to FIX:** Tubestuff auto-crafting tool-preservation glitch, EnderStorage cross-dimension concurrent-access crashes, ChickenChunks memory leaks & region corruption, Iron Chests/OmniTools/MiscPeripherals/ccSensors dupes & crashes.
 - **Authentic mechanics to LEAVE LIKE ORIGINAL:** Additional Pipes Teleport Pipe energy loss over distance, EnderStorage public-until-diamond-locked color frequencies, free ChickenChunks chunk loaders (and Dimensional Anchors default config), classic Wireless Redstone / Balkon's WeaponMod / Obsidian Pressure Plates / ExtraBiomesXL behavior.
 
+### 24a. Balkon's WeaponMod (`balkons_weaponmod`) Decisions
+- **Config table name:** `weaponmod`.
+- **Dynamite in creative:** Does not consume a stick in creative; in survival, consumes from the held stack first (falling back to the first matching stack).
+- **Second dynamite stack while one is lit:** Light the second stack (keep per-stack fuse state).
+- **Blowgun tap under 3 ticks:** Keep the dart (no accidental dart loss on short tap).
+- **Warhammer 30-second smash cooldown:** Count as `600` ticks and persist across disconnect/rejoin.
+- **Musket slot change after loading:** Preserve loaded state on the musket item when switching hotbar slots.
+- **Worn ingredients in recipes:** Allow worn/damaged musket, knife, and flint & steel in crafting recipes.
+- **Dispenser facing up/down:** Support all 6 facing directions (including up and down), not sideways-only.
+
 ### 25. Not Enough Items (`not_enough_items` -> Not Enough Rust / NER)
 - **Feature scope:** Full classic NEI — Recipe (`R`) & Usage (`U`) lookup, custom mod machine recipe tabs (Alloy Furnace, Blulectric Alloy Furnace, IC2 Macerator/Extractor/Compressor/Recycler, BuildRust Refinery/Assembly Table, EE2/EMC values, etc. via shared `rekkit_core` recipe registry), search bar, item list panel, `?` crafting-grid overlay/fill, plus **Recipe / Utility / Cheat mode toggle**.
 - **Cheat Mode default (MANDATORY):** **Cheat Mode MUST be OFF by default** (start in **Recipe Mode** where left-click shows Recipe and right-click shows Uses) and easily toggled off/on in NEI options so players never accidentally click the panel and spawn items.

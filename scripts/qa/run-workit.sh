@@ -131,12 +131,6 @@ if [ -z "${CARGO_TARGET_DIR:-}" ] && [ -f "$ROOT/.env" ]; then
   [ -n "$env_ctd" ] && export CARGO_TARGET_DIR="$env_ctd"
 fi
 
-# Keep legacy rustpower_2 runtime.rs synced so setup.py's runtime_fresh check never blocks resuming after a swarm pass.
-if [ -f "$ROOT/mods/rustpower_2/native/gen_runtime.py" ]; then
-  "$PYTHON" "$ROOT/mods/rustpower_2/native/gen_runtime.py" --check >/dev/null 2>&1 || \
-    "$PYTHON" "$ROOT/mods/rustpower_2/native/gen_runtime.py" >/dev/null
-fi
-
 if [ "${REKKIT_SKIP_SETUP:-0}" != "1" ]; then
   "$PYTHON" "$ROOT/scripts/setup.py" --check --skip-smoke --skip-mod-tests
   doc_rc=$?
