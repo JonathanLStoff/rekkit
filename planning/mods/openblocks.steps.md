@@ -90,7 +90,7 @@ A machine's work CAN be tested: no click in its side selector is needed. `data m
 - Names: XP bottler `tank`, `glassSides`, `xpBottleSides`, `xpSides`, `progress`; auto anvil `tank`, `toolSides`, `modifierSides`, `outputSides`, `xpSides`; auto enchanting table `tank`, `inputSides`, `outputSides`, `xpSides`, `targetLevel`, `maxLevel`; vacuum hopper `tank`, `xpOutputs`, `itemOutputs`, `vacuumDisabled`; sprinkler `tank`, `flags`.
 - A fluid is `FluidName` (`xpjuice` or `water`) and `Amount`, never more than the tank holds: XP bottler 160, vacuum hopper 1700, auto anvil 49800, tank 16000; the others in their Java. Two ways to give a machine XP, test each once: into its own `tank`, or a filled `openblocks:tank` beside it with the machine's `xpSides` and its xp flag set.
 - XP juice has NO block of its own (the original registers only the fluid): `openblocks:xpjuice` cannot be placed. The neighbour that gives XP is an `openblocks:tank` with its `tank` data merged; set the machine's sides and flags last, so nothing runs before.
-- A slider or a tab in a screen: set the saved value (`targetLevel:10`); what the click does is a person's check.
+- A button in a screen CAN be pressed: `{"click_at": [x, y], "size": [w, h]}`, a spot from the screen's top left (its position is in the `Gui...` class; click its middle), `size` the whole screen's. For a slider or the tabs of side selectors set the saved value instead (`targetLevel:10`).
 
 - XP orbs: `{"summon": "minecraft:experience_orb", "at": [0, 1, 0], "nbt": "{Value:20s}"}`, with a capital V (the engine reads no other spelling; `value` gives an orb worth nothing).
 
