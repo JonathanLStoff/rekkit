@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rekkit: classic Minecraft mods, rebuilt in Rust</title>
-<meta name="description" content="Live progress of every mod Rekkit is porting to Rust, drawn as a city of towers that follows the main branch.">
+<title>Rekkit — Classic Minecraft mods, rebuilt in Rust</title>
+<meta name="description" content="Rekkit is rebuilding Tekkit Classic, Direwolf20, Voltz, and Agrarian Skies 2 in Rust for Horizon. Full pack coming soon — download individual mods and early .hpack bundles now.">
 <meta name="theme-color" content="#1a4bc0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231a4bc0' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23fff' d='M2 10h12v4H2zM4 6h8v3H4zM6 2h4v3H6z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,716 +14,627 @@
 :root {
   --plan: #1a4bc0;
   --deep: #0d2c7c;
+  --ink: #0a2261;
   --line: #d5e2ff;
   --paper: #f1f5ff;
   --laser: #ff4433;
-  --hair: rgb(213 226 255 / .45);
+  --hair: rgb(213 226 255 / .38);
+  --grid-sm: rgb(213 226 255 / .08);
+  --grid-lg: rgb(213 226 255 / .19);
 }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; }
-body { font: 400 1rem/1.5 Saira, "Bahnschrift", "DIN Alternate", sans-serif; background: var(--plan); color: #fff; }
+body {
+  font: 400 1rem/1.5 Saira, "Bahnschrift", "DIN Alternate", sans-serif;
+  background: var(--plan);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .paper :focus-visible { outline-color: var(--plan); }
-[hidden] { display: none !important; }
 
-/* The site plan */
-#site { position: relative; height: 100svh; min-height: 40rem; overflow: hidden; }
-#scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
-#scene.over { cursor: pointer; }
-#scene.drag { cursor: grabbing; }
-.top { position: absolute; inset: 0 0 auto; display: flex; gap: 1.5rem; align-items: baseline; padding: 1.25rem clamp(1rem, 3vw, 2.5rem); pointer-events: none; }
-.top > * { pointer-events: auto; }
-.top strong { font-size: 1.4rem; font-weight: 800; font-stretch: 125%; margin-right: auto; }
-.intro { position: absolute; left: clamp(1rem, 3vw, 2.5rem); top: 6.5rem; width: min(27rem, calc(100% - 2rem)); pointer-events: none; transition: opacity .3s; }
-.intro h1 { font-size: clamp(2.1rem, 4.3vw, 3.9rem); line-height: 1; font-weight: 750; font-stretch: 112%; letter-spacing: -.02em; text-wrap: balance; }
-.intro p { margin-top: 1.25rem; font-size: 1.06rem; max-width: 22rem; background: var(--plan); box-shadow: 0 0 1.2rem 1rem var(--plan); }
-.focused .intro { opacity: 0; visibility: hidden; }
-
-#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-#labels button { position: absolute; left: 0; top: 0; white-space: nowrap; padding: .1rem .5rem; background: var(--deep); font-size: .85rem; font-weight: 600; font-stretch: 88%; pointer-events: auto; will-change: transform; }
-#labels button::after { content: ""; position: absolute; left: 50%; top: 100%; height: .7rem; border-left: 1px solid var(--line); }
-#labels button span { font-weight: 400; opacity: .85; margin-left: .35rem; }
-#labels .active { background: #c4231a; }
-#labels button.on { background: #fff; color: var(--deep); }
-
-/* Drawing title block */
-.block { position: absolute; right: clamp(1rem, 3vw, 2.5rem); bottom: 1.5rem; display: grid; grid-template-columns: repeat(4, auto); background: var(--plan); border: 1px solid var(--line); }
-.block div { padding: .45rem .9rem .5rem; border-left: 1px solid var(--hair); }
-.block div:first-child { border-left: 0; }
-.block dt { font-size: .8rem; font-stretch: 88%; color: var(--line); }
-.block dd { font-size: 1.15rem; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.block .rev { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hair); font-size: .88rem; }
-.view { position: absolute; left: clamp(1rem, 3vw, 2.5rem); bottom: 1.5rem; display: flex; border: 1px solid var(--line); background: var(--plan); }
-.view button { min-width: 2.75rem; height: 2.75rem; padding: 0 .9rem; }
-.view button + button { border-left: 1px solid var(--hair); }
-.view button:hover { background: var(--deep); }
-.focused .block { display: none; }
-
-/* One mod */
-#detail { position: absolute; right: 0; top: 0; bottom: 0; width: min(25rem, 100%); overflow-y: auto; padding: 1.5rem 1.75rem 2rem; background: var(--paper); color: var(--deep); }
-#detail h2 { font-size: 1.9rem; line-height: 1.05; font-weight: 750; font-stretch: 112%; letter-spacing: -.01em; padding-right: 3rem; }
-#detail h2:focus { outline: 0; }
-#detail h3 { font-size: 1.05rem; font-weight: 700; margin: 1.5rem 0 .4rem; }
-#detail p { margin-top: .4rem; }
-#detail img { display: block; width: 100%; margin-top: 1.1rem; }
-#detail ul { list-style: none; padding: 0; }
-#detail li + li { margin-top: .35rem; }
-#close { position: absolute; right: .9rem; top: 1rem; width: 2.75rem; height: 2.75rem; font-size: 1.6rem; line-height: 1; }
-.floors { list-style: none; padding: 0; margin-top: 1.25rem; }
-.floors li { display: grid; grid-template-columns: 1.6rem 1fr auto; padding: .28rem .6rem; margin: 0 !important; border: 1px dashed #5f7dc8; border-bottom-width: 0; font-variant-numeric: tabular-nums; }
-.floors li:last-child { border-bottom-width: 1px; }
-.floors li.full { background: var(--plan); color: #fff; border: 1px solid var(--plan); }
-.floors li.now { box-shadow: inset 4px 0 var(--laser); }
-.floors li.part { background: linear-gradient(90deg, #bccdf6 var(--f), transparent var(--f)); }
-.floors li.skip { color: #5b6fa6; }
-.links { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; margin-top: 1.5rem !important; }
-
-/* The schedule */
-.paper { background: var(--paper); color: var(--deep); padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 3vw, 2.5rem); }
-.paper > * { max-width: 78rem; margin-inline: auto; }
-.paper h2 { font-size: clamp(1.8rem, 3.4vw, 2.9rem); line-height: 1.05; font-weight: 750; font-stretch: 112%; letter-spacing: -.015em; }
-.paper h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: .6rem; }
-.head { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end; justify-content: space-between; }
-.head label { display: block; font-weight: 600; }
-.head input { font: inherit; color: inherit; width: min(18rem, 80vw); padding: .5rem .7rem; background: #fff; border: 1px solid var(--plan); border-radius: 0; }
-.group { margin-top: 2.5rem; }
-.row { display: grid; grid-template-columns: minmax(11rem, 1.2fr) minmax(13rem, 1.6fr) 7rem 11rem; gap: .25rem 1.5rem; align-items: center; width: 100%; padding: .7rem 0; text-align: left; border-top: 1px solid #b6c6ee; font-variant-numeric: tabular-nums; }
-.row:hover, .names button:hover { background: #dfe8ff; }
-.row b { font-size: 1.12rem; font-weight: 650; }
-.hbadge { display: inline-block; margin-left: .45rem; padding: .05rem .4rem; font-size: .75rem; font-weight: 650; background: var(--plan); color: #fff; vertical-align: middle; }
-.cbadge { display: inline-block; margin-left: .45rem; padding: .05rem .4rem; font-size: .75rem; font-weight: 650; background: #c4231a; color: #fff; vertical-align: middle; }
-.bar { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
-.bar i { height: 1.3rem; border: 1px solid #5f7dc8; background: linear-gradient(0deg, var(--plan) var(--f), transparent var(--f)); }
-.bar i.skip { border-style: dotted; }
-.key { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: 1.25rem; }
-.key span { display: flex; align-items: center; gap: .5rem; }
-.key .bar { width: 2.4rem; grid-template-columns: 1fr; }
-#tip { position: fixed; z-index: 5; left: 0; top: 0; padding: .3rem .65rem; background: var(--deep); color: #fff; pointer-events: none; white-space: nowrap; }
-.stages { list-style: none; padding: 0; margin-top: 1.5rem; font-variant-numeric: tabular-nums; }
-.stages li { display: grid; grid-template-columns: 8rem minmax(10rem, 1fr) minmax(12rem, 1fr); gap: .2rem 1.5rem; align-items: center; padding: .3rem 0; }
-.stages .n { display: flex; align-items: center; gap: .6rem; font-weight: 650; }
-.stages .n i { height: 1.3rem; width: calc((100% - 2.5rem) * var(--f)); background: var(--plan); }
-.names { columns: 13rem; column-gap: 1.5rem; }
-.names button { display: block; width: 100%; text-align: left; padding: .28rem 0; }
-.commits { list-style: none; padding: 0; margin-top: 1.5rem; }
-.commits li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .55rem 0; border-top: 1px solid #b6c6ee; font-variant-numeric: tabular-nums; }
-.commits a { overflow-wrap: anywhere; }
-#stages, #landed { margin-top: clamp(3rem, 7vw, 6rem); }
-footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: 2rem clamp(1rem, 3vw, 2.5rem); }
-
-@media (max-width: 800px) {
-  #site { height: 100svh; min-height: 44rem; }
-  .intro { top: 4.5rem; }
-  .intro p { margin-top: .8rem; font-size: 1rem; }
-  .block { left: 1rem; right: 1rem; bottom: 1rem; }
-  .block div { padding: .4rem .6rem; }
-  .block dd { font-size: 1rem; white-space: nowrap; }
-  .focused .top { background: var(--plan); padding-bottom: .8rem; }
-  .view { bottom: 10rem; left: auto; right: 1rem; }
-  .focused .view { bottom: auto; top: 4.5rem; }
-  #detail { top: 45%; width: 100%; }
-  .row { grid-template-columns: 1fr auto; }
-  .row .bar { grid-column: 1 / -1; grid-row: 2; }
-  .row .tix { display: none; }
-  .commits li { grid-template-columns: 1fr; gap: 0; }
-  .stages li { grid-template-columns: 7rem 1fr; }
-  .stages .next { grid-column: 2; }
-  .stages .next:empty { display: none; }
+/* Blueprint cover sheet */
+.sheet {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--plan);
+  background-image:
+    radial-gradient(ellipse 90% 80% at 72% 40%, rgb(46 105 240 / .35), transparent 65%),
+    radial-gradient(ellipse 80% 90% at 10% 90%, rgb(13 44 124 / .55), transparent 65%),
+    linear-gradient(to right, var(--grid-lg) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-lg) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-sm) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-sm) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  overflow: hidden;
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .intro { transition: none; } }
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: .85rem;
+  border: 1px solid var(--hair);
+  pointer-events: none;
+}
+
+/* Shared blueprint top bar */
+.top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.5rem;
+  align-items: baseline;
+  padding: 1.55rem clamp(1.5rem, 4vw, 3.25rem) 1rem;
+}
+.top .brand { margin-right: auto; text-decoration: none; display: inline-flex; align-items: baseline; gap: .6rem; }
+.top strong { font-size: 1.45rem; font-weight: 800; font-stretch: 125%; letter-spacing: .01em; }
+.top .rev-tag { font-size: .78rem; font-stretch: 88%; color: var(--line); border: 1px solid var(--hair); padding: .05rem .45rem; letter-spacing: .06em; }
+.top nav { display: flex; flex-wrap: wrap; gap: .35rem 1.35rem; align-items: baseline; }
+.top nav a { text-decoration: none; padding-bottom: .18rem; border-bottom: 2px solid transparent; opacity: .88; }
+.top nav a:hover { opacity: 1; border-bottom-color: var(--hair); }
+.top nav a.current { opacity: 1; font-weight: 700; border-bottom-color: #fff; }
+
+/* Hero grid */
+.hero {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vh, 3.5rem) clamp(1.5rem, 4vw, 3.25rem) 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.sheet-code {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: .82rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--line);
+}
+.sheet-code::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: var(--line);
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  margin-top: 1.1rem;
+  padding: .45rem .95rem .45rem .75rem;
+  border: 2px solid #fff;
+  background: rgb(13 44 124 / .65);
+  font-size: .95rem;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 rgb(10 34 97 / .65);
+}
+.stamp .dot {
+  width: .62rem;
+  height: .62rem;
+  background: var(--laser);
+  box-shadow: 0 0 0 3px rgb(255 68 51 / .32);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: .72; }
+}
+
+.hero h1 {
+  margin-top: 1.25rem;
+  font-size: clamp(2.4rem, 5.1vw, 4.5rem);
+  line-height: .97;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.hero .lede {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  font-size: clamp(1.04rem, 1.35vw, 1.2rem);
+  color: var(--line);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .9rem;
+  margin-top: 1.9rem;
+}
+.btn-primary, .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .88rem 1.45rem;
+  font-size: 1.05rem;
+  font-weight: 750;
+  font-stretch: 105%;
+  text-decoration: none;
+  transition: transform .12s ease, background-color .12s ease;
+}
+.btn-primary {
+  background: #fff;
+  color: var(--deep);
+  border: 2px solid #fff;
+  box-shadow: 5px 5px 0 rgb(10 34 97 / .55);
+}
+.btn-primary:hover { background: var(--paper); transform: translate(-1px, -1px); }
+.btn-outline {
+  background: rgb(13 44 124 / .45);
+  color: #fff;
+  border: 1.5px solid var(--line);
+}
+.btn-outline:hover { background: var(--deep); }
+
+.sub-readout {
+  margin-top: 1.15rem;
+  font-size: .92rem;
+  color: var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.25rem;
+}
+.sub-readout strong { color: #fff; font-weight: 700; }
+
+/* Architectural blueprint SVG plate */
+.plate {
+  position: relative;
+  border: 1px solid var(--hair);
+  background: rgb(13 44 124 / .36);
+  padding: 1rem;
+}
+.plate-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: .75rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--line);
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: .45rem;
+  margin-bottom: .65rem;
+}
+.plate svg { display: block; width: 100%; height: auto; }
+.plate-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: .65rem;
+  padding-top: .45rem;
+  border-top: 1px solid var(--hair);
+  font-size: .78rem;
+  color: var(--line);
+}
+.plate-foot a { color: #fff; font-weight: 650; }
+.laser-beam { animation: beam 3s ease-in-out infinite; }
+@keyframes beam {
+  0%, 100% { opacity: .95; }
+  50% { opacity: .35; }
+}
+
+/* Title block strip */
+.title-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.5rem, 4vw, 3.25rem) 2rem;
+  display: flex;
+  justify-content: flex-end;
+}
+.block {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(7.2rem, auto));
+  background: rgb(26 75 192 / .92);
+  border: 1px solid var(--line);
+}
+.block div { padding: .5rem 1rem .55rem; border-left: 1px solid var(--hair); }
+.block div:first-child { border-left: 0; }
+.block dt { font-size: .78rem; font-stretch: 88%; color: var(--line); text-transform: uppercase; letter-spacing: .04em; }
+.block dd { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.block .rev {
+  grid-column: 1 / -1;
+  border-left: 0;
+  border-top: 1px solid var(--hair);
+  font-size: .86rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem 1.5rem;
+  color: var(--line);
+}
+.block .rev a { color: #fff; }
+
+/* Paper section: early access packs preview */
+.paper {
+  background: var(--paper);
+  color: var(--deep);
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 4vw, 3.25rem);
+}
+.paper > * { max-width: 78rem; margin-inline: auto; }
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--plan);
+}
+.sec-head .kicker {
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--plan);
+}
+.sec-head h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  line-height: 1.05;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -.015em;
+  margin-top: .2rem;
+}
+.sec-head p { max-width: 34rem; color: #364e8c; }
+
+.packs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+.pack-card {
+  background: #fff;
+  border: 1px solid #9db4eb;
+  border-top: 4px solid var(--plan);
+  padding: 1.25rem 1.3rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+.pack-card .p-top { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+.pack-card h3 { font-size: 1.22rem; font-weight: 750; line-height: 1.15; }
+.pack-card .p-ver { font-size: .82rem; font-weight: 700; color: var(--plan); white-space: nowrap; }
+.pack-card .p-desc { font-size: .92rem; color: #3a508c; flex: 1; }
+.p-meter { height: .48rem; background: #dfe8ff; border: 1px solid #9db4eb; overflow: hidden; }
+.p-meter > i { display: block; height: 100%; background: var(--plan); }
+.p-stats { font-size: .86rem; color: #3a508c; display: flex; justify-content: space-between; gap: .5rem; }
+.p-stats strong { color: var(--deep); }
+.p-btns { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .35rem; }
+.dl-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .48rem .85rem;
+  background: var(--plan);
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.dl-mini:hover { background: var(--deep); }
+.dl-mini.muted { background: #dfe8ff; color: #4c629c; pointer-events: none; }
+.link-mini {
+  display: inline-flex;
+  align-items: center;
+  padding: .48rem .75rem;
+  border: 1px solid var(--plan);
+  color: var(--plan);
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.link-mini:hover { background: #dfe8ff; }
+
+.bottom-cta {
+  margin-top: 2.25rem;
+  padding: 1.35rem 1.5rem;
+  background: var(--plan);
+  color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.bottom-cta h3 { font-size: 1.3rem; font-weight: 750; font-stretch: 110%; }
+.bottom-cta p { color: var(--line); font-size: .95rem; }
+.bottom-cta a {
+  background: #fff;
+  color: var(--deep);
+  padding: .68rem 1.2rem;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bottom-cta a:hover { background: var(--paper); }
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 2rem;
+  padding: 2rem clamp(1.25rem, 4vw, 3.25rem);
+  background: var(--deep);
+  color: var(--line);
+}
+footer a { color: #fff; }
+
+@media (max-width: 920px) {
+  .hero { grid-template-columns: 1fr; padding-top: 1.25rem; }
+  .block { width: 100%; grid-template-columns: repeat(2, 1fr); }
+  .block div:nth-child(3) { border-left: 0; border-top: 1px solid var(--hair); }
+  .block div:nth-child(4) { border-top: 1px solid var(--hair); }
+}
+@media (max-width: 600px) {
+  .sheet::before { inset: .45rem; }
+  .actions a { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .stamp .dot, .laser-beam { animation: none; }
+}
 </style>
 </head>
 <body>
 
-<section id="site" aria-label="Site plan">
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <div id="labels"></div>
+<section class="sheet" aria-label="Rekkit overview">
   <header class="top">
-    <strong>Rekkit</strong>
-    <a href="#schedule">All mods</a>
-    <a href="tickets/">Tickets</a>
-    <a data-repo="">GitHub</a>
+    <a class="brand" href="./">
+      <strong>Rekkit</strong>
+      <span class="rev-tag">HORIZON 26.4.1</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="./" class="current" aria-current="page">Home</a>
+      <a href="progress/">Progress</a>
+      <a href="downloads/">Downloads</a>
+    </nav>
   </header>
-  <div class="intro">
-    <h1>Classic Minecraft mods, rebuilt block by block</h1>
-    <p id="lede"></p>
+
+  <div class="hero">
+    <div>
+      <div class="sheet-code" id="sheet-code">SHEET RK-001 · FULL MODPACK BLUEPRINT</div>
+      <div class="stamp"><span class="dot" aria-hidden="true"></span>Coming Soon — Full Pack</div>
+      <h1>Classic Minecraft mods, rebuilt in Rust.</h1>
+      <p class="lede" id="hero-lede">
+        Rekkit is rebuilding Tekkit Classic, Direwolf20, Voltz, and Agrarian Skies 2 from scratch for Horizon. The full pack is under construction — download individual mods and early .hpack bundles right now.
+      </p>
+      <div class="actions">
+        <a class="btn-primary" href="downloads/">Download Individual Mods &amp; Packs →</a>
+        <a class="btn-outline" href="progress/">View Live 3D Progress</a>
+      </div>
+      <div class="sub-readout" id="sub-readout"></div>
+    </div>
+
+    <figure class="plate" aria-label="Architectural isometric blueprint of Rekkit modpack towers">
+      <div class="plate-head">
+        <span>ISO PROJECTION · 11-STEP BUILD</span>
+        <span>SCALE 1:100</span>
+      </div>
+      <svg viewBox="0 0 520 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blueprint isometric tower schematic">
+        <!-- Isometric ground diamond grid -->
+        <g stroke="#d5e2ff" stroke-opacity=".24" stroke-width="1">
+          <path d="M260 175 L460 275 L260 355 L60 275 Z"/>
+          <path d="M110 250 L310 335 M160 225 L360 315 M210 200 L410 295"/>
+          <path d="M410 250 L210 335 M360 225 L160 315 M310 200 L110 295"/>
+        </g>
+
+        <!-- Back wireframe towers (coming soon skyline) -->
+        <g stroke="#d5e2ff" stroke-opacity=".48" stroke-width="1.2" stroke-dasharray="4 4">
+          <!-- Left rear -->
+          <polygon points="150,150 185,133 220,150 185,167"/>
+          <path d="M150,150 V245 L185,262 L220,245 V150 M185,167 V262"/>
+          <!-- Right rear -->
+          <polygon points="315,128 355,108 395,128 355,148"/>
+          <path d="M315,128 V248 L355,268 L395,248 V128 M355,148 V268"/>
+          <!-- Far right small -->
+          <polygon points="380,192 410,177 440,192 410,207"/>
+          <path d="M380,192 V262 L410,277 L440,262 V192 M410,207 V277"/>
+        </g>
+
+        <!-- Central flagship tower (solid completed lower floors + blueprint planned top) -->
+        <g>
+          <!-- Solid built base (floors 1-6) -->
+          <polygon points="212,186 260,162 308,186 260,210" fill="#f1f5ff" fill-opacity=".92" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="212,186 260,210 260,296 212,272" fill="#d5e2ff" fill-opacity=".86" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="260,210 308,186 308,272 260,296" fill="#8fb0f5" fill-opacity=".82" stroke="#0d2c7c" stroke-width="1.2"/>
+          <!-- Floor divisions -->
+          <g stroke="#1a4bc0" stroke-width="1" stroke-opacity=".65">
+            <path d="M212,208 L260,232 L308,208"/>
+            <path d="M212,230 L260,254 L308,230"/>
+            <path d="M212,252 L260,276 L308,252"/>
+          </g>
+          <!-- Planned upper floors wireframe -->
+          <g stroke="#fff" stroke-width="1.35">
+            <polygon points="224,92 260,74 296,92 260,110" fill="#1a4bc0" fill-opacity=".35"/>
+            <path d="M224,92 V180 M296,92 V180 M260,110 V204"/>
+            <path d="M224,122 L260,140 L296,122" stroke-opacity=".65" stroke-dasharray="3 3"/>
+            <path d="M224,152 L260,170 L296,152" stroke-opacity=".65" stroke-dasharray="3 3"/>
+          </g>
+          <!-- Laser construction beam -->
+          <line class="laser-beam" x1="286" y1="22" x2="286" y2="176" stroke="#ff4433" stroke-width="2.5"/>
+          <line class="laser-beam" x1="286" y1="22" x2="286" y2="176" stroke="#ff4433" stroke-opacity=".28" stroke-width="10"/>
+          <circle cx="286" cy="176" r="4.5" fill="#ff4433"/>
+        </g>
+
+        <!-- Foreground finished mod tower (left) -->
+        <g>
+          <polygon points="104,218 140,200 176,218 140,236" fill="#fff" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="104,218 140,236 140,288 104,270" fill="#d5e2ff" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="140,236 176,218 176,270 140,288" fill="#9bb8f5" stroke="#0d2c7c" stroke-width="1.2"/>
+          <path d="M104,244 L140,262 L176,244" stroke="#1a4bc0" stroke-width="1"/>
+        </g>
+
+        <!-- Foreground active mod tower (right) -->
+        <g>
+          <polygon points="326,226 360,209 394,226 360,243" fill="#fff" fill-opacity=".9" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="326,226 360,243 360,295 326,278" fill="#d5e2ff" fill-opacity=".88" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="360,243 394,226 394,278 360,295" fill="#8fb0f5" fill-opacity=".85" stroke="#0d2c7c" stroke-width="1.2"/>
+        </g>
+
+        <!-- Architectural callouts & dimension lines -->
+        <g fill="#d5e2ff" font-family="Saira, sans-serif" font-size="11" font-weight="650" letter-spacing="1">
+          <!-- Elevation ruler left -->
+          <path d="M44 74 V296 M38 74 H50 M38 186 H50 M38 296 H50" stroke="#d5e2ff" stroke-opacity=".75" stroke-width="1"/>
+          <text x="16" y="78">EL+11</text>
+          <text x="16" y="190">EL+06</text>
+          <text x="16" y="300">EL+00</text>
+          <!-- Callout leaders -->
+          <path d="M296 92 L352 54 H486" stroke="#d5e2ff" stroke-width="1"/>
+          <text x="356" y="48" fill="#fff">FULL PACK · COMING SOON</text>
+          <path d="M140 200 L96 156 H20" stroke="#d5e2ff" stroke-width="1"/>
+          <text x="20" y="150" fill="#fff">SOLO .HMOD READY</text>
+          <path d="M394 226 L432 164 H498" stroke="#d5e2ff" stroke-width="1"/>
+          <text x="410" y="158">.HPACK BUNDLES</text>
+        </g>
+      </svg>
+      <div class="plate-foot">
+        <span id="plate-status">Live site plan updated on every push to main</span>
+        <a href="progress/">Open interactive 3D city →</a>
+      </div>
+    </figure>
   </div>
-  <div class="view">
-    <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
-    <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
-    <button type="button" id="whole">Whole site</button>
+
+  <div class="title-wrap">
+    <dl class="block" aria-label="Live build summary">
+      <div><dt>Ready .hmods</dt><dd id="s-ready">—</dd></div>
+      <div><dt>.hpack Bundles</dt><dd id="s-packs">—</dd></div>
+      <div><dt>Floors Built</dt><dd id="s-floors">—</dd></div>
+      <div><dt>Tickets Closed</dt><dd id="s-tickets">—</dd></div>
+      <div class="rev">
+        <span id="rev-info">Follows main</span>
+        <span><a href="progress/">See full 3D progress →</a></span>
+      </div>
+    </dl>
   </div>
-  <dl class="block">
-    <div><dt>Floors built</dt><dd id="s-floors"></dd></div>
-    <div><dt>Finished</dt><dd id="s-done"></dd></div>
-    <div><dt>Under way</dt><dd id="s-active"></dd></div>
-    <div><dt>Tickets closed</dt><dd id="s-tickets"></dd></div>
-    <div class="rev" id="rev"></div>
-  </dl>
-  <aside id="detail" aria-label="Mod details" hidden></aside>
 </section>
 
 <main class="paper">
-  <section id="schedule">
-    <div class="head">
-      <h2>Every mod on the plan</h2>
-      <label>Find a mod<br><input id="find" type="search" autocomplete="off"></label>
+  <section id="packs-preview">
+    <div class="sec-head">
+      <div>
+        <div class="kicker">Early Access Modpack Bundles</div>
+        <h2>Download .hpack bundles now — rest coming soon</h2>
+      </div>
+      <p>Every pack already ships with Horizon Registry companions plus every completed Rekkit port for that pack. Remaining mods roll in automatically as ports finish.</p>
     </div>
-    <div class="key">
-      <span>Steps run left to right, from spec to own art.</span>
-      <span><b class="bar"><i style="--f:100%"></i></b>Built</span>
-      <span><b class="bar"><i style="--f:50%"></i></b>Partly built</span>
-      <span><b class="bar"><i style="--f:0%"></i></b>Planned</span>
-      <span><b class="bar"><i class="skip"></i></b>Put off</span>
+    <div class="packs-grid" id="packs-grid"></div>
+    <div class="bottom-cta">
+      <div>
+        <h3>Want just one mod?</h3>
+        <p id="solo-summary">Direct one-click .hmod downloads — always linked to the newest GitHub release, with no detour through GitHub.</p>
+      </div>
+      <a href="downloads/#mods">Download Individual Mods →</a>
     </div>
-    <div id="groups"></div>
-  </section>
-  <section id="stages">
-    <h2>How far the mods have got</h2>
-    <p>Mods that have finished each step, and the ones that need it next.</p>
-    <ol class="stages" id="stage-list"></ol>
-  </section>
-  <section id="landed">
-    <h2>Latest on main</h2>
-    <ol class="commits" id="commits"></ol>
   </section>
 </main>
+
 <footer>
-  <span>This page rebuilds itself on every push to main.</span>
-  <a data-repo="">Source on GitHub</a>
-  <a href="tickets/">Search every ticket</a>
+  <span>Rekkit — classic Minecraft mods rebuilt in Rust for Horizon.</span>
+  <a href="progress/">Live 3D Progress</a>
+  <a href="downloads/">Downloads (.hpack &amp; .hmod)</a>
 </footer>
 
-<div id="tip" hidden></div>
-
 <script id="world" type="application/json">__WORLD_JSON__</script>
+<script id="downloads" type="application/json">__DOWNLOADS_JSON__</script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const STATE = {
-  done: ["Finished", "Finished"],
-  approved: ["Approved", "Approved"],
-  active: ["Under construction", "Under construction"],
-  blocked: ["Blocked", "Blocked, waiting on a fix"],
-  started: ["Started, not being worked on", "Started, not being worked on now"],
-  queued: ["Not started", "Not started"],
-  deferred: ["Put off", "Put off for later"],
-};
-const stateInfo = s => STATE[s] || [s, s];
-const HORIZON_LABEL = { released: "On Horizon", pr_open: "Horizon PR open", ready: "Ready for Horizon" };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
 let world = JSON.parse($("world").textContent);
-let selected = null, hovered = null;
+let dl = JSON.parse($("downloads").textContent);
 
 const built = m => m.floors.filter(f => f === 1).length;
 const planned = m => m.floors.filter(f => f !== null).length;
-const current = m => m.floors.findIndex(f => f !== null && f < 1);
-const repo = () => `https://github.com/${world.meta.repo}`;
-const busy = m => m.state === "active";
-const byId = id => world.mods.find(m => m.id === id);
-const day = d => new Date(d + "T12:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-/* ---------- page text ---------- */
-function drawPage() {
-  const mods = world.mods, count = s => mods.filter(m => m.state === s).length;
-  document.querySelectorAll("[data-repo]").forEach(a => a.href = repo() + a.dataset.repo);
-  $("lede").textContent = `Rekkit is porting ${mods.filter(m => m.id !== "rekkit_core").length} mods from Tekkit Classic, Direwolf20, Voltz and Agrarian Skies 2 to Rust. Each tower is a mod and each floor is a step of the port. Solid blocks are done. Blue ones are still on the plan.`;
-  $("s-floors").textContent = `${mods.reduce((n, m) => n + built(m), 0)} of ${mods.reduce((n, m) => n + planned(m), 0)}`;
-  $("s-done").textContent = count("done");
-  $("s-active").textContent = mods.filter(busy).length;
+function render() {
+  const mods = world.mods;
+  const portCount = mods.filter(m => m.id !== "rekkit_core").length;
+  const readyMods = dl.mods || [];
+  const packs = dl.packs || [];
+  const livePacks = packs.filter(p => p.download_url).length;
+  const floorsBuilt = mods.reduce((n, m) => n + built(m), 0);
+  const floorsTotal = mods.reduce((n, m) => n + planned(m), 0);
+
+  $("sheet-code").textContent = `SHEET RK-001 · FULL MODPACK BLUEPRINT · REV ${world.meta.sha.toUpperCase()}`;
+  $("hero-lede").textContent = `Rekkit is rebuilding ${portCount} mods from Tekkit Classic, Direwolf20, Voltz, and Agrarian Skies 2 in Rust for Horizon. The full pack is coming soon — grab ${readyMods.length} ready individual mods and ${livePacks} early .hpack bundles right now.`;
+  $("sub-readout").innerHTML = `
+    <span><strong>${readyMods.length}</strong> individual .hmod downloads ready</span>
+    <span><strong>${livePacks}</strong> early .hpack bundles available</span>
+    <span><strong>${mods.filter(m => m.state === "active").length}</strong> mods under active construction</span>`;
+
+  $("s-ready").textContent = readyMods.length;
+  $("s-packs").textContent = `${livePacks} of ${packs.length}`;
+  $("s-floors").textContent = `${floorsBuilt} of ${floorsTotal}`;
   $("s-tickets").textContent = world.tickets.closed.toLocaleString();
-  $("rev").innerHTML = `Follows main, now at <a href="${esc(repo())}/commit/${esc(world.meta.sha)}">${esc(world.meta.sha)}</a>, drawn ${esc(new Date(world.meta.built_at.replace(" UTC", "Z").replace(" ", "T")).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))}`;
-  $("commits").innerHTML = world.commits.map(c =>
-    `<li><time datetime="${esc(c.date)}">${esc(day(c.date))}</time><a href="${esc(repo())}/commit/${esc(c.sha)}">${esc(c.subject)}</a></li>`).join("");
-  // Rekkit Core has no steps of its own, so it is not counted here.
-  const ports = mods.filter(m => m.id !== "rekkit_core"), reached = world.steps.map((_, i) => ports.filter(m => m.floors[i] === 1).length);
-  $("stage-list").innerHTML = world.steps.map((step, i) => {
-    const next = ports.filter(m => built(m) && current(m) === i).map(m => m.name);
-    return `<li><span>${esc(step)}</span><span class="n"><i style="--f:${reached[i] / Math.max(...reached, 1)}"></i>${reached[i]}</span><span class="next">${next.length ? `Next for ${esc(next.join(", "))}` : ""}</span></li>`;
+  const drawn = new Date(world.meta.built_at.replace(" UTC", "Z").replace(" ", "T")).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  $("rev-info").textContent = `Build ${world.meta.sha} · updated ${drawn}`;
+  $("plate-status").textContent = `${floorsBuilt} of ${floorsTotal} blueprint floors built across ${portCount} mods`;
+  $("solo-summary").textContent = `${readyMods.length} individual .hmod files ready for direct download — clicking downloads straight from the newest GitHub release without opening GitHub.`;
+
+  $("packs-grid").innerHTML = packs.map(p => {
+    const incRekkit = (p.included_rekkit || []).length;
+    const incExt = (p.included_external || []).length;
+    const incTotal = incRekkit + incExt;
+    const soon = (p.coming_soon || []).length;
+    const pct = (incTotal + soon) ? Math.round((incTotal / (incTotal + soon)) * 100) : 0;
+    const dlBtn = p.download_url
+      ? `<a class="dl-mini" href="${esc(p.download_url)}" download="${esc(p.filename || "")}">↓ Download .hpack</a>`
+      : `<span class="dl-mini muted">Coming soon</span>`;
+    return `<article class="pack-card">
+      <div class="p-top">
+        <h3>${esc(p.name)}</h3>
+        <span class="p-ver">${p.version ? `v${esc(p.version)}` : "Planned"}</span>
+      </div>
+      <p class="p-desc">${esc(p.description)}</p>
+      <div>
+        <div class="p-meter" aria-hidden="true"><i style="width:${Math.max(pct, incTotal ? 8 : 0)}%"></i></div>
+        <div class="p-stats" style="margin-top:.35rem">
+          <span><strong>${incTotal}</strong> in pack now</span>
+          <span><strong>${soon}</strong> coming soon</span>
+        </div>
+      </div>
+      <div class="p-btns">
+        ${dlBtn}
+        <a class="link-mini" href="downloads/#pack-${esc(p.key)}">Mod list →</a>
+      </div>
+    </article>`;
   }).join("");
-  drawGroups();
 }
 
-function drawGroups() {
-  const q = $("find").value.trim().toLowerCase();
-  const hits = world.mods.filter(m => `${m.name} ${m.original} ${m.id} ${m.claimer || ""}`.toLowerCase().includes(q));
-  $("groups").innerHTML = Object.entries(STATE).map(([state, [title]]) => {
-    const mods = hits.filter(m => m.state === state).sort((a, b) => built(b) - built(a) || a.name.localeCompare(b.name));
-    if (!mods.length) return "";
-    const plain = state === "queued" || state === "deferred";
-    const body = plain
-      ? `<div class="names">${mods.map(m => `<button type="button" data-mod="${esc(m.id)}">${esc(m.name)}</button>`).join("")}</div>`
-      : mods.map(m => `<button type="button" class="row" data-mod="${esc(m.id)}"><b>${esc(m.name)}${m.horizon && HORIZON_LABEL[m.horizon] ? `<span class="hbadge">${esc(HORIZON_LABEL[m.horizon])}</span>` : ""}${m.claimer ? `<span class="cbadge">${esc(m.claimer)}</span>` : ""}</b><span class="bar" aria-hidden="true">${
-          m.floors.map(f => f === null ? `<i class="skip"></i>` : `<i style="--f:${f * 100}%"></i>`).join("")
-        }</span><span>${built(m)} of ${planned(m)} floors</span><span class="tix">${m.total && state !== "done" ? `${m.closed} of ${m.total} tickets` : ""}</span></button>`).join("");
-    return `<div class="group"><h3>${title} (${mods.length})</h3>${body}</div>`;
-  }).join("") || `<p class="group">No mod matches “${esc(q)}”. Try the original name, such as RedPower.</p>`;
-}
+render();
 
-function drawDetail(m) {
-  const now = current(m);
-  const floors = m.floors.map((f, i) => {
-    const cls = f === null ? "skip" : f === 1 ? "full" : f > 0 ? "part" : "";
-    const word = f === null ? "Put off" : f === 1 ? "Built" : f > 0 ? `${Math.floor(f * 100)}%` : i === now && busy(m) ? "Next" : "Planned";
-    return `<li class="${cls}${i === now && busy(m) ? " now" : ""}" style="--f:${(f || 0) * 100}%"><span>${i + 1}</span><span>${esc(world.steps[i])}</span><span>${word}</span></li>`;
-  }).reverse().join("");
-  const needs = m.needs.map(n => byId(n)).filter(Boolean);
-  $("detail").innerHTML = `
-    <h2 tabindex="-1">${esc(m.name)}</h2>
-    <button type="button" id="close" aria-label="Close">×</button>
-    <p>${esc(stateInfo(m.state)[1])}${m.id === "rekkit_core" ? ". The shared code every mod stands on; it grows with them." : ""}</p>
-    ${m.claimer ? `<p>Claimed by <strong>${esc(m.claimer)}</strong>${m.claimed_at ? ` (${esc(day(m.claimed_at.slice(0, 10)))})` : ""}</p>` : ""}
-    ${m.horizon && HORIZON_LABEL[m.horizon] ? `<p>${m.horizon_url ? `<a href="${esc(m.horizon_url)}">${esc(HORIZON_LABEL[m.horizon])}</a>` : esc(HORIZON_LABEL[m.horizon])}</p>` : ""}
-    ${m.approved ? `<p>Approved ${esc(day(m.approved))}</p>` : ""}
-    ${m.original ? `<p>Rebuilds ${esc(m.original)}</p>` : ""}
-    ${m.shots.length ? `<img src="${esc(m.shots[0])}" alt="${esc(m.name)} running in the game">` : ""}
-    <ol class="floors" reversed>${floors}</ol>
-    ${m.total && m.state !== "done" ? `<p>${m.closed} of ${m.total} tickets closed</p>` : ""}
-    ${needs.length ? `<h3>Needs first</h3><ul>${needs.map(n => `<li><a href="#${esc(n.id)}">${esc(n.name)}</a></li>`).join("")}</ul>` : ""}
-    ${m.open.length ? `<h3>Open tickets</h3><ul>${m.open.map(t => `<li><a href="${esc(repo())}/blob/main/issues/${esc(t.id)}/item.md">${esc(t.title)}</a></li>`).join("")}</ul>` : ""}
-    <p class="links">${m.path ? `<a href="${esc(repo())}/tree/main/${esc(m.path)}">Code</a>` : ""}<a href="${esc(repo())}/blob/main/issues/${esc(m.epic)}/item.md">Main ticket</a></p>`;
-  $("close").onclick = () => { location.hash = ""; };
-}
-
-/* ---------- selection: the URL hash is the one source ---------- */
-function sync() {
-  const m = byId(decodeURIComponent(location.hash.slice(1)));
-  selected = m ? m.id : null;
-  $("site").classList.toggle("focused", !!m);
-  $("detail").hidden = !m;
-  if (m) {
-    drawDetail(m);
-    $("detail").scrollTop = 0;
-    scrollTo({ top: 0 });
-    $("detail").querySelector("h2").focus({ preventScroll: true });
-  }
-  if (scene) scene.aim();
-}
-addEventListener("hashchange", sync);
-addEventListener("keydown", e => { if (e.key === "Escape" && selected) location.hash = ""; });
-$("groups").onclick = e => { const b = e.target.closest("[data-mod]"); if (b) location.hash = b.dataset.mod; };
-$("find").oninput = drawGroups;
-// Names the step under the pointer; the same facts are in the mod's own panel.
-$("groups").onpointermove = e => {
-  const cell = e.target.closest(".row .bar i"), tip = $("tip");
-  tip.hidden = !cell;
-  if (!cell) return;
-  const i = [...cell.parentNode.children].indexOf(cell), f = byId(cell.closest(".row").dataset.mod).floors[i];
-  tip.textContent = `${f === null ? "Put off" : f === 1 ? "Built" : f > 0 ? `${Math.floor(f * 100)}% built` : "Planned"}: ${world.steps[i]}`;
-  tip.style.transform = `translate(${Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)}px, ${e.clientY - 44}px)`;
-};
-$("groups").onpointerleave = () => { $("tip").hidden = true; };
-
-/* ---------- the city ---------- */
-// Floor height and widths, bottom to top. Bigger ports get bigger towers, the first wave the tallest.
-const SHAPES = {
-  core: [2, [9, 9, 9, 7, 7, 5, 5, 3, 3, 1, 1]],
-  Hard: [2, [7, 7, 7, 5, 5, 5, 5, 3, 3, 3, 1]],
-  Big: [1, [7, 7, 7, 5, 5, 5, 5, 3, 3, 3, 3]],
-  Std: [1, [5, 5, 5, 3, 3, 3, 3, 3, 3, 1, 1]],
-  Small: [1, [3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1]],
-};
-const PITCH = 11, FAR = 1e9;
-
-function plots(mods) {
-  const rank = m => m.id === "rekkit_core" ? 0 : Number(m.wave) || 9;
-  const order = [...mods].sort((a, b) => rank(a) - rank(b) || built(b) - built(a) || a.id.localeCompare(b.id));
-  let x = 0, z = 0, dx = 1, dz = 0, run = 1, left = 1, turns = 0;
-  return order.map(m => {
-    const [h, widths] = SHAPES[m.id === "rekkit_core" ? "core" : m.tier] || SHAPES.Std;
-    const tall = h + (rank(m) < 2 ? 1 : 0);
-    const p = { m, h: tall, widths, x: x * PITCH, z: z * PITCH, top: tall * widths.length };
-    x += dx; z += dz;
-    if (--left === 0) { [dx, dz] = [-dz, dx]; if (++turns % 2 === 0) run++; left = run; }
-    return p;
+if (location.protocol !== "file:") {
+  Promise.allSettled([
+    fetch(`world.json?t=${Date.now()}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null),
+    fetch(`downloads.json?t=${Date.now()}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null),
+  ]).then(([w, d]) => {
+    let changed = false;
+    if (w.status === "fulfilled" && w.value && w.value.meta) { world = w.value; changed = true; }
+    if (d.status === "fulfilled" && d.value && d.value.packs) { dl = d.value; changed = true; }
+    if (changed) render();
   });
 }
-
-// Column-major 4x4 matrices
-const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
-function look(eye, at) {
-  const z = norm(sub(eye, at)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
-  return { x, y, z, mat: new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]) };
-}
-
-const GLSL_LIGHT = `
-uniform highp sampler2DShadow uShadow;
-const vec3 SUN = vec3(.5145, .7717, .3738);
-const vec3 PLAN = vec3(.102, .294, .753);
-float sunlit(vec4 s, float ndl) {
-  vec3 p = s.xyz / s.w * .5 + .5;
-  if (any(greaterThan(abs(p - .5), vec3(.5)))) return 1.;
-  p.z -= .0006 + .0012 * (1. - ndl);
-  float l = 0.;
-  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) l += texture(uShadow, p + vec3(x, y, 0) / 2048.);
-  return l / 9.;
-}`;
-const VERT = `#version 300 es
-in vec3 aP, aN; in vec2 aUV; in vec3 iPos, iSize; in vec3 iInfo;
-uniform mat4 uVP, uSun; uniform float uTime, uRise[128];
-out vec3 vN, vW; out vec2 vUV; out vec4 vS; flat out vec2 vInfo; out float vFresh;
-void main() {
-  float k = clamp((uTime - iInfo.y) / .8, 0., 1.), e = 1. - pow(1. - k, 3.);
-  vec3 w = iPos + aP * iSize * step(.0001, k) + vec3(0, (1. - e) * 30., 0);
-  if (iInfo.x > -1.5) w.y *= uRise[int(iInfo.z)];
-  vW = w; vN = aN; vUV = aUV; vS = uSun * vec4(w, 1); vInfo = iInfo.xz;
-  vFresh = 1. - clamp((uTime - iInfo.y - .7) / .9, 0., 1.);
-  gl_Position = uVP * vec4(w, 1);
-}`;
-const FRAG = `#version 300 es
-precision highp float; precision highp sampler2DArray;
-in vec3 vN, vW; in vec2 vUV; in vec4 vS; flat in vec2 vInfo; in float vFresh;
-uniform sampler2DArray uTex; uniform float uPick; uniform vec3 uEye; uniform float uFar;
-out vec4 o;${GLSL_LIGHT}
-void main() {
-  if (vInfo.x < -2.5) { o = vec4(1., .27, .2, .28); return; }
-  if (vInfo.x < -1.5) { o = vec4(1., .45, .36, 1.); return; }
-  float ndl = max(dot(vN, SUN), 0.), s = ndl * sunlit(vS, ndl);
-  vec3 c;
-  if (vInfo.x < 0.) {
-    c = mix(vec3(.105, .27, .67), vec3(.24, .47, .95), s * .8 + .12 * vN.y);
-    if (vInfo.y == uPick) c += .07;
-  } else {
-    c = texture(uTex, vec3(vUV, vInfo.x)).rgb;
-    c = c * (vec3(.42, .5, .7) + .12 * vN.y + vec3(1.02, .93, .78) * s) + vec3(1., .5, .35) * vFresh * .45;
-  }
-  o = vec4(mix(c, PLAN, .85 * smoothstep(1., 2.6, distance(vW, uEye) / uFar)), 1);
-}`;
-const G_VERT = `#version 300 es
-in vec3 aP; uniform mat4 uVP, uSun; out vec3 vW; out vec4 vS;
-void main() { vW = vec3(aP.x * 800., 0, aP.z * 800.); vS = uSun * vec4(vW, 1); gl_Position = uVP * vec4(vW, 1); }`;
-const G_FRAG = `#version 300 es
-precision highp float; in vec3 vW; in vec4 vS; uniform vec3 uEye; uniform float uFar; out vec4 o;${GLSL_LIGHT}
-float grid(float step) { vec2 p = vW.xz / step, w = fwidth(p), g = abs(fract(p - .5) - .5) / w; return (1. - min(min(g.x, g.y), 1.)) * clamp(.35 / max(w.x, w.y) - .35, 0., 1.); }
-void main() {
-  float fade = 1. - smoothstep(1., 2.2, distance(vW, uEye) / uFar);
-  vec3 c = PLAN * mix(.5, .94, sunlit(vS, .77));
-  c = mix(c, vec3(.84, .9, 1.), max(grid(1.) * .09, grid(11.) * .26));
-  o = vec4(mix(PLAN, c, fade), 1);
-}`;
-const L_VERT = `#version 300 es
-in vec3 aP; in float aM; uniform mat4 uVP; uniform vec3 uEye; uniform float uPick, uFar, uRise[128]; out float vA;
-void main() { gl_Position = uVP * vec4(aP.x, aP.y * uRise[int(aM)], aP.z, 1); gl_Position.z -= .0004 * gl_Position.w;
-  vA = aM == uPick ? 1. : mix(.8, .16, smoothstep(.55, 1.8, distance(aP, uEye) / uFar)); }`;
-const L_FRAG = `#version 300 es
-precision highp float; in float vA; out vec4 o; void main() { o = vec4(.84, .9, 1., vA); }`;
-
-function makeScene() {
-  const canvas = $("scene"), gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
-  if (!gl) return null;
-
-  const program = (vs, fs) => {
-    const p = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = new Proxy({}, { get: (t, k) => k in t ? t[k] : t[k] = gl.getUniformLocation(p, k) });
-    return { p, u };
-  };
-  const blocks = program(VERT, FRAG), ground = program(G_VERT, G_FRAG), lines = program(L_VERT, L_FRAG);
-  const attr = (prog, name, size, stride, off, div = 0) => {
-    const l = gl.getAttribLocation(prog.p, name);
-    if (l < 0) return;
-    gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride * 4, off * 4); gl.vertexAttribDivisor(l, div);
-  };
-  const upload = (buf, data, use = gl.STATIC_DRAW) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, use); };
-
-  const cube = [];
-  for (let a = 0; a < 3; a++) for (const s of [1, -1]) {
-    const n = [0, 0, 0]; n[a] = s;
-    const up = a === 1 ? [0, 0, 1] : [0, 1, 0], side = cross(up, n);
-    const v = (i, j) => [0, 1, 2].map(k => (n[k] + side[k] * i + up[k] * j) / 2).concat(n, [(i + 1) / 2, (1 - j) / 2]);
-    cube.push(...v(-1, -1), ...v(1, -1), ...v(1, 1), ...v(-1, -1), ...v(1, 1), ...v(-1, 1));
-  }
-  const cubeBuf = gl.createBuffer(); upload(cubeBuf, new Float32Array(cube));
-  const boxSet = () => {
-    const vao = gl.createVertexArray(), buf = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuf);
-    attr(blocks, "aP", 3, 8, 0); attr(blocks, "aN", 3, 8, 3); attr(blocks, "aUV", 2, 8, 6);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    attr(blocks, "iPos", 3, 9, 0, 1); attr(blocks, "iSize", 3, 9, 3, 1); attr(blocks, "iInfo", 3, 9, 6, 1);
-    return { vao, buf, n: 0 };
-  };
-  const city = boxSet(), lasers = boxSet();
-  const groundVao = gl.createVertexArray(); gl.bindVertexArray(groundVao);
-  upload(gl.createBuffer(), new Float32Array([-1, 0, -1, -1, 0, 1, 1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0, -1])); attr(ground, "aP", 3, 3, 0);
-  const lineVao = gl.createVertexArray(), lineBuf = gl.createBuffer(); let lineN = 0;
-  gl.bindVertexArray(lineVao); gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); attr(lines, "aP", 3, 4, 0); attr(lines, "aM", 1, 4, 3);
-
-  const shadowTex = gl.createTexture(), shadowFb = gl.createFramebuffer();
-  gl.bindTexture(gl.TEXTURE_2D, shadowTex);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 2048, 2048, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
-  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
-  gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  const R = 72, sunView = look([51.45, 77.17, 37.38], [0, 0, 0]).mat;
-  const sun = mul(new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / 100, 0, 0, 0, -1, 1]), sunView);
-
-  /* Building the city from the data */
-  const tex = gl.createTexture(), seen = new Set(), start = performance.now();
-  const clock = () => (performance.now() - start) / 1000;
-  let towers = [], settle = 0;
-  const rise = new Float32Array(128).fill(1); // 1 is full height; the rest of the city is pressed flat around a selected tower
-  function build() {
-    const first = !seen.size, now = first ? .3 : clock() + .5;
-    towers = plots(world.mods);
-    const faces = [], inst = [], line = [];
-    const plain = new Uint8Array(768); // a mod with no art in the repository is built in plain white
-    for (let i = 0; i < 256; i++) { const edge = i < 16 || i > 239 || i % 16 === 0 || i % 16 === 15; plain.set(edge ? [176, 192, 228] : [232, 238, 250], i * 3); }
-    faces.push(plain);
-    towers.forEach((t, ti) => {
-      const base = t.m.tex.length ? faces.length : -1;
-      for (const b of t.m.tex) faces.push(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
-      const edge = (a, b) => line.push(...a, ti, ...b, ti);
-      t.widths.forEach((w, f) => {
-        const y = f * t.h, frac = t.m.floors[f], half = w / 2 + .01, spots = [];
-        inst.push(t.x, y + t.h / 2, t.z, w - .08, t.h - .02, w - .08, -1, -FAR, ti);
-        for (let cy = 0; cy < t.h; cy++) for (let cx = 0; cx < w; cx++) for (let cz = 0; cz < w; cz++) spots.push([cx, cy, cz]);
-        const n = frac ? Math.max(1, Math.floor(frac * spots.length)) : 0;
-        spots.slice(0, n).forEach(([cx, cy, cz]) => {
-          const key = `${t.m.id}/${f}/${cx},${cy},${cz}`;
-          let at = -FAR;
-          if (!still && !seen.has(key)) { at = now + (first ? f * .24 + Math.hypot(t.x, t.z) * .012 : 0) + Math.random() * .35 + cy * .1; settle = Math.max(settle, at + 1.8); }
-          seen.add(key);
-          inst.push(t.x + cx - (w - 1) / 2, y + cy + .5, t.z + cz - (w - 1) / 2, 1, 1, 1, base < 0 ? 0 : base + f, at, ti);
-        });
-        if (frac === 1) return;
-        const c = [[-half, -half], [half, -half], [half, half], [-half, half]].map(([a, b]) => [t.x + a, t.z + b]);
-        c.forEach(([ax, az], i) => {
-          const [bx, bz] = c[(i + 1) % 4];
-          edge([ax, y + t.h, az], [bx, y + t.h, bz]); edge([ax, y, az], [ax, y + t.h, az]);
-          if (!f) edge([ax, .02, az], [bx, .02, bz]);
-        });
-      });
-    });
-    seen.add("built");
-    upload(city.buf, new Float32Array(inst)); city.n = inst.length / 9;
-    upload(lineBuf, new Float32Array(line)); lineN = line.length / 4;
-    const all = new Uint8Array(faces.length * 768); faces.forEach((f, i) => all.set(f, i * 768));
-    gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGB8, 16, 16, faces.length, 0, gl.RGB, gl.UNSIGNED_BYTE, all);
-    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    shadowFresh = false;
-    drawLabels();
-  }
-
-  /* Labels are buttons, so towers can be reached from the keyboard */
-  let tags = new Map();
-  function drawLabels() {
-    $("labels").innerHTML = ""; tags = new Map();
-    const weight = t => (busy(t.m) ? 100 : 0) + built(t.m);
-    for (const t of [...towers].sort((a, b) => weight(b) - weight(a))) {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = t.m.state;
-      b.innerHTML = `${esc(t.m.name)}<span>${built(t.m)}/${planned(t.m)}</span>`;
-      b.onclick = () => { location.hash = t.m.id; };
-      b.style.visibility = "hidden";
-      $("labels").append(b);
-      tags.set(t.m.id, { b, t, w: b.offsetWidth, h: b.offsetHeight });
-    }
-  }
-
-  /* Camera */
-  let W = 1, H = 1;
-  const wide = () => W > 800;
-  const cam = { yaw: .72, pitch: .5, dist: still ? 112 : 230, at: [0, 9, 0], sx: 0, sy: 0 };
-  const goal = { yaw: .72, pitch: .5, dist: 112, at: [0, 9, 0], sx: 0, sy: 0 };
-  const home = () => wide() ? 112 : 175;
-  function aim() {
-    const t = towers.find(t => t.m.id === selected);
-    if (t) Object.assign(goal, { at: [t.x, t.top * .5, t.z], dist: wide() ? 28 + t.top * 1.7 : 40 + t.top * 2.2, sx: wide() ? -.28 : 0, sy: wide() ? 0 : .42 });
-    else Object.assign(goal, { at: [0, 9, 0], dist: home(), sx: wide() ? .3 : 0, sy: wide() ? -.1 : -.2 });
-  }
-  const zoom = k => { goal.dist = Math.min(260, Math.max(22, goal.dist * k)); };
-  $("zoom-in").onclick = () => zoom(.75);
-  $("zoom-out").onclick = () => zoom(1.33);
-  $("whole").onclick = () => { if (selected) location.hash = ""; else aim(); };
-  function resize() {
-    W = canvas.clientWidth; H = canvas.clientHeight;
-    const d = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = W * d; canvas.height = H * d;
-    aim();
-  }
-  new ResizeObserver(resize).observe(canvas);
-
-  /* Pointer: drag to turn, click to open a tower, pinch to zoom */
-  let ray = null;
-  const hit = e => {
-    if (!ray) return null;
-    const r = canvas.getBoundingClientRect(), d = ray((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2);
-    let best = null, near = FAR;
-    for (const t of towers) {
-      const half = t.widths[0] / 2, lo = [t.x - half, 0, t.z - half], hi = [t.x + half, t.top * rise[towers.indexOf(t)], t.z + half];
-      let a = 0, b = FAR;
-      for (let i = 0; i < 3; i++) { const p = (lo[i] - d.o[i]) / d.v[i], q = (hi[i] - d.o[i]) / d.v[i]; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); }
-      if (a <= b && a < near) { near = a; best = t.m.id; }
-    }
-    return best;
-  };
-  const fingers = new Map(); let moved = 0, span = 0;
-  canvas.onpointerdown = e => { fingers.set(e.pointerId, e); canvas.setPointerCapture(e.pointerId); moved = fingers.size > 1 ? 99 : 0; span = 0; canvas.classList.add("drag"); };
-  canvas.onpointermove = e => {
-    const last = fingers.get(e.pointerId);
-    if (!last) { hovered = hit(e); canvas.classList.toggle("over", !!hovered); return; }
-    fingers.set(e.pointerId, e);
-    if (fingers.size === 2) {
-      const [a, b] = [...fingers.values()], s = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-      if (span) zoom(span / s);
-      span = s; return;
-    }
-    const dx = e.clientX - last.clientX, dy = e.clientY - last.clientY;
-    moved += Math.abs(dx) + Math.abs(dy);
-    goal.yaw -= dx * .006; goal.pitch = Math.min(1.35, Math.max(.12, goal.pitch + dy * .005));
-  };
-  canvas.onpointerup = e => { fingers.delete(e.pointerId); canvas.classList.remove("drag"); if (moved < 6) location.hash = hit(e) || ""; };
-  canvas.onpointercancel = e => { fingers.delete(e.pointerId); canvas.classList.remove("drag"); };
-  canvas.onpointerleave = () => { hovered = null; };
-
-  /* Drawing */
-  let shadowFresh = false, visible = true, last = 0;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestAnimationFrame(frame); }).observe(canvas);
-
-  function moveLasers(time) {
-    const out = [];
-    towers.forEach((t, ti) => {
-      if (!busy(t.m)) return;
-      const f = current(t.m); if (f < 0) return;
-      const r = t.widths[f] / 2, y = (f + (t.m.floors[f] || 0)) * t.h * rise[ti], s = still ? .5 : (time * .22 + ti * .37) % 1 * 4, k = (s % 1) * 2 - 1;
-      const [x, z] = [[k, -1], [1, k], [-k, 1], [-1, -k]][Math.floor(s)];
-      const box = (w, y0, y1, kind) => out.push(t.x + x * r, (y0 + y1) / 2, t.z + z * r, w, y1 - y0, w, kind, -FAR, ti);
-      box(.16, y, 160, -2); box(.6, y - .1, y + .5, -2); box(.62, y, 160, -3);
-    });
-    upload(lasers.buf, new Float32Array(out), gl.DYNAMIC_DRAW); lasers.n = out.length / 9;
-  }
-
-  function frame(ms) {
-    if (!visible) return;
-    const time = clock(), dt = Math.min((ms - last) / 1000 || 0, .1); last = ms;
-    const ease = still ? 1 : 1 - Math.exp(-dt * 4.5);
-    for (const k of ["yaw", "pitch", "dist", "sx", "sy"]) cam[k] += (goal[k] - cam[k]) * ease;
-    cam.at = cam.at.map((v, i) => v + (goal.at[i] - v) * ease);
-    const sel = towers.findIndex(t => t.m.id === selected);
-    towers.forEach((t, i) => {
-      const gap = (sel < 0 || i === sel ? 1 : .16) - rise[i];
-      if (Math.abs(gap) < .001) return;
-      rise[i] += gap * ease; shadowFresh = false;
-    });
-    const cp = Math.cos(cam.pitch), eye = [cam.at[0] + Math.sin(cam.yaw) * cp * cam.dist, cam.at[1] + Math.sin(cam.pitch) * cam.dist, cam.at[2] + Math.cos(cam.yaw) * cp * cam.dist];
-    const view = look(eye, cam.at), F = 1 / Math.tan(.29), asp = W / H, n = 1, f = 900;
-    const vp = mul(new Float32Array([F / asp, 0, 0, 0, 0, F, 0, 0, -cam.sx, -cam.sy, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]), view.mat);
-    ray = (nx, ny) => { const a = (nx - cam.sx) * asp / F, b = (ny - cam.sy) / F; return { o: eye, v: [0, 1, 2].map(i => view.x[i] * a + view.y[i] * b - view.z[i]) }; };
-    const far = Math.max(cam.dist, 70); // haze starts behind whatever the camera looks at
-    const pick = towers.findIndex(t => t.m.id === (hovered || selected));
-
-    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
-    const boxes = (set, m) => {
-      gl.useProgram(blocks.p); gl.bindVertexArray(set.vao);
-      gl.uniformMatrix4fv(blocks.u.uVP, false, m); gl.uniformMatrix4fv(blocks.u.uSun, false, sun);
-      gl.uniform1f(blocks.u.uTime, time); gl.uniform1fv(blocks.u.uRise, rise); gl.uniform1f(blocks.u.uPick, pick); gl.uniform3fv(blocks.u.uEye, eye); gl.uniform1f(blocks.u.uFar, far);
-      gl.uniform1i(blocks.u.uTex, 0); gl.uniform1i(blocks.u.uShadow, 1);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, set.n);
-    };
-    if (!shadowFresh) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb); gl.viewport(0, 0, 2048, 2048); gl.clear(gl.DEPTH_BUFFER_BIT);
-      boxes(city, sun);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      shadowFresh = time > settle;
-    }
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shadowTex);
-    gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.102, .294, .753, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    boxes(city, vp);
-    gl.useProgram(ground.p); gl.bindVertexArray(groundVao);
-    gl.uniformMatrix4fv(ground.u.uVP, false, vp); gl.uniformMatrix4fv(ground.u.uSun, false, sun); gl.uniform3fv(ground.u.uEye, eye); gl.uniform1f(ground.u.uFar, far); gl.uniform1i(ground.u.uShadow, 1);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(lines.p); gl.bindVertexArray(lineVao);
-    gl.uniformMatrix4fv(lines.u.uVP, false, vp); gl.uniform3fv(lines.u.uEye, eye); gl.uniform1f(lines.u.uFar, far); gl.uniform1f(lines.u.uPick, pick); gl.uniform1fv(lines.u.uRise, rise);
-    gl.drawArrays(gl.LINES, 0, lineN);
-    if (time > settle - 1 || still) { moveLasers(time); if (lasers.n) boxes(lasers, vp); }
-    gl.disable(gl.BLEND);
-    placeLabels(vp, time);
-    requestAnimationFrame(frame);
-  }
-
-  function placeLabels(vp, time) {
-    const s = $("site").getBoundingClientRect(), taken = [];
-    for (const el of document.querySelectorAll(selected ? ".top, #detail, .view" : ".top, .intro, .block, .view")) {
-      const r = el.getBoundingClientRect();
-      taken.push([r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]);
-    }
-    const one = [hovered, selected].filter(Boolean).map(id => tags.get(id)).filter(Boolean);
-    for (const tag of new Set([...one, ...tags.values()])) {
-      const { b, t, w, h } = tag, y = t.top * rise[towers.indexOf(t)] + 1;
-      const c = [0, 1, 2, 3].map(r => vp[r] * t.x + vp[4 + r] * y + vp[8 + r] * t.z + vp[12 + r]);
-      const px = (c[0] / c[3] + 1) / 2 * W - w / 2, py = (1 - c[1] / c[3]) / 2 * H - h - 10;
-      const box = [px - 4, py - 4, px + w + 4, py + h + 4];
-      const wanted = one.includes(tag) || (!["queued", "deferred"].includes(t.m.state) && (still || time > settle - 1));
-      const show = wanted && c[3] > 0 && px > 0 && px + w < W && py > 0 && !taken.some(r => box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1]);
-      b.style.visibility = show ? "visible" : "hidden";
-      if (!show) continue;
-      b.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
-      b.classList.toggle("on", one.includes(tag));
-      taken.push(box);
-    }
-  }
-
-  resize(); build();
-  document.fonts.ready.then(drawLabels);
-  return { aim, build };
-}
-
-let scene = null;
-try { scene = makeScene(); } catch (e) { console.error(e); }
-if (!scene) $("scene").hidden = $("labels").hidden = document.querySelector(".view").hidden = true;
-drawPage();
-sync();
-
-/* Follow main dynamically: check immediately on load, on tab focus, and every 15 seconds */
-let refreshing = false;
-async function refresh() {
-  if (refreshing || document.hidden || location.protocol === "file:") return;
-  refreshing = true;
-  try {
-    const r = await fetch(`world.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!r.ok) return;
-    const next = await r.json();
-    if (next.schema && world.schema && next.schema !== world.schema) {
-      const k = `rekkit-reloaded-${next.schema}`;
-      if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); return; }
-    }
-    if (next.meta.sha === world.meta.sha && next.meta.built_at === world.meta.built_at) return;
-    world = next;
-    drawPage();
-    if (scene) scene.build();
-    if (selected && byId(selected)) drawDetail(byId(selected));
-  } catch { /* offline: keep current state and retry next tick */ }
-  finally { refreshing = false; }
-}
-refresh();
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
-setInterval(refresh, 15000);
 </script>
 </body>
 </html>
