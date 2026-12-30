@@ -199,6 +199,7 @@ impl mod_api::Hooks for OpenBlocks {
         simple::later::stopped();
         gadgets::cursor::stopped();
         gadgets::devnull::stopped();
+        world::acts::stopped();
         xp::xp_orb_look::server_stopped();
         xp::tank::server_stopped();
         xp::xpdrain::server_stopped();
@@ -208,6 +209,7 @@ impl mod_api::Hooks for OpenBlocks {
         if let HostSide::Server(host) = host {
             simple::later::level_tick(host, event.level);
             gadgets::devnull::level_tick(host, event.level);
+            world::acts::level_tick(host, event.level);
             xp::xp_orb_look::level_tick(host, event.level);
             xp::tank::level_tick(host, event.level);
         }

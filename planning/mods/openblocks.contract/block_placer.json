@@ -648,10 +648,10 @@
       ]
     },
     {
-      "name": "water bucket empties into the target",
+      "name": "a water bucket stays full: only a use on a block counts, and a bucket has none",
       "level": 4,
       "covers": [
-        "uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket empties, a block item places its block, the returned stack replaces the slot"
+        "uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket stays full (it has no use on a block), a block item places its block, the returned stack replaces the slot"
       ],
       "steps": [
         {
@@ -689,7 +689,7 @@
             0,
             0,
             0,
-            "water(?![a-z_])"
+            "air(?![a-z_])"
           ]
         },
         {
@@ -698,7 +698,7 @@
             1,
             0,
             "minecraft:bucket",
-            "==1"
+            "==0"
           ]
         },
         {
@@ -707,7 +707,7 @@
             1,
             0,
             "minecraft:water_bucket",
-            "==0"
+            "==1"
           ]
         }
       ]
@@ -716,7 +716,7 @@
       "name": "block item places its block and the stack shrinks",
       "level": 4,
       "covers": [
-        "uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket empties, a block item places its block, the returned stack replaces the slot"
+        "uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket stays full (it has no use on a block), a block item places its block, the returned stack replaces the slot"
       ],
       "steps": [
         {
@@ -914,20 +914,135 @@
         },
         {
           "ctl": [
-            "menu"
+            "ui"
           ],
-          "expect": "62[^0-9]+18"
+          "expect": "\\[214\\.0, 69\\.0, 16\\.0, 16\\.0\\][^\\[]*\"slot-300\""
         },
         {
           "ctl": [
-            "menu"
+            "ui"
           ],
-          "expect": "8[^0-9]+85"
+          "expect": "\\[250\\.0, 105\\.0, 16\\.0, 16\\.0\\][^\\[]*\"slot-308\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\\[160\\.0, 136\\.0, 16\\.0, 16\\.0\\][^\\[]*\"slot-9\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\\[160\\.0, 194\\.0, 16\\.0, 16\\.0\\][^\\[]*\"slot-0\""
+        },
+        {
+          "expect_photo": {
+            "name": "placer_open",
+            "min_colors": 8
+          }
         },
         {
           "ctl": [
             "close"
           ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "hold": "minecraft:dirt"
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            16,
+            151
+          ],
+          "size": [
+            176,
+            167
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
         }
       ]
     },
@@ -964,7 +1079,7 @@
       ]
     },
     {
-      "name": "the nine slots keep their stacks through a chunk reload, and nothing leaves without a signal",
+      "name": "the placer's nine slots keep their stacks through a chunk reload, and nothing leaves without a signal",
       "level": 5,
       "covers": [
         "registered, tile entity with a 9-slot inventory, the mod's creative tab"
@@ -1048,6 +1163,172 @@
             0,
             "minecraft:cobblestone",
             "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a furnace looks away from the placer and a log lies along it",
+      "for": [
+        "block_placer"
+      ],
+      "level": 4,
+      "covers": [
+        "uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket stays full (it has no use on a block), a block item places its block, the returned stack replaces the slot"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:furnace 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:oak_log 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:water_bucket 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "furnace.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:furnace",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "oak_log.*axis[^a-z]+z"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:water_bucket",
+            "==1"
           ]
         }
       ]

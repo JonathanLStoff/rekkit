@@ -21,8 +21,9 @@
 //!   from, and made again when `settings()` gives another one.
 //! - A `Restart` key keeps the value the game started with, as in the original, where only the keys
 //!   marked `@OnLineModifiable` change in a running game. A `settings` step on one does nothing.
-//!   Four keys without that mark are `Live` here all the same: `crane.doCraneCollisionCheck`,
-//!   `features.explosiveEnchantGrief`, `sponge.spongeStickUseCount` and `cursor.cursorMaxDistance`.
+//!   A few keys without that mark are `Live` here all the same: `crane.doCraneCollisionCheck`,
+//!   `features.explosiveEnchantGrief`, `sponge.spongeStickUseCount`, `cursor.cursorMaxDistance` and
+//!   `tomfoolery.weAreSeriousPeople`.
 //! - Pure code takes the value as a parameter, so that its tests choose it; the hook reads it.
 //! - In a test nothing is loaded, so `settings()` gives the defaults.
 //!
@@ -223,7 +224,7 @@ settings! {
             "Enable experimental features that may be buggy or broken entirely";
     }
     tomfoolery: Tomfoolery {
-        Restart we_are_serious_people "weAreSeriousPeople": bool = true,
+        Live we_are_serious_people "weAreSeriousPeople": bool = true,
             "Are you serious too?";
         Live do_it_while_typing "doItWhileTyping": bool = false,
             "You know, THAT thing! That you shouldn't do in public!";
