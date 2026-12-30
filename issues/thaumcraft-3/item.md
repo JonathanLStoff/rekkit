@@ -2,7 +2,7 @@
 created: 2026-11-12
 updated: 2026-12-30
 type: epic
-status: in-progress
+status: deferred
 priority: low
 labels:
 - mod
@@ -202,3 +202,7 @@ Full run after the second merge of main: 2,709 scenarios, 52 failed at first. Ha
 ### 2026-12-30T09:31:15Z · @conductor
 
 Steps 0 to 9 are closed; step 10 waits for a person: the playtest (py -3 scripts/play.py --mod thaumrust_3 --bin-dir target/e2e/bin/241c96ae1f61-15e080101954 --resources target/e2e/source/241c96ae1f61/.local/horizon-client/26.4.1; plain make play first needs bash scripts/qa/native_build.sh thaumrust_3), fetching the buildrust, rustpower_2 and inrustrialcraft_2 submodules for 21 scenarios, the push and the PR. thaumrust-3-once stays open: seen once, not reproduced in 70 tries.
+
+### 2026-12-30T09:31:31Z · @conductor
+
+Blocked on a person: playtest the mod, then push the branch and open the PR (step 10). Nothing is left for an agent: the open tickets under step 3 are gaps of the Horizon engine and of the tools.
