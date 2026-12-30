@@ -1802,14 +1802,14 @@ The eye part is the only owner of these four classes. Its settings: `eyeDebug` (
 ### golden_eye (class `ItemGoldenEye`)
 
 - Registered as `goldenEye` (unlocalized `golden_eye`), texture `golden_eye` (`Items 594` in the registration), creative tab `OpenBlocks` (base's place). Stack size 1. Max damage 100 (its durability; the bar shows the damage).
-- Creative tab: two stacks, damage 0 (a fresh eye) and damage 100 (used up).
+- Creative tab: two stacks, damage 0 (a full eye) and damage 100 (used up).
 - Damage 100 means no more flights. A recharge adds 10 per pearl, up to 0 (the recipe).
 - Stored data: the `Structure` tag, the name of the structure the eye learned. Absent until a learn finds one.
 
 #### Right click (`onItemRightClick`, 37-48, server only; the player is an `EntityPlayerMP`)
 
 - Sneaking: `tryLearnStructure` (50-81). One search of the structure list (see Settings) around the player. The nearest by squared distance is stored in `Structure`, replacing any earlier one. Nothing found: nothing happens (no tag, no message; with `eyeDebug` a debug chat line). The item stays in the hand.
-- Not sneaking: `trySpawnEntity` (83-116). Needs damage under 100 and a `Structure` tag. Then one search for the stored structure around the player: if it is found (the stored name is still the nearest of its kind, as the Java asks the same map), the damage goes up by 1 (written before the entity copies the stack), an `EntityGoldenEye` is spawned holding a copy of the stack, the sound `random.bow` plays at the entity with volume 0.5 and pitch `0.4 / (rand * 0.4 + 0.8)`, and the hand's stack is set to size 0 (the eye leaves the hand, the entity keeps the copy). It returns true (the use is consumed).
+- Not sneaking: `trySpawnEntity` (83-116). Needs damage under 100 and a `Structure` tag. Then one search for the stored structure around the player: if it is found (the stored name is still the nearest of its kind, as the Java asks the same map), the damage goes up by 1 (written before the entity copies the stack), an `EntityGoldenEye` is spawned holding a copy of the stack, the sound `random.bow` plays at the player with volume 0.5 and pitch `0.4 / (rand * 0.4 + 0.8)`, and the hand's stack is set to size 0 (the eye leaves the hand, the entity keeps the copy). It returns true (the use is consumed).
 - Not found, or no tag, or damage 100: nothing happens; the eye stays in the hand.
 - The client returns the stack unchanged (the server decides).
 
@@ -1817,7 +1817,7 @@ The eye part is the only owner of these four classes. Its settings: `eyeDebug` (
 
 The original takes the nearest instance of every structure generator of the dimension (villages, strongholds, mineshafts, temples, and the Nether fortress), by squared distance from the player. The port's list is the setting `golden_eye.structures` (default below). One click asks the engine once for each entry (at most eight searches, each `level_find_nearest_structure` with radius 100 chunks, as `/locate`) and keeps the nearest by squared distance. A click is never a per-tick search. None found: the click does nothing.
 
-The eye stores the entry of the list that won (for example `#minecraft:village`), and the tooltip shows its name.
+The eye stores the entry of the list that won (for example `#minecraft:village`), and the tooltip says only `Locked`, without a name.
 
 #### Tooltip (`addInformation`, 125-130)
 
@@ -1831,7 +1831,7 @@ The eye's damage is the only thing a recharge changes. The `Structure` tag is ke
 ### Settings
 
 - `golden_eye.structures`: list of structure ids and `#tags`, default `#minecraft:village`, `minecraft:stronghold`, `#minecraft:mineshaft`, `minecraft:desert_pyramid`, `minecraft:jungle_pyramid`, `minecraft:swamp_hut`, `minecraft:fortress`. Not in the Java (the Java's list is the generators of the dimension); the port's choice, from the conductor.
-- `eyeDebug` (base's table): debug chat on learn and on a failed throw, default false.
+- `eyeDebug` (base's table): debug chat for every structure found on a learn, and on a throw that found its structure, default false.
 
 ## Entities
 
@@ -1845,8 +1845,8 @@ The eye's damage is the only thing a recharge changes. The `Structure` tag is ke
 
 - Spawn point: 0.75 blocks in front of the owner (`-sin`, `cos` of the owner's yaw), at the owner's y + 1.62 minus `yOffset`.
 - The structure's position comes from the search made by the throw.
-- Horizontal distance from the owner to the structure under 16 blocks: the target is the owner's x and z, y minus 4, pitch 90 (the eye goes down).
-- Otherwise: the target is the owner's x and z plus 6 blocks toward the structure, yaw toward it. The target's y is not in the notes: the entity ticket reads `EntityGoldenEye#targetStructure` (lines 77-101) once for it.
+- Horizontal distance from the owner to the structure under 16 blocks: the target is the owner's x and z, the start height (owner y + 1.62 - yOffset) minus 4, pitch 90 (the eye goes down).
+- Otherwise: the target is the owner's x and z plus 6 blocks toward the structure, yaw toward it; y is the start height in both cases (minus 4 when near). The target's y is not in the notes: the entity ticket reads `EntityGoldenEye#targetStructure` (lines 77-101) once for it.
 - The target is set by the server only. After a reload there is no target (not saved).
 
 #### Time and end (the server tick)
@@ -1862,7 +1862,7 @@ The smoother is the one in crane's `EntitySmoothMove` (`MoveSmoother`). The eye 
 
 - Server: damp 0.5, cutoff 5.0 blocks, snap (teleport to the target) above 128.0 blocks, minimal 0.01 (snap and zero velocity under it).
 - Client (the drawing side only): damp 0.25, cutoff 1.0, snap 8.0, minimal 0.01.
-- Each tick: velocity += clamped delta * damp; the position moves with collision (`entity_move_self`). No drag, no velocity cap: the speed is bounded by the cutoff and snap (the conductor's decision, no extra guard).
+- Each tick: the position moves with collision (`entity_move_self`) by motion + clamped delta * damp; the result is never stored in the motion fields, so no speed builds up: each tick covers half of the way left, at most 2.5 blocks. No drag, no velocity cap: the speed is bounded by the cutoff and snap (the conductor's decision, no extra guard).
 
 ## Recipes
 
@@ -1873,9 +1873,9 @@ The smoother is the one in crane's `EntitySmoothMove` (`MoveSmoother`). The eye 
 - Result: a copy of the eye with damage minus 10 for each pearl. The `Structure` tag is kept.
 - Registered as a crafting kind (`register_crafting_recipe_serializer`) in the recipe sorter.
 
-### Fresh eye (from the merged outline, `openblocks.md` Recipes)
+### The crafted eye, used up (from the merged outline, `openblocks.md` Recipes)
 
-- Shaped: 8 gold nuggets (`c:nuggets/gold`) around one ender eye (`field_151061_bv`, `minecraft:ender_eye`), one fresh eye out. The Java for it is not re-read in this part; the content ticket writes it from the outline.
+- Shaped: 8 gold nuggets (`c:nuggets/gold`) around one ender eye (`field_151061_bv`, `minecraft:ender_eye`), one eye with damage 100 out: used up, it has to be charged with ender pearls first (Config.java 782-786).
 
 ## Drawing
 
