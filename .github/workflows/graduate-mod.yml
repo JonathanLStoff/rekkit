@@ -29,6 +29,11 @@ on:
         required: false
         default: false
         type: boolean
+      refresh_pr:
+        description: "Also open/update the Horizon Registry PR if release <id> already has a .hmod"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -65,6 +70,7 @@ jobs:
 
           if [ -n "${{ inputs.mod }}" ]; then
             python3 scripts/graduate_mod_repo.py "${args[@]}" --mod "${{ inputs.mod }}"
+            echo "GRADUATED_MODS=${{ inputs.mod }}" >> "$GITHUB_ENV"
           elif [ "${{ github.event_name }}" = "push" ]; then
             before="${{ github.event.before }}"
             if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
@@ -75,10 +81,46 @@ jobs:
               echo "No mods/*/rekkit-release.json changes in push."
               exit 0
             fi
+            mids=()
             for f in $changed; do
               mid=$(basename "$(dirname "$f")")
               python3 scripts/graduate_mod_repo.py "${args[@]}" --mod "$mid"
+              mids+=("$mid")
             done
+            echo "GRADUATED_MODS=${mids[*]}" >> "$GITHUB_ENV"
           else
             python3 scripts/graduate_mod_repo.py "${args[@]}" --all-eligible
           fi
+
+      - name: Refresh Horizon Registry PR(s) with standalone repo URL
+        if: inputs.dry_run != true && (github.event_name != 'workflow_dispatch' || inputs.refresh_pr == true)
+        run: |
+          if [ -z "${GRADUATED_MODS:-}" ]; then
+            echo "No single/push mod list to refresh; pass mod=<id> to refresh a specific Horizon PR."
+            exit 0
+          fi
+          python3 -c "import PIL" 2>/dev/null || pip install --quiet pillow
+          git fetch origin main --quiet
+          git checkout --detach origin/main --quiet
+          for mid in $GRADUATED_MODS; do
+            git submodule update --init --recursive "mods/$mid" || true
+            if ! gh release view "$mid" --repo "$REKKIT_REPO" >/dev/null 2>&1; then
+              echo "No GitHub release '$mid' yet; release-mods.yml will open the Horizon PR once packaged."
+              continue
+            fi
+            dl_dir="/tmp/grad-hmods/$mid"
+            rm -rf "$dl_dir" && mkdir -p "$dl_dir"
+            gh release download "$mid" --repo "$REKKIT_REPO" -p "${mid}-*.hmod" -p "${mid}-*.hmod.minisig" -D "$dl_dir" --clobber || true
+            art=$(ls "$dl_dir"/${mid}-*.hmod 2>/dev/null | head -n 1 || true)
+            if [ -z "$art" ]; then
+              echo "Release '$mid' has no .hmod asset yet; skipping PR refresh."
+              continue
+            fi
+            python3 scripts/publish_registry_pr.py \
+              --mod "$mid" \
+              --artifact "$art" \
+              --release-tag "$mid" \
+              --repo "$REKKIT_REPO" \
+              --open-pr \
+              --ready
+          done
