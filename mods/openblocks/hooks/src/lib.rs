@@ -490,6 +490,7 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn block_animate_tick(&self, host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
         guide::builder_orbit::block_animate_tick(host, event);
+        machines::autoenchantmenttable_draw::block_animate_tick(host, event);
     }
 
     fn register_particle_providers(
@@ -661,6 +662,7 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut ScreenMouseDraggedPreEvent<'_>,
     ) -> Flow {
         paint::mixer_screen::screen_mouse_dragged_pre(host, event);
+        machines::autoenchantmenttable_screen::screen_mouse_dragged_pre(host, event);
         machines::tabs::screen_mouse_dragged_pre(host, event);
         Flow::Continue
     }

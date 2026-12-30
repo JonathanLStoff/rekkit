@@ -161,7 +161,7 @@
           ]
         },
         {
-          "hold": "minecraft:iron_pickaxe[enchantments={levels:{\"minecraft:unbreaking\":1}}]"
+          "hold": "minecraft:iron_pickaxe[enchantments={\"minecraft:unbreaking\":1}]"
         },
         {
           "interact": [
@@ -194,6 +194,28 @@
             300,
             "minecraft:iron_pickaxe",
             "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:iron_pickaxe",
+            "==1"
           ]
         }
       ]
@@ -281,6 +303,15 @@
           "wait": 5
         },
         {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "before"
+        },
+        {
           "click_slot": 0
         },
         {
@@ -290,10 +321,25 @@
           "wait": 5
         },
         {
-          "ctl": [
-            "screen"
-          ],
-          "expect": "Max\\. Level: 8"
+          "expect_data": [
+            0,
+            0,
+            0,
+            "maxLevel\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "after",
+            "diff_from": "before",
+            "min_changed": 60,
+            "region": [
+              0.512,
+              0.262,
+              0.55,
+              0.3
+            ]
+          }
         }
       ]
     },
@@ -313,6 +359,28 @@
           ]
         },
         {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "maxLevel\\W+8(?![0-9])"
+          ]
+        },
+        {
           "hold": "minecraft:stone"
         },
         {
@@ -327,6 +395,27 @@
           "wait": 5
         },
         {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "before"
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 20
+        },
+        {
+          "wait": 3
+        },
+        {
           "click_slot": 0
         },
         {
@@ -336,10 +425,25 @@
           "wait": 5
         },
         {
-          "ctl": [
-            "screen"
-          ],
-          "expect": "Max\\. Level: 0"
+          "expect_data": [
+            0,
+            0,
+            0,
+            "maxLevel\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "after",
+            "diff_from": "before",
+            "min_changed": 60,
+            "region": [
+              0.512,
+              0.262,
+              0.55,
+              0.3
+            ]
+          }
         }
       ]
     },
@@ -404,8 +508,16 @@
             0,
             0,
             0,
-            "minecraft:iron_pickaxe\\[.*enchantments",
+            "minecraft:iron_pickaxe",
             "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "^(?=[\\s\\S]*minecraft:enchantments)(?=[\\s\\S]*Slot: 1b, id: \"minecraft:iron_pickaxe\")(?![\\s\\S]*Slot: 0b)"
           ]
         },
         {
@@ -430,7 +542,7 @@
             0,
             0,
             0,
-            "minecraft:iron_pickaxe\\[.*enchantments",
+            "minecraft:iron_pickaxe",
             "==0"
           ]
         },
@@ -621,12 +733,14 @@
           ]
         },
         {
-          "insert": [
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 3"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "minecraft:book",
-            3
+            0
           ]
         },
         {
@@ -690,12 +804,14 @@
           ]
         },
         {
-          "insert": [
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 2"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "minecraft:book",
-            2
+            0
           ]
         },
         {
@@ -836,13 +952,17 @@
             "name": "full",
             "diff_from": "empty",
             "gauge": [
-              140,
-              30,
-              17,
-              37
+              143,
+              33,
+              11,
+              31
             ],
             "fill": 1,
-            "grow": "up"
+            "grow": "up",
+            "size": [
+              176,
+              175
+            ]
           }
         },
         {
@@ -877,13 +997,17 @@
             "name": "half",
             "diff_from": "empty",
             "gauge": [
-              140,
-              30,
-              17,
-              37
+              143,
+              33,
+              11,
+              31
             ],
-            "fill": 0.5,
-            "grow": "up"
+            "fill": 0.45,
+            "grow": "up",
+            "size": [
+              176,
+              175
+            ]
           }
         }
       ]
@@ -1017,6 +1141,9 @@
       ],
       "steps": [
         {
+          "command": "tick freeze"
+        },
+        {
           "setblock": [
             0,
             0,
@@ -1055,15 +1182,29 @@
           ]
         },
         {
-          "wait": 10
+          "command": "tick step 10"
+        },
+        {
+          "wait": 3
         },
         {
           "expect_data": [
             0,
             0,
             0,
-            "Amount\\W+(6[4-9]\\d|[7-8]\\d\\d|9[0-6]\\d)\\b"
+            "Amount\\W+800(?![0-9])"
           ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount\\W+3200(?![0-9])"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
         },
         {
           "wait": 100
@@ -1074,6 +1215,14 @@
             0,
             0,
             "Amount\\W+4000(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "tank: \\{Empty"
           ]
         }
       ]
@@ -1295,6 +1444,3171 @@
             0,
             0,
             "Amount\\W+1234(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the greatest level is 8 without shelves, 29 with 14 of them and 30 with 15, counted when the item is put in",
+      "level": 3,
+      "covers": [
+        "target level slider 1 to 30 (synced int, default 1), max level shown from power and enchantability"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "maxLevel\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "maxLevel\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~0 ~3 ~3 ~1 ~3 minecraft:bookshelf"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "maxLevel\\W+29(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "maxLevel\\W+29(?![0-9])"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "maxLevel\\W+30(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "maxLevel\\W+0(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a block between shelf and table takes the power of the three shelves behind it, grass does not",
+      "level": 3,
+      "covers": [
+        "target level slider 1 to 30 (synced int, default 1), max level shown from power and enchantability"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~0 ~3 ~3 ~1 ~3 minecraft:bookshelf"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "maxLevel\\W+26(?![0-9])"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "maxLevel\\W+30(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~-1 ~2 ~1 ~-1 ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:short_grass"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "maxLevel\\W+30(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "level 30 with 15 shelves takes the whole 16 500 mB, and nothing while one mB is missing",
+      "level": 4,
+      "covers": [
+        "enchants one input item to the target level when the tank holds the level's XP (16 500 mB at level 30 by xp.md's points, computed); drains that amount, output gets the enchanted copy",
+        "target level slider 1 to 30 (synced int, default 1), max level shown from power and enchantability"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~0 ~3 ~3 ~1 ~3 minecraft:bookshelf"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {targetLevel:30,tank:{FluidName:\"xpjuice\",Amount:16499}}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "Amount\\W+16499(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "^(?![\\s\\S]*minecraft:enchantments)(?=[\\s\\S]*Slot: 0b)(?![\\s\\S]*Slot: 1b)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:16500}}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "tank: \\{Empty"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "^(?=[\\s\\S]*minecraft:enchantments)(?=[\\s\\S]*Slot: 1b, id: \"minecraft:diamond_pickaxe\")(?![\\s\\S]*Slot: 0b)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "with 14 shelves level 30 gives nothing and level 29 costs 15 320 mB",
+      "level": 4,
+      "covers": [
+        "enchants one input item to the target level when the tank holds the level's XP (16 500 mB at level 30 by xp.md's points, computed); drains that amount, output gets the enchanted copy",
+        "target level slider 1 to 30 (synced int, default 1), max level shown from power and enchantability"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~0 ~3 ~3 ~1 ~3 minecraft:bookshelf"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {targetLevel:30,tank:{FluidName:\"xpjuice\",Amount:16500}}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "Amount\\W+16500(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "^(?![\\s\\S]*minecraft:enchantments)(?=[\\s\\S]*Slot: 0b)(?![\\s\\S]*Slot: 1b)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {targetLevel:29}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "Amount\\W+1180(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "^(?=[\\s\\S]*minecraft:enchantments)(?=[\\s\\S]*Slot: 1b, id: \"minecraft:diamond_pickaxe\")(?![\\s\\S]*Slot: 0b)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "what cannot be enchanted stays as it is and costs nothing: stone, an enchanted pickaxe, an enchanted book, flint and steel",
+      "level": 4,
+      "covers": [
+        "enchants one input item to the target level when the tank holds the level's XP (16 500 mB at level 30 by xp.md's points, computed); drains that amount, output gets the enchanted copy",
+        "2-slot inventory: input (non-enchanted items only), output (take only)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:16500}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+16500(?![0-9])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Slot: 1b)[\\s\\S]*Slot: 0b"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe[enchantments={\"minecraft:unbreaking\":1}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+16500(?![0-9])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Slot: 1b)[\\s\\S]*Slot: 0b"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:enchanted_book[stored_enchantments={\"minecraft:mending\":1}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+16500(?![0-9])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:enchanted_book",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Slot: 1b)[\\s\\S]*Slot: 0b"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:flint_and_steel 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+16500(?![0-9])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:flint_and_steel",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Slot: 1b)[\\s\\S]*Slot: 0b"
+        }
+      ]
+    },
+    {
+      "name": "an enchanted pickaxe keeps its name and its wear, and one of three goes at a time",
+      "level": 4,
+      "covers": [
+        "enchants one input item to the target level when the tank holds the level's XP (16 500 mB at level 30 by xp.md's points, computed); drains that amount, output gets the enchanted copy"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe[damage=77,custom_name=\"Digger\"] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+660(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "^(?=[\\s\\S]*minecraft:damage\\W+77(?![0-9]))(?=[\\s\\S]*Digger)(?=[\\s\\S]*minecraft:enchantments)(?=[\\s\\S]*Slot: 1b)(?![\\s\\S]*Slot: 0b)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:air 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+320(?![0-9])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:enchanted_book",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_enchantments"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a level outside 1 to 30 counts as the nearest one",
+      "level": 3,
+      "covers": [
+        "target level slider 1 to 30 (synced int, default 1), max level shown from power and enchantability"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~0 ~3 ~3 ~1 ~3 minecraft:bookshelf"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {targetLevel:99,tank:{FluidName:\"xpjuice\",Amount:16500}}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "tank: \\{Empty"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "^(?=[\\s\\S]*minecraft:enchantments)(?=[\\s\\S]*Slot: 1b, id: \"minecraft:iron_pickaxe\")(?![\\s\\S]*Slot: 0b)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:air 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {targetLevel:-5,tank:{FluidName:\"xpjuice\",Amount:500}}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe 1"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "Amount\\W+160(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "^(?=[\\s\\S]*minecraft:enchantments)(?=[\\s\\S]*Slot: 1b, id: \"minecraft:iron_pickaxe\")(?![\\s\\S]*Slot: 0b)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the tank takes 80 mB in each tick, and only through the chosen side",
+      "level": 4,
+      "covers": [
+        "fills its tank from neighbours on the XP faces, 80 mB per tick"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:5000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpSides:16b,automaticSlots:4b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "tank: \\{Empty"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpSides:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+800(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount\\W+4200(?![0-9])"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "a game hopper above puts in only through a chosen side, and no enchanted pickaxe",
+      "level": 4,
+      "covers": [
+        "2-slot inventory: input (non-enchanted items only), output (take only)",
+        "three side sets (input, output, XP) and three auto flags with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_pickaxe[enchantments={\"minecraft:unbreaking\":1}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:book 2"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputSides:2b,xpSides:2b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputSides:2b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:iron_pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: 0b, id: \"minecraft:book\""
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a game hopper below takes only the output, and only through a chosen side",
+      "level": 4,
+      "covers": [
+        "2-slot inventory: input (non-enchanted items only), output (take only)",
+        "three side sets (input, output, XP) and three auto flags with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:golden_sword 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:golden_sword",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputSides:1b}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:golden_sword",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputSides:1b}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:golden_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:book",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a dropper puts a book in only through a chosen side",
+      "level": 4,
+      "covers": [
+        "2-slot inventory: input (non-enchanted items only), output (take only)",
+        "three side sets (input, output, XP) and three auto flags with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dropper[facing=west]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 1"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:book",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputSides:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sixteen books are enchanted while a hopper takes them away: sixteen come out, for 340 mB each",
+      "level": 5,
+      "covers": [
+        "enchants one input item to the target level when the tank holds the level's XP (16 500 mB at level 30 by xp.md's points, computed); drains that amount, output gets the enchanted copy"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputSides:1b,tank:{FluidName:\"xpjuice\",Amount:16500}}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 16"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 260
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:enchanted_book",
+            "==16"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:enchanted_book",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:enchanted_book",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            2,
+            0,
+            "Amount\\W+11060(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "eight books from one chest go into another across a chunk reload; every book and mB is accounted for",
+      "level": 5,
+      "covers": [
+        "enchants one input item to the target level when the tank holds the level's XP (16 500 mB at level 30 by xp.md's points, computed); drains that amount, output gets the enchanted copy",
+        "saves the 2-slot inventory; tank, sides, flags and target level must be saved too",
+        "three side sets (input, output, XP) and three auto flags with GUI tabs",
+        "fills its tank from neighbours on the XP faces, 80 mB per tick"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 8"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:16000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {targetLevel:5,inputSides:16b,outputSides:8b,xpSides:32b,automaticSlots:7b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:enchanted_book",
+            "==8"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:enchanted_book",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "tank: \\{Empty"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+2400(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a table broken in survival gives itself and what is in its two slots",
+      "level": 4,
+      "covers": [
+        "2-slot inventory: input (non-enchanted items only), output (take only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 60"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:golden_sword 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "minecraft:iron_pickaxe"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:book",
+            "==60"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:golden_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:autoenchantmenttable",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crafted from five iron, an enchanting table and three redstone in the shape iii/iei/rrr",
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 501), 0.75 tall, render mode BOTH (block model and book), not opaque"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:enchanting_table 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "letters fly to it from the shelves, and none without shelves or past a block between",
+      "level": 3,
+      "covers": [
+        "client bookshelf particles (enchantmenttable) and the floating book renderer that turns to a player within 3 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p0",
+            "regex": "(?:\"particles\"[^}]*?\"enchant\"\\W+|(?![\\s\\S]*\"particles\"[^}]*?\"enchant\"\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "(?:\"particles\"[^}]*?\"enchant\"\\W+|(?![\\s\\S]*\"particles\"[^}]*?\"enchant\"\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p1 - $p0 == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~0 ~3 ~3 ~1 ~3 minecraft:bookshelf"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p2",
+            "regex": "(?:\"particles\"[^}]*?\"enchant\"\\W+|(?![\\s\\S]*\"particles\"[^}]*?\"enchant\"\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p2 - $p1 >= 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~2 ~1 ~2 minecraft:glass"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p3",
+            "regex": "(?:\"particles\"[^}]*?\"enchant\"\\W+|(?![\\s\\S]*\"particles\"[^}]*?\"enchant\"\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p4",
+            "regex": "(?:\"particles\"[^}]*?\"enchant\"\\W+|(?![\\s\\S]*\"particles\"[^}]*?\"enchant\"\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p4 - $p3 == 0"
+        }
+      ]
+    },
+    {
+      "name": "the book opens for a player who comes near and shuts when he is gone",
+      "level": 3,
+      "covers": [
+        "client bookshelf particles (enchantmenttable) and the floating book renderer that turns to a player within 3 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            -1.2
+          ]
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "look": [
+            0,
+            20
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "shut"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "diff_from": "shut",
+            "min_changed": 5000,
+            "region": [
+              0.55,
+              0.5,
+              0.74,
+              0.585
+            ]
+          }
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "shut_again",
+            "diff_from": "open",
+            "min_changed": 5000,
+            "region": [
+              0.55,
+              0.5,
+              0.74,
+              0.585
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the table in the world from two sides beside the game's own, and in a slot",
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 501), 0.75 tall, render mode BOTH (block model and book), not opaque",
+        "client bookshelf particles (enchantmenttable) and the floating book renderer that turns to a player within 3 blocks"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:autoenchantmenttable"
+        },
+        {
+          "hold": "openblocks:autoenchantmenttable"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:enchanting_table"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "look": [
+            -20,
+            25
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "front"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            180,
+            25
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "back",
+            "diff_from": "front"
+          }
+        },
+        {
+          "tp": [
+            1,
+            3,
+            0.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            80
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "photo": "above"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "slots"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the table's screen, its three tabs and the sides chosen in them are kept after a relog",
+      "level": 4,
+      "covers": [
+        "three side sets (input, output, XP) and three auto flags with GUI tabs",
+        "saves the 2-slot inventory; tank, sides, flags and target level must be saved too"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:8250},targetLevel:20}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:golden_sword 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "plain"
+        },
+        {
+          "click_at": [
+            183,
+            16
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "click_at": [
+            221,
+            54
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            185,
+            90
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "tab1"
+        },
+        {
+          "click_at": [
+            183,
+            16
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "click_at": [
+            183,
+            39
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "click_at": [
+            221,
+            77
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            185,
+            113
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "tab2"
+        },
+        {
+          "click_at": [
+            183,
+            39
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "click_at": [
+            183,
+            62
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "click_at": [
+            221,
+            100
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            185,
+            136
+          ],
+          "size": [
+            176,
+            175
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "tab3"
+        },
+        {
+          "expect_photo": {
+            "name": "last",
+            "diff_from": "plain",
+            "region": [
+              0.68,
+              0.25,
+              0.88,
+              0.8
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "automaticSlots\\W+7(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "inputSides\\W+4(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "xpSides\\W+4(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "outputSides\\W+4(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "targetLevel\\W+20(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the slider is pulled from 1 to 12 and to 30; the table keeps the level",
+      "level": 3,
+      "covers": [
+        "target level slider 1 to 30 (synced int, default 1), max level shown from power and enchantability",
+        "saves the 2-slot inventory; tank, sides, flags and target level must be saved too"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "one"
+        },
+        {
+          "ctl": [
+            "drag-at",
+            "201",
+            "92",
+            "207",
+            "92",
+            "213",
+            "92"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "twelve",
+            "diff_from": "one",
+            "min_changed": 60,
+            "region": [
+              0.38,
+              0.28,
+              0.52,
+              0.42
+            ]
+          }
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "targetLevel\\W+12(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "drag-at",
+            "213",
+            "92",
+            "225",
+            "92",
+            "237",
+            "92"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "thirty",
+            "diff_from": "twelve",
+            "min_changed": 60,
+            "region": [
+              0.38,
+              0.28,
+              0.52,
+              0.42
+            ]
+          }
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "targetLevel\\W+30(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "targetLevel\\W+30(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shift clicks bring both slots to the player, and back only what can be enchanted",
+      "level": 4,
+      "covers": [
+        "2-slot inventory: input (non-enchanted items only), output (take only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 60"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:golden_sword 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "full"
+        },
+        {
+          "click_slot": 301,
+          "shift": true
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_item": [
+            "minecraft:book",
+            "==60"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:golden_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:golden_sword",
+            "==0"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "empty",
+            "diff_from": "full",
+            "region": [
+              0.38,
+              0.28,
+              0.6,
+              0.45
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "minecraft:iron_pickaxe[enchantments={\"minecraft:unbreaking\":1}]"
+        },
+        {
+          "give": "minecraft:book",
+          "count": 60
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: 0b, id: \"minecraft:book\""
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:book",
+            "==60"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:book",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a table broken while its screen is open and a stack is on the cursor",
+      "level": 4,
+      "covers": [
+        "2-slot inventory: input (non-enchanted items only), output (take only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 60"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:golden_sword 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "before"
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "gone",
+            "diff_from": "before",
+            "region": [
+              0.32,
+              0.22,
+              0.68,
+              0.6
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:book",
+            "==60"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:golden_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:autoenchantmenttable",
+            "<=1"
           ]
         }
       ]

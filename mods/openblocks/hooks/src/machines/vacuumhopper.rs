@@ -369,7 +369,7 @@ fn places(host: &dyn Host, items: &[Option<ItemStack>], stack: &ItemStack) -> Ve
 }
 
 /// Any number from 0 up to 1, another one each time.
-fn chance() -> f64 {
+pub fn chance() -> f64 {
     static LAST: AtomicU32 = AtomicU32::new(1);
     let next = |last: u32| Some(last.wrapping_mul(1_664_525).wrapping_add(1_013_904_223));
     let last = LAST.try_update(Ordering::Relaxed, Ordering::Relaxed, next);

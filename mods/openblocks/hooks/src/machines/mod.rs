@@ -4,6 +4,8 @@ pub mod autoanvil;
 pub mod autoanvil_draw;
 pub mod autoanvil_screen;
 pub mod autoenchantmenttable;
+pub mod autoenchantmenttable_draw;
+pub mod autoenchantmenttable_screen;
 pub mod sides;
 pub mod sprinkler;
 pub mod tabs;
