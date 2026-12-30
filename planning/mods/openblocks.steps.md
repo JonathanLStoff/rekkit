@@ -31,6 +31,18 @@ The same with `{"use": item, "on": [..]}` or `{"interact": [..]}` in the middle.
 
 `{"ctl": ["menu"], "expect": "slots"}` proves that one is open (and its reply lists the slots); `{"ctl": ["close"]}` closes it. The block's own slots start at 300; hotbar 0 to 8, inventory 9 to 35. That no screen opened: `{"ctl": ["menu"]}` with an `expect` that only the closed state gives.
 
+## Block states: names every file uses
+
+Write the state out in every `setblock` that depends on it (`"openblocks:blockbreaker[facing=up]"`), never rely on a default.
+
+- **Four directions** (`FOUR_DIRECTIONS`): `facing` = `getOrientation().south()`. That is the side turned to the player who places it, or the clicked face for `SURFACE` placement; the wall it hangs on is `north()`, the opposite. Default `facing=south` (metadata 0).
+- **Six directions** (`SIX_DIRECTIONS`): `facing` = `getOrientation().up()`, the side that looks at the player, or the clicked face for `SURFACE`. It is the side the block breaker breaks and the placer places on. Default `facing=down` (metadata 0).
+- **Two directions** (`TWO_DIRECTIONS`): `axis` = `x` when placed looking east or west, else `z`. Default `axis=x` (metadata 0).
+- **Guide** (`THREE_FOUR_DIRECTIONS`): `facing` = `up()` (six values) and `turn` 0 to 3.
+- **Item dropper** (`NONE`): no direction; it always drops below.
+- **Colour**: `color=white` ... `color=black`, as vanilla names them. A flag: the original field's own name in lower case with `_` (`active`, `is_shut`, `is_locked`, `powered`), `true` or `false`.
+- The player of a scenario stands at z -1.5 and looks south: what they place has `facing=north`.
+
 ## Reading redstone and block states
 
 `expect_block` matches a regex against the block's reply in JSON, so a property is not next to its value. Write `"redstone_lamp.*lit[^a-z]+true"`, `"redstone_wire.*power[^a-z0-9]+15\\b"`, `"facing[^a-z]+south"`. `make contract-check` calls a scenario of level 2 and up a placeholder unless it both acts and reads a change; a `expect_block` counts only when its regex holds a `[`, as those do. That a block appeared somewhere: `{"expect_blocks": [x1,y1,z1,x2,y2,z2, "minecraft:stone", "==1"]}` (never for air).
@@ -90,7 +102,7 @@ The attribute's text exactly as in `planning/mods/openblocks.features.json`, wit
 - Every number, face and rule comes from the Java, with the spec as the guide: from which cell a box starts, which side does it, which call reschedules, what happens at the limit. Where they differ the Java wins.
 - The Java: `D:/Programming/rekkit/assets/decompiled/OpenBlocks-1.7.10-1.6`, the library `OpenModsLib-1.7.10-0.10.1` beside it. Look up a name like `field_1234_a` or `func_1234_a` in `planning/mods/openblocks.names.md` by grep; never guess it.
 - Every scenario must be able to fail, with the exact value the Java gives.
-- No code of the mod exists: play no scenario, build nothing, start no game. The check is `make contract-check MOD=openblocks`, read only for your names (`2>&1 | grep "openblocks:<name>:"`).
+- No code of the mod exists: play no scenario, build nothing, start no game. The check: writer A (folder `openblocks.contract`) `make contract-check MOD=openblocks VERBOSE=1 2>&1 | grep "openblocks:<name>:"`; writer B (folder `openblocks.contract_b`) `py -3 target/fleet/check_b.py <name> ...`, because the first one does not read that folder.
 - `follow_ups` are only for a mistake in the outline, with the Java line that shows it. A wish for the harness, a sound nobody can test, or a part left out goes into the report's `notes`, never into `follow_ups`.
 - Several beads in one prompt: one after the other, each with its brief, file, check and report before the next one starts. Short of budget: report the bead you are on as `partial` with what is missing, and the ones not begun as `partial`, "not started".
 - Never commit, never use the issue tracker, never edit `horizon/` or `scripts/`.

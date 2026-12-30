@@ -79,6 +79,9 @@ ComputerCraft turtles and adapters (`integration`), the changelog pages and the 
 12. The big button tells its neighbours on press and on release: `SyncMap#sync` calls `onSync` on the server too, which notifies the button's own cell and the cell it hangs on. The time left of a press is saved with the pressed flag, so that a reloaded button is released (the original would stay pressed: a stall, fixed).
 13. `OpenBlock` sets hardness 1.0 and stone sound for every block that sets none itself (path, target's own is 0.3, the button).
 14. Scaffolding ticks at random only: nothing in the original schedules a tick for it.
+15. The bear trap's 15 ticks count from the moment its block entity exists (placed or loaded), not from its last opening: only the client resets the counter. A mob still standing in a trap opened by hand is caught again at once, as in the original.
+16. Names of block-state properties (`facing`, `axis`, `turn`, `color`, flags) and what each direction means: `planning/mods/openblocks.steps.md`, "Block states". Contracts, blockstate files and code all use them.
+17. The village highlighter gives 15 while it stands in a village. The game no longer counts a village's doors and villagers together, so the original's "can still breed" has nothing to read: the port's one difference, kept.
 
 ## How a part is written
 
