@@ -125,6 +125,7 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 - What lasts 10 ticks or less is over before the next step reads it (each step costs 5 ticks and more): `tick freeze`, act, `tick step n`, read, `tick unfreeze`.
 - The player at z -1.5 picks up what drops within a block or two: count dropped items with the player in spectator mode, and only near them (`@e[type=item,distance=..6]`).
 - `place structure` builds on the ground, some 35 blocks under the plot. A village: a bed, a villager and 400 ticks on the plot.
+- On a busy computer a click can last over 0.28 s; the game then uses the item twice, and in creative a full bucket pours twice. `try.py` says so at the failure. Where the click is not what is tested, set the state with `data merge`.
 - Tests run at 60 ticks a second: a stone button is let go again before the next step reads it. Prove a short pulse with something that keeps it: a `minecraft:copper_bulb` under or behind the button, then its `lit`.
 - A container screen without a click, key or `expect_photo` in the scenario is played without a window: `screen` then hangs 60 s and ends the run. Give it an `expect_photo` (a plain `photo` does not count).
 - The player picks up what drops beside them at once: read the inventory, not the item entity. After `kill @s`, look with `execute at @s if entity ...`, then `{"ctl": ["respawn"]}`.

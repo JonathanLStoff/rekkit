@@ -2,7 +2,9 @@
 
 pub mod filledbucket;
 pub mod tank;
+pub mod tank_item;
 pub mod tank_render;
+pub mod xp_orb_look;
 pub mod xp_orb_no_fly;
 pub mod xpdrain;
 pub mod xpjuice;

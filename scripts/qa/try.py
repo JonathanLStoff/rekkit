@@ -30,14 +30,16 @@ def why(name, only=""):
         raise SystemExit(f"No run is called {name}.")
     log = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in logs)
     traces = [p for p in sorted(QA.glob(f"trace_{name}*.jsonl")) if re.fullmatch(rf"trace_{re.escape(name)}{parts}[a-z]?", p.stem)]
-    trace = {}
+    trace, held = {}, {}
     for line in (line for p in traces for line in p.read_text(encoding="utf-8").splitlines()):
         try:
-            scenario, words, reply = json.loads(line)[:3]
+            scenario, words, reply, *secs = json.loads(line)
         except ValueError:
             continue  # the last line of a run that was cut off
         if scenario:
             trace.setdefault(scenario, []).append((" ".join(words), reply))
+            if words[0] == "mouse" and words[-1] == "click" and secs and secs[0] > 0.28:
+                held.setdefault(scenario, secs[0])
     failed, current = {}, None
     for line in log.splitlines():
         if m := re.match(r"  \[ *\d+ s\] \[.*?\] (.*)$", line):
@@ -48,6 +50,8 @@ def why(name, only=""):
     failed = {k: v for k, v in failed.items() if re.search(only, k or "")}
     for scenario, lines in list(failed.items())[:SHOWN]:
         print(f"\nFAILED: {scenario}")
+        if scenario in held:  # the game uses an item again every 4 ticks while the button is down
+            print(f"  ? a click was held {held[scenario]:.2f} s (busy computer) and may have counted twice: play it again alone")
         for line in lines[:4]:
             print("  !", line)
         for words, reply in trace.get(scenario, []):

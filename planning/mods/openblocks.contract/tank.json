@@ -848,15 +848,18 @@
           ]
         },
         {
-          "hold": "openblocks:filledbucket"
-        },
-        {
-          "use": "openblocks:filledbucket",
-          "on": [
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1000,Capacity:16000}}"
+          ],
+          "at": [
             0,
             1,
             0
           ]
+        },
+        {
+          "reload_chunk": true
         },
         {
           "wait": 40
@@ -1230,19 +1233,129 @@
       ],
       "steps": [
         {
-          "hold": "openblocks:tank[custom_data={tank:{Amount:16000,FluidName:xpjuice,Capacity:16000}}]"
-        },
-        {
           "ctl": [
-            "inventory"
+            "command",
+            "give @s openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:16000}}]"
           ],
           "expect": "Liquid XP Tank"
         },
         {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:1000}}]"
+        },
+        {
+          "wait": 5
+        },
+        {
           "ctl": [
-            "inventory"
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            16,
+            150
           ],
-          "expect": "16000 mB \\(100%\\)"
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "tank_tip_1000"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:16000}}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "tank_tip_16000",
+            "diff_from": "tank_tip_1000",
+            "min_changed": 500,
+            "region": [
+              0.375,
+              0.748,
+              0.52,
+              0.779
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     },
@@ -1737,6 +1850,113 @@
         },
         {
           "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "light beside a tank of xp juice is 9 and beside an empty one 0 [b]",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?s)block\\W+(\\w+\\W+)?0(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?s)block\\W+(\\w+\\W+)?9(?![0-9])"
+        },
+        {
+          "command": "time set noon"
         }
       ]
     }
