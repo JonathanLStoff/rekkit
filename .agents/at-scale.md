@@ -11,6 +11,10 @@ The rule behind it: **Haiku for the bulk, Opus where a mistake is likely or gets
 | Contracts, facts and scenarios (step 2) | by difficulty, below | Haiku: `REKKIT_MAX_SUBAGENTS`, 2 unless the person set more on this machine |
 | Code (step 3) and every fix | Opus | 1 or 2, on files that do not overlap |
 
+## Budget
+
+The guard stops a subagent at 200k of context, 500k billed or 60 turns. Opus agents that write and play code get much more: before step 3 have the machine's `.claude/settings.local.json` (never committed) set, under `env`, `REKKIT_TASK_TOKENS` 500000, `REKKIT_TASK_BILLED` 3000000 and `REKKIT_TASK_TURNS` 250. A running session takes the change at once; name the budget in the prompt, because the brief prints the default when the setting is missing. Raising it needs the person's word: a port at scale by this page has it, on a model whose window holds it (Opus: 1M).
+
 ## Difficulty
 
 The spec-writer gives each block, item, entity and multiblock of the outline a `difficulty`; an entry without one is `ordinary`.
@@ -36,7 +40,7 @@ One Opus agent sorts all names into groups that share code, orders the groups in
 ## Step 3: code
 
 1. Write `planning/mods/<id>.build.md`, one page of rules for the coding agents (`planning/mods/openblocks.build.md` is the pattern), so that a prompt holds only the beads, their roles and the files the agent owns.
-2. Give an agent one or two whole blocks, data and code (2 to 4 beads, together under ~200k estimated tokens: with playing, six beads ran out of budget with nothing proven). It plays its own scenarios before it reports, and says of each failure whether the code or the scenario is wrong.
+2. Give an agent a run of related blocks, each with data and code, in order, one finished and played before the next. Under the default budget that is one or two blocks: six beads ran out with nothing proven. It plays its own scenarios before it reports, and says of each failure whether the code or the scenario is wrong.
 3. The lead checks the result, commits it, then starts the next beads of the wave.
 
 ## The lead

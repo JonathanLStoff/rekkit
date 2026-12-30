@@ -5,7 +5,7 @@ Read this once, before your first bead. It holds for every coding ticket of this
 ## How to work
 
 - One bead after the other, each finished before the next: data, then code, then its scenarios played, then its report. For each bead run the `make fleet-task` line your prompt gives; read only what the brief names and what a failure points at.
-- Your guard stops you near 200k tokens of context. Finish a bead completely rather than start one you cannot end; say what is left, a fresh agent takes it. Write each file whole, build once, fix what fails.
+- Your budget is 500k tokens of context, 3M billed and 250 turns. Finish a bead completely, played in the game, before the next; leave no broken build behind. Write each file whole, build once, fix what fails.
 - You own the files your tickets name: your group's folders `mods/openblocks/src/<group>/`, `mods/openblocks/hooks/src/<group>/` and your names' files under `mods/openblocks/content/`. `hooks/src/lib.rs` calls every module's `register` already; when an engine hook you need is not forwarded there, add only that forward, in one small edit, and name it in your report. Another agent works at the same time in another group: never touch its files, never tidy up `lib.rs`.
 - Shared files (`en_us.json`, tags, `asset-map.json`, the creative tab) belong to the base group. What you need there goes in the report, unless your prompt says you may write it.
 - Do not commit, do not use the tracker.

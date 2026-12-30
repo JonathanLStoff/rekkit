@@ -85,7 +85,7 @@ The only commands you need (`issuectl` keeps its own help: run `issuectl <comman
 - Record each decision in the tracker when you make it (`issuectl note <slug> --as conductor --message "<decision and why>"`): if you die, your successor has only the tracker and the
   resume page. Every make target is safe to run again after an interruption.
 - A ticket's limits are its agent's, never yours: an agent wraps up at 60 turns
-  or 500k tokens billed, writes its notes and a partial report, and a fresh one
+  or 500k tokens billed (more where `.agents/at-scale.md` raised it), writes its notes and a partial report, and a fresh one
   continues; a ticket partial twice is labelled needs-split and waits for you.
   You keep nothing a ticket needs in your head: its brief is in the tracker and the tickets files, its report in the inbox, its notes in target/fleet/progress/.
 - Your own context: when it is getting full, start nothing new, wait for

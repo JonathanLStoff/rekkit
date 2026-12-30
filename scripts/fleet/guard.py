@@ -248,7 +248,9 @@ def owner(rel: str) -> str | None:
 
 # ---------------------------------------------------------------- shell, paths, read
 
-TASK_TOKENS = 200_000  # a role subagent's context budget; past it, it reports and a fresh agent goes on
+# A role subagent's context budget; past it, it reports and a fresh agent goes on. A model with a large window
+# can have more (.agents/at-scale.md).
+TASK_TOKENS = int(os.environ.get("REKKIT_TASK_TOKENS") or 200_000)
 # What a run costs is every turn's whole context added up, not its peak (planning/token_audit/
 # performance.md: a "200k" ticket billed 1.5M over 46 turns). So a subagent also wraps up past these.
 TASK_BILLED = int(os.environ.get("REKKIT_TASK_BILLED") or 500_000)
