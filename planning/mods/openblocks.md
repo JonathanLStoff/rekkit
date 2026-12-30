@@ -2810,6 +2810,11 @@ Lang texts; ArmorMaterial GOLD numbers (durability, enchantability); stack size 
 - Pick stack mode: the original gives BLOCK and loses the inversion. The conductor's answer fixes colour and full uses only: is the stack's mode the block's own (shape and inversion) or BLOCK?
 - Does `client_set_block` change targeting and collision on the client, or only drawing? The targeting ticket tests it first; the fallback is `player_show_block`.
 
+## Conductor's answers
+
+- A panel's outline is its collision box: y 0.9 to 1.0 for the panel, 0.4 to 0.5 for the half panel, full width.
+- Pick block gives the mode BLOCK with the block's colour and full uses, as the original (creative only).
+
 ### luggage
 
 # OpenBlocks: group `luggage` (part luggage)
