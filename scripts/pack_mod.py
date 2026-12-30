@@ -14,6 +14,7 @@ Implements the exact validation rules of:
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -83,16 +84,20 @@ BLOCK_PROP_KEYS = {
     "friction",
     "map_color",
     "sounds",
-    # The rest of BlockProperties in the pinned engine (crates/horizon-mod-package/src/content.rs).
-    "destroy_overlay",
-    "ignited_by_lava",
-    "instrument",
-    "occludes",
-    "push_reaction",
-    "redstone_conductor",
     "render_shape",
+    "push_reaction",
+    "occludes",
+    "destroy_overlay",
+    "instrument",
+    "ignited_by_lava",
     "replaceable",
     "skip_same_block_faces",
+    "redstone_conductor",
+}
+BLOCK_PROP_BOOLS = {"occludes", "destroy_overlay", "ignited_by_lava", "replaceable", "skip_same_block_faces", "redstone_conductor"}
+BLOCK_PROP_NAMES = {
+    "render_shape": {"MODEL", "ENTITYBLOCK_ANIMATED", "INVISIBLE"},
+    "push_reaction": {"PUSH_PULL", "PUSH", "POPPED", "IMMOVEABLE", "IGNORE_ENTITY"},
 }
 # Vanilla's NoteBlockInstrument constants, as Horizon's content.rs names them.
 NOTE_INSTRUMENTS = set((
@@ -109,6 +114,8 @@ MOB_EFFECT_KEYS = {"category", "color", "sort_order", "attribute_modifiers"}  # 
 CREATIVE_TAB_KEYS = {"title", "icon", "items", "before", "after"}
 # Content mods' own creative tabs (data/<id>/horizon/creative_tab/) arrived in this Horizon commit.
 CREATIVE_TABS_SINCE = "74ff545e60fbda2377255effa9c52fc0c346ec5d"
+# Mods' own entity types (data/<id>/horizon/entity_type/) are documented since this one.
+ENTITY_TYPES_SINCE = "6a4d572e4eefe030dd6703eaae4367ded7d084e6"
 HORIZON_GIT = checkout.shared("horizon")
 EFFECT_CATEGORIES = {"beneficial", "harmful", "neutral"}
 RARITIES = {"common", "uncommon", "rare", "epic"}
@@ -156,6 +163,19 @@ def validate_components(rel_path: str, components: object, allow_stack_and_rarit
                 raise ValidationError(f"{rel_path}: component {k!r} must be one of {sorted(RARITIES)}")
 
 
+@functools.cache
+def vanilla_blocks() -> frozenset[str]:
+    """Every block of the prepared game (target/e2e/source/<rev>/), or nothing before the first `./setup.sh`."""
+    for states in sorted(TARGET_ROOT.glob("e2e/source/*/.local/horizon-client/*/assets/minecraft/blockstates")):
+        if names := frozenset(f"minecraft:{p.stem}" for p in states.glob("*.json")):
+            return names
+    return frozenset()
+
+
+def is_vanilla_block(name: object) -> bool:
+    return bool(VANILLA_ID_RE.match(str(name))) and (not vanilla_blocks() or name in vanilla_blocks())
+
+
 def validate_block_json(rel_path: str, data: dict) -> bool:
     unknown = set(data.keys()) - BLOCK_FILE_KEYS
     if unknown:
@@ -174,12 +194,19 @@ def validate_block_json(rel_path: str, data: dict) -> bool:
     unknown_props = set(props.keys()) - BLOCK_PROP_KEYS
     if unknown_props:
         raise ValidationError(f"{rel_path}: unknown block properties {sorted(unknown_props)}")
+    for key in sorted(BLOCK_PROP_BOOLS & props.keys()):
+        if not isinstance(props[key], bool):
+            raise ValidationError(f"{rel_path}: {key} must be true or false")
+    for key, names in BLOCK_PROP_NAMES.items():
+        if key in props and props[key] not in names:
+            raise ValidationError(f"{rel_path}: {key} must be one of {', '.join(sorted(names))}")
     if "hardness" in props and props["hardness"] < 0 and props["hardness"] != -1:
         raise ValidationError(f"{rel_path}: hardness must be >= 0 or -1")
     if "light" in props and not (0 <= int(props["light"]) <= 15):
         raise ValidationError(f"{rel_path}: light must be 0..15")
-    if "sounds" in props and not VANILLA_ID_RE.match(str(props["sounds"])):
-        raise ValidationError(f"{rel_path}: sounds must name a vanilla block (minecraft:...)")
+    if "sounds" in props and not is_vanilla_block(props["sounds"]):
+        raise ValidationError(f"{rel_path}: sounds {props['sounds']!r} is not a vanilla block (the block whose sounds it "
+                              "has, such as minecraft:oak_planks, not a material); the game refuses the whole mod")
     if "instrument" in props and props["instrument"] not in NOTE_INSTRUMENTS:
         raise ValidationError(f"{rel_path}: instrument must be a NoteBlockInstrument name (BASEDRUM), not {props['instrument']!r}")
     has_item = bool(data.get("item", True))
@@ -412,6 +439,17 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                         "bundle's horizon_revision to a newer Horizon.")
                 for item in validate_creative_tab_json(rel, json.loads(raw.decode("utf-8"))):
                     tab_items.append((rel, item))
+            elif sub.startswith("entity_type/") and sub.endswith(".json"):
+                # A copy of a vanilla type (horizon/docs/modding/src/how-to/content-mods.md): a thrown item or a mob.
+                entity = json.loads(raw.decode("utf-8"))
+                template = entity.get("template") if isinstance(entity, dict) else None
+                if "/" in sub.removeprefix("entity_type/") or not isinstance(template, str) or not ITEM_ID_RE.match(template):
+                    raise ValidationError(f"{rel}: an entity type is entity_type/<name>.json with a \"template\" such as minecraft:zombie")
+                if horizon_has(ENTITY_TYPES_SINCE, horizon_pin) is False:
+                    raise ValidationError(f"{rel}: mods' entity types need Horizon {ENTITY_TYPES_SINCE[:9]} or later; "
+                                          f"this mod pins {horizon_pin[:12]}.")
+                if "item" in entity:
+                    tab_items.append((rel, entity["item"]))
             elif sub.startswith("menu/") and sub.endswith(".json"):
                 # Menu types (26.4.1): {"slots": 1-256, "data_slots": 0-256, "results": [slot, ...]}.
                 menu = json.loads(raw.decode("utf-8"))

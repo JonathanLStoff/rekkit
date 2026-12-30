@@ -1,0 +1,2072 @@
+{
+  "id": "triple_meat_treat",
+  "name": "Triple Meat Treat",
+  "java": "Config:645-651 (plain food 6, saturation 0.8, wolf food; j() = always edible; a(ll.l, 5 s, level 0, chance 0.66))",
+  "sprite": "thaumcraft/resources/ss_world.png#192",
+  "max_stack": 64,
+  "durability": null,
+  "use": "eat it, also when full: 32 ticks, 6 food, saturation modifier 0.8 (9.6 points), 66% chance of 5 s of Regeneration I",
+  "scenarios": [
+    {
+      "name": "a triple meat treat feeds 6",
+      "level": 2,
+      "covers": [
+        "feeds 6 and can be eaten when full"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival @p"
+        },
+        {
+          "command": "effect give @p minecraft:hunger 30 255 true"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "effect clear @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodLevel"
+          },
+          "save": "before"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodSaturationLevel"
+          },
+          "save": "sat_before"
+        },
+        {
+          "expect_value": "$before <= 12"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 0.8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==1"
+          ]
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodLevel"
+          },
+          "save": "after"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodSaturationLevel"
+          },
+          "save": "sat_after"
+        },
+        {
+          "expect_value": "$after == $before + 6"
+        },
+        {
+          "expect_value": "abs($sat_after - min($sat_before + 9.6, $after)) < 0.05"
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "a triple meat treat is eaten when full",
+      "level": 2,
+      "covers": [
+        "feeds 6 and can be eaten when full"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @p"
+        },
+        {
+          "command": "effect give @p minecraft:saturation 1 20 true"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodLevel"
+          },
+          "save": "before"
+        },
+        {
+          "expect_value": "$before == 20"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sixteen triple meat treats often give 5 s of Regeneration I",
+      "level": 2,
+      "covers": [
+        "often gives 5 s of Regeneration"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @p"
+        },
+        {
+          "command": "scoreboard objectives add treat_regen dummy"
+        },
+        {
+          "command": "scoreboard players set given treat_regen 0"
+        },
+        {
+          "command": "scoreboard players set late treat_regen 0"
+        },
+        {
+          "command": "scoreboard players set strong treat_regen 0"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add given treat_regen 1"
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run scoreboard players add strong treat_regen 1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute if entity @p[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run scoreboard players add late treat_regen 1"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==0"
+          ]
+        },
+        {
+          "command": "scoreboard players get given treat_regen",
+          "save": {
+            "name": "given",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "command": "scoreboard players get late treat_regen",
+          "save": {
+            "name": "late",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "command": "scoreboard players get strong treat_regen",
+          "save": {
+            "name": "strong",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "command": "scoreboard objectives remove treat_regen"
+        },
+        {
+          "expect_value": "$given >= 3"
+        },
+        {
+          "expect_value": "$given <= 15"
+        },
+        {
+          "expect_value": "$late == 0"
+        },
+        {
+          "expect_value": "$strong == 0"
+        }
+      ]
+    },
+    {
+      "name": "a hurt tame wolf eats a triple meat treat",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "summon": "minecraft:wolf",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:2f,Owner:[I;0,0,0,1]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:wolf,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hurt"
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "interact_entity": "minecraft:wolf"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:wolf,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "fed"
+        },
+        {
+          "expect_value": "$fed > $hurt"
+        }
+      ]
+    },
+    {
+      "name": "triple_meat_treat B: gives 6 food and 9.6 saturation [b]",
+      "level": 2,
+      "covers": [
+        "feeds 6 and can be eaten when full"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 231"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "state": "food",
+          "save": "f0"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s foodSaturationLevel"
+          ],
+          "save": {
+            "name": "s0",
+            "regex": "data: (\\d+(?:\\.\\d+)?)f"
+          }
+        },
+        {
+          "expect_value": "$f0 >= 5"
+        },
+        {
+          "expect_value": "$f0 <= 14"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "food",
+          "save": "f1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s foodSaturationLevel"
+          ],
+          "save": {
+            "name": "s1",
+            "regex": "data: (\\d+(?:\\.\\d+)?)f"
+          }
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==0"
+          ]
+        },
+        {
+          "expect_value": "$f1 - $f0 == 6"
+        },
+        {
+          "expect_value": "abs($s1 - $s0 - 9.6) < 0.05"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 25
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "triple_meat_treat B: 20 ticks are not enough to eat it, unlike a nugget [b]",
+      "level": 2,
+      "covers": [
+        "feeds 6 and can be eaten when full"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 231"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "state": "food",
+          "save": "f0"
+        },
+        {
+          "use_item": 1.0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "food",
+          "save": "f1"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==1"
+          ]
+        },
+        {
+          "expect_value": "$f1 == $f0"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 25
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "triple_meat_treat B: a full player can eat it [b]",
+      "level": 2,
+      "covers": [
+        "feeds 6 and can be eaten when full"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat"
+        },
+        {
+          "state": "food",
+          "save": "f0"
+        },
+        {
+          "expect_value": "$f0 == 20"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "triple_meat_treat B: some of 20 give Regeneration and some do not [b]",
+      "level": 2,
+      "covers": [
+        "often gives 5 s of Regeneration"
+      ],
+      "area": [
+        20,
+        8
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat",
+          "count": 20
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            1,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            2,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            5,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            6,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            7,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            8,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            9,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            10,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            11,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            12,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            13,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            14,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            15,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            16,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            17,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            18,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            19,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==0"
+          ]
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            4,
+            19,
+            0,
+            4,
+            "minecraft:gold_block"
+          ],
+          "save": "got"
+        },
+        {
+          "expect_value": "$got >= 6"
+        },
+        {
+          "expect_value": "$got <= 19"
+        }
+      ]
+    },
+    {
+      "name": "triple_meat_treat B: Regeneration I lasts over 3.5 s and is gone within 6.5 s [b]",
+      "level": 2,
+      "covers": [
+        "often gives 5 s of Regeneration"
+      ],
+      "area": [
+        8,
+        10
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat",
+          "count": 8
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            0,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            0,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            0,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            1,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            1,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            1,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            1,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            2,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            2,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            2,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            2,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            3,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            3,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            3,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            4,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            4,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            4,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            5,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            5,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            5,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            5,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            6,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            6,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            6,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            6,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            7,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\",amplifier:1b}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            7,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:regeneration\"}]}] run setblock {x} {y} {z} minecraft:gold_block"
+          ],
+          "at": [
+            7,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "effect clear @s minecraft:regeneration"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==0"
+          ]
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            4,
+            7,
+            0,
+            4,
+            "minecraft:gold_block"
+          ],
+          "save": "start"
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            5,
+            7,
+            0,
+            5,
+            "minecraft:gold_block"
+          ],
+          "save": "late"
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            6,
+            7,
+            0,
+            6,
+            "minecraft:gold_block"
+          ],
+          "save": "over"
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            7,
+            7,
+            0,
+            7,
+            "minecraft:gold_block"
+          ],
+          "save": "second"
+        },
+        {
+          "expect_value": "$start >= 1"
+        },
+        {
+          "expect_value": "$late == $start"
+        },
+        {
+          "expect_value": "$over == 0"
+        },
+        {
+          "expect_value": "$second == 0"
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "triple_meat_treat B: a wolf eats it [b]",
+      "level": 4,
+      "covers": [],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:wolf",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc_treat\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "thaumrust_3:triple_meat_treat",
+          "count": 2
+        },
+        {
+          "interact_entity": "minecraft:wolf"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_treat,limit=1]",
+            "path": "InLove"
+          },
+          "save": "love"
+        },
+        {
+          "expect_value": "$love > 0"
+        },
+        {
+          "command": "kill @e[tag=tc_treat]"
+        }
+      ]
+    },
+    {
+      "name": "triple_meat_treat B: made from one of each nugget and sugar [b]",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:chicken_nugget"
+        },
+        {
+          "give": "thaumrust_3:beef_nugget"
+        },
+        {
+          "give": "thaumrust_3:pork_nugget"
+        },
+        {
+          "give": "minecraft:sugar"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 104
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 101
+        },
+        {
+          "click_slot": 3
+        },
+        {
+          "click_slot": 108
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:triple_meat_treat",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "eat it in 32 ticks, also when full: 6 food, 0.8 saturation modifier (9.6 saturation), 66% chance of Regeneration I for 5 s; wolves eat it"
+    }
+  }
+}

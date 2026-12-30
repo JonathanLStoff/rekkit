@@ -1,0 +1,577 @@
+{
+  "id": "config",
+  "java": "Config#initialize:386-455",
+  "test_needs": "COMMAND NEEDED: read an option, and change one for a test. No agreed command does and no step reads the file, so the scenarios show two defaults at work; the written file, the other defaults and a changed value need a unit test over `defaults`",
+  "defaults": [
+    {
+      "section": "general",
+      "key": "node_rarity",
+      "default": 23
+    },
+    {
+      "section": "general",
+      "key": "special_node_rarity",
+      "default": 75
+    },
+    {
+      "section": "general",
+      "key": "display_aspects",
+      "default": false
+    },
+    {
+      "section": "general",
+      "key": "allow_cheat_sheet",
+      "default": false
+    },
+    {
+      "section": "general",
+      "key": "allow_warded_stone",
+      "default": true
+    },
+    {
+      "section": "general",
+      "key": "golem_chest_interact",
+      "default": true
+    },
+    {
+      "section": "general",
+      "key": "portablehole_blacklist",
+      "default": "minecraft:iron_door"
+    },
+    {
+      "section": "World_Regeneration",
+      "key": "regen_key",
+      "default": "DEFAULT"
+    },
+    {
+      "section": "World_Regeneration",
+      "key": "aura_nodes",
+      "default": false
+    },
+    {
+      "section": "World_Regeneration",
+      "key": "remove_aura_nodes",
+      "default": false
+    },
+    {
+      "section": "World_Regeneration",
+      "key": "structures",
+      "default": false
+    },
+    {
+      "section": "World_Regeneration",
+      "key": "cinnibar_ore",
+      "default": false
+    },
+    {
+      "section": "World_Regeneration",
+      "key": "amber_ore",
+      "default": false
+    },
+    {
+      "section": "World_Regeneration",
+      "key": "infused_stone",
+      "default": false
+    },
+    {
+      "section": "World_Regeneration",
+      "key": "trees",
+      "default": false
+    },
+    {
+      "section": "Research",
+      "key": "base_exp_chance",
+      "default": 33
+    },
+    {
+      "section": "Research",
+      "key": "base_safe_chance",
+      "default": 15
+    },
+    {
+      "section": "Research",
+      "key": "base_safe_loss",
+      "default": 25
+    },
+    {
+      "section": "Research",
+      "key": "base_thorough_chance",
+      "default": 55
+    },
+    {
+      "section": "Research",
+      "key": "base_thorough_loss",
+      "default": 75
+    },
+    {
+      "section": "Monster_Spawning",
+      "key": "spawn_angry_zombies",
+      "default": true
+    },
+    {
+      "section": "Monster_Spawning",
+      "key": "spawn_fire_bats",
+      "default": true
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "allow_warded_stone is on by default: removed warded stone comes back",
+      "level": 3,
+      "covers": [
+        "the config file is written with the original's defaults and its values are used"
+      ],
+      "java": "Config#initialize:408-410 (true); WorldTicker:78-98 (spec, Warded stones)",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:white_warded_stone",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:white_warded_stone"
+          ],
+          "save": "placed"
+        },
+        {
+          "expect_value": "$placed == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:air replace thaumrust_3:white_warded_stone"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "1 block"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:white_warded_stone"
+          ],
+          "save": "back"
+        },
+        {
+          "expect_value": "$back == 1"
+        }
+      ]
+    },
+    {
+      "name": "allow_cheat_sheet is off by default: reading the Thaumonomicon in creative teaches nothing",
+      "level": 3,
+      "covers": [
+        "the config file is written with the original's defaults and its values are used"
+      ],
+      "java": "Config#initialize:405-407 (false), ItemThaumonomicon#a(ur,yc,qx):30-38",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "hold": "thaumrust_3:thaumonomicon"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)\\A(?!.*MAGBLOCK)"
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "MAGBLOCK"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        }
+      ]
+    },
+    {
+      "name": "config: allow_warded_stone is true by default: warded stone drops nothing and an explosion leaves it [b]",
+      "level": 3,
+      "covers": [
+        "the config file is written with the original's defaults and its values are used"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot give @s mine {x} {y} {z} minecraft:diamond_pickaxe"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -6
+          ]
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"thaumrust_3:white_warded_stone\"}}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "for": [
+        "config"
+      ]
+    },
+    {
+      "name": "config: portablehole_blacklist holds the iron door by default: a hole stops in front of it, for 10 charge [b]",
+      "level": 3,
+      "covers": [
+        "the config file is written with the original's defaults and its values are used"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:iron_door[half=lower]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "minecraft:iron_door[half=upper]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 10\\b"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:empty_space"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "minecraft:iron_door"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        }
+      ],
+      "for": [
+        "config"
+      ]
+    },
+    {
+      "name": "config: with stone in the door's place the hole goes through three blocks, for 30 charge [b]",
+      "level": 3,
+      "covers": [
+        "the config file is written with the original's defaults and its values are used"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 30\\b"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:empty_space"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "thaumrust_3:empty_space"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            2,
+            "thaumrust_3:empty_space"
+          ]
+        }
+      ],
+      "for": [
+        "config"
+      ]
+    }
+  ],
+  "name": "Config"
+}

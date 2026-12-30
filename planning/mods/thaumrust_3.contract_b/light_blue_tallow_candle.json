@@ -1,0 +1,665 @@
+{
+  "id": "light_blue_tallow_candle",
+  "name": "Light Blue Tallow Candle",
+  "java": "BlockCandle meta 3",
+  "shape": [
+    6,
+    0,
+    6,
+    10,
+    8,
+    10
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_core.png#67"
+  },
+  "gui": null,
+  "energy": null,
+  "colour": "#6689D3",
+  "scenarios": [
+    {
+      "name": "Light Blue Tallow Candle lights a sealed room: 14 where it stands, one less each block away",
+      "for": [
+        "light_blue_tallow_candle"
+      ],
+      "level": 3,
+      "area": [
+        5,
+        5
+      ],
+      "covers": [
+        "gives light 14"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~4 ~4 minecraft:stone hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {{condition:\"minecraft:location_check\",predicate:{{light:{{light:0}}}}}}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "thaumrust_3:light_blue_tallow_candle"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {{condition:\"minecraft:location_check\",predicate:{{light:{{light:14}}}}}}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {{condition:\"minecraft:location_check\",predicate:{{light:{{light:13}}}}}}"
+          ],
+          "at": [
+            3,
+            1,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {{condition:\"minecraft:location_check\",predicate:{{light:{{light:12}}}}}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "remove": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {{condition:\"minecraft:location_check\",predicate:{{light:{{light:0}}}}}}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~4 ~4 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Light Blue Tallow Candle mined in survival drops one candle of its own colour",
+      "for": [
+        "light_blue_tallow_candle"
+      ],
+      "level": 3,
+      "covers": [
+        "drops itself in its colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:light_blue_tallow_candle",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:light_blue_tallow_candle",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "Light Blue Tallow Candle drops as an item when its support is removed or loses its solid top",
+      "for": [
+        "light_blue_tallow_candle"
+      ],
+      "level": 4,
+      "covers": [
+        "drops off when the block under it goes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone_slab[type=top]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:light_blue_tallow_candle",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone_slab[type=bottom]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:light_blue_tallow_candle",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Light Blue Tallow Candle is placed only over a block with a solid top, whichever side is clicked",
+      "for": [
+        "light_blue_tallow_candle"
+      ],
+      "level": 4,
+      "covers": [
+        "cannot stand where the block below has no solid top"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:light_blue_tallow_candle",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle"
+          ]
+        },
+        {
+          "use": "thaumrust_3:light_blue_tallow_candle",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone_slab[type=bottom]"
+          ]
+        },
+        {
+          "use": "thaumrust_3:light_blue_tallow_candle",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_fence"
+          ]
+        },
+        {
+          "use": "thaumrust_3:light_blue_tallow_candle",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone_slab[type=top]"
+          ]
+        },
+        {
+          "use": "thaumrust_3:light_blue_tallow_candle",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:light_blue_tallow_candle",
+          "on": [
+            0,
+            1,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:light_blue_tallow_candle",
+          "on": [
+            0,
+            1,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thaumrust_3:light_blue_tallow_candle",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,351 @@
+{
+  "id": "golem_dart_launcher",
+  "name": "Accessory: Dart Launcher",
+  "java": "ItemGolemDecoration meta 4; EntityGolemWarrior#customInteraction, #attackEntityWithRangedAttack; EntityGolemBase#addDecoration (letter R); AIDartAttack; EntityDart",
+  "sprite": "thaumcraft/resources/ss_core.png#233",
+  "max_stack": 64,
+  "use": "right-click an iron golem guardian: fitted and used up; it then shoots golem darts at targets out of its melee reach; refused and kept when it already has one; any other golem opens its screen instead (straw does nothing)",
+  "scenarios": [
+    {
+      "name": "Dart Launcher lets an iron guardian hurt a husk across a gap, 3 health a dart",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives darts, on an iron guardian only"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "PPPPP",
+                "PPPPP",
+                "PPPPP",
+                "PPPPP",
+                "PPPPP"
+              ]
+            ],
+            "key": {
+              "P": "minecraft:stone"
+            },
+            "at": [
+              -2,
+              5,
+              -2
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            7,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            6,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            6,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian[custom_data={core:3}]",
+          "on": [
+            0,
+            6,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            6,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            6,
+            -1.5
+          ]
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            0,
+            6,
+            7
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"dl_bare\"],attributes:[{id:\"minecraft:armor\",base:0.0d}]}"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@e[tag=dl_bare,limit=1]",
+            "path": "Health"
+          },
+          "save": "bare"
+        },
+        {
+          "expect_value": "$bare == 20"
+        },
+        {
+          "command": "kill @e[tag=dl_bare]"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_dart_launcher 2"
+        },
+        {
+          "tp": [
+            0,
+            6,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_dart_launcher",
+            "==1"
+          ]
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            0,
+            6,
+            7
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"dl_husk\"],attributes:[{id:\"minecraft:armor\",base:0.0d}]}"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@e[tag=dl_husk,limit=1]",
+            "path": "Health"
+          },
+          "save": "hit"
+        },
+        {
+          "expect_value": "$hit < 20"
+        },
+        {
+          "expect_value": "min(abs($hit - 17), abs($hit - 14), abs($hit - 11), abs($hit - 8), abs($hit - 5), abs($hit - 2)) < 0.01"
+        },
+        {
+          "command": "kill @e[tag=dl_husk]"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_dart_launcher 1"
+        },
+        {
+          "tp": [
+            0,
+            6,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_dart_launcher",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:iron_golem_guardian,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "Dart Launcher does not fit a straw golem and is not used up",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives darts, on an iron guardian only"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_dart_launcher 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_dart_launcher",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click an iron guardian without one: fitted, one used up. It then shoots darts at a target it sees from sqrt(10) to 12 blocks away: the first after 15 ticks, then one every 30. A dart has damage 0.4 x the melee strength (4, or 6 with the strength core) at speed 1.6, so it takes 3 health from an unarmoured target; spread 7.0, or 3.5 with the perception core. Any other golem refuses it"
+    }
+  },
+  "durability": null
+}

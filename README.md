@@ -37,7 +37,7 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Power Conrustors | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rusty Nether Ores | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Wireless Ruststone | ❌ | ❌ | ❌ | ❌ | ❌ |
-| ThaumRust 3 | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ThaumRust 3 | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Twilight Forust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Mystic Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Portal Rust | ❌ | ❌ | ❌ | ❌ | ❌ |

@@ -91,7 +91,7 @@ original-assets:
 registry-bundle:
 	$(PYTHON) scripts/registry_bundle.py $(if $(MOD),--mod "$(MOD)",) $(if $(AI),--ai "$(AI)",) $(if $(filter 1,$(FORCE_AI)),--force-ai,) $(if $(SCREENSHOTS),--screenshots "$(SCREENSHOTS)",) $(if $(ICON),--icon "$(ICON)",) $(if $(MC_VERSION),--mc-version "$(MC_VERSION)",) $(ARGS)
 
-E2E_FLAGS = $(if $(MOD),--mod "$(MOD)",) $(if $(REV),--horizon-rev "$(REV)",) $(if $(filter 1,$(DRY_RUN)),--dry-run,) $(ARGS)
+E2E_FLAGS = $(if $(MOD),--mod "$(MOD)",) $(if $(ONLY),--only "$(ONLY)",) $(if $(REV),--horizon-rev "$(REV)",) $(if $(filter 1,$(DRY_RUN)),--dry-run,) $(ARGS)
 
 e2e-setup:
 	$(PYTHON) scripts/e2e_harness.py --phase both --setup-only $(E2E_FLAGS)
@@ -386,7 +386,7 @@ make registry-bundle MOD=<id|all> [AI=auto|claude|agy|none] [FORCE_AI=1] [SCREEN
                       Build git-ignored Horizon registry submission bundle in target/registry/<id>/ (no .hmod)
 make e2e-setup [MOD=a,b] [REV=submodule|pinned|latest|<sha>]
                       Fetch the horizon submodule, apply native mixins, build horizon-client (no game)
-make e2e-mod [MOD=a,b] [REV=...] [DRY_RUN=1]
+make e2e-mod [MOD=a,b] [ONLY=block,system] [REV=...] [DRY_RUN=1]
                       Phase 1: build, boot Horizon with one mod at a time, run all 7 action stages
 make e2e-all-mods [MOD=a,b] [REV=...] [DRY_RUN=1]
                       Phase 2: boot Horizon with the selected mods (default: all) loaded together

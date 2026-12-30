@@ -1,0 +1,460 @@
+{
+  "id": "beef_nugget",
+  "name": "Beef Nugget",
+  "java": "ItemNuggetEdible (food 2, saturation 0.3, wolf food; c_ gives 10 ticks), icon Config:624",
+  "sprite": "thaumcraft/resources/ss_world.png#177",
+  "max_stack": 64,
+  "durability": null,
+  "use": "eat it when hungry: 10 ticks, 2 food, saturation modifier 0.3 (1.2 points); not when full",
+  "scenarios": [
+    {
+      "name": "a beef nugget is eaten in 10 ticks and feeds 2",
+      "level": 2,
+      "covers": [
+        "feeds 2 and is eaten in 10 ticks"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival @p"
+        },
+        {
+          "command": "effect give @p minecraft:hunger 30 255 true"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "effect clear @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodLevel"
+          },
+          "save": "before"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodSaturationLevel"
+          },
+          "save": "sat_before"
+        },
+        {
+          "expect_value": "$before <= 14"
+        },
+        {
+          "hold": "thaumrust_3:beef_nugget"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:beef_nugget",
+            "==1"
+          ]
+        },
+        {
+          "use_item": 0.9
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:beef_nugget",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodLevel"
+          },
+          "save": "after"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodSaturationLevel"
+          },
+          "save": "sat_after"
+        },
+        {
+          "expect_value": "$after == $before + 2"
+        },
+        {
+          "expect_value": "abs($sat_after - min($sat_before + 1.2, $after)) < 0.05"
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "a beef nugget is not eaten when full",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @p"
+        },
+        {
+          "command": "effect give @p minecraft:saturation 1 20 true"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "foodLevel"
+          },
+          "save": "before"
+        },
+        {
+          "expect_value": "$before == 20"
+        },
+        {
+          "hold": "thaumrust_3:beef_nugget"
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:beef_nugget",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hurt tame wolf eats a beef nugget",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "summon": "minecraft:wolf",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:2f,Owner:[I;0,0,0,1]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:wolf,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hurt"
+        },
+        {
+          "hold": "thaumrust_3:beef_nugget"
+        },
+        {
+          "interact_entity": "minecraft:wolf"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:wolf,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "fed"
+        },
+        {
+          "expect_value": "$fed > $hurt"
+        }
+      ]
+    },
+    {
+      "name": "beef_nugget B: held for 20 ticks it is eaten and gives 2 food and 1.2 saturation [b]",
+      "level": 2,
+      "covers": [
+        "feeds 2 and is eaten in 10 ticks"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 231"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "hold": "thaumrust_3:beef_nugget"
+        },
+        {
+          "state": "food",
+          "save": "f0"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s foodSaturationLevel"
+          ],
+          "save": {
+            "name": "s0",
+            "regex": "data: (\\d+(?:\\.\\d+)?)f"
+          }
+        },
+        {
+          "expect_value": "$f0 >= 5"
+        },
+        {
+          "expect_value": "$f0 <= 14"
+        },
+        {
+          "use_item": 1.0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "food",
+          "save": "f1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s foodSaturationLevel"
+          ],
+          "save": {
+            "name": "s1",
+            "regex": "data: (\\d+(?:\\.\\d+)?)f"
+          }
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:beef_nugget",
+            "==0"
+          ]
+        },
+        {
+          "expect_value": "$f1 - $f0 == 2"
+        },
+        {
+          "expect_value": "abs($s1 - $s0 - 1.2) < 0.05"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 25
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "beef_nugget B: let go after 4 ticks it is not eaten [b]",
+      "level": 2,
+      "covers": [
+        "feeds 2 and is eaten in 10 ticks"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 231"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "hold": "thaumrust_3:beef_nugget"
+        },
+        {
+          "state": "food",
+          "save": "f0"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "food",
+          "save": "f1"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:beef_nugget",
+            "==1"
+          ]
+        },
+        {
+          "expect_value": "$f1 == $f0"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 25
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "beef_nugget B: a full player cannot eat it [b]",
+      "level": 2,
+      "covers": [
+        "feeds 2 and is eaten in 10 ticks"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "hold": "thaumrust_3:beef_nugget"
+        },
+        {
+          "state": "food",
+          "save": "f0"
+        },
+        {
+          "expect_value": "$f0 == 20"
+        },
+        {
+          "use_item": 1.0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:beef_nugget",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "beef_nugget B: a wolf eats it [b]",
+      "level": 4,
+      "covers": [],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:wolf",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc_beef_nugget\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "thaumrust_3:beef_nugget",
+          "count": 2
+        },
+        {
+          "interact_entity": "minecraft:wolf"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:beef_nugget",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_beef_nugget,limit=1]",
+            "path": "InLove"
+          },
+          "save": "love"
+        },
+        {
+          "expect_value": "$love > 0"
+        },
+        {
+          "command": "kill @e[tag=tc_beef_nugget]"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "eat it in 10 ticks when hungry: 2 food, 0.3 saturation modifier (1.2 saturation); wolves eat it"
+    }
+  }
+}
