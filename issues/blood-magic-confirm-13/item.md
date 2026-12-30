@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-5
 ---
 
-# blood_magic: confirm vanilla fields field_151067_bt, field_151013_M, field_151059_bz, field_151032_g
+# blood_rust: confirm vanilla fields field_151067_bt, field_151013_M, field_151059_bz, field_151032_g
 
-blood_magic: confirm vanilla fields field_151067_bt, field_151013_M, field_151059_bz, field_151032_g, field_151027_R, field_151078_bh in the 1.7.10 mappings
+blood_rust: confirm vanilla fields field_151067_bt, field_151013_M, field_151059_bz, field_151032_g, field_151027_R, field_151078_bh in the 1.7.10 mappings

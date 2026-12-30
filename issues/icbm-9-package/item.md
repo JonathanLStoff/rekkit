@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@icbm-8-harness']
 ---
 
-# icbm: 9 Package
+# rustbm: 9 Package
 
 ## Description
 

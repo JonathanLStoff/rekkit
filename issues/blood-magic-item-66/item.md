@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item greater_lengthening_catalyst
+# blood_rust: item greater_lengthening_catalyst
 
 ## Description
 

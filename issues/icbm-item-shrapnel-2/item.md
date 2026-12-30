@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item shrapnel_minecart
+# rustbm: item shrapnel_minecart
 
 ## Description
 

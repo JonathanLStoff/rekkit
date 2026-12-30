@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item anvil_missile
+# rustbm: item anvil_missile
 
 ## Description
 

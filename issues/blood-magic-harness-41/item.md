@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness imbued_spell_dampener
+# blood_rust: harness imbued_spell_dampener
 
 ## Description
 

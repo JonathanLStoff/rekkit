@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative arcane_pedestal
+# blood_rust: creative arcane_pedestal
 
 ## Description
 

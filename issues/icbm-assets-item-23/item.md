@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item poison_powder
+# rustbm: assets for item poison_powder
 
 ## Description
 

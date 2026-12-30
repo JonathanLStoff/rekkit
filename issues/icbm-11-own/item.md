@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@icbm-10-human']
 ---
 
-# icbm: 11 Own art
+# rustbm: 11 Own art
 
 ## Description
 

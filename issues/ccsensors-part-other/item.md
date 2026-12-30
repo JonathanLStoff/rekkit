@@ -15,11 +15,11 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Spec part: other (after the rest are merged)
+# ccrustsensors: Spec part: other (after the rest are merged)
 
 ## Description
 
-spec-writer, part mode, last. Part list: target/fleet/parts/ccsensors/other.txt (assets/decompiled/ccSensors-client-MC125-B017pr1, 34 files, 3,935 lines: api, network, every sensor module) plus the loose Lua programs, APIs and help files in assets/tekkit/client/mods/ccSensors/, which the part list does not name. Only after make spec-merge MOD=ccsensors. Writes planning/mods/ccsensors.tickets/other.json and its sections of the spec; says whether the mod has entities, structure gen, biome gen, ore gen, mobs or multiblocks.
+spec-writer, part mode, last. Part list: target/fleet/parts/ccsensors/other.txt (assets/decompiled/ccSensors-client-MC125-B017pr1, 34 files, 3,935 lines: api, network, every sensor module) plus the loose Lua programs, APIs and help files in assets/tekkit/client/mods/ccSensors/, which the part list does not name. Only after make spec-merge MOD=ccrustsensors. Writes planning/mods/ccsensors.tickets/other.json and its sections of the spec; says whether the mod has entities, structure gen, biome gen, ore gen, mobs or multiblocks.
 
 ## Comments
 
@@ -35,7 +35,7 @@ LEFT 2, planning/mods/ccsensors.tickets/other.json. Plan: test-smith pairs a and
 
 LEFT 3, ordering edits in block_entities.json, `after` only. In the bead: every block_entities-* after blocks-scaffold; those building the two blocks after blocks-tests-blocks-a and -b; state after items-cards-logic. The lead allowed three more by message: (1) the other-tests-* pairs on the tickets whose features need them, (2) block_entities-sensor-hooks after the network hooks ticket, (3) block_entities-sensor-screen after the reading hooks ticket. NONE of these edges is added yet. A controller-peripheral edge to the Lua tickets is NOT covered by that permission: ask, or have the Lua tickets named another way.
 
-LEFT 4: make fleet-tickets MOD=ccsensors CHECK=1. Last run, before any edit: 30 problems, all still open (8 lib.rs order, 14 missing contract tickets, 8 uncovered features).
+LEFT 4: make fleet-tickets MOD=ccrustsensors CHECK=1. Last run, before any edit: 30 problems, all still open (8 lib.rs order, 14 missing contract tickets, 8 uncovered features).
 
 COUNTS, registered / outlined: blocks 2/2, items 30/30, entities 0/0, live screens 3/3 (not recounted by me, from the outline), sensor modules 11/11 (10 plus Magic behind reflect; the ComputerCraft module is never registered, listed as dead), Lua files 13/13 (3 APIs, 10 programs) and 3 help texts made into 1. The mod has no entities, structure, biome or ore generation, mobs or multiblocks.
 
@@ -45,7 +45,7 @@ OPEN QUESTIONS: Q1, Q3, Q4, Q5, Q6, Q7, Q8, Q9 unchanged. New Q10: small wrong r
 
 ### 2026-12-29T23:07:36Z · @spec-writer
 
-[spec-writer] done: The part is finished: attributes for 11 features (10 of this part plus sensornet_screen), 10 feature contracts with 43 scenarios, 15 tickets in other.json, ordering edits. fleet-tickets CHECK=1: '45 tickets for ccsensors: sizes, roles, order, shared files and coverage are fine.' No scenario has been played in the game.
+[spec-writer] done: The part is finished: attributes for 11 features (10 of this part plus sensornet_screen), 10 feature contracts with 43 scenarios, 15 tickets in other.json, ordering edits. fleet-tickets CHECK=1: '45 tickets for ccrustsensors: sizes, roles, order, shared files and coverage are fine.' No scenario has been played in the game.
 Files: planning/mods/ccsensors.md, planning/mods/ccsensors.features.json, planning/mods/ccsensors.tickets/other.json, planning/mods/ccsensors.tickets/block_entities.json, planning/mods/ccsensors.contract/sensor_network.json, planning/mods/ccsensors.contract/reading_engine.json, planning/mods/ccsensors.contract/card_registry.json, planning/mods/ccsensors.contract/settings.json, planning/mods/ccsensors.contract/basic_modules.json, planning/mods/ccsensors.contract/machine_modules.json, planning/mods/ccsensors.contract/disabled_modules.json, planning/mods/ccsensors.contract/magic_module.json, planning/mods/ccsensors.contract/lua_files.json, planning/mods/ccsensors.contract/packets.json
 TICKETS: 8 test-smith (4 a/b pairs: program, screens, engine, modules), 7 code (other-reading, network-hooks, reading-hooks, machine-hooks, lua-apis, lua-programs, lua-small). Only `after` changed in block_entities.json, within the kinds of edge the lead allowed.
 

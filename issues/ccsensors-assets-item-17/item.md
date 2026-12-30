@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# ccsensors: assets for item black_transmitter_card
+# ccrustsensors: assets for item black_transmitter_card
 
 ## Description
 

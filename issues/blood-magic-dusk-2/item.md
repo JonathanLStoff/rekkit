@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: the dusk diviner recipe should refuse a dusk or dawn diviner
+# blood_rust: the dusk diviner recipe should refuse a dusk or dawn diviner
 
 The ingredient takes the item whatever its tier; a components ingredient cannot ask for an absent component.

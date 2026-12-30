@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative sonic_explosives
+# rustbm: creative sonic_explosives
 
 ## Description
 

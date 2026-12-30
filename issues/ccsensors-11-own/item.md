@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@ccsensors-10-human']
 ---
 
-# ccsensors: 11 Own art
+# ccrustsensors: 11 Own art
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: contract split needed for sentry attributes
+# rustbm: contract split needed for sentry attributes
 
 Several sentry attributes mix checked and unchecked clauses (see notes.claims). The conductor should split those texts in the features files before covers can be claimed; I did not claim any new attribute.

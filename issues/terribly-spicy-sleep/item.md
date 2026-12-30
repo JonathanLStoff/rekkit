@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item sigil_of_ender_severance
+# blood_rust: assets for item sigil_of_ender_severance
 
 ## Description
 

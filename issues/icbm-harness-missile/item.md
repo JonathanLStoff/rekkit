@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness missile_coordinator
+# rustbm: harness missile_coordinator
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative fragmentation_missile
+# rustbm: creative fragmentation_missile
 
 ## Description
 

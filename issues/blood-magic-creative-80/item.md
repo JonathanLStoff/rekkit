@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative lava_sigil
+# blood_rust: creative lava_sigil
 
 ## Description
 

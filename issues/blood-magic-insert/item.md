@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: insert of a stored teleposition focus may lose its NBT target
+# blood_rust: insert of a stored teleposition focus may lose its NBT target
 
 Teleposer scenarios insert a focus after storing a target; if the harness drops NBT the swap scenarios fail for a harness reason, not the port.

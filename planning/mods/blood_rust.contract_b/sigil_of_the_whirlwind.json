@@ -1,0 +1,109 @@
+{
+  "id": "sigil_of_the_whirlwind",
+  "name": "Sigil of the Whirlwind",
+  "java": "SigilOfWind (reg sigilOfWind)",
+  "reg": "sigilOfWind",
+  "sprite": "textures/items/WindSigil_deactivated.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "active/passive toggle; LP sigilWhirlwindCost; effect in func_77663_a",
+  "attributes": [
+    "L2: sprites WindSigil_deactivated, WindSigil_activated",
+    "L3: active toggle, draws LP while active",
+    "L3: getEnergyForTenSeconds 150"
+  ],
+  "scenarios": [
+    {
+      "name": "Sigil of the Whirlwind: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_rust:sigil_of_the_whirlwind",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:sigil_of_the_whirlwind",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigil of the Whirlwind: sprite L2: sprites WindSigil_deactivated, WindSigil_activated",
+      "level": 2,
+      "covers": [
+        "L2: sprites WindSigil_deactivated, WindSigil_activated"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_whirlwind"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_whirlwind"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sigil of the Whirlwind: active toggle photo",
+      "level": 3,
+      "covers": [
+        "L3: active toggle, draws LP while active"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:sigil_of_the_whirlwind"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_whirlwind"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "off"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "on",
+            "diff_from": "off"
+          }
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L3: getEnergyForTenSeconds 150",
+      "reason": "passive drain not measurable"
+    }
+  ],
+  "notes": "Java: the effect in func_77663_a was not read for writer B; only the toggle sprite is tested."
+}

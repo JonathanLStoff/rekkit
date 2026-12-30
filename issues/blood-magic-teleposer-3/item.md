@@ -7,7 +7,7 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: teleposer blacklist (TeleposeEvent cancel)
+# blood_rust: teleposer blacklist (TeleposeEvent cancel)
 
 ## Description
 

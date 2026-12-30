@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: omega set takes 0.81 off a hit that goes past armour, Java 0.45
+# blood_rust: omega set takes 0.81 off a hit that goes past armour, Java 0.45
 
 glue/bound.rs PENETRATION 0.9 is used for omega too; OmegaArmour#getArmourPenetrationReduction is 0.5.

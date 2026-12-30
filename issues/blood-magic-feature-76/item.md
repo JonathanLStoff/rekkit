@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature demon_base
+# blood_rust: feature demon_base
 
 ## Description
 

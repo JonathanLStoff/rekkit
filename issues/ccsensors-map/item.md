@@ -15,7 +15,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Spec map: overview, systems, registry, recipes, features.json
+# ccrustsensors: Spec map: overview, systems, registry, recipes, features.json
 
 ## Description
 

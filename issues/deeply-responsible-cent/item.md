@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative ritual_dismantler
+# blood_rust: creative ritual_dismantler
 
 ## Description
 

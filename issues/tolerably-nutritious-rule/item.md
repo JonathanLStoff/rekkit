@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item soul_runic_plate
+# blood_rust: item soul_runic_plate
 
 ## Description
 

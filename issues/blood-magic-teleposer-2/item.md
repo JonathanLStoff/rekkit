@@ -7,7 +7,7 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: teleposer GUI (GuiTeleposer, one focus slot at 80,15, 176x121)
+# blood_rust: teleposer GUI (GuiTeleposer, one focus slot at 80,15, 176x121)
 
 ## Description
 

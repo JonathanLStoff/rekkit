@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block nuclear_explosives
+# rustbm: assets for block nuclear_explosives
 
 ## Description
 

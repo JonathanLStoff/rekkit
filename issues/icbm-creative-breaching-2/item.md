@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative breaching_minecart
+# rustbm: creative breaching_minecart
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block incense_crucible
+# blood_rust: assets for block incense_crucible
 
 ## Description
 

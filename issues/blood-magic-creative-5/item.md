@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative rune_of_the_orb
+# blood_rust: creative rune_of_the_orb
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative stone_chip
+# ccrustsensors: creative stone_chip
 
 ## Description
 

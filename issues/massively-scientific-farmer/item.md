@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item quartz_rod
+# blood_rust: item quartz_rod
 
 ## Description
 

@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Channel list on the server and the settings
+# ccrustsensors: Channel list on the server and the settings
 
 One server-wide list: joined when a block entity loads or its channel changes, left when it unloads or goes, emptied when the world closes. The settings `max_channels` (Q3), `max_sensor_range` and `reflect` (Q8) under `[general]`, changed values counting from the next call. The sensor and controller block entities come after this ticket and call join and leave. Also declare `mod reading;` in lib.rs with an empty reading.rs, so that the reading tickets need not touch lib.rs. Done: the crate builds, clippy is clean; the scenarios of the network's contract pass once the block entities are in.
 

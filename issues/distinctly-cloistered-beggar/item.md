@@ -16,13 +16,13 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Creative tab for blood magic
+# blood_rust: Creative tab for blood magic
 
 The creative tab lists the blood magic items in the order of the item registry (orbs first, then sigils, tools, armour, devices). Shared with the other lanes' items; the file may be edited by any content ticket without order. Done: contract-check clean for the tab; the tab scenario at level 1 passes.
 
 Size: ~80k tokens.
 Covers: weak_blood_orb, lava_crystal, sigil_of_holding, teleposer
-Read first: spec blood_magic: item registry (slice: items)
+Read first: spec blood_rust: item registry (slice: items)
 Files: mods/blood_magic/content/data/creative_tab.json
 
 ## Comments

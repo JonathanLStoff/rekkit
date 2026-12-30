@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item contagious_missile
+# rustbm: item contagious_missile
 
 ## Description
 

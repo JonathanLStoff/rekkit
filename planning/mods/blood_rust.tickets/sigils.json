@@ -1,0 +1,415 @@
+{
+ "tickets": [
+  {
+   "key": "sigils-base",
+   "title": "Shared sigil base: ISigil shape, toggle, LP per use or interval, owner",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/sigil/mod.rs",
+    "mods/blood_magic/hooks/src/glue/sigil.rs"
+   ],
+   "spec": [
+    "Design: rules that hold everywhere",
+    "Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298)",
+    "blood_rust: item registry (slice: items)"
+   ],
+   "java": [
+    "ISigil",
+    "IHolding",
+    "ArmourUpgrade"
+   ],
+   "after": [
+    "scaffold-mod",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "core-network-hooks",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Shared base for the 21 sigils: the activated and deactivated item states (toggle), the LP cost per use or per interval from the config LP table in the spec (LP is not EU, RF or MJ), the owner by the owner's UUID through core-network, and the LP drain as Act::Lp. Rules return acts; glue/sigil.rs holds the registration that every sigil family edits in order after this ticket. The spec gives only the shape and LP of each sigil, so each family reads its class with java-show for behaviour. Done: make contract-check clean for the base; the level 1 and 3 scenarios of the base pass."
+  },
+  {
+   "key": "sigils-fluids",
+   "title": "Water, lava, void and fluid sigils (bucket sigils)",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "water_sigil",
+    "lava_sigil",
+    "void_sigil",
+    "fluid_sigil"
+   ],
+   "files": [
+    "mods/blood_magic/src/sigil/fluid.rs",
+    "mods/blood_magic/hooks/src/glue/sigil.rs"
+   ],
+   "spec": [
+    "Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298)",
+    "blood_rust: item registry (slice: items)"
+   ],
+   "java": [
+    "SigilWater",
+    "SigilLava",
+    "SigilVoid",
+    "SigilFluid"
+   ],
+   "after": [
+    "sigils-base",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Water sigil (LP 100) and lava sigil (LP 1000) place and take their fluid; void sigil (LP 50) removes fluid; fluid sigil (SigilFluid, IFluidContainerItem) holds fluid and has a blank name in the lang file, which stays blank. Each block change goes through may_change(owner, pos) first, and the fluid moves as Act::Fluid in one step so nothing is duplicated. Done: make contract-check clean for the four; their level 1 and 3 scenarios pass."
+  },
+  {
+   "key": "sigils-movement",
+   "title": "Air, fast miner, haste, whirlwind and phantom bridge sigils",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "air_sigil",
+    "sigil_of_the_fast_miner",
+    "sigil_of_haste",
+    "sigil_of_the_whirlwind",
+    "sigil_of_the_phantom_bridge"
+   ],
+   "files": [
+    "mods/blood_magic/src/sigil/movement.rs",
+    "mods/blood_magic/hooks/src/glue/sigil.rs"
+   ],
+   "spec": [
+    "Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298)",
+    "blood_rust: item registry (slice: items)"
+   ],
+   "java": [
+    "SigilAir",
+    "SigilOfTheFastMiner",
+    "SigilOfHaste",
+    "SigilOfWind",
+    "SigilOfTheBridge"
+   ],
+   "after": [
+    "sigils-fluids",
+    "sigils-base",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Air sigil LP 50, fast miner LP 100, haste LP 250, whirlwind LP 250, phantom bridge LP 100. Haste applies its effect as Act::Effect. The fast miner's area break and the bridge's placed blocks are scans budgeted per tick (continue next tick, never one long loop), and every block change calls may_change(owner, pos) first. Done: make contract-check clean for the five; their level 1, 3 and 4 scenarios pass."
+  },
+  {
+   "key": "sigils-growth",
+   "title": "Magnetism, green grove, harvest goddess and compression sigils",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 160,
+   "covers": [
+    "sigil_of_magnetism",
+    "sigil_of_the_green_grove",
+    "harvest_goddess_sigil",
+    "sigil_of_compression"
+   ],
+   "files": [
+    "mods/blood_magic/src/sigil/growth.rs",
+    "mods/blood_magic/hooks/src/glue/sigil.rs"
+   ],
+   "spec": [
+    "Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298)",
+    "Block compression (CompressionRegistry, initCompressionHandlers)",
+    "blood_rust: item registry (slice: items)"
+   ],
+   "java": [
+    "SigilOfMagnetism",
+    "SigilOfGrowth",
+    "SigilHarvest",
+    "SigilPackRat"
+   ],
+   "after": [
+    "sigils-movement",
+    "sigils-base",
+    "rituals_b-late-harvest-conduit",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Magnetism LP 50 pulls items inside its box, green grove LP 150 grows plants in its area, harvest goddess LP 500 harvests the four crops (wheat, carrot, potato, nether wart: ripe meta 7 or 3, one seed removed and the plant replanted, the block broken without its drop) and compression LP 200 compresses the inventory through CompressionRegistry (4 glowstone dust to a block, 4 snowballs to snow block, cobblestone threshold 64). Area scans are budgeted per tick; every block change calls may_change first. Done: make contract-check clean for the four; their level 1, 3 and 4 scenarios pass."
+  },
+  {
+   "key": "sigils-sight",
+   "title": "Suppression, ender severance, elemental affinity, assassin and sight sigils",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 160,
+   "covers": [
+    "sigil_of_supression",
+    "sigil_of_ender_severance",
+    "sigil_of_elemental_affinity",
+    "sigil_of_the_assassin",
+    "sigil_of_sight"
+   ],
+   "files": [
+    "mods/blood_magic/src/sigil/sight.rs",
+    "mods/blood_magic/hooks/src/glue/sigil.rs"
+   ],
+   "spec": [
+    "Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298)",
+    "Event hooks (AlchemicalWizardryEventHooks, custom-potion logic left out)",
+    "blood_rust: item registry (slice: items)"
+   ],
+   "java": [
+    "SigilOfSupression",
+    "SigilOfEnderSeverance",
+    "SigilOfElementalAffinity",
+    "SigilOfTheAssassin",
+    "SigilSeer"
+   ],
+   "after": [
+    "sigils-growth",
+    "sigils-base",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Suppression LP 400, ender severance LP 200, elemental affinity LP 200 (passive and active item states); the assassin and sight sigils have no LP in the config table, so their cost is read from their Java. Sight is an IHolding view item. Behaviour per class via java-show. The config id of suppression is sigil_of_supression (the original's spelling is kept as the id). Done: make contract-check clean for the five; their level 1 and 3 scenarios pass."
+  },
+  {
+   "key": "sigils-holding",
+   "title": "Sigil of holding (inventory and GUI) and divination sigil",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 190,
+   "covers": [
+    "sigil_of_holding",
+    "divination_sigil"
+   ],
+   "files": [
+    "mods/blood_magic/src/sigil/holding.rs",
+    "mods/blood_magic/src/sigil/divination.rs",
+    "mods/blood_magic/hooks/src/glue/sigil.rs"
+   ],
+   "spec": [
+    "blood_rust: item registry (slice: items)",
+    "Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298)"
+   ],
+   "java": [
+    "SigilOfHolding",
+    "ContainerHolding",
+    "GuiHolding",
+    "InventoryHolding",
+    "SigilDivination"
+   ],
+   "after": [
+    "sigils-sight",
+    "sigils-base",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Sigil of holding (EnergyItems, no LP in the config table): a 2-screen virtual inventory stored in the item's data, the holding GUI (ContainerHolding, GuiHolding, InventoryHolding, slot rules from SlotHolding), scroll through HoldingPacketProcessor. Divination sigil (reagent manipulator, bindable, ISigil) reads the reagent tank. Done: make contract-check clean for both; the GUI scenario at level 4 (photo) passes and the slot count matches the original."
+  },
+  {
+   "key": "sigils-blood-light",
+   "title": "Sigil of the blood lamp and blood light block",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "sigil_of_the_blood_lamp",
+    "blood_light",
+    "blood_light_projectile"
+   ],
+   "files": [
+    "mods/blood_magic/src/sigil/blood_light.rs",
+    "mods/blood_magic/hooks/src/glue/sigil.rs"
+   ],
+   "spec": [
+    "Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298)",
+    "blood_rust: item registry (slice: items)"
+   ],
+   "java": [
+    "SigilBloodLight",
+    "BlockBloodLightSource"
+   ],
+   "after": [
+    "sigils-holding",
+    "sigils-base",
+    "contracts-sigils-a",
+    "contracts-sigils-b",
+    "contracts-demons-a",
+    "contracts-demons-b"
+   ],
+   "description": "Blood lamp sigil LP 10 places the blood light block (BlockBloodLightSource) in air and takes it back. The block is a light source with no tile entity. Place and remove both call may_change(owner, pos) first. The blood light projectile is not this ticket; it belongs to the spells lane. Done: make contract-check clean for both; the level 1 and 3 scenarios pass. Also covers blood_light_projectile."
+  },
+  {
+   "key": "sigils-spectral",
+   "title": "Spectral block, spectral container and mimic block",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 160,
+   "covers": [
+    "spectral_block",
+    "spectral_container",
+    "mimic_block"
+   ],
+   "files": [
+    "mods/blood_magic/src/sigil/spectral.rs",
+    "mods/blood_magic/src/sigil/mimic.rs",
+    "mods/blood_magic/hooks/src/glue/spectral.rs",
+    "mods/blood_magic/hooks/src/glue/mimic.rs"
+   ],
+   "spec": [
+    "Gap fill: mimic and spectral blocks",
+    "Design: rules that hold everywhere"
+   ],
+   "java": [
+    "SpectralBlock",
+    "BlockSpectralContainer",
+    "TESpectralBlock",
+    "TESpectralContainer",
+    "MimicBlock",
+    "TEMimicBlock"
+   ],
+   "after": [
+    "sigils-base",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Spectral block: a timed air-like block that counts down per tick and turns to air; right-click with an ItemBlock replaces it with that block and uses one item (not in creative). Spectral container holds one item and returns the contained block on expiry. Mimic block shows the contained block and returns exactly the block it holds when its timer ends. No duplication: the held block comes back once and the container is cleared in the same step. Done: make contract-check clean for the three; their level 1, 3 and 5 scenarios pass."
+  },
+  {
+   "key": "sigils-bound-tools",
+   "title": "Bound pickaxe, axe, shovel and blade",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "bound_pickaxe",
+    "bound_axe",
+    "bound_shovel",
+    "bound_blade"
+   ],
+   "files": [
+    "mods/blood_magic/src/bound.rs",
+    "mods/blood_magic/hooks/src/glue/bound.rs"
+   ],
+   "spec": [
+    "blood_rust: item registry (slice: items)",
+    "Design: rules that hold everywhere",
+    "Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298)"
+   ],
+   "java": [
+    "BoundPickaxe",
+    "BoundAxe",
+    "BoundShovel",
+    "EnergySword"
+   ],
+   "after": [
+    "sigils-base",
+    "core-network-hooks",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Bound tools are bound to their owner (name and UUID in the item data through core-network-hooks), with activated and sheathed (passive) textures. Right-click is off when disableBoundToolsRightClick is set (default false). The bound blade is the energy sword. Mining and damage rules follow the class; the bound blade's LP is read from its Java. Done: make contract-check clean for the four; the level 2 and 4 scenarios pass."
+  },
+  {
+   "key": "sigils-keys",
+   "title": "Lava crystal and key of binding",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "lava_crystal",
+    "key_of_binding"
+   ],
+   "files": [
+    "mods/blood_magic/src/sigil/key.rs",
+    "mods/blood_magic/hooks/src/glue/sigil.rs"
+   ],
+   "spec": [
+    "Fuel (AlchemicalWizardryFuelHandler#getBurnTime)",
+    "blood_rust: item registry (slice: items)"
+   ],
+   "java": [
+    "LavaCrystal",
+    "ItemDiabloKey"
+   ],
+   "after": [
+    "sigils-blood-light",
+    "sigils-base",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Lava crystal (EnergyItems) stores lava essence; hasEnoughEssence decides the fuel burn in the content lane. Key of binding (ItemDiabloKey, EnergyItems) follows its class for its binding and LP rules, which the spec does not list. Done: make contract-check clean for both; the level 1 and 3 scenarios pass."
+  },
+  {
+   "key": "sigils-teleposer",
+   "title": "Teleposer block: swap, cost, blacklist",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 190,
+   "covers": [
+    "teleposer"
+   ],
+   "files": [
+    "mods/blood_magic/src/teleposer.rs",
+    "mods/blood_magic/hooks/src/glue/teleposer.rs"
+   ],
+   "spec": [
+    "Teleposer (TETeleposer, BlockTeleposer)",
+    "Design: rules that hold everywhere",
+    "Gap fill: teleposition focus tiers"
+   ],
+   "java": [
+    "BlockTeleposer",
+    "TETeleposer",
+    "TelepositionFocus"
+   ],
+   "after": [
+    "sigils-base",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "core-network-hooks",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Rising redstone edge only, server side, one swap per edge. Focus level L gives a (2L-1) cube on each side. Cost: damage = floor(0.5 * sqrt(dx^2 + (dy+1)^2 + dz^2)); check damage * (2L-1)^3 + damage * entities against the owner's soul network (LP), then syphon the swapped blocks plus entities. Swap pair by pair with may_change on both sides first; tile entities move with their block and the source is cleared in the same step (no duplication). Blacklisted id+meta cancels the swap. Area swap is budgeted per tick. Done: make contract-check clean for teleposer; its level 1, 3 and 5 scenarios pass."
+  },
+  {
+   "key": "sigils-teleposer-screen",
+   "title": "Teleposition focus tiers and the teleposer screen",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 170,
+   "covers": [
+    "teleposition_focus",
+    "enhanced_teleposition_focus",
+    "reinforced_teleposition_focus",
+    "demonic_teleposition_focus"
+   ],
+   "files": [
+    "mods/blood_magic/src/teleposer.rs",
+    "mods/blood_magic/hooks/src/glue/teleposer.rs"
+   ],
+   "spec": [
+    "Gap fill: teleposition focus tiers",
+    "Teleposer (TETeleposer, BlockTeleposer)"
+   ],
+   "java": [
+    "TelepositionFocus",
+    "EnhancedTelepositionFocus",
+    "ReinforcedTelepositionFocus",
+    "DemonicTelepositionFocus",
+    "GuiTeleposer",
+    "ContainerTeleposer"
+   ],
+   "after": [
+    "sigils-teleposer",
+    "contracts-sigils-a",
+    "contracts-sigils-b"
+   ],
+   "description": "Four focus items, unstackable, storing level 1, 2, 3 and 4 (the 1x1x1 to 7x7x7 swap cubes). The teleposer screen (ContainerTeleposer, GuiTeleposer) has one focus slot (slot 0) and the target display; draw it as the original does, with the stored target shown from the focus. The screen is a photo scenario at level 4. Done: make contract-check clean for the four focus items and the teleposer's screen; the level 1 and 4 scenarios pass."
+  }
+ ]
+}

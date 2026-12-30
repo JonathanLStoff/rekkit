@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item red_matter_missile
+# rustbm: item red_matter_missile
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item fire_core
+# blood_rust: item fire_core
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item signal_disrupter
+# rustbm: item signal_disrupter
 
 ## Description
 

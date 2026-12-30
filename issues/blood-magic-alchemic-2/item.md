@@ -14,9 +14,9 @@ labels:
 blocked_by: ['@blood-magic-alchemic', '@blood-magic-alchemy-3', '@blood-magic-reagents', '@blood-magic-soul-2', '@blood-magic-acts', '@blood-magic-contracts-9', '@blood-magic-contracts-10']
 ---
 
-# blood_magic: Alchemic calcinator
+# blood_rust: Alchemic calcinator
 
-TEAlchemicCalcinator extends the reagent conduit. LP 10 per tick from the orb in slot 0 (core-network); input slot 1; 200 ticks per reagent unit; fills a 2000-unit buffer tank. The buffer transfer rate is 20 (check the value in tickProgress). Done: L3 scenarios (one unit per 200 ticks, 10 LP per tick drained) and L4 (no LP stalls the calcinator) pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first.
+TEAlchemicCalcinator extends the reagent conduit. LP 10 per tick from the orb in slot 0 (core-network); input slot 1; 200 ticks per reagent unit; fills a 2000-unit buffer tank. The buffer transfer rate is 20 (check the value in tickProgress). Done: L3 scenarios (one unit per 200 ticks, 10 LP per tick drained) and L4 (no LP stalls the calcinator) pass. Done: make contract-check MOD=blood_rust clean for the covered ids; their L3 scenarios pass. Hooks check the blood_rust: namespace first.
 
 Size: ~110k tokens.
 Covers: alchemic_calcinator

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature launcher_computer_peripheral
+# rustbm: feature launcher_computer_peripheral
 
 ## Description
 

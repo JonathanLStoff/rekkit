@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative redstone_chip
+# ccrustsensors: creative redstone_chip
 
 ## Description
 

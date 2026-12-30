@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: check-mods fails on mob_effect/boost.json
+# blood_rust: check-mods fails on mob_effect/boost.json
 
 unknown keys ['attribute_modifiers']; not this ticket's file.

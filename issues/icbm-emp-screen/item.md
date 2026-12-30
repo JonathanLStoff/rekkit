@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-emp-tower', '@icbm-hooks-glue-2']
 ---
 
-# icbm: EMP screen: mode buttons, radius, status
+# rustbm: EMP screen: mode buttons, radius, status
 
 Build the EMP GUI in the hooks glue: buttons Missiles (0,-77,50x20), Electricity (-25,65x20), Both (+43,35x20), radius field at (72,28) clamped 10..150, mode, status, voltage and joules lines. Done: contract-check clean for emp_tower's GUI; its level 4 scenarios pass.
 
@@ -33,5 +33,5 @@ Files: mods/icbm/hooks/src/glue/field.rs (new), mods/icbm/hooks/src/glue/emp.rs,
 HOOKS: BlockPart::use_without_item -> open_menu(pos, player) -> opens the menu. BlockEntityPart::screen -> Screen 176x166, no slots. screen_click -> field::click for the radius field, else mode button ids 0..2. menu_button -> field::split/edit writes radius (raw, clamped on read); button ids set mode 1/2/0 via MODES; game.sync. screen_draw_v2 -> reads the client copy of the block entity via behind(); draws title, radius field, buttons, mode, status (red or green), voltage 240.0v, energy J/Jmax.
 FIELD API (field.rs): inside(rect, at) rect hit test; click(host, fields, at) focuses a field; focused(host, index) is the field focused on the open screen; key(host, key) queues backspace; typed(host, c) queues a character; send(host) sends queued keys to the menu as ids; split(id) gives (field index, char) for a field key, None for a button; edit(value, field, c) applies digit/minus/backspace within digits; clamp(field, value) clamps to range; draw(page, host, index, field, value) draws value with cursor when focused.
 STORAGE: the radius is kept as typed (raw, up to 3 digits) and clamped when read, so typing builds the number like the original's text box.
-CHECK: cargo fmt: ok. cargo clippy --manifest-path mods/icbm/hooks/Cargo.toml --all-targets -- -D warnings: clean (no output after filtering). python scripts/gui_art.py --mod icbm --check: 'emp_tower.png: ok (panel 176x166, 0 frames, 0 sprites)'.
-NOT DONE: make check-mods MOD=icbm and make agent-gate not run (not in the ticket's CHECK list). Game not started; the level 4 scenarios were not run. The Java's getDisplayShort format for joules was approximated (J, kJ, MJ with one decimal). The picture is the generator's plain panel; the Java's box outline around the radius field is not drawn.
+CHECK: cargo fmt: ok. cargo clippy --manifest-path mods/icbm/hooks/Cargo.toml --all-targets -- -D warnings: clean (no output after filtering). python scripts/gui_art.py --mod rustbm --check: 'emp_tower.png: ok (panel 176x166, 0 frames, 0 sprites)'.
+NOT DONE: make check-mods MOD=rustbm and make agent-gate not run (not in the ticket's CHECK list). Game not started; the level 4 scenarios were not run. The Java's getDisplayShort format for joules was approximated (J, kJ, MJ with one decimal). The picture is the generator's plain panel; the Java's box outline around the radius field is not drawn.

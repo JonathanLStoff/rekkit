@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block alchemy_relay
+# blood_rust: block alchemy_relay
 
 ## Description
 

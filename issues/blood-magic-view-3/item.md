@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: View needs side-aware slot queries for ISidedInventory before the routing transfer can
+# blood_rust: View needs side-aware slot queries for ISidedInventory before the routing transfer can
 
-blood_magic: View needs side-aware slot queries for ISidedInventory before the routing transfer can match Java
+blood_rust: View needs side-aware slot queries for ISidedInventory before the routing transfer can match Java

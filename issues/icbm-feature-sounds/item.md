@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature sounds
+# rustbm: feature sounds
 
 ## Description
 

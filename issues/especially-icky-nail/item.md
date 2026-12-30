@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative unbound_crystal
+# blood_rust: creative unbound_crystal
 
 ## Description
 

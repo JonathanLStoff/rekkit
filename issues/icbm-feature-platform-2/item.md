@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature platform_access
+# rustbm: feature platform_access
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block speed_rune
+# blood_rust: block speed_rune
 
 ## Description
 

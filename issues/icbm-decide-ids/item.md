@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: decide ids for ZhaPin kinds 26-31 (emp wave, emp signal, conflagration, decayLand, mutateLiving, endothermic2)
+# rustbm: decide ids for ZhaPin kinds 26-31 (emp wave, emp signal, conflagration, decayLand, mutateLiving, endothermic2)
 
 registered in Java with no decided id; two pairs share a name so ban flags collide
 

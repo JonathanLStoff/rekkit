@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Spectral block, spectral container and mimic block
+# blood_rust: Spectral block, spectral container and mimic block
 
 Spectral block: a timed air-like block that counts down per tick and turns to air; right-click with an ItemBlock replaces it with that block and uses one item (not in creative). Spectral container holds one item and returns the contained block on expiry. Mimic block shows the contained block and returns exactly the block it holds when its timer ends. No duplication: the held block comes back once and the container is cleared in the same step. Done: make contract-check clean for the three; their level 1, 3 and 5 scenarios pass.
 

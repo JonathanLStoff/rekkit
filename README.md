@@ -23,43 +23,43 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 <!-- MOD-PROGRESS:START -->
 | Mod | Planning | Code Finished | Parity Tested | Assets Created | Done |
 |---|:---:|:---:|:---:|:---:|:---:|
-| RustPower 2 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| BuildRust | ✅ | ✅ | ✅ | ✅ | ✅ |
-| InrustrialCraft 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Equivalent Rust 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
+| RustPower 2 | ✅ | ❌ | ✅ | ❌ | ❌ |
+| BuildRust | ✅ | ❌ | ✅ | ❌ | ❌ |
+| InrustrialCraft 2 | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Equivalent Rust 2 | ✅ | ❌ | ❌ | ❌ | ❌ |
 | RustyRails | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Thermal Rustpansion | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Forustry | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Forustry | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Oxidized Chests | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Compact SolRust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Extra RustPipes | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Advanced Rustchines | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Advanced Rustchines | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Power Conrustors | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Rusty Nether Ores | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Rusty Nether Ores | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Wireless Ruststone | ❌ | ❌ | ❌ | ❌ | ❌ |
 | ThaumRust 3 | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Twilight Forust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Mystic Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Portal Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
-| GravRust Gun | ✅ | ✅ | ❌ | ✅ | ❌ |
+| GravRust Gun | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Ferris Carts 2 | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Modular RustSuits | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rustorization | ❌ | ❌ | ❌ | ❌ | ❌ |
 | XyRust | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Oxidized Shards | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Oxidized Shards | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Ferris Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
 | RustyBiomes XL | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rustitation Suite | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Ferris Weaponry | ✅ | ✅ | ❌ | ❌ | ❌ |
-| ccRustSensors | ✅ | ❌ | ❌ | ❌ | ❌ |
+| ccRustSensors | ✅ | ✅ | ❌ | ✅ | ❌ |
 | ChargeRust Pads | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Charging RustBench | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Charging RustBench | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Chickenchunksofrust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Dimensional RustAnchors | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Inrustrial Nuclear Control | ❌ | ❌ | ❌ | ❌ | ❌ |
 | MRFS (Modular Rust Forcefield) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | FerrisPeripherals | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Oxidized Pressure Plates | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Oxidized Pressure Plates | ✅ | ❌ | ❌ | ❌ | ❌ |
 | OmniRust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | ThaumRust Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
 | RustTubes | ❌ | ❌ | ❌ | ❌ | ❌ |

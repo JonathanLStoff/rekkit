@@ -6,13 +6,13 @@ status: open
 priority: normal
 epic: advanced-machines
 labels:
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:5
 - story
 blocked_by: ['@advanced-machines-1']
 ---
 
-# advanced_machines: 5 Extract assets
+# advanced_rustchines: 5 Extract assets
 
 ## Description
 

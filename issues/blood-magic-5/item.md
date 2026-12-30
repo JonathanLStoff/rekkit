@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@blood-magic-1']
 ---
 
-# blood_magic: 5 Extract assets
+# blood_rust: 5 Extract assets
 
 ## Description
 

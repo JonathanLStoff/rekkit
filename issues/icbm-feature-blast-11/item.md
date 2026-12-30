@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_poison
+# rustbm: feature blast_poison
 
 ## Description
 

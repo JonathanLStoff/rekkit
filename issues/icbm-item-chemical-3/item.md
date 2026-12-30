@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item chemical_missile
+# rustbm: item chemical_missile
 
 ## Description
 

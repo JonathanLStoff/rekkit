@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Altar crafting cycle and orb filling
+# blood_rust: Altar crafting cycle and orb filling
 
 src/altar/cycle.rs: startCycle runs every 100 ticks while active or cooldown <= 0, and on fill, right-click and sacrifice. With main >= 1 and a slot item matching a recipe at the altar tier, it becomes active and copies liquidRequired, canBeFilled, consumption and drain; else inactive. Crafting: per tick take min(consumption x (1 + consumptionMult) at tier 2 or more, else consumption, main), capped at liquidRequired x stack - progress. At progress >= liquidRequired x stack the slot becomes result x stack and progress resets: consume before produce, one slot for input and output. With no LP taken, progress drops by int(efficiency x drain). Orb fill: the slot orb needs an owner, else nothing; the LP goes to the owner's network with cap = orb max x orbCapacityMult via add_from_orb (a full network takes 0). cooldownAfterCrafting starts at 500 and falls by 1 per tick while inactive. Done: a test per branch (no LP, output full, store full, orb fill) matches the spec and the crate builds.
 

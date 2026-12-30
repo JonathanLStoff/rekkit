@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature reagents
+# blood_rust: feature reagents
 
 ## Description
 

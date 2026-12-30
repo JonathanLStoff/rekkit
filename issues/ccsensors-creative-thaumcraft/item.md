@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative thaumcraft_sensor_card
+# ccrustsensors: creative thaumcraft_sensor_card
 
 ## Description
 

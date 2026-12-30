@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block anti_gravitational_explosives
+# rustbm: block anti_gravitational_explosives
 
 ## Description
 

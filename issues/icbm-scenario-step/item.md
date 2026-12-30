@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: scenario step for region ban flags
+# rustbm: scenario step for region ban flags
 
 L7 ban attributes on every carrier id cannot be tested: no step in scenario-steps.md sets a banned region.

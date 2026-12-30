@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature harvest
+# blood_rust: feature harvest
 
 ## Description
 

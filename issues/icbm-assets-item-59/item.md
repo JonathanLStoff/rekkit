@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item cluster_missile
+# rustbm: assets for item cluster_missile
 
 ## Description
 

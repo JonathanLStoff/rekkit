@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature routing
+# blood_rust: feature routing
 
 ## Description
 

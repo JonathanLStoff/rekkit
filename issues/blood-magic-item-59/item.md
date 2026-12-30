@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item potion_flask
+# blood_rust: item potion_flask
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature launcher_registry
+# rustbm: feature launcher_registry
 
 ## Description
 

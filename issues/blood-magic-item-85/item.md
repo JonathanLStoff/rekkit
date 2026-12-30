@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item demon_crystal
+# blood_rust: item demon_crystal
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative soul_armour_forge
+# blood_rust: creative soul_armour_forge
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: multiblock contract for launcher_platform_multiblock (7 cells, support frame 2 cells above) and features launcher_registry and launcher_computer_peripheral
+# rustbm: multiblock contract for launcher_platform_multiblock (7 cells, support frame 2 cells above) and features launcher_registry and launcher_computer_peripheral
 
 Not in these ten block files; the multiblock is written in the group that owns it. Platform L1 covers only two side cells.

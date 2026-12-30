@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative antimatter_explosives
+# rustbm: creative antimatter_explosives
 
 ## Description
 

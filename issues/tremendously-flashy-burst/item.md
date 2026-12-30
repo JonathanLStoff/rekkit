@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item reduction_core
+# blood_rust: item reduction_core
 
 ## Description
 

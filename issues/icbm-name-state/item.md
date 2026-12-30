@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: name the state keys for the radar spin, scan list, strike state and tracker session id
+# rustbm: name the state keys for the radar spin, scan list, strike state and tracker session id
 
 those attributes are only observable through keys the brief does not name

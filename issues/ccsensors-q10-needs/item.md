@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-3-code
 ---
 
-# ccsensors: Q10 needs a person's answer for Animals and double chests
+# ccrustsensors: Q10 needs a person's answer for Animals and double chests
 
 The code follows the proposal: Animals gives type and name of every entity instead of 'bla', a double chest is listed once. If the original's answers are wanted, change Says::Animals and look() in src/reading.rs.

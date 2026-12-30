@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness rune_of_the_orb
+# blood_rust: harness rune_of_the_orb
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item sonic_minecart
+# rustbm: item sonic_minecart
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: second test player for owner-only orb use
+# blood_rust: second test player for owner-only orb use
 
 Owner-only binding can only be shown with a second player.

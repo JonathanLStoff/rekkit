@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item average_power_catalyst
+# blood_rust: item average_power_catalyst
 
 ## Description
 

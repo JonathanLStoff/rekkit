@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block wind_generator
+# blood_rust: assets for block wind_generator
 
 ## Description
 

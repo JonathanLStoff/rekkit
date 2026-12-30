@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item cracked_runic_plate
+# blood_rust: assets for item cracked_runic_plate
 
 ## Description
 

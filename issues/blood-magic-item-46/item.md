@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item earth_omega_boots
+# blood_rust: item earth_omega_boots
 
 ## Description
 

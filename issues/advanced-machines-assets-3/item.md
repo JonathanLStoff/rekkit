@@ -7,11 +7,11 @@ priority: normal
 epic: advanced-machines-5
 labels:
 - asset
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:5
 ---
 
-# advanced_machines: assets for block centrifuge_extractor
+# advanced_rustchines: assets for block centrifuge_extractor
 
 ## Description
 

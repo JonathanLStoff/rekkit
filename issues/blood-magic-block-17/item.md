@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block soul_armour_forge
+# blood_rust: block soul_armour_forge
 
 ## Description
 

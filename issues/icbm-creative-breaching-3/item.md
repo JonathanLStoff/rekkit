@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative breaching_missile
+# rustbm: creative breaching_missile
 
 ## Description
 

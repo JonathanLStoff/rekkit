@@ -15,13 +15,13 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Contracts of spells_one, writer b
+# blood_rust: Contracts of spells_one, writer b
 
 Write planning/mods/blood_magic.contract_b/<id>.json for each id covered, through the generator planning/mods/blood_magic.contract_b/gen_spells_one.py: shape, facing, face sprites, GUI slots, sprite, stack size, durability, from the Java and the spec, and one scenario per attribute of the id at its level (planning/mods/blood_magic.features.json). Screens get photo or expect_photo. Quirks of the original stay and are named in the contract (planning/classic-bug-policy.md). Never read the other writer's folder. Save after every 6 ids. Done: contract-check reports nothing about these ids that a contract file can answer. Ids: spell_table, spell_conduit, particle_generator, self_augmentator, melee_aggregator, tool_forger, unstable_spell_empowerer, standard_spell_empowerer, reinforced_spell_empowerer, imbued_spell_empowerer, demonic_spell_empowerer, unstable_spell_dampener, standard_spell_dampener, reinforced_spell_dampener, imbued_spell_dampener, demonic_spell_dampener, unstable_spell_augmentor, standard_spell_augmentor, reinforced_spell_augmentor, imbued_spell_augmentor, demonic_spell_augmentor, default_spell_modifier, offensive_spell_modifier, defensive_spell_modifier, environmental_spell_modifier, crucible_of_fire, ice_maker, wind_generator, earth_former, energy_blaster.
 
 Size: ~200k tokens.
 Covers: spell_table, spell_conduit, particle_generator, self_augmentator, melee_aggregator, tool_forger, unstable_spell_empowerer, standard_spell_empowerer, reinforced_spell_empowerer, imbued_spell_empowerer, demonic_spell_empowerer, unstable_spell_dampener, standard_spell_dampener, reinforced_spell_dampener, imbued_spell_dampener, demonic_spell_dampener, unstable_spell_augmentor, standard_spell_augmentor, reinforced_spell_augmentor, imbued_spell_augmentor, demonic_spell_augmentor, default_spell_modifier, offensive_spell_modifier, defensive_spell_modifier, environmental_spell_modifier, crucible_of_fire, ice_maker, wind_generator, earth_former, energy_blaster
-Read first: spec blood_magic: block registry (blocks part), blood_magic: item registry (slice: items), Simple spells (common/spell/simple), Complex spells (common/spell/complex, api/spell), Table block meta (common/tileEntity TESpell*Block getters, meta read from the world)
+Read first: spec blood_rust: block registry (blocks part), blood_rust: item registry (slice: items), Simple spells (common/spell/simple), Complex spells (common/spell/complex, api/spell), Table block meta (common/tileEntity TESpell*Block getters, meta read from the world)
 Files: planning/mods/blood_magic.contract_b/gen_spells_one.py
 
 ## Comments

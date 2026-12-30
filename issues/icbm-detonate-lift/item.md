@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: Detonate and Lift, Fragment, Drain, Class::Missile still stubs
+# rustbm: Detonate and Lift, Fragment, Drain, Class::Missile still stubs
 
 Owned by the missile, flying block, fragment and machine glue; detonate is the pub(super) stub the missile glue fills.

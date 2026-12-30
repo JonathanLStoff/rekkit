@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative self_augmentator
+# blood_rust: creative self_augmentator
 
 ## Description
 

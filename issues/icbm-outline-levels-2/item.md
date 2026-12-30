@@ -10,7 +10,7 @@ labels:
 - role:spec-writer
 ---
 
-# icbm: Test levels for the 41 outline attributes without one
+# rustbm: Test levels for the 41 outline attributes without one
 
 ## Description
 

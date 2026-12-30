@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: energy_blast_projectile text in contract_b still has the unreachable shooter damage
+# blood_rust: energy_blast_projectile text in contract_b still has the unreachable shooter damage
 
 contract_b was outside this slice's paths

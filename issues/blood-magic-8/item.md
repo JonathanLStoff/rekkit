@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@blood-magic-7']
 ---
 
-# blood_magic: 8 Harness
+# blood_rust: 8 Harness
 
 ## Description
 

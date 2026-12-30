@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Sensor and controller state: cards, channel, name, probe, saving
+# ccrustsensors: Sensor and controller state: cards, channel, name, probe, saving
 
 Pure Rust, no mod_api. The two states as plain structs: what each slot accepts (one rule for the screen and for every side), what putting a card in and taking it out changes, choosing a probe by number or name, renaming (trimmed, 1 to 16 characters), New, Encode, Decode, SetOwner, and which button shows. Saved under the keys `name`, `probe`, `channel`, `owner` (the contracts read `name` and `probe`), plus the slots. The channel lists belong to the sensor network of the `other` part: take what is needed as arguments (is it full, the free channel), so this builds before that part. Channel limit (Q3) one constant or setting; range and target (Q4) behind one accessor, so a person's answer changes one place. Done: the crate builds and clippy is clean.
 

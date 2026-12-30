@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: play the 18 knife and dagger scenarios
+# blood_rust: play the 18 knife and dagger scenarios
 
 none played since the items and code changed

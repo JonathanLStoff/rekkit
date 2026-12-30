@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature turret_patrol
+# rustbm: feature turret_patrol
 
 ## Description
 

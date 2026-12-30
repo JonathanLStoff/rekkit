@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item condensed_minecart
+# rustbm: item condensed_minecart
 
 ## Description
 

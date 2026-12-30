@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative default_spell_modifier
+# blood_rust: creative default_spell_modifier
 
 ## Description
 

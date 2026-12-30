@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item ender_missile
+# rustbm: assets for item ender_missile
 
 ## Description
 

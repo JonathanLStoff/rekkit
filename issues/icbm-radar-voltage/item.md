@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: radar voltage is fixed 240 V
+# rustbm: radar voltage is fixed 240 V
 
 The screen shows a constant 240 V instead of the machine's getVoltage (radar_emp.md:98); check against the original's voltage.

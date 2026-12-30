@@ -7,6 +7,6 @@ priority: normal
 epic: advanced-machines-2-2
 ---
 
-# advanced_machines: tell the rotary/loop ticket of the two new supplement attributes
+# advanced_rustchines: tell the rotary/loop ticket of the two new supplement attributes
 
 features.json changed after the issues were made; fleet-features may need a rerun

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item wind_omega_boots
+# blood_rust: assets for item wind_omega_boots
 
 ## Description
 

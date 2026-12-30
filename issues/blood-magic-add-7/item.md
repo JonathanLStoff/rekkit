@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: add scenarios for the unproven demon facts
+# blood_rust: add scenarios for the unproven demon facts
 
 Sneaking click on pedestal/plinth, crystal on water and owner taming, and mob damage numbers look testable but have no scenario of their own; see notes.

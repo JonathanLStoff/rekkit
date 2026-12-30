@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item mundane_power_catalyst
+# blood_rust: item mundane_power_catalyst
 
 ## Description
 

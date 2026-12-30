@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block gun_turret
+# rustbm: block gun_turret
 
 ## Description
 

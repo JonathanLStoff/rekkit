@@ -1,0 +1,87 @@
+{
+  "id": "output_spell_cable",
+  "name": "Output Spell Cable",
+  "java": "ItemComponents meta 9",
+  "sprite": "textures/items/baseItemOutputCable.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "crafting component; right-click does nothing (ItemComponents.java:70-72 returns the stack)",
+  "attributes": [
+    "L2: sprite baseItemOutputCable",
+    "L2: max stack 64"
+  ],
+  "notes": "Java: ItemComponents meta 9 (ITEM_NAMES[9] = OutputCable, ItemComponents.java:17-51). Outline said meta 10; the Java index is 9, so the port must use 9. UNTESTED [L2: sprite baseItemOutputCable]: sprite is a pixel compare of the icon named in ItemComponents.java:66; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it goes to a second stack [output_spell_cable]",
+      "for": [
+        "output_spell_cable"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:output_spell_cable",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:output_spell_cable",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemComponents.java:56 sets the max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "output_spell_cable: L2: sprite baseItemOutputCable [w]",
+      "for": [
+        "output_spell_cable"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseItemOutputCable"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:output_spell_cable",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:output_spell_cable"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

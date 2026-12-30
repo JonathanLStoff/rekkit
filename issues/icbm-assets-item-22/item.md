@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item sulfur
+# rustbm: assets for item sulfur
 
 ## Description
 

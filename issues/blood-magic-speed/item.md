@@ -15,7 +15,7 @@ blocked_by: ['@blood-magic-blood-2', '@blood-magic-contracts', '@blood-magic-con
 closed: 2026-12-28
 ---
 
-# blood_magic: Speed, efficiency, sacrifice and self-sacrifice runes
+# blood_rust: Speed, efficiency, sacrifice and self-sacrifice runes
 
 hooks/src/glue/rune.rs (after the blood rune family ticket): speed_rune gives effect 1, efficiency_rune 2, rune_of_sacrifice 3, rune_of_self_sacrifice 4. They count as upgrade slots in the tier layout like blood runes; their multipliers come from altar-upgrades. Done: contract-check is clean for the four ids and their scenarios at their levels pass.
 

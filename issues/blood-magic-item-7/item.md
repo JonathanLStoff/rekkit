@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item energy_blaster
+# blood_rust: item energy_blaster
 
 ## Description
 

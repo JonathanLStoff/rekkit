@@ -15,7 +15,7 @@ labels:
 blocked_by: ['@blood-magic-contracts-3', '@blood-magic-contracts-4', '@blood-magic-ritual', '@blood-magic-acts']
 ---
 
-# blood_magic: Input Routing Focus
+# blood_rust: Input Routing Focus
 
 Input focus item: names a source chest (xCoord/yCoord/zCoord on the stack) and a direction; its slots are filtered by the side and take test. Hook in hooks/src/glue/routing.rs. Done: make contract-check clean for input_routing_focus.
 
@@ -31,7 +31,7 @@ Files: mods/blood_magic/src/ritual/routing.rs, mods/blood_magic/hooks/src/glue/r
 
 [subagent] partial: Routing ritual AW035 (PhantomHands) registered with its layout, cost and the five output foci matching; the ritual is refused in start because the domain cannot read focus custom data. Output foci linked by click in glue.
 Files: mods/blood_magic/src/ritual/routing.rs, mods/blood_magic/src/ritual/mod.rs, mods/blood_magic/hooks/src/glue/routing.rs
-{"TEST": "bash scripts/qa/lint_hooks.sh blood_magic: fails in hooks glue/alchemy.rs:37 (ChemistryBlock: BlockPart), another lane; no error in routing files.", "DEFERRED": ["Routing ritual tick: the 20-tick transfer (output buffers, input buffers, insert with limit) is not implemented; start returns false so the ritual is refused.", "Sneak-click on an output focus: the Java chat message (message.routerfocus.limit) is not sent.", "Side-restricted slots (ISidedInventory canInsert/canExtract) cannot be read through the View."], "CORE-NEEDS": "rekkit_core: read a stack's custom data (xCoord, yCoord, zCoord, direction, stackLimit) in the domain crate, and item has-subtypes (Java getHasSubtypes) for the Default and MatchNBT damage check; View to expose side-restricted slots."}
+{"TEST": "bash scripts/qa/lint_hooks.sh blood_rust: fails in hooks glue/alchemy.rs:37 (ChemistryBlock: BlockPart), another lane; no error in routing files.", "DEFERRED": ["Routing ritual tick: the 20-tick transfer (output buffers, input buffers, insert with limit) is not implemented; start returns false so the ritual is refused.", "Sneak-click on an output focus: the Java chat message (message.routerfocus.limit) is not sent.", "Side-restricted slots (ISidedInventory canInsert/canExtract) cannot be read through the View."], "CORE-NEEDS": "rekkit_core: read a stack's custom data (xCoord, yCoord, zCoord, direction, stackLimit) in the domain crate, and item has-subtypes (Java getHasSubtypes) for the Default and MatchNBT damage check; View to expose side-restricted slots."}
 
 ### 2026-12-28T21:48:10Z · @conductor
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item crystallos
+# blood_rust: item crystallos
 
 ## Description
 

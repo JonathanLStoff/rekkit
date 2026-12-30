@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: fix camouflage colour quirk or keep it
+# rustbm: fix camouflage colour quirk or keep it
 
 BYinXing#b passes x as z for a non-grass copied block; kept in the spec, conductor to confirm.
 

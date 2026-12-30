@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative runic_plate
+# blood_rust: creative runic_plate
 
 ## Description
 

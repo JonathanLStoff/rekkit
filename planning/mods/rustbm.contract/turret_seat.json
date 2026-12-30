@@ -1,0 +1,336 @@
+{
+  "id": "turret_seat",
+  "name": "Turret Seat",
+  "java": "rustbm/sentry/turret/EntityFakeMountable.java (RustBMFake, entity id 57)",
+  "attributes": [
+    "L1: invisible seat for the sentry turret, id RustBMFake, tracking 50 update 5",
+    "L4: lets a player sit at a turret (sentry slice)",
+    "L1: 1.0 wide, 0.5 high seat spawned only by the railgun's mount, at (x + 0.5, y, z + 0.5)",
+    "L4: the rider is carried by it and does not sit (shouldRiderSit false)",
+    "L5: not saved; dies when its turret tile is gone or invalid",
+    "L3: entity id 57, tracks at 50 blocks, updates every 5 ticks, velocity sent"
+  ],
+  "features": [],
+  "scenarios": [
+    {
+      "name": "turret_seat: no seat until a railgun rider mounts it",
+      "level": 1,
+      "covers": [
+        "1.0 wide, 0.5 high seat spawned only by the railgun's mount, at (x + 0.5, y, z + 0.5)"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "give": "rustbm:railgun",
+          "count": 1
+        },
+        {
+          "use": "rustbm:railgun",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "expect_entity": [
+            "minecraft:armor_stand,tag=icbm_seat",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            4,
+            3,
+            4
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:armor_stand,tag=icbm_seat",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_seat: the rider is carried by the seat",
+      "level": 4,
+      "covers": [
+        "the rider is carried by it and does not sit (shouldRiderSit false)"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "give": "rustbm:railgun",
+          "count": 1
+        },
+        {
+          "use": "rustbm:railgun",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            4,
+            3,
+            4
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@e[type=armor_stand,tag=icbm_seat,limit=1,distance=..3]",
+            "path": "Pos[0]"
+          },
+          "save": "sx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=armor_stand,tag=icbm_seat,limit=1,distance=..3]",
+            "path": "Pos[2]"
+          },
+          "save": "sz"
+        },
+        {
+          "expect_value": "abs($px - $sx) < 0.6"
+        },
+        {
+          "expect_value": "abs($pz - $sz) < 0.6"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_seat: not saved, gone after a chunk reload",
+      "level": 5,
+      "covers": [
+        "not saved; dies when its turret tile is gone or invalid"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "give": "rustbm:railgun",
+          "count": 1
+        },
+        {
+          "use": "rustbm:railgun",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            4,
+            3,
+            4
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:armor_stand,tag=icbm_seat",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_entity": [
+            "minecraft:armor_stand,tag=icbm_seat",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    }
+  ]
+}

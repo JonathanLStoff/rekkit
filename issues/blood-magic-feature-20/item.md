@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_wind_gust
+# blood_rust: feature spell_wind_gust
 
 ## Description
 

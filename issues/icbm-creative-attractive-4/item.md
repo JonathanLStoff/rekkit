@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative attractive_missile
+# rustbm: creative attractive_missile
 
 ## Description
 

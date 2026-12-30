@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block imperfect_ritual_stone
+# blood_rust: block imperfect_ritual_stone
 
 ## Description
 

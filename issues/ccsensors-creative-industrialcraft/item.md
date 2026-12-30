@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative industrialcraft_sensor_card
+# ccrustsensors: creative industrialcraft_sensor_card
 
 ## Description
 

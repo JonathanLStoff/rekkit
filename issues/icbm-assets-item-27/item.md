@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item defuser
+# rustbm: assets for item defuser
 
 ## Description
 

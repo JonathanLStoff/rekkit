@@ -7,6 +7,6 @@ priority: normal
 epic: achingly-humdrum-wall
 ---
 
-# icbm: read the unread blast helpers before the blasts_big tickets run
+# rustbm: read the unread blast helpers before the blasts_big tickets run
 
 shiBaoHu, getRadius of four kinds, countIncrement, getRenderData and PDongShang are not read; the spec is partial there.

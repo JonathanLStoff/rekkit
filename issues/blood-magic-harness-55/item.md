@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness earth_former
+# blood_rust: harness earth_former
 
 ## Description
 

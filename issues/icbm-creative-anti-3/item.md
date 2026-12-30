@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative anti_ballistic_missile
+# rustbm: creative anti_ballistic_missile
 
 ## Description
 

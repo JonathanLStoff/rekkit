@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item gold_chip
+# ccrustsensors: item gold_chip
 
 ## Description
 

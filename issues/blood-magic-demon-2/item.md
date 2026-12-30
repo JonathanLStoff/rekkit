@@ -15,7 +15,7 @@ labels:
 blocked_by: ['@blood-magic-scaffold', '@blood-magic-core', '@blood-magic-contracts-15', '@blood-magic-contracts-16']
 ---
 
-# blood_magic: Demon village roads and the grid
+# blood_rust: Demon village roads and the grid
 
 Road path from constructFullPath(clearance). canGoDown is true; tunnelling and bridges are off by default. Road grid delay 10 (roadCooldown), grid space limit 100 through GridSpaceHolder. The path is planned in acts; the block writes go through may_change and are budgeted per tick. Done: make contract-check clean for demon_roads; its level 3 and 4 scenarios pass.
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_repulsive
+# rustbm: feature blast_repulsive
 
 ## Description
 

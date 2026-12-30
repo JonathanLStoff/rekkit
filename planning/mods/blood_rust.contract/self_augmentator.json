@@ -1,0 +1,1783 @@
+{
+  "id": "self_augmentator",
+  "name": "Self Augmentator",
+  "java": "BlockSpellParadigm extends BlockOrientable (TESpellParadigmBlock, meta 1)",
+  "shape": [
+    5,
+    5,
+    5,
+    11,
+    11,
+    11
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "textures/models/SpellParadigmSelf.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: paradigm block for self; effects apply before the cost is taken; a cast with no effects costs 100 LP",
+    "L3: right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+    "L3: ice_self_default: player's upward velocity is 0.4P+0.75; ice on the two blocks at the player's feet",
+    "L3: ice_self_defensive: player gets the ice cloak potion for 300(2P+1) ticks at amplifier Q",
+    "L3: ice_self_environmental: ice on air in a strip of length 5P+3 and half-width Q+1 ahead of the player, one block below feet",
+    "L3: ice_self_offensive: up to P+1 living entities (not the player) within horizontal P+1 and vertical 0.5P+1 get slow for 60(1+P) ticks, amplifier Q",
+    "L3: wind_self_default: extinguishes the player and zeroes fall distance",
+    "L3: wind_self_defensive: living non-player entities within radius 1.5P+1.5 get heavy heart for 200 ticks at amplifier Q",
+    "L3: wind_self_environmental: living non-player entities within radius 1.5Q+1 of a point 0.7 below the player are pushed away at speed 0.7+0.7P",
+    "L3: wind_self_offensive: player's velocity is the look vector times 1.5+0.4P; fall distance zeroed",
+    "L3: the output end of the model points to the output side, and turns with it",
+    "L3: a self cast runs its effect chain twice for one LP cost"
+  ],
+  "notes": "Self paradigm (facts sections 2, 3, 4). UNTESTED [L3: ice_self_defensive: player gets the ice cloak potion for 300(2P+1)]: self defensive/environmental/offensive effects not in the facts; Java not read | UNTESTED [L3: ice_self_environmental: ice on air in a strip of length 5P+3 and h]: self defensive/environmental/offensive effects not in the facts; Java not read | UNTESTED [L3: ice_self_offensive: up to P+1 living entities (not the player) wit]: self defensive/environmental/offensive effects not in the facts; Java not read | UNTESTED [L3: wind_self_defensive: living non-player entities within radius 1.5P]: self defensive/environmental/offensive effects not in the facts; Java not read | UNTESTED [L3: wind_self_environmental: living non-player entities within radius ]: self defensive/environmental/offensive effects not in the facts; Java not read | UNTESTED [L3: wind_self_offensive: player's velocity is the look vector times 1.]: self defensive/environmental/offensive effects not in the facts; Java not read Original meta 1 (the port has one id per meta, no meta state). Shape: the box of the model's fixed core, the one part that never turns (what contract-check measures); the ends turn around it and reach the block's faces. The hit outline is another box: no setBlockBounds in BlockOrientable or its subclasses, so it is the full cube. Not opaque (func_149662_c false). Facing stays none: nothing turns it to the player as placed (no onBlockPlacedBy); it starts input DOWN, output UP and turns by clicks, and the renderer turns the model's ends with the sides (Model*.render(..., getInputDirection(), getOutputDirection())): the input and output state properties.",
+  "scenarios": [
+    {
+      "name": "self cast with no effects costs 100 LP and does not lift the player [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "paradigm block for self; effects apply before the cost is taken; a cast with no effects costs 100 LP"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "state": "position.1",
+          "save": "y2"
+        },
+        {
+          "expect_value": "abs($y2 - $y1) < 0.1"
+        },
+        {
+          "expect_value": "($b1 - $a1) == 100"
+        }
+      ],
+      "notes": "SpellParadigmSelf.getDefaultCost 100 (SpellParadigmSelf.java:35-37); no effects, so no upward velocity (castSpell 18-26)."
+    },
+    {
+      "name": "self ice: upward push, ice at feet and head (chain with ice_maker)",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_self_default: player's upward velocity is 0.4P+0.75; ice on the two blocks at the player's feet",
+        "adds an ice effect to the buffered effect list of the spell being built"
+      ],
+      "steps": [
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -3,
+            1,
+            2,
+            -1,
+            "minecraft:ice",
+            "0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -3,
+            1,
+            2,
+            -1,
+            "minecraft:ice",
+            ">=1"
+          ]
+        },
+        {
+          "expect_value": "($b1 - $a1) > 0"
+        }
+      ],
+      "notes": "Self Ice default: ice on feet and head where air (facts section 4). Player at [0,0,-1.5]. The upward speed (0.75 at power 0) is not asserted: the harness has no tick-exact motion read."
+    },
+    {
+      "name": "self fire: the player is on fire (chain with crucible_of_fire)",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "adds a fire effect to the buffered effect list of the spell being built"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "f1"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$f1 > 0"
+        },
+        {
+          "expect_value": "($b1 - $a1) > 0"
+        }
+      ],
+      "notes": "Self Fire default: player.func_70015_d(10), burning for 10 s (facts section 4). Read the entity's Fire tick count."
+    },
+    {
+      "name": "self wind extinguishes the player (chain with wind_generator)",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_self_default: extinguishes the player and zeroes fall distance"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "f1"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b2",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "fm"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "f2"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a2",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "expect_value": "$f1 > 0"
+        },
+        {
+          "expect_value": "$fm > 0"
+        },
+        {
+          "expect_value": "$f2 <= 0"
+        },
+        {
+          "expect_value": "($b2 - $a2) > 0"
+        }
+      ],
+      "notes": "Self Wind default: extinguish() and fall distance cleared (facts section 4). Burning from the first cast is put out by the second. Fall distance not asserted."
+    },
+    {
+      "name": "right-click advances the output side [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+        "the output end of the model points to the output side, and turns with it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*output=up"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o1"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o2"
+        },
+        {
+          "expect_value": "$o1 == 1"
+        },
+        {
+          "expect_value": "$o2 == 2"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*output=north"
+          ]
+        }
+      ],
+      "notes": "output DOWN,UP,NORTH,... from UP (TEOrientable, BlockOrientable.java:24-63). Sneak (input side) cannot be sent by the harness: that part is not asserted."
+    },
+    {
+      "name": "block registers and places [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_rust:self_augmentator"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        }
+      ],
+      "notes": "existence only"
+    },
+    {
+      "name": "Self Augmentator places as its own block [b]",
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_rust:self_augmentator (existence only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_rust:self_augmentator"
+          ]
+        }
+      ],
+      "for": [
+        "self_augmentator"
+      ]
+    },
+    {
+      "name": "ice self defensive: ice cloak for 300 ticks [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_self_defensive: player gets the ice cloak potion for 300(2P+1) ticks at amplifier Q"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "active_effects[0].duration"
+          },
+          "save": "cd"
+        },
+        {
+          "expect_value": "$cd > 240 && $cd <= 300"
+        }
+      ],
+      "notes": "P=0 Q=0: 300*(2*0+1) = 300 ticks at amplifier 0; five ticks drain at most 5."
+    },
+    {
+      "name": "ice self environmental: ice strip one block below the feet [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_self_environmental: ice on air in a strip of length 5P+3 and half-width Q+1 ahead of the player, one block below feet"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            5,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            4,
+            1,
+            1,
+            4,
+            3,
+            "minecraft:ice",
+            "8"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            4,
+            1,
+            "minecraft:stone"
+          ]
+        }
+      ],
+      "notes": "Player stands on a stone at y=4 under its feet; of the strip (x -1..1, z 1..3) at y=4 the 8 air cells become ice and the stone stays."
+    },
+    {
+      "name": "ice self offensive: cow near the player slowed [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_self_offensive: up to P+1 living entities (not the player) within horizontal P+1 and vertical 0.5P+1 get slow for 60(1+P) ticks, amplifier Q"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1.0,
+            0,
+            1.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "active_effects[0].duration"
+          },
+          "save": "sd"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$sd >= 50"
+        }
+      ],
+      "notes": "Cow at (1,0,1.5), within 1 across of the player: slowness for 60 ticks."
+    },
+    {
+      "name": "wind self defensive: nearby mob gets heavy heart 200 ticks [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_self_defensive: living non-player entities within radius 1.5P+1.5 get heavy heart for 200 ticks at amplifier Q"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1.0,
+            0,
+            1.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "active_effects[0].duration"
+          },
+          "save": "hd"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$hd >= 185"
+        }
+      ],
+      "notes": "Radius 1.5 from the player: the cow at 0.5 gets heavy heart for 200 ticks at amplifier 0."
+    },
+    {
+      "name": "wind self environmental: nearby mob pushed away [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_self_environmental: living non-player entities within radius 1.5Q+1 of a point 0.7 below the player are pushed away at speed 0.7+0.7P"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1.1,
+            0,
+            1.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=cow,limit=1,sort=nearest]",
+            "path": "Motion[0]"
+          },
+          "save": "mx"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$mx > 0.4"
+        }
+      ],
+      "notes": "Cow 1.1 out in x from the caster, inside radius 1 of the point 0.7 below the feet: push 0.7 gives Motion x about 0.7, read with ticks frozen. The divisor is the sqrt of the distance from the player's feet."
+    },
+    {
+      "name": "wind self offensive: player sent along the look [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_self_offensive: player's velocity is the look vector times 1.5+0.4P; fall distance zeroed"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.2",
+          "save": "pz0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "state": "position.2",
+          "save": "pz1"
+        },
+        {
+          "expect_value": "$pz1 - $pz0 > 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "notes": "Look is +z: velocity 1.5 a tick for 3 ticks moves the player more than 1 block forward (survival, so the fall reset is the only other effect)."
+    },
+    {
+      "name": "self earth offensive, power 2: one cast smashes stone two steps down to gravel for one cost [self_augmentator]",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [
+        "a self cast runs its effect chain twice for one LP cost"
+      ],
+      "area": [
+        7,
+        10
+      ],
+      "notes": "SelfOffensiveEarth moves each of the 25 blocks under the player at most one step a run (stone, cobblestone, gravel, sand), chance 0.7. Gravel out of stone needs two runs, and two runs never reach sand. No gravel at all by chance: 0.51^25, about 5e-8. Cost 10 x (2P+1)^2 x (Q+1) = 250 at P 2, Q 0, taken once.",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:earth_former"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "blood_rust:standard_spell_empowerer"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_rust:standard_spell_empowerer"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~2 ~2 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            4
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            2,
+            2,
+            0,
+            6,
+            "minecraft:gravel",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            2,
+            2,
+            0,
+            6,
+            "minecraft:sand",
+            "0"
+          ]
+        },
+        {
+          "expect_value": "($b - $a) == 250"
+        }
+      ]
+    }
+  ]
+}

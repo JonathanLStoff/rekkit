@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Contracts (A): blocks
+# ccrustsensors: Contracts (A): blocks
 
-The 2 files in planning/mods/ccsensors.contract/ are already written from the Java by the spec pass. Check each against the spec and the Java named here, scenario by scenario, and correct what is wrong; add nothing for show. Screens are in 2.9.1 and 2.9.2, the program side of the controller in 2.3.2: make spec-show. The furnace recipe of the blocks (Q7) is not decided: test it neither way. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
+The 2 files in planning/mods/ccsensors.contract/ are already written from the Java by the spec pass. Check each against the spec and the Java named here, scenario by scenario, and correct what is wrong; add nothing for show. Screens are in 2.9.1 and 2.9.2, the program side of the controller in 2.3.2: make spec-show. The furnace recipe of the blocks (Q7) is not decided: test it neither way. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccrustsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
 
 Size: ~80k tokens.
 Covers: remote_sensor, sensor_controller

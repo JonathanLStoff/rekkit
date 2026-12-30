@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item fluid_sigil
+# blood_rust: item fluid_sigil
 
 ## Description
 

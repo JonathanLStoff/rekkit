@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Altar comparator output
+# blood_rust: Altar comparator output
 
 src/altar/comparator.rs: level = min(15, current x 15 / max) where current is the owner's network essence and max is the orb's unmultiplied base capacity. Slot not an orb: 0. The tile entity's power output is the constant 5. Done: levels 0, half and full match the spec and the crate builds.
 

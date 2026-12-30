@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic contracts: enhancer, modifier and effect chain scenarios
+# blood_rust contracts: enhancer, modifier and effect chain scenarios
 
 15 enhancer + 4 modifier + 4 effect blocks prove their attribute only through a spell cast

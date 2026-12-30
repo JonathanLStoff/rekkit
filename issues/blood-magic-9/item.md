@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@blood-magic-8']
 ---
 
-# blood_magic: 9 Package
+# blood_rust: 9 Package
 
 ## Description
 

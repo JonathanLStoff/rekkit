@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative average_lengthening_catalyst
+# blood_rust: creative average_lengthening_catalyst
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item armour_inhibitor
+# blood_rust: assets for item armour_inhibitor
 
 ## Description
 

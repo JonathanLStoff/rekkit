@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: wrench scenarios at level 4/5 vs brief's level 7
+# rustbm: wrench scenarios at level 4/5 vs brief's level 7
 
 wrench belongs to the other mod; confirm the level rule

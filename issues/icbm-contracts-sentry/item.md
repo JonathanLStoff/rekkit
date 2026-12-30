@@ -15,7 +15,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm: Contracts of sentry, writer a
+# rustbm: Contracts of sentry, writer a
 
 Write planning/mods/icbm.contract/<id>.json for each id covered, through the generator mods/icbm/gen_contracts_sentry.py. Spec: planning/mods/icbm.parts/{sentry_turrets,sentry_platform}.md and .features.json (each attribute there gets a scenario). Brief: target/fleet/prompts/icbm-contracts.md. Ids: turret_platform, gun_turret, railgun, bullet_shell, bullet, railgun_bullet, antimatter_bullet, turret_seat, railgun_shape.
 
@@ -31,11 +31,11 @@ Files: mods/icbm/gen_contracts_sentry.py
 Files: mods/icbm/gen_contracts_sentry.py, planning/mods/icbm.contract/turret_platform.json, planning/mods/icbm.contract/gun_turret.json, planning/mods/icbm.contract/railgun.json, planning/mods/icbm.contract/bullet_shell.json, planning/mods/icbm.contract/bullet.json, planning/mods/icbm.contract/railgun_bullet.json, planning/mods/icbm.contract/antimatter_bullet.json, planning/mods/icbm.contract/turret_seat.json, planning/mods/icbm.contract/railgun_shape.json
 turret_platform: shape (BlockMachine default box not read), faces (texture index cl not read; BlockTurretPlatform.a(side) uses cl), energy sides (acceptsEnergyFrom not read in TileEntityTurretPlatform), GUI title (tile.turret.<name>.name, not read).
 gun_turret and railgun: shape and faces left out (custom render, renderer not in this slice).
-railgun_shape: upper half id icbm:multiblock_filler (from spec corrections) is not in the decided Ids list; needs an id decision.
+railgun_shape: upper half id rustbm:multiblock_filler (from spec corrections) is not in the decided Ids list; needs an id decision.
 Energy for every turret test: no scenario step sets platform energy; inrustrialcraft_2:batbox at (5,1,4) is a placeholder source with unknown charge. The railgun's 3,000,000 J shot is not reachable with it.
 Not tested (named reasons): platform tab bar GUI coordinates (L4, button positions not read); terminal commands incl. destroy (L7; terminal entry is not a step); platform access level UI (L4, L6 take-out); crafted recipes (L4 on all ammo and both turrets, platform: no craft step); creative tab entries (L7); turret and railgun explosions (L7: no explosion step, blast/hardness only in Java); railgun antimatter explosive removal (no explosive in scenario); 8 and 10 explosion sizes (not observable); rider aim pitch clamp (needs mouse packets); seat tracking 50 blocks and update 5 (no tracking step); bedrock and protected places (needs ban_railgun flag set); over-voltage explosion of platform (needs high-volt source); platform_terminal help/position replies.
 Contradiction: railgun L4 says the block's own click does not reach it; spec corrections say right-click mounts via IBlockActivate. Scenario follows the corrections. Needs the features text fixed.
-Ammo sprites use the Java sheet path icbm/sentry/textures/items.png (ItemAmmo), not icbm/textures/items.png from the brief.
+Ammo sprites use the Java sheet path rustbm/sentry/textures/items.png (ItemAmmo), not rustbm/textures/items.png from the brief.
 Turret seat selector is minecraft:armor_stand,tag=icbm_seat (coordinator decision), used in all seat scenarios.
 Ammo items carry the ticket's L1/L4/L7 lines that the features file lacks; L4 and L7 stay uncovered (see above).
 Not run: cargo test, e2e-gen, e2e-mod dry run (writer a does not own tests; the user's rule against running test suites). The scenario linter output is only missing-block and missing-item messages, expected before any build.

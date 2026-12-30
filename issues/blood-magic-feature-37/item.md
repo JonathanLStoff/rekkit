@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_crusher
+# blood_rust: feature ritual_crusher
 
 ## Description
 

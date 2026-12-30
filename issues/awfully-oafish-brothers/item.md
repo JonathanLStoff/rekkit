@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative potion_flask
+# blood_rust: creative potion_flask
 
 ## Description
 

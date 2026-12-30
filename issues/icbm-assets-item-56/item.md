@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item red_matter_missile
+# rustbm: assets for item red_matter_missile
 
 ## Description
 

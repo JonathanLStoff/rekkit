@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item missile_module
+# rustbm: item missile_module
 
 ## Description
 

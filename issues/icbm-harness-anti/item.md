@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness anti_gravitational_explosives
+# rustbm: harness anti_gravitational_explosives
 
 ## Description
 

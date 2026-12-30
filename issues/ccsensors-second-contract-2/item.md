@@ -15,7 +15,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Second contract of block_screens, sensornet_screen, settings
+# ccrustsensors: Second contract of block_screens, sensornet_screen, settings
 
 Write the 3 files in planning/mods/ccsensors.contract_b/ from the spec and the Java without opening .contract/, every outlined attribute with a scenario at its level. Both block screens are 256 x 256; the SensorNet screen has no container and opens with `;`. Settings are changed with the `settings` step. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: the files are valid JSON and every attribute is in a scenario's covers.
 

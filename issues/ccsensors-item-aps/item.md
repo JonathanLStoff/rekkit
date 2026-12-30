@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item aps_sensor_card
+# ccrustsensors: item aps_sensor_card
 
 ## Description
 

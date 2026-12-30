@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature missile_protection
+# rustbm: feature missile_protection
 
 ## Description
 

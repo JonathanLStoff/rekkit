@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative emp_missile
+# rustbm: creative emp_missile
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block cruise_launcher
+# rustbm: assets for block cruise_launcher
 
 ## Description
 

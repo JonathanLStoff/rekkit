@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-turret-block', '@icbm-gun-turret', '@icbm-ammunition-items', '@icbm-contracts-sentry', '@icbm-contracts-sentry-2']
 ---
 
-# icbm: Railgun: charge, fire, explosions, shape
+# rustbm: Railgun: charge, fire, explosions, shape
 
 Build the railgun charge (70 ticks), fire (ray 2000, protection check via protection.rs from the carriers slice, bedrock kept, explosion 5 x 5 or 8 x 10), antimatter cube removal (silent setDead), store to zero, two-block shape. The railgun does not slew its rotation (kept). Done: make contract-check clean for railgun_charge and railgun_shape; their level 3 and 7 scenarios pass.
 

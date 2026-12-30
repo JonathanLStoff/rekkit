@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-5
 ---
 
-# blood_magic: teleposer blacklist ignores the :meta part
+# blood_rust: teleposer blacklist ignores the :meta part
 
 glue/teleposer.rs listed() matches modid:name only (its own shortcut comment). BloodMagicConfiguration#buildTeleposerBlacklist:479-498 matches id and meta, * for any.

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item sigil_of_the_phantom_bridge
+# blood_rust: assets for item sigil_of_the_phantom_bridge
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: sulfur ore natural generation feature id not in the spec
+# rustbm: sulfur ore natural generation feature id not in the spec
 
 Sulfur ore L7 (generates only next to lava) needs a place feature id; the registry section gives the generator but not the id the harness would place.

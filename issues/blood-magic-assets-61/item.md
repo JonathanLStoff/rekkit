@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block crystal_belljar
+# blood_rust: assets for block crystal_belljar
 
 ## Description
 

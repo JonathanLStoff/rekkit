@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item railgun_bullet
+# rustbm: item railgun_bullet
 
 ## Description
 

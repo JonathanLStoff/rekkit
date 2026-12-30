@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block rejuvenation_explosives
+# rustbm: block rejuvenation_explosives
 
 ## Description
 

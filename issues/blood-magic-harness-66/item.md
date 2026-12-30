@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness glyph_of_the_adept_enchanter
+# blood_rust: harness glyph_of_the_adept_enchanter
 
 ## Description
 

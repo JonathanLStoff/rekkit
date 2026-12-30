@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm outline: s_mine and block drops
+# rustbm outline: s_mine and block drops
 
 S-mine is a 0.2 plate drawn as its own model (S-Mine.png), not a cube with sheet sprites; stepping on it does nothing; 'no drops' holds for priming only, mining drops the block

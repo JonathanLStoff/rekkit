@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block schematic_saver
+# blood_rust: assets for block schematic_saver
 
 ## Description
 

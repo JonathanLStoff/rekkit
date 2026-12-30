@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative blood_letters_pack
+# blood_rust: creative blood_letters_pack
 
 ## Description
 

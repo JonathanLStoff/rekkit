@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: confirm the screen Slots vector length is accepted by the engine without padding
+# rustbm: confirm the screen Slots vector length is accepted by the engine without padding
 
 IC2 kit::screen pads slots to MENU with None; launcher screen_at passes only 1 or 2 slots. Verify in game, or pad like kit::screen.

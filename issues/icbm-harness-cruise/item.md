@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness cruise_launcher
+# rustbm: harness cruise_launcher
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: region ban is not read by the railgun
+# rustbm: region ban is not read by the railgun
 
-railgun.rs line 221 is a shortcut: no protection region is read, so 'railgun: a block in a railgun ban region is skipped' fails (stone destroyed under 'icbm ban ... global'). The Java checks isProtected (ban_global or ban_railgun) before any break or explosion. Upgrade when regions are stored.
+railgun.rs line 221 is a shortcut: no protection region is read, so 'railgun: a block in a railgun ban region is skipped' fails (stone destroyed under 'rustbm ban ... global'). The Java checks isProtected (ban_global or ban_railgun) before any break or explosion. Upgrade when regions are stored.

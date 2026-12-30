@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature missile_flight
+# rustbm: feature missile_flight
 
 ## Description
 

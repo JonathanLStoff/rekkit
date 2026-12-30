@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness crucible_of_fire
+# blood_rust: harness crucible_of_fire
 
 ## Description
 

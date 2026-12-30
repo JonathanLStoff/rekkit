@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: play the incense scenarios
+# blood_rust: play the incense scenarios
 
 Rewritten without a game run.

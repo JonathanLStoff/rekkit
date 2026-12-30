@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm: Condensed blast
+# rustbm: Condensed blast
 
 Condensed kind on the core: radius 2 damage at power 10 for entities within 4 blocks, the shell ray for blocks, sound random.explode volume 4.0. Done: its level 3 scenarios pass (blocks removed match the ray, damage by distance).
 

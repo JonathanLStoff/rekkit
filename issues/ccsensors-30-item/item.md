@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: 30 item sprites from items.png
+# ccrustsensors: 30 item sprites from items.png
 
 From assets/tekkit/client/mods/ccSensors-client-MC125-B017pr1.zip, sheet ccSensors/textures/items.png (16-pixel cells; items2.png is not used): the cells of 6.1, one picture per id in textures/item. Keep what other tickets put in asset-map.json. The white transmitter card is dark grey on the sheet: leave it. Licence as in blocks-textures (Q1). Done: contract-check has no sprite failure.
 

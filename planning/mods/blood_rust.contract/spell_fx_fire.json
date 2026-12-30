@@ -1,0 +1,2525 @@
+{
+  "id": "spell_fx_fire",
+  "name": "Fire spell effects",
+  "for": [
+    "particle_generator",
+    "melee_aggregator",
+    "self_augmentator",
+    "tool_forger"
+  ],
+  "notes": "Each scenario builds paradigm (0,0,0) -> effect block (1,0,0) -> modifier (2,0,0), all output east, links the creative crystal, and casts twice (link, cast). Facing is assumed east-output and not verified in the port (UNTESTED). Potions are checked as presence only; target stone at 4,0,0.",
+  "scenarios": [
+    {
+      "name": "fire projectile default chain",
+      "level": 3,
+      "covers": [
+        "fire_projectile_default: entity hit places fire where the target stands if air; tile hit places fire on the impact block if air"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:default_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            8
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after > 0"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "minecraft:fire"
+          ]
+        }
+      ],
+      "area": [
+        7,
+        6
+      ]
+    },
+    {
+      "name": "fire projectile defensive chain",
+      "level": 3,
+      "covers": [
+        "fire_projectile_defensive: entity hit sets the target on fire for 3(Q+1) seconds; tile hit smelts every non-air block in a P-radius box"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            4,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            4,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            4,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            4,
+            0,
+            1,
+            4,
+            "minecraft:stone",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        7
+      ]
+    },
+    {
+      "name": "fire projectile environmental chain",
+      "level": 3,
+      "covers": [
+        "fire_projectile_environmental: per tick, evaporates water in a cube of P+1 horizontal and 0.5(P+1) vertical"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            3,
+            1,
+            1,
+            3,
+            "minecraft:water",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fire projectile offensive chain",
+      "level": 3,
+      "covers": [
+        "fire_projectile_offensive: entity hit replaces air in P horizontal and 3Q+1 deep under the target with the fire block at meta 7 (name not verified)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after > 0"
+        }
+      ],
+      "area": [
+        7,
+        6
+      ]
+    },
+    {
+      "name": "fire projectile defensive: the cow it hits burns for 3 seconds",
+      "level": 3,
+      "covers": [
+        "fire_projectile_defensive: entity hit sets the target on fire for 3(Q+1) seconds; tile hit smelts every non-air block in a P-radius box"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 80
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp <= 8"
+        }
+      ],
+      "area": [
+        7,
+        6
+      ]
+    },
+    {
+      "name": "fire self default chain",
+      "level": 3,
+      "covers": [
+        "fire_self_default: player set on fire for int(10 x 1.5^(P+1.5Q)) seconds"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "f1"
+        },
+        {
+          "expect_value": "$f1 > 0"
+        },
+        {
+          "expect_value": "($b1 - $a1) > 0"
+        }
+      ]
+    },
+    {
+      "name": "fire self defensive chain",
+      "level": 3,
+      "covers": [
+        "fire_self_defensive: replaces air in P horizontal and 3Q+1 deep under the player with the fire block at meta 7 (name not verified)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @s ~ ~5 ~0.6 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            4,
+            1,
+            0,
+            4,
+            1,
+            "minecraft:lava",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ],
+      "notes": "The original sets flowing lava of level 7, which drains at its next fluid tick: read in frozen ticks."
+    },
+    {
+      "name": "fire self environmental chain",
+      "level": 3,
+      "covers": [
+        "fire_self_environmental: fire on air in a cube of radius P around the player; smelts non-air in radius Q-1"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "minecraft:fire",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fire self offensive chain",
+      "level": 3,
+      "covers": [
+        "fire_self_offensive: player gets the flame cloak potion for 300(2P+1) ticks at amplifier Q"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "active_effects[{id:\"blood_rust:flame_cloak\"}].duration"
+          },
+          "save": "d"
+        },
+        {
+          "expect_value": "$d > 200 && $d <= 300"
+        }
+      ]
+    },
+    {
+      "name": "fire melee default chain",
+      "level": 3,
+      "covers": [
+        "fire_melee_default: living target set on fire for 3P+3 seconds; non-living returns false"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:default_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "ctl": [
+            "use-item"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Fire"
+          },
+          "save": "fi"
+        },
+        {
+          "expect_value": "$fi > 0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after > 0"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_rust:melee_aggregator"
+          ]
+        }
+      ],
+      "area": [
+        7,
+        6
+      ]
+    },
+    {
+      "name": "fire melee defensive chain",
+      "level": 3,
+      "covers": [
+        "fire_melee_defensive: places fire-block field_150480_ab on air in a strip (half-width Q+1, length 5P+3, 3 high) from the look direction"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_blocks": [
+            -1,
+            -1,
+            2,
+            1,
+            1,
+            4,
+            "minecraft:fire",
+            ">=9"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        7
+      ]
+    },
+    {
+      "name": "fire melee environmental chain",
+      "level": 3,
+      "covers": [
+        "fire_melee_environmental: evaporates water in a cube of radius Q around the hit point"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            3,
+            0,
+            1,
+            3,
+            "minecraft:water",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fire melee offensive chain",
+      "level": 3,
+      "covers": [
+        "fire_melee_offensive: living target gets fire fuse potion for 20(7-P) ticks at amplifier Q; non-living returns false"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=!player,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "active_effects[{id:\"blood_rust:fire_fuse\"}].duration"
+          },
+          "save": "fd"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$fd >= 130 && $fd <= 140"
+        }
+      ]
+    },
+    {
+      "name": "fire tool default chain",
+      "level": 3,
+      "covers": [
+        "fire_tool_default: drops are replaced by their furnace-smelted result where one exists"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:earth_former"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "tp": [
+            -1,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 90"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            -1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:item,nbt={Item:{id:\"minecraft:iron_ingot\"}},limit=1,sort=nearest]",
+            "path": "Item.count"
+          },
+          "save": "drop"
+        },
+        {
+          "expect_value": "$drop >= 1"
+        }
+      ]
+    },
+    {
+      "name": "fire tool offensive chain",
+      "level": 3,
+      "covers": [
+        "fire_tool_offensive: left click sets the target on fire for 3+4P seconds; returns a cost of 10(1+P) x 0.85^C (caller not read)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Fire"
+          },
+          "save": "f1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$f1 > 40 && $f1 <= 60"
+        }
+      ]
+    },
+    {
+      "name": "fire tool environmental chain",
+      "level": 3,
+      "covers": [
+        "fire_tool_environmental: on block break, in a cube of radius P, listed stone-like blocks are replaced by another block with chance 0.35+0.15Q; returns 250(1-0.1P) x 0.85^C per block changed"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:crucible_of_fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "blood_rust:unstable_spell_empowerer"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_rust:unstable_spell_augmentor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "blood_rust:standard_spell_augmentor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "blood_rust:earth_former"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            -1,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 90"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            -1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            1,
+            0,
+            0,
+            3,
+            "minecraft:lava",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        9,
+        6
+      ]
+    }
+  ]
+}

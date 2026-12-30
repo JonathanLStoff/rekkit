@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: the anti-gravitational blast lifts missiles in flight
+# rustbm: the anti-gravitational blast lifts missiles in flight
 
 The original adds 0.15 to any entity's upward motion, missiles too; ours are movers whose motion the pure flight owns, so the lift does not reach them.

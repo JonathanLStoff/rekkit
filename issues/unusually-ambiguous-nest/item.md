@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item empty_core
+# blood_rust: item empty_core
 
 ## Description
 

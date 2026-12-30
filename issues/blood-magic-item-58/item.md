@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item unbound_crystal
+# blood_rust: item unbound_crystal
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item anvil_grenade
+# rustbm: item anvil_grenade
 
 ## Description
 

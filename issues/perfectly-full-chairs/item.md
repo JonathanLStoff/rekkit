@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative melee_core
+# blood_rust: creative melee_core
 
 ## Description
 

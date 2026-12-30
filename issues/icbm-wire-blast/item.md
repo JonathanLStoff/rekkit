@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: wire the blast hooks in lib.rs and glue/mod.rs
+# rustbm: wire the blast hooks in lib.rs and glue/mod.rs
 
 lib.rs needs level_tick_post calling glue::blast::tick(host, event.level) and level_save calling glue::blast::save; blast_of needs its Kind match. Nothing runs until then.

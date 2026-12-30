@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item fragmentation_missile
+# rustbm: item fragmentation_missile
 
 ## Description
 

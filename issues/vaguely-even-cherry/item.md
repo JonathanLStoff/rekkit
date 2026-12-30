@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item blood_letters_pack
+# blood_rust: assets for item blood_letters_pack
 
 ## Description
 

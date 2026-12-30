@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness s_mine
+# rustbm: harness s_mine
 
 ## Description
 

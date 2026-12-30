@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block alchemic_calcinator
+# blood_rust: block alchemic_calcinator
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@ccsensors-3-code', '@ccsensors-5-extract']
 ---
 
-# ccsensors: 6 New assets
+# ccrustsensors: 6 New assets
 
 ## Description
 

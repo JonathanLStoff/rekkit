@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: poison_powder and sulfur need a level-2 attribute
+# rustbm: poison_powder and sulfur need a level-2 attribute
 
 linter: needs a level-2 scenario (item use)

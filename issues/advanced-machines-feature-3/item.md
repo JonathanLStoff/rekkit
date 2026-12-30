@@ -6,12 +6,12 @@ status: open
 priority: normal
 epic: advanced-machines-3-2
 labels:
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:3
 - subsystem
 ---
 
-# advanced_machines: feature recipes
+# advanced_rustchines: feature recipes
 
 ## Description
 

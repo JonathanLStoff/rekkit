@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item fire_omega_leggings
+# blood_rust: item fire_omega_leggings
 
 ## Description
 

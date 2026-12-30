@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Small Lua programs and the help text
+# ccrustsensors: Small Lua programs and the help text
 
 Our own Lua: the originals have no licence (Q1), so write from the spec and copy no line. Lua 5.1 with only what ComputerCraft 1.3 has. Five programs and one help text that says what is true in the port. block_entities-controller-peripheral compiles these files in, so this ticket comes before it. Done: every file parses as Lua 5.1; the scenarios of lua_files.json pass once the controller mounts them.
 

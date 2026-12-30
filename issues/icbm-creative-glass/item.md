@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative glass_pressure_plate
+# rustbm: creative glass_pressure_plate
 
 ## Description
 

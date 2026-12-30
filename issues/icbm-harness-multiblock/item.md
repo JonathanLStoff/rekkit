@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness multiblock_filler
+# rustbm: harness multiblock_filler
 
 ## Description
 

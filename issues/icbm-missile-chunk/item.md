@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: missile chunk loading (ticket controller, 5x5 generate, 3x3 forced per tick)
+# rustbm: missile chunk loading (ticket controller, 5x5 generate, 3x3 forced per tick)
 
 Java EDaoDan#updateLoadChunk and daoDanInit (spec Missiles: chunk loading); not wired in missile.rs or registry; needs register_ticket_controller and an entity TicketOwner.

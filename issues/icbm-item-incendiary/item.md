@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item incendiary_grenade
+# rustbm: item incendiary_grenade
 
 ## Description
 

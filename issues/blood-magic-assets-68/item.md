@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block stability_glyph
+# blood_rust: assets for block stability_glyph
 
 ## Description
 

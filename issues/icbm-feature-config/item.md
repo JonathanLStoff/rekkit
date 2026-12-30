@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature config_keys
+# rustbm: feature config_keys
 
 ## Description
 

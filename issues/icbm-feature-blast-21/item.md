@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_decay
+# rustbm: feature blast_decay
 
 ## Description
 

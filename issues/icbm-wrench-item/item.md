@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: wrench item id for the facing cycle test
+# rustbm: wrench item id for the facing cycle test
 
 carriers spec gives the wrench behaviour but no item id, so the 0-5 facing cycle has no step

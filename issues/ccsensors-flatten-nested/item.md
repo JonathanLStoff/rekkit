@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors: flatten nested step lists in contract_b remote_sensor.json and sensor_controller.json
+# ccrustsensors: flatten nested step lists in contract_b remote_sensor.json and sensor_controller.json
 
 contract_check.py crashes on a step that is a list.

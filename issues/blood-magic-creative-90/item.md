@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative sigil_of_the_fast_miner
+# blood_rust: creative sigil_of_the_fast_miner
 
 ## Description
 

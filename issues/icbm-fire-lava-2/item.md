@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: fire/lava neighbour cause uses the normal fuse
+# rustbm: fire/lava neighbour cause uses the normal fuse
 
 BZhaDan.a cause 2 (fire/lava) was not checked against the Java yinZha/spawnZhaDan fuse; the port uses kind fuse. Read ZhaPin.spawnZhaDan to confirm.

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature sulfur_ore_generation
+# rustbm: feature sulfur_ore_generation
 
 ## Description
 

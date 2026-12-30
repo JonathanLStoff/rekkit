@@ -6,13 +6,13 @@ status: deferred
 priority: normal
 epic: additional-pipes
 labels:
-- mod:additional_pipes
+- mod:extra_rustpipes
 - step:11
 - story
 blocked_by: ['@additional-pipes-10']
 ---
 
-# additional_pipes: 11 Own art
+# extra_rustpipes: 11 Own art
 
 ## Description
 

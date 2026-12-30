@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: play the armour contract scenarios
+# blood_rust: play the armour contract scenarios
 
 115 new scenarios and the moved conversion rooms have only been through contract-check.

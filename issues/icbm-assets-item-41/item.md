@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item attractive_missile
+# rustbm: assets for item attractive_missile
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: acceptably-dirty-gold
 ---
 
-# ccsensors part other: finish features, contracts, tickets and CHECK=1
+# ccrustsensors part other: finish features, contracts, tickets and CHECK=1
 
 Left over from this bead; the plan is in the notes.

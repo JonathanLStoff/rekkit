@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative ice_maker
+# blood_rust: creative ice_maker
 
 ## Description
 

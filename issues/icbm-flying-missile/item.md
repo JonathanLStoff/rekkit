@@ -6,7 +6,7 @@ status: open
 priority: normal
 ---
 
-# icbm: a flying missile cannot be clicked, so the defuser never spends its 2000 J on one
+# rustbm: a flying missile cannot be clicked, so the defuser never spends its 2000 J on one
 
 ## Description
 
@@ -20,15 +20,15 @@ HOOKS: 1.21-era ServerHost summon(dimension, "minecraft:interaction", pos, nbt{T
 
 ### 2026-12-28T20:38:24Z · @hook-engineer
 
-[hook-engineer] partial: Body moving from minecraft:interaction to the mod's own type icbm:missile_body: summon_body now uses it, but register() is not written, so the body does not spawn until it is.
+[hook-engineer] partial: Body moving from minecraft:interaction to the mod's own type rustbm:missile_body: summon_body now uses it, but register() is not written, so the body does not spawn until it is.
 Files: mods/icbm/hooks/src/glue/movers.rs, mods/icbm/hooks/src/glue/missile.rs
-Left to do in movers.rs: (1) register(): r.declare_general_entity(BODY_PATH, GeneralEntityCategory::Misc, BODY_SIZE as f64 (change BODY_SIZE to f64), BODY_SIZE, GeneralSavePolicy::NoSave, true, 5, 1, 1, &[]) then r.set_general_entity_pickable(BODY_PATH, true); log errors. (2) BODY_SIZE is still f32 and unused by summon_body. (3) re-run bash scripts/qa/lint_hooks.sh icbm. Findings: the SDK declaration has no pickable, gravity, AI or renderer field; pickable is set by set_general_entity_pickable (horizon-mod-vocab/src/parts/entity_types.rs:192); push_reaction is PushPull with no setter; collidable off by default. Click path: horizon-client/src/game/entities/pick_entity.rs:335 (general hit needs is_pickable); melee.rs:215-237 and native_player_attack.rs:186-193 call native_left_click_entity_event; use_item_hand.rs:57-74 is the right-click entity_interact. General targets are attackable (attack_checks.rs:74-94, _ => true), so a plain click without a cancelling Part may attack it; no immunity setter exists. Fallback armor_stand not used: the general path exists.
+Left to do in movers.rs: (1) register(): r.declare_general_entity(BODY_PATH, GeneralEntityCategory::Misc, BODY_SIZE as f64 (change BODY_SIZE to f64), BODY_SIZE, GeneralSavePolicy::NoSave, true, 5, 1, 1, &[]) then r.set_general_entity_pickable(BODY_PATH, true); log errors. (2) BODY_SIZE is still f32 and unused by summon_body. (3) re-run bash scripts/qa/lint_hooks.sh rustbm. Findings: the SDK declaration has no pickable, gravity, AI or renderer field; pickable is set by set_general_entity_pickable (horizon-mod-vocab/src/parts/entity_types.rs:192); push_reaction is PushPull with no setter; collidable off by default. Click path: horizon-client/src/game/entities/pick_entity.rs:335 (general hit needs is_pickable); melee.rs:215-237 and native_player_attack.rs:186-193 call native_left_click_entity_event; use_item_hand.rs:57-74 is the right-click entity_interact. General targets are attackable (attack_checks.rs:74-94, _ => true), so a plain click without a cancelling Part may attack it; no immunity setter exists. Fallback armor_stand not used: the general path exists.
 
 ### 2026-12-28T21:04:06Z · @subagent
 
 [subagent] partial: Root cause not proven by code reading; summon_body now logs the spawn refusal and the add_tag refusal instead of dropping them. Lint passes; no game run.
 Files: mods/icbm/hooks/src/glue/movers.rs
-{"HOOKS": "level_spawn_entity(General, icbm:missile_body) -> summon_body (movers.rs ~563) -> entity_add_tag(icbm_missile_body); called from movers::summon for every MoverData::Missile (waiting and flying alike, missile.rs wait_on_pad/spawn).", "GAPS": ["horizon: entity_add_tag may return false for a GeneralSavePolicy::NoSave general entity (set_entity_tags in horizon/crates/horizon-client/src/game/administration/commands/data.rs ~1419 has no general-entity branch that was confirmed); if so the body is spawned untagged and the tag query finds 0. Needs a game run to confirm the log line 'icbm:missile_body: icbm_missile_body not added'.", "horizon: level_spawn_general (horizon/crates/horizon-client/src/game/modding/native_level_spawning.rs ~79-100) returns None silently for an unloaded chunk, out-of-bounds pos, unknown kind or exhausted ids; the caller cannot tell which. The hook now logs it but the reason is not reported."], "CHECK": "make check-mods MOD=icbm not run (lint only, per brief): bash scripts/qa/lint_hooks.sh icbm pass"}
+{"HOOKS": "level_spawn_entity(General, rustbm:missile_body) -> summon_body (movers.rs ~563) -> entity_add_tag(icbm_missile_body); called from movers::summon for every MoverData::Missile (waiting and flying alike, missile.rs wait_on_pad/spawn).", "GAPS": ["horizon: entity_add_tag may return false for a GeneralSavePolicy::NoSave general entity (set_entity_tags in horizon/crates/horizon-client/src/game/administration/commands/data.rs ~1419 has no general-entity branch that was confirmed); if so the body is spawned untagged and the tag query finds 0. Needs a game run to confirm the log line 'rustbm:missile_body: icbm_missile_body not added'.", "horizon: level_spawn_general (horizon/crates/horizon-client/src/game/modding/native_level_spawning.rs ~79-100) returns None silently for an unloaded chunk, out-of-bounds pos, unknown kind or exhausted ids; the caller cannot tell which. The hook now logs it but the reason is not reported."], "CHECK": "make check-mods MOD=rustbm not run (lint only, per brief): bash scripts/qa/lint_hooks.sh rustbm pass"}
 
 ## Resolution
 

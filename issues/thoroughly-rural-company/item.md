@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative complex_spell_crystal
+# blood_rust: creative complex_spell_crystal
 
 ## Description
 

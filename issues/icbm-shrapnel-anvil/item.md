@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm: Shrapnel, anvil and fragmentation sprays
+# rustbm: Shrapnel, anvil and fragmentation sprays
 
 The three sprays: grid counts 30, 20, 15 (halved for grenades, integer division), 360 / amount rotation as int, the nudge and heading per fragment. Anvil fragments set the anvil flag; fragmentation sets the explosive flag. Done: level 3 scenarios pass for counts (900, 400, 225) and grenade halving.
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block particle_generator
+# blood_rust: assets for block particle_generator
 
 ## Description
 

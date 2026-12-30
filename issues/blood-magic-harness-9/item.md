@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness speed_rune
+# blood_rust: harness speed_rune
 
 ## Description
 

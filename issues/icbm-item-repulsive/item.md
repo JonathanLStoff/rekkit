@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item repulsive_grenade
+# rustbm: item repulsive_grenade
 
 ## Description
 

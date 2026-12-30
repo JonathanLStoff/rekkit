@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item byrrus
+# blood_rust: assets for item byrrus
 
 ## Description
 

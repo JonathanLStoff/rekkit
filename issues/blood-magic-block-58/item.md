@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block schematic_saver
+# blood_rust: block schematic_saver
 
 ## Description
 

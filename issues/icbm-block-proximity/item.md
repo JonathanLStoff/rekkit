@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block proximity_detector
+# rustbm: block proximity_detector
 
 ## Description
 

@@ -7,7 +7,7 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: act for cross-dimension block swap and entity teleport
+# blood_rust: act for cross-dimension block swap and entity teleport
 
 ## Description
 

@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Cards for BuildCraft, IndustrialCraft 2, RedPower 2 and Equivalent Exchange 2
+# ccrustsensors: Cards for BuildCraft, IndustrialCraft 2, RedPower 2 and Equivalent Exchange 2
 
 One table: probe, block ids, key, where our port keeps the value (2.6, 'Kept as'), read by the ways of 9.2. Check each private name against a machine's real saved data before relying on it: the outline took them from struct fields. A key without a value is left out. A card is on only while its mod is loaded; APS, Thaumcraft and (until Q6) Forestry stay disabled. The Magic card only if Q8 keeps it: one probe `magic` = 0 and a log line. Nothing depends on the other mods' crates. Done: the scenarios of the three contracts pass, each with its mod loaded, once the controller is a peripheral.
 

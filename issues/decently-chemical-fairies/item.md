@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative byrrus
+# blood_rust: creative byrrus
 
 ## Description
 

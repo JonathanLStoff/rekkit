@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@blood-magic-10']
 ---
 
-# blood_magic: 11 Own art
+# blood_rust: 11 Own art
 
 ## Description
 

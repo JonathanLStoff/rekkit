@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: sulfur duplicates minecraft:sulfur and rustyrails sulfur/sulfur_ore
+# rustbm: sulfur duplicates minecraft:sulfur and rustyrails sulfur/sulfur_ore
 
 contract-check duplicate findings

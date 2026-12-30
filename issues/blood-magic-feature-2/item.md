@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature blood_altar_upgrades
+# blood_rust: feature blood_altar_upgrades
 
 ## Description
 

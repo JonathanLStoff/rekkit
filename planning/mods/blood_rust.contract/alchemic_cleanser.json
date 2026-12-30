@@ -1,0 +1,257 @@
+{
+  "id": "alchemic_cleanser",
+  "name": "Alchemic Cleanser",
+  "java": "energy.ItemDestinationClearer (unlocalized destinationClearer)",
+  "sprite": "textures/items/TankClearer.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Clears every link of a reagent block",
+  "attributes": [
+    "L2: sprite TankClearer",
+    "L3: right-click on a reagent conduit (TEReagentConduit) empties its link list (reagentTargetList) and sends a chat message; other blocks are untouched"
+  ],
+  "notes": "Java: ItemDestinationClearer.java:21-28. Registry itemDestinationClearer. UNTESTED [sprite TankClearer]: the sprite is a pixel compare of the icon the Java registers; no scenario step reads an item's icon | Use read: ItemDestinationClearer.func_77659_a (36-61): a right-click on a TEReagentConduit clears its reagentTargetList; the scenario 'destination clearer empties the relay's links' drives it.",
+  "scenarios": [
+    {
+      "name": "stack holds 1, the one past it starts a second stack [alchemic_cleanser]",
+      "for": [
+        "alchemic_cleanser"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_rust:alchemic_cleanser",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:alchemic_cleanser",
+            "==1"
+          ]
+        }
+      ],
+      "notes": "ItemDestinationClearer.java:23 sets max stack 1; the inventory reply must show a stack of 1."
+    },
+    {
+      "name": "alchemic_cleanser: L2: sprite TankClearer [w]",
+      "for": [
+        "alchemic_cleanser"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite TankClearer"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:alchemic_cleanser",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:alchemic_cleanser"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "destination clearer empties the relay's links so the belljar gets nothing [alchemic_cleanser]",
+      "for": [
+        "alchemic_cleanser"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click on a reagent conduit (TEReagentConduit) empties its link list (reagentTargetList) and sends a chat message; other blocks are untouched"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemy_relay"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":2000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":2000}}},{\"tank\":{\"capacity_mb\":2000,\"contents\":null}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "give": "blood_rust:alchemic_router"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "blood_rust:alchemic_cleanser"
+        },
+        {
+          "use": "blood_rust:alchemic_cleanser",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Destination list now cleared"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "amount_mb\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "amount_mb\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a1 == $a0"
+        },
+        {
+          "expect_value": "$a0 < 2000"
+        }
+      ]
+    },
+    {
+      "name": "the cleanser on a calcinator clears its links and is not put in it [alchemic_cleanser]",
+      "for": [
+        "alchemic_cleanser"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_calcinator"
+          ]
+        },
+        {
+          "give": "blood_rust:alchemic_cleanser"
+        },
+        {
+          "use": "blood_rust:alchemic_cleanser",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Destination list now cleared"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "blood_rust:alchemic_cleanser",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

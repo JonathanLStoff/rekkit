@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: no recipe or furnace steps for recipe and smelting attributes
+# rustbm: no recipe or furnace steps for recipe and smelting attributes
 
 Sulfur L4 smelting, sulfur, poison powder and antidote recipe inputs, and sulfur ore L4 smelting cannot be tested by a scenario. The harness recipe phase needs to name each recipe id.

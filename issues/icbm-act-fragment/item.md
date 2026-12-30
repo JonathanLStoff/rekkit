@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: Act::Fragment needs an explosive: bool field (same as shrapnel report)
+# rustbm: Act::Fragment needs an explosive: bool field (same as shrapnel report)
 
 Fragment::new takes explosive, but the spray Act cannot carry it, so fragmentation fragments never explode.

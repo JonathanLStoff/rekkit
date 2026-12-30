@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature alchemy_recipes
+# blood_rust: feature alchemy_recipes
 
 ## Description
 

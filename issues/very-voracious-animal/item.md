@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item standard_binding_agent
+# blood_rust: assets for item standard_binding_agent
 
 ## Description
 

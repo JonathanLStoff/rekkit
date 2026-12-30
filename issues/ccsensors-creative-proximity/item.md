@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative proximity_sensor_card
+# ccrustsensors: creative proximity_sensor_card
 
 ## Description
 

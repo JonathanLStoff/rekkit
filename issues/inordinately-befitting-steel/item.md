@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative sigil_of_ender_severance
+# blood_rust: creative sigil_of_ender_severance
 
 ## Description
 

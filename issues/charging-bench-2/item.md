@@ -6,16 +6,16 @@ status: open
 priority: normal
 labels:
 - mod
-- mod:charging_bench
+- mod:charging_rustbench
 - needs:inrustrialcraft_2
-- path:mods/charging_bench
+- path:mods/charging_rustbench
 - tier:Std
 - wave:2
 beads_id: rk-0tma
 blocked_by: ['@industrialcraft-2-2']
 ---
 
-# charging_bench
+# charging_rustbench
 
 rk-6t2
 

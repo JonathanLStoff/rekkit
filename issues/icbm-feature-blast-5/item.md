@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_anvil
+# rustbm: feature blast_anvil
 
 ## Description
 

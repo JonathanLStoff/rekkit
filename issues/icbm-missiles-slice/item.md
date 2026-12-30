@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: missiles slice must cover entities missile and turret_seat and features missile_flight, missile_launch, missile_protection, missile_chunk_loading
+# rustbm: missiles slice must cover entities missile and turret_seat and features missile_flight, missile_launch, missile_protection, missile_chunk_loading
 
 fleet-tickets CHECK reports them uncovered; launchers tickets depend on the missile spawn API (faShe, shiBaoHu).
 

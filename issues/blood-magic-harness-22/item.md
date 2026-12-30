@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness spell_table
+# blood_rust: harness spell_table
 
 ## Description
 

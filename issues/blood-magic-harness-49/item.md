@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness offensive_spell_modifier
+# blood_rust: harness offensive_spell_modifier
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: ritual activated event (RitualActivatedEvent) for master stone start
+# blood_rust: ritual activated event (RitualActivatedEvent) for master stone start
 
 The original posts an event that can deny, change the crystal tier, owner or ritual key; the glue passes allowed=true.

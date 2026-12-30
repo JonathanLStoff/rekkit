@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative mimic_block
+# blood_rust: creative mimic_block
 
 ## Description
 

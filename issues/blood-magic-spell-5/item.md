@@ -16,9 +16,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Spell table block (BlockHomHeart, TEHomHeart)
+# blood_rust: Spell table block (BlockHomHeart, TEHomHeart)
 
-Spell table (BlockHomHeart, a BlockContainer with TEHomHeart, 5 methods) holds the spells it is given; the spec has no section for it (its Java was not read by the spec writer): read BlockHomHeart and TEHomHeart, then write what the block holds, how it opens, what it drops and what it does with the simple spell items (the HomSpell items in spells-simple-a and -b). Register it in glue/spell.rs after the enhancement blocks. Done: make contract-check MOD=blood_magic clean for spell_table; its L1 and L3 scenarios pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/.
+Spell table (BlockHomHeart, a BlockContainer with TEHomHeart, 5 methods) holds the spells it is given; the spec has no section for it (its Java was not read by the spec writer): read BlockHomHeart and TEHomHeart, then write what the block holds, how it opens, what it drops and what it does with the simple spell items (the HomSpell items in spells-simple-a and -b). Register it in glue/spell.rs after the enhancement blocks. Done: make contract-check MOD=blood_rust clean for spell_table; its L1 and L3 scenarios pass. Hooks check the blood_rust: namespace first. Contract ids follow planning/mods/blood_magic.contract*/.
 
 Size: ~110k tokens.
 Covers: spell_table

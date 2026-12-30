@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Contracts (A): transmitters-1
+# ccrustsensors: Contracts (A): transmitters-1
 
-The 6 files in planning/mods/ccsensors.contract/ are already written from the Java by the spec pass. Check each against the spec and the Java named here, scenario by scenario, and correct what is wrong; add nothing for show. Chat shows the channel with a decimal. Only the red card smelts. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
+The 6 files in planning/mods/ccsensors.contract/ are already written from the Java by the spec pass. Check each against the spec and the Java named here, scenario by scenario, and correct what is wrong; add nothing for show. Chat shows the channel with a decimal. Only the red card smelts. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccrustsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
 
 Size: ~50k tokens.
 Covers: obsidian_chip, blank_transmitter_card, red_transmitter_card, purple_transmitter_card, blue_transmitter_card, cyan_transmitter_card

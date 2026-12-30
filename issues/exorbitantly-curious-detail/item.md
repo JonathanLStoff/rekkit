@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative mundane_lengthening_catalyst
+# blood_rust: creative mundane_lengthening_catalyst
 
 ## Description
 

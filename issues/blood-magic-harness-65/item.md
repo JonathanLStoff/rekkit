@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness mimic_block
+# blood_rust: harness mimic_block
 
 ## Description
 

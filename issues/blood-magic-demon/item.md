@@ -16,13 +16,13 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Demon base: tameable owner, demon crystal, drops
+# blood_rust: Demon base: tameable owner, demon crystal, drops
 
 EntityDemon is tameable (vanilla owner), constructed untamed. The owner's UUID is saved; the demon crystal (DemonPlacer) carries the demon's kind and drops a crystal on death when dropCrystal is set. Entity spawns are Act::Spawn and damage is Act::Hurt. This ticket owns the registration shell glue/demon.rs that every demon group edits in order after it. Done: make contract-check clean for demon_base and demon_crystal; their level 1, 3 and 5 scenarios pass.
 
 Size: ~150k tokens.
 Covers: demon_base, demon_crystal
-Read first: spec Demon base (EntityDemon), blood_magic: item registry (slice: items)
+Read first: spec Demon base (EntityDemon), blood_rust: item registry (slice: items)
 Java: EntityDemon, IDemon, DemonPlacer
 Files: mods/blood_magic/src/demon/mod.rs, mods/blood_magic/hooks/src/glue/demon.rs
 

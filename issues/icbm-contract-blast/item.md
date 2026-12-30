@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm contract a: blast scenarios of most explosives accept any blast
+# rustbm contract a: blast scenarios of most explosives accept any blast
 
 for shrapnel, chemical, anvil, repulsive, attractive, fragmentation, contagious, sonic, rejuvenation, thermobaric, nuclear, emp, exothermic, endothermic a checks only that the block, lit entity and drop are gone; b tests the kind's own effect

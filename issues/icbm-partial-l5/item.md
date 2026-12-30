@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: partial L5 attributes stay open (platform missile slot, frame facing, panel target/frequency/detonation/energy, cruise missile/battery/target/frequency)
+# rustbm: partial L5 attributes stay open (platform missile slot, frame facing, panel target/frequency/detonation/energy, cruise missile/battery/target/frequency)
 
 Scenarios only test that the block survives a chunk reload and breaking clears the cells; the stored values need GUI or missile steps.

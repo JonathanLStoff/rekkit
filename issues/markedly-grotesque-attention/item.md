@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative key_of_binding
+# blood_rust: creative key_of_binding
 
 ## Description
 

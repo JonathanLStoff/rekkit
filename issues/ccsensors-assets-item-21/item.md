@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# ccsensors: assets for item inventory_sensor_card
+# ccrustsensors: assets for item inventory_sensor_card
 
 ## Description
 

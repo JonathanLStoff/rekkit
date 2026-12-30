@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness reinforced_spell_augmentor
+# blood_rust: harness reinforced_spell_augmentor
 
 ## Description
 

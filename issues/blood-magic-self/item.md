@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Self-sacrifice with incense (PlayerSacrificeHandler)
+# blood_rust: Self-sacrifice with incense (PlayerSacrificeHandler)
 
 src/altar/sacrifice.rs: sacrificePlayerHealth is refused while Soul Fray (400 ticks) is active, needs incense >= 0 and health > max/10. LP = int((health - max/10) x 100 x (1 + incense x 0.001)). It finds an altar in x and z within 2, y from -2 to +1, and calls sacrificialDaggerCall(LP, false) then startCycle. Only if an altar is found: health = max/10, incense = 0, Soul Fray for 400 ticks, returns true; with no altar nothing happens. Done: the LP and the refusals match a test set and the crate builds; covers the feature, no contract id.
 

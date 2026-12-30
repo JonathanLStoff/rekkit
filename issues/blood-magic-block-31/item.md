@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block melee_aggregator
+# blood_rust: block melee_aggregator
 
 ## Description
 

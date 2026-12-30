@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item condensed_grenade
+# rustbm: item condensed_grenade
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative dynamic_mace
+# blood_rust: creative dynamic_mace
 
 ## Description
 

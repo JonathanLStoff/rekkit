@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness anvil_explosives
+# rustbm: harness anvil_explosives
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block rune_of_dislocation
+# blood_rust: assets for block rune_of_dislocation
 
 ## Description
 

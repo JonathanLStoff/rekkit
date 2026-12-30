@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness launcher_support_frame_t2
+# rustbm: harness launcher_support_frame_t2
 
 ## Description
 

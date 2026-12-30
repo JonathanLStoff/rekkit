@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness spectral_block
+# blood_rust: harness spectral_block
 
 ## Description
 

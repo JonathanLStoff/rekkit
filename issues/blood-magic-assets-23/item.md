@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block arcane_pedestal
+# blood_rust: assets for block arcane_pedestal
 
 ## Description
 

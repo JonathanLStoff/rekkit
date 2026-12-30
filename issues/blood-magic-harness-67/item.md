@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness glyph_of_arcane_potential
+# blood_rust: harness glyph_of_arcane_potential
 
 ## Description
 

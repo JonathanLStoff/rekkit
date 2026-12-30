@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness fragmentation_explosives
+# rustbm: harness fragmentation_explosives
 
 ## Description
 

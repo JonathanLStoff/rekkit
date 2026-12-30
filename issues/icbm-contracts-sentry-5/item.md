@@ -10,7 +10,7 @@ labels:
 - role:test-smith
 ---
 
-# icbm: Contracts of turrets and railgun, test faults and live runs
+# rustbm: Contracts of turrets and railgun, test faults and live runs
 
 ## Description
 

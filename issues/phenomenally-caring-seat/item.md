@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item earthen_core
+# blood_rust: item earthen_core
 
 ## Description
 

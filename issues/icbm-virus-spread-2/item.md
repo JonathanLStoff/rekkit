@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: Virus spread copies the entity's rotation and vanilla companion effects
+# rustbm: Virus spread copies the entity's rotation and vanilla companion effects
 
 Pass Rotation in the nbt of host.summon, and add the vanilla effects of Du.doPoisonEntity.

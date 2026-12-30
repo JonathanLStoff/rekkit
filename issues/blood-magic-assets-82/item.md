@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item blank_slate
+# blood_rust: assets for item blank_slate
 
 ## Description
 

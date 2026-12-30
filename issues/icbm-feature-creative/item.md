@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature creative_tab
+# rustbm: feature creative_tab
 
 ## Description
 

@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-explosive-registry', '@icbm-contracts-missiles', '@icbm-contracts-missiles-2']
 ---
 
-# icbm: 22 kind missile items and their textures (gen_missiles.py)
+# rustbm: 22 kind missile items and their textures (gen_missiles.py)
 
 Write the content for the 22 kind items (meta, name from ZhaPin kind, stack 1, icon 32, models and texture per kind, item scale by tier) into mods/icbm/content/. Done: make contract-check clean for the 22 kinds; their level 1 and 2 scenarios pass.
 

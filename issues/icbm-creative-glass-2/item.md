@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative glass_button
+# rustbm: creative glass_button
 
 ## Description
 

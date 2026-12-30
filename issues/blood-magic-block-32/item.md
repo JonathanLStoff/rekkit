@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block tool_forger
+# blood_rust: block tool_forger
 
 ## Description
 

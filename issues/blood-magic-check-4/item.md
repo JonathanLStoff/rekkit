@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: check that the meteor has its own entity
+# blood_rust: check that the meteor has its own entity
 
-The meteor scenario detects the flying meteor as minecraft:item_display; the port may have no blood_magic:meteor entity. Not checked in the content.
+The meteor scenario detects the flying meteor as minecraft:item_display; the port may have no blood_rust:meteor entity. Not checked in the content.

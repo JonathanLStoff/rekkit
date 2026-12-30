@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: decide whether the EMP forcefield energy drain is kept as the no-op it is in the Java
+# rustbm: decide whether the EMP forcefield energy drain is kept as the no-op it is in the Java
 
 ExDianCiWave computes (int) worldObj.t.nextFloat() * max, which is always 0; the port keeps it unless a person says otherwise.
 

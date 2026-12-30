@@ -15,13 +15,13 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Contracts of spells_two, writer b
+# blood_rust: Contracts of spells_two, writer b
 
 Write planning/mods/blood_magic.contract_b/<id>.json for each id covered, through the generator planning/mods/blood_magic.contract_b/gen_spells_two.py: shape, facing, face sprites, GUI slots, sprite, stack size, durability, from the Java and the spec, and one scenario per attribute of the id at its level (planning/mods/blood_magic.features.json). Screens get photo or expect_photo. Quirks of the original stay and are named in the contract (planning/classic-bug-policy.md). Never read the other writer's folder. Save after every 6 ids. Done: contract-check reports nothing about these ids that a contract file can answer. Ids: energy_bazooka, complex_spell_crystal, dynamic_mace, quartz_rod, empty_core, magicales_cable, wooden_brace, stone_brace, projectile_core, self_core, melee_core, tool_core, paradigm_plate, output_spell_cable, input_spell_cable, fire_core, icy_core, gusty_core, earthen_core, cracked_runic_plate, runic_plate, imbued_runic_plate, unattuned_core, offensive_core, defensive_core, environmental_core, power_core, reduction_core, potency_core, obsidian_brace, living_brace, soul_runic_plate.
 
 Size: ~200k tokens.
 Covers: energy_bazooka, complex_spell_crystal, dynamic_mace, quartz_rod, empty_core, magicales_cable, wooden_brace, stone_brace, projectile_core, self_core, melee_core, tool_core, paradigm_plate, output_spell_cable, input_spell_cable, fire_core, icy_core, gusty_core, earthen_core, cracked_runic_plate, runic_plate, imbued_runic_plate, unattuned_core, offensive_core, defensive_core, environmental_core, power_core, reduction_core, potency_core, obsidian_brace, living_brace, soul_runic_plate
-Read first: spec blood_magic: block registry (blocks part), blood_magic: item registry (slice: items), Simple spells (common/spell/simple), Complex spells (common/spell/complex, api/spell), Table block meta (common/tileEntity TESpell*Block getters, meta read from the world)
+Read first: spec blood_rust: block registry (blocks part), blood_rust: item registry (slice: items), Simple spells (common/spell/simple), Complex spells (common/spell/complex, api/spell), Table block meta (common/tileEntity TESpell*Block getters, meta read from the world)
 Files: planning/mods/blood_magic.contract_b/gen_spells_two.py
 
 ## Comments

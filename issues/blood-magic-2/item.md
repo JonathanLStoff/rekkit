@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@blood-magic-1']
 ---
 
-# blood_magic: 2 Scaffold
+# blood_rust: 2 Scaffold
 
 ## Description
 

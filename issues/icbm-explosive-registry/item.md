@@ -15,7 +15,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm: Explosive registry: ZhaPin base, kind table, ban check
+# rustbm: Explosive registry: ZhaPin base, kind table, ban check
 
 Build the ZhaPin base in mods/icbm/src/explosive.rs: id table 0-31 with tiers and gaps, per-kind fuse default 100, disable config, the ban check (shiBaoHu) and doDamageEntities as shared functions in pure Rust. Done: make contract-check clean for explosion_ban_flags and explosion_damage_entities; registry ids match the table in the spec.
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative cruise_launcher
+# rustbm: creative cruise_launcher
 
 ## Description
 

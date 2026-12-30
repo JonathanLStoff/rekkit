@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative chemical_minecart
+# rustbm: creative chemical_minecart
 
 ## Description
 

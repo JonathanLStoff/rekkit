@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative launcher_control_panel_t3
+# rustbm: creative launcher_control_panel_t3
 
 ## Description
 

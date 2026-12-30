@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_crafting
+# blood_rust: feature ritual_crafting
 
 ## Description
 

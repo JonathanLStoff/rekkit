@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-proximity-detector']
 ---
 
-# icbm: Proximity detector screen (GUI id 4)
+# rustbm: Proximity detector screen (GUI id 4)
 
 The screen for the detector: the seven text fields at their positions and lengths, the mode button (cycles All, Players, Mobs), the open and close packets, the field-to-tile update per key with its own try for each group, the 0..30 clamp, the status and power lines, and the refresh of unfocused fields each client tick. Done: contract-check is clean for proximity_detector's screen; its level 4 scenarios pass.
 

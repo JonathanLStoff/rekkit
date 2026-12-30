@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative average_power_catalyst
+# blood_rust: creative average_power_catalyst
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature demon_roads
+# blood_rust: feature demon_roads
 
 ## Description
 

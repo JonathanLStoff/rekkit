@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item magicales_cable
+# blood_rust: item magicales_cable
 
 ## Description
 

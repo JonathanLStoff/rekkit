@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: hooks do not register rekkit_hooks::logging
+# blood_rust: hooks do not register rekkit_hooks::logging
 
 check-mods warns that the mod's log lines, errors too, never reach the game's log.

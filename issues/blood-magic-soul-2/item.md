@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Soul network: LP table, orb tiers, syphon, hurt, binding
+# blood_rust: Soul network: LP table, orb tiers, syphon, hurt, binding
 
 src/network.rs: SoulNetwork keyed by the owner's UUID (name kept for tooltips): lp and max_orb, both saved. Tier caps: 1 = 5000, 2 = 25000, 3 = 150000, 4 = 1000000, 5 = 10000000, 6 = 30000000, any other tier 1. add_from_orb(cap): returns 0 when current >= cap, else new = min(cap, current + added) and returns the difference. syphon(dmg) is all or nothing. syphon_or_hurt(player, dmg) -> Payment {Paid, Hurt{amount}}: the player takes dmg minus what was syphoned; hurt cost is 1 HP for 0 < e < 100, else ceil(e / 100) HP, stopping at death; creative players take nothing. Owner binding: item data {owner uuid, name}; a bound item is not rebound; a cancelled bind leaves it unbound. One saved table per world. Done: the crate builds; the rules match the spec sections (features soul_network and orb_owner_binding have no contract id).
 

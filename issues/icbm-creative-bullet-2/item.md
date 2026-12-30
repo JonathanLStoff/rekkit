@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative bullet
+# rustbm: creative bullet
 
 ## Description
 

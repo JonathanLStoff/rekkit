@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative filled_socket
+# blood_rust: creative filled_socket
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block shrapnel_explosives
+# rustbm: block shrapnel_explosives
 
 ## Description
 

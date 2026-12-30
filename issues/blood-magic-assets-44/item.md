@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block standard_spell_augmentor
+# blood_rust: assets for block standard_spell_augmentor
 
 ## Description
 

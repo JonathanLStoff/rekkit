@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: a force-field flag on Cell (or an id list) so the blast shells skip IForceFieldBlock
+# rustbm: a force-field flag on Cell (or an id list) so the blast shells skip IForceFieldBlock
 
 ExPiaoFu and the other shell blasts skip IForceFieldBlock blocks; Cell has no such flag and no id is in the planning files, so the skip is missing.

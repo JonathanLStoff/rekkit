@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_fragmentation
+# rustbm: feature blast_fragmentation
 
 ## Description
 

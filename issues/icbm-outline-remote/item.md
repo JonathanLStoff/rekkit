@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm outline: remote detonator sneak-in-air is billed twice (3000 J); EMP tower has a filler cell above
+# rustbm outline: remote detonator sneak-in-air is billed twice (3000 J); EMP tower has a filler cell above
 
 TZhaDan:37-40 with ZhaPinPacketGuanLi:45; TDianCiQi:142-144

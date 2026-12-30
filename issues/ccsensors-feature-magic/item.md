@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature magic_module
+# ccrustsensors: feature magic_module
 
 ## Description
 

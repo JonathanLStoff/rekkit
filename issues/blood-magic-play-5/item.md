@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: play the ritual_diviner scenarios and craft a dawn diviner from a used dusk one
+# blood_rust: play the ritual_diviner scenarios and craft a dawn diviner from a used dusk one
 
 Code only checked by compiling; the tier component in recipes and the creative tab has not run in the engine.

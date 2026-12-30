@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative elemental_inscription_tool_earth
+# blood_rust: creative elemental_inscription_tool_earth
 
 ## Description
 

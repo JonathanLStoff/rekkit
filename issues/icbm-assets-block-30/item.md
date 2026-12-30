@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block red_matter_explosives
+# rustbm: assets for block red_matter_explosives
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@ccsensors-9-package']
 ---
 
-# ccsensors: 10 Human
+# ccrustsensors: 10 Human
 
 ## Description
 

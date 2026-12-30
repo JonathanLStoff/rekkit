@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative praesidium
+# blood_rust: creative praesidium
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item praesidium
+# blood_rust: item praesidium
 
 ## Description
 

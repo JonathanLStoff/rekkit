@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item ritual_diviner
+# blood_rust: item ritual_diviner
 
 ## Description
 

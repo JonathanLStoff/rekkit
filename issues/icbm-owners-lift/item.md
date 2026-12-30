@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: owners for Lift, Fragment, Drain and Detonate
+# rustbm: owners for Lift, Fragment, Drain and Detonate
 
 glue/blast.rs has pub(super) stubs lift, fragment and drain that do nothing; Detonate needs the missile glue (not in this ticket).

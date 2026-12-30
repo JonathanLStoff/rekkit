@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative orb_of_testing
+# blood_rust: creative orb_of_testing
 
 ## Description
 

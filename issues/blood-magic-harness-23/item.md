@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness arcane_pedestal
+# blood_rust: harness arcane_pedestal
 
 ## Description
 

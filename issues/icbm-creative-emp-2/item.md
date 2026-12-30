@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative emp_tower
+# rustbm: creative emp_tower
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative reinforced_teleposition_focus
+# blood_rust: creative reinforced_teleposition_focus
 
 ## Description
 

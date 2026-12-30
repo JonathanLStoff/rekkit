@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block life_essence
+# blood_rust: block life_essence
 
 ## Description
 

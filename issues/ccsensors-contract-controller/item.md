@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Contract of controller_peripheral, lua_files, packets
+# ccrustsensors: Contract of controller_peripheral, lua_files, packets
 
-lua_files.json, packets.json in planning/mods/ccsensors.contract/ are already written by the spec pass and never played. Check each against the spec, scenario by scenario, and correct what is wrong; add nothing for show. controller_peripheral.json does not exist yet: give the feature two or three attributes the sensor_controller contract does not have, or point its scenarios' covers there. Lua is typed at a computer beside the controller, the answer read from the computer's label (at most 32 characters), as in sensor_controller.json. A program's own screen is proved by photo. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
+lua_files.json, packets.json in planning/mods/ccsensors.contract/ are already written by the spec pass and never played. Check each against the spec, scenario by scenario, and correct what is wrong; add nothing for show. controller_peripheral.json does not exist yet: give the feature two or three attributes the sensor_controller contract does not have, or point its scenarios' covers there. Lua is typed at a computer beside the controller, the answer read from the computer's label (at most 32 characters), as in sensor_controller.json. A program's own screen is proved by photo. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccrustsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
 
 Size: ~90k tokens.
 Covers: controller_peripheral, lua_files, packets

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item bullet_shell
+# rustbm: item bullet_shell
 
 ## Description
 

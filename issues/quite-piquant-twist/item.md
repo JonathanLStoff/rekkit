@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative livens
+# blood_rust: creative livens
 
 ## Description
 

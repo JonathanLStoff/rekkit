@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness ender_explosives
+# rustbm: harness ender_explosives
 
 ## Description
 

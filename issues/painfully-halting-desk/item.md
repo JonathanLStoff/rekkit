@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative wood_ash
+# blood_rust: creative wood_ash
 
 ## Description
 

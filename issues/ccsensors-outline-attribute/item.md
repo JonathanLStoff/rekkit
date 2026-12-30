@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors: outline attribute for magic_sensor_card
+# ccrustsensors: outline attribute for magic_sensor_card
 
 its level-2 scenario covers no attribute

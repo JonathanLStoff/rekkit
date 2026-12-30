@@ -1,0 +1,646 @@
+{
+  "id": "imperfect_ritual_stone",
+  "name": "Imperfect ritual stone",
+  "java": "ImperfectRitualStone (registry imperfectRitualStone)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/ImperfectRitualStone.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: a player right-click reads the block above it: four cases (water: thunderstorm; one block: spawns a zombie and gives it potions; one: sets the time to night; one: gives the player a potion); the first three drain network LP unless creative or disabled",
+    "L3: returns false (no GUI) in every case",
+    "L4: right-click with water above rains and strikes lightning (network drain unless creative)",
+    "L4: right-click with block field_150368_y above sets time to the next 13800 mark (drain)",
+    "L4: right-click with block field_150357_h above gives the clicker resistance amp 1 for 1200 ticks"
+  ],
+  "notes": "[returns false (no GUI) in every case]: tested only as no screen opens (scenario 'right-click with several blocks above opens no screen'); the attribute's 'returns false' is wrong; per the note below the water and zombie branches return true, so no test can make it false in every case. Content author to fix the attribute. Java ImperfectRitualStone#func_149727_a: water and zombie branches return true; night and resistance return false (the brief said false in every case). Block above: water -> minecraft:water; field_150402_ci -> skull (zombie head, minecraft:coal_block); field_150368_y -> minecraft:lapis_block; field_150357_h -> minecraft:bedrock (vanilla 1.7.10 field order, not read in the Java). Gives the zombie Weakness 2000, Strength 7 for 20000, Resistance 3 for 20000 (not checked).",
+  "scenarios": [
+    {
+      "name": "right-click with several blocks above opens no screen [imperfect_ritual_stone]",
+      "level": 3,
+      "covers": [
+        "returns false (no GUI) in every case"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:imperfect_ritual_stone"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            2.5
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "use-item"
+          ],
+          "expect": "\"screen\": \"playing\""
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:coal_block"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "use-item"
+          ],
+          "expect": "\"screen\": \"playing\""
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:lapis_block"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "use-item"
+          ],
+          "expect": "\"screen\": \"playing\""
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "use-item"
+          ],
+          "expect": "\"screen\": \"playing\""
+        }
+      ],
+      "notes": "Tests the observable part of the attribute: no GUI opens for any block above. The return value is not read here; the Java returns true for the water and coal block cases (ImperfectRitualStone:39-72)."
+    },
+    {
+      "name": "coal block above spawns a zombie and drains LP",
+      "level": 3,
+      "covers": [
+        "a player right-click reads the block above it: four cases (water: thunderstorm; one block: spawns a zombie and gives it potions; one: sets the time to night; one: gives the player a potion); the first three drain network LP unless creative or disabled"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:imperfect_ritual_stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:coal_block"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            2.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "effect give @s minecraft:resistance 30 4"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 30 0"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombie",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_value": "$n0 - $n1 > 0"
+        }
+      ]
+    },
+    {
+      "name": "creative clicker is not drained by the coal block case",
+      "level": 3,
+      "covers": [
+        "a player right-click reads the block above it: four cases (water: thunderstorm; one block: spawns a zombie and gives it potions; one: sets the time to night; one: gives the player a potion); the first three drain network LP unless creative or disabled"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:imperfect_ritual_stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:coal_block"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            2.5
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$n0 == $n1"
+        }
+      ]
+    },
+    {
+      "name": "water above rains and strikes lightning, drains LP",
+      "level": 4,
+      "covers": [
+        "right-click with water above rains and strikes lightning (network drain unless creative)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:imperfect_ritual_stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 30 4"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 30 0"
+        },
+        {
+          "command": "kill @e[type=minecraft:mooshroom,distance=..64]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:mooshroom ~1.5 ~ ~1.5 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:mooshroom,limit=1,nbt={Type:\"brown\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:mooshroom,distance=..64]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "execute if predicate {type:\"minecraft:weather_check\",raining:true}"
+        },
+        {
+          "expect_message": "Test passed"
+        },
+        {
+          "expect_value": "$n0 - $n1 > 0"
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    },
+    {
+      "name": "lapis block above sets the time to the next 13800 mark",
+      "level": 4,
+      "covers": [
+        "right-click with block field_150368_y above sets time to the next 13800 mark (drain)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:imperfect_ritual_stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:lapis_block"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            2.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "time set 1000"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "time query minecraft:day",
+          "save": {
+            "name": "t",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$t >= 13800 && $t < 14000"
+        },
+        {
+          "expect_value": "$n0 - $n1 > 0"
+        }
+      ]
+    },
+    {
+      "name": "bedrock above gives the clicker resistance for 1200 ticks",
+      "level": 4,
+      "covers": [
+        "right-click with block field_150357_h above gives the clicker resistance amp 1 for 1200 ticks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:imperfect_ritual_stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:bedrock"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            2.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_effect": "(?i)resistance"
+        }
+      ]
+    },
+    {
+      "name": "coal block above does nothing while Zombie is on the weak ritual blacklist",
+      "level": 3,
+      "covers": [
+        "a player right-click reads the block above it: four cases (water: thunderstorm; one block: spawns a zombie and gives it potions; one: sets the time to night; one: gives the player a potion); the first three drain network LP unless creative or disabled"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:zombie,distance=..16]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:imperfect_ritual_stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:coal_block"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            2.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "effect give @s minecraft:resistance 30 4"
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 30 0"
+        },
+        {
+          "settings": {
+            "weak_ritual_blacklist.Zombie": true
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "settings": null
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombie",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_value": "$n0 == $n1"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    }
+  ]
+}

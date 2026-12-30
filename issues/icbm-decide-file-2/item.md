@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: decide the file for glass and spike logic
+# rustbm: decide the file for glass and spike logic
 
 The decided layout has no file for glass plates or spikes; the tickets use src/contraption.rs (new).
 

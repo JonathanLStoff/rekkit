@@ -1,0 +1,65 @@
+{
+  "id": "ender_missile",
+  "name": "Ender missile",
+  "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 18)",
+  "sprite": "rustbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click does nothing: launched by platforms and cruise launchers only",
+  "attributes": [
+    "L1: item ender_missile meta 18 (ItemID4 3903), base texture 32",
+    "L2: right click launches a missile of kind ender (missile slice)",
+    "L4: shapeless missile_module + ender_explosives (rcp-ender-missile)",
+    "L1: item stack 1, meta 18 = kind id, icon index 32 on items.png, creative tab RustBM",
+    "L1: drawn as the ender model with /icbm/textures/MissileEnder.png (RItDaoDan)",
+    "L2: not fired by the hand-held rocket launcher (meta 13 and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind ender",
+    "L5: the kind is the meta, saved with the item stack",
+    "L7: a banned spot (missile flag or ban_ender) drops it back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "ender_missile: a charged launcher does not fire it",
+      "for": [
+        "ender_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: not fired by the hand-held rocket launcher (meta 13 and up); launched by platforms and cruise launchers only"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:ender_missile",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==0"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "rustbm:ender_missile",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness antimatter_explosives
+# rustbm: harness antimatter_explosives
 
 ## Description
 

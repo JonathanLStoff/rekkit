@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: grenade box push-out not modelled
+# rustbm: grenade box push-out not modelled
 
 EShouLiuDan.java:154 pushOutOfBlocks(x, mid y, z) keeps the 0.25 box out of blocks; grenade.rs approximates with one ray per axis from the centre. Check the contract's L3 bounce scenario in the glue.

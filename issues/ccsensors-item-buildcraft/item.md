@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item buildcraft_sensor_card
+# ccrustsensors: item buildcraft_sensor_card
 
 ## Description
 

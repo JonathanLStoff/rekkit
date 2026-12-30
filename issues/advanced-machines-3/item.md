@@ -6,16 +6,16 @@ status: open
 priority: normal
 labels:
 - mod
-- mod:advanced_machines
+- mod:advanced_rustchines
 - needs:inrustrialcraft_2
-- path:mods/advanced_machines
+- path:mods/advanced_rustchines
 - tier:Std
 - wave:2
 beads_id: rk-1hg
 blocked_by: ['@industrialcraft-2-3']
 ---
 
-# advanced_machines
+# advanced_rustchines
 
 ## Beads import
 

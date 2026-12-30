@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative harvest_goddess_sigil
+# blood_rust: creative harvest_goddess_sigil
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative defuser
+# rustbm: creative defuser
 
 ## Description
 

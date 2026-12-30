@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-contracts-sentry', '@icbm-contracts-sentry-2', '@icbm-turret-platform', '@icbm-platform-screens']
 ---
 
-# icbm: Ammunition items: four metas
+# rustbm: Ammunition items: four metas
 
 Register the four ammo metas as one item (no durability, creative list of four, icon = base + meta, stack size 64, names ammo.<meta>). Done: make contract-check clean for the four ids; their level 2 and 7 scenarios pass.
 

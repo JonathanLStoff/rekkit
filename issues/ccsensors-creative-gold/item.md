@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative gold_chip
+# ccrustsensors: creative gold_chip
 
 ## Description
 

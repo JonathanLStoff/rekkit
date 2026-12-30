@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature disabled_modules
+# ccrustsensors: feature disabled_modules
 
 ## Description
 

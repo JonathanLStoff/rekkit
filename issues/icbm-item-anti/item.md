@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item anti_gravitational_missile
+# rustbm: item anti_gravitational_missile
 
 ## Description
 

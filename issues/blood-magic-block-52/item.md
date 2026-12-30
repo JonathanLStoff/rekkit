@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block crucible_of_fire
+# blood_rust: block crucible_of_fire
 
 ## Description
 

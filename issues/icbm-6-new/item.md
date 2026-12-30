@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@icbm-3-code', '@icbm-5-extract']
 ---
 
-# icbm: 6 New assets
+# rustbm: 6 New assets
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: icons of the four bound tools fail contract-check (item/sheathed_item)
+# blood_rust: icons of the four bound tools fail contract-check (item/sheathed_item)
 
 appeared while bound-2 was being edited; check again when that ticket ends

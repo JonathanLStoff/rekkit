@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Lua APIs: sensors, sensorsUI, sensorsData
+# ccrustsensors: Lua APIs: sensors, sensorsUI, sensorsData
 
 Our own Lua: the originals have no licence (Q1), so write from the spec and copy no line. Lua 5.1 with only what ComputerCraft 1.3 has. Every function in the three tables of the spec, with its name, arguments and answer. An API file defines globals and starts nothing by itself. block_entities-controller-peripheral compiles these files in, so this ticket comes before it. Done: every file parses as Lua 5.1; the scenarios of lua_files.json pass once the controller mounts them.
 

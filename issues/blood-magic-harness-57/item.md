@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness demon_portal
+# blood_rust: harness demon_portal
 
 ## Description
 

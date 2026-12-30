@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm contract a: grenade and explosive_minecart leave outline attributes untested
+# rustbm contract a: grenade and explosive_minecart leave outline attributes untested
 
 b covers and a does not: grenade region ban and 'explodes its kind on landing'; cart 'no ban check on priming' and 'explodes when it hits or is lit'

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative radar_station
+# rustbm: creative radar_station
 
 ## Description
 

@@ -1,0 +1,364 @@
+{
+  "id": "reinforced_teleposition_focus",
+  "name": "Reinforced Teleposition Focus",
+  "java": "ReinforcedTelepositionFocus (focus level 3)",
+  "sprite": "textures/items/ReinforcedTeleposerFocus.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Teleposer focus at level 3; the swap cube is (2L-1) on each side.",
+  "attributes": [
+    "L3: focus level 3",
+    "L2: tooltip reads \"A stronger version of the focus,\" then \"using a weak shard\"; once linked also the owner, the coordinates and the dimension"
+  ],
+  "notes": "Max stack 1 is the Java's stack limit on the focus class family; only the level is an attribute here. The level is proved by the size of the swap. Tooltip: the description, then on a linked focus \"Current Owner: <name>\", \"Coords: <x>, <y>, <z>\", \"Bound Dimension: <id>\" (the original writes a dimension number).",
+  "scenarios": [
+    {
+      "name": "stack holds 1, the one past it starts slot 1 [reinforced_teleposition_focus]",
+      "for": [
+        "reinforced_teleposition_focus"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_rust:reinforced_teleposition_focus",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:reinforced_teleposition_focus",
+            "==1"
+          ]
+        }
+      ],
+      "notes": "Max stack 1 (the focus class family)."
+    },
+    {
+      "name": "focus level 3 swaps a 5x5x5 area for 250 LP [reinforced_teleposition_focus]",
+      "for": [
+        "reinforced_teleposition_focus"
+      ],
+      "level": 3,
+      "covers": [
+        "focus level 3"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            6,
+            "blood_rust:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            6,
+            "blood_rust:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            3,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            4
+          ]
+        },
+        {
+          "hold": "blood_rust:reinforced_teleposition_focus"
+        },
+        {
+          "interact": [
+            5,
+            0,
+            6
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            6
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            4,
+            -2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~1 ~-2 ~2 ~5 ~2 minecraft:oak_log[axis=x]"
+          ],
+          "at": [
+            0,
+            0,
+            6
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~1 ~-2 ~2 ~5 ~2 minecraft:dirt"
+          ],
+          "at": [
+            5,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp0"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            6,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            6,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            1,
+            6,
+            "minecraft:oak_log\\[axis=x\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            -2,
+            5,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_block": [
+            7,
+            5,
+            8,
+            "minecraft:oak_log\\[axis=x\\]"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp1"
+        },
+        {
+          "expect_value": "$lp0 - $lp1 == 250"
+        }
+      ],
+      "notes": "Focus level 3: swap area (2L-1)^3 = 125 blocks; damage 2 at distance 5 with y+1 included, so the cost is 2 x 125 = 250 LP. The centre cell (0,1,0) swaps with (5,1,0), inside both areas.",
+      "area": [
+        8,
+        9
+      ]
+    },
+    {
+      "name": "tooltip describes the focus, paper of the same name has none [reinforced_teleposition_focus]",
+      "for": [
+        "reinforced_teleposition_focus"
+      ],
+      "level": 2,
+      "covers": [
+        "tooltip reads \"A stronger version of the focus,\" then \"using a weak shard\"; once linked also the owner, the coordinates and the dimension"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:paper[item_name=\"Reinforced Teleposition Focus\"]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "name_only"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with blood_rust:reinforced_teleposition_focus"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "focus_lines",
+            "diff_from": "name_only",
+            "region": [
+              0.36,
+              0.78,
+              0.62,
+              0.86
+            ],
+            "min_changed": 600
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with blood_rust:reinforced_teleposition_focus[custom_data={owner:\"00000000-0000-4000-8000-0000000000aa\",owner_name:\"Someone\",xCoord:\"1\",yCoord:\"2\",zCoord:\"3\",dimensionId:\"minecraft:overworld\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "linked_lines"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "notes": "The photos' places are blank_slate's. linked_lines is for a person to read: owner, coordinates and dimension under the description."
+    }
+  ]
+}

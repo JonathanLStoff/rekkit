@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature ic2_energy_bridge
+# rustbm: feature ic2_energy_bridge
 
 ## Description
 

@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Sensor controller screen: Help, Info, Sensors, four buttons
+# ccrustsensors: Sensor controller screen: Help, Info, Sensors, four buttons
 
 Shares lines, list and colours with the sensor's screen (one helper in sensor_screen.rs, used from here). Up and Down change the page. The three channel buttons share one place and at most one shows; it changes as soon as the slot or the channel does. Channel numbers with a decimal, as the original. Done: the controller's scenarios for the pages, New, Decode and Encode pass.
 

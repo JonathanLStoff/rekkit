@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: sulfur duplicate with minecraft:sulfur (decide whether to use minecraft:sulfur in the recipes and tags listed in notes)
+# rustbm: sulfur duplicate with minecraft:sulfur (decide whether to use minecraft:sulfur in the recipes and tags listed in notes)
 
-contract-check [duplicate] for icbm:sulfur remains
+contract-check [duplicate] for rustbm:sulfur remains

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block ice_maker
+# blood_rust: assets for block ice_maker
 
 ## Description
 
