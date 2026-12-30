@@ -12,3 +12,4 @@ pub mod projector_draw;
 pub mod projector_screen;
 pub mod recipes;
 pub mod record;
+pub mod squeeze;

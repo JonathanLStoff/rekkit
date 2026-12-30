@@ -2,6 +2,11 @@
 
 pub mod autoanvil;
 pub mod autoenchantmenttable;
+pub mod sides;
 pub mod sprinkler;
+pub mod tabs;
 pub mod vacuumhopper;
+pub mod vacuumhopper_draw;
+pub mod vacuumhopper_screen;
 pub mod xpbottler;
+pub mod xpbottler_screen;

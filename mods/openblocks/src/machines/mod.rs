@@ -13,6 +13,8 @@ pub mod sprinkler;
 pub mod sprinkler_gui;
 pub mod sprinkler_rates;
 pub mod sprinkler_render;
+pub mod tabs;
+pub mod trackball;
 pub mod vacuumhopper;
 pub mod vacuumhopper_gui;
 pub mod vacuumhopper_pull;

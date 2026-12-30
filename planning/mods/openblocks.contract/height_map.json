@@ -67,8 +67,20 @@
           "wait": 5
         },
         {
-          "interact_entity": "openblocks:cartographer",
-          "keep": true
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
         },
         {
           "wait": 5
@@ -88,7 +100,26 @@
           "wait": 5
         },
         {
-          "interact_entity": "openblocks:cartographer"
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
         },
         {
           "wait": 5
@@ -180,6 +211,9 @@
           "command": "give @s openblocks:height_map[custom_model_data={floats:[7.0f]}] 64"
         },
         {
+          "wait": 10
+        },
+        {
           "ctl": [
             "inventory"
           ],
@@ -190,6 +224,878 @@
             "inventory"
           ],
           "expect": "floats\\W+7(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a map is drawn, taken back and the same after a relog",
+      "level": 3,
+      "covers": [
+        "tooltip when the record is valid: Center X and Center Z (the record's chunk-aligned centre, in blocks) and Scale 1:N with N = 2 to the power of the record's scale"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:water"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock ~ 310 ~ minecraft:gold_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=left]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=right]"
+          ]
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5001]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:1b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 90
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:empty_map",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "iib_map"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "iib_again",
+            "same_as": "iib_map",
+            "region": [
+              0.35,
+              0.2,
+              0.75,
+              0.6
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock ~ 310 ~ minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "numbers no map has do no harm",
+      "level": 3,
+      "covers": [
+        "tooltip when the record is empty on this client: asks the server for the record once (the stub stops repeats)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=left]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=right]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:height_map[custom_model_data={floats:[5000000.0f]}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:height_map[custom_model_data={floats:[5000000.0f]}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "iic_none"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:height_map[custom_model_data={floats:[-3.0f]}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:height_map[custom_model_data={floats:[-3.0f]}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "iic_neg",
+            "region": [
+              0.3,
+              0.2,
+              0.8,
+              0.8
+            ],
+            "same_as": "iic_none"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5008]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:height_map[custom_model_data={floats:[5000000.0f]}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "hold": "openblocks:height_map[custom_model_data={floats:[-3.0f]}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+0b"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:height_map[custom_model_data={floats:[500.0f]}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "a copy is made of a map of the same scale only, and both show one record",
+      "level": 4,
+      "covers": [
+        "the map clone recipe makes two of them from one empty map and one height map (see map_clone_recipe)"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5007]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:empty_map[custom_data={Scale:1b}]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:empty_map[custom_data={Scale:0b}]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:dirt"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:height_map",
+            "==2"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "a map without a record makes no copy",
+      "level": 4,
+      "covers": [
+        "the map clone recipe makes two of them from one empty map and one height map (see map_clone_recipe)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:empty_map[custom_data={Scale:0b}]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:height_map[custom_model_data={floats:[7777.0f]}]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:height_map",
+            "==0"
+          ]
         }
       ]
     }

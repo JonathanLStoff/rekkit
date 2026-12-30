@@ -125,7 +125,7 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 - What lasts 10 ticks or less is over before the next step reads it (each step costs 5 ticks and more): `tick freeze`, act, `tick step n`, read, `tick unfreeze`.
 - The player at z -1.5 picks up what drops within a block or two: count dropped items with the player in spectator mode, and only near them (`@e[type=item,distance=..6]`).
 - `place structure` builds on the ground, some 35 blocks under the plot. A village: a bed, a villager and 400 ticks on the plot.
-- On a busy computer a click can last over 0.28 s; the game then uses the item twice, and in creative a full bucket pours twice. `try.py` says so at the failure. Where the click is not what is tested, set the state with `data merge`.
+- The right button held for 4 ticks clicks again. The runner slows the game to 3 ticks a second for each right click, so a busy computer has 1.3 s; `try.py` says so at the failure when a click still took longer. A frozen game is not slowed. Where the click is not what is tested, set the state with `data merge`.
 - Tests run at 60 ticks a second: a stone button is let go again before the next step reads it. Prove a short pulse with something that keeps it: a `minecraft:copper_bulb` under or behind the button, then its `lit`.
 - A container screen without a click, key or `expect_photo` in the scenario is played without a window: `screen` then hangs 60 s and ends the run. Give it an `expect_photo` (a plain `photo` does not count).
 - The player picks up what drops beside them at once: read the inventory, not the item entity. After `kill @s`, look with `execute at @s if entity ...`, then `{"ctl": ["respawn"]}`.
@@ -191,3 +191,6 @@ The attribute's text exactly as in `planning/mods/openblocks.features.json`, wit
 - A photo comparison can pass on something else that moves (a falling leaf, a flame, smoke). Look at both pictures the first time a comparison passes, and choose a side from which only the tested thing moves.
 - A tooltip: put the item into `inventory.4` (`item replace entity @s inventory.4 with ...`), then in survival `{"key": "e"}`, `wait` 10 and a photo: the mouse rests in the middle of the screen, over that slot.
 - "The game did not start" with `render pipeline ... refused` in `latest.log`: one wrong shader anywhere in the mod stops the whole game, also for the other agent. Read the log's first "failed to load" line; it names the file.
+- The `drops` of a `break` reply count stacks that merge twice: count what lies there (`execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s`, wait 60, `expect_item`).
+- `interact_entity`, `attack` and `entities` do not see an entity a mod declares: aim with `look` and click with the mouse.
+- Purple particles (portal) set off the missing-texture alarm: `"no_magenta": false` in that `expect_photo`.

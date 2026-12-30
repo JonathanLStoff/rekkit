@@ -190,11 +190,39 @@ impl mod_api::Hooks for OpenBlocks {
     }
 
     fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {
+        maps::data::server_tick(host);
         logging::write_down(host);
     }
 
     fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
         death::store::server_started(host);
+        maps::data::server_started(host);
+    }
+
+    fn world_save_start(&self, host: &mut dyn ServerHost, _: &mut WorldSaveStartEvent) {
+        maps::data::save(host);
+    }
+
+    fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
+        maps::cartographer::attack_entity(host, event);
+        Flow::Continue
+    }
+
+    fn explosion_detonate(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut ExplosionDetonateEvent<'_>,
+    ) {
+        maps::cartographer::explosion_detonate(host, event);
+    }
+
+    fn vanilla_game_event(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut VanillaGameEventEvent<'_>,
+    ) -> Flow {
+        maps::cartographer::vanilla_game_event(host, event);
+        Flow::Continue
     }
 
     fn server_stopping(&self, host: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
@@ -271,7 +299,8 @@ impl mod_api::Hooks for OpenBlocks {
         death::drops::player_death_message(event);
     }
 
-    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+    fn server_stopped(&self, host: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        maps::data::server_stopped(host);
         death::drops::server_stopped();
         death::store::server_stopped();
         enchant::explosive::server_stopped();
@@ -425,6 +454,9 @@ impl mod_api::Hooks for OpenBlocks {
         if let Some(done) = luggage::interact::entity_interact(&mut host, event) {
             return Some(done);
         }
+        if let Some(done) = maps::cartographer::entity_interact(&mut host, event) {
+            return Some(done);
+        }
         base::radio_villager::entity_interact(host, event);
         None
     }
@@ -495,6 +527,7 @@ impl mod_api::Hooks for OpenBlocks {
         decor::flag::modify_default_components(event);
         imaginary::item::modify_default_components(event);
         paint::stencil::modify_default_components(event);
+        maps::items::modify_default_components(event);
     }
 
     fn register_block_tint_sources(
@@ -590,6 +623,7 @@ impl mod_api::Hooks for OpenBlocks {
         glider::audio::client_tick_post(host);
         glider::render::client_tick_post(host);
         guide::shape_draw::client_tick_post();
+        maps::data::client_tick_post(host);
     }
 
     fn screen_opening(
@@ -626,6 +660,7 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut ScreenMouseDraggedPreEvent<'_>,
     ) -> Flow {
         paint::mixer_screen::screen_mouse_dragged_pre(host, event);
+        machines::tabs::screen_mouse_dragged_pre(host, event);
         Flow::Continue
     }
 
@@ -639,6 +674,7 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
         gadgets::info_book_screen::screen_render_post(host, event);
+        machines::tabs::screen_render_post(host, event);
     }
 
     fn screen_mouse_button_pressed_pre(
@@ -646,6 +682,7 @@ impl mod_api::Hooks for OpenBlocks {
         host: &dyn ClientHost,
         event: &mut ScreenMouseButtonPressedPreEvent<'_>,
     ) -> Flow {
+        machines::tabs::screen_mouse_button_pressed_pre(host, event);
         gadgets::info_book_screen::screen_mouse_button_pressed_pre(host, event)
     }
 
@@ -743,6 +780,7 @@ impl mod_api::Hooks for OpenBlocks {
         imaginary::draw::left_the_world();
         paint::canvas_draw::left_the_world();
         luggage::render::left_the_world();
+        maps::data::left_the_world();
     }
 
     fn register_item_models(
