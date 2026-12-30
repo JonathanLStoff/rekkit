@@ -338,6 +338,29 @@ def main() -> int:
         except ValueError:
             stamp_early = {}
     source_url = str(stamp_early.get("standalone_repo") or f"https://github.com/{args.repo}")
+
+    # Merge contributors from rekkit-release.json + meta.authors so every contributor is credited on Horizon
+    merged_authors: list[str] = []
+    seen_auth: set[str] = set()
+    contrib_labels: list[str] = []
+    for c in stamp_early.get("contributors") or []:
+        if isinstance(c, dict) and c.get("name"):
+            label = f"{c['name']} (@{c['login']})" if c.get("login") else str(c["name"])
+            if label.lower() not in seen_auth:
+                seen_auth.add(label.lower())
+                merged_authors.append(label)
+                contrib_labels.append(label)
+    for a in (meta.get("authors") or []):
+        s = str(a).strip()
+        if not s or s.lower() == "rekkit contributors":
+            continue
+        if s.lower() not in seen_auth and not any(s.lower() in x.lower() for x in merged_authors):
+            seen_auth.add(s.lower())
+            merged_authors.append(s)
+    if "rekkit contributors" not in seen_auth:
+        merged_authors.append("Rekkit Contributors")
+    meta["authors"] = merged_authors
+    contributors_line = f"- **Contributors:** {', '.join(contrib_labels or merged_authors)}\n"
     download_url = f"https://github.com/{args.repo}/releases/download/{args.release_tag}/{art.name}"
     published = datetime.date.today().isoformat()
 
@@ -465,6 +488,7 @@ def main() -> int:
         + f"- **Size:** `{len(art_bytes)}` bytes\n"
         + f"- **Pinned SDK:** `native-1/{horizon_pin}/{mixins_pin}`\n"
         + f"- **Screenshots:** `{len(shot_files)}` file(s) (`{', '.join(p.name for p in shot_files) or 'none'}`)\n"
+        + contributors_line
         + f"- **Source:** {source_url}\n\n"
         + f"- [x] I made it, or I am allowed to publish it, under the licence the entry names (`{license_id}`).\n"
         + art_check_line

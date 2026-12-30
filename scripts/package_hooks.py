@@ -248,10 +248,20 @@ def main() -> None:
     brought = {name: version for name, version in brought.items() if name not in (*KNOWN, *SHARED, *hooks_own)}
     copy_code(HOOKS / "src", OUT / "src")
     # The name the hooks crate calls the mod's own crate by.
-    crates = tomllib.loads((HOOKS / "Cargo.toml").read_text(encoding="utf-8"))["dependencies"]
+    hooks_toml = tomllib.loads((HOOKS / "Cargo.toml").read_text(encoding="utf-8"))
+    mod_pkg = tomllib.loads((MOD / "Cargo.toml").read_text(encoding="utf-8")).get("package", {})
+    hooks_pkg = hooks_toml.get("package", {})
+    crates = hooks_toml["dependencies"]
     alias = next(name for name, spec in crates.items() if isinstance(spec, dict) and spec.get("path") == "..")
+    pkg_authors = hooks_pkg.get("authors") or mod_pkg.get("authors") or []
+    pkg_repo = hooks_pkg.get("repository") or mod_pkg.get("repository") or ""
+    extra_pkg = ""
+    if pkg_authors:
+        extra_pkg += f"authors = {json.dumps(pkg_authors, ensure_ascii=False)}\n"
+    if pkg_repo:
+        extra_pkg += f"repository = {json.dumps(pkg_repo)}\n"
     (OUT / "Cargo.toml").write_text(
-        f'[package]\nname = "{ID}_hooks"\nversion = "0.1.0"\nedition = "2024"\n\n'
+        f'[package]\nname = "{ID}_hooks"\nversion = "0.1.0"\nedition = "2024"\n{extra_pkg}\n'
         "[dependencies]\n"
         f'mod_api = {{ package = "horizon-mod-api", path = "{API}" }}\n'
         + shared("rekkit_hooks", "src")

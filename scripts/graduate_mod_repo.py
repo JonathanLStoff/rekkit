@@ -146,7 +146,252 @@ def load_registry_meta(mod_dir: Path, mod_id: str) -> dict:
     return meta
 
 
-def render_standalone_readme(mod_id: str, meta: dict, repo_url: str, rekkit_slug: str, shots: list[str]) -> str:
+KNOWN_ALIASES: dict[str, tuple[str, str, int]] = {
+    "jonathan stoff": ("Jonathan Stoff", "JonathanLStoff", 94483749),
+    "jonathanlstoff": ("Jonathan Stoff", "JonathanLStoff", 94483749),
+    "taylor gratzer": ("Taylor Gratzer", "Nickardson", 1232124),
+    "nickardson": ("Taylor Gratzer", "Nickardson", 1232124),
+    "ryan shavell": ("Ryan Shavell", "Ornamus", 4063272),
+    "ornamus": ("Ryan Shavell", "Ornamus", 4063272),
+}
+
+
+def _lookup_github_user(login: str, env: dict[str, str], cache: dict[str, dict]) -> dict | None:
+    key = login.lower()
+    if key in cache:
+        return cache[key]
+    data = gh_json(["api", f"users/{login}"], env)
+    if isinstance(data, dict) and data.get("login"):
+        entry = {
+            "name": str(data.get("name") or data["login"]).strip(),
+            "login": str(data["login"]).strip(),
+            "id": int(data["id"]) if data.get("id") else 0,
+        }
+        cache[key] = entry
+        return entry
+    return None
+
+
+def collect_mod_contributors(
+    mod_id: str,
+    mod_dir: Path,
+    rekkit_slug: str,
+    env: dict[str, str],
+) -> tuple[list[dict], list[dict]]:
+    """Return (mod_contributors, repo_contributors) as [{name, login, id}] without any personal emails."""
+    user_cache: dict[str, dict] = {}
+    counts: dict[str, int] = {}
+    meta_by_key: dict[str, dict] = {}
+
+    def record(raw_name: str, login: str = "", uid: int = 0) -> None:
+        clean = raw_name.strip()
+        if not clean or clean.lower() in ("github-actions[bot]", "dependabot[bot]", "rekkit contributors"):
+            return
+        alias = KNOWN_ALIASES.get(login.lower()) or KNOWN_ALIASES.get(clean.lower())
+        if alias:
+            name, gh_login, gh_id = alias
+            key = gh_login.lower()
+            meta_by_key[key] = {"name": name, "login": gh_login, "id": gh_id}
+        elif login:
+            info = _lookup_github_user(login, env, user_cache)
+            key = login.lower()
+            meta_by_key[key] = info or {"name": clean, "login": login, "id": uid}
+        else:
+            key = clean.lower()
+            meta_by_key.setdefault(key, {"name": clean, "login": "", "id": 0})
+        counts[key] = counts.get(key, 0) + 1
+
+    # 1. Inspect git history for this mod in rekkit (preserves pre-graduation commits) and inside the mod dir
+    for repo_path, pathspec in ((ROOT, f"mods/{mod_id}"), (mod_dir, ".")):
+        if not (repo_path / ".git").exists():
+            continue
+        r = run(["git", "log", "--format=%aN", "--", pathspec], cwd=repo_path, env=env, check=False)
+        if r.returncode == 0:
+            for line in r.stdout.splitlines():
+                record(line)
+
+    # 2. Enrich with GitHub commits API for mods/<id> (catches new contributors whose git name isn't in KNOWN_ALIASES)
+    commits = gh_json(["api", f"repos/{rekkit_slug}/commits?path=mods/{mod_id}&per_page=100"], env)
+    if isinstance(commits, list):
+        for c in commits:
+            if not isinstance(c, dict):
+                continue
+            author = c.get("author") or {}
+            commit_author = (c.get("commit") or {}).get("author") or {}
+            login = str(author.get("login") or "").strip()
+            uid = int(author.get("id") or 0) if author.get("id") else 0
+            cname = str(commit_author.get("name") or login).strip()
+            if login and not login.endswith("[bot]"):
+                record(cname, login=login, uid=uid)
+
+    # 3. Also preserve any contributors previously stamped in rekkit-release.json
+    prev_stamp = read_release_stamp(mod_dir)
+    for item in prev_stamp.get("contributors") or []:
+        if isinstance(item, dict) and item.get("name"):
+            record(str(item["name"]), login=str(item.get("login") or ""), uid=int(item.get("id") or 0))
+
+    mod_contribs = [meta_by_key[k] for k, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
+
+    # 4. Collect top-level Rekkit contributors for project-wide credit
+    repo_contribs: list[dict] = []
+    seen_repo: set[str] = set()
+    gh_contribs = gh_json(["api", f"repos/{rekkit_slug}/contributors?per_page=50"], env)
+    if isinstance(gh_contribs, list):
+        for c in gh_contribs:
+            if not isinstance(c, dict) or c.get("type") == "Bot":
+                continue
+            login = str(c.get("login") or "").strip()
+            if not login or login.lower() in seen_repo:
+                continue
+            seen_repo.add(login.lower())
+            alias = KNOWN_ALIASES.get(login.lower())
+            if alias:
+                repo_contribs.append({"name": alias[0], "login": alias[1], "id": alias[2]})
+            else:
+                info = _lookup_github_user(login, env, user_cache)
+                repo_contribs.append(info or {"name": login, "login": login, "id": int(c.get("id") or 0)})
+    if not repo_contribs:
+        for name, login, uid in (
+            ("Jonathan Stoff", "JonathanLStoff", 94483749),
+            ("Taylor Gratzer", "Nickardson", 1232124),
+            ("Ryan Shavell", "Ornamus", 4063272),
+        ):
+            repo_contribs.append({"name": name, "login": login, "id": uid})
+
+    return mod_contribs, repo_contribs
+
+
+def format_author_entries(mod_contribs: list[dict], existing_authors: list[str] | None = None) -> list[str]:
+    """Build deduplicated authors list preserving upstream credits and appending Rekkit Contributors."""
+    out: list[str] = []
+    seen: set[str] = set()
+
+    def add(label: str) -> None:
+        key = label.strip().lower()
+        if key and key not in seen:
+            seen.add(key)
+            out.append(label.strip())
+
+    for c in mod_contribs:
+        label = f"{c['name']} (@{c['login']})" if c.get("login") else c["name"]
+        add(label)
+    for a in (existing_authors or []):
+        s = str(a).strip()
+        if not s or s.lower() == "rekkit contributors":
+            continue
+        # Skip plain name if already represented with (@login)
+        if any(s.lower() == c["name"].lower() or s.lower() == (c.get("login") or "").lower() for c in mod_contribs):
+            continue
+        add(s)
+    add("Rekkit Contributors")
+    return out
+
+
+def coauthor_trailers(mod_contribs: list[dict], committer_login: str) -> list[str]:
+    trailers: list[str] = []
+    for c in mod_contribs:
+        login = str(c.get("login") or "").strip()
+        uid = int(c.get("id") or 0)
+        if not login or login.lower() == committer_login.lower():
+            continue
+        noreply = f"{uid}+{login}@users.noreply.github.com" if uid else f"{login}@users.noreply.github.com"
+        trailers.append(f"Co-authored-by: {c['name']} <{noreply}>")
+    return trailers
+
+
+def set_toml_package_fields(path: Path, authors: list[str], repo_url: str | None = None) -> None:
+    """Update or insert authors (and optional repository) inside [package] of a Cargo.toml file."""
+    if not path.is_file():
+        return
+    text = path.read_text(encoding="utf-8")
+    m_pkg = re.search(r"(?m)^\[package\]\s*$", text)
+    if not m_pkg:
+        return
+    m_next = re.search(r"(?m)^\[", text[m_pkg.end():])
+    sec_start = m_pkg.end()
+    sec_end = sec_start + m_next.start() if m_next else len(text)
+    section = text[sec_start:sec_end]
+
+    authors_line = f"authors = {json.dumps(authors, ensure_ascii=False)}"
+    if re.search(r"(?m)^authors\s*=\s*\[.*?\]\s*$", section, flags=re.S):
+        section = re.sub(r"(?m)^authors\s*=\s*\[.*?\]\s*$", authors_line, section, count=1, flags=re.S)
+    else:
+        section = section.rstrip("\r\n") + f"\n{authors_line}\n\n"
+
+    if repo_url:
+        repo_line = f'repository = {json.dumps(repo_url)}'
+        if re.search(r"(?m)^repository\s*=\s*\".*?\"\s*$", section):
+            section = re.sub(r"(?m)^repository\s*=\s*\".*?\"\s*$", repo_line, section, count=1)
+        else:
+            section = section.rstrip("\r\n") + f"\n{repo_line}\n\n"
+
+    new_text = text[:sec_start] + section + text[sec_end:]
+    if new_text != text:
+        path.write_text(new_text, encoding="utf-8", newline="\n")
+
+
+def set_toml_top_authors(path: Path, authors: list[str]) -> None:
+    """Update or insert top-level authors = [...] in horizon-mod.toml or horizon-registry.toml."""
+    if not path.is_file():
+        return
+    text = path.read_text(encoding="utf-8")
+    m_next = re.search(r"(?m)^\[", text)
+    head_end = m_next.start() if m_next else len(text)
+    head = text[:head_end]
+    authors_line = f"authors = {json.dumps(authors, ensure_ascii=False)}"
+    if re.search(r"(?m)^authors\s*=\s*\[.*?\]\s*$", head, flags=re.S):
+        head = re.sub(r"(?m)^authors\s*=\s*\[.*?\]\s*$", authors_line, head, count=1, flags=re.S)
+    else:
+        head = head.rstrip("\r\n") + f"\n{authors_line}\n\n"
+    new_text = head + text[head_end:]
+    if new_text != text:
+        path.write_text(new_text, encoding="utf-8", newline="\n")
+
+
+def render_contributors_md(
+    mod_id: str,
+    name: str,
+    rekkit_slug: str,
+    mod_contribs: list[dict],
+    repo_contribs: list[dict],
+    upstream_credits: list[str],
+) -> str:
+    def bullet(c: dict) -> str:
+        if c.get("login"):
+            return f"- **{c['name']}** ([@{c['login']}](https://github.com/{c['login']}))"
+        return f"- **{c['name']}**"
+
+    lines = [
+        f"# Contributors — {name} (`{mod_id}`)",
+        "",
+        "Thank you to everyone who built, tested, and maintained this mod.",
+        "",
+        "## Mod Contributors",
+        "",
+    ]
+    lines.extend(bullet(c) for c in (mod_contribs or repo_contribs))
+    if upstream_credits:
+        lines.extend(["", "## Upstream / Original Mod Attribution", ""])
+        lines.extend(f"- {u}" for u in upstream_credits)
+    lines.extend([
+        "",
+        f"## Rekkit Project Contributors ([`{rekkit_slug}`](https://github.com/{rekkit_slug}))",
+        "",
+    ])
+    lines.extend(bullet(c) for c in repo_contribs)
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_standalone_readme(
+    mod_id: str,
+    meta: dict,
+    repo_url: str,
+    rekkit_slug: str,
+    shots: list[str],
+    mod_contribs: list[dict] | None = None,
+    repo_contribs: list[dict] | None = None,
+) -> str:
     name = str(meta.get("name") or mod_id)
     summary = str(meta.get("summary") or "").strip()
     desc = str(meta.get("description") or "").strip()
@@ -159,6 +404,19 @@ def render_standalone_readme(mod_id: str, meta: dict, repo_url: str, rekkit_slug
     if shots:
         imgs = "\n".join(f"![{Path(s).stem}]({s})" for s in shots[:4])
         shot_block = f"\n## Screenshots\n\n{imgs}\n"
+
+    contribs_list = mod_contribs or repo_contribs or []
+    contrib_block = ""
+    if contribs_list:
+        c_lines = "\n".join(
+            f"- **{c['name']}** ([@{c['login']}](https://github.com/{c['login']}))" if c.get("login") else f"- **{c['name']}**"
+            for c in contribs_list
+        )
+        contrib_block = (
+            "\n## Contributors\n\n"
+            f"{c_lines}\n\n"
+            f"Built as part of [`{rekkit_slug}`](https://github.com/{rekkit_slug}). See [CONTRIBUTORS.md](CONTRIBUTORS.md) for full credits.\n"
+        )
 
     return (
         body.rstrip()
@@ -175,8 +433,9 @@ def render_standalone_readme(mod_id: str, meta: dict, repo_url: str, rekkit_slug
         + "cd rekkit\n"
         + f"make hooks-cargo MOD={mod_id} ARGS=\"test\"\n"
         + f"python scripts/package_hooks.py {mod_id}\n"
-        + "```\n\n"
-        + "## License\n\n"
+        + "```\n"
+        + contrib_block
+        + "\n## License\n\n"
         + f"Distributed under `{lic}`. See [LICENSE](LICENSE).\n"
     )
 
@@ -209,6 +468,14 @@ def graduate_one(
 ) -> bool:
     mod_dir = ROOT / "mods" / mod_id
     meta = load_registry_meta(mod_dir, mod_id)
+    mod_contribs, repo_contribs = collect_mod_contributors(mod_id, mod_dir, rekkit_slug, env)
+    authors_list = format_author_entries(mod_contribs, list(meta.get("authors") or []))
+    meta["authors"] = authors_list
+    trailers = coauthor_trailers(mod_contribs, owner)
+    contrib_mentions = ", ".join(
+        f"{c['name']} (@{c['login']})" if c.get("login") else c["name"]
+        for c in (mod_contribs or repo_contribs)
+    )
     repo_slug = f"{owner}/{mod_id}"
     repo_url = f"https://github.com/{repo_slug}"
     summary = re.sub(r"\s+", " ", str(meta["summary"])).strip()[:200]
@@ -216,10 +483,12 @@ def graduate_one(
     version = str(meta.get("version") or "0.1.0")
 
     print(f"=== Graduating {mod_id} ({meta['name']} {version}, license={lic}) -> {repo_url} ===")
+    print(f"  Contributors: {contrib_mentions}")
     if dry_run:
         exists = gh_json(["api", f"repos/{repo_slug}"], env) is not None
         print(f"  [DRY RUN] Target repo {repo_slug}: {'exists (would sync)' if exists else 'missing (would create public repo)'}")
-        print(f"  [DRY RUN] Would write top-level LICENSE ({lic}), README.md, and standalone_repo in rekkit-release.json")
+        print(f"  [DRY RUN] Would stamp authors={authors_list} into Cargo.toml, hooks/Cargo.toml, horizon-mod.toml, horizon-registry.toml")
+        print(f"  [DRY RUN] Would write top-level LICENSE ({lic}), CONTRIBUTORS.md, README.md, and standalone_repo in rekkit-release.json")
         if convert_submodule:
             print(f"  [DRY RUN] Would replace mods/{mod_id} with git submodule {repo_url}.git"
                   + (" and open/merge PR on " + rekkit_slug if open_pr else ""))
@@ -269,19 +538,30 @@ def graduate_one(
 
         copy_mod_tree(mod_dir, work)
 
-        # Stamp standalone_repo into rekkit-release.json inside child repo
+        # Stamp standalone_repo + contributors into rekkit-release.json inside child repo
         stamp_p = work / "rekkit-release.json"
         stamp = read_release_stamp(work)
         stamp["standalone_repo"] = repo_url
+        if mod_contribs:
+            stamp["contributors"] = [
+                {"name": c["name"], "login": c.get("login", ""), "id": c.get("id", 0)}
+                for c in mod_contribs
+            ]
         stamp_p.write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+        # Update authors and repository in Cargo.toml, hooks/Cargo.toml, horizon-mod.toml, horizon-registry.toml
+        set_toml_package_fields(work / "Cargo.toml", authors_list, repo_url=repo_url)
+        set_toml_package_fields(work / "hooks" / "Cargo.toml", authors_list, repo_url=repo_url)
+        set_toml_top_authors(work / "content" / "horizon-mod.toml", authors_list)
+        set_toml_top_authors(work / "horizon-registry.toml", authors_list)
 
         # Ensure top-level LICENSE exists (Horizon MOD-POLICY checks repo license)
         if (work / "LICENSE.txt").is_file() and not (work / "LICENSE").is_file():
             shutil.copy2(work / "LICENSE.txt", work / "LICENSE")
         elif not (work / "LICENSE").is_file():
-            authors = ", ".join(str(a) for a in (meta.get("authors") or ["Rekkit Contributors"]))
+            authors_str = ", ".join(authors_list)
             (work / "LICENSE").write_text(
-                MIT_TEMPLATE.format(year=datetime.date.today().year, authors=authors),
+                MIT_TEMPLATE.format(year=datetime.date.today().year, authors=authors_str),
                 encoding="utf-8",
                 newline="\n",
             )
@@ -291,8 +571,18 @@ def graduate_one(
             for p in ((work / "screenshots").iterdir() if (work / "screenshots").is_dir() else [])
             if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg")
         )
+        upstream_credits = [
+            a for a in authors_list
+            if a.lower() != "rekkit contributors"
+            and not any(a.lower().startswith(c["name"].lower()) for c in mod_contribs)
+        ]
+        (work / "CONTRIBUTORS.md").write_text(
+            render_contributors_md(mod_id, str(meta["name"]), rekkit_slug, mod_contribs, repo_contribs, upstream_credits),
+            encoding="utf-8",
+            newline="\n",
+        )
         (work / "README.md").write_text(
-            render_standalone_readme(mod_id, meta, repo_url, rekkit_slug, shots),
+            render_standalone_readme(mod_id, meta, repo_url, rekkit_slug, shots, mod_contribs, repo_contribs),
             encoding="utf-8",
             newline="\n",
         )
@@ -301,7 +591,10 @@ def graduate_one(
         run(["git", "add", "-A"], cwd=work, env=env)
         st = run(["git", "status", "--porcelain"], cwd=work, env=env).stdout.strip()
         if st:
-            run(["git", "commit", "-m", f"chore: sync {mod_id} {version} from {rekkit_slug}"], cwd=work, env=env)
+            commit_msg = f"chore: sync {mod_id} {version} from {rekkit_slug}"
+            if trailers:
+                commit_msg += "\n\n" + "\n".join(trailers)
+            run(["git", "commit", "-m", commit_msg], cwd=work, env=env)
             run(["git", "push", "-u", "origin", "main"], cwd=work, env=env)
             print(f"  Pushed {mod_id} {version} to {repo_url}")
         else:
@@ -311,11 +604,12 @@ def graduate_one(
     if not convert_submodule:
         return True
 
-    if f"mods/{mod_id}" in submodule_paths(ROOT):
+    already_submod = f"mods/{mod_id}" in submodule_paths(ROOT)
+    if already_submod and not open_pr:
         print(f"  mods/{mod_id} is already a git submodule in {rekkit_slug}.")
         return True
 
-    # 3. Convert mods/<id> into a git submodule in a clean clone of rekkit and open/merge PR
+    # 3. Convert mods/<id> into a git submodule (or bump existing submodule pointer) on rekkit via PR
     if open_pr:
         rekkit_auth = f"https://x-access-token:{tok}@github.com/{rekkit_slug}.git"
         branch = f"chore/graduate-{mod_id}"
@@ -326,25 +620,41 @@ def graduate_one(
             run(["git", "config", "user.email", f"{owner_id or 0}+{owner}@users.noreply.github.com"], cwd=rwork, env=env)
             run(["git", "checkout", "-B", branch], cwd=rwork, env=env)
 
-            # Remove tracked directory and re-add as submodule pointing at child repo
-            run(["git", "rm", "-rf", f"mods/{mod_id}"], cwd=rwork, env=env)
-            sub_dir = rwork / "mods" / mod_id
-            if sub_dir.exists():
-                shutil.rmtree(sub_dir)
-            run(["git", "submodule", "add", "-b", "main", f"{repo_url}.git", f"mods/{mod_id}"], cwd=rwork, env=env)
-            if child_sha:
-                run(["git", "-C", str(sub_dir), "checkout", child_sha], cwd=rwork, env=env)
-                run(["git", "add", ".gitmodules", f"mods/{mod_id}"], cwd=rwork, env=env)
-            run(["git", "commit", "--no-verify", "-m", f"chore(submodules): graduate {mod_id} to {repo_slug} submodule"], cwd=rwork, env=env)
+            if already_submod:
+                cur = run(["git", "rev-parse", f"HEAD:mods/{mod_id}"], cwd=rwork, env=env, check=False).stdout.strip()
+                if not child_sha or cur == child_sha:
+                    print(f"  mods/{mod_id} submodule pointer on {rekkit_slug} is already at {cur[:12]}.")
+                    return True
+                run(["git", "update-index", "--cacheinfo", f"160000,{child_sha},mods/{mod_id}"], cwd=rwork, env=env)
+                sub_commit_msg = f"chore(submodules): sync {mod_id} to {child_sha[:12]} with contributor credits"
+            else:
+                # Remove tracked directory and re-add as submodule pointing at child repo
+                run(["git", "rm", "-rf", f"mods/{mod_id}"], cwd=rwork, env=env)
+                sub_dir = rwork / "mods" / mod_id
+                if sub_dir.exists():
+                    shutil.rmtree(sub_dir)
+                run(["git", "submodule", "add", "-b", "main", f"{repo_url}.git", f"mods/{mod_id}"], cwd=rwork, env=env)
+                if child_sha:
+                    run(["git", "-C", str(sub_dir), "checkout", child_sha], cwd=rwork, env=env)
+                    run(["git", "add", ".gitmodules", f"mods/{mod_id}"], cwd=rwork, env=env)
+                sub_commit_msg = f"chore(submodules): graduate {mod_id} to {repo_slug} submodule"
+            if trailers:
+                sub_commit_msg += "\n\n" + "\n".join(trailers)
+            run(["git", "commit", "--no-verify", "-m", sub_commit_msg], cwd=rwork, env=env)
             run(["git", "push", "--force", "origin", f"HEAD:refs/heads/{branch}"], cwd=rwork, env=env)
 
         # Open or update PR on rekkit
-        pr_title = f"chore: graduate {mod_id} to standalone repo submodule ({repo_slug})"
+        pr_title = (
+            f"chore: sync {mod_id} submodule ({repo_slug}@{child_sha[:8]})"
+            if already_submod
+            else f"chore: graduate {mod_id} to standalone repo submodule ({repo_slug})"
+        )
         pr_body = (
             f"Graduates human-approved mod `{mod_id}` (`{meta['name']} {version}`) to its own standalone repository:\n\n"
             f"- **Standalone repo:** {repo_url}\n"
             f"- **Commit pinned:** `{child_sha[:12]}`\n"
-            f"- **License:** `{lic}` (top-level `LICENSE` + `README.md` published)\n"
+            f"- **Contributors:** {contrib_mentions}\n"
+            f"- **License:** `{lic}` (top-level `LICENSE`, `CONTRIBUTORS.md`, and `README.md` published)\n"
             f"- **Submodule path:** `mods/{mod_id}`\n\n"
             f"`scripts/publish_registry_pr.py` will now point Horizon's `source` link directly to {repo_url}."
         )
