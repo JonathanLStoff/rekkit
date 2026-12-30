@@ -233,7 +233,7 @@ Registered in `Config#register` (`openblocks/Config.java`, lines 376-860) unless
 | spongeonastick | shaped | sponge block, stick |
 | pedometer | shaped | planks, redstone, field_151113_aN |
 | epic_eraser | custom + shapeless | `EpicEraserRecipe` (`openblocks:epic_eraser`); lapis, slimeball, wool |
-| wrench | shaped | iron x6 (vanilla iron bars have the same pattern and win) |
+| wrench | shaped | iron x6 in a wrench shape, `i i` / `iii` / ` i ` (changed: vanilla iron bars take the original's two rows of three) |
 | flim flam books (x4) | shapeless | enchanted book with 1, 2, 4, 8 emeralds (`flimFlam` levels 1-4) |
 
 Generic metas (`MetasGeneric`, `MetasGenericUnstackable`): recipes in each enum constant's `createMetaItem`, registered by `Config#register` via `initRecipes`. Recipe count: 63 rows above (crayon and paint brush colour loops count as one row each); the meta recipes are 13.
@@ -1962,7 +1962,7 @@ Shaped recipes match a block by any colour, an item stack by its exact metadata 
 | pedometer | shaped, `www` / `rcr` / `www`: `w` plankWood (`minecraft:planks`, 8 cells), `r` dustRedstone, `c` clock (`field_151113_aN`) | 814-818 |
 | devnull | shapeless, cobblestone (`c:cobblestones`) + apple (`field_151034_e`) -> 1 devnull | 803-806 |
 | tasty_clay | shapeless, clay_ball (`field_151119_aD`) + milk_bucket (`field_151117_aB`) + brown dye (`ColorMeta.BROWN` on `field_151100_aR`, meta 3) -> 2 tasty clay | 789-792 |
-| wrench | shaped, `iii` / `iii`: `i` ingotIron (6 cells) | 833-835 |
+| wrench | shaped, `i i` / `iii` / ` i `: `i` ingotIron (6 cells); the original's `iii` / `iii` is vanilla's iron bars, changed by the user's decision | 833-835 |
 | info_book | shapeless, clay_ball (`field_151119_aD`) + book (`field_151122_aG`) -> 1 info book | 799-801 |
 | cursor | shaped, `w  ` / `www` / `www`: `w` a white wool stack (`ColorMeta.WHITE` on `Blocks.field_150325_L`; an item-stack ingredient, so white only), 7 cells -> 1 cursor | 794-797 |
 | sonicglasses | shaped, `ihi` / `oso` / `   `: `i` ingotIron, `h` iron_helmet (`field_151028_Y`), `o` obsidian (`field_150343_Z`), `s` stickWood (`c:rods/wooden`) | 657-663 |
