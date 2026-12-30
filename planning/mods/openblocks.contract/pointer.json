@@ -1,0 +1,102 @@
+{
+  "id": "pointer",
+  "name": "Pointer",
+  "java": "ItemOBGenericUnstackable, MetasGenericUnstackable.pointer -> MetaPointer (MetaPointer.java:17-62): ShapedOreRecipe \"w  \", \"ww \", \"w  \" with w = minecraft:white_wool (metadata 0 only), result 1; sneaking right click on the server ray-casts 10 blocks from the eye (player y + 1.62) along the look; an IPointable tile (TileEntityCannon) is stored in the stack tag lastPoint {x, y, z, d} and gets onPointingStart (chat 'Selected cannon for targeting'); otherwise a stored lastPoint in the same dimension with a loaded chunk gets onPointingEnd with the hit block (chat 'Pointed cannon at %s, %s, %s', then setTarget on the cannon); the stored point is never cleared",
+  "sprite": "openblocks/textures/items/pointer.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Sneaking right click (server side): points at a cannon to store it, then points at any other block to aim that stored cannon at the hit block. Chat: 'Selected cannon for targeting' and 'Pointed cannon at x, y, z'. The stored point stays on the stack.",
+  "not_shared": "RedPower's pointer is a crafting part (a gate's needle, stacks to 64, no use); this one is a tool that aims a cannon and stacks to one.",
+  "scenarios": [
+    {
+      "name": "the pointer does not stack: two given make two stacks of one",
+      "for": ["pointer"],
+      "level": 1,
+      "covers": [
+        "registered as pointer, creative tab tabOpenBlocks, max stack 1, sprite pointer"
+      ],
+      "steps": [
+        {"give": "openblocks:pointer", "count": 2},
+        {"expect_slot": [0, "pointer", "==1"]},
+        {"expect_slot": [1, "pointer", "==1"]}
+      ]
+    },
+    {
+      "name": "white wool in the four cells of the recipe makes one pointer",
+      "for": ["pointer"],
+      "level": 4,
+      "covers": [
+        "recipe \"w  /ww /w  \", result 1; w = minecraft:white_wool (metadata 0 only)"
+      ],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:white_wool 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:white_wool 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:white_wool 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:white_wool 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:pointer", "==1"]}
+      ]
+    },
+    {
+      "name": "red wool in the four cells of the recipe makes no pointer (white wool only)",
+      "for": ["pointer"],
+      "level": 4,
+      "covers": [
+        "recipe \"w  /ww /w  \", result 1; w = minecraft:white_wool (metadata 0 only)"
+      ],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:red_wool 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:red_wool 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:red_wool 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:red_wool 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:pointer", "==0"]}
+      ]
+    },
+    {
+      "name": "sneaking right click in air, within 10 blocks of the eye, stores a cannon: 'Selected cannon for targeting' and its point on the stack",
+      "for": ["pointer"],
+      "level": 3,
+      "area": [4, 12],
+      "covers": [
+        "sneaking right click on air ray-casts 10 blocks from the eye; on an IPointable tile it stores lastPoint (x, y, z, dimension) and calls onPointingStart"
+      ],
+      "steps": [
+        {"setblock": [0, 1, 8, "openblocks:cannon"]},
+        {"hold": "openblocks:pointer"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"key": "shift", "action": "up"},
+        {"wait": 5},
+        {"expect_message": "Selected cannon for targeting"},
+        {"ctl": ["inventory"], "expect": "lastPoint.*z[^a-z]+8\\b"}
+      ]
+    },
+    {
+      "name": "item use: sneaking right click with the pointer answers from a cannon ('Selected cannon for targeting')",
+      "for": ["pointer"],
+      "level": 2,
+      "area": [6, 12],
+      "covers": [],
+      "steps": [
+        {"setblock": [0, 0, 8, "minecraft:stone"]},
+        {"setblock": [0, 1, 8, "openblocks:cannon"]},
+        {"hold": "openblocks:pointer"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"key": "shift", "action": "up"},
+        {"expect_message": "Selected cannon for targeting"}
+      ]
+    }
+  ]
+}
