@@ -9,6 +9,7 @@ use tc::brain_jar::{
 };
 
 const XP: &str = "XP";
+const PLAYER: &str = "minecraft:player";
 
 pub static LOOKS: Looks<[i32; 3], BlockEntityRef> = Looks::new();
 
@@ -155,21 +156,40 @@ fn sees(client: &dyn ClientHost, pos: [i32; 3], full: bool) -> Sees {
         return Sees::Nothing;
     };
     let host: &dyn Host = client;
-    if !full && let Some((_, at)) = closest(pos, orbs(host, level, reach(pos))) {
-        return Sees::Orb(at);
-    }
+    let orb = if full {
+        None
+    } else {
+        closest(pos, orbs(host, level, reach(pos))).map(|(_, at)| at)
+    };
     let middle = pos.map(|at| f64::from(at) + 0.5);
     let [low, high] = [middle.map(|at| at - REACH), middle.map(|at| at + REACH)];
     let near = level.entities_in(host, low, high).unwrap_or_default();
 
-    let eyes = near.into_iter().filter_map(|entity| {
-        let player = host.living(entity)?.player(host)?;
-        if player.is_spectator(host) == Some(true) {
-            return None;
-        }
-        entity.eye_position(host)
+    let me = client.local_player();
+    let spectator = me.filter(|me| me.is_spectator(host) == Some(true));
+    let hidden = spectator.map(PlayerRef::entity);
+    let near = near.into_iter().filter_map(|entity| {
+        Some(Near {
+            player: entity.kind(host)?.id(host) == PLAYER,
+            hidden: hidden == Some(entity),
+            eyes: entity.eye_position(host)?,
+        })
     });
-    nearest(middle, eyes).map_or(Sees::Nothing, Sees::Player)
+    looked_at(middle, orb, near)
+}
+
+struct Near {
+    player: bool,
+    hidden: bool,
+    eyes: [f64; 3],
+}
+
+fn looked_at(middle: [f64; 3], orb: Option<[f64; 3]>, near: impl Iterator<Item = Near>) -> Sees {
+    if let Some(at) = orb {
+        return Sees::Orb(at);
+    }
+    let players = near.filter(|near| near.player && !near.hidden);
+    nearest(middle, players.map(|near| near.eyes)).map_or(Sees::Nothing, Sees::Player)
 }
 
 fn nearest(middle: [f64; 3], eyes: impl Iterator<Item = [f64; 3]>) -> Option<[f64; 3]> {
@@ -350,6 +370,33 @@ mod tests {
         assert_eq!(nearest(middle, [eyes(57.0)].into_iter()), Some(eyes(57.0)));
         let both = [eyes(60.0), eyes(64.0)];
         assert_eq!(nearest(middle, both.into_iter()), Some(eyes(64.0)));
+    }
+
+    #[test]
+    fn it_looks_at_an_orb_first_then_at_the_nearest_player_that_is_no_spectator() {
+        let middle = [0.5, 64.5, 0.5];
+        let near = |player, hidden, x| Near {
+            player,
+            hidden,
+            eyes: [x, 65.6, 0.5],
+        };
+        let all = || {
+            [
+                near(false, false, 1.5),
+                near(true, true, 2.5),
+                near(true, false, 4.5),
+                near(true, false, 3.5),
+            ]
+            .into_iter()
+        };
+        let orb = [0.5, 64.0, 5.5];
+
+        assert_eq!(looked_at(middle, Some(orb), all()), Sees::Orb(orb));
+        let player = Sees::Player([3.5, 65.6, 0.5]);
+        assert_eq!(looked_at(middle, None, all()), player);
+        assert_eq!(looked_at(middle, None, all().take(2)), Sees::Nothing);
+        let far = [near(true, false, 7.5)].into_iter();
+        assert_eq!(looked_at(middle, None, far), Sees::Nothing);
     }
 
     #[test]

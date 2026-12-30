@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12
-updated: 2026-12-29
+updated: 2026-12-30
 type: epic
 status: in-progress
 priority: low
@@ -194,3 +194,7 @@ Paused by the user on 2026-12-29 and resumed the same evening: the port follows 
 ### 2026-12-30T04:47:49Z · @conductor
 
 The user, 2026-12-29 late: merge the newest main again, play the full tests, fix what they find; they playtest in the morning.
+
+### 2026-12-30T09:22:35Z · @conductor
+
+Full run after the second merge of main: 2,709 scenarios, 52 failed at first. Harness: a read of blocks right after a command that changes blocks now waits 2 ticks. Three scenarios that count real time play in real time. Three bugs of the mod found and fixed: the Wand of Equal Trade's short left-click, the brain in a jar not turning to players, no cracks on hurt golems. 11 scenarios with Thermal Rustpansion and 2 flat-world ones pass. Not played after the merge: 21 scenarios that need buildrust, rustpower_2 or inrustrialcraft_2, whose submodules a person must fetch.

@@ -1609,6 +1609,9 @@ def write_pack(home: Path, name: str, colors: dict[str, str]) -> str:
     return f"file/{name}"
 
 
+BLOCKS_CHANGED = re.compile(r"\b(setblock|fill|clone|place)\b")
+
+
 class StepFailed(Exception):
     """A step on the open world that did not do what it says; its text is the scenario's failure."""
 
@@ -2357,6 +2360,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 spec = specs[plot_idx] = {**spec, "recipe_data": {k: v for k, v in spec["recipe_data"].items() if k not in unloaded}}
             plan += build_action_plan(spec, plot_index=plot_idx)
         variables: dict[str, float] = {}  # what scenario steps saved ("save"), per session
+        said = ""  # the command of the step before
         scenario_vars = None
         rate = 20
         went_from = None  # where the player stood before `go_round`
@@ -2387,6 +2391,10 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                     words[1] = -(-int(words[1]) * 20 // rate)
                 # A wait is given twice the time its ticks take: 6,000 of them are five minutes.
                 ticks = step["args"].get("ticks", 0) if step["cmd"] == "wait" else 0
+                # The client hears of a command's blocks a tick or two after its answer.
+                if words[0] in ("block", "blocks", "look-at-block", "break") and BLOCKS_CHANGED.search(said):
+                    ctl("wait", 2)
+                said = str(words[1]) if words[0] == "command" else ""
                 if step["cmd"] == "messages":
                     code, reply = messages(ctl, int(words[1]))
                 else:

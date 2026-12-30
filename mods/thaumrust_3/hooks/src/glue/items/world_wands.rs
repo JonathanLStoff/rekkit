@@ -170,8 +170,8 @@ fn may_change(host: &dyn Host, player: PlayerRef, pos: [i32; 3]) -> bool {
     player.may_interact(host, pos) == Some(true) && player.may_build(host) == Some(true)
 }
 
-fn held_trade_wand(host: &dyn Host, player: PlayerRef) -> Option<ItemStack> {
-    let living = host.living(player.entity())?;
+fn held_trade_wand(host: &dyn Host, holder: EntityRef) -> Option<ItemStack> {
+    let living = host.living(holder)?;
     let held = living.equipment(host, EquipmentSlot::MainHand)?;
     (held.item().id(host) == ChargedWand::EqualTrade.id()).then_some(held)
 }
@@ -180,7 +180,7 @@ pub fn breaks(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) -> bool {
     let Some(player) = host.acting_player() else {
         return false;
     };
-    let Some(wand) = held_trade_wand(&*host, player) else {
+    let Some(wand) = held_trade_wand(&*host, player.entity()) else {
         return false;
     };
     if let Some(level) = host.level(host.dimension()) {
@@ -206,11 +206,8 @@ fn holds_wand(host: &HostSide<'_>, player: u32) -> bool {
         HostSide::Client(host) => &**host,
         HostSide::Server(host) => &**host,
     };
-    let player = host
-        .entity(player)
-        .and_then(|entity| host.living(entity))
-        .and_then(|living| living.player(host));
-    player.is_some_and(|player| held_trade_wand(host, player).is_some())
+    let holder = host.entity(player);
+    holder.is_some_and(|holder| held_trade_wand(host, holder).is_some())
 }
 
 #[derive(Default)]
@@ -434,7 +431,7 @@ pub fn draw_layer(host: &dyn ClientHost, event: &mut GuiLayerDrawEvent<'_>) {
 
 fn draw_picked(host: &dyn ClientHost, draw: &mut dyn DrawContext) -> Option<()> {
     let player = host.local_player()?;
-    let state = picked(&held_trade_wand(host, player)?)?;
+    let state = picked(&held_trade_wand(host, player.entity())?)?;
     let block = host.block_state_id(&state)?.block();
     let slot = u8::try_from(player.selected_slot(host)?).ok()?;
     let creative = player.is_creative(host) == Some(true);

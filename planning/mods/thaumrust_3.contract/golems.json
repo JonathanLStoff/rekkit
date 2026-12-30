@@ -11206,6 +11206,143 @@
           "command": "kill @e[type=minecraft:item,distance=..40]"
         }
       ]
+    },
+    {
+      "name": "a hurt golem shows cracks, a healed one none",
+      "level": 3,
+      "real_time": true,
+      "area": [
+        9,
+        9
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "guiScale",
+            "3"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~ ~4 ~5 ~ minecraft:white_concrete"
+          ],
+          "at": [
+            2,
+            0,
+            6
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:stone_golem {x} {y} {z} {{NoAI:1b,Tags:[\"tccrack\"]}}"
+          ],
+          "at": [
+            2,
+            0,
+            3
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            0.5,
+            3
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "golem_whole"
+        },
+        {
+          "command": "data merge entity @e[tag=tccrack,limit=1] {Health:2.0f}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "golem_hurt",
+            "diff_from": "golem_whole",
+            "region": [
+              0.42,
+              0.35,
+              0.58,
+              0.65
+            ],
+            "min_changed": 300
+          }
+        },
+        {
+          "command": "data merge entity @e[tag=tccrack,limit=1] {Health:1000.0f}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "golem_healed",
+            "diff_from": "golem_whole",
+            "region": [
+              0.42,
+              0.35,
+              0.58,
+              0.65
+            ],
+            "max_changed": 150
+          }
+        },
+        {
+          "command": "kill @e[tag=tccrack]"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
     }
   ],
   "notes": "What each golem does with its filter, colour, amount and targets is in its own entity contract. The intelligence core is set by the original's saved key GolemType 2. Read back from the original's saved keys Color, toggle, colors and Targets. Original quirks: shift-click into the advanced stone golem ignores its limit of 1 (ContainerGolemStoneAdvanced:66 uses the plain merge), so it is not tested; the tallow golem's inventory has one slot (EntityGolemTallow:32) while its smart screen asks for two. COMMAND NEEDED: read the colour name shown on hover. COMMAND NEEDED: disconnect and rejoin the player (a golem must work again when the player leaves with its screen open)."

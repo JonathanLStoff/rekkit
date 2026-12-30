@@ -96,6 +96,7 @@ struct Look {
     accessories: Accessories,
     color: i8,
     carried: Option<Compound>,
+    cracks: Option<u8>,
 
     began: [Option<i64>; 3],
 }
@@ -107,6 +108,7 @@ impl Default for Look {
             accessories: Accessories::from_letters(""),
             color: -1,
             carried: None,
+            cracks: None,
             began: [None; 3],
         }
     }
@@ -123,6 +125,9 @@ impl Look {
         .into();
         if let Some(carried) = &self.carried {
             nbt.insert("carried".into(), Tag::Compound(carried.clone()));
+        }
+        if let Some(step) = self.cracks {
+            nbt.insert("cracks".into(), Tag::Short(step.into()));
         }
         for (motion, began) in Motion::ALL.into_iter().zip(self.began) {
             if let Some(began) = began {
@@ -145,6 +150,10 @@ impl Look {
         }
         if let Some(Tag::Compound(carried)) = nbt.get(&"carried".into()) {
             look.carried = Some(carried.clone());
+        }
+        if let Some(Tag::Short(step)) = nbt.get(&"cracks".into()) {
+            let step = u8::try_from(*step).ok();
+            look.cracks = step.filter(|step| usize::from(*step) < CRACK_STEPS);
         }
         look.began = Motion::ALL.map(|motion| match nbt.get(&motion.key().into()) {
             Some(Tag::Long(began)) => Some(*began),
@@ -234,7 +243,12 @@ fn tell(host: &mut dyn ServerHost, entity: EntityRef) {
     let carried = carried
         .and_then(|stack| body::engine_stack(host, entity, stack))
         .and_then(|stack| stack.to_saved_nbt(host));
+    let cracks = host.living(entity).and_then(|living| {
+        let (health, most) = (living.health(&*host)?, living.max_health(&*host)?);
+        crack_step(if most > 0.0 { health / most } else { 1.0 })
+    });
     change(host, entity, |look| {
+        look.cracks = cracks;
         look.core = golem.core;
         look.accessories = golem.accessories;
         look.color = golem.color;
@@ -245,7 +259,6 @@ fn tell(host: &mut dyn ServerHost, entity: EntityRef) {
 }
 
 const TOLD: &str = "thaumrust_3:look";
-const HEALTH: &str = "thaumrust_3:health";
 
 const KEPT: usize = 256;
 
@@ -266,13 +279,6 @@ impl EntityRenderStateModifier for Told {
         entity: EntityRef,
         values: &mut EntityRenderStateValues,
     ) -> Result<(), String> {
-        if let Some(living) = host.living(entity)
-            && let (Some(health), Some(most)) = (living.health(host), living.max_health(host))
-            && most > 0.0
-        {
-            let share = f64::from(health / most);
-            values.set(HEALTH, Tag::Double(share.to_bits()));
-        }
         let looks = host.query(&LOOK).map_err(|error| format!("{error:?}"))?;
         let Ok(Some(look)) = looks.get(AttachmentHolder::Entity(entity)) else {
             return Ok(());
@@ -361,13 +367,13 @@ fn faded(rgba: &[u8], step: usize) -> Vec<u8> {
     out
 }
 
-fn crack_step(health: f32) -> Option<usize> {
+fn crack_step(health: f32) -> Option<u8> {
     if health >= 1.0 {
         return None;
     }
     let steps = CRACK_STEPS as f32;
-    let step = ((1.0 - health.max(0.0)) * steps).round() as usize;
-    Some(step.clamp(1, CRACK_STEPS) - 1)
+    let step = ((1.0 - health.max(0.0)) * steps).round();
+    Some(step.clamp(1.0, steps) as u8 - 1)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -705,10 +711,6 @@ impl EntityRenderer for Golem {
             draw.pop();
             return self.result(drawn);
         }
-        let health = match entity.values.get(HEALTH) {
-            Some(Tag::Double(share)) => f64::from_bits(*share) as f32,
-            _ => 1.0,
-        };
         let now = draw.game_time();
         let walk = [
             living.walk_animation_pos,
@@ -724,11 +726,11 @@ impl EntityRenderer for Golem {
         self.stand(draw, living, -tipped(living.death_time) - sway(walk));
         let drawn = self.draw_model(draw, &look, &pose, tint);
         let cracks = *lock(&CRACKS);
-        if let Some(step) = crack_step(health)
+        if let Some(step) = look.cracks
             && let Cracks::Made(kinds) = cracks
         {
             for part in self.posed(&look, &pose) {
-                draw_cracks(draw, &part, kinds[step]);
+                draw_cracks(draw, &part, kinds[usize::from(step)]);
             }
         }
         if !dying && let Some(load) = lock(&LOADS).get(&entity.id) {
@@ -869,6 +871,7 @@ mod tests {
             accessories: Accessories::from_letters("HG"),
             color: 14,
             carried: Some([("id".into(), Tag::String("minecraft:dirt".into()))].into()),
+            cracks: crack_step(0.5),
             ..Look::default()
         };
         look.begin(Motion::Heal, 77);
