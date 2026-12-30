@@ -1,0 +1,209 @@
+{
+  "id": "flim_flam",
+  "name": "Flim Flam",
+  "java": "EnchantmentFlimFlam (6-23; id 213, Config flimFlamEnchantmentId, registered Config.java:847-858; the recipes 851-857: one book and 1, 2, 4 or 8 separate gemEmerald ingredients) with FlimFlamEnchantmentsHandler (onDamage 45-89, rollD20 91-93, deliverKarma 95-145, canFlimFlam 162-175, the levels 177-199, Luck 201-219)",
+  "kind": "enchantment",
+  "enchant_id": 213,
+  "max_level": 4,
+  "weight": 2,
+  "min_cost": [41, 51, 61, 71],
+  "max_cost": [51, 61, 71, 81],
+  "applies_to": "all items",
+  "creative_book": true,
+  "recipes": [
+    {
+      "shapeless": [
+        "minecraft:book",
+        "c:gems/emerald"
+      ],
+      "result": "minecraft:enchanted_book",
+      "level": 1
+    },
+    {
+      "shapeless": [
+        "minecraft:book",
+        "c:gems/emerald",
+        "c:gems/emerald"
+      ],
+      "result": "minecraft:enchanted_book",
+      "level": 2
+    },
+    {
+      "shapeless": [
+        "minecraft:book",
+        "c:gems/emerald",
+        "c:gems/emerald",
+        "c:gems/emerald",
+        "c:gems/emerald"
+      ],
+      "result": "minecraft:enchanted_book",
+      "level": 3
+    },
+    {
+      "shapeless": [
+        "minecraft:book",
+        "c:gems/emerald",
+        "c:gems/emerald",
+        "c:gems/emerald",
+        "c:gems/emerald",
+        "c:gems/emerald",
+        "c:gems/emerald",
+        "c:gems/emerald",
+        "c:gems/emerald"
+      ],
+      "result": "minecraft:enchanted_book",
+      "level": 4
+    }
+  ],
+  "use": "No right-click. On a hit between two different players the luck of one of them drops by d20 rolls: the victim's when the attacker's held item has more levels than a third of the victim's armour total, the attacker's when it has fewer. A player with bad luck gets pranks, at most one about every 301 ticks, each with the chat line 'Something weird happens around you' unless it is silent.",
+  "attributes": [
+    "L1: enchantment for any item, max level 4, table weight 2; minimum cost 41 / 51 / 61 / 71 and maximum 51 / 61 / 71 / 81 for levels 1 to 4",
+    "L1: books: creative list, and four shapeless recipes: enchanted book (level 1 to 4) from 1 book and 1, 2, 4 or 8 emeralds",
+    "L3: attacker's held item's level L_tool and victim's armour total L_armour: diff = L_armour / 3 (integer) - L_tool; the one with the bad luck is the attacker if diff > 0, else the victim; |diff| rolls of d20",
+    "L3: a roll of 20 sets forceNext; each roll takes its value off luck; luck below -30 sets forceNext",
+    "L4: each server tick, a player whose luck passes canFlimFlam gets one prank (see the pranks below)"
+  ],
+  "scenarios": [
+    {
+      "name": "Flim Flam goes on a sword and on a stick, up to level 4",
+      "level": 1,
+      "covers": [
+        "enchantment for any item, max level 4, table weight 2; minimum cost 41 / 51 / 61 / 71 and maximum 51 / 61 / 71 / 81 for levels 1 to 4"
+      ],
+      "steps": [
+        {"hold": "minecraft:iron_sword"},
+        {"ctl": ["command", "enchant @s openblocks:flim_flam 5"], "expect": "maximum level of 4"},
+        {"command": "enchant @s openblocks:flim_flam 4"},
+        {"ctl": ["inventory"], "expect": "openblocks:flim_flam\\W+4(?![0-9])"},
+        {"command": "clear @s"},
+        {"hold": "minecraft:stick"},
+        {"command": "enchant @s openblocks:flim_flam 1"},
+        {"ctl": ["inventory"], "expect": "openblocks:flim_flam\\W+1(?![0-9])"}
+      ]
+    },
+    {
+      "name": "the enchanting costs: nothing at power 35 and 96, level 2 or 3 at power 61",
+      "level": 1,
+      "covers": [
+        "enchantment for any item, max level 4, table weight 2; minimum cost 41 / 51 / 61 / 71 and maximum 51 / 61 / 71 / 81 for levels 1 to 4"
+      ],
+      "steps": [
+        {"hold": "minecraft:iron_sword[enchantable={value:1}]"},
+        {"command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:34,options:\"openblocks:flim_flam\"}"},
+        {"command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:95,options:\"openblocks:flim_flam\"}"},
+        {"ctl": ["inventory"], "expect": "^(?![\\s\\S]*openblocks:flim_flam)"},
+        {"command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:60,options:\"openblocks:flim_flam\"}"},
+        {"ctl": ["inventory"], "expect": "openblocks:flim_flam\\W+[23](?![0-9])"}
+      ]
+    },
+    {
+      "name": "an enchanted book carries Flim Flam",
+      "level": 1,
+      "covers": [
+        "books: creative list, and four shapeless recipes: enchanted book (level 1 to 4) from 1 book and 1, 2, 4 or 8 emeralds"
+      ],
+      "steps": [
+        {"give": "minecraft:enchanted_book[stored_enchantments={\"openblocks:flim_flam\":1}]"},
+        {"ctl": ["inventory"], "expect": "openblocks:flim_flam\\W+1(?![0-9])"}
+      ]
+    },
+    {
+      "name": "one book and 1 emerald craft a book of Flim Flam I",
+      "level": 1,
+      "covers": [
+        "books: creative list, and four shapeless recipes: enchanted book (level 1 to 4) from 1 book and 1, 2, 4 or 8 emeralds"
+      ],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:book 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "minecraft:enchanted_book", "==1"]},
+        {"ctl": ["command", "data get block {x} {y} {z} Items[0]"], "at": [0, 0, 0], "expect": "openblocks:flim_flam\\W+1(?![0-9])"}
+      ]
+    },
+    {
+      "name": "one book and 2 emeralds craft a book of Flim Flam II",
+      "level": 1,
+      "covers": [
+        "books: creative list, and four shapeless recipes: enchanted book (level 1 to 4) from 1 book and 1, 2, 4 or 8 emeralds"
+      ],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:book 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "minecraft:enchanted_book", "==1"]},
+        {"ctl": ["command", "data get block {x} {y} {z} Items[0]"], "at": [0, 0, 0], "expect": "openblocks:flim_flam\\W+2(?![0-9])"}
+      ]
+    },
+    {
+      "name": "one book and 4 emeralds craft a book of Flim Flam III",
+      "level": 1,
+      "covers": [
+        "books: creative list, and four shapeless recipes: enchanted book (level 1 to 4) from 1 book and 1, 2, 4 or 8 emeralds"
+      ],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:book 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "minecraft:enchanted_book", "==1"]},
+        {"ctl": ["command", "data get block {x} {y} {z} Items[0]"], "at": [0, 0, 0], "expect": "openblocks:flim_flam\\W+3(?![0-9])"}
+      ]
+    },
+    {
+      "name": "one book and 8 emeralds craft a book of Flim Flam IV",
+      "level": 1,
+      "covers": [
+        "books: creative list, and four shapeless recipes: enchanted book (level 1 to 4) from 1 book and 1, 2, 4 or 8 emeralds"
+      ],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:book 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.8 with minecraft:emerald 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "minecraft:enchanted_book", "==1"]},
+        {"ctl": ["command", "data get block {x} {y} {z} Items[0]"], "at": [0, 0, 0], "expect": "openblocks:flim_flam\\W+4(?![0-9])"}
+      ]
+    },
+    {
+      "name": "a player with luck -1000000 gets one prank a check: 1 to 7 in 1900 ticks, each gives 50 luck back (no prank at all: 0.25^6, 1 in 4000)",
+      "level": 4,
+      "covers": [
+        "each server tick, a player whose luck passes canFlimFlam gets one prank (see the pranks below)"
+      ],
+      "steps": [
+        {"settings": {"tomfoolery.flimFlamBlacklist": ["snowballs"], "tomfoolery.reverseBlacklist": true}},
+        {"ctl": ["command", "luck @p"], "save": {"name": "l0", "regex": "luck: (-?\\d+)"}},
+        {"command": "luck @p -1000000"},
+        {"wait": 1900},
+        {"expect_message": "Something weird happens around you"},
+        {"ctl": ["command", "luck @p"], "save": {"name": "l1", "regex": "luck: (-?\\d+)"}},
+        {"command": "luck @p 1000000"},
+        {"settings": null},
+        {"expect_value": "$l1 - $l0 + 1000000 >= 50"},
+        {"expect_value": "$l1 - $l0 + 1000000 <= 350"}
+      ]
+    }
+  ]
+}

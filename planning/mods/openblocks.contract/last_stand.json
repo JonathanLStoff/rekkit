@@ -1,0 +1,286 @@
+{
+  "id": "last_stand",
+  "name": "Last Stand",
+  "java": "EnchantmentLastStand (6-28; id 212, Config lastStandEnchantmentId, Config.java:842-845) with LastStandEnchantmentsHandler (onHurt 43-74, countLastStandEnchantmentLevels 76-94) and OpenModsLib's EnchantmentUtils.getPlayerXP / addPlayerXP (35-45: total points, levels included, not the points within the level)",
+  "kind": "enchantment",
+  "enchant_id": 212,
+  "max_level": 2,
+  "weight": 2,
+  "min_cost": [15, 25],
+  "max_cost": [25, 35],
+  "applies_to": "armour (armor items only)",
+  "use": "No right-click. A hit that would leave the player under 1 health, with Last Stand on the worn armour, is stopped when the player has enough XP points: health 1, the points taken, no damage. No sound is involved.",
+  "formula": "xp required = max(1, 50 * (1 - (hp - dmg)) / ench), fixed in Rust (no formula text in this version); compared exactly, points taken truncated to int",
+  "attributes": [
+    "L1: armour enchantment, max level 2, table weight 2; minimum cost 15 (level 1) and 25 (level 2), maximum 25 and 35",
+    "L1: books only in the creative list; no recipe",
+    "L3: ench = sum of its levels over the four armour pieces (0 to 8)",
+    "L3: if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through",
+    "L3: when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)",
+    "L4: no formula setting in this version: the formula is fixed Rust (conductor's answer)"
+  ],
+  "scenarios": [
+    {
+      "name": "Last Stand goes on a chestplate up to level 2, never on a stick",
+      "level": 1,
+      "covers": [
+        "armour enchantment, max level 2, table weight 2; minimum cost 15 (level 1) and 25 (level 2), maximum 25 and 35"
+      ],
+      "steps": [
+        {"hold": "minecraft:iron_chestplate"},
+        {"ctl": ["command", "enchant @s openblocks:last_stand 3"], "expect": "maximum level of 2"},
+        {"command": "enchant @s openblocks:last_stand 2"},
+        {"ctl": ["inventory"], "expect": "openblocks:last_stand\\W+2(?![0-9])"},
+        {"hold": "minecraft:stick"},
+        {"ctl": ["command", "enchant @s openblocks:last_stand 1"], "expect": "support"}
+      ]
+    },
+    {
+      "name": "the enchanting costs: nothing at power 6 and 51, level 1 at power 20, level 2 at power 30",
+      "level": 1,
+      "covers": [
+        "armour enchantment, max level 2, table weight 2; minimum cost 15 (level 1) and 25 (level 2), maximum 25 and 35"
+      ],
+      "steps": [
+        {"hold": "minecraft:iron_chestplate[enchantable={value:1}]"},
+        {"command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:5,options:\"openblocks:last_stand\"}"},
+        {"command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:50,options:\"openblocks:last_stand\"}"},
+        {"ctl": ["inventory"], "expect": "^(?![\\s\\S]*openblocks:last_stand)"},
+        {"command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:19,options:\"openblocks:last_stand\"}"},
+        {"ctl": ["inventory"], "expect": "openblocks:last_stand\\W+1(?![0-9])"},
+        {"command": "clear @s"},
+        {"hold": "minecraft:iron_chestplate[enchantable={value:1}]"},
+        {"command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:last_stand\"}"},
+        {"ctl": ["inventory"], "expect": "openblocks:last_stand\\W+2(?![0-9])"}
+      ]
+    },
+    {
+      "name": "an enchanted book carries Last Stand",
+      "level": 1,
+      "covers": [
+        "books only in the creative list; no recipe"
+      ],
+      "steps": [
+        {"give": "minecraft:enchanted_book[stored_enchantments={\"openblocks:last_stand\":1}]"},
+        {"ctl": ["inventory"], "expect": "openblocks:last_stand\\W+1(?![0-9])"}
+      ]
+    },
+    {
+      "name": "one piece of level 1 with 7 XP points: ench 1 needs 12.5, the hit to 0.75 health goes through",
+      "level": 3,
+      "covers": [
+        "ench = sum of its levels over the four armour pieces (0 to 8)",
+        "when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)"
+      ],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "gamerule natural_health_regeneration false"},
+        {"command": "effect give @s minecraft:instant_health 1 9"},
+        {"command": "experience set @s 0 levels"},
+        {"command": "experience set @s 0 points"},
+        {"command": "experience add @s 7 points"},
+        {"equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":1}]", "slot": "chest"},
+        {"wait": 5},
+        {"damage": 19.25, "type": "minecraft:magic"},
+        {"wait": 10},
+        {"state": "health", "save": "hp"},
+        {"expect_value": "abs($hp - 0.75) < 0.01"},
+        {"ctl": ["command", "experience query @s levels"], "expect": "has 1 experience"},
+        {"ctl": ["command", "experience query @s points"], "expect": "has 0 experience"},
+        {"command": "gamerule natural_health_regeneration true"}
+      ]
+    },
+    {
+      "name": "two pieces of level 1 with 7 XP points: ench 2 needs 6.25, health 1 and 6 points taken",
+      "level": 3,
+      "covers": [
+        "ench = sum of its levels over the four armour pieces (0 to 8)",
+        "when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)",
+        "if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through"
+      ],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "gamerule natural_health_regeneration false"},
+        {"command": "effect give @s minecraft:instant_health 1 9"},
+        {"command": "experience set @s 0 levels"},
+        {"command": "experience set @s 0 points"},
+        {"command": "experience add @s 7 points"},
+        {"equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":1}]", "slot": "chest"},
+        {"equip": "minecraft:iron_helmet[enchantments={\"openblocks:last_stand\":1}]", "slot": "head"},
+        {"wait": 5},
+        {"damage": 19.25, "type": "minecraft:magic"},
+        {"wait": 10},
+        {"state": "health", "save": "hp"},
+        {"expect_value": "abs($hp - 1) < 0.01"},
+        {"ctl": ["command", "experience query @s levels"], "expect": "has 0 experience"},
+        {"ctl": ["command", "experience query @s points"], "expect": "has 1 experience"},
+        {"command": "gamerule natural_health_regeneration true"}
+      ]
+    },
+    {
+      "name": "two pieces of level 1 with 6 XP points: less than 6.25, the hit goes through and no point is taken",
+      "level": 3,
+      "covers": [
+        "when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)",
+        "if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through"
+      ],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "gamerule natural_health_regeneration false"},
+        {"command": "effect give @s minecraft:instant_health 1 9"},
+        {"command": "experience set @s 0 levels"},
+        {"command": "experience set @s 0 points"},
+        {"command": "experience add @s 6 points"},
+        {"equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":1}]", "slot": "chest"},
+        {"equip": "minecraft:iron_helmet[enchantments={\"openblocks:last_stand\":1}]", "slot": "head"},
+        {"wait": 5},
+        {"damage": 19.25, "type": "minecraft:magic"},
+        {"wait": 10},
+        {"state": "health", "save": "hp"},
+        {"expect_value": "abs($hp - 0.75) < 0.01"},
+        {"ctl": ["command", "experience query @s levels"], "expect": "has 0 experience"},
+        {"ctl": ["command", "experience query @s points"], "expect": "has 6 experience"},
+        {"command": "gamerule natural_health_regeneration true"}
+      ]
+    },
+    {
+      "name": "a hit that leaves exactly 1 health does not trigger Last Stand; one that leaves 0.75 does",
+      "level": 3,
+      "covers": [
+        "when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)"
+      ],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "gamerule natural_health_regeneration false"},
+        {"command": "effect give @s minecraft:instant_health 1 9"},
+        {"command": "experience set @s 0 levels"},
+        {"command": "experience set @s 0 points"},
+        {"command": "experience add @s 7 points"},
+        {"equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":1}]", "slot": "chest"},
+        {"equip": "minecraft:iron_helmet[enchantments={\"openblocks:last_stand\":1}]", "slot": "head"},
+        {"wait": 5},
+        {"damage": 19, "type": "minecraft:magic"},
+        {"wait": 10},
+        {"state": "health", "save": "hp"},
+        {"expect_value": "abs($hp - 1) < 0.01"},
+        {"ctl": ["command", "experience query @s levels"], "expect": "has 1 experience"},
+        {"ctl": ["command", "experience query @s points"], "expect": "has 0 experience"},
+        {"wait": 20},
+        {"command": "effect give @s minecraft:instant_health 1 9"},
+        {"wait": 5},
+        {"damage": 19.25, "type": "minecraft:magic"},
+        {"wait": 10},
+        {"state": "health", "save": "hp"},
+        {"expect_value": "abs($hp - 1) < 0.01"},
+        {"ctl": ["command", "experience query @s levels"], "expect": "has 0 experience"},
+        {"ctl": ["command", "experience query @s points"], "expect": "has 1 experience"},
+        {"command": "gamerule natural_health_regeneration true"}
+      ]
+    },
+    {
+      "name": "a deadly hit of 24 on 20 health with one piece of level 2: 125 of 135 points are taken, the player lives",
+      "level": 4,
+      "covers": [
+        "no formula setting in this version: the formula is fixed Rust (conductor's answer)"
+      ],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "gamerule natural_health_regeneration false"},
+        {"command": "effect give @s minecraft:instant_health 1 9"},
+        {"command": "experience set @s 0 levels"},
+        {"command": "experience set @s 0 points"},
+        {"command": "experience add @s 135 points"},
+        {"equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":2}]", "slot": "chest"},
+        {"wait": 5},
+        {"damage": 24, "type": "minecraft:magic"},
+        {"wait": 10},
+        {"state": "health", "save": "hp"},
+        {"expect_value": "abs($hp - 1) < 0.01"},
+        {"ctl": ["command", "experience query @s levels"], "expect": "has 1 experience"},
+        {"ctl": ["command", "experience query @s points"], "expect": "has 3 experience"},
+        {"command": "gamerule natural_health_regeneration true"}
+      ]
+    },
+    {
+      "name": "a deadly hit of 24 on 20 health: needs 125 points, 135 are there",
+      "level": 3,
+      "covers": [
+        "when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)",
+        "if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through"
+      ],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "gamerule natural_health_regeneration false"},
+        {"command": "effect give @s minecraft:instant_health 1 9"},
+        {"command": "experience set @s 0 levels"},
+        {"command": "experience set @s 0 points"},
+        {"command": "experience add @s 135 points"},
+        {"equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":1}]", "slot": "chest"},
+        {"equip": "minecraft:iron_helmet[enchantments={\"openblocks:last_stand\":1}]", "slot": "head"},
+        {"wait": 5},
+        {"damage": 24, "type": "minecraft:magic"},
+        {"wait": 10},
+        {"state": "health", "save": "hp"},
+        {"expect_value": "abs($hp - 1) < 0.01"},
+        {"ctl": ["command", "experience query @s levels"], "expect": "has 1 experience"},
+        {"ctl": ["command", "experience query @s points"], "expect": "has 3 experience"},
+        {"command": "gamerule natural_health_regeneration true"}
+      ]
+    },
+    {
+      "name": "four pieces of level 2 (ench 8) need one point at the least: 1 point saves",
+      "level": 3,
+      "covers": [
+        "ench = sum of its levels over the four armour pieces (0 to 8)",
+        "when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)",
+        "if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through"
+      ],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "gamerule natural_health_regeneration false"},
+        {"command": "effect give @s minecraft:instant_health 1 9"},
+        {"command": "experience set @s 0 levels"},
+        {"command": "experience set @s 0 points"},
+        {"command": "experience add @s 1 points"},
+        {"equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":2}]", "slot": "chest"},
+        {"equip": "minecraft:iron_helmet[enchantments={\"openblocks:last_stand\":2}]", "slot": "head"},
+        {"equip": "minecraft:iron_leggings[enchantments={\"openblocks:last_stand\":2}]", "slot": "legs"},
+        {"equip": "minecraft:iron_boots[enchantments={\"openblocks:last_stand\":2}]", "slot": "feet"},
+        {"wait": 5},
+        {"damage": 19.125, "type": "minecraft:magic"},
+        {"wait": 10},
+        {"state": "health", "save": "hp"},
+        {"expect_value": "abs($hp - 1) < 0.01"},
+        {"ctl": ["command", "experience query @s levels"], "expect": "has 0 experience"},
+        {"ctl": ["command", "experience query @s points"], "expect": "has 0 experience"},
+        {"command": "gamerule natural_health_regeneration true"}
+      ]
+    },
+    {
+      "name": "four pieces of level 2 with 0 points: the hit goes through",
+      "level": 3,
+      "covers": [
+        "if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through"
+      ],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "gamerule natural_health_regeneration false"},
+        {"command": "effect give @s minecraft:instant_health 1 9"},
+        {"command": "experience set @s 0 levels"},
+        {"command": "experience set @s 0 points"},
+        {"equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":2}]", "slot": "chest"},
+        {"equip": "minecraft:iron_helmet[enchantments={\"openblocks:last_stand\":2}]", "slot": "head"},
+        {"equip": "minecraft:iron_leggings[enchantments={\"openblocks:last_stand\":2}]", "slot": "legs"},
+        {"equip": "minecraft:iron_boots[enchantments={\"openblocks:last_stand\":2}]", "slot": "feet"},
+        {"wait": 5},
+        {"damage": 19.125, "type": "minecraft:magic"},
+        {"wait": 10},
+        {"state": "health", "save": "hp"},
+        {"expect_value": "abs($hp - 0.875) < 0.01"},
+        {"ctl": ["command", "experience query @s levels"], "expect": "has 0 experience"},
+        {"ctl": ["command", "experience query @s points"], "expect": "has 0 experience"},
+        {"command": "gamerule natural_health_regeneration true"}
+      ]
+    }
+  ]
+}

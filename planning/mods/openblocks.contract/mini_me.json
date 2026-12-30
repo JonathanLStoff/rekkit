@@ -1,0 +1,289 @@
+{
+  "id": "mini_me",
+  "name": "Mini Me",
+  "java": "EntityMiniMe (48-226) extends EntityCreature: size 0.6 x 0.95 (62), func_110163_bv (63) and func_70692_ba false (149: it never despawns), rider offset height + 0.15 = 1.1 (88-90), isChild true (157-159), max health 10 and movement speed 0.3 (100-104). Goals (66-71): 1 EntityAISwimming, 2 EntityAIPickupPlayer (mutex 3), 3 EntityAIBreakBlock (mutex 3), 4 EntityAIWander speed 1.0, 5 EntityAIWatchClosest EntityPlayer 6.0, 6 EntityAILookIdle. Tick (74-86): the cooldown counts down, 1200 when the rider has left. Pick up (EntityAIPickupPlayer 22-71): cooldown 0, navigator idle, a player in the box grown by 10 whose UUID is the owner's and who rides nothing; walks at 1.0, mounts them under 1.0 away. Break (EntityAIBreakBlock 36-121): every 4th tick 20 cells at -8..7, -1..1, -8..7; a flower or minecraft:torch; walks at 1.0, within 1.0 of the cell's middle a break event by a fake player, the block's drops, then air. Name tag (111-125): another name than the owner's sets the owner to that player's profile, or to none. Save (189-226): Owner, pickupCooldown; also reads owner (a name) and OwnerUUID (a string). Entity id 710, tracking range 64, update every tick, velocity sent.",
+  "entity_id": 710,
+  "tracking_range": 64,
+  "size": [0.6, 0.95],
+  "attributes_values": {
+    "minecraft:max_health": 10,
+    "minecraft:movement_speed": 0.3
+  },
+  "use": "No click of its own. A child-sized player figure with its owner's skin (the default skin without one), arms raised while it is ridden (ModelMiniMe). No sound or particle of its own. Drops nothing.",
+  "not_vanilla": "OpenBlocks' own mob: a child with its owner's skin that carries its owner; hatched from the golden egg",
+  "scenarios": [
+    {
+      "name": "its box is 0.6 wide and 0.95 tall, a rider sits 1.1 up, and it is saved as one that never despawns",
+      "level": 1,
+      "covers": [
+        "registered as a mob with a 0.6 by 0.95 box, rider offset 1.1, child, never despawns"
+      ],
+      "steps": [
+        {"summon": "openblocks:mini_me", "at": [0, 1, 0], "nbt": "{NoAI:1b,NoGravity:1b,Passengers:[{id:\"minecraft:pig\",NoAI:1b}]}"},
+        {"wait": 5},
+        {"ctl": ["command", "execute positioned {x} {y} {z} align xyz positioned ~ ~0.9 ~ if entity @e[type=openblocks:mini_me,dx=0,dy=0,dz=0]"], "at": [0, 1, 0], "expect": "Test passed"},
+        {"ctl": ["command", "execute positioned {x} {y} {z} align xyz positioned ~ ~1.0 ~ if entity @e[type=openblocks:mini_me,dx=0,dy=0,dz=0]"], "at": [0, 1, 0], "expect": "Test failed|No entity was found"},
+        {"ctl": ["command", "execute positioned {x} {y} {z} align xyz positioned ~0.75 ~ ~ if entity @e[type=openblocks:mini_me,dx=0,dy=0,dz=0]"], "at": [0, 1, 0], "expect": "Test passed"},
+        {"ctl": ["command", "execute positioned {x} {y} {z} align xyz positioned ~0.85 ~ ~ if entity @e[type=openblocks:mini_me,dx=0,dy=0,dz=0]"], "at": [0, 1, 0], "expect": "Test failed|No entity was found"},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "Pos[1]"}, "save": "my"},
+        {"data": {"entity": "@e[type=minecraft:pig,limit=1,sort=nearest]", "path": "Pos[1]"}, "save": "py"},
+        {"expect_value": "abs($py - $my - 1.1) < 0.03"},
+        {"ctl": ["command", "data get entity @e[type=openblocks:mini_me,limit=1,sort=nearest] PersistenceRequired"], "expect": "1b"},
+        {"command": "kill @e[type=minecraft:pig]"},
+        {"command": "kill @e[type=openblocks:mini_me]"}
+      ]
+    },
+    {
+      "name": "10 health, speed 0.3, and killed by a player it drops nothing",
+      "level": 3,
+      "covers": [
+        "max health 10, movement speed 0.3, drops nothing"
+      ],
+      "steps": [
+        {"summon": "openblocks:mini_me", "at": [0, 0, 0], "nbt": "{NoAI:1b}"},
+        {"wait": 5},
+        {"attribute": "minecraft:max_health", "target": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "save": "hp"},
+        {"attribute": "minecraft:movement_speed", "target": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "save": "sp"},
+        {"expect_value": "$hp == 10"},
+        {"expect_value": "abs($sp - 0.3) < 0.001"},
+        {"command": "damage @e[type=openblocks:mini_me,limit=1,sort=nearest] 9.5 minecraft:player_attack by @s"},
+        {"wait": 15},
+        {"expect_entity": ["openblocks:mini_me", "==1"], "radius": 6},
+        {"command": "damage @e[type=openblocks:mini_me,limit=1,sort=nearest] 1 minecraft:player_attack by @s"},
+        {"wait": 30},
+        {"expect_entity": ["openblocks:mini_me", "==0"], "radius": 6},
+        {"expect_entity": ["minecraft:item", "==0"], "radius": 6}
+      ]
+    },
+    {
+      "name": "the owner and the pick-up cooldown come back with the chunk; the cooldown counts down",
+      "level": 3,
+      "covers": [
+        "owner profile saved as Owner, pick-up cooldown saved as pickupCooldown; the owner is sent to clients as a payload"
+      ],
+      "steps": [
+        {"summon": "openblocks:mini_me", "at": [0, 0, 0], "nbt": "{NoAI:1b,pickupCooldown:1000,OwnerUUID:\"d4d119aa-d410-488a-8734-0053577d4a1a\"}"},
+        {"wait": 5},
+        {"ctl": ["command", "data get entity @e[type=openblocks:mini_me,limit=1,sort=nearest] Owner"], "expect": "d4d119aa-d410-488a-8734-0053577d4a1a|-724493910"},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "pickupCooldown"}, "save": "c0"},
+        {"expect_value": "$c0 < 1000"},
+        {"expect_value": "$c0 > 900"},
+        {"reload_chunk": true},
+        {"ctl": ["command", "data get entity @e[type=openblocks:mini_me,limit=1,sort=nearest] Owner"], "expect": "d4d119aa-d410-488a-8734-0053577d4a1a|-724493910"},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "pickupCooldown"}, "save": "c1"},
+        {"expect_value": "$c1 < $c0"},
+        {"expect_value": "$c1 > $c0 - 500"},
+        {"command": "kill @e[type=openblocks:mini_me]"}
+      ]
+    },
+    {
+      "name": "without an owner it is drawn with the default skin",
+      "level": 3,
+      "covers": [
+        "skin: the owner's skin texture on the client, default skin when there is no owner or it is not loaded"
+      ],
+      "steps": [
+        {"look": [0, 30]},
+        {"wait": 5},
+        {"photo": "empty"},
+        {"summon": "openblocks:mini_me", "at": [0, 0, 0], "nbt": "{NoAI:1b}"},
+        {"wait": 10},
+        {"expect_photo": {"name": "mini_me", "diff_from": "empty", "min_changed": 300}},
+        {"command": "kill @e[type=openblocks:mini_me]"}
+      ]
+    },
+    {
+      "name": "a name tag with another name takes the old owner away; one with the player's name makes it carry the player",
+      "level": 3,
+      "covers": [
+        "naming it with a name tag takes the named player's profile as owner, then sends the change"
+      ],
+      "steps": [
+        {"summon": "openblocks:mini_me", "at": [0, 0, 0], "nbt": "{NoAI:1b,OwnerUUID:\"d4d119aa-d410-488a-8734-0053577d4a1a\"}"},
+        {"wait": 5},
+        {"ctl": ["command", "data get entity @e[type=openblocks:mini_me,limit=1,sort=nearest] Owner"], "expect": "d4d119aa-d410-488a-8734-0053577d4a1a|-724493910"},
+        {"hold": "minecraft:name_tag[custom_name=\"Notch\"]"},
+        {"interact_entity": "openblocks:mini_me", "keep": true},
+        {"wait": 100},
+        {"ctl": ["command", "data get entity @e[type=openblocks:mini_me,limit=1,sort=nearest] CustomName"], "expect": "Notch"},
+        {"ctl": ["command", "data get entity @e[type=openblocks:mini_me,limit=1,sort=nearest]"], "expect": "^(?![\\s\\S]*(d4d119aa-d410-488a-8734-0053577d4a1a|-724493910))"},
+        {"command": "clear @s"},
+        {"hold": "minecraft:name_tag"},
+        {"command": "item modify entity @s weapon.mainhand {function:\"minecraft:set_name\",entity:\"this\",target:\"custom_name\",name:{selector:\"@s\"}}"},
+        {"interact_entity": "openblocks:mini_me", "keep": true},
+        {"wait": 100},
+        {"command": "tag @e[type=openblocks:mini_me] remove ridden"},
+        {"command": "execute as @s on vehicle run tag @s add ridden"},
+        {"ctl": ["command", "execute if entity @e[type=openblocks:mini_me,tag=ridden]"], "expect": "Test failed|No entity was found"},
+        {"command": "data merge entity @e[type=openblocks:mini_me,limit=1,sort=nearest] {NoAI:0b}"},
+        {"wait": 500},
+        {"command": "tag @e[type=openblocks:mini_me] remove ridden"},
+        {"command": "execute as @s on vehicle run tag @s add ridden"},
+        {"ctl": ["command", "execute if entity @e[type=openblocks:mini_me,tag=ridden]"], "expect": "Test passed"},
+        {"command": "kill @e[type=openblocks:mini_me]"}
+      ]
+    },
+    {
+      "name": "it carries its owner only; put down, it waits 1200 ticks before it takes them up again, from 8 blocks away too",
+      "level": 4,
+      "covers": [
+        "pick-up goal: walks to a player within 10 blocks whose UUID is the owner's and makes them ride it (under 1 block), only when the cooldown is 0",
+        "ridden: arms raised in the model; when the rider leaves, the pick-up cooldown is 1200 ticks"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {"summon": "openblocks:mini_me", "at": [0, 0, 0], "nbt": "{OwnerUUID:\"d4d119aa-d410-488a-8734-0053577d4a1a\"}"},
+        {"wait": 200},
+        {"expect_entity": ["openblocks:mini_me", "==1"], "radius": 20},
+        {"command": "tag @e[type=openblocks:mini_me] remove ridden"},
+        {"command": "execute as @s on vehicle run tag @s add ridden"},
+        {"ctl": ["command", "execute if entity @e[type=openblocks:mini_me,tag=ridden]"], "expect": "Test failed|No entity was found"},
+        {"command": "kill @e[type=openblocks:mini_me]"},
+        {"tp": [0, 0, -2]},
+        {"use": "openblocks:goldenegg", "on": [0, -1, 0]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {stage:5}"], "at": [0, 0, 0], "expect": "."},
+        {"wait": 500},
+        {"command": "tag @e[type=openblocks:mini_me] remove ridden"},
+        {"command": "execute as @s on vehicle run tag @s add ridden"},
+        {"ctl": ["command", "execute if entity @e[type=openblocks:mini_me,tag=ridden]"], "expect": "Test passed"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"key": "shift", "action": "up"},
+        {"wait": 5},
+        {"command": "tag @e[type=openblocks:mini_me] remove ridden"},
+        {"command": "execute as @s on vehicle run tag @s add ridden"},
+        {"ctl": ["command", "execute if entity @e[type=openblocks:mini_me,tag=ridden]"], "expect": "Test failed|No entity was found"},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "pickupCooldown"}, "save": "c"},
+        {"expect_value": "$c <= 1200"},
+        {"expect_value": "$c > 1100"},
+        {"wait": 200},
+        {"command": "tag @e[type=openblocks:mini_me] remove ridden"},
+        {"command": "execute as @s on vehicle run tag @s add ridden"},
+        {"ctl": ["command", "execute if entity @e[type=openblocks:mini_me,tag=ridden]"], "expect": "Test failed|No entity was found"},
+        {"command": "data merge entity @e[type=openblocks:mini_me,limit=1,sort=nearest] {NoAI:1b,pickupCooldown:0}"},
+        {"command": "execute at @e[type=openblocks:mini_me,limit=1,sort=nearest] run tp @s ~ ~ ~8"},
+        {"wait": 5},
+        {"command": "tag @e[type=openblocks:mini_me] remove ridden"},
+        {"command": "execute as @s on vehicle run tag @s add ridden"},
+        {"ctl": ["command", "execute if entity @e[type=openblocks:mini_me,tag=ridden]"], "expect": "Test failed|No entity was found"},
+        {"command": "data merge entity @e[type=openblocks:mini_me,limit=1,sort=nearest] {NoAI:0b}"},
+        {"wait": 400},
+        {"command": "tag @e[type=openblocks:mini_me] remove ridden"},
+        {"command": "execute as @s on vehicle run tag @s add ridden"},
+        {"ctl": ["command", "execute if entity @e[type=openblocks:mini_me,tag=ridden]"], "expect": "Test passed"},
+        {"command": "kill @e[type=openblocks:mini_me]"}
+      ]
+    },
+    {
+      "name": "it breaks a poppy and a torch and leaves their items; a redstone torch and short grass stay (a cell not tried in 1600 ticks: 1 in 30000)",
+      "level": 4,
+      "covers": [
+        "break goal: every 4 ticks (offset by entity id) tries 20 cells within 8 blocks, walks to a flower or torch and breaks it with a break event, dropping its item"
+      ],
+      "area": [
+        8,
+        11
+      ],
+      "steps": [
+        {"ctl": ["command", "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~7 ~2 ~7 minecraft:glass"], "at": [-2, 0, 1], "expect": "."},
+        {"ctl": ["command", "execute positioned {x} {y} {z} align xyz run fill ~1 ~ ~1 ~6 ~2 ~6 minecraft:air"], "at": [-2, 0, 1], "expect": "."},
+        {"setblock": [0, -1, 4, "minecraft:grass_block"]},
+        {"setblock": [3, -1, 6, "minecraft:grass_block"]},
+        {"setblock": [0, 0, 4, "minecraft:poppy"]},
+        {"setblock": [2, 0, 3, "minecraft:torch"]},
+        {"setblock": [-1, 0, 7, "minecraft:redstone_torch"]},
+        {"setblock": [3, 0, 6, "minecraft:short_grass"]},
+        {"summon": "openblocks:mini_me", "at": [1, 0, 5], "nbt": "{}"},
+        {"wait": 1600},
+        {"expect_blocks": [-1, 0, 2, 4, 0, 7, "minecraft:poppy", "==0"]},
+        {"expect_blocks": [-1, 0, 2, 4, 0, 7, "minecraft:torch", "==0"]},
+        {"expect_blocks": [-1, 0, 2, 4, 0, 7, "minecraft:redstone_torch", "==1"]},
+        {"expect_blocks": [-1, 0, 2, 4, 0, 7, "minecraft:short_grass", "==1"]},
+        {"ctl": ["command", "execute if entity @e[type=item,distance=..16,nbt={Item:{id:\"minecraft:poppy\"}}]"], "expect": "Test passed"},
+        {"ctl": ["command", "execute if entity @e[type=item,distance=..16,nbt={Item:{id:\"minecraft:torch\"}}]"], "expect": "Test passed"},
+        {"expect_entity": ["minecraft:item", "==2"], "radius": 16},
+        {"command": "kill @e[type=openblocks:mini_me]"}
+      ]
+    },
+    {
+      "name": "in water three deep it swims to the top",
+      "level": 3,
+      "covers": [
+        "goals in order: swimming, pick-up, break, wander at 1.0, watch closest player within 6, look idle"
+      ],
+      "steps": [
+        {"setblock": [1, 0, 2, "minecraft:glass"]},
+        {"setblock": [-1, 0, 2, "minecraft:glass"]},
+        {"setblock": [0, 0, 1, "minecraft:glass"]},
+        {"setblock": [0, 0, 3, "minecraft:glass"]},
+        {"setblock": [1, 1, 2, "minecraft:glass"]},
+        {"setblock": [-1, 1, 2, "minecraft:glass"]},
+        {"setblock": [0, 1, 1, "minecraft:glass"]},
+        {"setblock": [0, 1, 3, "minecraft:glass"]},
+        {"setblock": [1, 2, 2, "minecraft:glass"]},
+        {"setblock": [-1, 2, 2, "minecraft:glass"]},
+        {"setblock": [0, 2, 1, "minecraft:glass"]},
+        {"setblock": [0, 2, 3, "minecraft:glass"]},
+        {"setblock": [1, 3, 2, "minecraft:glass"]},
+        {"setblock": [-1, 3, 2, "minecraft:glass"]},
+        {"setblock": [0, 3, 1, "minecraft:glass"]},
+        {"setblock": [0, 3, 3, "minecraft:glass"]},
+        {"setblock": [0, 0, 2, "minecraft:water"]},
+        {"setblock": [0, 1, 2, "minecraft:water"]},
+        {"setblock": [0, 2, 2, "minecraft:water"]},
+        {"summon": "openblocks:mini_me", "at": [0, 0, 2], "nbt": "{}"},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "Pos[1]"}, "save": "y0"},
+        {"wait": 100},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "Pos[1]"}, "save": "y1"},
+        {"expect_value": "$y1 - $y0 > 1"},
+        {"command": "kill @e[type=openblocks:mini_me]"}
+      ]
+    },
+    {
+      "name": "left alone it wanders (no walk begun in 1200 ticks: 1 in 20000)",
+      "level": 3,
+      "covers": [
+        "goals in order: swimming, pick-up, break, wander at 1.0, watch closest player within 6, look idle"
+      ],
+      "area": [
+        8,
+        11
+      ],
+      "steps": [
+        {"ctl": ["command", "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~7 ~2 ~7 minecraft:glass"], "at": [-2, 0, 1], "expect": "."},
+        {"ctl": ["command", "execute positioned {x} {y} {z} align xyz run fill ~1 ~ ~1 ~6 ~2 ~6 minecraft:air"], "at": [-2, 0, 1], "expect": "."},
+        {"summon": "openblocks:mini_me", "at": [1, 0, 5], "nbt": "{}"},
+        {"wait": 5},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "Pos[0]"}, "save": "x0"},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "Pos[2]"}, "save": "z0"},
+        {"wait": 1200},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "Pos[0]"}, "save": "x1"},
+        {"data": {"entity": "@e[type=openblocks:mini_me,limit=1,sort=nearest]", "path": "Pos[2]"}, "save": "z1"},
+        {"expect_value": "abs($x1 - $x0) + abs($z1 - $z0) > 0.3"},
+        {"command": "kill @e[type=openblocks:mini_me]"}
+      ]
+    },
+    {
+      "name": "a click does nothing: no screen, no ride, no harm",
+      "level": 3,
+      "covers": [
+        "no click action; no sounds or particles of its own"
+      ],
+      "steps": [
+        {"summon": "openblocks:mini_me", "at": [0, 0, 0], "nbt": "{NoAI:1b}"},
+        {"wait": 5},
+        {"interact_entity": "openblocks:mini_me"},
+        {"wait": 5},
+        {"ctl": ["screen"], "expect": "\"screen\"\\W+playing\\b"},
+        {"command": "tag @e[type=openblocks:mini_me] remove ridden"},
+        {"command": "execute as @s on vehicle run tag @s add ridden"},
+        {"ctl": ["command", "execute if entity @e[type=openblocks:mini_me,tag=ridden]"], "expect": "Test failed|No entity was found"},
+        {"ctl": ["command", "data get entity @e[type=openblocks:mini_me,limit=1,sort=nearest] Health"], "expect": "10\\.0"},
+        {"command": "kill @e[type=openblocks:mini_me]"}
+      ]
+    }
+  ]
+}
