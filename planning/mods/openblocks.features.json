@@ -1671,8 +1671,8 @@
    "group": "luggage",
    "attributes": [
     "L1: active only when the luggage item exists",
-    "L3: a dropped luggage item with a tag is made invulnerable when it joins the world (no hook: gap)",
-    "L3: at expiry (6000 ticks) it gets 19880127 extra ticks and the expiry is cancelled (no hook to cancel: gap)",
+    "L3: a dropped luggage item with a tag is made invulnerable when it joins the world (entity_join_level, entity_set_invulnerable)",
+    "L3: it never expires (the original adds 19880127 ticks at each expiry; the port sets its Age to -32768 when it joins the world)",
     "L3: a recipe luggage has no tag and expires as any item; a mob's luggage always has one"
    ]
   },
@@ -1793,7 +1793,7 @@
    "attributes": [
     "L1: profession id 6156 (config radioVillagerId; -1 disables) with a trade handler on the engine's villager hook",
     "L3: per villager, (a) with chance 0.01 per music disc, buy 7-14 emeralds for the disc when radioVillagerRecords is true; (b) with chance above 0.5, buy 1 emerald for note_block; (c) with chance above 0.25 or an empty list, buy 3-6 emeralds for jukebox",
-    "L4: the port has no villager profession ids; the profession question is an open question in base.md"
+    "L4: the profession is openblocks:radio (register_villager_professions); radioVillagerId only turns it off at -1"
    ]
   },
   {
@@ -2057,7 +2057,7 @@
     "L3: the player's fall distance is set to 0 on each such tick (no fall damage while gliding)",
     "L3: the gate is the player's own vertical motion below the glider's last target (lastMotionY starts at 0), not a timer",
     "L4: runs in the player's movement on the owner's client (not a packet) and on the server; the server copy is the authority",
-    "L4: horizontal motion is not capped in the Java: a velocity guard is needed (open question)"
+    "L4: horizontal motion is not capped in the Java: the air drag alone holds it at about 0.3 blocks a tick, 1.0 sneaking; the port adds no cap"
    ]
   },
   {
@@ -2159,7 +2159,7 @@
    "java": "openblocks.common.entity.EntityLuggage",
    "attributes": [
     "L1: task at priority 2 with move speed 0.7, start distance 10 blocks, stop distance 2 blocks",
-    "L3: follows the owner by its UUID; whether it runs while the sit flag is set is an open question",
+    "L3: follows the owner by its UUID from the start (the constructor's flag is tamed, not sitting)",
     "L4: teleport when far: the vanilla rule, not checked in this dump"
    ]
   },
@@ -2686,7 +2686,7 @@
     "L3: one marker per cell: box 0.05 .. 0.95 per axis, the six faces with the marker texture, light value 200, at (x + 0.5, y, z + 0.5)",
     "L3: colour = the block's colour times the marker texture; scale t or 1 - t per the animation",
     "L3: one drawing path only (instanced or batched); useAdvancedRenderer is not kept",
-    "L3: additive blending in the original; the port's quads are alpha-blended until the engine offers additive (open question 4 of the part)"
+    "L3: additive blending, as the original (a pipeline of the mod's own with PipelineBlend::Additive)"
    ]
   },
   {

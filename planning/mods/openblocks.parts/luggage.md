@@ -33,7 +33,7 @@ Vanilla names: no field or method of this group is in `openblocks.names.md`; the
 - Owner: set by the item (text UUID of the player). Breeding: none (`func_90011_a` returns null: no child).
 - Never despawns: the despawn checks return "no despawn required" and "cannot despawn" (`func_70650_aV` true, the protected `func_70692_ba` false). Port: persistence required on the mob, which cannot be cleared.
 - Health: `setHealth` (`func_70606_j`) is empty. Damage does not lower the health; the invulnerable flag (`func_85032_ar`, returns true) is set. Lightning (`func_70077_a`) does not call the base class; it only changes the form.
-- Sitting flag set to true in the constructor (`func_70903_f(true)`). If that is the tameable's "sit" setter, the vanilla follow task does not run while sitting. Open question 1.
+- Tamed from the constructor on (`func_70903_f(true)` = setTamed), so the follow task runs from the start.
 - Steps: plays `openblocks:luggage.walk` at volume 0.3 and pitch 0.7 to 1.2 on each step (`func_145780_a`, playStepSound).
 - Ticks (`func_70636_d`, every tick, both sides): on the client, when the synced inventory size (data watcher slot 18) differs from its inventory, the inventory is rebuilt with the new size. On both sides `lastSound` counts up by one each tick (no cap: wraps only after 2^31 ticks, harmless).
 
@@ -123,7 +123,7 @@ Vanilla names: no field or method of this group is in `openblocks.names.md`; the
 - A dropped item whose stack is a luggage with a tag (`hasTagCompound`) is made invulnerable on joining the world (`EntityUtils.setEntityInvulnerable(entity, true)`): fire, lava and explosions do not hurt it.
 - When it would expire (the default 6000 ticks, `ItemExpireEvent`), the same stacks get 19880127 extra ticks and the expiry is cancelled. Each expiry adds another 19880127 ticks (about 11.5 days at 20 ticks a second): effectively never.
 - A new luggage from a recipe has no tag, so it expires like any item. Any luggage made from a mob has a tag (the item form always writes one), so it is kept.
-- Port: the invulnerable flag is set (host `entity_set_invulnerable`). The join check has no engine hook (see Hooks). The expiry cannot be cancelled or extended (`item_expire` only listens). Gap: follow-up to horizon.
+- Port: `entity_join_level` sees the item; `entity_set_invulnerable` and `Age` -32768 (`entity_merge_nbt`) then hold for good.
 
 ## Recipes
 
@@ -169,8 +169,8 @@ The mob has no recipe. Its item is the only way to get it (and the mob's spawn i
 | Entity save and load of mod data | `entity_part_with_state` (typed state saved with the entity; the save hook name not checked) |
 | Entity renderer and layers (the creeper overlay) | `register_entity_renderers` (client), `register_entity_layers` (client), `living_model_posed` (client) |
 | Item model (draw the mob in the item's place) | `register_special_model_renderer` (client) |
-| Item entity expiry | `item_expire` (listen only: cannot cancel or extend). Gap |
-| Item joins the world | no hook found: `make hook-find` "item join" gave nothing. Gap |
+| Item entity expiry | not needed: `Age` -32768 when it joins the world |
+| Item joins the world | `entity_join_level` |
 
 Gaps (follow-ups to horizon):
 1. Item expiry: cancel it or extend the item's lifetime (the `ItemExpireEvent` cancel and extra life). The drop handler needs it.
