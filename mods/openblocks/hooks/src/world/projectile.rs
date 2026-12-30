@@ -166,6 +166,24 @@ pub fn shoot(
     true
 }
 
+/// What the flying item `entity` holds; None for anything else.
+pub fn held(host: &mut dyn ServerHost, entity: EntityRef) -> Option<ItemStack> {
+    let kind = entity.kind(&*host)?;
+    if kind.id(&*host) != KIND {
+        return None;
+    }
+    let kept = Projectile::edit_state(host, entity, |_, kept| kept.item.clone());
+    ItemStack::from_saved_nbt(&*host, &kept.ok()??)
+}
+
+/// Leaves only `rest` of its stack in the flying item `entity`. False where it cannot.
+pub fn leave(host: &mut dyn ServerHost, entity: EntityRef, rest: &ItemStack) -> bool {
+    let Some(item) = rest.to_saved_nbt(&*host) else {
+        return false;
+    };
+    Projectile::edit_state(host, entity, |_, kept| kept.item = Some(item)).is_ok()
+}
+
 fn cell(at: [f64; 3]) -> [i32; 3] {
     at.map(|c| c.floor() as i32)
 }

@@ -336,7 +336,7 @@ fn draw_can(draw: &mut dyn BlockEntityDrawContext, mixer: &Mixer) {
 fn chance() -> f32 {
     static LAST: AtomicU32 = AtomicU32::new(1);
     let next = |last: u32| Some(last.wrapping_mul(1_664_525).wrapping_add(1_013_904_223));
-    let last = LAST.fetch_update(Ordering::Relaxed, Ordering::Relaxed, next);
+    let last = LAST.try_update(Ordering::Relaxed, Ordering::Relaxed, next);
     let (Ok(drawn) | Err(drawn)) = last;
     (drawn >> 16) as f32 / 65_536.0
 }

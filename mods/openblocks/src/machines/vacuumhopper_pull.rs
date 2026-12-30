@@ -25,6 +25,24 @@ pub fn field(pos: [i32; 3]) -> [[f64; 3]; 2] {
     ]
 }
 
+/// A flying item is pulled only while it rises no faster than this.
+const RISES: f64 = 0.01;
+
+/// Whether the hopper pulls a flying item with this upward speed.
+pub fn pulls_flying(up: f64) -> bool {
+    up < RISES
+}
+
+/// Whether a thing `size` wide and high, its feet at `feet`, reaches into the hopper's block.
+pub fn touches(pos: [i32; 3], [x, y, z]: [f64; 3], size: f64) -> bool {
+    let half = size / 2.0;
+    let low = [x - half, y, z - half];
+    (0..3).all(|i| {
+        let cell = f64::from(pos[i]);
+        low[i] < cell + 1.0 && low[i] + size > cell
+    })
+}
+
 /// What happens to a thing with its middle at `at`.
 pub fn pull(pos: [i32; 3], at: [f64; 3]) -> Pull {
     let way: [f64; 3] = std::array::from_fn(|i| f64::from(pos[i]) + 0.5 - at[i]);
@@ -57,6 +75,15 @@ mod tests {
         assert_eq!(at(0.0), Pull::Take);
         assert_eq!(at(1.0999), Pull::Take);
         assert!(matches!(at(1.1001), Pull::Push(_)));
+    }
+
+    #[test]
+    fn a_flying_item_is_pulled_when_it_falls_and_caught_when_it_touches() {
+        assert!(pulls_flying(-2.0) && pulls_flying(0.0));
+        assert!(!pulls_flying(0.01) && !pulls_flying(f64::NAN));
+        let touches = |feet| touches([4, 5, -6], feet, 0.25);
+        assert!(touches([4.5, 5.9, -5.5]) && touches([3.9, 4.8, -5.5]));
+        assert!(!touches([4.5, 6.0, -5.5]) && !touches([3.87, 5.5, -5.5]));
     }
 
     #[test]

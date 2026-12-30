@@ -3358,6 +3358,642 @@
           }
         }
       ]
+    },
+    {
+      "name": "the vacuum hopper catches a flying stack out of the air, before it can land",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5001],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:16}}}}}}"
+        },
+        {
+          "command": "tick step 12"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==16"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "five flying stacks between two vacuum hoppers by one chest: all 150 items arrive once",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:4b}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5002],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:30}}}}}}"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{UUID:[I;77,1,2,5003],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:dirt\",count:30}}}}}}"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            1,
+            3,
+            1
+          ],
+          "nbt": "{UUID:[I;77,1,2,5004],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:sand\",count:30}}}}}}"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5005],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:clay\",count:30}}}}}}"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            3,
+            1
+          ],
+          "nbt": "{UUID:[I;77,1,2,5006],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:gravel\",count:30}}}}}}"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:stone",
+            "==30"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:dirt",
+            "==30"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:sand",
+            "==30"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:clay",
+            "==30"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:gravel",
+            "==30"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 20
+        }
+      ]
+    },
+    {
+      "name": "a flying item is not pulled while it rises, and is pulled when it falls",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5007],Motion:[0.0d,0.3d,0.0d],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:1}}}}}}"
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:entity_item_projectile,limit=1] Motion"
+          ],
+          "expect": "\\[-?0\\.0d, 0\\.[1-9]"
+        },
+        {
+          "command": "tick step 8"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:entity_item_projectile,limit=1] Motion"
+          ],
+          "expect": "\\[-0\\.[0-9]*[1-9]"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 20
+        }
+      ]
+    },
+    {
+      "name": "a nearly full vacuum hopper takes two of a flying stack of five and leaves three",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with minecraft:stone 62"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5008],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:5}}}}}}"
+        },
+        {
+          "command": "tick step 40"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==64"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==64"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==576"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a cannon shoots sixteen cobblestone at a wall behind a vacuum hopper: sixteen are in it",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            -2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 16"
+          ],
+          "at": [
+            -1,
+            0,
+            -2
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            -2,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -240,7 +240,7 @@ impl Pointable<Game<'_>> for Target {
 }
 
 fn tell(game: &mut Game, key: &str, numbers: &[i32]) {
-    let numbers = numbers.iter().map(|n| Text::literal(&n.to_string()));
+    let numbers = numbers.iter().map(|n| Text::literal(n.to_string()));
     let line = Text::translate(key, numbers.collect());
     if let Some(player) = game.player().and_then(|id| game.host.player(id)) {
         let _ = player.tell(game.host, line);

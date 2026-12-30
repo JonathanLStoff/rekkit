@@ -8,7 +8,8 @@ use ox::base::config::settings;
 use ox::machines::sides::SideConfig;
 use ox::machines::vacuumhopper::{ITEMS_OUT, SLOTS, XP_OUT, capacity, gives_at, share};
 use ox::machines::vacuumhopper_gui::{SETS, TABS};
-use ox::machines::vacuumhopper_pull::{Pull, field, pull};
+use ox::machines::vacuumhopper_pull::{Pull, field, pull, pulls_flying, touches};
+use ox::world::projectile::SIZE as FLYING_SIZE;
 use ox::xp::liquid_xp::{liquid_to_xp, xp_to_liquid};
 use ox::xp::tank_fluid::FluidTank;
 use rekkit_hooks::game::Game;
@@ -18,6 +19,7 @@ use super::sides::{
     write_set, write_tank,
 };
 use crate::paint::paint_brush::number;
+use crate::world::projectile;
 use crate::xp::xp_orb_no_fly;
 
 pub const HOPPER: &str = "openblocks:vacuumhopper";
@@ -246,14 +248,25 @@ fn draw_in(
 
     let found = game.level.entities_in(&*game.host, low, high);
     for entity in found.unwrap_or_default() {
-        let Some(item) = game.host.item_entity(entity) else {
-            continue;
+        let lying = game.host.item_entity(entity);
+        // The cannon's flying items, too.
+        let stack = match lying {
+            Some(item) => item.stack(&*game.host),
+            None => projectile::held(game.host, entity),
         };
-        let Some(stack) = item.stack(&*game.host) else {
+        let Some(stack) = stack else {
             continue;
         };
         let places = places(&*game.host, items, &stack);
-        if places.is_empty() || !draws(game, entity, ITEM_MIDDLE) {
+        let comes = if lying.is_some() {
+            !places.is_empty() && draws(game, entity, ITEM_MIDDLE)
+        } else {
+            // One that finds no room is pulled all the same.
+            let comes = caught(game, pos, entity)
+                || falls(game, entity) && draws(game, entity, ITEM_MIDDLE);
+            comes && !places.is_empty()
+        };
+        if !comes {
             continue;
         }
         let taken: u32 = places.iter().map(|(_, count)| count).sum();
@@ -261,9 +274,10 @@ fn draw_in(
         // Out of the world first: another hopper's tick must not find it again.
         let gone = match stack.count() - taken {
             0 => entity.discard(game.host),
-            left => resource
-                .to_stack(left)
-                .is_some_and(|rest| item.set_stack(game.host, rest) == Ok(true)),
+            left => resource.to_stack(left).is_some_and(|rest| match lying {
+                Some(item) => item.set_stack(game.host, rest) == Ok(true),
+                None => projectile::leave(game.host, entity, &rest),
+            }),
         };
         if gone {
             for (slot, count) in places {
@@ -321,6 +335,17 @@ fn draw_in(
         }
     }
     changed
+}
+
+/// Whether a flying item runs into the hopper; then it is taken however fast it is.
+fn caught(game: &Game, pos: [i32; 3], entity: EntityRef) -> bool {
+    let feet = entity.position(&*game.host);
+    feet.is_some_and(|feet| touches(pos, feet, FLYING_SIZE))
+}
+
+fn falls(game: &Game, entity: EntityRef) -> bool {
+    let speed = entity.velocity(&*game.host);
+    speed.is_some_and(|[_, up, _]| pulls_flying(up))
 }
 
 /// The slots `stack` goes into, each one after the other, and how many into each.

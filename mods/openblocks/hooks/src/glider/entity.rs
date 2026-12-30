@@ -317,7 +317,7 @@ fn air(host: &dyn ClientHost, body: EntityRef) -> Option<Air> {
     Some(Air {
         at: [x, y + EYES, z],
         time: level.day_time(host)?,
-        overworld: level.dimension_id().to_string() == "minecraft:overworld",
+        overworld: level.dimension_id() == "minecraft:overworld",
         raining: level.is_raining(host) == Some(true),
         wet_biome: level.precipitation_at(host, column).is_some(),
     })

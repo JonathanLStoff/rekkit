@@ -186,7 +186,7 @@ fn grids(host: &dyn ClientHost, things: &[(Documented, String)]) -> HashMap<&'st
         let id = one.id();
         let makes = |recipe: &&Recipe| {
             let made = recipe.results.first();
-            made.is_some_and(|made| made.item().id(host).to_string() == id)
+            made.is_some_and(|made| made.item().id(host) == id)
         };
         let recipe = recipes.iter().find(makes)?;
         Some((one.name, grid(host, recipe)?))

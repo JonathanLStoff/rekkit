@@ -1,6 +1,8 @@
 //! Group `machines` (OpenBlocks groups.md, Wave 2 row `machines`).
 
 pub mod autoanvil;
+pub mod autoanvil_draw;
+pub mod autoanvil_screen;
 pub mod autoenchantmenttable;
 pub mod sides;
 pub mod sprinkler;

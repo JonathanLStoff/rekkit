@@ -274,11 +274,22 @@ pub fn data_at(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> Option<Compound>
 
 /// Where the block at `pos` faces, empty where it does not say.
 pub fn facing_at(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> String {
+    property_at(host, pos, "facing")
+}
+
+/// A property of the block at `pos`, empty where it has none.
+pub fn property_at(host: &dyn ClientHost, pos: Option<[i32; 3]>, name: &str) -> String {
     let level = host.client_session().client_level();
     let state = level
         .zip(pos)
         .and_then(|(level, pos)| level.block_state(host, pos));
     let states = host.block_states();
-    let facing = state.and_then(|state| state.property(&states, "facing").ok().flatten());
-    facing.map(|facing| facing.to_string()).unwrap_or_default()
+    let value = state.and_then(|state| state.property(&states, name).ok().flatten());
+    value.map(|value| value.to_string()).unwrap_or_default()
+}
+
+/// A piece of the library's sheet on the screen.
+pub fn draw_piece(draw: &mut dyn DrawContext, origin: [f32; 2], Piece { from, to }: Piece) {
+    let to = [origin[0] + to[0], origin[1] + to[1], to[2], to[3]];
+    draw.sprite(SHEET, from, to, None);
 }

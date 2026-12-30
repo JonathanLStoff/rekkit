@@ -306,9 +306,24 @@ impl Sided {
     /// Opens the slots and the tank of block entity `entity` to pipes, hoppers and droppers. The
     /// block's own `ModContainer` has to give every slot to every face.
     pub fn register(&'static self, r: &mut dyn Registrar, entity: &BlockEntityTypeKey) {
+        self.register_fitting(r, entity, |_, _, _| true);
+    }
+
+    /// `register` for a machine whose slots take only what `fits`; `can_place_item` has no world
+    /// to ask.
+    pub fn register_fitting(
+        &'static self,
+        r: &mut dyn Registrar,
+        entity: &BlockEntityTypeKey,
+        fits: Fits,
+    ) {
         r.block_entity_capability_before_game(&ITEMS, entity, move |_, at| {
             at.side?;
-            Some(Box::new(Slots { at, rules: self }))
+            Some(Box::new(Slots {
+                at,
+                rules: self,
+                fits,
+            }))
         });
         r.block_entity_capability(&FLUIDS, entity, move |_, at| {
             Some(Box::new(Tank { at, rules: self }))
@@ -326,9 +341,13 @@ fn reaches(host: &dyn Host, at: BlockSide, name: &str) -> bool {
     data.is_some_and(|data| has(&set(&data, name), *side))
 }
 
+/// Whether a slot takes a stack.
+pub type Fits = fn(&dyn Host, usize, &ItemStack) -> bool;
+
 struct Slots {
     at: BlockSide,
     rules: &'static Sided,
+    fits: Fits,
 }
 
 impl Slots {
@@ -341,6 +360,13 @@ impl Slots {
         let mut rules = self.rules.slots.iter();
         let (_, name, way) = rules.find(|(own, ..)| *own == slot)?;
         reaches(host, self.at, name).then_some(*way)
+    }
+
+    fn takes(&self, host: &dyn Host, slot: usize, item: &ItemResource) -> bool {
+        self.way(host, slot) == Some(Way::In)
+            && item
+                .to_stack(1)
+                .is_some_and(|one| (self.fits)(host, slot, &one))
     }
 }
 
@@ -362,7 +388,7 @@ impl ResourceHandler<ItemResource> for Slots {
     }
 
     fn capacity(&self, host: &mut dyn ServerHost, slot: usize, item: &ItemResource) -> u32 {
-        if self.way(&*host, slot) != Some(Way::In) {
+        if !self.takes(&*host, slot, item) {
             return 0;
         }
         self.all(host)
@@ -377,7 +403,7 @@ impl ResourceHandler<ItemResource> for Slots {
         item: &ItemResource,
         amount: u32,
     ) -> u32 {
-        if self.way(&*host, slot) != Some(Way::In) {
+        if !self.takes(&*host, slot, item) {
             return 0;
         }
         let all = self.all(host);
