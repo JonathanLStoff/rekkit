@@ -83,6 +83,7 @@ ComputerCraft turtles and adapters (`integration`), the changelog pages and the 
 16. Names of block-state properties (`facing`, `axis`, `turn`, `color`, flags) and what each direction means: `planning/mods/openblocks.steps.md`, "Block states". Contracts, blockstate files and code all use them.
 17. The village highlighter gives 15 while it stands in a village. The game no longer counts a village's doors and villagers together, so the original's "can still breed" has nothing to read: the port's one difference, kept.
 18. No cap on the fan's push: at most `fanForce` a tick, falling off with distance, as in the original. Texts that ask for a cap (tickets `fan-push`, `fan-cone`) are out of date.
+19. An item whose kind is its damage in the original (stencil pattern, flag and elevator colour, map number) keeps that number in the `damage` component: `openblocks:stencil[damage=1]`. What the original keeps in the item's tag stays in `custom_data` under its own names. Item models choose by `minecraft:select` on the component `minecraft:damage`: `range_dispatch` on damage gives 0 for an item without durability.
 
 ## Screens
 
