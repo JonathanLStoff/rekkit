@@ -263,6 +263,11 @@ SLEEP_POLL = re.compile(
     r"|\bwhile\b[^;\n]*\bsleep\s+\d+",
     re.I | re.M,
 )
+DETACHED_CHAIN = re.compile(
+    r"(?:^|[;&|(\n]\s*)(?:setsid|nohup)\b"
+    r"|\btmp[/\\]qa[/\\][^\s'\"]*_chain\.sh\b",
+    re.I | re.M,
+)
 # What a subagent over budget may still do: write its progress notes and its report.
 WRAP_UP = re.compile(r"target/fleet/(?:inbox|progress)/")
 
@@ -609,6 +614,11 @@ def check_shell(payload: dict) -> str | None:
         session.save()
     if budget := over_budget(payload, session, text):
         return budget
+    if SWARM_TOPOLOGY == "workmax" and DETACHED_CHAIN.search(tracker_text_removed(text) if commands else text):
+        return ("Refused (detached setsid/nohup or tmp/qa/*_chain.sh background chain): detached build chains "
+                "pile up on the single horizon build lock, stall every other mod, and freeze mods/<id>/ behind "
+                "stacked scratch apply scripts. Edit mods/<id>/ directly and run `scripts/qa/native_build.sh`, "
+                "`scripts/qa/run_part.py`, or `scripts/qa/suite.sh` in the foreground (OS locks serialize safely).")
     if SWARM_TOPOLOGY == "workmax" and payload.get("agent_id") and not session.fleet and SLEEP_POLL.search(text):
         return ("Refused (sleep/ps/tail polling loop wastes Opus turns): run `scripts/qa/native_build.sh`, "
                 "`scripts/qa/try.py`, `scripts/qa/run_part.py`, or `python scripts/checkout.py build|quiet -- ...` "
