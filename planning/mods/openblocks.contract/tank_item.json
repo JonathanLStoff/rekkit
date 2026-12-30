@@ -1,0 +1,27 @@
+{
+  "id": "tank_item",
+  "java": "ItemTankBlock (ItemOpenBlock, IFluidContainerItem; stack size not set in this class: Item default 64; capacity TileEntityTank.getTankCapacity() = 16000 mB); NBT tag 'tank' (TANK_TAG) holds a FluidTank, written only when it has fluid; name from tile.openblocks.tank.filled.name = '%s Tank' with the fluid's localized name (fluid.OpenBlocks.xpjuice = 'Liquid XP', so 'Liquid XP Tank'); tooltip '%d mB (%.0f%%)' with percent = max(100/16000 x amount, 1), only when it holds fluid",
+  "sprite": "openblocks/textures/blocks/tank.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "placed as the tank block (on the clicked face): the placed tank keeps the fluid of its NBT tag 'tank' (a plain tank places empty); a broken tank drops the same tank item with its fluid. Name and tooltip as the attributes say (lang 'Liquid XP Tank'; tooltip '16000 mB (100%)'). Sound: the tank's own, a person listens.",
+  "scenarios": [
+    {
+      "name": "a survival player breaks a filled tank: it drops the tank item with 4000 mB in its tag 'tank'",
+      "level": 5,
+      "covers": [
+        "a placed filled tank keeps its fluid; a broken one drops the same tank item with its fluid"
+      ],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:tank"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:4000,Capacity:16000}}"], "at": [0, 0, 0]},
+        {"command": "gamemode survival"},
+        {"break": [0, 0, 0]},
+        {"wait": 30},
+        {"expect_entity": ["minecraft:item", ">=1"], "radius": 3},
+        {"ctl": ["command", "data get entity @e[type=item,distance=..3,limit=1] Item"], "expect": "Amount\\W+4000\\b"},
+        {"command": "gamemode creative"}
+      ]
+    }
+  ]
+}
