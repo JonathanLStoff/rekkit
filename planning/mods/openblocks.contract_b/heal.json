@@ -1,46 +1,138 @@
 {
   "id": "heal",
-  "name": "Heal Block",
+  "name": "Healer",
   "java": "BlockHeal (tile entity TileEntityHealBlock)",
   "shape": "full",
   "facing": "none",
-  "faces": {"all": "openblocks/textures/blocks/heal.png"},
+  "faces": {
+    "all": "openblocks/textures/blocks/heal.png"
+  },
   "gui": null,
   "energy": null,
   "hardness": 1.0,
   "scenarios": [
-    {"name": "a survivor in the box above the heal block regains 5 health in 100 ticks, one cell outside it gains none", "level": 3,
-     "covers": [
-      "tile entity ticks on the server; the box is the block's own cell up one: x..x+1, y..y+2, z..z+1",
-      "every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
-     ],
-     "steps": [
-      {"command": "gamemode survival"},
-      {"command": "gamerule natural_health_regeneration false"},
-      {"setblock": [0, 0, 0, "openblocks:heal"]},
-      {"damage": 10, "type": "minecraft:generic"},
-      {"state": "health", "save": "hurt"},
-      {"tp": [1, 1, 0]}, {"wait": 100},
-      {"state": "health", "save": "outside"},
-      {"expect_value": "$outside - $hurt == 0"},
-      {"tp": [0, 1, 0]}, {"wait": 100},
-      {"state": "health", "save": "inside"},
-      {"expect_value": "$inside - $outside == 5"},
-      {"command": "gamerule natural_health_regeneration true"}
-    ]},
-    {"name": "a creative player in the box gets no regeneration over 100 ticks", "level": 3,
-     "covers": ["every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"],
-     "steps": [
-      {"command": "gamemode survival"},
-      {"command": "gamerule natural_health_regeneration false"},
-      {"setblock": [0, 0, 0, "openblocks:heal"]},
-      {"damage": 10, "type": "minecraft:generic"},
-      {"state": "health", "save": "hurt"},
-      {"command": "gamemode creative"},
-      {"tp": [0, 1, 0]}, {"wait": 100},
-      {"state": "health", "save": "after"},
-      {"expect_value": "$after - $hurt == 0"},
-      {"command": "gamerule natural_health_regeneration true"}
-    ]}
+    {
+      "name": "a survivor in the box above the heal block regains 5 health in 100 ticks, one cell outside it gains none",
+      "level": 3,
+      "covers": [
+        "tile entity ticks on the server; the box is the block's own cell up one: x..x+1, y..y+2, z..z+1",
+        "every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:heal"
+          ]
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic"
+        },
+        {
+          "state": "health",
+          "save": "hurt"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "state": "health",
+          "save": "outside"
+        },
+        {
+          "expect_value": "$outside - $hurt == 0"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "state": "health",
+          "save": "inside"
+        },
+        {
+          "expect_value": "$inside - $outside == 5"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "a creative player in the box gets no regeneration over 100 ticks",
+      "level": 3,
+      "covers": [
+        "every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:heal"
+          ]
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic"
+        },
+        {
+          "state": "health",
+          "save": "hurt"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "state": "health",
+          "save": "after"
+        },
+        {
+          "expect_value": "$after - $hurt == 0"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    }
   ]
 }

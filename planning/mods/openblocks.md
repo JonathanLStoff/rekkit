@@ -3863,7 +3863,7 @@ Path's drawing: no engine hook; the port bakes variants (see path).
 ## Hazards
 
 - Vanilla names: `ladder`, `scaffolding`, `sponge` are vanilla 26.4.1 ids for different blocks (`not_vanilla` in the features file).
-- Ropeladder placement and break chains are unbounded in the original (only y). The port caps both at the world's bottom and a depth bound (rule 2).
+- Ropeladder placement and break chains are unbounded in the original (only y). The port keeps that: both stop one cell above the world's lowest cell, with no other bound (decision 9).
 - Sponge: clearing is capped at 7^3 per run; no neighbour-triggered chain (see sponge).
 - The spongeonastick innermost-loop cap is a quirk kept.
 - Infinite ladder mode: no item use; a classic feature, not a dupe.
