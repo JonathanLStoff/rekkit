@@ -7,7 +7,8 @@ Goal: finish every mod that affects **chunk/world generation, structures, and du
 | Priority | Mod | Why it matters |
 |---|---|---|
 | 1 | extrabiomes_xl | Overworld biomes, custom trees, and terrain generation |
-| 2 | twilight_forest | Full dimension, biomes, structures, towers, and bosses |
+| 2 | thaumcraft_4 | Magical Forest/Eerie/Tainted biomes, 6 crystal shard ores, amber/cinnabar ores, Greatwood/Silverwood trees, aura nodes, obsidian totems, eldritch obelisks, dungeon loot (also required by 6 TC4 add-ons) |
+| 3 | twilight_forest | Full dimension, biomes, structures, towers, and bosses |
 | 3 | mystcraft | Age dimensions, villagers, library structures, and dungeon pages |
 | 4 | tconstruct | Overworld/Nether/gravel ores, slime islands, village smelteries, oreberry bushes, dungeon loot |
 | 5 | thermal_foundation | Core worldgen ores (copper, tin, silver, lead, nickel, platinum) and elemental mobs |
@@ -49,7 +50,7 @@ Goal: finish every mod that affects **chunk/world generation, structures, and du
 
 | Priority | Mod | Why it matters |
 |---|---|---|
-| 27 | iron_chests | Pure crafting upgraded chests (GPL-3.0) |
+| 27 | oxidized_chests | Pure crafting upgraded chests (GPL-3.0) |
 | 28 | storage_drawers | Pure crafting bulk storage drawers |
 | 29 | jabba | Pure crafting barrels and dollies |
 | 30 | refined_relocation | Pure crafting sorting storage & filters |
