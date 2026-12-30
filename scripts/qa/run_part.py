@@ -246,6 +246,9 @@ def clock(self):
 own = {"scenario": None, "rate": None, "frozen": False}
 
 
+CLICK_RATE = 3
+
+
 def rate_now():
     return own["rate"] or (a.rate if len(seen) > 2 else 20)
 
@@ -275,7 +278,7 @@ def hung(words):
 
 
 def strict(self, *words, timeout=120):
-    began = time.time()
+    began, took = time.time(), None
     if a.headless and words[0] == "launch":
         words = tuple("--headless" if w == "--offscreen" else w for w in words)
     if words[0] == "command" and a.rate != 20 and not seen[2:]:
@@ -290,7 +293,7 @@ def strict(self, *words, timeout=120):
         code, r = call(self, "messages", 90, timeout=timeout)
         for key, v in list(r.items()):
             if isinstance(v, list):
-                r[key] = [m for m in v if "The game time is" not in json.dumps(m)][:int(words[1])]
+                r[key] = [m for m in v if not re.search("The game time is|Set the target tick rate", json.dumps(m))][:int(words[1])]
         return code, r
     # The harness's wait counts the client's ticks; a busy machine's server falls behind them.
     if words[0] == "wait" and int(words[1]) >= 4 and not own["frozen"] and (t0 := clock(self)) is not None:
@@ -314,10 +317,19 @@ def strict(self, *words, timeout=120):
             call(self, "wait", 200, timeout=120)  # a new world's sky light comes in its own time
     elif words[0] == "mouse" and words[2:] == ("click",):
         # A click shorter than a tick can be lost: the button stays down for one. A screen it opens refuses the release.
+        # The right button held for 4 ticks clicks again, and a busy computer holds it for up to a second: at 3 ticks
+        # a second that is still one click. The left one does not repeat, and a slowed hit on an entity is lost.
+        slow = words[1] == "right" and seen[0] is not None and not own["frozen"]
+        if slow:
+            call(self, "command", f"tick rate {CLICK_RATE}", timeout=60)
+        began = time.time()
         code, reply = call(self, "mouse", words[1], "down", timeout=60)
         if not code:
             call(self, "wait", 1, timeout=60)
             call(self, "mouse", words[1], "up", timeout=60)
+        took = time.time() - began
+        if slow:
+            call(self, "command", f"tick rate {rate_now()}", timeout=60)
     else:
         code, reply = call(self, *words, timeout=min(timeout, 60))
         # A scenario that killed the player fails by itself; the ones after it need a living one.
@@ -334,7 +346,7 @@ def strict(self, *words, timeout=120):
                 break
             call(self, "wait", 10, timeout=60)
     with open(QA_OUT / f"trace_{a.name or k}.jsonl", "a", encoding="utf-8") as t:
-        t.write(json.dumps([seen[0], [str(w) for w in words], reply, round(time.time() - began, 2)]) + "\n")
+        t.write(json.dumps([seen[0], [str(w) for w in words], reply, round(took or time.time() - began, 2)]) + "\n")
     if code == 124 and words[0] != "quit":
         hung(words)
     return code, reply

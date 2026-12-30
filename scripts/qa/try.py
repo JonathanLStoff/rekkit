@@ -38,7 +38,7 @@ def why(name, only=""):
             continue  # the last line of a run that was cut off
         if scenario:
             trace.setdefault(scenario, []).append((" ".join(words), reply))
-            if words[0] == "mouse" and words[-1] == "click" and secs and secs[0] > 0.28:
+            if words[:2] == ["mouse", "right"] and words[-1] == "click" and secs and secs[0] > 1.2:
                 held.setdefault(scenario, secs[0])
     failed, current = {}, None
     for line in log.splitlines():
@@ -50,7 +50,7 @@ def why(name, only=""):
     failed = {k: v for k, v in failed.items() if re.search(only, k or "")}
     for scenario, lines in list(failed.items())[:SHOWN]:
         print(f"\nFAILED: {scenario}")
-        if scenario in held:  # the game uses an item again every 4 ticks while the button is down
+        if scenario in held:  # the game uses an item again every 4 ticks (run_part.CLICK_RATE) while the button is down
             print(f"  ? a click was held {held[scenario]:.2f} s (busy computer) and may have counted twice: play it again alone")
         for line in lines[:4]:
             print("  !", line)
