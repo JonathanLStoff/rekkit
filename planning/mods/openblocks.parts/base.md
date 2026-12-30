@@ -22,7 +22,7 @@ Each is a plain item (max stack 64, except `pointer`: 1) in the creative tab. Re
 | `crane_magnet` | craneMagnet | crane_magnet | two mirrored shapes, result 1: `"biy"/"iri"` and `"yib"/"iri"`; i `c:ingots/iron`, r `c:dusts/redstone`, b `c:dyes/black`, y `c:dyes/yellow` |
 | `line` | line | line | `"sss"/"bbb"/"sss"`, result 2; s = `minecraft:string` (field `field_151007_F`), b = `c:slime_balls` |
 | `map_controller` | mapController | map_controller | `" r "/"rgr"/" r "`, result 1; r `c:dusts/redstone`, g `c:ingots/gold` |
-| `map_memory` | mapMemory | map_memory | `"rg"/"rg"/"rg"`, result 2; g `c:nuggets/gold`, r `c:dusts/redstone` |
+| `map_memory` | mapMemory | map_memory | `"rg"/"rg"/"rg"`, result 1; g `c:nuggets/gold`, r `c:dusts/redstone` |
 | `assistant_base` | assistantBase | assistant_base | `"iei"/"iri"`, result 1; i `c:ingots/iron`, e `minecraft:ender_pearl` (field `field_151079_bi`), r `c:dusts/redstone` |
 | `unprepared_stencil` | unpreparedStencil | unprepared_stencil | `" p "/"pip"/" p "`, result 1; p `minecraft:paper` (field `field_151121_aF`), i `c:ingots/iron` |
 | `sketching_pencil` | sketchingPencil | sketching_pencil | `"c  "/" s "/"  s"`, result 1; c = coal of any metadata (coal or charcoal, field `field_151044_h`: the tag `minecraft:coals`), s `c:rods/wooden` |
