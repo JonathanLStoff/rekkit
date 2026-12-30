@@ -21,7 +21,7 @@ use rekkit_core::fluid::{FluidStack, FluidTank};
 use rekkit_core::frequency::{BundledSignal, ChannelOwner, DyeColor, FrequencyKey};
 use rekkit_core::grid::{BlockPos, GridGraph, GridNode};
 use rekkit_core::hooks::{HorizonNativeMod, NativeModInfo};
-use rekkit_core::inventory::{Inventory, ItemStack};
+use rekkit_core::inventory::{Inventory, ItemStack, NbtTag};
 use rekkit_core::multiblock::MultiblockShape;
 use rekkit_core::side::{ConnectionMask, Direction, SideConfig, SideMode};
 use rekkit_core::util::{TickTimer, XorShift64};
@@ -301,4 +301,114 @@ fn test_hooks_constants_timer_and_xorshift() {
     let mut rng_a = XorShift64::new(12345);
     let mut rng_b = XorShift64::new(12345);
     assert_eq!(rng_a.next_u64(), rng_b.next_u64());
+}
+
+#[test]
+fn below_is_in_range_and_even() {
+    let mut rng = XorShift64::new(7);
+    assert_eq!(rng.below(0), 0);
+    assert_eq!(rng.below(1), 0);
+    let mut seen = [0u32; 6];
+    for _ in 0..60_000 {
+        seen[rng.below(6) as usize] += 1;
+    }
+    assert!(seen.iter().all(|n| (9_500..10_500).contains(n)), "{seen:?}");
+    // At 3/4 of the range a plain remainder draws the lowest third twice as often.
+    let n = 3u64 << 62;
+    let low = (0..30_000).filter(|_| rng.below(n) < n / 3).count();
+    assert!((9_500..10_500).contains(&low), "{low}");
+}
+
+#[test]
+fn below_draws_what_a_remainder_draws_for_small_n() {
+    let (mut a, mut b) = (XorShift64::new(99), XorShift64::new(99));
+    for n in 1..1_000 {
+        assert_eq!(a.below(n), b.next_u64() % n);
+    }
+}
+
+#[test]
+fn unit_is_from_0_up_to_but_not_1() {
+    let mut rng = XorShift64::new(7);
+    let drawn: Vec<f32> = (0..50_000).map(|_| rng.unit()).collect();
+    assert!(drawn.iter().all(|v| (0.0..1.0).contains(v)));
+    let mean = drawn.iter().sum::<f32>() / drawn.len() as f32;
+    assert!((0.49..0.51).contains(&mean), "{mean}");
+}
+
+/// A stack whose `extra` is what `rekkit_hooks::component_text` writes for these tags.
+fn stack_with(custom_data: &str) -> ItemStack {
+    let mut stack = ItemStack::new("thaumrust_3:wand", 1);
+    stack.extra = Some(format!(
+        r#"[["minecraft:damage",[3,5]],["minecraft:custom_data",[10,{custom_data}]]]"#
+    ));
+    stack
+}
+
+#[test]
+fn single_tags_are_read_by_name_with_their_type() {
+    let stack = stack_with(&format!(
+        r#"[["b",[1,-3]],["s",[2,-32768]],["i",[3,7]],["l",[4,{}]],["f",[5,{}]],["d",[6,{}]],
+        ["bytes",[7,[0,255]]],["name",[8,"B\u00fcro"]],["list",[9,[[3,1],[3,2]]]],
+        ["inner",[10,[["y",[1,1]],["x",[1,0]]]]],["ints",[11,[-1,7]]],["longs",[12,[9]]]]"#,
+        i64::MIN,
+        1.5f32.to_bits(),
+        (-2.25f64).to_bits(),
+    ));
+    let before = stack.clone();
+    for (name, tag) in [
+        ("b", NbtTag::Byte(-3)),
+        ("s", NbtTag::Short(i16::MIN)),
+        ("i", NbtTag::Int(7)),
+        ("l", NbtTag::Long(i64::MIN)),
+        ("f", NbtTag::Float(1.5)),
+        ("d", NbtTag::Double(-2.25)),
+        ("bytes", NbtTag::ByteArray(vec![0, 255])),
+        ("name", NbtTag::String("Büro".into())),
+        ("list", NbtTag::List(vec![NbtTag::Int(1), NbtTag::Int(2)])),
+        (
+            "inner",
+            NbtTag::Compound([("x".into(), NbtTag::Byte(0)), ("y".into(), NbtTag::Byte(1))].into()),
+        ),
+        ("ints", NbtTag::IntArray(vec![-1, 7])),
+        ("longs", NbtTag::LongArray(vec![9])),
+    ] {
+        assert_eq!(stack.tag(name), Some(tag), "{name}");
+    }
+    assert_eq!(stack, before);
+    assert_eq!(stack.tag("i").and_then(|t| t.as_i64()), Some(7));
+    assert_eq!(stack.tag("f").and_then(|t| t.as_f64()), Some(1.5));
+    assert_eq!(
+        stack.tag("name").as_ref().and_then(NbtTag::as_str),
+        Some("Büro")
+    );
+    assert_eq!(stack.tag("name").and_then(|t| t.as_i64()), None);
+    assert_eq!(stack.component("minecraft:damage"), Some(NbtTag::Int(5)));
+    assert_eq!(stack.tag("minecraft:damage"), None);
+}
+
+#[test]
+fn one_tag_compares_by_type_and_value_whatever_else_the_stack_carries() {
+    let wanted = stack_with(r#"[["cap",[1,2]]]"#).tag("cap");
+    assert!(wanted.is_some());
+    let more = stack_with(r#"[["vis",[3,50]],["cap",[1,2]]]"#);
+    assert_eq!(more.tag("cap"), wanted);
+    assert_ne!(stack_with(r#"[["cap",[1,3]]]"#).tag("cap"), wanted);
+    assert_ne!(stack_with(r#"[["cap",[3,2]]]"#).tag("cap"), wanted);
+}
+
+#[test]
+fn a_stack_without_the_tag_has_none() {
+    let mut stack = ItemStack::new("minecraft:stone", 1);
+    assert_eq!(stack.tag("cap"), None);
+    assert_eq!(stack_with("[]").tag("cap"), None);
+    for text in [
+        "name",
+        "[]",
+        r#"[["minecraft:custom_data",[3,1]]]"#,
+        r#"[["cap",[1,2]]]"#,
+    ] {
+        stack.extra = Some(text.into());
+        assert_eq!(stack.tag("cap"), None, "{text}");
+    }
 }
