@@ -118,7 +118,7 @@ def install_hint(tool: str) -> str:
                   '"--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive"',
             "cargo": "winget install Rustlang.Rustup   (then open a new terminal)",
             "java": "winget install EclipseAdoptium.Temurin.25.JDK",
-            "issuectl": "brew install jarimustonen/issuectl/issuectl   (Homebrew; any install that puts issuectl on PATH)",
+            "issuectl": "cargo install --locked --git https://github.com/jarimustonen/issuectl --tag v0.23.3 issuectl",
         }.get(tool, "")
     mac = sys.platform == "darwin"
     hints = {
@@ -521,6 +521,11 @@ def step_smoke(r: Report, check: bool, skip: bool, ready: bool) -> None:
             state = OK if ready and "ok" in last and "failed" not in last else TODO
         r.add("live smoke test", state, last or (f"needs Minecraft {harness.GAME_VERSION} resources first" if not ready
                                                  else "not run: make e2e-mod MOD=example_mod"))
+        return
+    try:
+        harness.hooks_build([{"id": "example_mod"}], current=True)
+    except harness.HarnessError as exc:
+        r.add("live smoke test", SKIPPED, f"{exc}, then run {RERUN} again")
         return
     print("  … booting Horizon with example_mod and running its 7-stage action plan", flush=True)
     res = sh([sys.executable, ROOT / "scripts" / "e2e_harness.py", "--phase", "isolated", "--mod", "example_mod",

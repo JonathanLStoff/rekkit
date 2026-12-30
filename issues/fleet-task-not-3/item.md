@@ -1,20 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: bug
-status: fixed
+status: open
 priority: normal
-epic: thaumcraft-3-2-2
-closed: 2026-12-27
-closed_by: conductor
+epic: gravity-gun-2-2
 ---
 
-# fleet-task: do not print existing scenario titles in a contract writer's brief
+# fleet-task: do not print writer A's scenario names in writer B's brief
 
-The brief for contract B listed 20 scenario titles 'already in the contract for these' before this copy existed, apparently from writer A's copy. That undermines the two independent writers in planning/test-plan.md.
-
-## Resolution
-
-### 2026-12-28T03:15:22Z · @conductor
-
-Fixed in scripts/fleet/brief.py: a contract's writer gets the contract format and sees the outline only.
+The brief for this contract_b ticket listed all 23 scenario names from the other writer, which weakens the two independent readings. It also left out the contract format (make contract-check SCHEMA=1).

@@ -60,6 +60,8 @@ your model with its role's thinking level.
 
 # The issue tracker
 The only commands you need (`issuectl` keeps its own help: run `issuectl <command> --help` only when one of these fails):
+- **In a git worktree** every `issuectl` here is `issuectl --root <main checkout> ...` (the first line of `git worktree list`): plain `issuectl` reads and writes the worktree's own stale copy of `issues/`. The make targets already do this.
+- A ticket's brief, to read yourself: `scripts/fleet/python.sh` prints the Python to run `scripts/fleet/brief.py <bead> --role <role>` with. Never `make fleet-task`: it takes the ticket, and the hooks then treat you as that role.
 - See: `make fleet-context MOD=<id>`, `issuectl show <slug>`, `issuectl ls --epic <slug> --all` (a mod's tasks), `issuectl ls "label:horizon" --all` (engine gaps).
 - Work: `issuectl update <slug> --status in-progress`; `issuectl close <slug> --as conductor` (`done`, or `fixed` for a bug); `issuectl note <slug> --as conductor --message "<text>"`.
 - A finding: `issuectl create --type bug --title "<title>" --epic <mod slug> -l step:<n> --body-file <file>` (an engine gap also `-l horizon`).
@@ -85,9 +87,16 @@ The only commands you need (`issuectl` keeps its own help: run `issuectl <comman
   or compact (Claude Code: `/compact`; agy and others: their clear command) and
   carry on with `make fleet-resume MOD=<id>` (the session-start context gives it
   to you). Never ask the human to restart you.
-- While subagents or the dispatcher work, end your turn: the stop hook waits.
-  Do not send status messages, read files or set timers to pass the time. A
-  long command (`make e2e-mod` takes 20-40 min) runs in the background.
+- While subagents, the dispatcher, a build or a test run work, do any other step
+  whose inputs are ready; when there is none, end your turn. In Claude Code the
+  end of a background command or subagent wakes you, and the stop hook lets you
+  go while one runs; elsewhere the stop hook waits for you.
+  Do not send status messages, read files or set timers to pass the time.
+- To be woken when something is done, give it a background command of its own:
+  the build one, each test run you want to act on early one. A loop that greps a
+  log (`until grep ...; sleep`) wakes you no sooner, and while it runs you see no
+  message from the user or another session. A chain of build and tests in one
+  command is fine when you only need the end of it.
 - Everyone may read the Java (`make java-outline`/`java-show`, never whole
   classes), after the spec. Each block's facts come from its own contract file,
   which its porting agent writes from the Java and the parity-critic checks.

@@ -89,10 +89,8 @@ impl Accumulator {
         let mut applies = false;
         for &(effect, level) in &augment.effects {
             match effect {
-                Effect::MachineSpeed => self.install_speed(level)?,
-                Effect::AutoOutput => self.flags.auto_output = true,
-                Effect::ReconfigSides => self.flags.reconfig_sides = true,
-                Effect::RedstoneControl => self.flags.redstone_control = true,
+                Effect::MachineSpeed => self.check_speed(level)?,
+                Effect::AutoOutput | Effect::ReconfigSides | Effect::RedstoneControl => {}
                 _ => continue,
             }
             applies = true;
@@ -101,6 +99,7 @@ impl Accumulator {
             return Err(AugmentError::NoEffect);
         }
         self.augments.push(augment);
+        self.recompute();
         Ok(())
     }
 
@@ -171,7 +170,7 @@ impl Accumulator {
     }
 
     /// Machine speed augment: `processMod` for levels 1..=3, in order and at most the tier.
-    pub fn install_speed(&mut self, level: u8) -> Result<(), AugmentError> {
+    fn check_speed(&self, level: u8) -> Result<(), AugmentError> {
         if level == 0 || level > MAX_AUGMENT_LEVEL {
             return Err(AugmentError::NoEffect);
         }
@@ -184,9 +183,42 @@ impl Accumulator {
         if level != self.speed_level + 1 {
             return Err(AugmentError::ChainBroken);
         }
-        self.speed_level = level;
-        self.process_mod = self.process_mod.max(SPEED_PROCESS_MOD[usize::from(level)]);
         Ok(())
+    }
+
+    /// Takes out the last installed augment (so a level chain never breaks) and recomputes the
+    /// rest. None when there is none.
+    pub fn remove_last_augment(&mut self) -> Option<Augment> {
+        let removed = self.augments.pop()?;
+        self.recompute();
+        Some(removed)
+    }
+
+    /// Every effect from the base values and the installed augments; install and removal both end
+    /// here, so they never differ.
+    fn recompute(&mut self) {
+        self.speed_level = 0;
+        self.process_mod = 1;
+        self.flags = Flags::default();
+        for augment in &self.augments {
+            for &(effect, level) in &augment.effects {
+                if level == 0 {
+                    continue;
+                }
+                let level = level.min(MAX_AUGMENT_LEVEL);
+                match effect {
+                    Effect::MachineSpeed => {
+                        self.speed_level = self.speed_level.max(level);
+                        self.process_mod =
+                            self.process_mod.max(SPEED_PROCESS_MOD[usize::from(level)]);
+                    }
+                    Effect::AutoOutput => self.flags.auto_output = true,
+                    Effect::ReconfigSides => self.flags.reconfig_sides = true,
+                    Effect::RedstoneControl => self.flags.redstone_control = true,
+                    _ => {}
+                }
+            }
+        }
     }
 
     /// One server tick. `time_check` is the original's `timeCheck`: the only moment the tank fills.

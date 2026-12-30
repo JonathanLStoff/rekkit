@@ -1,20 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: bug
-status: fixed
+status: open
 priority: normal
-epic: thaumcraft-3-2-2
-closed: 2026-12-27
-closed_by: conductor
+epic: gravity-gun-2-2
 ---
 
-# fleet-task shows a contract B writer the other copy's fields and scenario titles
+# fleet-task shows a contract_b writer the other contract's scenario names
 
-The brief of thaumcraft-3-warded-2 printed shape, faces, notes and 14 scenario titles from the contract for warded_jar and brain_in_a_jar, although the ticket forbids reading the other copy. For a contract_b ticket the section should show the outline entry only, or the two writers are not independent.
-
-## Resolution
-
-### 2026-12-28T03:15:23Z · @conductor
-
-Fixed in scripts/fleet/brief.py: a contract's writer gets the contract format and sees the outline only.
+The brief for gravity-gun-contract-2 listed '5 scenario(s) already in the contract for these' with their titles. The two writers are meant to work without seeing each other's work.

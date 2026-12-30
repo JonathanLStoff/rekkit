@@ -1,20 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: bug
-status: fixed
+status: open
 priority: normal
-epic: thaumcraft-3-2-2
-closed: 2026-12-27
-closed_by: conductor
+epic: gravity-gun-2-2
 ---
 
-# fleet-task: include the contract format in the test-smith brief
+# fleet-task: include the contract format in contract_b briefs
 
-The role file says the brief has the contract format when the ticket writes one, but this brief had only the Java and spec text. Its Java also left out ItemWandLightning, ItemWandFrost, ItemWandBasic and EntityFrostShard, which cost extra turns.
-
-## Resolution
-
-### 2026-12-28T03:15:22Z · @conductor
-
-Fixed in scripts/fleet/brief.py: a contract's writer gets the contract format and sees the outline only.
+The brief of gravity-gun-contract-6 had no contract format or scenario step list, so the writer had to fetch them (contract-check SCHEMA=1, harness.md, test-plan.md).

@@ -1,12 +1,12 @@
 ---
 created: 2026-12-28
 updated: 2026-12-28
-type: feature
+type: bug
 status: open
 priority: normal
-epic: thaumcraft-3-3-2
+epic: soul-shards-3-2
 ---
 
 # horizon: menu_quick_move cannot empty the clicked slot
 
-After Flow::Cancel, native_quick_move.rs settle writes event.stack back over the slot, and mod_api's ItemStack cannot have a count of 0. The hook's stack should be an Option, or a zero count allowed. The worktable works around it by moving the stack one tick later.
+The hook's stack is a &mut ItemStack whose count cannot be 0 (set_count(0) is refused), and when the hook is handled the engine writes that stack back to the clicked slot (settle in horizon-client native_quick_move.rs), over anything the mod wrote there. A mod that moves a whole stack therefore leaves at least one item behind, a duplicate. The hook needs an Option<ItemStack> or a way to say the slot is empty. The soul forge works around it by moving on its next tick.

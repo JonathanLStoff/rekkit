@@ -1,5 +1,7 @@
 -include .env
 export
+# Every script reads and prints UTF-8, also on a Windows console (cp1252) or into a pipe there.
+PYTHONUTF8 := 1
 
 # The scripts need Python 3.11+ (tomllib); pick the newest one on PATH. Recipes avoid Unix-only
 # shell so they run under cmd.exe too (GNU make on Windows, e.g. `winget install ezwinports.make`).
@@ -27,7 +29,7 @@ COMPLETE ?= 0
 export CURSEFORGE_API_KEY
 
 .PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
-	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find art play horizon-baseline horizon-status horizon-pull pull \
+	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find hook-find hook-show hooks-cargo art play horizon-baseline horizon-status horizon-pull pull \
 	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit registry-bundle
 
 all: tekkit direwolf20 agrarian voltz
@@ -75,6 +77,16 @@ check-mods:
 
 pack-mods:
 	$(PYTHON) scripts/pack_mod.py $(if $(MOD),--mod "$(MOD)",)
+
+# The mod with its hooks/ code, as Horizon builds it and the release zips it: target/package/<id>.
+.PHONY: package-mod original-assets
+package-mod:
+	$(if $(MOD),,$(error Usage: make package-mod MOD=<id>))
+	$(PYTHON) scripts/package_hooks.py "$(MOD)"
+
+original-assets:
+	$(if $(MOD),,$(error Usage: make original-assets MOD=<id>))
+	$(PYTHON) scripts/release_plan.py --mod "$(MOD)" --assets
 
 registry-bundle:
 	$(PYTHON) scripts/registry_bundle.py $(if $(MOD),--mod "$(MOD)",) $(if $(AI),--ai "$(AI)",) $(if $(filter 1,$(FORCE_AI)),--force-ai,) $(if $(SCREENSHOTS),--screenshots "$(SCREENSHOTS)",) $(if $(ICON),--icon "$(ICON)",) $(if $(MC_VERSION),--mc-version "$(MC_VERSION)",) $(ARGS)
@@ -224,7 +236,7 @@ fleet-task:
 	$(PYTHON) scripts/fleet/guard.py task $(BEAD) $(if $(ROLE),--role $(ROLE),)
 
 fleet-inbox:
-	$(PYTHON) scripts/fleet/tracker.py inbox
+	$(PYTHON) scripts/fleet/tracker.py inbox $(MOD)
 
 fleet-features:
 	$(PYTHON) scripts/fleet/tracker.py features $(MOD)
@@ -232,8 +244,8 @@ fleet-features:
 fleet-gaps:
 	$(PYTHON) scripts/fleet/tracker.py gaps $(MOD)
 
-# Every changed mod (and rekkit_core) one patch version ahead of its last commit, in lockstep; more work
-# before a commit stays on that version. The stop gate, fleet-inbox and agent-gate run it too.
+# Every mod (and rekkit_core) changed since main one patch version past main's, in lockstep, once per branch.
+# Run right before the build that ships (native_build.sh --final does): a new version recompiles the mod.
 version-sync:
 	$(PYTHON) scripts/version_sync.py $(if $(MOD),--mod $(MOD),) $(ARGS)
 
@@ -299,6 +311,16 @@ java-show:
 java-find:
 	$(PYTHON) scripts/java_outline.py find "$(DIR)" "$(TEXT)" $(ARGS)
 
+hook-find:
+	$(PYTHON) scripts/hook_find.py find $(TEXT) $(ARGS)
+
+hook-show:
+	$(PYTHON) scripts/hook_find.py show "$(NAME)"
+
+# cargo on a mod's hooks crate; in a worktree against the main checkout's horizon/
+hooks-cargo:
+	$(PYTHON) scripts/hooks_cargo.py "$(MOD)" $(or $(CMD),test)
+
 art:
 	$(PYTHON) scripts/art.py --mod $(MOD) $(ARGS)
 	$(if $(wildcard mods/$(MOD)/art/gui.json),$(PYTHON) scripts/gui_art.py --mod $(MOD) $(ARGS),)
@@ -355,7 +377,11 @@ make test-mods        Run cargo test across all Rust mod crates under ./mods/
 make check-mods [MOD=example_mod]
                       Validate .hmod content and .hnmod native manifests/assets
 make pack-mods [MOD=example_mod]
-                      Package deterministic .hmod and .hnmod release bundles
+                      Package deterministic .hmod (content only) and, for a mod with native/, .hnmod
+make package-mod MOD=<id>
+                      The mod with its hooks/ code in target/package/<id>, which the release publishes
+make original-assets MOD=<id>
+                      List the original textures and sounds a mod still ships (starts nothing)
 make registry-bundle MOD=<id|all> [AI=auto|claude|agy|none] [FORCE_AI=1] [SCREENSHOTS=dir] [ICON=img]
                       Build git-ignored Horizon registry submission bundle in target/registry/<id>/ (no .hmod)
 make e2e-setup [MOD=a,b] [REV=submodule|pinned|latest|<sha>]
@@ -391,7 +417,8 @@ make fleet-task BEAD=<id> ROLE=<role>
                       A role subagent's first command: its whole brief; it reports to target/fleet/inbox/<id>.json
 make fleet-tickets MOD=<id> [CHECK=1] / fleet-tickets SCHEMA=1 / spec-merge MOD=<id>
                       File the spec-writers' tickets (CHECK=1: only validate) / their format / merge the part files
-make fleet-inbox      File every subagent report in the tracker (the conductor)
+make fleet-inbox [MOD=<id>]
+                      File the mod's subagent reports in the tracker (the conductor); in a worktree MOD is its branch's
 make fleet-features MOD=<id> / fleet-gaps MOD=<id> / fleet-status [MOD=<id>]
                       Features from the spec's list / New-assets features from the completeness check / progress
 make board            Regenerate planning/fleet-board.md from issues/
@@ -401,8 +428,12 @@ make java-outline DIR=<decompiled> [GREP=<regex>] [ARGS=--classes|--consts]
                       Classes and members with line ranges (read this, not whole files)
 make java-show DIR=<decompiled> MEMBER=<Class#method|Class:120-180> / java-find DIR=<d> TEXT=<name>
                       One member's source / where a name occurs
+make hook-find TEXT="<words>" / hook-show NAME=<hook or host method>
+                      The engine's hooks and host methods that match / one's declaration, doc and uses in our mods
+make hooks-cargo MOD=<id> [CMD="test"]
+                      cargo on the mod's hooks crate (test, "clippy --all-targets -- -D warnings"), also in a worktree
 make version-sync [MOD=<id>] [ARGS=--check]
-                      Changed mods/core one patch version ahead of their last commit (once; later work bundles in)
+                      Mods/core changed since main one patch version past main's (once per branch, before the build that ships)
 make core-need MOD=<id> TITLE="<what>" [WHY="<why it is shared>"]
                       Shared code the mod needs, filed under rekkit_core (conductor; done in this mod's run)
 make tasks [MOD=<id>] / make watch [MOD=<id>]
@@ -444,6 +475,9 @@ make pull [BRANCH=main]
 make swarm-inf [MOD=<id>] [SWARM_ORCH_MODEL=claude-opus-5-6] [SWARM_AGENT_MODEL=haiku] [REMOTE=auto] [DRY_RUN=1]
                       Continuous Opus 5.6 orchestrator + Haiku subagent swarm (alias: make swam-inf); auto-advances to
                       the next incomplete mod until interrupted or usage limit is hit (tmp/qa/swarm-journal.md)
+make swarm-max [MOD=<id>] [MODS="a b c"] [WORKMAX_MODS=3] [REMOTE=auto] [DRY_RUN=1]
+                      3-tier concurrent swarm: 1 Fable 5.2 high orchestrator -> 3 Opus high workers -> up to 2 Sonnet
+                      high leaves each, running 3 mods concurrently in a shared-time non-blocking pool
 make qa-affected MOD=<id> BINS=<dir> [BASE=HEAD]
                       Run only contract scenarios affected by current git changes (drawn mode: real mouse + photo checks)
 make qa-suite MOD=<id> BINS=<dir> [PREFIX=suite] [JOBS=3]
@@ -456,6 +490,9 @@ make assets-agy-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
                       Same continuous asset-replacement loop powered by agy (scripts/fleet/agy.py)
 make workit [MOD=<id>] [ASSET_TOOL=claude|agy] [DRY_RUN=1]
                       Full contributor pipeline: env check -> make swam-inf -> make rename-mod -> make assets-inf
+make workmax [MOD=<id>] [MODS="a b c"] [WORKMAX_MODS=3] [ASSET_TOOL=claude|agy] [DRY_RUN=1]
+                      Max-speed 3-mod pipeline: Fable 5.2 high orchestrator -> 3x Opus high workers -> up to 2x Sonnet
+                      high leaves each, with inline rename/assets/screenshots and Opus+Sonnet between-pass drain
 CURSEFORGE_API_KEY is optional for Agrarian Skies 2: without a working key it falls back
                       to the public CurseForge download of pack 2.0.6 (file 3016703).
 endef
@@ -474,9 +511,27 @@ SWARM_MAX_SUBAGENTS   ?= 4
 SWARM_MAX_COMPACTIONS ?= 2
 SWARM_MAX_TURNS       ?= 120
 SWARM_PASSES          ?= $(OVERNIGHT_PASSES)
+WORKMAX_ORCH_MODEL           ?= claude-fable-5-2
+WORKMAX_WORKER_MODEL         ?= opus
+WORKMAX_LEAF_MODEL           ?= sonnet
+WORKMAX_EFFORT               ?= high
+WORKMAX_WORKER_EFFORT        ?= medium
+WORKMAX_LEAF_EFFORT          ?= low
+WORKMAX_MAX_WORKERS          ?= 5
+WORKMAX_MAX_LEAVES           ?= 3
+WORKMAX_MODS                 ?= 5
+WORKMAX_IDLE_SEC             ?= 300
+WORKMAX_MAX_COMPACTIONS      ?= $(SWARM_MAX_COMPACTIONS)
+WORKMAX_MAX_TURNS            ?= $(SWARM_MAX_TURNS)
+WORKMAX_MAX_MINUTES          ?= 120
+WORKMAX_PASSES               ?= $(SWARM_PASSES)
+WORKMAX_ASSETS_ORCH_MODEL    ?= claude-opus-5-6
+WORKMAX_ASSETS_AGENT_MODEL   ?= sonnet
+WORKMAX_ASSETS_EFFORT        ?= high
+WORKMAX_ASSETS_MAX_SUBAGENTS ?= 3
 DRY_RUN               ?= 0
 
-.PHONY: overnight overnight-inf swarm-inf swam-inf qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit
+.PHONY: overnight overnight-inf swarm-inf swam-inf swarm-max qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit workmax workmax-turbo workmax-turbo-stop workmax-rescue
 overnight:
 	@scripts/qa/run-overnight.sh \
 		--stop-hour $(STOP_HOUR) --stop-minute $(STOP_MINUTE) \
@@ -509,6 +564,29 @@ swarm-inf:
 		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
 
 swam-inf: swarm-inf
+
+swarm-max:
+	@bash scripts/qa/run-swarm.sh \
+		--until-limit \
+		--topology workmax \
+		--max-passes $(WORKMAX_PASSES) --idle-seconds $(WORKMAX_IDLE_SEC) \
+		--orch-model "$(WORKMAX_ORCH_MODEL)" \
+		--worker-model "$(WORKMAX_WORKER_MODEL)" \
+		--leaf-model "$(WORKMAX_LEAF_MODEL)" \
+		--effort "$(WORKMAX_EFFORT)" \
+		--worker-effort "$(WORKMAX_WORKER_EFFORT)" \
+		--leaf-effort "$(WORKMAX_LEAF_EFFORT)" \
+		--max-workers "$(WORKMAX_MAX_WORKERS)" \
+		--max-leaves "$(WORKMAX_MAX_LEAVES)" \
+		--concurrent-mods "$(WORKMAX_MODS)" \
+		--max-compactions "$(WORKMAX_MAX_COMPACTIONS)" \
+		--max-turns "$(WORKMAX_MAX_TURNS)" \
+		--max-minutes "$(WORKMAX_MAX_MINUTES)" \
+		--asset-tool "$(ASSET_TOOL)" \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(MODS),--mods "$(MODS)",) \
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,)) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
 
 BINS   ?=
 BASE   ?= HEAD
@@ -548,6 +626,42 @@ workit:
 		--asset-tool "$(ASSET_TOOL)" \
 		$(if $(MOD),--mod "$(MOD)",) \
 		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
+
+workmax:
+	@bash scripts/qa/run-workit.sh \
+		--mode workmax \
+		--asset-tool "$(ASSET_TOOL)" \
+		--orch-model "$(WORKMAX_ORCH_MODEL)" \
+		--worker-model "$(WORKMAX_WORKER_MODEL)" \
+		--leaf-model "$(WORKMAX_LEAF_MODEL)" \
+		--effort "$(WORKMAX_EFFORT)" \
+		--worker-effort "$(WORKMAX_WORKER_EFFORT)" \
+		--leaf-effort "$(WORKMAX_LEAF_EFFORT)" \
+		--max-workers "$(WORKMAX_MAX_WORKERS)" \
+		--max-leaves "$(WORKMAX_MAX_LEAVES)" \
+		--concurrent-mods "$(WORKMAX_MODS)" \
+		--idle-seconds "$(WORKMAX_IDLE_SEC)" \
+		--max-compactions "$(WORKMAX_MAX_COMPACTIONS)" \
+		--max-turns "$(WORKMAX_MAX_TURNS)" \
+		--max-minutes "$(WORKMAX_MAX_MINUTES)" \
+		--assets-orch-model "$(WORKMAX_ASSETS_ORCH_MODEL)" \
+		--assets-agent-model "$(WORKMAX_ASSETS_AGENT_MODEL)" \
+		--assets-effort "$(WORKMAX_ASSETS_EFFORT)" \
+		--assets-subagent-effort "$(WORKMAX_ASSETS_EFFORT)" \
+		--assets-max-subagents "$(WORKMAX_ASSETS_MAX_SUBAGENTS)" \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(MODS),--mods "$(MODS)",) \
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,)) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
+
+workmax-turbo:
+	@pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/qa/start-turbo.ps1 $(if $(filter 1 true yes,$(DRY_RUN)),-DryRun,)
+
+workmax-turbo-stop:
+	@pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/qa/stop-turbo.ps1
+
+workmax-rescue:
+	@$(PYTHON) scripts/qa/worktree_sync.py rescue --path X:/rekkit-workmax-b --main .
 
 help:
 	$(info $(HELP))

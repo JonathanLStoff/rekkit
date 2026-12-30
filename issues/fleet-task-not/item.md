@@ -1,20 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: bug
-status: fixed
+status: open
 priority: normal
-epic: thaumcraft-3-2-2
-closed: 2026-12-27
-closed_by: conductor
+epic: gravity-gun-2-2
 ---
 
-# fleet-task: do not show writer B the other writer's scenario titles
+# fleet-task: do not show a contract_b writer the first writer's scenario titles
 
-The brief lists the scenarios already in the contract, with numbers in their titles, so the second writer is not fully independent.
-
-## Resolution
-
-### 2026-12-28T03:15:22Z · @conductor
-
-Fixed in scripts/fleet/brief.py: a contract's writer gets the contract format and sees the outline only.
+The brief of gravity-gun-contract-6 lists '16 scenario(s) already in the contract for these' with their titles, which come from the other writer's folder. That weakens the two-writer check.

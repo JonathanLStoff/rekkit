@@ -1,20 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: bug
-status: fixed
+status: open
 priority: normal
-epic: thaumcraft-3-2-2
-closed: 2026-12-27
-closed_by: conductor
+epic: gravity-gun-2-2
 ---
 
-# fleet-task: print the contract format in briefs whose contract files are under contract_b
+# fleet-task: print the contract format in the brief of a contract_b ticket
 
-This brief said to work from it alone but held neither the contract format nor the scenario steps, so they had to be read from contract-check SCHEMA=1 and planning/harness.md.
-
-## Resolution
-
-### 2026-12-28T03:15:22Z · @conductor
-
-Fixed in scripts/fleet/brief.py: a contract's writer gets the contract format and sees the outline only.
+The role file says the brief has the contract format when the ticket writes one; this one had none, so it had to be pieced together from planning/harness.md and neighbouring files.

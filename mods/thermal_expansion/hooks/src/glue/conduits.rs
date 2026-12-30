@@ -9,11 +9,11 @@ use std::sync::Mutex;
 use mod_api::*;
 use rekkit_core::fluid::FluidStack;
 use rekkit_core::grid::BlockPos as GridPos;
-use rekkit_core::materials::is_wrench;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::conduit::{FLUID_CONDUIT, FluidConduit, fluid_neighbor};
 use rekkit_hooks::rf::{RF, RfReceiver, RfStore, receiver};
 use rekkit_hooks::{Entity, Game, game};
+use thermal::carried::viscosity_of;
 use thermal::conduit::{
     ConduitKind, EnergyGrid, Joint, LiquidGrid, SideState, components, divide_by_conduits,
 };
@@ -161,19 +161,37 @@ fn machine(game: &mut Game<'_>, pos: [i32; 3], dir: Side, kind: ConduitKind) -> 
         ConduitKind::Liquid => {
             let at = beside(pos, dir);
             let face = game::face(dir.opposite());
+            // The handler, not a trial drain: an empty tank gives nothing and still connects.
             fluid_neighbor(game, pos, dir).is_some()
-                || game.drain_fluid(at, face, 1, false).is_some()
+                || game
+                    .level
+                    .capability(game.host, &FLUIDS, at, Some(face))
+                    .is_some()
         }
     }
 }
 
-/// Works out the sides from the blocks around: a same-kind conduit joins, a machine is a machine,
-/// and a side the wrench linked to air stays linked.
-fn look(game: &mut Game<'_>, pos: [i32; 3], kind: ConduitKind, joint: &mut Joint) {
+/// Works out the sides from the blocks around: a same-kind conduit joins unless it holds another
+/// liquid, a machine is a machine, and a side the wrench linked to air stays linked.
+fn look(
+    game: &mut Game<'_>,
+    pos: [i32; 3],
+    kind: ConduitKind,
+    liquid: Option<&FluidStack>,
+    joint: &mut Joint,
+) {
     joint.kind = kind;
     for dir in Side::ALL {
         let next = match kind_of(&game.native_block(beside(pos, dir))) {
-            Some(other) if other == kind => SideState::Linked,
+            Some(other) if other == kind => {
+                let theirs = game
+                    .native_with_mod_block_entity(beside(pos, dir), |e| load(&e.nbt, kind).liquid)
+                    .flatten();
+                match (liquid, theirs) {
+                    (Some(a), Some(b)) if a.fluid_id != b.fluid_id => SideState::Closed,
+                    _ => SideState::Linked,
+                }
+            }
             Some(_) => SideState::Closed,
             None if machine(game, pos, dir, kind) => SideState::Machine,
             None if joint.side(dir) == SideState::Linked => SideState::Linked,
@@ -210,10 +228,10 @@ fn liquid_grid(members: &[([i32; 3], State)]) -> Option<LiquidGrid> {
         .map(|(_, s)| s.liquid.as_ref().map_or(0, |f| u64::from(f.amount_mb)))
         .sum();
     if let (Some(id), 1..) = (ids.first(), total) {
-        grid.tank.contents = Some(FluidStack::new(
-            (*id).to_owned(),
-            u32::try_from(total).unwrap_or(u32::MAX),
-        ));
+        let held = FluidStack::new((*id).to_owned(), u32::try_from(total).unwrap_or(u32::MAX));
+        grid.fill(held.clone(), viscosity_of(id), false);
+        // `fill` stops at capacity; a grid that shrank keeps all it held.
+        grid.tank.contents = Some(held);
     }
     Some(grid)
 }
@@ -310,9 +328,10 @@ fn liquid_step(game: &mut Game<'_>, site: &mut Site<'_>, members: &[([i32; 3], S
             let Some((id, mb)) = game.drain_fluid(at, face, limit, false) else {
                 continue;
             };
-            let accepted = grid.fill(FluidStack::new(id.clone(), mb), 0, true);
+            let viscosity = viscosity_of(&id);
+            let accepted = grid.fill(FluidStack::new(id.clone(), mb), viscosity, true);
             if accepted > 0 && game.drain_fluid(at, face, accepted, true).is_some() {
-                grid.fill(FluidStack::new(id, accepted), 0, false);
+                grid.fill(FluidStack::new(id, accepted), viscosity, false);
             }
         }
     }
@@ -338,7 +357,11 @@ fn liquid_step(game: &mut Game<'_>, site: &mut Site<'_>, members: &[([i32; 3], S
             }
             let took = game.fill_fluid(at, face, &id, out, true);
             if took < out {
-                grid.fill(FluidStack::new(id.clone(), out - took), 0, false);
+                grid.fill(
+                    FluidStack::new(id.clone(), out - took),
+                    viscosity_of(&id),
+                    false,
+                );
             }
         }
     }
@@ -425,7 +448,7 @@ impl BlockPart for ConduitBlock {
         let held = event.click.stack?;
         let mut game = Game::new(host)?.with_player(event.click.player, Some(held));
         let id = game.item_id(held.item());
-        if game.is_sneaking() || !is_wrench(&id) {
+        if game.is_sneaking() || !super::tools::wrenches(&id) {
             return None;
         }
         let me = event.click.pos;
@@ -434,7 +457,9 @@ impl BlockPart for ConduitBlock {
             .find(|&side| game::face(side).normal() == event.click.hit.face)?;
         let kind = self.0;
         let mut state = game.native_with_mod_block_entity(me, |other| load(&other.nbt, kind))?;
-        if state.joint.side(hit) == SideState::Closed {
+        // Only a side with the same conduit beside it can be joined again; `look` closes any other.
+        let beside = kind_of(&game.native_block(beside(me, hit))) == Some(kind);
+        if beside && state.joint.side(hit) == SideState::Closed {
             state.joint.cycle_side(hit);
         } else if state.joint.is_node() {
             state.joint.toggle_mode();
@@ -464,7 +489,7 @@ impl BlockEntityPart for ConduitBlock {
         let kind = self.0;
         let mut entity = Entity::new(event.entity.id().to_string(), (*event.entity).clone());
         let mut state = load(&entity.nbt, kind);
-        look(&mut game, me, kind, &mut state.joint);
+        look(&mut game, me, kind, state.liquid.as_ref(), &mut state.joint);
         take_spilt(game.game_time(), kind, me, &mut state);
         for dir in Side::ALL {
             let shown = if state.joint.side(dir) == SideState::Closed {
@@ -575,7 +600,8 @@ impl FluidConduit for LiquidPort {
         if grid.tank.fluid_id().is_some_and(|held| held != fluid_id) {
             return 0;
         }
-        let accepted = grid.fill(FluidStack::new(fluid_id.to_owned(), amount_mb), 0, false);
+        let fluid = FluidStack::new(fluid_id.to_owned(), amount_mb);
+        let accepted = grid.fill(fluid, viscosity_of(fluid_id), false);
         if accepted > 0 {
             store_liquid(&mut game, &mut site, &members, &grid);
         }

@@ -25,7 +25,10 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atlas_sprites  # noqa: E402
+import checkout  # noqa: E402
 import contract_check  # noqa: E402
+import package_hooks  # noqa: E402
 
 import os, sys
 _ROOT = Path(__file__).resolve().parents[1]
@@ -96,14 +99,24 @@ BLOCK_PROP_NAMES = {
     "render_shape": {"MODEL", "ENTITYBLOCK_ANIMATED", "INVISIBLE"},
     "push_reaction": {"PUSH_PULL", "PUSH", "POPPED", "IMMOVEABLE", "IGNORE_ENTITY"},
 }
+# Vanilla's NoteBlockInstrument constants, as Horizon's content.rs names them.
+NOTE_INSTRUMENTS = set((
+    "HARP BASEDRUM SNARE HAT BASS FLUTE BELL GUITAR CHIME XYLOPHONE IRON_XYLOPHONE "
+    "COW_BELL DIDGERIDOO BIT BANJO PLING TRUMPET TRUMPET_EXPOSED TRUMPET_OXIDIZED "
+    "TRUMPET_WEATHERED ZOMBIE SKELETON CREEPER DRAGON WITHER_SKELETON PIGLIN CUSTOM_HEAD "
+).split())
 ITEM_FILE_KEYS = {"template", "max_stack_size", "rarity", "crafting_remainder", "components"}
+RESOURCE_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
+ENTITY_TYPE_KEYS = {"template", "shadow_radius", "shadow_strength", "item", "damage", "attributes",
+                    "passenger_attachments", "sounds", "width", "height", "allowed_in_peaceful", "baby",
+                    "experience_multiplier"}
 MOB_EFFECT_KEYS = {"category", "color"}
-CREATIVE_TAB_KEYS = {"title", "icon", "items"}
+CREATIVE_TAB_KEYS = {"title", "icon", "items", "before", "after"}
 # Content mods' own creative tabs (data/<id>/horizon/creative_tab/) arrived in this Horizon commit.
 CREATIVE_TABS_SINCE = "74ff545e60fbda2377255effa9c52fc0c346ec5d"
 # Mods' own entity types (data/<id>/horizon/entity_type/) are documented since this one.
 ENTITY_TYPES_SINCE = "6a4d572e4eefe030dd6703eaae4367ded7d084e6"
-HORIZON_GIT = Path(__file__).resolve().parents[1] / "horizon"
+HORIZON_GIT = checkout.shared("horizon")
 EFFECT_CATEGORIES = {"beneficial", "harmful", "neutral"}
 RARITIES = {"common", "uncommon", "rare", "epic"}
 ITEM_ID_RE = re.compile(r"^[a-z0-9_.-]+:[a-z0-9_./-]+$")
@@ -194,6 +207,8 @@ def validate_block_json(rel_path: str, data: dict) -> bool:
     if "sounds" in props and not is_vanilla_block(props["sounds"]):
         raise ValidationError(f"{rel_path}: sounds {props['sounds']!r} is not a vanilla block (the block whose sounds it "
                               "has, such as minecraft:oak_planks, not a material); the game refuses the whole mod")
+    if "instrument" in props and props["instrument"] not in NOTE_INSTRUMENTS:
+        raise ValidationError(f"{rel_path}: instrument must be a NoteBlockInstrument name (BASEDRUM), not {props['instrument']!r}")
     has_item = bool(data.get("item", True))
     components = data.get("components", {})
     if components and not has_item:
@@ -249,32 +264,41 @@ def horizon_has(commit: str, pin: str | None) -> bool | None:
         return None
     target = pin or "HEAD"
     r = subprocess.run(["git", "merge-base", "--is-ancestor", commit, target], cwd=HORIZON_GIT, capture_output=True)
+    if r.returncode == 1:  # a shallow clone's history is cut off: "not an ancestor" there is not known, not false
+        shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=HORIZON_GIT,
+                                 capture_output=True, text=True)
+        if shallow.stdout.strip() == "true":
+            return None
     return {0: True, 1: False}.get(r.returncode)
 
 
-def _creative_tab_id(entry: object) -> str | None:
-    """The item id of a tab entry, plain or a stack {id, components} (Horizon's CreativeTabIconFile), else None."""
-    if isinstance(entry, dict):
-        if set(entry) - {"id", "components"} or not isinstance(entry.get("components", {}), dict):
-            return None
-        entry = entry.get("id")
-    return entry if isinstance(entry, str) and ITEM_ID_RE.match(entry) else None
-
-
 def validate_creative_tab_json(rel_path: str, data: dict) -> list[str]:
-    """A creative tab as Horizon reads it: title, icon and items, nothing else. Returns its items."""
+    """A creative tab as Horizon reads it (CreativeTabFile in horizon-mod-package/src/content.rs): title, icon
+    and items, each an item id or a stack `{"id", "components"}`, and before/after. Returns its items' ids."""
     unknown = set(data.keys()) - CREATIVE_TAB_KEYS
     if unknown:
-        raise ValidationError(f"{rel_path}: unknown keys {sorted(unknown)} (a tab has title, icon, items)")
+        raise ValidationError(f"{rel_path}: unknown keys {sorted(unknown)} (a tab has title, icon, items, before, after)")
     if not isinstance(data.get("title"), str) or not data["title"]:
         raise ValidationError(f"{rel_path}: title must be text or a lang key")
     items = data.get("items")
-    if _creative_tab_id(data.get("icon")) is None:
+    if not tab_stack_ok(data.get("icon")):
         raise ValidationError(f"{rel_path}: icon must be an item id (namespace:path) or {{id, components}}")
-    if not isinstance(items, list) or not items or any(_creative_tab_id(i) is None for i in items):
-        raise ValidationError(f"{rel_path}: items must be a non-empty list of item ids (namespace:path) "
-                              "or {id, components}")
-    return [_creative_tab_id(i) for i in items]
+    if not isinstance(items, list) or not items or not all(map(tab_stack_ok, items)):
+        raise ValidationError(f"{rel_path}: items must be a non-empty list of item ids (namespace:path) or "
+                              "{id, components}")
+    for field in ("before", "after"):
+        anchor = data.get(field)
+        if anchor is not None and (not isinstance(anchor, str) or not ITEM_ID_RE.match(anchor)
+                                   or anchor.startswith("minecraft:")):
+            raise ValidationError(f"{rel_path}: {field} must name a custom tab (namespace:path)")
+    return [contract_check.tab_item(i) for i in items]
+
+
+def tab_stack_ok(entry: object) -> bool:
+    if isinstance(entry, dict):
+        return (set(entry) <= {"id", "components"} and isinstance(entry.get("id"), str)
+                and bool(ITEM_ID_RE.match(entry["id"])) and isinstance(entry.get("components", {}), dict))
+    return isinstance(entry, str) and bool(ITEM_ID_RE.match(entry))
 
 
 def validate_mob_effect_json(rel_path: str, data: dict) -> None:
@@ -287,6 +311,21 @@ def validate_mob_effect_json(rel_path: str, data: dict) -> None:
     color = data.get("color")
     if not isinstance(color, int) or isinstance(color, bool) or not (0 <= color <= 0xFF_FFFF):
         raise ValidationError(f"{rel_path}: color must be 0..=16777215 (0xFFFFFF)")
+
+
+def validate_entity_type_json(rel_path: str, data: dict) -> None:
+    """The rules of Horizon's reader (horizon-mod-package, content/entity_type.rs), so a typo fails here."""
+    unknown = set(data) - ENTITY_TYPE_KEYS
+    if unknown:
+        raise ValidationError(f"{rel_path}: unknown keys {sorted(unknown)}")
+    if not isinstance(data.get("template"), str) or not RESOURCE_ID.fullmatch(data["template"]):
+        raise ValidationError(f"{rel_path}: \"template\" names the vanilla entity it is made from")
+    if ("width" in data) != ("height" in data):
+        raise ValidationError(f"{rel_path}: width and height are given together")
+    attributes = data.get("attributes", {})
+    if not isinstance(attributes, dict) or any(
+            not RESOURCE_ID.fullmatch(k) or type(v) not in (int, float) for k, v in attributes.items()):
+        raise ValidationError(f"{rel_path}: attributes maps attribute ids to numbers")
 
 
 def validate_content_dir(mod_id: str, content_dir: Path,
@@ -351,11 +390,11 @@ def validate_content_dir(mod_id: str, content_dir: Path,
     for rel, raw in files:
         parts = rel.split("/", 2)
         top, ns, rest = parts[0], parts[1], parts[2]
-        # As horizon-mod-package: a mod adds to the shared tags and to vanilla's atlases, nothing else of vanilla's.
-        allowed = ((ns in owned_ns) or (top == "data" and ns in ("minecraft", "c") and rest.startswith("tags/"))
-                   or (top == "assets" and ns == "minecraft" and rest.startswith("atlases/")))
+        allowed = (ns in owned_ns) or (top == "data" and ns in ("minecraft", "c") and rest.startswith("tags/"))
+        # Horizon appends a mod's atlas sources to vanilla's own (docs/modding, content-mods.md).
+        allowed = allowed or (top == "assets" and ns == "minecraft" and re.fullmatch(r"atlases/[a-z0-9_]+\.json", rest))
         if not allowed:
-            raise ValidationError(f"{rel}: file outside owned namespaces {sorted(owned_ns)} and shared tags")
+            raise ValidationError(f"{rel}: file outside owned namespaces {sorted(owned_ns)}, shared tags and minecraft's atlases")
         if ns != mod_id and top == "data" and rest.startswith("horizon/"):
             raise ValidationError(f"{rel}: blocks/items/mob_effects must be declared under data/{mod_id}/horizon/")
         if ns == mod_id and top == "data" and rest.startswith("horizon/"):
@@ -386,13 +425,17 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                 effect_id = f"{mod_id}:{name}"
                 validate_mob_effect_json(rel, json.loads(raw.decode("utf-8")))
                 declared_effects.add(effect_id)
+            elif sub.startswith("entity_type/") and sub.endswith(".json"):
+                if "/" in sub.removeprefix("entity_type/"):
+                    raise ValidationError(f"{rel}: nested entity types are not allowed")
+                validate_entity_type_json(rel, json.loads(raw.decode("utf-8")))
             elif sub.startswith("creative_tab/") and sub.endswith(".json"):
                 if "/" in sub.removeprefix("creative_tab/"):
                     raise ValidationError(f"{rel}: nested creative tabs are not allowed")
                 if horizon_has(CREATIVE_TABS_SINCE, horizon_pin) is False:
                     raise ValidationError(
                         f"{rel}: content mods' creative tabs need Horizon {CREATIVE_TABS_SINCE[:9]} (2026-10-30) or "
-                        f"later; this mod pins {horizon_pin[:12]}. Repin native/horizon-native.json and the mixin "
+                        f"later; this mod builds against {(horizon_pin or 'the checked-out horizon/')[:24]}. Repin native/horizon-native.json and the mixin "
                         "bundle's horizon_revision to a newer Horizon.")
                 for item in validate_creative_tab_json(rel, json.loads(raw.decode("utf-8"))):
                     tab_items.append((rel, item))
@@ -426,7 +469,7 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                         declared_ids.add(fluid.get("bucket_item", f"{fluid_id}_bucket"))
             else:
                 raise ValidationError(f"{rel}: data/{mod_id}/horizon/ holds block/, item/, mob_effect/, "
-                                      "creative_tab/, entity_type/, menu/ and fluid/*.json only")
+                                      "entity_type/, creative_tab/, menu/ and fluid/*.json only")
 
     for rel, item in tab_items:
         # Horizon silently leaves out items nobody registers: a typo would just vanish from the tab.
@@ -523,6 +566,66 @@ def validate_native_dir(
     return manifest_bytes, manifest, bundle_files
 
 
+def validate_crates(mod_dir: Path) -> None:
+    """Refuse a dependency the game's build of the mod would not have: cargo finds it here, the launcher does not."""
+    hooks = mod_dir / "hooks" / "Cargo.toml"
+    ours = {"mod_api", "rekkit_hooks", "rekkit_core"}  # and the mod's own crate, whatever its name there
+    for name, spec in tomllib.loads(hooks.read_text(encoding="utf-8")).get("dependencies", {}).items():
+        if isinstance(spec, dict) and "path" in spec and name not in ours and spec["path"] != "..":
+            raise ValidationError(f"{hooks}: {name}: a package carries no other local crate than "
+                                  f"{', '.join(sorted(ours))} and the mod's own")
+    if not (HORIZON_GIT / ".git").exists():
+        return  # the game's list of crates is in its Cargo.lock
+    pin = package_hooks.pins(package_hooks.load_lock("HEAD"))
+    try:
+        package_hooks.own_crates(mod_dir / "Cargo.toml", pin, package_hooks.KNOWN)
+        package_hooks.own_crates(hooks, pin, package_hooks.KNOWN + package_hooks.SHARED)
+    except SystemExit as exc:
+        raise ValidationError(str(exc)) from None
+
+
+def validate_registrations(mod_dir: Path) -> None:
+    """What a content file needs the hooks to register too. A recipe `type` of the mod's own without its serializer:
+    the game skips the file. A living entity type without declared attributes: the game logs an error each tick. Log lines
+    without the logger that brings them to the game's log: nobody sees them."""
+    mod_id = mod_dir.name
+    hooks = "\n".join(p.read_text(encoding="utf-8") for p in sorted((mod_dir / "hooks" / "src").rglob("*.rs")))
+    code = hooks + "\n".join(p.read_text(encoding="utf-8") for p in sorted((mod_dir / "src").rglob("*.rs")))
+    data = mod_dir / "content" / "data"
+    for path in sorted(data.glob("*/recipe/**/*.json")):
+        recipe = json.loads(path.read_text(encoding="utf-8"))
+        kind = recipe.get("type") if isinstance(recipe, dict) else None
+        if not isinstance(kind, str) or not kind.startswith(f"{mod_id}:"):
+            continue
+        if "recipe_serializer" not in hooks or f'"{kind}"' not in code:
+            raise ValidationError(
+                f"{path}: the hooks register no recipe serializer {kind}, so the game skips this file: in `register`, "
+                f"r.register_recipe_type(\"{kind}\") and r.register_raw_recipe_serializer(\"{kind}\", \"{kind}\")")
+    if re.search(r"\blog::(?:error|warn|info)!", code) and not (
+            "logging::register(" in hooks and "logging::write_down(" in hooks):
+        print(f"[WARN] {mod_dir.name}: its log lines, errors too, never reach the game's log: its hooks do not call "
+              "rekkit_hooks::logging::register() and logging::write_down(host) (see mods/example_mod/hooks/src/lib.rs)")
+    for path in sorted(data.glob(f"{mod_id}/horizon/entity_type/*.json")):
+        entity = json.loads(path.read_text(encoding="utf-8"))
+        if "item" not in entity and "declare_entity_attributes" not in hooks:  # a thrown one has an item, no attributes
+            print(f"[WARN] {path}: a mob whose hooks never call r.declare_entity_attributes(\"{path.stem}\", "
+                  f"\"{entity.get('template')}\", ...) has no live attributes; the call replaces the file's "
+                  f"\"attributes\", so give it the same values")
+
+
+def invisible_lines(source: str) -> list[tuple[int, str]]:
+    """The tooltip lines pushed with a colour whose top byte, its opacity, is 0: (line number, colour as written)."""
+    source = re.sub(r"//[^\r\n]*", "", source)
+    clear = {name for name, value in re.findall(r"\bconst (\w+): u32 = 0x([0-9A-Fa-f_]+);", source)
+             if int(value, 16) >> 24 == 0}
+    found = []
+    for push in re.finditer(r"\blines\s*\.\s*(?:push|extend|insert)\([^;]*;", source):
+        for word in re.finditer(r"\b0x[0-9A-Fa-f_]+\b|\b[A-Z][A-Z0-9_]*\b", push[0]):
+            if word[0] in clear or word[0].startswith("0x") and int(word[0], 16) >> 24 == 0:
+                found.append((source.count("\n", 0, push.start() + word.start()) + 1, word[0]))
+    return found
+
+
 def validate_registry_toml(mod_dir: Path) -> None:
     reg_path = mod_dir / "horizon-registry.toml"
     if not reg_path.is_file():
@@ -566,6 +669,10 @@ def asset_gaps(mod_dir: Path) -> list[dict]:
             seen.add(path)
             gaps.append({"path": path, "for": owner, "why": why})
 
+    made, wrong = atlas_sprites.read(mod_dir)
+    for why in wrong:
+        gap(f"assets/minecraft/atlases#{len(gaps)}", mod_id, why)
+
     def load(path: Path) -> dict:
         try:
             return json.loads(path.read_text(encoding="utf-8"))
@@ -589,7 +696,7 @@ def asset_gaps(mod_dir: Path) -> list[dict]:
         textures = model.get("textures", {})
         for value in textures.values():
             if isinstance(value, str) and not value.startswith("#") and (tex := own(value)) is not None:
-                if not (assets / "textures" / f"{tex}.png").is_file():
+                if f"{mod_id}:{tex}" not in made and not (assets / "textures" / f"{tex}.png").is_file():
                     gap(f"assets/{mod_id}/textures/{tex}.png", owner, "texture named by a model")
         if model.get("elements") and "particle" not in textures:
             gap(f"assets/{mod_id}/models/{rel}.json#particle", owner, "a model with its own elements needs a particle texture")
@@ -648,12 +755,19 @@ def asset_gaps(mod_dir: Path) -> list[dict]:
     in_tabs: set[str] = set()
     for tab in sorted((data / "creative_tab").glob("*.json")) if (data / "creative_tab").is_dir() else []:
         spec = load(tab)
-        # An entry is an id, or {"id", "components"} for one stack of it.
-        in_tabs |= {i["id"] if isinstance(i, dict) else i for i in spec.get("items", [])}
+        in_tabs |= {contract_check.tab_item(i) for i in spec.get("items", [])}
         title = spec.get("title", "")
         key = f"itemGroup.{mod_id}.{tab.stem}"
         if key not in lang and (not isinstance(title, str) or "." in title and title not in lang):
             gap(f"assets/{mod_id}/lang/en_us.json#{key}", f"{mod_id}:{tab.stem}", "creative tab title")
+    # A few originals put an item in one of vanilla's tabs: the outline entry names it ("vanilla_tab"), and the hooks add it.
+    outline = _ROOT / "planning" / "mods" / f"{mod_id}.features.json"
+    hooks = _ROOT / "mods" / mod_id / "hooks" / "src"
+    if outline.is_file() and any("fn edit_creative_mode_tab_contents" in f.read_text(encoding="utf-8")
+                                 for f in hooks.rglob("*.rs")):
+        entries = load(outline)
+        in_tabs |= {f"{mod_id}:{e['id']}" for kind in ("blocks", "items") for e in entries.get(kind, [])
+                    if str(e.get("vanilla_tab", "")).startswith("minecraft:")}
     tab_file = f"data/{mod_id}/horizon/creative_tab/{mod_id}.json"
     for kind in ("block", "item"):
         for f in sorted((data / kind).glob("*.json")) if (data / kind).is_dir() else []:
@@ -709,10 +823,18 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
             mod_id, mod_dir / "native", mod_dir / "src"
         )
     elif (mod_dir / "hooks" / "Cargo.toml").is_file():
+        validate_crates(mod_dir)
         native_manifest = {"version": cargo_version, "hooks": "mod_api"}
         native_files = sorted((mod_dir / "hooks" / "src").rglob("*.rs"))
     else:
         raise ValidationError(f"{mod_id}: needs a hooks/ crate (26.4.1) or a native/ bundle")
+
+    if (mod_dir / "hooks" / "src").is_dir():
+        validate_registrations(mod_dir)
+        for path in sorted((mod_dir / "hooks" / "src").rglob("*.rs")):
+            for line, colour in invisible_lines(path.read_text(encoding="utf-8")):
+                print(f"[WARN] {path}:{line}: a tooltip line in {colour} is invisible: the top byte is its opacity, "
+                      f"so an opaque grey is 0xFFAA_AAAA")
 
     if not (cargo_version == content_manifest["version"] == native_manifest["version"]):
         raise ValidationError(
@@ -735,6 +857,8 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
         print(f"     -> Built {hmod_path} ({hmod_path.stat().st_size} bytes, sha256={hmod_sha[:16]}...)")
 
         if not has_native:
+            print(f"[NOTE] {hmod_path.name} has {mod_id}'s content only, and there is no .hnmod: its code is in hooks/. "
+                  f"The package with the code: make package-mod MOD={mod_id} -> target/package/{mod_id}")
             return
         hnmod_path = out_dir / f"{mod_id}.hnmod"
         hnmod_entries = [("horizon-native.json", native_bytes), *native_files]

@@ -1,12 +1,12 @@
 ---
-created: 2026-12-28
-updated: 2026-12-28
+created: 2026-12-27
+updated: 2026-12-27
 type: feature
 status: open
 priority: normal
-epic: thaumcraft-3-3-2
+epic: nether-ores
 ---
 
-# horizon: no way to leave out the level badge for a mod profession
+# horizon: no way to give a mob a walking preference (getWalkTargetValue)
 
-mobs/render.rs:1401 draws profession_level/<stone..diamond> over every profession but the nitwit; the original wizard has no badge. The contract notes accept this and do not test it.
+Not found in a name search of the hooks and host calls. The hellfish prefers netherrack; left out.

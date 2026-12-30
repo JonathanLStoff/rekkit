@@ -24,11 +24,11 @@ Indexes come from decompiled classes, not guesswork: the asset-smith takes them 
 
 ## asset-map.json
 
-Record every slice and copy in `mods/<id>/asset-map.json` so the mapping can be re-run, each with `"origin": "original"` (the original mod's pixels; anything unrecorded also counts as original and keeps the mod on pre-releases, see `.agents/release.md`). Set `"credits"` to the original mod and its authors, `"resolution"` to the source pixel size, and list in `"vanilla_ok"` the blocks/items that borrow a vanilla look on purpose. The paths and index below are illustrative; use the real ones from the JAR:
+Record every slice and copy in `mods/<id>/asset-map.json` so the mapping can be re-run, each with `"origin": "original"` (the original mod's pixels; anything unrecorded also counts as original and keeps the mod on pre-releases, see `.agents/release.md`). Set `"source_archives"` to the list of the original's archives (`make contract-check` reads the art from these; with none it finds no sheet), `"credits"` to the original mod and its authors, `"resolution"` to the source pixel size, and list in `"vanilla_ok"` the blocks/items that borrow a vanilla look on purpose. The paths and index below are illustrative; use the real ones from the JAR:
 
 ```json
 {
-  "source_jar": "assets/direwolf20/mods/IC2.jar",
+  "source_archives": ["assets/direwolf20/mods/IC2.jar"],
   "credits": "IndustrialCraft 2 by Alblaka and the IC2 team",
   "resolution": 16,
   "vanilla_ok": [],
@@ -43,6 +43,18 @@ Record every slice and copy in `mods/<id>/asset-map.json` so the mapping can be 
   ]
 }
 ```
+
+## Minecraft's own textures, changed
+
+Never ship a PNG with Minecraft's pixels (faded, tinted, cropped). Let the mod make the sprite while the game loads: nothing of Mojang's is in the package, and a player's resource pack applies to it. List it in `content/assets/minecraft/atlases/blocks.json`; models name `sprite` as they would a file:
+
+```json
+{ "sources": [
+  { "type": "<id>:faded", "texture": "minecraft:block/obsidian", "sprite": "<id>:block/shrouded_obsidian", "alpha": 28 }
+] }
+```
+
+The hooks crate registers the type (`register_sprite_sources`) and draws each entry (`sprite_source_read`: read `texture` from the event's `resources`, multiply each pixel's alpha by `alpha` / 255, push `Pixels`). `make check-mods` and `make contract-check` read these entries (`scripts/atlas_sprites.py`); the contract's `face_alpha` must agree. Prove it live with a `resource_pack` step.
 
 ## Naming
 

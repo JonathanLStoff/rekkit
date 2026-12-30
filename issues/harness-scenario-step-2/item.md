@@ -1,12 +1,20 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: feature
-status: open
+status: done
 priority: normal
-epic: tooling-test-writers
+epic: gravity-gun
+closed: 2026-12-28
+closed_by: conductor
 ---
 
-# harness: a scenario step that reads an item's tooltip lines
+# harness: a scenario step that sets a mod's config file and adds a data pack
 
-'shows where' on both arcane keys and the magic hand mirror is tooltip text (ItemKey:140-155, ItemHandMirror:93-102); no documented step or existing contract reads a tooltip, so a port with a missing or wrong one would pass.
+The settings, fuel-on, forceCustomModel and cannot_grab scenarios cannot be set up with today's steps.
+
+## Resolution
+
+### 2026-12-28T17:03:41Z · @conductor
+
+Duplicate of harness-scenario-step.

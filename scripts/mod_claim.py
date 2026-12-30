@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -27,10 +29,26 @@ CLAIM_PREFIX = "refs/heads/claims/"
 REMOTE_PREFIX = "refs/rekkit-claims/"
 
 
+@functools.cache
+def gh_auth() -> tuple[str, ...]:
+    """Git options that sign in to github.com with the gh login; none when gh is not signed in."""
+    try:
+        r = subprocess.run(["gh", "auth", "token", "--hostname", "github.com"], capture_output=True)
+    except OSError:
+        return ()
+    if r.returncode != 0:
+        return ()
+    key = "credential.https://github.com.helper"
+    # The empty value drops the machine's other helpers, which can hold a stale login.
+    return ("-c", f"{key}=", "-c", f"{key}=!gh auth git-credential")
+
+
 def git(*args: str, input_text: str | None = None, check: bool = False) -> subprocess.CompletedProcess[str]:
+    auth = gh_auth() if args[0] in ("fetch", "push") else ()
     return subprocess.run(
-        ["git", *args],
+        ["git", *auth, *args],
         cwd=ROOT,
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
         input=input_text,
         capture_output=True,
         text=True,
@@ -57,7 +75,7 @@ def local_identity() -> dict[str, str]:
     name = git("config", "user.name").stdout.strip() or os.environ.get("USERNAME") or os.environ.get("USER") or "unknown"
     email = git("config", "user.email").stdout.strip() or ""
     gh_user = os.environ.get("GITHUB_ACTOR") or ""
-    if not gh_user:
+    if not gh_user and shutil.which("gh"):
         r = subprocess.run(["gh", "api", "user", "--jq", ".login"], capture_output=True, text=True)
         if r.returncode == 0:
             gh_user = r.stdout.strip()
@@ -213,8 +231,11 @@ def cmd_claim(args: argparse.Namespace) -> int:
         push = git("push", args.remote, f"{new_oid}:{ref}")
 
     if push.returncode != 0:
-        print(f"LOCKED: failed to claim {mod_id} (concurrent claim or push error): {push.stderr.strip()}", file=sys.stderr)
-        return 2
+        if "[rejected]" in push.stderr or "[remote rejected]" in push.stderr:
+            print(f"LOCKED: {mod_id} was claimed by someone else first: {push.stderr.strip()}", file=sys.stderr)
+            return 2
+        print(f"ERROR: could not push the claim on {mod_id} (try `gh auth login`): {push.stderr.strip()}", file=sys.stderr)
+        return 1
     git("update-ref", f"{REMOTE_PREFIX}{mod_id}", new_oid)
 
     action = "Renewed" if (existing and is_same_owner(existing, ident)) else "Claimed"

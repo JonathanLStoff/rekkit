@@ -1,12 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
-type: feature
+created: 2026-12-28
+updated: 2026-12-28
+type: bug
 status: open
 priority: normal
-epic: tooling-test-writers
+epic: soul-shards-2-2
 ---
 
-# tooling: contract-check and the e2e dry run cannot check a contract_b copy
+# tooling: contract-check does not report on feature contract files
 
-Tickets for contract B ask for make contract-check to list nothing missing in this copy, but it and e2e-mod DRY_RUN read only <id>.contract. An option to choose the copy would let writer B check its own files without a scratch folder and without seeing copy A.
+make contract-check MOD=soul_shards printed the same 36 problems before and after the four feature files were written, and never listed their uncovered attributes, so a missing feature scenario may go unnoticed there.

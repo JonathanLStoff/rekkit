@@ -159,8 +159,8 @@ def turtle(tile, models, bstates, data, items_assets):
     """The placed turtle is drawn by code; its item is put together from models."""
     textures = CONTENT / "assets" / NS / "textures"
     client = SRC.parents[1] / "turtle" / "client"
-    shutil.copyfile(client / "turtle.png", textures / "block" / "turtle.png")
-    shutil.copyfile(client / "turtlegui.png", textures / "gui" / "turtle.png")
+    copy_once(client / "turtle.png", textures / "block" / "turtle.png")
+    copy_once(client / "turtlegui.png", textures / "gui" / "turtle.png")
     for name, index in PLATES.items():
         write_img(textures / "block" / f"turtle_{name}.png", tile(index))
     write(models / "turtle.json", {"textures": {"particle": tex("turtle")}, "elements": []})
@@ -223,14 +223,14 @@ def main():
     # The blinking screens are animations of their own; the sheet only marks their places.
     for name, src in (("computer", "blink.png"), ("advanced_computer", "blink2.png")):
         path = CONTENT / "assets" / NS / "textures" / "block" / f"{name}_front_blink.png"
-        shutil.copyfile(SRC / src, path)
+        copy_once(SRC / src, path)
         write(path.with_name(path.name + ".mcmeta"), {"animation": {"frametime": 6}})
     for name, index in ITEM_TEX.items():
         write_img(CONTENT / "assets" / NS / "textures" / "item" / f"{name}.png", tile(index))
     for src, dst in GUI_COPIES.items():
         gui = CONTENT / "assets" / NS / "textures" / "gui"
         gui.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(SRC / src, gui / dst)
+        copy_once(SRC / src, gui / dst)
 
     for size in (9, 18):
         write(CONTENT / "data" / NS / "horizon" / "menu" / f"generic_9x{size // 9}.json", {"slots": size, "data_slots": 64})
@@ -441,9 +441,15 @@ def main():
     write(CONTENT / "assets" / NS / "lang" / "en_us.json", dict(sorted(lang.items())))
 
 
+def copy_once(src, path):
+    if not path.exists():  # as write_img
+        shutil.copyfile(src, path)
+
+
 def write_img(path, image):
     path.parent.mkdir(parents=True, exist_ok=True)
-    image.save(path)
+    if not path.exists():  # our own art (gen_art.py): never overwrite it with the original
+        image.save(path)
 
 
 if __name__ == "__main__":

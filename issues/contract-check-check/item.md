@@ -1,12 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
-type: bug
+created: 2026-12-28
+updated: 2026-12-28
+type: feature
 status: open
 priority: normal
-epic: tooling-test-writers
+epic: soul-shards-2-2
 ---
 
-# contract-check: check contract_b files and the covers of features
+# contract-check: check scenario steps before the port exists
 
-Its output never names contract_b, and in a scratch copy a hud `covers` matching no attribute raised no complaint, nor did the two uncovered particles attributes. A second writer's 'no complaint' therefore means nothing.
+With the block missing from the port, contract_check.py reports only 'in the contract, not in the port'. A copy with the step {"nonsense": 1} and an uncovered scenario gave the same output, so a test writer cannot validate a contract at step 2.

@@ -1,6 +1,6 @@
 # Thermal Expansion: how we build it (decisions)
 
-Facts are in the other files here; this file says what our mod does with them. Layout, crates and generators as `mods/railcraft`: `src` pure rules (no engine types), `hooks` glue on `crates/rekkit_hooks`, `content` written by `gen_*.py`. No legacy `native/mixins`.
+Facts are in the other files here; this file says what our mod does with them. Layout, crates and generators as `mods/rustyrails`: `src` pure rules (no engine types), `hooks` glue on `crates/rekkit_hooks`, `content` written by `gen_*.py`. No legacy `native/mixins`.
 
 ## Scope
 
@@ -11,6 +11,7 @@ Facts are in the other files here; this file says what our mod does with them. L
 ## Materials
 
 - Copper ingot, block, ore and nugget, iron and gold nuggets, and gold and iron gear inputs are Minecraft's own where 26.4.1 has them. Every other metal is ours, so the mod works alone, with `not_shared` in its contract where IC2 or RedPower has the same metal.
+- The copper helmet, chestplate, leggings, boots, sword, shovel, pickaxe, axe and hoe are Minecraft's own too: 26.4.1 crafts them from the same copper ingots on the same grids, and its recipe wins. The original's own numbers for them (175 uses, armour 1/3/3/1, durability multiplier 6, enchantability 6) go with them. The copper shears, fishing rod, sickle and bow, which Minecraft does not have, are ours.
 - Recipes ask for `c:` tags, never our own ingot id; every metal item joins its tags. Mithril has no ore generation, as in the original's JSON.
 
 ## Power

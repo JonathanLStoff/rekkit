@@ -32,7 +32,7 @@ RECIPE = {
     "insolator": dict(X="#c:gears/lumium", Y="minecraft:dirt", I="#c:ingots/copper", P=ours("power_coil_gold")),
 }
 # Menus: the slots the container holds and the data ints the block entity syncs (growers.rs `shown`).
-MENUS = {"accumulator": dict(slots=1, data_slots=2), "insolator": dict(slots=5, data_slots=5)}
+MENUS = {"accumulator": dict(slots=1, data_slots=16), "insolator": dict(slots=5, data_slots=16)}
 
 
 def block_tex(src_rel, name):
@@ -60,6 +60,7 @@ def write_grower(m):
     light = {"property": "active", "values": {"true": LIGHT[m], "false": 0}}
     gb.write_block_data(m, dict(hard=5.0, res=15, sounds="minecraft:iron_block", template="minecraft:iron_block",
                                 tier="iron"), states, {"facing": "north", "active": "false"}, light)
+    gb.write_no_loot(m)  # the grower's glue drops it (pre_remove_side_effects in glue/growers.rs)
     g.write(DATA / NS / "horizon/menu" / f"{m}.json", MENUS[m])
 
 

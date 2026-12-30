@@ -1,0 +1,240 @@
+{
+  "id": "personal_anchor",
+  "name": "Personal Anchor",
+  "java": "BlockMachine alpha (machine.alpha.personal.anchor)",
+  "faces": {
+    "bottom": "rustyrails/client/textures/machines.png#167",
+    "top": "rustyrails/client/textures/machines.png#167",
+    "side": "rustyrails/client/textures/machines.png#199"
+  },
+  "gui": {
+    "size": [
+      176,
+      140
+    ],
+    "title": "Personal Anchor",
+    "slots": [
+      [
+        60,
+        24
+      ]
+    ]
+  },
+  "shape": "full",
+  "facing": "none",
+  "scenarios": [
+    {
+      "for": [
+        "personal_anchor"
+      ],
+      "name": "personal_anchor: a pearl fuels it and it holds chunks (3)",
+      "level": 3,
+      "covers": [
+        "a pearl fuels it and it holds chunks"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~0 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "rustyrails:personal_anchor"
+        },
+        {
+          "use": "rustyrails:personal_anchor",
+          "on": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ender_pearl 1"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            1,
+            "fuel[^0-9]+86[0-9]{4}"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            1,
+            "held[^a-z]+[0-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "personal_anchor"
+      ],
+      "name": "personal_anchor: redstone makes it let go of its chunks (3)",
+      "level": 3,
+      "covers": [
+        "redstone makes it let go of its chunks"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~0 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "rustyrails:personal_anchor"
+        },
+        {
+          "use": "rustyrails:personal_anchor",
+          "on": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ender_pearl 1"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            1,
+            "held[^a-z0-9]+(sentinel|owner|away|fuel|}|$)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "personal_anchor"
+      ],
+      "name": "personal_anchor: keeps its fuel through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps its fuel through a chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~0 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "rustyrails:personal_anchor"
+        },
+        {
+          "use": "rustyrails:personal_anchor",
+          "on": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ender_pearl 1"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            1,
+            "fuel[^0-9]+86[0-9]{4}"
+          ]
+        }
+      ]
+    }
+  ]
+}

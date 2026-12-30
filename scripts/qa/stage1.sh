@@ -4,7 +4,7 @@ cd "$(dirname "$0")/../.."
 PYTHON="$(scripts/fleet/python.sh 2>/dev/null || command -v python3 || command -v python)"
 P() { "$PYTHON" scripts/qa/play.py do "$@"; }
 mkdir -p tmp/qa
-P '/time set 6000' '/weather clear' '/gamerule doDaylightCycle false' '/gamerule doMobSpawning false' '/kill @e[type=!player]' '/fill 0 150 0 24 150 14 minecraft:smooth_stone' '/tp @s 9 153 11 180 32' >/dev/null
+P '/time set 6000' '/weather clear' '/gamerule advance_time false' '/gamerule spawn_mobs false' '/kill @e[type=!player]' '/fill 0 150 0 24 150 14 minecraft:smooth_stone' '/tp @s 9 153 11 180 32' >/dev/null
 x=0
 for b in ore_ruby ore_green_sapphire ore_sapphire ore_silver ore_tin ore_tungsten ore_nikolite rubber_leaves; do
   P "/setblock $((x+2)) 151 1 rustpower_2:$b" >/dev/null

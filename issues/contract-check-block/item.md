@@ -1,12 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: bug
 status: open
 priority: normal
-epic: tooling-test-writers
+epic: soul-shards-3-2
 ---
 
-# contract-check: a block placed by a `use` step counts as not placed
+# contract_check: a block drawn only by code (soul_crystal) is reported as drawing no faces
 
-A scenario that places a block by hand and then right-clicks it is reported as a placeholder unless a setblock names the same cell.
+The spec says the crystal is drawn by code only, so its block model has just a particle, yet contract-check reports six 'the model draws nothing there' problems for content-author. They will remain unless the check allows render_shape ENTITYBLOCK_ANIMATED or the contract says the faces are drawn by a renderer.

@@ -80,6 +80,12 @@ pub fn dynamo_defaults() -> Vec<DynamoAugment> {
         .collect()
 }
 
+/// Every augment item, by its name without the namespace.
+pub fn item_ids() -> impl Iterator<Item = &'static str> {
+    let machine = MACHINE.iter().map(|(id, ..)| *id);
+    machine.chain(DYNAMO.iter().map(|(id, ..)| *id))
+}
+
 /// The item an installed machine augment drops as on break. A default is not dropped: a new
 /// machine starts with it again, so a broken and replaced machine does not multiply it.
 pub fn machine_drop(augment: &Augment) -> Option<&'static str> {

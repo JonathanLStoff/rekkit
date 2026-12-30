@@ -3,12 +3,14 @@
 Run the harness live session over a part of the plan (contract scenarios, stage 10, unless --stages
 says otherwise). Use --affected to run only scenarios affected by uncommitted git changes (or changes
 against BASE), reserving the full suite for once-per-batch verification.
+A run that would play no test at all stops with exit code 2 before it starts a game, and says why.
 Outputs (ignored by git): target/e2e-report/part_<name>/ and tmp/qa/part_<name>.json.
 """
 import argparse
 import builtins
 import functools
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -123,10 +125,15 @@ p.add_argument("--headless", action="store_true")
 p.add_argument("--drawn", action="store_true", help="only the scenarios that --headless leaves out, drawn offscreen")
 # Ticks a second: the waits count the server's ticks, so a faster clock changes none of them.
 p.add_argument("--resources", type=Path, help="prepared resources of the build in BINS (default: the harness's own)")
-p.add_argument("--with", dest="others", default="", help="other mods in BINS, comma-separated: loaded too, so that the scenarios \"with\" them play; nothing of theirs is played")
 p.add_argument("--rate", type=int, default=20)
+p.add_argument("--start-pack", default="", help='start the game with a resource pack of plain textures: \'{"minecraft:block/obsidian": "#00ff00"}\'')
+# BINS must hold them all: native_build.sh MOD+A+B. A scenario with "with": [A] is skipped without it.
+p.add_argument("--with", dest="others", default="", help="other mods to load beside MOD, comma-separated; none of their steps run")
 a = p.parse_args()
-k, n = map(int, a.part.split("/"))
+m = re.fullmatch(r"(\d+)/(\d+)", a.part)
+k, n = map(int, m.groups()) if m else (0, 0)
+if not 1 <= k <= n:
+    p.error(f"part {a.part!r}: parts count from 1, so 1/1 is everything and 2/3 the second of three")
 if a.only.startswith("@"):
     a.only = "|".join(re.escape(json.dumps(name)[1:-1]) for name in Path(a.only[1:]).read_text(encoding="utf-8").splitlines() if name)
 
@@ -134,8 +141,9 @@ AFFECTED_TERMS: set[str] | None = None
 if a.affected is not None:
     terms, rel_files, force_full = affected_terms(a.mod, a.affected)
     if not rel_files:
-        print(f"0 affected files for {a.mod} against {a.affected}; nothing to run.")
-        raise SystemExit(0)
+        base = " Committed work is not in that: compare with origin/main." if a.affected == "HEAD" else ""
+        print(f"NOTHING RAN: no file of {a.mod} changed since {a.affected}.{base}")
+        raise SystemExit(0 if a.dry else 2)
     if force_full:
         print(f"Broad changes ({len(rel_files)} files) with no isolated block/item IDs; running full matched set.")
         AFFECTED_TERMS = None
@@ -145,17 +153,19 @@ if a.affected is not None:
         print(f"Affected filter ({len(rel_files)} file(s) -> {len(terms)} target(s)): {preview}")
 
 full = h.build_action_plan
+matched = {"all": 0, "mode": 0, "mine": 0}  # tests: that match the filters, that this mode plays, in this part
 
 
 def part(spec, plot_index=0):
     if spec["id"] != a.mod:
-        return []
+        return []  # loaded with --with, not tested
     steps = full(spec, plot_index=plot_index)
     head = []
     for s in steps:
         if re.match("^[0-9]_|^1[0-9]_", s["stage"]):
             break
         head.append(s)
+    rules = [s for s in steps[len(head):] if s["stage"] in h.WORLD_RULES]
     groups = []
     last = object()
     for s in steps[len(head):]:
@@ -175,11 +185,15 @@ def part(spec, plot_index=0):
         ]
     if a.only:
         groups = [g for g in groups if re.search(a.only, json.dumps([g[0].get("scenario"), g[0].get("for"), g[0].get("block")]))]
+    matched["all"] = len(groups)
     if a.headless or a.drawn:
         pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "ui"|"ui"')
         groups = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
     mine = groups[k - 1::n]
-    print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
+    told_already = matched["mode"] or matched["mine"]
+    matched.update(mode=len(groups), mine=len(mine))
+    if not told_already:
+        print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
     for g in mine:
         for s in g:
             if s["stage"] == "10_scenario_loads":
@@ -213,7 +227,7 @@ def part(spec, plot_index=0):
                 out += [dict(back), say("10_scenario_land", "gamemode survival"),
                         say("10_scenario_land", f"gamemode {mode}"),
                         {**step, "stage": "10_scenario_settle", "args": {"ticks": 5}}]
-    return head + out
+    return head + rules + out
 
 
 h.build_action_plan = part
@@ -230,11 +244,25 @@ def clock(self):
 h.NORMAL_RATE, h.WAITS_MEASURED = a.rate, True
 speed = [20]  # the last /tick rate
 late = [0]  # ticks the waits so far ran over: a busy machine's few ticks each add up over a scenario
-frozen = [False]  # after /tick freeze: the server's clock stands still, so a wait counts the client's ticks
+# After /tick freeze the server's clock stands still, so a wait counts the client's ticks.
+own = {"scenario": None, "frozen": False}
 
 
 def rate_now():
     return max(20, speed[0])
+
+
+def tick_command(self, words):
+    """Keep track of /tick, and thaw a world its scenario left frozen once the next one starts (which sets its own rate)."""
+    if own["scenario"] != seen[0]:
+        if own["frozen"]:
+            call(self, "command", "tick unfreeze", timeout=60)
+        own.update(scenario=seen[0], frozen=False)
+    if words[0] == "command" and (m := re.match(r"tick (freeze|unfreeze|rate (\d+))", str(words[1]))):
+        if m[2]:
+            speed[0] = int(m[2])
+        else:
+            own["frozen"] = m[1] == "freeze"
 
 
 def hung(words):
@@ -250,10 +278,7 @@ def strict(self, *words, timeout=120):
     began = time.time()
     if a.headless and words[0] == "launch":
         words = tuple("--headless" if w == "--offscreen" else w for w in words)
-    if words[0] == "command" and (to := re.match(r"tick rate (\d+)", str(words[1]))):
-        speed[0] = int(to[1])
-    if words[0] == "command" and str(words[1]) in ("tick freeze", "tick unfreeze"):
-        frozen[0] = words[1] == "tick freeze"
+    tick_command(self, words)
     if a.headless and words[0] == "screenshot":
         return 0, {"ok": True, "skipped": "headless"}
     # The clock below answers in chat: the checks that read it see past those lines.
@@ -265,7 +290,7 @@ def strict(self, *words, timeout=120):
                 r[key] = [m for m in v if "The game time is" not in json.dumps(m)][:int(words[1])]
         return code, r
     # The harness's wait counts the client's ticks; a busy machine's server falls behind them.
-    if words[0] == "wait" and int(words[1]) >= 4 and not frozen[0] and (t0 := clock(self)) is not None:
+    if words[0] == "wait" and int(words[1]) >= 4 and not own["frozen"] and (t0 := clock(self)) is not None:
         now = t0
         want = int(words[1]) - min(late[0], int(words[1]) // 10)
         for _ in range(200):
@@ -330,13 +355,27 @@ def told(step, shots):
 h.step_words = told
 (QA_OUT / f"trace_{a.name or k}.jsonl").write_text("", encoding="utf-8")
 spec = h.discover_mod_spec(ROOT / "mods" / a.mod)
-others = [h.discover_mod_spec(ROOT / "mods" / m) for m in a.others.split(",") if m]
+others = [{**h.discover_mod_spec(ROOT / "mods" / o), "blocks": [], "scenarios": [], "creative_expected": []}
+          for o in a.others.split(",") if o]
+part(spec)
 if a.dry:
-    part(spec)
     raise SystemExit(0)
-res = a.resources or next((ROOT / "target/e2e/source").glob("*/.local/horizon-client/26.*"))
+if not matched["mine"]:
+    mode, other = ("--headless", "--drawn") if a.headless else ("--drawn", "--headless")
+    if matched["mode"]:
+        why = f"part {a.part} is empty, there are only {matched['mode']} tests: use fewer parts"
+    elif matched["all"]:
+        why = (f"all {matched['all']} matching tests need {'the screen (clicks, keys, photos)' if a.headless else 'no screen'}, "
+               f"which {mode} leaves out: use {other}")
+    else:
+        why = f"no test of {a.mod} matches (--only {a.only!r}, --stages {a.stages!r}{', --affected' if a.affected else ''})"
+    print(f"NOTHING RAN: {why}.")
+    raise SystemExit(2)
+res = a.resources or next(h.checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"))
 class Args:
     keep_home = False
+if a.start_pack:
+    os.environ["REKKIT_START_PACK"] = a.start_pack
 out = h.run_live_session(f"part_{a.name or k}", [spec, *others], a.bins.resolve(), res, Args)
 (QA_OUT / f"part_{a.name or k}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 print(out.get("status"), len(out.get("errors", [])), "errors")

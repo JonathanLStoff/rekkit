@@ -7,10 +7,10 @@ Read the part you need, when you need it; `make help` lists every command.
 Every mod in `mods/<id>/` is three parts:
 
 1. **Content mod (`.hmod`, API `0.2`, `capabilities = ["registries"]`)**: data and assets only (`content/horizon-mod.toml`, `content/data/`, `content/assets/`): blocks (with optional item `components`), items (with optional `crafting_remainder`), custom `mob_effect` types, creative tabs (`creative_tab/`: every item must be in one; needs Horizon 74ff545e6 or later), recipes (including custom machine recipe types), loot tables, tags, models and textures. No code: `cargo-horizon-mod` rejects a `content/` with a `Cargo.toml`.
-2. **Native mod (`.hnmod`, `NATIVE_HOOKS_API = 40`)**: a source-level [horizon-mixins](https://github.com/horizon-rust/horizon-mixins) bundle (`native/horizon-native.json` + `native/mixins/<id>/horizon-mixin.toml` + `.rs` helpers) hooking into `horizon/crates/horizon-client/src/game/native_hooks.rs` (hooks 8–40: block entities, containers, machine ticks, custom machine recipe types, redstone signals, cable/pipe shape updates, player/inventory ticks, `horizon:mod_net` packets, custom GUI screens, server commands).
+2. **Hooks crate (`mods/<id>/hooks/`)**: Rust on Horizon's `mod_api`, one `impl mod_api::Hooks` that the launcher builds into the game (`scripts/package_hooks.py` assembles the package; `make hook-find` / `hook-show` search the engine's hooks: block entities, containers, machine ticks, custom machine recipe types, redstone signals, cable/pipe shape updates, player/inventory ticks, `horizon:mod_net` packets, custom GUI screens, server commands).
 3. **Pure Rust domain crate (`Cargo.toml` + `src/lib.rs`)**: standalone, fully unit-testable domain logic, energy/EMC math, state machines and `HorizonNativeMod` implementations.
 
-The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horizon-registry.toml` (registry page: `name`, `summary`, `description`, `authors`, `license`), `src/lib.rs`, `tests/mod_tests.rs`, `content/horizon-mod.toml`, `native/horizon-native.json` (`schema = 1`, `game = "26.4.1"`, pinned 40-hex `horizon` and `mixins` revisions, `hooks = 40`), `native/mixins/example_mod/horizon-mixin.toml`.
+The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horizon-registry.toml` (registry page: `name`, `summary`, `description`, `authors`, `license`), `src/lib.rs`, `tests/mod_tests.rs`, `content/horizon-mod.toml`, `hooks/Cargo.toml` and `hooks/src/lib.rs`; `mods/rusty_nether_ores/hooks/` shows a complete hooks crate. The `native/` folders of `example_mod` and `rustpower_2` (`.hnmod`, `NATIVE_HOOKS_API = 40`, horizon-mixins) are the old 26.3 format.
 
 ### The 11-step port process ([`planning/workflow.md`](../planning/workflow.md) §2)
 
@@ -38,7 +38,9 @@ The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horiz
 | `make contract-check MOD=<id> [OWNER=<role>] [VERBOSE=1]` / `SCHEMA=1` | The port against its contract (`planning/mods/<id>.features.json`): shapes, facing, each face's and icon's sprite pixel for pixel, stack sizes, durability (40 lines; one role's; all) / the contract file's format |
 | `make content-gen MOD=<id> [NAME=a,b]` / `e2e-gen MOD=<id>` | Blockstates, block and item models, loot tables, lang and creative tab from the contract / a `tests/e2e_actions.json` draft |
 | `make fleet-contract MOD=<id>` | File each contract difference (static and the last harness run's GUI, shape and scenario failures) as a bug under its step, reopening what it touches |
-| `make pack-mods [MOD=<id>]` | Build deterministic `.hmod` and `.hnmod` in `mods/<id>/target/horizon-mod/` |
+| `make pack-mods [MOD=<id>]` | Build a deterministic `.hmod` (content only) in `target/mods/<id>/horizon-mod/`, and a `.hnmod` for a mod with `native/` |
+| `make package-mod MOD=<id>` | The mod with its `hooks/` code in `target/package/<id>`, which the release zips into the one `.hmod` it publishes |
+| `make original-assets MOD=<id>` | List the original textures and sounds a mod still ships; starts nothing |
 | `make e2e-setup` / `e2e-mod` / `e2e-all-mods` / `integration-test` | The harness: build Horizon with the mods' mixins, then boot it and run the action plans (exit 3: only Horizon's own problems) |
 | `make horizon-baseline` / `horizon-status` | Build and run Horizon alone at the pinned revision / show whether it is healthy |
 | `make play [MOD=<id>]` | Open Horizon in a window with the mod (default: all) and a world with every block placed |

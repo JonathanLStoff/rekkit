@@ -7,5 +7,123 @@
   "gui": null,
   "faces": {
     "all": "thermalfoundation/textures/blocks/fluid/Fluid_Ender_Still.png"
-  }
+  },
+  "scenarios": [
+    {
+      "for": [
+        "ender"
+      ],
+      "name": "ender moves a living entity to a spot 8 blocks away (3)",
+      "level": 3,
+      "covers": [
+        "every 8 ticks moves a living entity to a random spot 8 blocks away sideways and 0 to 7 up or down, if the spot is not solid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:ender"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=pig,distance=..0.5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "ender"
+      ],
+      "name": "ender gives block light 3 (3)",
+      "level": 3,
+      "covers": [
+        "emits light 3"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:ender"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+3\\b"
+        }
+      ]
+    }
+  ]
 }

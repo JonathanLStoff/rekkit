@@ -63,8 +63,12 @@ MAIN = main_checkout()
 # also in a worktree (the tracker, the inbox and the board stay the main checkout's).
 WORK = Path(__file__).resolve().parents[2]
 ISSUES_DIR = MAIN / "issues"
-STATE_DIR = MAIN / "target" / "fleet"  # the fleet's local state: inbox, journal, prompts, progress notes
+# The fleet's local state (inbox, journal, prompts, progress notes): each checkout its own, so the agents of the
+# mod worked there share it and another mod's reports never wake its conductor.
+STATE_DIR = WORK / "target" / "fleet"
 INBOX = STATE_DIR / "inbox"
+# Where reports are looked for: agents briefed before each checkout had its own inbox wrote to the main one's.
+STATE_DIRS = (STATE_DIR,) if WORK == MAIN else (STATE_DIR, MAIN / "target" / "fleet")
 BOARD = MAIN / "planning" / "fleet-board.md"
 STEPS = {1: "Spec", 2: "Scaffold", 3: "Code", 4: "Check", 5: "Extract assets", 6: "New assets",
          7: "Recheck", 8: "Harness", 9: "Package", 10: "Human", 11: "Own art"}
@@ -79,6 +83,10 @@ SETTLED = ("closed", "deferred")
 
 class TrackerError(Exception):
     pass
+
+
+class NoEpic(TrackerError):
+    """The tracker answered: there is no such mod."""
 
 
 # ---------------------------------------------------------------- the issuectl CLI
@@ -216,7 +224,7 @@ def epics() -> dict[str, dict]:
 def epic(mod: str) -> dict:
     e = epics().get(mod)
     if not e:
-        raise TrackerError(f"no epic for mod {mod!r} (issuectl ls -t epic --label mod:{mod} --all)")
+        raise NoEpic(f"no epic for mod {mod!r} (issuectl ls -t epic --label mod:{mod} --all)")
     return e
 
 
@@ -257,8 +265,8 @@ def set_status(slug: str, status: str) -> None:
 def close_issue(slug: str, reason: str = "") -> None:
     """Close with issuectl's status for the type (done, or fixed for a bug), the reason kept as a note."""
     args = ["close", slug, "--as", "conductor"]
-    if reason.strip():
-        args += ["--comment", reason[:2000].strip()]  # issuectl refuses a value ending in a space
+    if reason := reason[:2000].strip():  # issuectl refuses a value with space at either end (a cut summary)
+        args.append(f"--comment={reason}")  # one argument: a reason may start with a dash
     _run(*args)
     _written()
 
@@ -271,7 +279,7 @@ def reopen(slug: str, reason: str = "") -> None:
 
 
 def comment(slug: str, text: str, author: str = "conductor") -> None:
-    _run("note", slug, "--as", re.sub(r"\s+", "-", author.strip()) or "conductor", "--message", text)
+    _run("note", slug, "--as", re.sub(r"\s+", "-", author.strip()) or "conductor", "--message", text.strip())
     _written()
 
 
@@ -430,7 +438,7 @@ def features(mod: str) -> str:
                                   for k, names in (("block", blocks), ("item", items)) for n in names])
     made += add_children(mod, 8, [(f"{mod}: harness {b}", "feature", ["harness"]) for b in blocks])
     # Every item and block item must be findable in the creative menu, in one of the mod's tabs.
-    block_dir = MAIN / "mods" / mod / "content" / "data" / mod / "horizon" / "block"
+    block_dir = WORK / "mods" / mod / "content" / "data" / mod / "horizon" / "block"
 
     def has_item(name: str) -> bool:
         try:
@@ -444,7 +452,7 @@ def features(mod: str) -> str:
 
 def gaps(mod: str) -> str:
     """New-assets features from scripts/pack_mod.py's completeness check."""
-    r = subprocess.run([sys.executable, str(MAIN / "scripts" / "pack_mod.py"), "--gaps", "--mod", mod],
+    r = subprocess.run([sys.executable, str(WORK / "scripts" / "pack_mod.py"), "--gaps", "--mod", mod],
                        cwd=MAIN, capture_output=True, text=True)
     if r.returncode not in (0, 1):
         raise TrackerError(r.stderr.strip()[-800:])
@@ -467,10 +475,10 @@ def contract(mod: str) -> str:
     live harness's screen, shape and scenario checks in the last target/e2e-report/summary.json),
     under the step that fixes it. A closed one whose difference is back is reopened; one whose
     difference is gone is closed."""
-    sys.path.insert(0, str(MAIN / "scripts"))
+    sys.path.insert(0, str(WORK / "scripts"))
     import contract_check
     found = contract_check.check(mod)
-    summary = MAIN / "target" / "e2e-report" / "summary.json"
+    summary = WORK / "target" / "e2e-report" / "summary.json"
     try:
         sessions = json.loads(summary.read_text(encoding="utf-8")).get("phases", {}).get("isolated", [])
     except (OSError, ValueError):
@@ -556,7 +564,7 @@ def contract(mod: str) -> str:
         reopen(st["epic"]["id"])
     return (f"{len(found)} difference(s) from the original in {len(grouped)} block(s)/item(s): {updated} task(s) "
             f"updated ({reopened} reopened), {made} new, {len(fixed)} closed as fixed." if found
-            else f"{mod} matches its contract." + (f" {len(fixed)} task(s) closed as fixed." if fixed else ""))
+            else f"{mod} matches its contract (files only; the harness plays its scenarios)." + (f" {len(fixed)} task(s) closed as fixed." if fixed else ""))
 
 
 TICKET_ROLES = {"content-author", "domain-builder", "domain-builder-pro", "hook-engineer", "test-smith",
@@ -737,10 +745,68 @@ def ready(mod: str) -> list[dict]:
     return [i for i in ready_list("ticket", f"mod:{mod}") if SPLIT not in (i.get("labels") or [])]
 
 
+def to_split(mod: str) -> list[dict]:
+    """The mod's tickets that wait for a spec-writer to split them (ready but for the needs-split label)."""
+    return [i for i in ready_list("ticket", f"mod:{mod}") if SPLIT in (i.get("labels") or [])]
+
+
+def current_name(mod: str) -> str | None:
+    """The id the tracker has the mod under, also after `make rename-mod`; None when it has no such mod."""
+    try:
+        epic(mod)
+        return mod
+    except NoEpic:
+        sys.path.insert(0, str(WORK / "scripts"))
+        import mod_claim
+        known = epics()
+        return next((m for m in sorted(mod_claim.mod_aliases(mod)) if m in known), None)
+
+
+_MODS: dict[str, str] = {}  # bead -> its mod, once known
+
+
+def mod_of(bead: str) -> str | None:
+    """The mod a bead belongs to; None when the tracker does not know the bead or its mod."""
+    if bead not in _MODS:
+        try:
+            mod = label_value(show(bead), "mod")
+        except TrackerError:
+            mod = None
+        if not mod:
+            return None
+        _MODS[bead] = mod
+    return _MODS[bead]
+
+
+def reports(mod: str | None = None) -> list[Path]:
+    """The unfiled reports a conductor of `mod` files. A worktree's inbox is its one mod's: all of it. The main
+    checkout's may hold several mods': then only `mod`'s, and there also those of rekkit_core or of no mod."""
+    out = []
+    for state in STATE_DIRS:
+        for path in sorted((state / "inbox").glob("*.json")) if (state / "inbox").is_dir() else []:
+            own = state == STATE_DIR
+            if own and (mod is None or WORK != MAIN):
+                out.append(path)
+            elif mod and (whose := mod_of(path.stem)) in ((mod, CORE, None) if own else (mod,)):
+                out.append(path)
+    return out
+
+
+def filed_reports(bead: str) -> list[Path]:
+    return sorted(f for state in STATE_DIRS for f in (state / "inbox" / "done").glob(f"{bead}-*.json"))
+
+
+def checkout_mod() -> str | None:
+    """The mod this worktree's branch is named for (feat/<id>, port/<id>)."""
+    r = subprocess.run(["git", "-C", str(WORK), "branch", "--show-current"], capture_output=True, text=True)
+    m = re.fullmatch(r"(?:feat|port)/([a-z0-9_]+)", r.stdout.strip())
+    return (current_name(m[1]) or m[1]) if m else None
+
+
 def partials_before(bead: str) -> int:
     """Partial reports already filed for a bead."""
     n = 0
-    for f in (INBOX / "done").glob(f"{bead}-*.json"):
+    for f in filed_reports(bead):
         try:
             n += json.loads(f.read_text(encoding="utf-8")).get("status") == "partial"
         except (OSError, ValueError):
@@ -750,56 +816,32 @@ def partials_before(bead: str) -> int:
 
 def progressed(bead: str) -> bool:
     """Whether the bead's progress notes record any finished piece."""
-    notes = STATE_DIR / "progress" / f"{bead}.md"
-    return notes.is_file() and any(ln.strip() for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines())
+    return any(ln.strip() for state in STATE_DIRS if (notes := state / "progress" / f"{bead}.md").is_file()
+               for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines())
 
 
-def inbox() -> str:
-    """File the reports, one run at a time: the dispatcher and the conductor may both start one."""
-    lock = INBOX / "filing" / "lock"
-    lock.parent.mkdir(parents=True, exist_ok=True)
-    for _ in range(300):
-        try:
-            lock.touch(exist_ok=False)
-            break
-        except OSError:
-            try:
-                if time.time() - lock.stat().st_mtime > 600:  # its run died
-                    lock.unlink(missing_ok=True)
-            except OSError:
-                pass
-            time.sleep(1)
-    else:
-        raise TrackerError(f"another run is filing the reports ({lock})")
-    try:
-        return _inbox()
-    finally:
-        lock.unlink(missing_ok=True)
-
-
-def _inbox() -> str:
-    """File every subagent report: a comment, the issue's new status, and follow-ups as new issues. One report
+def inbox(mod: str | None = None) -> str:
+    """File every report of `mod` (reports()): a comment, the issue's new status, and follow-ups as new issues. One report
     that cannot be filed never holds up the others: a status the tracker refuses (a story still blocked by its
     step before, a report written too early) is noted on the issue, which keeps its status, and the report
     counts as filed; one that is not JSON or names no issue is moved to inbox/bad/."""
-    done_dir = INBOX / "done"
-    done_dir.mkdir(parents=True, exist_ok=True)
     # Each report's finished steps (comment, follow_up:<n>, status) are recorded here as they happen, so a
     # run that dies part way is finished by the next one without repeating a comment or a follow-up issue.
-    filing = INBOX / "filing"
-    filing.mkdir(parents=True, exist_ok=True)
     filed, notes = [], []
     stamp = time.strftime("%Y%m%dT%H%M%S")
-    for path in sorted(INBOX.glob("*.json")):
+    for path in reports(mod):
+        done_dir, filing = path.parent / "done", path.parent / "filing"
+        done_dir.mkdir(exist_ok=True)
+        filing.mkdir(exist_ok=True)
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
             bead = report.get("bead") or path.stem
             issue = show(bead)
         except (ValueError, TrackerError) as exc:
-            bad = INBOX / "bad"
+            bad = path.parent / "bad"
             bad.mkdir(exist_ok=True)
             path.rename(bad / f"{path.stem}-{stamp}.json")
-            notes.append(f"{path.name}: not filed ({str(exc)[:160]}); moved to {bad.relative_to(MAIN)}/ for its role to rewrite")
+            notes.append(f"{path.name}: not filed ({str(exc)[:160]}); moved to {bad.as_posix()}/ for its role to rewrite")
             continue
         status = report.get("status", "closed")
         print(f"Processing {bead} with status {status}")
@@ -808,7 +850,7 @@ def _inbox() -> str:
         if report.get("files"):
             lines.append("Files: " + ", ".join(report["files"]))
         if report.get("notes"):
-            lines.append(report["notes"])
+            lines.append(report["notes"] if isinstance(report["notes"], str) else json.dumps(report["notes"], ensure_ascii=False))
         progress_path = filing / f"{path.stem}.json"
         steps = json.loads(progress_path.read_text(encoding="utf-8")) if progress_path.exists() else []
 
@@ -824,6 +866,8 @@ def _inbox() -> str:
         for i, f in enumerate(report.get("follow_ups", [])):
             if f"follow_up:{i}" in steps:
                 continue
+            if isinstance(f, str):  # a plain sentence instead of {"title", "why"}
+                f = {"title": f[:100].strip(), "why": f}
             kind = f.get("type", "bug") if f.get("type") in ("bug", "feature", "task") else "bug"
             title = f.get("title", "follow-up")
             if title.lower().startswith(("rekkit_core", "core:", "core-needs")) and mod and mod != CORE:
@@ -857,11 +901,6 @@ def _inbox() -> str:
         progress_path.unlink(missing_ok=True)
         filed.append(f"{bead} ({status}, {len(report.get('follow_ups', []))} follow-up(s))")
     sync = core_sync() if filed else ""
-    if filed:  # the reported work is one version ahead of the last commit (bundled until committed)
-        sys.path.insert(0, str(MAIN / "scripts"))
-        import version_sync
-        bumped = version_sync.sync_units()
-        sync = "\n".join(x for x in [sync, *bumped] if x)
     out = ("Filed: " + ", ".join(filed) + (f"\n{sync}" if sync else "")) if filed else "Inbox empty."
     return out + "".join(f"\nNote: {n}" for n in notes)
 
@@ -1014,7 +1053,10 @@ def main() -> int:
                   "(or one subagent each, its role, `make fleet-task BEAD=<id> ROLE=<role>` first)."
                   if rows else f"No ticket of {args.mod} is ready.")
         elif args.command == "inbox":
-            print(inbox())
+            sys.path.insert(0, str(WORK / "scripts"))
+            import checkout  # conductors in other worktrees file from the same inbox
+            with checkout.machine_lock("inbox"):
+                print(inbox(args.mod or checkout_mod()))
         elif args.command == "board":
             print(board())
         elif args.command == "core-need":

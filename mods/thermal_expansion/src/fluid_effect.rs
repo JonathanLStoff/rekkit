@@ -110,6 +110,18 @@ pub fn cryotheum_damage(kind: &str) -> Option<f32> {
     }
 }
 
+/// The blocks a petrotheum block turns into gravel beside it (`BlockFluidPetrotheum`'s
+/// interactions; its `Effect.Extreme` config is off by default and not ported).
+pub fn is_stone_like(block: &str) -> bool {
+    matches!(
+        block,
+        "minecraft:stone"
+            | "minecraft:cobblestone"
+            | "minecraft:stone_bricks"
+            | "minecraft:mossy_cobblestone"
+    )
+}
+
 /// The block a teleport from the fluid at `pos` lands in, for the Java's rolls: x in -8..=8,
 /// y in 0..8, z in -8..=8 (`rolls` are the three draws, `nextInt(17)`, `nextInt(8)`, `nextInt(17)`).
 pub fn teleport_target(pos: [i32; 3], rolls: [i32; 3]) -> [i32; 3] {

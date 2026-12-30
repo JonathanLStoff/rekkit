@@ -1,20 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: bug
-status: fixed
+status: open
 priority: normal
-epic: thaumcraft-3-2-2
-closed: 2026-12-27
-closed_by: conductor
+epic: gravity-gun-2-2
 ---
 
-# fleet-task brief for contract tickets omits the Java and the contract format
+# fleet-task brief shows contract_b writers the titles of writer A's scenarios
 
-The brief promises the Java source, new-file template and contract format, but this one had only the ticket, outline and spec section, so extra turns went on fetching them.
-
-## Resolution
-
-### 2026-12-28T03:15:22Z · @conductor
-
-Fixed in scripts/fleet/brief.py: a contract's writer gets the contract format and sees the outline only.
+The brief for gravity-gun-contract-5 (contract_b) lists '14 scenario(s) already in the contract for these' with their names. test-plan.md wants two writers who do not see each other's work; what A forgot is easier to forget again after reading A's list. Leave that line out when the ticket's file is under contract_b.

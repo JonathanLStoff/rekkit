@@ -1,12 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: feature
 status: open
 priority: normal
-epic: tooling-test-writers
+epic: soul-shards-2-2
 ---
 
-# horizon: horizon-ctl cannot read an item's tooltip lines
+# horizon: a horizon-ctl command that replies with an item's tooltip lines
 
-The tooltip half of 'holds up to N vis and shows it in its tooltip' (three wands), and every other tooltip attribute, cannot be proven in play.
+No command returns tooltip text, so scenarios can only compare pictures of tooltips, which depends on window size and needs a drawn run.

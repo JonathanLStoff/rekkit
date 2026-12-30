@@ -1,20 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: bug
-status: fixed
+status: open
 priority: normal
-epic: thaumcraft-3-2-2
-closed: 2026-12-27
-closed_by: conductor
+epic: obsidian-pressure-plates-5
 ---
 
-# fleet-task shows contract writer B the facts and scenario names of writer A
+# fleet-task shows writer B the scenario names of writer A
 
-The brief of a contract_b ticket prints the outline merged with thaumrust_3.contract (shape, faces, gui, energy) and 'scenario(s) already in the contract for these' with their names and numbers. The two writers must not see each other's work; for a contract file ticket, print only the outline.
-
-## Resolution
-
-### 2026-12-28T03:15:22Z · @conductor
-
-Fixed in scripts/fleet/brief.py: a contract's writer gets the contract format and sees the outline only.
+The brief of a contract_b ticket prints '26 scenario(s) already in the contract for these' with every name from <id>.contract/, which tells the second writer what the first one tested. It should leave them out for a contract_b ticket.

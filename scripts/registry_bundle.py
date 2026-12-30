@@ -61,7 +61,7 @@ DEFAULT_CATEGORIES: dict[str, list[str]] = {
     "equivalent_rust_2": ["Magic", "Technology", "Equipment"],
     "inrustrialcraft_2": ["Technology", "Equipment", "World generation"],
     "not_enough_items": ["Utility", "Library"],
-    "railcraft": ["Transportation", "Technology"],
+    "rustyrails": ["Transportation", "Technology"],
     "rustpower_2": ["Technology", "Decoration", "Utility"],
 }
 
@@ -72,7 +72,7 @@ DEFAULT_TAGS: dict[str, list[str]] = {
     "equivalent_rust_2": ["emc", "alchemy", "transmutation", "condenser"],
     "inrustrialcraft_2": ["energy", "eu", "machines", "reactors", "ores"],
     "not_enough_items": ["recipes", "utility", "inventory", "ui"],
-    "railcraft": ["trains", "rails", "transport", "automation"],
+    "rustyrails": ["trains", "rails", "transport", "automation"],
     "rustpower_2": ["logic", "tubes", "frames", "microblocks", "6502"],
 }
 
@@ -83,7 +83,7 @@ QA_PREFIXES: dict[str, tuple[str, ...]] = {
     "equivalent_rust_2": ("ee_", "ee2_", "equivalent_exchange"),
     "inrustrialcraft_2": ("ic_", "ic2_", "industrialcraft"),
     "not_enough_items": ("nei_", "not_enough_items"),
-    "railcraft": ("rc_", "railcraft"),
+    "rustyrails": ("rc_", "rustyrails"),
     "rustpower_2": ("rp_", "rp2_", "redpower"),
 }
 
@@ -716,16 +716,18 @@ def capture_in_game_screenshots(
     try:
         # Clean bright midday showcase environment (no chat spam or mobs)
         for cmd_text in (
-            "gamerule sendCommandFeedback false",
-            "gamerule doDaylightCycle false",
-            "gamerule doWeatherCycle false",
-            "gamerule doMobSpawning false",
+            "gamerule send_command_feedback false",
+            "gamerule advance_time false",
+            "gamerule advance_weather false",
+            "gamerule spawn_mobs false",
             "time set 6000",
             "weather clear",
             "difficulty peaceful",
             "kill @e[type=!player]",
         ):
-            ctl("command", cmd_text, timeout=30)
+            _, reply = ctl("command", cmd_text, timeout=30)
+            if "<--[HERE]" in json.dumps(reply):
+                return [], f"the game cannot read {cmd_text!r}: {reply.get('chat')}"
 
         # Lay out all blocks in a clean 2D grid at y=100 with 2-block spacing
         n = len(blocks)
@@ -969,7 +971,7 @@ def bundle_mod(
                     tags = clean_tags(parsed["tags"])
 
     if len(description) < DESC_MIN_LEN:
-        description = f"# {name}\n\n{summary}\n\nPort of {name} for the Horizon engine (Minecraft {mc_version})."
+        description = f"# {name}\n\n{summary}\n\nNative Rust mod for the Horizon engine (Minecraft {mc_version})."
     description = description[:DESC_MAX_LEN]
 
     out_dir = OUT_ROOT / mid

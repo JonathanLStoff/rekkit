@@ -2,19 +2,11 @@
 created: 2026-12-28
 updated: 2026-12-28
 type: bug
-status: fixed
+status: open
 priority: normal
-epic: thaumcraft-3-4
-closed: 2026-12-28
-closed_by: conductor
+epic: gravity-gun
 ---
 
-# agent-gate passes while tests of the thaumrust_3 hooks crate fail
+# agent-gate passes in a worktree without compiling the mod's hooks crate
 
-make agent-gate MOD=thaumrust_3 printed 'Gate passed' while cargo test in mods/thaumrust_3/hooks failed on hilltop. The gate seems not to run that crate's tests; its script was not read.
-
-## Resolution
-
-### 2026-12-28T21:15:18Z · @conductor
-
-Settled: contract-check, check-mods COMPLETE=1 and the gate (now with the hooks crate) pass; the check or the contract named here was corrected.
+In a worktree with no horizon/, `make agent-gate MOD=gravity_gun` passed but left no hooks/Cargo.lock, so the hooks were apparently not built and nothing said so. A step 3 ticket with broken hooks code could pass. It should build them against the main checkout's horizon, or report the skip.

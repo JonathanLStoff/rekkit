@@ -26,7 +26,9 @@ Checks a hook runs:
            - the conductor of a fleet run has filed every report (`make fleet-inbox`) and its mod is
              finished in the tracker: steps 1-9 done, or the epic blocked with a reason;
            - outside a fleet run, tests and checks pass for what the session wrote.
-         While a conductor's subagents are still working, the gate waits (up to WAIT_FOR_REPORTS) for
+         In an interactive Claude Code session a conductor may end its turn while a command or subagent of its
+         own still runs in the background: the end of it wakes the session (wakes_itself).
+         Elsewhere, while a conductor's subagents are still working, the gate waits (up to WAIT_FOR_REPORTS) for
          a report instead of sending it straight back to look for work, and those waits do not count
          as idle. The agent may stop when the user cancels it, after `make fleet-stop`, or after
          MAX_IDLE_STOPS blocked stops in a row with no change in issues/ (a stuck agent).
@@ -95,10 +97,13 @@ FLEET_TASK = re.compile(r"(?:make\s+fleet-task|guard\.py\s+task)\s+(?:BEAD=)?['\
 DECOMPILED = "assets/decompiled"
 MAX_IDLE_STOPS = 10
 MAX_JAVA_READ = 200  # lines of decompiled Java one read may take
+SWARM_TOPOLOGY = os.environ.get("REKKIT_SWARM_TOPOLOGY", "").strip().lower()
 try:
-    MAX_SUBAGENTS = max(1, int(os.environ.get("REKKIT_MAX_SUBAGENTS", "2")))
+    _sub_raw = os.environ.get("REKKIT_WORKMAX_MAX_WORKERS") if SWARM_TOPOLOGY == "workmax" else None
+    MAX_SUBAGENTS = max(1, int(_sub_raw or os.environ.get("REKKIT_MAX_SUBAGENTS", "2")))
 except ValueError:
     MAX_SUBAGENTS = 2  # subagents working tickets at once; override via REKKIT_MAX_SUBAGENTS (e.g. 4 for Haiku swarm)
+MULTI_MOD = os.environ.get("REKKIT_MULTI_MOD", "0").strip().lower() in ("1", "true", "yes") or SWARM_TOPOLOGY == "workmax"
 WAIT_FOR_REPORTS = 600  # seconds a conductor's turn end waits for running subagents (hook timeout: 900)
 LIVE_WINDOW = 15 * 60  # a session with no tool call for this long is gone (died, out of credits, offline)
 JOURNAL = tracker.STATE_DIR / "journal.jsonl"  # every session's commands, writes and subagent launches
@@ -112,6 +117,9 @@ REPORT_SHAPE = ('{"bead": "<id>", "role": "<role>", "status": "done|partial|bloc
 
 
 # ---------------------------------------------------------------- session state
+
+HANDED_OVER = "REKKIT_GUARD_HANDED_OVER"  # set for the guard another checkout's guard started
+
 
 def session_id(payload: dict) -> str | None:
     """The session, or in Claude Code a subagent of it, the hook was called for."""
@@ -132,6 +140,11 @@ class Session:
             except ValueError:
                 data = {}
         self.fleet: str | None = data.get("fleet")
+        raw_fleets = data.get("fleets")
+        if isinstance(raw_fleets, list):
+            self.fleets: list[str] = [str(m) for m in raw_fleets if m]
+        else:
+            self.fleets = [self.fleet] if self.fleet else []
         self.tasks: list[str] = data.get("tasks", [])
         self.role: str | None = data.get("role")
         self.touched: set[str] = set(data.get("touched", []))
@@ -156,7 +169,8 @@ class Session:
         if not self.path:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"fleet": self.fleet, "tasks": self.tasks, "role": self.role,
+        self.path.write_text(json.dumps({"fleet": self.fleet, "fleets": self.fleets, "tasks": self.tasks, "role": self.role,
+                                         "checkout": str(ROOT),
                                          "touched": sorted(self.touched), "idle_stops": self.idle_stops,
                                          "progress": self.progress,
                                          "last_seen": self.last_seen, "reads": self.reads,
@@ -239,6 +253,16 @@ TASK_TOKENS = 200_000  # a role subagent's context budget; past it, it reports a
 # performance.md: a "200k" ticket billed 1.5M over 46 turns). So a subagent also wraps up past these.
 TASK_BILLED = int(os.environ.get("REKKIT_TASK_BILLED") or 500_000)
 TASK_TURNS = int(os.environ.get("REKKIT_TASK_TURNS") or 60)  # model calls; context (TASK_TOKENS) is what bloats
+WORKMAX_WORKER_TOKENS = int(os.environ.get("REKKIT_WORKMAX_WORKER_TOKENS") or 240_000)
+WORKMAX_WORKER_BILLED = int(os.environ.get("REKKIT_WORKMAX_WORKER_BILLED") or 1_200_000)
+WORKMAX_WORKER_TURNS = int(os.environ.get("REKKIT_WORKMAX_WORKER_TURNS") or 60)
+WORKMAX_LEAF_TOKENS = int(os.environ.get("REKKIT_WORKMAX_LEAF_TOKENS") or 190_000)
+WORKMAX_LEAF_TURNS = int(os.environ.get("REKKIT_WORKMAX_LEAF_TURNS") or 35)
+SLEEP_POLL = re.compile(
+    r"(?:^|[;&|]\s*)sleep\s+\d+(?:\s*(?:&&|;)\s*(?:ps|pgrep|tasklist|tail|head|wc|ls|cat|Get-Process)\b|\s*$)"
+    r"|\bwhile\b[^;\n]*\bsleep\s+\d+",
+    re.I | re.M,
+)
 # What a subagent over budget may still do: write its progress notes and its report.
 WRAP_UP = re.compile(r"target/fleet/(?:inbox|progress)/")
 
@@ -345,26 +369,38 @@ def context_tokens(payload: dict) -> int | None:
 
 
 def over_budget(payload: dict, session: "Session", text: str) -> str | None:
-    """A role subagent past TASK_TOKENS of context, TASK_BILLED billed or TASK_TURNS turns may only wrap up:
-    notes, then a partial report."""
-    if not session.tasks or session.fleet or WRAP_UP.search(text):
+    """A role subagent (or any workmax subagent, even without `make fleet-task`) past its context,
+    billed-token, or turn cap may only wrap up: notes, then report/return."""
+    is_workmax_sub = SWARM_TOPOLOGY == "workmax" and bool(payload.get("agent_id")) and not session.fleet
+    if (not session.tasks and not is_workmax_sub) or session.fleet or WRAP_UP.search(text):
         return None
+    if is_workmax_sub and not session.tasks:
+        agent_type = str(payload.get("agent_type") or session.role or "").strip().lower()
+        is_leaf = agent_type == "sonnet-worker"
+        tok_cap = WORKMAX_LEAF_TOKENS if is_leaf else WORKMAX_WORKER_TOKENS
+        turn_cap = WORKMAX_LEAF_TURNS if is_leaf else WORKMAX_WORKER_TURNS
+        billed_cap = TASK_BILLED if is_leaf else WORKMAX_WORKER_BILLED
+    else:
+        tok_cap, turn_cap, billed_cap = TASK_TOKENS, TASK_TURNS, TASK_BILLED
     why = None
     used = context_tokens(payload)
-    if used is not None and used > TASK_TOKENS:
-        why = f"{used:,} tokens of context, of {TASK_TOKENS:,}"
+    if used is not None and used > tok_cap:
+        why = f"{used:,} tokens of context, of {tok_cap:,}"
     elif (sums := billed_so_far(payload, session)) is not None:
         billed, turns = sums
-        if billed > TASK_BILLED:
-            why = f"{billed:,} tokens billed over {turns} turns, of {TASK_BILLED:,}"
-        elif turns > TASK_TURNS:
-            why = f"{turns} turns, of {TASK_TURNS}"
+        if billed > billed_cap:
+            why = f"{billed:,} tokens billed over {turns} turns, of {billed_cap:,}"
+        elif turns > turn_cap:
+            why = f"{turns} turns, of {turn_cap}"
     if not why:
         return None
-    task_list = ", ".join(session.tasks)
-    return (f"Token budget reached ({why}): stop working now. Append what you finished to "
-            f"target/fleet/progress/<bead>.md, then write your report for {task_list} with status partial, "
-            "listing exactly what is left; the conductor gives the rest to a fresh agent or splits the ticket.")
+    if session.tasks:
+        task_list = ", ".join(session.tasks)
+        return (f"Token budget reached ({why}): stop working now. Append what you finished to "
+                f"target/fleet/progress/<bead>.md, then write your report for {task_list} with status partial, "
+                "listing exactly what is left; the conductor gives the rest to a fresh agent or splits the ticket.")
+    return (f"Workmax subagent budget reached ({why}): stop working now and return a concise handoff summary "
+            "(done, files touched, exact next step) so the orchestrator spawns a fresh worker instead of bloating context.")
 
 
 # ---------------------------------------------------------------- token waste (fix-plan A1-A3)
@@ -541,6 +577,15 @@ def tracker_text_removed(text: str) -> str:
     return "".join(out)
 
 
+def mod_named(name: str) -> str | None:
+    """The mod's id now (a rename moves it), None when there is no such mod. A tracker that cannot answer does
+    not free a conductor."""
+    try:
+        return tracker.current_name(name)
+    except tracker.TrackerError:
+        return name
+
+
 def check_shell(payload: dict) -> str | None:
     commands = strings_named(tool_input(payload), lambda k: k in ("command", "commandline", "cmd"))
     # A heredoc's body is text being written, not commands being run.
@@ -549,9 +594,10 @@ def check_shell(payload: dict) -> str | None:
         return ("Blocked by the Rekkit fleet guard: pushing, releasing, signing, submodule changes, "
                 "history rewrites and recursive deletes are for the human. Ask them to run it.")
     session = Session(payload)
-    if m := FLEET_START.search(text):
-        if session.fleet != m.group(1):
-            session.fleet, session.idle_stops, session.progress = m.group(1), 0, ""
+    if (m := FLEET_START.search(text)) and (mod := mod_named(m.group(1))):
+        if session.fleet != mod:
+            session.fleet, session.idle_stops, session.progress = mod, 0, ""
+        session.fleets = list(dict.fromkeys([*session.fleets, mod])) if MULTI_MOD else [mod]
         # A conductor is never a role subagent: drop a bead it took by looking at a brief.
         session.tasks, session.role = [], None
         session.save()
@@ -563,6 +609,10 @@ def check_shell(payload: dict) -> str | None:
         session.save()
     if budget := over_budget(payload, session, text):
         return budget
+    if SWARM_TOPOLOGY == "workmax" and payload.get("agent_id") and not session.fleet and SLEEP_POLL.search(text):
+        return ("Refused (sleep/ps/tail polling loop wastes Opus turns): run `scripts/qa/native_build.sh`, "
+                "`scripts/qa/try.py`, `scripts/qa/run_part.py`, or `python scripts/checkout.py build|quiet -- ...` "
+                "directly in the foreground — OS file locks queue builds and games (REKKIT_GAMES=2) automatically with 0 extra turns.")
     # A session that conducts keeps the conductor's rights even if a subagent shares its id.
     if session.tasks and not session.fleet and ISSUECTL_CMD.search(text):
         return ("Role subagents do not use the issue tracker (not even to read or for --help): your bead and what it needs "
@@ -581,13 +631,13 @@ def check_shell(payload: dict) -> str | None:
 def earlier_work(bead: str, limit: int = 40) -> str:
     """What earlier sessions did on a bead: its progress notes and the files they wrote."""
     out = []
-    notes = PROGRESS / f"{bead}.md"
-    if notes.is_file():
-        lines = [ln for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    lines = [ln for state in reversed(tracker.STATE_DIRS) if (notes := state / "progress" / f"{bead}.md").is_file()
+             for ln in notes.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    if lines:
         out += ["Progress notes:"] + [f"  {ln}" for ln in lines[-limit:]]
     files: dict[str, str] = {}
-    if JOURNAL.is_file():
-        for line in JOURNAL.read_text(encoding="utf-8", errors="replace").splitlines():
+    for journal_file in (f for state in reversed(tracker.STATE_DIRS) if (f := state / JOURNAL.name).is_file()):
+        for line in journal_file.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
                 e = json.loads(line)
             except ValueError:
@@ -615,6 +665,17 @@ def check_spawn(payload: dict) -> str | None:
         return None
     prompt = args.get("Prompt") or args.get("prompt") or ""
     role = args.get("TypeName") or args.get("subagent_type") or args.get("Role") or "subagent"
+    if SWARM_TOPOLOGY == "workmax":
+        want = "sonnet-worker" if payload.get("agent_id") else "opus-worker"
+        if str(role).strip().lower() != want:
+            if payload.get("agent_id"):
+                return ("workmax tier guard: opus-worker subagents may only spawn subagent_type='sonnet-worker' "
+                        "(up to 2 concurrent Sonnet leaf workers; sonnet-worker cannot spawn grandchildren).")
+            return ("workmax tier guard: the Fable 5.2 root orchestrator may only spawn subagent_type='opus-worker' "
+                    "(up to 3 concurrent Opus workers; each opus-worker spawns its own sonnet-worker leaves).")
+        if not payload.get("agent_id") and str(args.get("run_in_background", "")).strip().lower() == "false":
+            return ("workmax guard: do not set run_in_background=false on opus-worker Agent calls so all 3 slots "
+                    "run as an event-driven sliding window instead of a synchronized foreground wave.")
     session = Session(payload)
     found = sorted(set(BEAD_ID.findall(prompt)))
     busy = [b for b in running_tasks() if b not in found]
@@ -734,8 +795,10 @@ def whole_java_read(payload: dict, paths: list[str]) -> str | None:
 INBOX_HINT = f"write your report to {tracker.INBOX}/<bead>.json as {REPORT_SHAPE}"
 
 
-def reported(bead: str) -> bool:
-    return (tracker.INBOX / f"{bead}.json").is_file() or any((tracker.INBOX / "done").glob(f"{bead}-*.json"))
+def reported(bead: str, checkout: str | None = None) -> bool:
+    """Whether the bead has a report, waiting or filed; `checkout`: the worktree its agent works in."""
+    boxes = {state / "inbox" for state in tracker.STATE_DIRS} | ({Path(checkout) / "target" / "fleet" / "inbox"} if checkout else set())
+    return any((box / f"{bead}.json").is_file() or any((box / "done").glob(f"{bead}-*.json")) for box in boxes)
 
 
 def uncommitted() -> set[str]:
@@ -761,12 +824,23 @@ def contract_differences(mod: str) -> int:
     return count
 
 
-def run_checks(units: set[str]) -> tuple[list[str], str]:
+def hooks_steps(units: set[str]) -> tuple[list[tuple[str, list]], list[str]]:
+    """The build steps of these mods' hooks crates, and the mods whose hooks cannot be built here (no Horizon
+    source). Only `make agent-gate` runs them: a first build takes minutes, more than a stop may wait."""
+    import checkout
+    mods = sorted(u for u in units if u.startswith("mods/") and (ROOT / u / "hooks" / "Cargo.toml").is_file())
+    if not (checkout.shared("horizon") / "crates" / "horizon-mod-api" / "Cargo.toml").is_file():
+        return [], mods
+    run = [sys.executable, "scripts/hooks_cargo.py"]
+    return [(u, [*run, u.split("/")[1], *cmd]) for u in mods
+            for cmd in (["fmt", "--check"], ["clippy", "--all-targets", "--", "-D", "warnings"], ["test"])], []
+
+
+def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> tuple[list[str], str]:
     """Failed mods/crates (of `units`, as mods/<id> and crates/<name>) and the end of their output: the
     syntax checks (rustfmt, clippy -D warnings, tests) and check-mods."""
     py = sys.executable
     steps: list[tuple[str, list]] = []
-    version_sync.sync_units(sorted(u.split("/", 1)[1] for u in units))
     if "crates/rekkit_core" in units:
         # A core change must keep every mod that uses it building and passing.
         units = set(units) | {f"mods/{m.parent.name}" for m in (ROOT / "mods").glob("*/Cargo.toml")
@@ -795,10 +869,12 @@ def run_checks(units: set[str]) -> tuple[list[str], str]:
                       (unit, [py, "scripts/e2e_harness.py", "--phase", "isolated", "--mod", name, "--dry-run"])]
     failed: list[str] = []
     log: list[str] = []
-    for unit, cmd in steps:
+    import checkout
+    env = {**os.environ, "CARGO_BUILD_JOBS": checkout.build_jobs(3)}
+    for unit, cmd in [*steps, *extra]:
         if unit in failed:
             continue
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
         if r.returncode:
             failed.append(unit)
             log += [f"$ {' '.join(map(str, cmd))}", *(r.stdout + r.stderr).strip().splitlines()[-40:]]
@@ -813,8 +889,9 @@ def progress_mark() -> str:
     return hashlib.sha256(f"{newest}{reports}".encode()).hexdigest()[:16]
 
 
-def running_tasks() -> list[str]:
-    """Tasks that subagents took (`make fleet-task`) and have not reported on yet, while they still act."""
+def running_tasks(mod: str | None = None) -> list[str]:
+    """Tasks that subagents took (`make fleet-task`) and have not reported on yet, while they still act: every
+    checkout's (what the limit on subagents counts), or only those of the conductor of `mod` in this one."""
     now, out = time.time(), []
     for f in STATE.glob("*.json") if STATE.is_dir() else []:
         try:
@@ -822,17 +899,37 @@ def running_tasks() -> list[str]:
         except (OSError, ValueError):
             continue
         if now - (data.get("last_seen") or f.stat().st_mtime) < LIVE_WINDOW:
-            out += [t for t in data.get("tasks") or [] if not reported(t)]
+            if mod and data.get("checkout", str(ROOT)) != str(ROOT):
+                continue
+            out += [t for t in data.get("tasks") or [] if not reported(t, data.get("checkout"))
+                    and (not mod or tracker.mod_of(t) in (mod, tracker.CORE, None))]
     return sorted(set(out))
 
 
-def wait_for_reports(fully_idle: object) -> list[str]:
-    """Wait while subagents run and none has reported; the tasks still running when it stops waiting."""
+PARKED = re.compile(r"\btail\s+-[fF]|--follow\b|--watch\b|http\.server\b")  # these never end by themselves
+
+
+def wakes_itself(payload: dict) -> list[str]:
+    """What Claude Code runs in the background for this session and will wake it for when it ends: then the turn may
+    end now. Holding it here, or sending it back to work, only makes the agent poll, and a message from the user or
+    another session waits until it is done. Not in `claude -p`, which gives background work ten minutes and exits;
+    other tools send no such list."""
+    if payload.get("agent_id") or os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk"):
+        return []
+    tasks = payload.get("background_tasks")
+    return [str(t.get("description") or t.get("command") or t.get("id"))[:120] for t in tasks if isinstance(t, dict)
+            and t.get("type") in ("shell", "subagent", "workflow", "monitor")
+            and str(t.get("status", "running")).lower() in ("running", "pending", "in_progress", "queued")
+            and not PARKED.search(str(t.get("command") or ""))] if isinstance(tasks, list) else []
+
+
+def wait_for_reports(mods: list[str], fully_idle: object) -> list[str]:
+    """Wait while the mods' subagents run and none has reported; the tasks still running when it stops waiting."""
     end = time.time() + WAIT_FOR_REPORTS
     while True:
-        running = running_tasks()
+        running = sorted({t for mod in mods for t in running_tasks(mod)})
         if not (running or fully_idle is False) or STOP_FILE.is_file() \
-                or (tracker.INBOX.is_dir() and any(tracker.INBOX.glob("*.json"))):
+                or any(tracker.reports(mod) for mod in mods):
             return running
         if time.time() >= end:
             return running or ["background work"]
@@ -842,11 +939,17 @@ def wait_for_reports(fully_idle: object) -> list[str]:
 def gate(payload: dict, units: set[str] | None) -> str | None:
     """Why the agent must keep working, or None when it may stop."""
     session = Session(payload)
-    if session.touched:  # whatever ends this turn, what it changed is one version ahead of the last commit
-        version_sync.sync_units(sorted(u.split("/", 1)[1] for u in session.touched))
+    # Renamed mods by their name now, without those there are none of (a command misread as conducting one).
+    named = {f: mod_named(f) for f in [*session.fleets, session.fleet] if f}
+    fleets = list(dict.fromkeys(mod for mod in named.values() if mod))
+    fleet = named.get(session.fleet) or (fleets[0] if fleets else None)
+    if (fleets, fleet) != (session.fleets, session.fleet):
+        session.fleets, session.fleet = fleets, fleet
+        session.save()
     if payload.get("terminationReason", "") in AGY_FINAL or STOP_FILE.is_file():
-        if session.fleet:
+        if session.fleet or session.fleets:
             session.fleet = None
+            session.fleets = []
             session.save()
         return None
 
@@ -857,31 +960,66 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
             problems.append(f"Before you stop, report on {', '.join(missing)}: {INBOX_HINT}. Report partial or "
                             "failed work honestly; the conductor decides what happens next.")
     still_running: list[str] = []
-    if session.fleet:
-        # Spend the wait here, not in empty turns: return as soon as a report lands.
-        still_running = wait_for_reports(payload.get("fullyIdle"))
-        waiting = sorted(p.stem for p in tracker.INBOX.glob("*.json")) if tracker.INBOX.is_dir() else []
+    active_fleets = list(session.fleets)
+    if active_fleets:
+        # In workmax, do NOT sleep waiting on 1-2 workers when empty slots and ready work exist — refill first!
+        if SWARM_TOPOLOGY == "workmax" and not payload.get("agent_id"):
+            cur_running = sorted({t for mod in active_fleets for t in running_tasks(mod)})
+            cur_waiting = sorted({p.stem for mod in active_fleets for p in tracker.reports(mod)})
+            if cur_waiting:
+                files = " and ".join(f"`make fleet-inbox MOD={mod}`" for mod in active_fleets if tracker.reports(mod))
+                problems.append(f"Unfiled subagent reports ({', '.join(cur_waiting)}): run {files}, then refill empty worker slots.")
+            if len(cur_running) < MAX_SUBAGENTS:
+                free_slots = MAX_SUBAGENTS - len(cur_running)
+                ready_mods = []
+                for mod_id in active_fleets:
+                    try:
+                        st = tracker.mod_status(mod_id)
+                        if not st["finished"] and st.get("next"):
+                            ready_mods.append(f"{mod_id} ({st['next']})")
+                    except tracker.TrackerError:
+                        pass
+                if ready_mods:
+                    problems.append(
+                        f"workmax slot-refill guard: only {len(cur_running)}/{MAX_SUBAGENTS} worker slot(s) active "
+                        f"({free_slots} idle). Refill empty slots immediately with fresh opus-worker calls for: "
+                        f"{', '.join(ready_mods)} (or pull the next mod from MOD QUEUE if an active mod is only waiting on a build)."
+                    )
+        # Where the end of the work wakes the agent by itself, the turn may end while nothing else is due.
+        pausing = not problems and bool(wakes_itself(payload))
+        if not problems and not pausing:
+            # Spend the wait here, not in empty turns: return as soon as a report lands.
+            still_running = wait_for_reports(active_fleets, payload.get("fullyIdle"))
+        waiting = sorted({p.stem for mod in active_fleets for p in tracker.reports(mod)})
+        if pausing and not waiting:
+            return None
         if waiting:
-            problems.append(f"Unfiled subagent reports ({', '.join(waiting)}): run `make fleet-inbox`, then act on them.")
-        try:
-            st = tracker.mod_status(session.fleet)
-            if not st["finished"]:
-                problems.append(
-                    f"{session.fleet} is not finished (next: {st['next']}). Keep working: do not stop to report "
-                    "progress or to ask whether to continue. Stop only when step 9 Package is closed, when the "
-                    "user tells you to, or when only a person can unblock it: then set the epic to blocked with "
-                    "the reason as a comment.")
-            elif st["epic"]["status"] != "blocked" and (differs := contract_differences(session.fleet)):
-                # Closed in the tracker is not done: the port must be the original, block by block.
-                filed = tracker.contract(session.fleet)
-                problems.append(
-                    f"{session.fleet} is closed in the tracker but differs from the original in {differs} way(s) "
-                    f"(make contract-check MOD={session.fleet}, and the last harness run's screen, shape and "
-                    f"scenario checks). {filed} Work those issues; do not stop.")
-            else:
-                session.fleet = None
-        except tracker.TrackerError as exc:
-            problems.append(f"Could not read {session.fleet} in the tracker: {exc}")
+            files = " and ".join(f"`make fleet-inbox MOD={mod}`" for mod in active_fleets if tracker.reports(mod))
+            problems.append(f"Unfiled subagent reports ({', '.join(waiting)}): run {files}, then act on them.")
+        remaining_fleets: list[str] = []
+        for mod_id in active_fleets:
+            try:
+                st = tracker.mod_status(mod_id)
+                if not st["finished"]:
+                    remaining_fleets.append(mod_id)
+                    problems.append(
+                        f"{mod_id} is not finished (next: {st['next']}). Keep working: do not stop to report "
+                        "progress or to ask whether to continue. Stop only when step 9 Package is closed, when the "
+                        "user tells you to, or when only a person can unblock it: then set the epic to blocked with "
+                        "the reason as a comment.")
+                elif st["epic"]["status"] != "blocked" and (differs := contract_differences(mod_id)):
+                    # Closed in the tracker is not done: the port must be the original, block by block.
+                    remaining_fleets.append(mod_id)
+                    filed = tracker.contract(mod_id)
+                    problems.append(
+                        f"{mod_id} is closed in the tracker but differs from the original in {differs} way(s) "
+                        f"(make contract-check MOD={mod_id}, and the last harness run's screen, shape and "
+                        f"scenario checks). {filed} Work those issues; do not stop.")
+            except tracker.TrackerError as exc:
+                remaining_fleets.append(mod_id)
+                problems.append(f"Could not read {mod_id} in the tracker: {exc}")
+        session.fleets = remaining_fleets
+        session.fleet = remaining_fleets[0] if remaining_fleets else None
         if still_running and session.fleet and not waiting:
             problems.append(
                 f"Subagents are still working ({', '.join(still_running)}); this stop already waited "
@@ -990,6 +1128,25 @@ def prime(fmt: str, payload: dict) -> int:
     return 0
 
 
+def worktree_guard(payload: dict) -> Path | None:
+    """The guard of the git worktree the session works in, when that is not this checkout. A session started in the
+    main checkout and moved to a worktree still runs the main checkout's hooks, but its files, checks and reports
+    are the worktree's."""
+    if os.environ.get(HANDED_OVER) or not payload.get("cwd"):
+        return None
+    here = Path(str(payload["cwd"]))
+    top = next((d for d in (here, *here.parents) if (d / ".git").exists()), None)
+    if top is None or not (top / ".git").is_file() or top.resolve() == ROOT.resolve():
+        return None
+    try:
+        gitdir = Path((top / ".git").read_text(encoding="utf-8").partition("gitdir:")[2].strip())
+        ours = gitdir.parent.resolve() == (MAIN / ".git" / "worktrees").resolve()  # not a submodule or another repository
+    except OSError:
+        return None
+    guard = top / "scripts" / "fleet" / "guard.py"
+    return guard if ours and guard.is_file() else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("check", choices=["shell", "paths", "read", "spawn", "gate", "prime", "claim", "task", "stop"])
@@ -1016,11 +1173,12 @@ def main() -> int:
             return 1
         tracker.INBOX.mkdir(parents=True, exist_ok=True)
         notes = PROGRESS / f"{args.target}.md"
-        rel = notes.relative_to(MAIN).as_posix()
+        notes.parent.mkdir(parents=True, exist_ok=True)
+        rel = notes.as_posix()
         import flat
         if flat.is_flat():  # one linear session: its context is the cost, so keep it small and go on
             print(f"Flat mode: you work {args.target}{' as ' + args.role if args.role else ''} in this session, "
-                  f"no subagent. Read your role file once. Append a line to {PROGRESS.relative_to(MAIN).as_posix()}/"
+                  f"no subagent. Read your role file once. Append a line to {PROGRESS.as_posix()}/"
                   f"{args.target}.md per piece finished, write {tracker.INBOX / (args.target + '.json')} as "
                   f"{REPORT_SHAPE} when done, run `make fleet-inbox`, then take the next ticket without "
                   "stopping. The report goes to the inbox, not to issuectl by hand.")
@@ -1051,6 +1209,9 @@ def main() -> int:
               "`make fleet-start MOD=<id>` clears this.")
         return 0
     payload = read_payload() if args.format != "plain" else {}
+    if args.format != "plain" and (guard := worktree_guard(payload)):
+        return subprocess.run([sys.executable, str(guard), *sys.argv[1:]], input=json.dumps(payload), text=True,
+                              encoding="utf-8", env={**os.environ, HANDED_OVER: "1", "PYTHONUTF8": "1"}).returncode
 
     if args.check == "prime":
         return prime(args.format, payload)
@@ -1062,9 +1223,14 @@ def main() -> int:
         elif args.format == "plain" or not session_id(payload):
             units = uncommitted()
         if args.format == "plain":
-            failed, log = run_checks(units)
+            hooks, unbuilt = hooks_steps(units)
+            failed, log = run_checks(units, hooks)
+            if unbuilt:
+                print(f"NOT CHECKED: the hooks crate of {', '.join(unbuilt)}: no Horizon source here.")
             print(f"Checks fail for {', '.join(failed)}.\n{log}" if failed else
                   f"Gate passed ({', '.join(sorted(units)) or 'no changes under mods/ or crates/'}).")
+            for due in version_sync.sync_units(sorted(u.split("/", 1)[1] for u in units), check=True):
+                print(f"Before the build that ships (native_build.sh <id> --final, or make version-sync): {due}")
             return 1 if failed else 0
         reason = gate(payload, units)
         if args.format == "agy":

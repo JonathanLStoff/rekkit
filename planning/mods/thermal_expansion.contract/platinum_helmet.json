@@ -4,5 +4,163 @@
   "java": "Equipment Platinum (armor.helmet)",
   "max_stack": 1,
   "sprite": "thermalfoundation/textures/items/armor/platinum/PlatinumHelmet.png",
-  "durability": 440
+  "durability": 440,
+  "scenarios": [
+    {
+      "for": [
+        "platinum_helmet"
+      ],
+      "name": "platinum_helmet has 440 durability and 3 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 40; damage reduction 3"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:platinum_helmet",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 440\\b"
+        },
+        {
+          "equip": "thermal_expansion:platinum_helmet",
+          "slot": "head"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 3"
+        }
+      ]
+    },
+    {
+      "for": [
+        "platinum_helmet"
+      ],
+      "name": "hand craft: platinum_helmet, crafted from 5 platinum ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 5 platinum ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:1b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:2b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:platinum_ingot\",count:1},{Slot:5b,id:\"thermal_expansion:platinum_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:platinum_helmet",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "platinum_helmet"
+      ],
+      "name": "platinum_helmet has enchantability 9 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 9"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:platinum_helmet",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:platinum_helmet",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.head thermal_expansion:platinum_helmet[minecraft:enchantable={value:9}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "platinum_helmet"
+      ],
+      "name": "platinum_helmet gives knockback resistance and lower movement speed when worn (2)",
+      "level": 2,
+      "covers": [
+        "knockback resistance and movement speed -0.08 when worn"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:platinum_helmet",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:platinum_helmet",
+          "slot": "head"
+        },
+        {
+          "attribute": "minecraft:knockback_resistance",
+          "target": "@s",
+          "save": "kb"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@s",
+          "save": "speed"
+        },
+        {
+          "expect_value": "$kb > 0"
+        },
+        {
+          "expect_value": "$speed < 0.1"
+        }
+      ]
+    }
+  ]
 }

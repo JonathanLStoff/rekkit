@@ -56,6 +56,11 @@ fn smelted(game: &Game, id: &str) -> Option<Stack> {
     })
 }
 
+/// Whether the furnace's food augment takes `id`: it smelts into food.
+fn is_food(game: &Game, id: &str) -> bool {
+    smelted(game, id).is_some_and(|made| tagged(game, &made.item, "c:foods"))
+}
+
 /// The recipe for what lies in the machine: the game's smelting for the furnace, our tables for the others.
 pub fn recipe(game: &Game, machine: &Machine) -> Option<Recipe> {
     let slots = &machine.inventory.slots;
@@ -129,13 +134,15 @@ pub fn auto_output(game: &mut Game, pos: [i32; 3], machine: &mut Machine) {
         return;
     }
     let mut left = machine.auto_transfer();
+    // An input side gives its ingredients to a hopper, but the machine never pushes them out itself.
+    let inputs = machine.kind().spec().input_slots;
     for dir in Side::ALL {
         let near = neighbour(pos, dir);
         for slot in 0..machine.inventory.slots.len() {
             if left == 0 {
                 return;
             }
-            if !machine.may_extract(dir, slot) {
+            if inputs.contains(&slot) || !machine.may_extract(dir, slot) {
                 continue;
             }
             let Some(item) = machine.inventory.slots[slot].as_ref() else {
@@ -294,7 +301,10 @@ impl Forward {
         let game = Game::at(host, self.at.level);
         resource
             .to_stack(1)
-            .is_some_and(|stack| takes(&game, self.kind, &game.stack(&stack).item))
+            .map(|stack| game.stack(&stack).item)
+            .is_some_and(|id| {
+                takes(&game, self.kind, &id) && (!machine.flags.food || is_food(&game, &id))
+            })
     }
 }
 

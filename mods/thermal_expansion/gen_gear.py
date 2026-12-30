@@ -78,8 +78,8 @@ ROCKWOOL = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink"
 SPECS = {}
 
 
-def add(name, texture, template="minecraft:iron_ingot", stack=64, dmg=None, rarity="common", root=TE):
-    SPECS[name] = dict(template=template, stack=stack, dmg=dmg, rarity=rarity,
+def add(name, texture, template="minecraft:iron_ingot", stack=64, dmg=None, rarity="common", root=TE, glint=False):
+    SPECS[name] = dict(template=template, stack=stack, dmg=dmg, rarity=rarity, glint=glint,
                        tex=None if texture is None else root / texture)
 
 
@@ -88,7 +88,7 @@ for aug, (tex, level) in AUGMENTS.items():
 for c in ["creative", "potato", "basic", "hardened", "reinforced", "resonant"]:
     add(f"capacitor_{c}", f"items/capacitor/Capacitor{c.title()}.png", stack=1, dmg=1)
 for t in ["creative", "basic", "hardened", "reinforced", "resonant"]:
-    add(f"satchel_{t}", f"items/satchel/Satchel{t.title()}.png", stack=1)
+    add(f"satchel_{t}", f"items/satchel/Satchel{t.title()}.png", stack=1, glint=True)
 add("diagram_schematic", "items/diagram/Schematic.png")
 add("diagram_redprint", "items/diagram/Redprint.png")
 add("diagram_pattern", None)  # no Pattern texture in assets/extracted: reported
@@ -137,6 +137,8 @@ SHAPED += [
      {"C": c("ingots", "copper"), "L": c("ingots", "lead"), "P": COIL_ELECTRUM, "G": c("gears", "electrum")}),
     ("igniter", ours("igniter"), [" R ", "IXI", " G "],
      {"R": REDSTONE, "I": c("ingots", "iron"), "X": ours("capacitor_basic"), "G": "minecraft:flint"}),
+    ("pump", ours("pump"), [" R ", "IXI", " G "],
+     {"R": REDSTONE, "I": c("ingots", "invar"), "X": ours("capacitor_basic"), "G": c("gears", "bronze")}),
     ("transfuser", ours("transfuser"), ["RR ", "RGI", " IY"],
      {"R": REDSTONE, "G": c("gears", "electrum"), "I": c("ingots", "invar"), "Y": COIL_ELECTRUM}),
     ("lexicon", ours("lexicon"), [" D ", "GBI", " R "],
@@ -237,7 +239,7 @@ SHAPED += [
 # No recipe written, the ingredient is unread (registry 'Ex field_...' UNSURE): augment_machine_speed_3 (Y),
 # augment_machine_null (X), augment_machine_furnace_food (Y), augment_machine_extruder_boost_3 (Y).
 # No recipe in the original: capacitor_creative, satchel_creative (secure recipe only), diagram_pattern,
-# debugger, chiller (G unread), pump (Y unread), florb_magmatic (unread), miner (none).
+# debugger, chiller (G unread), florb_magmatic (unread), miner (none).
 
 
 def write(path, data):
@@ -256,8 +258,11 @@ def copy_texture(src, dst):
 def write_items():
     for i, s in SPECS.items():
         data = {"template": s["template"], "max_stack_size": s["stack"], "rarity": s["rarity"]}
-        if s["dmg"] is not None:
-            data["components"] = {"minecraft:max_damage": s["dmg"], "minecraft:damage": 0}
+        comps = {"minecraft:max_damage": s["dmg"], "minecraft:damage": 0} if s["dmg"] is not None else {}
+        if s["glint"]:
+            comps["minecraft:enchantment_glint_override"] = True
+        if comps:
+            data["components"] = comps
         write(DATA / NS / "horizon/item" / f"{i}.json", data)
         write(ASSETS / "items" / f"{i}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{i}"}})
         write(ASSETS / "models/item" / f"{i}.json", {"parent": "minecraft:item/generated",
@@ -280,9 +285,16 @@ def write_recipes():
 
 
 def write_menus():
-    # The satchel's slot counts (ItemSatchel: one row of 9 for basic, then 9 per row); creative's one slot has no menu.
-    for n in (9, 18, 27, 36):
+    # The satchel's slot counts: CoFHProps.STORAGE_SIZE[meta + holding] for meta 0 (creative) to 4, holding 0 to 4.
+    for n in (1, 9, 18, 27, 36, 45, 54, 63, 72):
         write(DATA / NS / f"horizon/menu/satchel_{n}.json", {"slots": n, "data_slots": 0})
+    write(DATA / NS / "enchantment/holding.json", {
+        "description": {"translate": "enchantment.thermal_expansion.holding"},
+        "supported_items": "#thermal_expansion:satchels", "weight": 2, "max_level": 4,
+        "min_cost": {"base": 1, "per_level_above_first": 10}, "max_cost": {"base": 16, "per_level_above_first": 10},
+        "anvil_cost": 1, "slots": ["any"]})
+    write(DATA / NS / "tags/item/satchels.json", {"values": [ours(f"satchel_{t}") for t in
+          ("creative", "basic", "hardened", "reinforced", "resonant")]})
 
 
 def write_tags():
@@ -304,6 +316,7 @@ def merge_names():
     path = ASSETS / "lang/en_us.json"
     lang = json.loads(path.read_text(encoding="utf-8"))
     lang |= {f"item.{NS}.{i}": n for i, n in NAMES.items()}
+    lang["enchantment.thermal_expansion.holding"] = "Holding"
     write(path, dict(sorted(lang.items())))
     path = DATA / NS / "horizon/creative_tab" / f"{NS}.json"
     tab = json.loads(path.read_text(encoding="utf-8"))

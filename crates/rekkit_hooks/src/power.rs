@@ -37,3 +37,29 @@ pub fn receiver(
     let side = crate::game::face(side.opposite());
     game.level.capability(game.host, &MJ, at, Some(side))
 }
+
+/// A power pipe of another mod: the neighbour a power pipe treats as a pipe, not as a machine.
+#[mod_api::extension]
+pub trait MjConduit: Send + Sync {
+    /// What this pipe still asks for through the queried face (the sum of its power queries).
+    fn asked(&self, host: &mut dyn ServerHost) -> f64;
+    /// Hands `mj` to the pipe through the queried face.
+    fn receive(&self, host: &mut dyn ServerHost, mj: f64);
+    /// Passes a request for `mj` on through the queried face.
+    fn request(&self, host: &mut dyn ServerHost, mj: i32);
+}
+
+pub const MJ_CONDUIT: CapabilityKey<dyn MjConduit> = CapabilityKey::extension("rekkit:mj_conduit");
+
+/// The power pipe of any mod next to `pos` on its `side`.
+pub fn conduit(
+    game: &mut Game,
+    pos: [i32; 3],
+    side: Direction,
+) -> Option<Capability<dyn MjConduit>> {
+    let [x, y, z] = side.offset();
+    let at = [pos[0] + x, pos[1] + y, pos[2] + z];
+    let side = crate::game::face(side.opposite());
+    game.level
+        .capability(game.host, &MJ_CONDUIT, at, Some(side))
+}

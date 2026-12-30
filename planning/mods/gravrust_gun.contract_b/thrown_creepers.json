@@ -1,0 +1,1226 @@
+{
+ "id": "thrown_creepers",
+ "name": "Creepers thrown by the supercharged gun explode",
+ "java": "TickHandlerServer#playerTick (chargedThrow)",
+ "scenarios": [
+  {
+   "name": "thrown creeper B: from the supercharged gun it blows up at the wall and breaks dirt (2)",
+   "level": 2,
+   "covers": [
+    "a creeper held and thrown by the supercharged gun explodes where it hits",
+    "the explosion breaks blocks only with mobGriefing"
+   ],
+   "area": [
+    24,
+    32,
+    10
+   ],
+   "text": "TickHandlerServer#playerTick: collided, creeperExplosion 2 and chargedThrow: an explosion of radius 3 where it is, blocks too with mobGriefing, and the creeper is gone. The held creeper hangs 3.5 blocks ahead and flies on at 3.5 a tick (12) or 2.9 (10) to the wall 5.5 blocks further, between two banks of 18 dirt. It has 1000 health, so only its own explosion takes it away.",
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "command": "gamerule spawn_mobs false"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "command": "kill @e[tag=ggt]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "hold": "gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:creeper]"
+    },
+    {
+     "command": "gamerule mob_griefing true"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-5 ~0 ~-3 ~6 ~0 ~8 minecraft:obsidian"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-5 ~1 ~8 ~6 ~5 ~8 minecraft:obsidian"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~1 ~5 ~-1 ~3 ~7 minecraft:dirt"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~1 ~1 ~5 ~2 ~3 ~7 minecraft:dirt"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~1 ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "blocks": [
+      -2,
+      1,
+      5,
+      2,
+      3,
+      7,
+      "minecraft:dirt"
+     ],
+     "save": "d0"
+    },
+    {
+     "expect_value": "$d0 == 36"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:creeper ~0.5 ~1 ~2.0 {Tags:[\"ggt\",\"gg_c\"],PersistenceRequired:1b,Silent:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_c_floor"
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_c,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 12
+    },
+    {
+     "look": [
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_c_up"
+    },
+    {
+     "expect_value": "$gg_c_up - $gg_c_floor > 0.5"
+    },
+    {
+     "expect_entity": [
+      "minecraft:creeper",
+      "==1"
+     ],
+     "radius": 40
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[2]"
+     },
+     "save": "z0"
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "expect_entity": [
+      "minecraft:creeper",
+      "==0"
+     ],
+     "radius": 40
+    },
+    {
+     "blocks": [
+      -2,
+      1,
+      5,
+      2,
+      3,
+      7,
+      "minecraft:dirt"
+     ],
+     "save": "d1"
+    },
+    {
+     "expect_value": "$d1 < $d0"
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[tag=ggt]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~ ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-5 ~0 ~-3 ~6 ~5 ~8 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  },
+  {
+   "name": "thrown creeper B: without mobGriefing it blows up at the wall and every dirt stays (2)",
+   "level": 2,
+   "covers": [
+    "the explosion breaks blocks only with mobGriefing",
+    "a creeper held and thrown by the supercharged gun explodes where it hits"
+   ],
+   "area": [
+    24,
+    32,
+    10
+   ],
+   "text": "TickHandlerServer#playerTick: the last argument of the explosion is the mobGriefing rule. The held creeper hangs 3.5 blocks ahead and flies on at 3.5 a tick (12) or 2.9 (10) to the wall 5.5 blocks further, between two banks of 18 dirt. ",
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "command": "gamerule spawn_mobs false"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "command": "kill @e[tag=ggt]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "hold": "gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:creeper]"
+    },
+    {
+     "command": "gamerule mob_griefing false"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-5 ~0 ~-3 ~6 ~0 ~8 minecraft:obsidian"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-5 ~1 ~8 ~6 ~5 ~8 minecraft:obsidian"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~1 ~5 ~-1 ~3 ~7 minecraft:dirt"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~1 ~1 ~5 ~2 ~3 ~7 minecraft:dirt"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~1 ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "blocks": [
+      -2,
+      1,
+      5,
+      2,
+      3,
+      7,
+      "minecraft:dirt"
+     ],
+     "save": "d0"
+    },
+    {
+     "expect_value": "$d0 == 36"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:creeper ~0.5 ~1 ~2.0 {Tags:[\"ggt\",\"gg_c\"],PersistenceRequired:1b,Silent:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_c_floor"
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_c,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 12
+    },
+    {
+     "look": [
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_c_up"
+    },
+    {
+     "expect_value": "$gg_c_up - $gg_c_floor > 0.5"
+    },
+    {
+     "expect_entity": [
+      "minecraft:creeper",
+      "==1"
+     ],
+     "radius": 40
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[2]"
+     },
+     "save": "z0"
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "expect_entity": [
+      "minecraft:creeper",
+      "==0"
+     ],
+     "radius": 40
+    },
+    {
+     "blocks": [
+      -2,
+      1,
+      5,
+      2,
+      3,
+      7,
+      "minecraft:dirt"
+     ],
+     "save": "d1"
+    },
+    {
+     "expect_value": "$d1 == 36"
+    },
+    {
+     "command": "gamerule mob_griefing true"
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[tag=ggt]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~ ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-5 ~0 ~-3 ~6 ~5 ~8 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  },
+  {
+   "name": "thrown creeper B: from the normal gun it hits the wall, is hurt and stays whole (2)",
+   "level": 2,
+   "covers": [
+    "a creeper thrown by the normal gun does not explode"
+   ],
+   "area": [
+    24,
+    32,
+    10
+   ],
+   "text": "TickHandlerServer#playerTick: creeperExplosion 2 asks getChargedThrow, false for item damage 0; the damage of the landing is dealt all the same. The held creeper hangs 3.5 blocks ahead and flies on at 3.5 a tick (12) or 2.9 (10) to the wall 5.5 blocks further, between two banks of 18 dirt. ",
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "command": "gamerule spawn_mobs false"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "command": "kill @e[tag=ggt]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "hold": "gravrust_gun:gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:creeper]"
+    },
+    {
+     "command": "gamerule mob_griefing true"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-5 ~0 ~-3 ~6 ~0 ~8 minecraft:obsidian"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-5 ~1 ~8 ~6 ~5 ~8 minecraft:obsidian"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~1 ~5 ~-1 ~3 ~7 minecraft:dirt"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~1 ~1 ~5 ~2 ~3 ~7 minecraft:dirt"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~1 ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "blocks": [
+      -2,
+      1,
+      5,
+      2,
+      3,
+      7,
+      "minecraft:dirt"
+     ],
+     "save": "d0"
+    },
+    {
+     "expect_value": "$d0 == 36"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:creeper ~0.5 ~1 ~2.0 {Tags:[\"ggt\",\"gg_c\"],PersistenceRequired:1b,Silent:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_c_floor"
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_c,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 12
+    },
+    {
+     "look": [
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_c_up"
+    },
+    {
+     "expect_value": "$gg_c_up - $gg_c_floor > 0.5"
+    },
+    {
+     "expect_entity": [
+      "minecraft:creeper",
+      "==1"
+     ],
+     "radius": 40
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[2]"
+     },
+     "save": "z0"
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "expect_entity": [
+      "minecraft:creeper",
+      "==1"
+     ],
+     "radius": 40
+    },
+    {
+     "blocks": [
+      -2,
+      1,
+      5,
+      2,
+      3,
+      7,
+      "minecraft:dirt"
+     ],
+     "save": "d1"
+    },
+    {
+     "expect_value": "$d1 == 36"
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Pos[2]"
+     },
+     "save": "z1"
+    },
+    {
+     "expect_value": "$z1 - $z0 > 2"
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_c,limit=1]",
+      "path": "Health"
+     },
+     "save": "h1"
+    },
+    {
+     "expect_value": "$h1 < 1000"
+    },
+    {
+     "expect_value": "$h1 >= 990"
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[tag=ggt]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~ ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-5 ~0 ~-3 ~6 ~5 ~8 minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  },
+  {
+   "name": "thrown creeper B: it blows up at the cow it hits, with the supercharged gun only (2)",
+   "level": 2,
+   "covers": [
+    "a creeper held and thrown by the supercharged gun explodes where it hits",
+    "a creeper thrown by the normal gun does not explode"
+   ],
+   "area": [
+    24,
+    32,
+    10
+   ],
+   "text": "TickHandlerServer#playerTick, the branch for a hit entity. The hit alone is floor(2.5 * 3.5) * 0.88 = 7 at most; a radius 3 explosion at most 3.7 blocks from the cow does 12 or more. With the normal gun the cow loses the hit only and the creeper lives.",
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "difficulty easy"
+    },
+    {
+     "command": "gamerule spawn_mobs false"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "command": "kill @e[tag=ggt]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "hold": "gravrust_gun:gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:creeper]"
+    },
+    {
+     "command": "gamerule mob_griefing false"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:creeper ~0.5 ~0 ~2.0 {Tags:[\"ggt\",\"gg_cn\"],PersistenceRequired:1b,Silent:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_cn,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_cn_floor"
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_cn,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 12
+    },
+    {
+     "look": [
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_cn,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_cn_up"
+    },
+    {
+     "expect_value": "$gg_cn_up - $gg_cn_floor > 0.5"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:cow ~0.5 ~0 ~6.5 {Tags:[\"ggt\",\"gg_vn\"],PersistenceRequired:1b,Silent:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_vn,limit=1]",
+      "path": "Health"
+     },
+     "save": "vn0"
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_vn,limit=1]",
+      "path": "Health"
+     },
+     "save": "vn1"
+    },
+    {
+     "expect_entity": [
+      "minecraft:creeper",
+      "==1"
+     ],
+     "radius": 40
+    },
+    {
+     "expect_value": "$vn0 - $vn1 >= 3"
+    },
+    {
+     "expect_value": "$vn0 - $vn1 <= 8"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamerule spawn_mobs false"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "command": "kill @e[tag=ggt]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run tp @s ~0.5 ~0 ~-1.0 0 0"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "hold": "gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:creeper]"
+    },
+    {
+     "command": "gamerule mob_griefing false"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:creeper ~0.5 ~0 ~2.0 {Tags:[\"ggt\",\"gg_cs\"],PersistenceRequired:1b,Silent:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_cs,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_cs_floor"
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=gg_cs,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 12
+    },
+    {
+     "look": [
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_cs,limit=1]",
+      "path": "Pos[1]"
+     },
+     "save": "gg_cs_up"
+    },
+    {
+     "expect_value": "$gg_cs_up - $gg_cs_floor > 0.5"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:cow ~0.5 ~0 ~6.5 {Tags:[\"ggt\",\"gg_vs\"],PersistenceRequired:1b,Silent:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:follow_range\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 15
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_vs,limit=1]",
+      "path": "Health"
+     },
+     "save": "vs0"
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "data": {
+      "entity": "@e[tag=gg_vs,limit=1]",
+      "path": "Health"
+     },
+     "save": "vs1"
+    },
+    {
+     "expect_entity": [
+      "minecraft:creeper",
+      "==0"
+     ],
+     "radius": 40
+    },
+    {
+     "expect_value": "$vs0 - $vs1 > 9"
+    },
+    {
+     "command": "gamerule mob_griefing true"
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[tag=ggt]"
+    },
+    {
+     "wait": 25
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  }
+ ]
+}

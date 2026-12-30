@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes Thermal Expansion's equipment (9 metals x 13 pieces: sword, shovel, pickaxe, axe, hoe, shears, fishing
+"""Writes Thermal Expansion's equipment (9 metals x 13 pieces less copper's VANILLA_COPPER ones: sword, shovel, pickaxe, axe, hoe, shears, fishing
 rod, sickle, bow, helmet, chestplate, legs, boots) under mods/thermal_expansion/content/: item JSON, item models and
 items/ definitions, textures copied from assets/extracted, equipment assets with their armour layers, and shaped
 recipes. Lang and the creative tab are not written here: NAMES maps each id to its English name for the merge.
@@ -21,7 +21,8 @@ PROBLEMS = []
 
 # planning/mods/thermal_expansion.parts/registry.md, "Equipment" table, per metal: harvest level, tool uses, tool
 # speed, attack damage, enchantability (tool and armour), armour durability multiplier, armour points [helmet,
-# chestplate, legs, boots]. Bow arrow damage is 1 + attack damage / 8 (not written: needs a hook).
+# chestplate, legs, boots]. Bow arrow damage is 1 + attack damage / 8 (hooks/src/glue/bows.rs). Shears keep the
+# vanilla tool component: the original's ItemShearsAdv does not override ItemShears' speeds, whatever the metal.
 MATERIALS = {
     "copper": (1, 175, 4.0, 0.75, 6, 6, (1, 3, 3, 1)),
     "tin": (1, 200, 4.5, 1.0, 7, 8, (1, 4, 3, 1)),
@@ -33,7 +34,7 @@ MATERIALS = {
     "bronze": (2, 500, 6.0, 2.0, 15, 18, (3, 6, 6, 2)),
     "platinum": (4, 1700, 9.0, 4.0, 9, 40, (3, 8, 6, 3)),
 }
-# Harvest level -> the vanilla tier whose incorrect_for tag holds the blocks this tool cannot drop (railcraft's steel
+# Harvest level -> the vanilla tier whose incorrect_for tag holds the blocks this tool cannot drop (rustyrails's steel
 # tools use the same iron tag). Level 4 is above every vanilla tier, so it gets no tag.
 TIER = {0: "wooden", 1: "stone", 2: "iron", 3: "diamond"}
 # Armour knockback resistance per piece (lead: all four; platinum: helmet and boots 0.2, plate and legs 0.25) and
@@ -73,7 +74,10 @@ RECIPES = {
 PIECE_NAMES = {"sword": "Sword", "shovel": "Shovel", "pickaxe": "Pickaxe", "axe": "Axe", "hoe": "Hoe",
                "shears": "Shears", "fishing_rod": "Fishing Rod", "sickle": "Sickle", "bow": "Bow",
                "helmet": "Helmet", "chestplate": "Chestplate", "legs": "Legs", "boots": "Boots"}
-NAMES = {f"{m}_{p}": f"{m.title()} {n}" for m in MATERIALS for p, n in PIECE_NAMES.items()}
+# Minecraft 26.4.1 has these copper pieces itself, on the same grids: they are its own, as the copper ingot is.
+VANILLA_COPPER = {"helmet", "chestplate", "legs", "boots", "sword", "shovel", "pickaxe", "axe", "hoe"}
+NAMES = {f"{m}_{p}": f"{m.title()} {n}" for m in MATERIALS for p, n in PIECE_NAMES.items()
+         if m != "copper" or p not in VANILLA_COPPER}
 
 
 def write(path, data):
@@ -141,6 +145,8 @@ def write_items():
         metal = m.title()
         for piece in list(TOOLS) + list(ARMOUR):
             item = f"{m}_{piece}"
+            if item not in NAMES:
+                continue
             comps = {"minecraft:enchantable": {"value": ench},
                      "minecraft:repairable": {"items": f"#c:ingots/{m}"}}
             if piece in ARMOUR:
@@ -184,6 +190,8 @@ def write_items():
 
 def write_equipment():
     for m in MATERIALS:
+        if f"{m}_helmet" not in NAMES:
+            continue
         write(ASSETS / "equipment" / f"{m}.json", {"layers": {
             "humanoid": [{"texture": f"{NS}:{m}"}], "humanoid_leggings": [{"texture": f"{NS}:{m}"}]}})
         copy(TF / "armor" / f"{m.title()}_1.png", ASSETS / "textures/entity/equipment/humanoid" / f"{m}.png")
@@ -194,6 +202,8 @@ def write_recipes():
     for m in MATERIALS:
         key_all = {"I": f"#c:ingots/{m}", "S": "minecraft:stick", "#": "minecraft:string"}
         for piece, rows in RECIPES.items():
+            if f"{m}_{piece}" not in NAMES:
+                continue
             used = {c for r in rows for c in r} - {" "}
             write(DATA / NS / "recipe" / f"{m}_{piece}.json", {
                 "type": "minecraft:crafting_shaped", "category": "misc", "pattern": rows,

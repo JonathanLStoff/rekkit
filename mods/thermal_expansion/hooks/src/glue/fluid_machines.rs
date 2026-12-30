@@ -3,6 +3,8 @@
 //! and takes RF from any side. Fluid and items move only through the side states the rules open;
 //! a bucket clicked on the block fills or empties the tank; a choice button sets the product or mode.
 
+use super::keeps;
+use super::machines;
 use super::screens;
 use super::sides;
 use mod_api::fluid_util::{first_stack_contained, interact_with_fluid_handler};
@@ -12,8 +14,10 @@ use rekkit_core::inventory::ItemStack as Held;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::game::face;
 use rekkit_hooks::rf::{RF, RfReceiver, RfStore};
-use rekkit_hooks::{Entity, Game, Stack, machine};
+use rekkit_hooks::{Entity, Game, Stack, bridge, machine};
 use std::cell::Cell;
+use std::collections::HashMap;
+use thermal::carried;
 use thermal::fluid_machine::{self, FluidKind, FluidMachine};
 use thermal::machine::{Step, Tier};
 
@@ -108,26 +112,33 @@ fn side_of(face: mod_api::Direction) -> Side {
 /// code and height in pixels of 47, then the selection and the Transposer's mode.
 fn shown(machine: &FluidMachine) -> Vec<i32> {
     let energy = &machine.energy;
-    let energy_px = match energy.capacity_rf {
-        0 => 0,
-        capacity => energy.stored_rf * 48 / capacity,
-    };
-    let mut data = vec![energy_px as i32, machine.progress_scaled(24) as i32];
+    let energy_px = super::screens::px(
+        energy.stored_rf,
+        energy.capacity_rf,
+        super::screens::ENERGY_PX,
+    );
+    let mut data = vec![energy_px, machine.progress_scaled(24) as i32];
     for index in 0..2 {
         let (code, px) = match machine.tanks.get(index) {
             Some(tank) => {
                 let code = tank.fluid_id().map_or(0, fluid_machine::fluid_code);
-                let px = match tank.capacity_mb {
-                    0 => 0,
-                    capacity => tank.amount_mb() * 47 / capacity,
-                };
-                (code, px as i32)
+                let px = super::screens::px(
+                    u64::from(tank.amount_mb()),
+                    u64::from(tank.capacity_mb),
+                    super::screens::TANK_PX,
+                );
+                (code, px)
             }
             None => (0, 0),
         };
         data.extend([code, px]);
     }
     data.extend([i32::from(machine.selection()), i32::from(machine.reverse())]);
+    let mut data = super::screens::with_sides(data, machine.sides, machine.flags.reconfig_sides);
+    data.push(super::screens::redstone_data(
+        machine.flags.redstone_control,
+        machine.redstone,
+    ));
     data
 }
 
@@ -136,7 +147,7 @@ fn auto_output(game: &mut Game, pos: [i32; 3], machine: &mut FluidMachine) {
     let Some(slot) = output_slot(machine.kind()) else {
         return;
     };
-    if !machine.auto_output {
+    if !machine.flags.auto_output {
         return;
     }
     for dir in Side::ALL {
@@ -173,7 +184,7 @@ fn auto_output(game: &mut Game, pos: [i32; 3], machine: &mut FluidMachine) {
 /// Pulls ingredients into slot 0 from the neighbours on the sides that insert into it, up to the
 /// tier's transfer, and only what the machine's rules take.
 fn auto_input(game: &mut Game, pos: [i32; 3], machine: &mut FluidMachine) {
-    if !machine.auto_input {
+    if !machine.flags.auto_input {
         return;
     }
     let mut left = machine.auto_transfer();
@@ -229,7 +240,7 @@ fn auto_input(game: &mut Game, pos: [i32; 3], machine: &mut FluidMachine) {
 
 /// The tank's fluid to the neighbours on the sides that give fluid, up to 500 mB a side.
 fn auto_fluid_output(game: &mut Game, pos: [i32; 3], machine: &mut FluidMachine) {
-    if !machine.auto_output {
+    if !machine.flags.auto_output {
         return;
     }
     for dir in Side::ALL {
@@ -250,6 +261,27 @@ fn auto_fluid_output(game: &mut Game, pos: [i32; 3], machine: &mut FluidMachine)
     }
 }
 
+/// The custom data key a florb keeps its fluid under (carried.rs reads it).
+const FLORB_FLUID: &str = "thermal_expansion:fluid";
+
+/// The `extra` of a florb filled from the tank, when a florb is waiting for it.
+fn florb_extra(game: &Game, machine: &FluidMachine) -> Option<String> {
+    let mut waits = machine.inventory.slots.iter().take(2).flatten();
+    if !waits.any(|item| carried::is_florb(&item.item_id)) {
+        return None;
+    }
+    let fluid = machine.tanks[0].fluid_id()?;
+    let mut stack = game.engine(&Stack {
+        item: carried::florb_of(carried::temperature_of(fluid)).into(),
+        count: 1,
+        damage: 0,
+        extra: None,
+    })?;
+    let data = HashMap::from([(FLORB_FLUID.into(), fluid.into())]);
+    bridge::set_custom_data(&mut stack, &data, None);
+    game.stack(&stack).extra
+}
+
 /// One server tick of a fluid machine. Its slots are the engine's container: they are copied in,
 /// the tick and the auto transfers work on the copy, and only the changed ones are written back.
 fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: FluidKind) {
@@ -263,7 +295,13 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: FluidKind) {
     auto_fluid_output(game, pos, &mut machine);
     let powered = game.native_neighbor_signal(pos) > 0;
     let start_check = game.game_time() % 8 == 0;
+    if kind == FluidKind::Transposer {
+        machine.florb_extra = florb_extra(game, &machine);
+    }
     let step = machine.tick(powered, start_check);
+    if kind == FluidKind::Charger {
+        super::tools::charge_working(game, &mut machine);
+    }
     if step == Step::Finished || (step == Step::Idle && start_check) {
         auto_output(game, pos, &mut machine);
         auto_input(game, pos, &mut machine);
@@ -494,6 +532,32 @@ impl ResourceHandler<ItemResource> for Items {
     }
 }
 
+/// A click with a bucket fills or empties the block's tank; None for a sneaking player and for any other item.
+pub fn bucket_click(
+    host: &mut dyn ServerHost,
+    event: &UseItemOnEvent<'_>,
+) -> Option<InteractionResult> {
+    let (click, held) = (event.click, event.click.stack?);
+    if click.hand != Hand::Main {
+        return None;
+    }
+    let sneaking = Game::new(host)?
+        .with_player(click.player, Some(held))
+        .is_sneaking();
+    if sneaking {
+        return None;
+    }
+    let hand = ItemPlace::PlayerHand {
+        player: click.player,
+        hand: click.hand,
+    };
+    first_stack_contained(host, &hand)?;
+    let player = host.player(click.player)?;
+    let level = player.level(host)?;
+    let done = interact_with_fluid_handler(host, player, click.hand, level, click.pos, None);
+    done.then(|| Game::new(host)?.with_player(click.player, None).answer())?
+}
+
 /// The side a fluid move goes through: the one it came by, or for a bucket click the first side
 /// the rules open for it.
 fn gate(machine: &FluidMachine, side: Option<mod_api::Direction>, fill: bool) -> Option<Side> {
@@ -613,52 +677,58 @@ pub struct FluidMenu(pub FluidKind);
 
 #[mod_api::horizon_part]
 impl MenuPart for FluidMenu {
-    fn menu_screen_click(
-        &self,
-        _: &dyn ClientHost,
-        event: &mut MenuScreenClickEvent<'_>,
-    ) -> Option<i32> {
-        if event.right {
-            return None;
-        }
-        screens::fluid_sheet(self.0)
-            .choices
-            .iter()
-            .find(|choice| screens::inside(choice.rect, event.at))
-            .map(|choice| choice.id)
-    }
-
-    /// Button `id` sets the Precipitator's or Extruder's product, or toggles the Transposer's mode.
-    fn menu_button_click(&self, host: &mut dyn ServerHost, event: &mut MenuButtonClickEvent<'_>) {
+    /// Button `id` sets the Precipitator's or Extruder's product, toggles the Transposer's mode, or
+    /// cycles a side or the redstone mode when the augment for it is in.
+    fn menu_button_click(&self, _: &mut dyn ServerHost, event: &mut MenuButtonClickEvent<'_>) {
         let kind = self.0;
         let id = event.context.id;
-        let Some(pos) = event.context.pos else {
+        let Some(other) = event.entity.as_deref_mut() else {
             return;
         };
-        let Some(player) = host.player(event.context.player) else {
-            return;
-        };
-        let Some(level) = player.level(host) else {
-            return;
-        };
-        Game::at(host, level).native_with_mod_block_entity(pos, |other| {
-            let mut machine = load(kind, &other.nbt);
-            let changed = match kind {
+        let mut machine = load(kind, &other.nbt);
+        let changed = if let Some(face) = screens::side_face(id) {
+            let reconfig = machine.flags.reconfig_sides;
+            if reconfig {
+                machine.cycle_side(Side::ALL[face]);
+            }
+            reconfig
+        } else if id == screens::REDSTONE_ID {
+            let control = machine.flags.redstone_control;
+            if control {
+                machine.redstone = machine.redstone.next();
+            }
+            control
+        } else {
+            match kind {
                 FluidKind::Transposer => id == 0 && machine.set_reverse(!machine.reverse()),
                 FluidKind::Precipitator | FluidKind::Extruder => {
                     (0..=2).contains(&id) && machine.set_selection(id as u8)
                 }
                 _ => false,
-            };
-            if changed {
-                machine::store(&mut other.nbt, &machine);
             }
-        });
+        };
+        if changed {
+            machine::store(&mut other.nbt, &machine);
+        }
     }
 }
 
 #[mod_api::horizon_part]
 impl BlockPart for FluidBlock {
+    /// `ItemBlockMachine` placement: the placed machine takes the tier of its item.
+    fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
+        let Some(stack) = event.stack else {
+            return;
+        };
+        let kind = self.0;
+        let tier = keeps::tier_of(stack);
+        if let Some(mut game) = Game::new(host) {
+            game.native_with_mod_block_entity(event.pos, |entity| {
+                machine::store(&mut entity.nbt, &FluidMachine::new(kind, tier));
+            });
+        }
+    }
+
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -675,25 +745,23 @@ impl BlockPart for FluidBlock {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        let (click, held) = (event.click, event.click.stack?);
-        if click.hand != Hand::Main {
-            return None;
+        if let Some(done) = super::tools::tool_click(host, event.click) {
+            return Some(done);
         }
-        let sneaking = Game::new(host)?
-            .with_player(click.player, Some(held))
-            .is_sneaking();
-        if sneaking {
-            return None;
+        let kind = self.0;
+        if let Some(result) = machines::use_augment(host, event, |game, pos, name| {
+            let mut machine = game
+                .native_with_mod_block_entity(pos, |other| load(kind, &other.nbt))
+                .unwrap_or_else(|| FluidMachine::new(kind, Tier::Basic));
+            machine.install_augment(name)?;
+            game.native_with_mod_block_entity(pos, |other| {
+                machine::store(&mut other.nbt, &machine)
+            });
+            Ok(())
+        }) {
+            return Some(result);
         }
-        let hand = ItemPlace::PlayerHand {
-            player: click.player,
-            hand: click.hand,
-        };
-        first_stack_contained(host, &hand)?;
-        let player = host.player(click.player)?;
-        let level = player.level(host)?;
-        interact_with_fluid_handler(host, player, click.hand, level, click.pos, None)
-            .then_some(InteractionResult::Success)
+        bucket_click(host, event)
     }
 
     fn use_without_item(
@@ -701,6 +769,20 @@ impl BlockPart for FluidBlock {
         host: &mut dyn ServerHost,
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
+        let kind = self.0;
+        if let Some(done) = machines::take_augment(host, event, |game, pos| {
+            let mut machine = game
+                .native_with_mod_block_entity(pos, |other| load(kind, &other.nbt))
+                .unwrap_or_else(|| FluidMachine::new(kind, Tier::Basic));
+            let name = machine.remove_last_augment()?;
+            let give = !fluid_machine::is_default(&name);
+            game.native_with_mod_block_entity(pos, |other| {
+                machine::store(&mut other.nbt, &machine)
+            });
+            Some((name, give))
+        }) {
+            return Some(done);
+        }
         let player = host.player(event.click.player)?;
         let level = player.level(host)?;
         if Game::at(host, level)
@@ -736,8 +818,48 @@ impl BlockEntityPart for FluidBlock {
         }
     }
 
+    /// The broken machine drops one item of its tier, and the augments it holds, one item each.
+    fn pre_remove_side_effects(
+        &self,
+        host: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        if host.is_client_side() {
+            return;
+        }
+        let machine = load(self.0, &event.entity.nbt);
+        if let Some((name, _)) = KINDS.iter().find(|(_, kind)| *kind == self.0)
+            && let Some(stack) = machines::machine_item(name, machine.tier())
+        {
+            event.drops.push(stack);
+        }
+        for installed in machine
+            .installed
+            .iter()
+            .filter(|name| !fluid_machine::is_default(name))
+        {
+            if let Some(stack) = machines::drop_of(installed) {
+                event.drops.push(stack);
+            }
+        }
+    }
+
     fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
         Some(screens::screen(screens::fluid_sheet(self.0)))
+    }
+
+    /// The engine gives a press on a block's own screen to the block, and the button to the menu.
+    fn screen_click(&self, _: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
+        if event.right {
+            return None;
+        }
+        screens::fluid_sheet(self.0)
+            .choices
+            .iter()
+            .find(|choice| screens::inside(choice.rect, event.at))
+            .map(|choice| choice.id)
+            .or_else(|| screens::side_click(event.at))
+            .or_else(|| screens::redstone_click(event.at))
     }
 
     fn screen_draw_v2(&self, _: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
@@ -750,7 +872,11 @@ impl BlockEntityPart for FluidBlock {
 }
 
 pub fn register(r: &mut dyn Registrar) {
+    for level in 1..=3 {
+        machines::droppable(r, &format!("augment_machine_extruder_boost_{level}"));
+    }
     for (name, kind) in KINDS {
+        machines::droppable(r, name);
         let entity = r.block_entity_type(name).blocks(&[name]).build();
         if let Err(error) = r.block_entity_part(&entity, FluidBlock(kind)) {
             log::error!("thermal_expansion:{name}: {error:?}");
@@ -765,9 +891,8 @@ pub fn register(r: &mut dyn Registrar) {
                 menu: Some(menu(kind).into()),
                 inputs: spec.insert_slots.to_vec(),
                 outputs: spec.extract_slots.to_vec(),
-                faces: std::array::from_fn(|side| {
-                    spec.sides[spec.default_sides[side]].slots.to_vec()
-                }),
+                // Every slot, so the slot numbers `Items` gates are the machine's own.
+                faces: std::array::from_fn(|_| (0..spec.slot_count).collect()),
             },
         );
         r.menu_part(menu(kind), FluidMenu(kind));

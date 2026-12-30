@@ -44,11 +44,13 @@ MACHINE_SLOTS = {
     "extruder": [[80, 49], [50, 19], [80, 19], [110, 19]],  # ContainerExtruder: output, then 3 custom slots; no charge
     "insolator": [[32, 26], [56, 26], [116, 26], [116, 53], [8, 53]],  # ContainerInsolator:ctor 29-37: 2 inputs, 2 outputs, charge
     "precipitator": [[80, 49], [8, 53], [50, 19], [80, 19], [110, 19]],  # ContainerPrecipitator:ctor 17-21: output, charge, 3 custom
+    # ContainerAssembler:ctor 32-51: schematic, output, charge, two rows of nine (its 3x3 grid is drawn by TabSchematic, not placed).
+    "assembler": [[56, 34], [116, 35], [8, 53], *[[8 + 18 * c, y] for y in (74, 92) for c in range(9)]],
     "accumulator": [],  # ContainerTEBase, no item slot (GuiAccumulator draws only the tank)
 }
 PLAIN = {"facing": "none", "gui": None}  # a block that does not turn and has no GUI (BlockFrame, BlockTank)
 MACHINES = ["furnace", "pulverizer", "sawmill", "smelter", "crucible", "transposer", "precipitator", "extruder",
-            "charger", "insolator", "accumulator"]
+            "charger", "insolator", "accumulator", "assembler"]
 CELL_FRAME = {"frame_cell_basic": "Cell_Basic", "frame_cell_hardened": "Cell_Hardened",
               "frame_cell_reinforced_empty": "Cell_Reinforced", "frame_cell_reinforced_full": "Cell_Reinforced",
               "frame_cell_resonant_empty": "Cell_Resonant", "frame_cell_resonant_full": "Cell_Resonant"}
@@ -86,6 +88,15 @@ def block_fields(b, fluids):
                 "faces": all_faces(f"{TE}/blocks/glass/Glass_Hardened_Lumium.png")}
     if b == "frame_illuminator":  # BlockFrame ILLUMINATOR (meta 12): getFrameIcon -> FrameIlluminator on every face
         return PLAIN | {"shape": CUBE, "faces": all_faces(f"{TE}/blocks/light/Illuminator_Frame.png")}
+    if b in ("illuminator", "lamp_lumium_radiant", "lamp_lumium"):  # TileLight#alignment is the clicked face; GuiLight has no slots
+        return {"shape": CUBE, "facing": "all", "gui": {"slots": []},
+                "faces": all_faces(f"{TE}/blocks/light/{'Illuminator_Frame' if b == 'illuminator' else 'Lamp_Effect'}.png")}
+    if b in ("air_signal", "air_force"):  # BlockAirBase draws nothing
+        return PLAIN | {"shape": None, "faces": {}}
+    if b.startswith("plate_"):  # TilePlateBase#alignment is the clicked face; the powered plates show the circle
+        top = "Circle" if b in ("plate_frame", "plate_charge", "plate_excursion", "plate_teleport") else "Up"
+        return {"shape": [0, 0, 0, 16, 1, 16], "facing": "all", "gui": None if b == "plate_frame" else {"slots": []},
+                "faces": {"bottom": f"{TE}/blocks/plate/Plate_Bottom.png", "top": f"{TE}/blocks/plate/Plate_Top_{top}.png"}}
     if b.startswith("machine_frame"):  # gen_power/gen_blocks: Machine_Frame_Bottom, _Top, _Side
         return PLAIN | {"shape": CUBE, "faces": {"bottom": f"{TE}/blocks/machine/Machine_Frame_Bottom.png",
                                                  "top": f"{TE}/blocks/machine/Machine_Frame_Top.png",
@@ -121,8 +132,9 @@ def block_fields(b, fluids):
         tier = {"creative": "Cell_Creative", "basic": "Cell_Basic", "hardened": "Cell_Hardened",
                 "reinforced": "Cell_Reinforced", "resonant": "Cell_Resonant"}[b[len("cell_"):]]
         faces = {"top": f"{TE}/blocks/cell/{tier}.png", "side": f"{TE}/blocks/cell/{tier}.png"}  # layer 1: Cell<type*2>
-        if b == "cell_basic":  # layer 0 for types below 2: StorageRedstone = Cell_Center_Solid; creative and above need FluidRedstone (not found)
-            faces["bottom"] = f"{TE}/blocks/cell/Cell_Center_Solid.png"
+        # The first argument of getTexture is the side, the second the layer: layer 0 (Cell_Center_Solid, FluidRedstone) is the
+        # core seen through the frame on every side, so the bottom shows the tier's frame as the other sides do.
+        faces["bottom"] = f"{TE}/blocks/cell/{tier}.png"
         return {"shape": CUBE, "facing": "horizontal", "gui": {"slots": []}, "faces": faces}
     if b.startswith("conduit_"):  # the centre box, 0.25 to 0.75 of a block (BlockConduit); no GUI (TileConduitRoot)
         # no rotation in BlockConduit; RenderBlockConduit binds one texture per type for every part
@@ -140,12 +152,18 @@ def block_fields(b, fluids):
     return {}
 
 
+# The original has no art of these: the sprite is our own (`art/`), and the outline's note says so.
+OWN_ART = ("miner", "diagram_pattern")
+
+
 def item_fields(i):
     """The sprite of item `i` (the original's file, as gen_items.py and gen_blocks.py copy it)."""
     if i in gear.SPECS:
         spec = gear.SPECS[i]
         out = {"max_stack": spec["stack"]}
-        if spec["tex"]:
+        if i in OWN_ART:
+            out["sprite"] = f"{ID}/textures/item/{i}.png"
+        elif spec["tex"]:
             out["sprite"] = spec["tex"].relative_to(EXTRACTED).as_posix()
         return out | ({"durability": spec["dmg"]} if spec["dmg"] else {})
     if i in equipment.NAMES:
@@ -197,18 +215,20 @@ def main():
                 continue
             total += 1
             fields = fields_of(entry)
-            if "faces" in fields:
+            if fields.get("faces"):
                 faces = {k: v for k, v in fields["faces"].items() if existing(v) or PROBLEMS.append(
                     f"{entry['id']}: {v} is not in assets/extracted (side {k} left out)")}
                 if faces:
                     fields["faces"] = faces
                 else:
                     del fields["faces"]
-            if "sprite" in fields and not existing(fields["sprite"]):
+            if "sprite" in fields and entry["id"] not in OWN_ART and not existing(fields["sprite"]):
                 PROBLEMS.append(f"{entry['id']}: {fields.pop('sprite')} is not in assets/extracted")
             out = {"id": entry["id"], "name": entry["name"]}
             if "java" in entry:
                 out["java"] = entry["java"]
+            if "note" in entry:
+                out["note"] = entry["note"]
             out.update(fields)
             path = FOLDER / f"{entry['id']}.json"
             if path.exists():

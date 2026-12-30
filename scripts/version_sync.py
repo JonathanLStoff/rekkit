@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Keep each mod's (and rekkit_core's) version one step ahead of its last commit while it has work.
+"""Move each changed mod's (and rekkit_core's) version one step past main's, once per branch.
 
 For every mod under mods/ (but the example_mod template) and crates/rekkit_core:
-  - files changed since the last commit (HEAD), version still the committed one: bump the patch
-    version once (0.1.0 -> 0.1.1), in lockstep: Cargo.toml, content/horizon-mod.toml,
+  - files changed since the branch left origin/main, committed or not, and the version is still main's: bump
+    the patch version once (0.1.0 -> 0.1.1), in lockstep: Cargo.toml, content/horizon-mod.toml,
     native/horizon-native.json and native/mixins/<id>/horizon-mixin.toml (the core: Cargo.toml);
-  - already bumped since the last commit: nothing; all uncommitted work ships under that one version;
-  - nothing changed, or new since the last commit (it starts at its own version): nothing.
-Lockstep files that disagree are set to Cargo.toml's version.
+  - already past main's: nothing; the whole branch ships under that one version;
+  - nothing changed, or new on this branch (it starts at its own version): nothing.
+Lockstep files that disagree are set to Cargo.toml's version. Without an origin/main it compares with HEAD.
 
-The stop gate, `make fleet-inbox` and `make agent-gate` run it; agents never bump versions by hand.
+Run it once, right before the build that ships: `scripts/qa/native_build.sh <id> --final` does, and the release-clerk
+does. Nothing else runs it, because a new version recompiles the mod; `make agent-gate` only says when it is due.
+Agents never bump versions by hand.
 
 Usage:
   make version-sync [MOD=<id>]
@@ -19,6 +21,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
 import subprocess
@@ -58,14 +61,25 @@ def cargo_version(text: str) -> str:
     return str(tomllib.loads(text).get("package", {}).get("version", ""))
 
 
+@functools.lru_cache(maxsize=1)
+def branched_from() -> str:
+    """The commit this branch left origin/main at; HEAD when there is no origin/main."""
+    r = git("merge-base", "HEAD", "origin/main")
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else "HEAD"
+
+
 def changed(unit: Path) -> bool:
     rel = unit.relative_to(ROOT).as_posix()
-    return bool(git("status", "--porcelain", "--", rel).stdout.strip())
+    return bool(git("status", "--porcelain", "--", rel).stdout.strip()
+                or git("diff", "--name-only", branched_from(), "HEAD", "--", rel).stdout.strip())
 
 
-def committed_version(unit: Path) -> str | None:
-    r = git("show", f"HEAD:{(unit / 'Cargo.toml').relative_to(ROOT).as_posix()}")
-    return cargo_version(r.stdout) if r.returncode == 0 else None
+def released_version(unit: Path) -> str | None:
+    """The newest of the versions main had when this branch left it and has now; None for a mod new on this branch."""
+    path = (unit / "Cargo.toml").relative_to(ROOT).as_posix()
+    shown = [r.stdout for rev in dict.fromkeys((branched_from(), "origin/main"))
+             if (r := git("show", f"{rev}:{path}")).returncode == 0]
+    return max(map(cargo_version, shown), key=key, default=None)
 
 
 def set_version(path: Path, version: str) -> bool:
@@ -91,13 +105,13 @@ def sync(unit: Path, check: bool) -> str | None:
     """What was (or, with check, would be) done for the unit, or None."""
     cargo = unit / "Cargo.toml"
     current = cargo_version(cargo.read_text(encoding="utf-8"))
-    base = committed_version(unit)
+    base = released_version(unit)
     target = current
     note = None
     if base and changed(unit) and key(current) <= key(base):
         parts = list(key(base)) + [0, 0, 0]
         target = f"{parts[0]}.{parts[1]}.{parts[2] + 1}"
-        note = f"{unit.name}: {base} -> {target} (changed since the last commit)"
+        note = f"{unit.name}: {base} -> {target} (changed since main)"
     off = [f for f in files(unit) if file_version(f) not in (None, target)]
     if off and not note:
         note = f"{unit.name}: lockstep {target} in " + ", ".join(f.relative_to(unit).as_posix() for f in off)
@@ -108,7 +122,7 @@ def sync(unit: Path, check: bool) -> str | None:
 
 
 def sync_units(names: list[str] | None = None, check: bool = False) -> list[str]:
-    """For the given mod ids / crate names (or every unit); used by the guard and tracker.py too."""
+    """For the given mod ids / crate names (or every unit); used by the guard too."""
     picked = [u for u in units() if names is None or u.name in names]
     return [n for u in picked if (n := sync(u, check))]
 
@@ -122,7 +136,7 @@ def main() -> int:
     for n in notes:
         print(("would bump " if args.check else "") + n)
     if not notes:
-        print("Versions in step: every changed mod is one version ahead of its last commit.")
+        print("Versions in step: every changed mod is past main's version.")
     return 1 if args.check and notes else 0
 
 

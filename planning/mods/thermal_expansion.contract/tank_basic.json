@@ -71,6 +71,495 @@
           ]
         }
       ]
+    },
+    {
+      "for": [
+        "tank_basic"
+      ],
+      "name": "tank_basic with its output mode pushes its fluid into the tank below (4)",
+      "level": 4,
+      "covers": [
+        "with mode 1 (set by the wrench) pushes up to 1000 mB per tick into the fluid handler below"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:tank_basic{fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thermal_expansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "thermal_expansion:tank_basic"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "Amount\\W+4000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+0\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_basic"
+      ],
+      "name": "tank_basic holds exactly 8000 mB and refuses more (3)",
+      "level": 3,
+      "covers": [
+        "holds 8000 mB of one fluid"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:tank_basic{fluids:[{Fluid:\"minecraft:water\",Amount:7000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+8000\\D"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+8000\\D"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_basic"
+      ],
+      "name": "tank_basic takes a fluid container to fill and an empty one to drain (2)",
+      "level": 2,
+      "covers": [
+        "right-click with a fluid container fills the tank; with an empty container it fills the container"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:tank_basic"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1000\\D"
+          ]
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\\A(?!.*Amount\\W+[1-9])"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            2,
+            1,
+            "minecraft:water",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_basic"
+      ],
+      "name": "tank_basic keeps its fluid when broken and placed again (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:tank_basic{fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "hold": "thermal_expansion:tank_basic"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}",
+            "up"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+4000\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_basic"
+      ],
+      "name": "tank_basic lights up with its fill level (3)",
+      "level": 3,
+      "covers": [
+        "its light rises with the fill level, half of the fluid's light when quarter full"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:tank_basic"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {fluids:[{Fluid:\"minecraft:lava\",Amount:2000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+7\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {fluids:[{Fluid:\"minecraft:lava\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+b\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {fluids:[{Fluid:\"minecraft:lava\",Amount:8000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_basic"
+      ],
+      "name": "tank_basic keeps its fluid in its item, with a tooltip line (2)",
+      "level": 2,
+      "covers": [
+        "carries its fluid in its item NBT, shown in the tooltip"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:tank_basic{fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "water: 4000 / 8000 mB"
+        }
+      ]
     }
   ]
 }

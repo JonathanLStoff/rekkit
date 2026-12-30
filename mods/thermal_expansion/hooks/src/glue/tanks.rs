@@ -4,7 +4,6 @@
 
 use mod_api::*;
 use rekkit_core::fluid::{FluidStack, FluidTank};
-use rekkit_core::materials::is_wrench;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::model_box::block_box;
 use rekkit_hooks::page::fluid_sprite;
@@ -59,6 +58,39 @@ fn write(nbt: &mut Compound, fluid: Option<&str>, mb: u32, capacity: u32) {
     machine::set_tanks(nbt, &[&tank]);
 }
 
+/// The block state holding the light the tank gives, 0 to 15.
+const LIGHT: &str = "light";
+
+/// The fluids that glow, by their `light_level`. shortcut: other mods' glowing fluids give no
+/// light; upgrade when a fluid's light can be asked for on the server.
+fn luminosity(fluid: &str) -> u32 {
+    match fluid {
+        "minecraft:lava"
+        | "thermal_expansion:glowstone"
+        | "thermal_expansion:mana"
+        | "thermal_expansion:pyrotheum" => 15,
+        "thermal_expansion:redstone" => 7,
+        "thermal_expansion:ender" => 3,
+        _ => 0,
+    }
+}
+
+/// `TileTank.getLightValue`: half the fluid's light up to a quarter full, all of it from three
+/// quarters, and a straight line between.
+fn light(fluid: Option<&str>, mb: u32, capacity: u32) -> u32 {
+    let Some(full) = fluid.filter(|_| mb > 0).map(luminosity) else {
+        return 0;
+    };
+    let (half, quarter) = (full >> 1, capacity / 4);
+    if mb <= quarter {
+        half
+    } else if mb >= quarter * 3 {
+        full
+    } else {
+        half + (full - half) * (mb - quarter) / (capacity / 2)
+    }
+}
+
 /// The clients' picture: the fluid and its level in 0..=99 of the tank's capacity.
 fn shown(fluid: Option<&str>, mb: u32, capacity: u32) -> Option<String> {
     let fluid = fluid.filter(|_| mb > 0)?;
@@ -80,14 +112,21 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, name: &str, capacit
         && mb > 0
     {
         let below = [pos[0], pos[1] - 1, pos[2]];
-        let rate = if creative { CREATIVE_PUSH } else { PUSH };
-        let took = game.fill_fluid(below, game::face(Side::Up), held, mb.min(rate), true);
-        if !creative {
-            mb -= took;
+        if creative {
+            game.fill_fluid(below, game::face(Side::Up), held, CREATIVE_PUSH, true);
+        } else {
+            mb -= game.fill_fluid(below, game::face(Side::Up), held, mb.min(PUSH), true);
         }
     }
     let fluid = fluid.filter(|_| mb > 0);
     let picture = shown(fluid.as_deref(), mb, capacity);
+    let lit = light(fluid.as_deref(), mb, capacity).to_string();
+    if game
+        .native_block_property(pos, LIGHT)
+        .is_some_and(|old| old != lit)
+    {
+        game.native_set_block_property(pos, LIGHT, &lit);
+    }
     write(&mut entity.nbt, fluid.as_deref(), mb, capacity);
     let old = entity.nbt.get(&SHOWN.into()).and_then(|tag| match tag {
         Tag::String(text) => Some(text.to_string_lossy()),
@@ -136,27 +175,58 @@ impl BlockPart for TankBlock {
         let held = event.click.stack?;
         let mut game = Game::new(host)?.with_player(event.click.player, Some(held));
         let id = game.item_id(held.item());
-        if is_wrench(&id) {
+        if super::tools::wrenches(&id) {
             let pos = event.click.pos;
             let on = game.native_block_property(pos, OUTPUT).as_deref() == Some("true");
             game.native_set_block_property(pos, OUTPUT, if on { "false" } else { "true" });
             return Some(InteractionResult::Success);
         }
+        let pos = event.click.pos;
+        let kept = game
+            .native_with_mod_block_entity(pos, |entity| read(&entity.nbt, self.capacity).0)
+            .flatten();
         drop(game);
         let player = host.player(event.click.player)?;
         let level = player.level(host)?;
         let side = Direction::ALL
             .into_iter()
             .find(|d| d.normal() == event.click.hit.face);
-        fluid_util::interact_with_fluid_handler(
-            host,
-            player,
-            event.click.hand,
-            level,
-            event.click.pos,
-            side,
-        )
-        .then_some(InteractionResult::Success)
+        let click = |host: &mut dyn ServerHost| {
+            fluid_util::interact_with_fluid_handler(
+                host,
+                player,
+                event.click.hand,
+                level,
+                pos,
+                side,
+            )
+        };
+        let mut done = click(&mut *host);
+        // The creative tank is always full: what a container holds replaces its fluid.
+        if !done && self.name == CREATIVE {
+            if let Some(mut game) = Game::new(host) {
+                game.native_with_mod_block_entity(pos, |entity| {
+                    write(&mut entity.nbt, None, 0, self.capacity);
+                });
+            }
+            done = click(&mut *host);
+        }
+        // A creative tank never empties: a drained or refilled tank is full again, keeping its fluid.
+        if self.name == CREATIVE
+            && let Some(mut game) = Game::new(host)
+        {
+            game.native_with_mod_block_entity(pos, |entity| {
+                let fluid = read(&entity.nbt, self.capacity).0.or(kept);
+                write(
+                    &mut entity.nbt,
+                    fluid.as_deref(),
+                    self.capacity,
+                    self.capacity,
+                );
+            });
+        }
+        let player = event.click.player;
+        done.then(|| Game::new(host)?.with_player(player, None).answer())?
     }
 }
 
@@ -205,6 +275,17 @@ impl BlockEntityPart for TankBlock {
             return;
         };
         if let (Some(fluid), 1..) = (fluid, mb) {
+            // `ItemBlockTank`'s tooltip: the fluid and how much of it.
+            let name = fluid.rsplit(':').next().unwrap_or(&fluid);
+            let line = format!("{name}: {mb} / {} mB", self.capacity);
+            let mut lore = Compound::default();
+            lore.insert(
+                "minecraft:lore".into(),
+                Tag::List(vec![Tag::String(line.as_str().into())]),
+            );
+            if let Err(error) = stack.apply_components(&lore) {
+                log::error!("a tank's tooltip could not be written: {error:?}");
+            }
             let entries = HashMap::from([
                 (FLUID.to_string(), fluid),
                 (AMOUNT.to_string(), mb.to_string()),

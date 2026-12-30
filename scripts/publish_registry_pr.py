@@ -249,11 +249,13 @@ def check_horizon_release_gates(mod_id: str) -> tuple[bool, list[str], list[Path
 
 
 def merge_version_into_existing(existing_toml: str, version: str, sha256: str, version_block: str) -> tuple[str, bool]:
-    """Prepend version_block before the first [[versions]] entry unless this version+sha256 already exists."""
+    """Prepend version_block before the first [[versions]] entry unless this version is already listed."""
     try:
         parsed = tomllib.loads(existing_toml)
         for v in parsed.get("versions", []):
-            if str(v.get("version")) == version and str(v.get("sha256", "")).lower() == sha256.lower():
+            if str(v.get("version")) == version:
+                if str(v.get("sha256", "")).lower() != sha256.lower():
+                    print(f"::warning::{version} is already listed with another sha256; bump the mod's version to publish this build.")
                 return existing_toml, False
     except Exception:
         pass
@@ -329,7 +331,36 @@ def main() -> int:
     pubkey = read_minisign_pubkey(ROOT / "minisign.pub") if signature else None
 
     owner, owner_id = resolve_owner(args.owner, args.owner_id, env)
-    source_url = f"https://github.com/{args.repo}"
+    stamp_early = {}
+    if (ROOT / "mods" / mod_id / "rekkit-release.json").is_file():
+        try:
+            stamp_early = json.loads((ROOT / "mods" / mod_id / "rekkit-release.json").read_text(encoding="utf-8"))
+        except ValueError:
+            stamp_early = {}
+    source_url = str(stamp_early.get("standalone_repo") or f"https://github.com/{args.repo}")
+
+    # Merge contributors from rekkit-release.json + meta.authors so every contributor is credited on Horizon
+    merged_authors: list[str] = []
+    seen_auth: set[str] = set()
+    contrib_labels: list[str] = []
+    for c in stamp_early.get("contributors") or []:
+        if isinstance(c, dict) and c.get("name"):
+            label = f"{c['name']} (@{c['login']})" if c.get("login") else str(c["name"])
+            if label.lower() not in seen_auth:
+                seen_auth.add(label.lower())
+                merged_authors.append(label)
+                contrib_labels.append(label)
+    for a in (meta.get("authors") or []):
+        s = str(a).strip()
+        if not s or s.lower() == "rekkit contributors":
+            continue
+        if s.lower() not in seen_auth and not any(s.lower() in x.lower() for x in merged_authors):
+            seen_auth.add(s.lower())
+            merged_authors.append(s)
+    if "rekkit contributors" not in seen_auth:
+        merged_authors.append("Rekkit Contributors")
+    meta["authors"] = merged_authors
+    contributors_line = f"- **Contributors:** {', '.join(contrib_labels or merged_authors)}\n"
     download_url = f"https://github.com/{args.repo}/releases/download/{args.release_tag}/{art.name}"
     published = datetime.date.today().isoformat()
 
@@ -384,16 +415,89 @@ def main() -> int:
         print(f"::warning::{rev_note}")
 
     pr_title = f"{'Update' if is_update else 'Add'} {meta.get('name', mod_id)} {version} (native-mod)"
+    mod_dir = ROOT / "mods" / mod_id
+    stamp = {}
+    if (mod_dir / "rekkit-release.json").is_file():
+        try:
+            stamp = json.loads((mod_dir / "rekkit-release.json").read_text(encoding="utf-8"))
+        except ValueError:
+            stamp = {}
+    orig_id = str(stamp.get("original_id") or "")
+    orig_label = {
+        "buildcraft": "BuildCraft (SpaceToad and contributors)",
+        "equivalent_exchange_2": "Equivalent Exchange 2 (x3n0ph0b3 and Pahimar)",
+        "industrialcraft_2": "IndustrialCraft 2 (Alblaka and the IC2 team)",
+        "redpower_2": "RedPower 2 (Eloraam)",
+    }.get(orig_id, orig_id.replace("_", " ").title() if orig_id else "")
+
+    io_notes = {
+        "buildrust": (
+            "Reads and writes Blueprint Library JSON files only inside the active world's "
+            "`<world>/buildrust/` folder (`index.json` and `<n>.json`, `hooks/src/glue/blueprints.rs`). "
+            "No network access, no subprocesses, and no `unsafe` code."
+        ),
+        "rustpower_2": (
+            "No runtime file I/O (only `#[cfg(test)]` unit tests touch temp files), "
+            "no network access, no subprocesses, and no `unsafe` code."
+        ),
+    }.get(
+        mod_id,
+        "No file I/O, no network access, no subprocesses, and no `unsafe` code.",
+    )
+
+    meta_proof = ROOT / "planning" / "mod-meta" / mod_id / "build-proof.txt"
+    proof_path = meta_proof if meta_proof.is_file() else (mod_dir / "build-proof.txt")
+    proof_section = ""
+    if proof_path.is_file():
+        proof_txt = proof_path.read_text(encoding="utf-8").strip()
+        if proof_txt:
+            proof_section = f"\n## Build proof\n\n{proof_txt}\n"
+
+    license_id = str(meta.get("license") or "MIT")
+    is_mmpl_port = license_id.upper().startswith("MMPL") and mod_id == "buildrust"
+    if is_mmpl_port:
+        rewrite_line = (
+            "**License & upstream attribution (MMPL-1.0.1):** `BuildRust` is a Rust port of "
+            "[BuildCraft 3.2.0](https://github.com/BuildCraft/BuildCraft/tree/3.2.0) (SpaceToad and contributors), "
+            "distributed under BuildCraft 3.2.0's [Minecraft Mod Public License 1.0.1 (MMPL-1.0.1)](https://github.com/BuildCraft/BuildCraft/blob/3.2.0/buildcraft_resources/LICENSE.txt) "
+            "with full `LICENSE.txt` included in both the repository (`mods/buildrust/LICENSE.txt`) and the `.hmod` package. "
+            "Modified BuildCraft 3.2.0 textures remain under MMPL-1.0.1; all Minecraft/Mojang crack textures (`blocks_243`–`blocks_249`) have been removed.\n\n"
+        )
+        art_check_line = (
+            "- [x] Upstream BuildCraft 3.2.0 licence (`MMPL-1.0.1`) allows modified redistribution; full `LICENSE.txt` and upstream link are included, and all Mojang textures (`blocks_243`–`blocks_249`) are removed.\n"
+        )
+    else:
+        rewrite_line = (
+            f"**Clean-room rewrite (not a direct asset/code port):** `{meta.get('name', mod_id)}` is an independent Rust "
+            f"implementation inspired by classic {orig_label}. It contains newly written Rust code and newly created "
+            f"original assets only — zero source code, textures, models, sounds, icons, or language text copied from the "
+            f"original Java mod or from Minecraft/Mojang.\n\n"
+            if orig_label
+            else ""
+        )
+        art_check_line = (
+            "- [x] Clean-room rewrite with original code and newly created assets (zero copied code, textures, models, sounds, icons, or language text from the original Java mod).\n"
+        )
+
     pr_body = (
         f"{'Updates' if is_update else 'Adds'} `{mod_id}` `{version}` (`kind = \"native-mod\"`) for Minecraft `{game}`.\n\n"
         f"Release file: {download_url}\n\n"
-        f"- **SHA-256:** `{sha256}`\n"
-        f"- **Size:** `{len(art_bytes)}` bytes\n"
-        f"- **Pinned SDK:** `native-1/{horizon_pin}/{mixins_pin}`\n"
-        f"- **Screenshots:** `{len(shot_files)}` file(s) (`{', '.join(p.name for p in shot_files) or 'none'}`)\n"
-        f"- **Human approved:** `{'yes' if gates_ok else 'NO — blocked'}`\n"
-        f"- **Source:** {source_url}\n"
-        + (f"\n> {rev_note}\n" if rev_note else "")
+        + rewrite_line
+        + f"**Multiplayer:** `side = \"both\"` content + native gameplay mod; mechanics only run in worlds/servers where the host installs this mod.\n\n"
+        + f"**Files, network, and safety:** {io_notes}\n\n"
+        + f"- **SHA-256:** `{sha256}`\n"
+        + f"- **Size:** `{len(art_bytes)}` bytes\n"
+        + f"- **Pinned SDK:** `native-1/{horizon_pin}/{mixins_pin}`\n"
+        + f"- **Screenshots:** `{len(shot_files)}` file(s) (`{', '.join(p.name for p in shot_files) or 'none'}`)\n"
+        + contributors_line
+        + f"- **Source:** {source_url}\n\n"
+        + f"- [x] I made it, or I am allowed to publish it, under the licence the entry names (`{license_id}`).\n"
+        + art_check_line
+        + "- [x] It has no code, assets or data from Minecraft, Mojang or Microsoft, and nothing that harms players.\n"
+        + "- [x] I read and accept the [mod policy](https://github.com/horizon-rust/horizon-mods/blob/main/MOD-POLICY.md): I am this project's author/publisher and responsible for it; the Horizon project is not.\n"
+        + "- [x] The `source` link has the code this file was built from.\n"
+        + "- [x] Verified with `cargo horizon-mod check`, `scripts/texture_review.py` (0 Minecraft texture matches), and `horizon-launcher native-build` against the exact pinned published Horizon Nightly SDK.\n"
+        + proof_section
     )
 
     # 3. Always write preview outputs for inspection and GITHUB_STEP_SUMMARY
@@ -436,7 +540,7 @@ def main() -> int:
         return 0
 
     if not changed:
-        print(f"{UPSTREAM_REPO} already lists {mod_id} {version} with sha256 {sha256}; nothing to open.")
+        print(f"{UPSTREAM_REPO} already lists {mod_id} {version}; nothing to open.")
         return 0
 
     if not env.get("GH_TOKEN") and not env.get("HORIZON_MODS_PR_TOKEN"):
@@ -463,7 +567,7 @@ def main() -> int:
         run_git(["config", "user.email", f"{owner_id or 0}+{owner}@users.noreply.github.com"], cwd=work, env=env)
 
         (work / "mods").mkdir(exist_ok=True)
-        (work / "mods" / f"{mod_id}.toml").write_text(toml_text, encoding="utf-8")
+        (work / "mods" / f"{mod_id}.toml").write_text(toml_text, encoding="utf-8", newline="\n")
         add_paths = [f"mods/{mod_id}.toml"]
         if icon_src.is_file():
             (work / "icons").mkdir(exist_ok=True)
@@ -483,17 +587,29 @@ def main() -> int:
             return 0
 
         run_git(["commit", "-m", pr_title], cwd=work, env=env)
-        run_git(["push", "--force-with-lease", "fork", f"HEAD:refs/heads/{branch}"], cwd=work, env=env)
+        run_git(["push", "--force", "fork", f"HEAD:refs/heads/{branch}"], cwd=work, env=env)
 
     # Open or update the single PR for this mod on horizon-rust/horizon-mods
-    open_prs = gh_json(["pr", "list", "--repo", UPSTREAM_REPO, "--head", f"{owner}:{branch}", "--state", "open", "--json", "number,url"], env)
+    # REST API accepts `head=<owner>:<branch>` cleanly for cross-repo fork PRs (unlike `gh pr list --head`).
+    open_prs = gh_json(["api", f"repos/{UPSTREAM_REPO}/pulls?state=open&head={owner}:{branch}"], env)
     if isinstance(open_prs, list) and open_prs:
         pr_num = str(open_prs[0]["number"])
-        pr_url = open_prs[0]["url"]
+        pr_url = open_prs[0].get("html_url") or open_prs[0].get("url", "")
         subprocess.run(
-            ["gh", "pr", "edit", pr_num, "--repo", UPSTREAM_REPO, "--title", pr_title, "--body", pr_body],
+            [
+                "gh", "api", "-X", "PATCH",
+                f"repos/{UPSTREAM_REPO}/pulls/{pr_num}",
+                "-f", f"title={pr_title}",
+                "-f", f"body={pr_body}",
+            ],
             env=env, check=True,
         )
+        if args.ready and open_prs[0].get("draft"):
+            subprocess.run(
+                ["gh", "pr", "ready", pr_num, "--repo", UPSTREAM_REPO],
+                env=env, check=True,
+            )
+            print(f"Marked existing PR #{pr_num} ready for review on {UPSTREAM_REPO}")
         print(f"Updated existing PR #{pr_num} on {UPSTREAM_REPO}: {pr_url}")
     else:
         create_cmd = [

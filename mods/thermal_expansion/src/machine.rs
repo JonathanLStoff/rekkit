@@ -15,8 +15,8 @@ const AUTO_TRANSFER: [u32; 4] = [8, 16, 32, 64];
 pub const AUGMENT_SLOTS: [usize; 4] = [3, 4, 5, 6];
 
 // Indexed by augment level 1..=3; index 0 is never read.
-const SPEED_PROCESS_MOD: [u32; 4] = [1, 2, 4, 8];
-const SPEED_ENERGY_MOD: [u32; 4] = [1, 3, 8, 20];
+pub(crate) const SPEED_PROCESS_MOD: [u32; 4] = [1, 2, 4, 8];
+pub(crate) const SPEED_ENERGY_MOD: [u32; 4] = [1, 3, 8, 20];
 const SECONDARY_MOD: [u32; 4] = [0, 10, 15, 20];
 pub const STORAGE_MOD: [u64; 4] = [1, 2, 4, 8];
 const MAX_AUGMENT_LEVEL: u8 = 3;
@@ -33,6 +33,11 @@ impl Tier {
     pub const fn index(self) -> usize {
         self as usize
     }
+}
+
+/// The energy transfer multiplier of `tier` (`TileMachineBase` ENERGY_TRANSFER).
+pub fn transfer_factor(tier: Tier) -> u64 {
+    TRANSFER_FACTOR[tier.index()]
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -341,6 +346,15 @@ pub enum Redstone {
 }
 
 impl Redstone {
+    /// The button's cycle: Disabled, Low, High, Disabled.
+    pub const fn next(self) -> Self {
+        match self {
+            Self::Disabled => Self::Low,
+            Self::Low => Self::High,
+            Self::High => Self::Disabled,
+        }
+    }
+
     pub const fn allows(self, powered: bool) -> bool {
         match self {
             Self::Disabled => true,
@@ -543,38 +557,63 @@ impl Machine {
             return Err(AugmentError::SlotsFull);
         }
 
-        for &(effect, raw_level) in &augment.effects {
-            if raw_level == 0 {
-                continue;
-            }
-            let idx = usize::from(raw_level.min(MAX_AUGMENT_LEVEL));
-            match effect {
-                Effect::MachineSpeed => {
-                    self.process_mod = self.process_mod.max(SPEED_PROCESS_MOD[idx]);
-                    self.energy_mod = self.energy_mod.max(SPEED_ENERGY_MOD[idx]);
+        self.augments.push(augment);
+        self.recompute();
+        Ok(())
+    }
+
+    /// Takes out the last installed augment (so a level chain never breaks) and recomputes the
+    /// rest. None when there is none.
+    pub fn remove_last_augment(&mut self) -> Option<Augment> {
+        let removed = self.augments.pop()?;
+        self.recompute();
+        Some(removed)
+    }
+
+    /// Every effect from the base values and the installed augments; install and removal both end
+    /// here, so they never differ.
+    fn recompute(&mut self) {
+        self.process_mod = 1;
+        self.energy_mod = 1;
+        self.secondary_chance = 100;
+        self.flags = Flags::default();
+        self.energy.capacity_rf = self.energy_config.max_energy;
+        for augment in &self.augments {
+            for &(effect, raw_level) in &augment.effects {
+                if raw_level == 0 {
+                    continue;
                 }
-                Effect::MachineSecondary => {
-                    self.secondary_chance =
-                        self.secondary_chance.saturating_sub(SECONDARY_MOD[idx]);
-                }
-                Effect::EnergyStorage => {
-                    let grown = self.energy_config.max_energy * STORAGE_MOD[idx];
-                    self.energy.capacity_rf = self.energy.capacity_rf.max(grown);
-                }
-                Effect::MachineNull => self.flags.secondary_null = true,
-                Effect::FurnaceFood => {
-                    if self.kind == Kind::Furnace {
-                        self.flags.food = true;
+                let idx = usize::from(raw_level.min(MAX_AUGMENT_LEVEL));
+                match effect {
+                    Effect::MachineSpeed => {
+                        self.process_mod = self.process_mod.max(SPEED_PROCESS_MOD[idx]);
+                        self.energy_mod = self.energy_mod.max(SPEED_ENERGY_MOD[idx]);
                     }
+                    Effect::MachineSecondary => {
+                        self.secondary_chance =
+                            self.secondary_chance.saturating_sub(SECONDARY_MOD[idx]);
+                    }
+                    Effect::EnergyStorage => {
+                        let grown = self.energy_config.max_energy * STORAGE_MOD[idx];
+                        self.energy.capacity_rf = self.energy.capacity_rf.max(grown);
+                    }
+                    Effect::MachineNull => self.flags.secondary_null = true,
+                    Effect::FurnaceFood => {
+                        if self.kind == Kind::Furnace {
+                            self.flags.food = true;
+                        }
+                    }
+                    Effect::AutoOutput => self.flags.auto_output = true,
+                    Effect::AutoInput => self.flags.auto_input = true,
+                    Effect::ReconfigSides => self.flags.reconfig_sides = true,
+                    Effect::RedstoneControl => self.flags.redstone_control = true,
                 }
-                Effect::AutoOutput => self.flags.auto_output = true,
-                Effect::AutoInput => self.flags.auto_input = true,
-                Effect::ReconfigSides => self.flags.reconfig_sides = true,
-                Effect::RedstoneControl => self.flags.redstone_control = true,
             }
         }
-        self.augments.push(augment);
-        Ok(())
+        if !self.flags.redstone_control {
+            self.redstone = Redstone::Disabled;
+        }
+        self.energy.stored_rf = self.energy.stored_rf.min(self.energy.capacity_rf);
     }
 
     /// One server tick. The hooks call this only on the server.

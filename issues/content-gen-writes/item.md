@@ -1,12 +1,12 @@
 ---
-created: 2026-12-27
+created: 2026-12-28
 updated: 2026-12-28
 type: bug
 status: open
 priority: normal
-epic: tooling-test-writers
+epic: gravity-gun-3-2
 ---
 
-# content-gen writes assets for shared_with items: remove thaumrust_3's unused tin, silver and lead nugget files
+# content-gen writes creative-tab entries for items not yet registered, which breaks check-mods
 
-items/<name>.json, models/item/<name>.json and the item.thaumrust_3.<name> lang keys for tin_nugget, silver_nugget and lead_nugget were already in mods/thaumrust_3/content/assets before this ticket, though thaumrust_3 has no such items. make content-gen treats them as its own files and also asks for a horizon/item JSON, which would create duplicate items. It should skip outline entries with shared_with; otherwise deleting the files only lasts until its next run.
+On a ticket that does not own the items, the brief still says to run make content-gen MOD=gravity_gun; it writes horizon/creative_tab/gravity_gun.json naming gravity_gun:gravity_gun before data/gravity_gun/horizon/item/gravity_gun.json exists, and check-mods then fails with 'is not one of this mod's items or block items'. Skip unregistered items in the tab, or leave content-gen out of tag-only briefs.

@@ -248,17 +248,17 @@ fn test_multiblock_solid_coke_oven_and_hollow_blast_furnace() {
         width: 3,
         height: 3,
         depth: 3,
-        block_id: "railcraft:coke_oven_brick".into(),
+        block_id: "rustyrails:coke_oven_brick".into(),
     };
     assert!(coke_oven.validate_at(BlockPos(0, 64, 0), |_pos| {
-        Some("railcraft:coke_oven_brick".into())
+        Some("rustyrails:coke_oven_brick".into())
     }));
     // Missing center brick fails solid check
     assert!(!coke_oven.validate_at(BlockPos(0, 64, 0), |pos| {
         if pos == BlockPos(1, 65, 1) {
             Some("minecraft:air".into())
         } else {
-            Some("railcraft:coke_oven_brick".into())
+            Some("rustyrails:coke_oven_brick".into())
         }
     }));
 
@@ -267,14 +267,14 @@ fn test_multiblock_solid_coke_oven_and_hollow_blast_furnace() {
         width: 3,
         height: 4,
         depth: 3,
-        shell_ids: vec!["railcraft:blast_furnace_brick".into()],
+        shell_ids: vec!["rustyrails:blast_furnace_brick".into()],
         interior_ids: vec!["minecraft:air".into()],
     };
     assert!(blast_furnace.validate_at(BlockPos(0, 64, 0), |pos| {
         if pos.0 == 1 && (65..=66).contains(&pos.1) && pos.2 == 1 {
             Some("minecraft:air".into())
         } else {
-            Some("railcraft:blast_furnace_brick".into())
+            Some("rustyrails:blast_furnace_brick".into())
         }
     }));
 }

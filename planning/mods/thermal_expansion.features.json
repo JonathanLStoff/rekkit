@@ -265,9 +265,10 @@
       "java": "BlockMachine meta 10 (TileCharger)",
       "attributes": [
         "L3: charges an energy item in its working slot from its buffer, at up to the item's receive rate",
-        "L3: runs a charger recipe, taking the recipe's energy from its buffer",
+        "L3: runs a charger recipe, taking the recipe's energy from its buffer (its only one, certus quartz to charged certus quartz for 3200 RF, needs Applied Energistics 2)",
         "L6: input sides fill slot 0; output sides take slot 2"
-      ]
+      ],
+      "note": "ChargerManager#addDefaultRecipes is empty; ChargerManager#loadRecipes adds one recipe, only when the ore names crystalCertusQuartz and crystalCertusQuartzCharged both exist; TileCharger#canStart needs the whole energy in the buffer."
     },
     {
       "id": "insolator",
@@ -287,7 +288,11 @@
       "attributes": [
         "L4: sends items, fluid and energy to other tesseracts on the same frequency (0-999), round-robin",
         "L4: each channel is set to send, receive, send and receive, or blocked",
-        "L2: the frequency is set in its GUI (0-999) only while the tesseract is public",
+        "L2: the frequency (0-999) is typed in its GUI and its cross clears it, by whom its access lets in",
+        "L2: its GUI names channels, lists the names of the public or of its owner's channels and forgets them",
+        "L2: its GUI sets the redstone control",
+        "L2: one that is not public opens only for its owner, and set to Friends for the players on the owner's friends list",
+        "L2: /cofh friend add, remove and list keep a player's friends list with the save",
         "L3: holds no energy or fluid itself",
         "L6: accepts items from a side only with a frequency set and redstone allowing",
         "L2: its frequency and channel modes are copied to and from its item on placement",
@@ -817,6 +822,149 @@
         "L3: a fire source that sets flammable neighbours alight"
       ],
       "not_vanilla": "the TF fluid coal, not the coal item"
+    },
+    {
+      "id": "illuminator",
+      "name": "Illuminator",
+      "java": "BlockLight meta 0 (TileLight)",
+      "attributes": [
+        "L2: made by a fluid transposer from an illuminator frame, 500 mB of molten glowstone and 2000 RF",
+        "L2: crafted into eight thin shapes from the light itself (plate, button, lantern, strip, torch, short strip, pole, slab), each shape a thin model on the clicked face",
+        "L3: gives light by its mode: on with a signal, off with a signal, as bright as the signal, the darker the stronger, never, always",
+        "L3: a wrench steps the mode of a full block, and turns a strip a quarter",
+        "L3: its GUI (opened with a multimeter) sets the mode, dims the light and sets its colour (red, green, blue 0-255), and resets the colour",
+        "L3: a dimmed light gives no light to the world",
+        "L2: its shape, colour, dimming and mode are kept on its item"
+      ]
+    },
+    {
+      "id": "lamp_lumium_radiant",
+      "name": "Radiant Lumium Lamp",
+      "java": "BlockLight meta 1 (TileLight)",
+      "attributes": [
+        "L2: crafted from a lumium ingot, two hardened glass and a signalum ingot (4 made)",
+        "L2: crafted into eight thin shapes from the light itself (plate, button, lantern, strip, torch, short strip, pole, slab), each shape a thin model on the clicked face",
+        "L3: gives light by its mode: on with a signal, off with a signal, as bright as the signal, the darker the stronger, never, always",
+        "L3: a wrench steps the mode of a full block, and turns a strip a quarter",
+        "L3: its GUI (opened with a multimeter) sets the mode, dims the light and sets its colour (red, green, blue 0-255), and resets the colour",
+        "L3: a dimmed light gives no light to the world",
+        "L2: its shape, colour, dimming and mode are kept on its item"
+      ]
+    },
+    {
+      "id": "lamp_lumium",
+      "name": "Lumium Lamp",
+      "java": "BlockLight meta 2 (TileLight)",
+      "attributes": [
+        "L2: crafted from lumium dust, two hardened glass and a signalum ingot (4 made)",
+        "L2: crafted into eight thin shapes from the light itself (plate, button, lantern, strip, torch, short strip, pole, slab), each shape a thin model on the clicked face",
+        "L3: gives light by its mode: on with a signal, off with a signal, as bright as the signal, the darker the stronger, never, always",
+        "L3: a wrench steps the mode of a full block, and turns a strip a quarter",
+        "L3: its GUI (opened with a multimeter) sets the mode, dims the light and sets its colour (red, green, blue 0-255), and resets the colour",
+        "L3: a dimmed light gives no light to the world",
+        "L2: its shape, colour, dimming and mode are kept on its item"
+      ]
+    },
+    {
+      "id": "plate_frame",
+      "name": "Plate Frame",
+      "java": "BlockPlate meta 0 (TilePlateBase)",
+      "attributes": [
+        "L2: a thin plate (1/16) that lies on the clicked face, with no collision",
+        "L2: crafted from signalum ingots, invar ingots and hardened glass"
+      ]
+    },
+    {
+      "id": "plate_signal",
+      "name": "Signalum Plate",
+      "java": "BlockPlate meta 1 (TilePlateSignal)",
+      "attributes": [
+        "L2: a thin plate (1/16) that lies on the clicked face, with no collision",
+        "L2: aims up when placed at the middle of a face, else at the edge nearest the click, and a wrench steps the direction",
+        "L2: made by a fluid transposer from a plate frame, 1000 mB of destabilized redstone and 2000 RF",
+        "L3: an entity on it makes a redstone signal in the air at its distance (0-15 blocks past the plate) for its duration after the last touch",
+        "L3: its GUI (opened with a multimeter) sets the distance (0-15), strength (0-15), duration (2-40 ticks) and who sets it off (anything, living things, players, monsters)"
+      ]
+    },
+    {
+      "id": "plate_impulse",
+      "name": "Impulse Plate",
+      "java": "BlockPlate meta 2 (TilePlateImpulse)",
+      "attributes": [
+        "L2: a thin plate (1/16) that lies on the clicked face, with no collision",
+        "L2: aims up when placed at the middle of a face, else at the edge nearest the click, and a wrench steps the direction",
+        "L2: made by a fluid transposer from a plate frame, 1000 mB of energized glowstone and 2000 RF",
+        "L4: throws an entity on it in its direction with its intensity, and one on the floor aimed up takes no fall damage",
+        "L3: its GUI (opened with a multimeter) sets the intensity (0-3.5) and the angle (-15 to 60 degrees)"
+      ]
+    },
+    {
+      "id": "plate_translocate",
+      "name": "Translocation Plate",
+      "java": "BlockPlate meta 3 (TilePlateTranslocate)",
+      "attributes": [
+        "L2: a thin plate (1/16) that lies on the clicked face, with no collision",
+        "L2: aims up when placed at the middle of a face, else at the edge nearest the click, and a wrench steps the direction",
+        "L2: made by a fluid transposer from a plate frame, 1000 mB of resonant ender and 2000 RF",
+        "L4: teleports an entity on it its distance (0-16 blocks) in its direction, unless a solid block is there",
+        "L3: its GUI (opened with a multimeter) sets the distance and the redstone control"
+      ]
+    },
+    {
+      "id": "plate_charge",
+      "name": "Charge Plate",
+      "java": "BlockPlate meta 4 (TilePlateCharge)",
+      "attributes": [
+        "L2: a thin plate (1/16) that lies on the clicked face, with no collision",
+        "L2: upgraded from a signalum plate with electrum ingots, a diamond, silver coils and a gold coil",
+        "L4: charges the held and worn RF items of a living thing on it, and dropped RF items, up to 1000 RF a tick from its buffer",
+        "L3: takes RF from its neighbours into its buffer",
+        "L4: a private one charges only what its owner holds, wears or threw",
+        "L4: one for friends charges what its owner and the players on the owner's friends list hold, wear or threw",
+        "L3: its GUI (opened with a multimeter) turns the charging of dropped items on and off, and sets who may use it"
+      ]
+    },
+    {
+      "id": "plate_excursion",
+      "name": "Excursion Plate",
+      "java": "BlockPlate meta 5 (TilePlateExcursion)",
+      "attributes": [
+        "L2: a thin plate (1/16) that lies on the clicked face, with no collision",
+        "L2: upgraded from an impulse plate with signalum ingots, quartz blocks and a gold coil",
+        "L4: makes a beam of up to its distance (0-25 blocks) that carries entities along it, for 1 RF a block each tick, and a block in the way ends it",
+        "L4: the beam pulls instead of pushes when redstone control forbids",
+        "L3: holds 200000 RF taken from its neighbours",
+        "L3: its GUI (opened with a multimeter) sets the distance and the redstone control"
+      ]
+    },
+    {
+      "id": "plate_teleport",
+      "name": "Teleportation Plate",
+      "java": "BlockPlate meta 6 (TilePlateTeleporter)",
+      "attributes": [
+        "L2: a thin plate (1/16) that lies on the clicked face, with no collision",
+        "L2: upgraded from a translocation plate with enderium ingots, bronze ingots and a hardened energy cell",
+        "L4: after standing on it for 130 ticks sends an entity to the plate whose channel is its destination, for 100000 RF (1000000 to another dimension, twice for an enderman, a thousandth for a dropped item)",
+        "L4: what it sent stays on the plate it came to until it has been off it for 130 ticks",
+        "L3: holds 2000000 RF taken from its neighbours",
+        "L3: its GUI (opened with a multimeter) names it (which gives it the first free channel), lists the other plates' names to choose its destination, and sets the redstone control and who may use it"
+      ]
+    },
+    {
+      "id": "air_signal",
+      "name": "Signal Air",
+      "java": "BlockAirSignal",
+      "attributes": [
+        "L3: air (nothing drawn, no collision, no item) that gives the blocks next to it the strength of the signalum plate that made it, and goes when its plate is broken"
+      ]
+    },
+    {
+      "id": "air_force",
+      "name": "Force Air",
+      "java": "BlockAirForce",
+      "attributes": [
+        "L3: air (nothing drawn, no collision, no item) that an excursion plate's beam is made of, and goes when its plate is broken"
+      ]
     }
   ],
   "items": [
@@ -1580,9 +1728,10 @@
       "attributes": [
         "L2: right-click opens its inventory; an unsecured satchel opens for anyone",
         "L2: can be secured to its owner; a secured satchel refuses other players",
-        "L2: inventory grows with the holding enchantment",
+        "L2: takes the holding enchantment, which gives it no more than its one slot",
         "L2: no repair; shows the enchanted glint"
-      ]
+      ],
+      "note": "ItemSatchel#getStorageIndex gives storage index 0 (one slot) for meta 0 at any level; EnchantmentHolding#canApply takes any IInventoryContainerItem."
     },
     {
       "id": "satchel_basic",
@@ -1655,7 +1804,8 @@
       "id": "diagram_pattern",
       "name": "Pattern Diagram",
       "java": "ItemDiagram (Types pattern)",
-      "attributes": []
+      "attributes": [],
+      "note": "The original has no art: TEItems#preInit never adds the pattern type and ships no texture. The sprite is our own, art/textures/item/diagram_pattern.pixels."
     },
     {
       "id": "florb",
@@ -1907,19 +2057,21 @@
       "name": "Multimeter",
       "java": "ItemMultimeter meta 0",
       "attributes": [
-        "L2: sneak right-click a config block opens its config GUI",
+        "L2: sneak right-click a config block (an illuminator, a lamp or a plate) opens its config GUI",
         "L2: right-click an info block or tile prints its readings to chat",
         "L2: crafted from copper and lead ingots, an electrum power coil and an electrum gear"
-      ]
+      ],
+      "note": "ItemMultimeter#doItemUse calls IBlockConfigGui#openConfigGui when sneaking; in the mod BlockLight and BlockPlate have it."
     },
     {
       "id": "debugger",
       "name": "Debugger",
       "java": "ItemMultimeter meta 1",
       "attributes": [
-        "L2: sneak right-click a debuggable block runs its debug",
+        "L2: sneak right-click on a block of the mod uses up the click and prints nothing",
         "L2: right-click prints verbose readings to chat (no recipe in the facts)"
-      ]
+      ],
+      "note": "ItemMultimeter#doItemUse calls IBlockDebug#debugBlock and returns true when sneaking; BlockCoFHBase#debugBlock (CoFHCore), which every block of the mod has, is empty."
     },
     {
       "id": "igniter",
@@ -1968,7 +2120,8 @@
         "L2: hold right-click; after 20 ticks each tick breaks a 3x3 patch at the ray's hit, costing 1 RF",
         "L2: the ray reaches 128 blocks; unbreakable blocks are skipped"
       ],
-      "not_shared": "Thermal Expansion's own version (its ids, recipes and stats stay ours, so the mod works alone; design.md Materials)"
+      "not_shared": "Thermal Expansion's own version (its ids, recipes and stats stay ours, so the mod works alone; design.md Materials)",
+      "note": "The original has no art: TEItems never creates ItemMiner and ships no texture. The sprite is our own, art/textures/item/miner.pixels."
     },
     {
       "id": "lexicon",
@@ -1979,69 +2132,15 @@
       ]
     },
     {
-      "id": "copper_sword",
-      "name": "Copper Sword",
-      "java": "Equipment Copper (tool.sword)",
-      "attributes": [
-        "L2: lasts 175 uses",
-        "L2: mining speed 4.0 at harvest level 1",
-        "L2: enchantability 6"
-      ],
-      "not_vanilla": "Thermal Foundation's copper tool (its own uses and speed), not vanilla's copper tool"
-    },
-    {
-      "id": "copper_shovel",
-      "name": "Copper Shovel",
-      "java": "Equipment Copper (tool.shovel)",
-      "attributes": [
-        "L2: lasts 175 uses",
-        "L2: mining speed 4.0 at harvest level 1",
-        "L2: enchantability 6"
-      ],
-      "not_vanilla": "Thermal Foundation's copper tool (its own uses and speed), not vanilla's copper tool"
-    },
-    {
-      "id": "copper_pickaxe",
-      "name": "Copper Pickaxe",
-      "java": "Equipment Copper (tool.pickaxe)",
-      "attributes": [
-        "L2: lasts 175 uses",
-        "L2: mining speed 4.0 at harvest level 1",
-        "L2: enchantability 6"
-      ],
-      "not_vanilla": "Thermal Foundation's copper tool (its own uses and speed), not vanilla's copper tool"
-    },
-    {
-      "id": "copper_axe",
-      "name": "Copper Axe",
-      "java": "Equipment Copper (tool.axe)",
-      "attributes": [
-        "L2: lasts 175 uses",
-        "L2: mining speed 4.0 at harvest level 1",
-        "L2: enchantability 6"
-      ],
-      "not_vanilla": "Thermal Foundation's copper tool (its own uses and speed), not vanilla's copper tool"
-    },
-    {
-      "id": "copper_hoe",
-      "name": "Copper Hoe",
-      "java": "Equipment Copper (tool.hoe)",
-      "attributes": [
-        "L2: lasts 175 uses",
-        "L2: mining speed 4.0 at harvest level 1",
-        "L2: enchantability 6"
-      ],
-      "not_vanilla": "Thermal Foundation's copper tool (its own uses and speed), not vanilla's copper tool"
-    },
-    {
       "id": "copper_shears",
       "name": "Copper Shears",
       "java": "Equipment Copper (tool.shears)",
       "attributes": [
         "L2: lasts 175 uses",
-        "L2: mining speed 4.0 at harvest level 1",
+        "L2: shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level",
         "L2: enchantability 6"
-      ]
+      ],
+      "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL."
     },
     {
       "id": "copper_fishing_rod",
@@ -2071,49 +2170,6 @@
         "L2: arrow damage 1 + 0.75/8, arrow speed 2.0",
         "L2: enchantability 6"
       ]
-    },
-    {
-      "id": "copper_helmet",
-      "name": "Copper Helmet",
-      "java": "Equipment Copper (armor.helmet)",
-      "attributes": [
-        "L2: crafted from 5 copper ingots",
-        "L2: durability multiplier 6; damage reduction 1",
-        "L2: enchantability 6"
-      ],
-      "not_vanilla": "Thermal Foundation's copper tool (its own uses and speed), not vanilla's copper tool"
-    },
-    {
-      "id": "copper_chestplate",
-      "name": "Copper Chestplate",
-      "java": "Equipment Copper (armor.chestplate)",
-      "attributes": [
-        "L2: crafted from 8 copper ingots",
-        "L2: durability multiplier 6; damage reduction 3",
-        "L2: enchantability 6"
-      ],
-      "not_vanilla": "Thermal Foundation's copper tool (its own uses and speed), not vanilla's copper tool"
-    },
-    {
-      "id": "copper_legs",
-      "name": "Copper Legs",
-      "java": "Equipment Copper (armor.legs)",
-      "attributes": [
-        "L2: crafted from 7 copper ingots",
-        "L2: durability multiplier 6; damage reduction 3",
-        "L2: enchantability 6"
-      ]
-    },
-    {
-      "id": "copper_boots",
-      "name": "Copper Boots",
-      "java": "Equipment Copper (armor.boots)",
-      "attributes": [
-        "L2: crafted from 4 copper ingots",
-        "L2: durability multiplier 6; damage reduction 1",
-        "L2: enchantability 6"
-      ],
-      "not_vanilla": "Thermal Foundation's copper tool (its own uses and speed), not vanilla's copper tool"
     },
     {
       "id": "tin_sword",
@@ -2171,9 +2227,10 @@
       "java": "Equipment Tin (tool.shears)",
       "attributes": [
         "L2: lasts 200 uses",
-        "L2: mining speed 4.5 at harvest level 1",
+        "L2: shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level",
         "L2: enchantability 7"
-      ]
+      ],
+      "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL."
     },
     {
       "id": "tin_fishing_rod",
@@ -2300,9 +2357,10 @@
       "java": "Equipment Silver (tool.shears)",
       "attributes": [
         "L2: lasts 200 uses",
-        "L2: mining speed 6.0 at harvest level 2",
+        "L2: shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level",
         "L2: enchantability 20"
-      ]
+      ],
+      "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL."
     },
     {
       "id": "silver_fishing_rod",
@@ -2429,9 +2487,10 @@
       "java": "Equipment Lead (tool.shears)",
       "attributes": [
         "L2: lasts 150 uses",
-        "L2: mining speed 5.0 at harvest level 1",
+        "L2: shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level",
         "L2: enchantability 9"
-      ]
+      ],
+      "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL."
     },
     {
       "id": "lead_fishing_rod",
@@ -2562,9 +2621,10 @@
       "java": "Equipment Nickel (tool.shears)",
       "attributes": [
         "L2: lasts 300 uses",
-        "L2: mining speed 6.5 at harvest level 2",
+        "L2: shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level",
         "L2: enchantability 18"
-      ]
+      ],
+      "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL."
     },
     {
       "id": "nickel_fishing_rod",
@@ -2691,9 +2751,10 @@
       "java": "Equipment Electrum (tool.shears)",
       "attributes": [
         "L2: lasts 100 uses",
-        "L2: mining speed 14.0 at harvest level 0",
+        "L2: shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level",
         "L2: enchantability 30"
-      ]
+      ],
+      "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL."
     },
     {
       "id": "electrum_fishing_rod",
@@ -2820,9 +2881,10 @@
       "java": "Equipment Invar (tool.shears)",
       "attributes": [
         "L2: lasts 450 uses",
-        "L2: mining speed 7.0 at harvest level 2",
+        "L2: shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level",
         "L2: enchantability 16"
-      ]
+      ],
+      "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL."
     },
     {
       "id": "invar_fishing_rod",
@@ -2954,9 +3016,10 @@
       "java": "Equipment Bronze (tool.shears)",
       "attributes": [
         "L2: lasts 500 uses",
-        "L2: mining speed 6.0 at harvest level 2",
+        "L2: shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level",
         "L2: enchantability 15"
-      ]
+      ],
+      "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL."
     },
     {
       "id": "bronze_fishing_rod",
@@ -3086,9 +3149,10 @@
       "java": "Equipment Platinum (tool.shears)",
       "attributes": [
         "L2: lasts 1700 uses",
-        "L2: mining speed 9.0 at harvest level 4",
+        "L2: shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level",
         "L2: enchantability 9"
-      ]
+      ],
+      "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL."
     },
     {
       "id": "platinum_fishing_rod",

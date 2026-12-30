@@ -1,12 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: feature
 status: open
 priority: normal
-epic: tooling-test-writers
+epic: gravity-gun-2-2
 ---
 
-# planning/harness.md: document photo, expect_photo options and key actions for scenarios
+# planning/harness.md: document the photo and expect_photo steps and how to press a mouse button
 
-The harness accepts expect_photo with region, min_changed and more, but the step table lists none of it, so HUD tests cannot be narrowed to the text or gauge they are about. It also does not say whether key takes an action.
+The step table lists neither photo step, so this ticket said pictures cannot be compared. It also says `key` holds a key, but the use and attack buttons need `ctl mouse right|left down|up`.

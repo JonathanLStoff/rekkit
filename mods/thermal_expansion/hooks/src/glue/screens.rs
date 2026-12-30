@@ -2,9 +2,11 @@
 //! Slot places are the originals' (`planning/mods/thermal_expansion.parts/machines.md`, "Slots" and "GUI").
 
 use mod_api::*;
+use rekkit_hooks::Game;
 use rekkit_hooks::page::{LABEL, Page};
+use thermal::dynamo::DynamoKind;
 use thermal::fluid_machine::{self, FluidKind};
-use thermal::machine::Kind;
+use thermal::machine::{Kind, Redstone, SideState};
 
 /// The menus that exist, `thermal_expansion:slots_N`: one for each item and fluid machine's slot count.
 pub const MENUS: [usize; 6] = [2, 3, 4, 5, 6, 21];
@@ -17,6 +19,8 @@ pub enum Key {
     Accumulator,
     Insolator,
     Assembler,
+    Dynamo(DynamoKind),
+    Cell,
 }
 
 /// Which way a bar grows from its anchor.
@@ -24,6 +28,8 @@ pub enum Key {
 pub enum Grow {
     /// Left to right: the value is the width.
     Right,
+    /// Right to left, anchored on the right edge: the value is the width.
+    Left,
     /// Bottom up: the value is the height and the foot stays on the bottom edge.
     Up,
 }
@@ -81,15 +87,150 @@ pub struct Sheet {
     pub inventory_y: f32,
 }
 
-/// Energy as the fluid machines draw it: `data[0]` in pixels of 48, bottom up.
-const ENERGY: Bar = Bar {
-    data: 0,
-    at: [8.0, 8.0],
-    from: [176.0, 0.0],
-    size: [16.0, 48.0],
-    grow: Grow::Up,
-    extra: 0.0,
-};
+/// The texture layout every screen cuts its bars from; the same place in every texture.
+const ENERGY_FROM: [f32; 2] = [208.0, 100.0];
+const SCALE_FROM: [f32; 2] = [208.0, 142.0];
+const PROGRESS_FROM: [f32; 2] = [208.0, 158.0];
+const TANK_LINES_FROM: [f32; 2] = [208.0, 174.0];
+
+/// The full value of each bar in pixels: energy 42, a tank 60 (the scale and progress are 16 and 24).
+pub const ENERGY_PX: f32 = 42.0;
+pub const TANK_PX: f32 = 60.0;
+
+/// The energy bar at `at`: the machines at (8, 8), the dynamos and cells at (80, 18). `data[0]`.
+pub const fn energy(at: [f32; 2]) -> Bar {
+    Bar {
+        data: 0,
+        at,
+        from: ENERGY_FROM,
+        size: [16.0, ENERGY_PX],
+        grow: Grow::Up,
+        extra: 0.0,
+    }
+}
+
+/// The machine's scale (speed) bar, 16 high, bottom up, at `at`.
+pub const fn scale(data: usize, at: [f32; 2]) -> Bar {
+    Bar {
+        data,
+        at,
+        from: SCALE_FROM,
+        size: [16.0, 16.0],
+        grow: Grow::Up,
+        extra: 0.0,
+    }
+}
+
+/// The progress arrow, 24 wide and 16 high, at `at`; `grow` is `Right` or `Left` for the mirrored one.
+pub const fn progress(data: usize, at: [f32; 2], grow: Grow) -> Bar {
+    Bar {
+        data,
+        at,
+        from: PROGRESS_FROM,
+        size: [24.0, 16.0],
+        grow,
+        extra: 0.0,
+    }
+}
+
+/// `value` of `capacity` in pixels of `full`, clamped; 0 for an empty capacity.
+pub fn px(value: u64, capacity: u64, full: f32) -> i32 {
+    match capacity {
+        0 => 0,
+        capacity => (value.min(capacity) as u128 * full as u128 / capacity as u128) as i32,
+    }
+}
+
+/// The side buttons of the item, fluid and grower screens, one per face in `Side::ALL` order. They sit
+/// in the strip above the inventory, which no machine's slots, tanks or bars reach. Ids 40-45.
+pub const SIDE_IDS: i32 = 40;
+const SIDE_RECTS: [[f32; 4]; 6] = [
+    [58.0, 71.0, 18.0, 12.0],
+    [77.0, 71.0, 18.0, 12.0],
+    [96.0, 71.0, 18.0, 12.0],
+    [115.0, 71.0, 18.0, 12.0],
+    [134.0, 71.0, 18.0, 12.0],
+    [153.0, 71.0, 18.0, 12.0],
+];
+/// Data `SIDE_AT + face` is that face's state; data `RECONFIG_AT` is 1 while the reconfig augment is in.
+pub const SIDE_AT: usize = 8;
+pub const RECONFIG_AT: usize = 14;
+
+/// A machine's screen data: its own numbers, padded to `SIDE_AT`, then the side states and the flag.
+pub fn with_sides(mut data: Vec<i32>, sides: [usize; 6], reconfig: bool) -> Vec<i32> {
+    data.resize(SIDE_AT, 0);
+    data.extend(sides.map(|state| state as i32));
+    data.resize(RECONFIG_AT, 0);
+    data.push(i32::from(reconfig));
+    data
+}
+
+/// The side button a click at `at` presses, if any.
+pub fn side_click(at: [f32; 2]) -> Option<i32> {
+    SIDE_RECTS
+        .iter()
+        .position(|&rect| inside(rect, at))
+        .map(|face| SIDE_IDS + face as i32)
+}
+
+/// The face a side button's id sets.
+pub fn side_face(id: i32) -> Option<usize> {
+    (SIDE_IDS..SIDE_IDS + 6)
+        .contains(&id)
+        .then(|| (id - SIDE_IDS) as usize)
+}
+
+/// The redstone button, left of the player inventory and above its top edge: clear of every sheet's parts.
+/// Menu button 46; cells' right clicks are ids 16-25, so it cannot be read as one.
+pub const REDSTONE_ID: i32 = 46;
+const REDSTONE_RECT: [f32; 4] = [8.0, 71.0, 48.0, 12.0];
+
+/// The data index of the redstone code: after the reconfig flag, or after a dynamo's or cell's own values.
+fn redstone_at(kind: Key) -> usize {
+    match kind {
+        Key::Dynamo(_) => 6,
+        Key::Cell => 9,
+        _ => 15,
+    }
+}
+
+/// A mode's code in the screen data: 1 off, 2 low, 3 high. Code 0 means the augment is absent.
+pub fn redstone_code(mode: Redstone) -> i32 {
+    match mode {
+        Redstone::Disabled => 1,
+        Redstone::Low => 2,
+        Redstone::High => 3,
+    }
+}
+
+/// The code a machine appends to its data: 0 while its redstone augment is out.
+pub fn redstone_data(augment: bool, mode: Redstone) -> i32 {
+    if augment { redstone_code(mode) } else { 0 }
+}
+
+fn redstone_label(code: i32) -> &'static str {
+    match code {
+        2 => "RS Low",
+        3 => "RS High",
+        _ => "RS Off",
+    }
+}
+
+/// The redstone button a click at `at` presses, if any.
+pub fn redstone_click(at: [f32; 2]) -> Option<i32> {
+    inside(REDSTONE_RECT, at).then_some(REDSTONE_ID)
+}
+
+/// A side button's label: the state's number, then what the state does.
+fn side_label(states: &[SideState], state: usize) -> String {
+    let what = match states.get(state) {
+        Some(side) if side.insert && side.extract => " I/O",
+        Some(side) if side.insert => " In",
+        Some(side) if side.extract => " Out",
+        _ => "",
+    };
+    format!("{state}{what}")
+}
 
 const PRECIPITATOR_CHOICES: &[Choice] = &[
     Choice {
@@ -149,7 +290,11 @@ const SHEETS: [Sheet; 4] = [
         size: [176.0, 166.0],
         slots: &[Some([56.0, 26.0]), Some([116.0, 35.0]), Some([8.0, 53.0])],
         gauges: &[],
-        bars: &[],
+        bars: &[
+            energy([8.0, 8.0]),
+            progress(1, [79.0, 34.0], Grow::Right),
+            scale(2, [56.0, 44.0]),
+        ],
         choices: &[],
         inventory_y: 84.0,
     },
@@ -166,7 +311,11 @@ const SHEETS: [Sheet; 4] = [
             Some([8.0, 53.0]),
         ],
         gauges: &[],
-        bars: &[],
+        bars: &[
+            energy([8.0, 8.0]),
+            progress(1, [79.0, 34.0], Grow::Right),
+            scale(2, [56.0, 44.0]),
+        ],
         choices: &[],
         inventory_y: 84.0,
     },
@@ -183,7 +332,11 @@ const SHEETS: [Sheet; 4] = [
             Some([8.0, 53.0]),
         ],
         gauges: &[],
-        bars: &[],
+        bars: &[
+            energy([8.0, 8.0]),
+            progress(1, [79.0, 34.0], Grow::Right),
+            scale(2, [56.0, 44.0]),
+        ],
         choices: &[],
         inventory_y: 84.0,
     },
@@ -201,7 +354,11 @@ const SHEETS: [Sheet; 4] = [
             Some([8.0, 53.0]),
         ],
         gauges: &[],
-        bars: &[],
+        bars: &[
+            energy([8.0, 8.0]),
+            progress(1, [79.0, 34.0], Grow::Right),
+            scale(2, [44.0, 44.0]),
+        ],
         choices: &[],
         inventory_y: 84.0,
     },
@@ -216,10 +373,10 @@ const FLUID_SHEETS: [Sheet; 5] = [
         slots: &[Some([56.0, 26.0]), Some([8.0, 53.0])],
         gauges: &[Gauge {
             at: [152.0, 9.0],
-            size: [16.0, 47.0],
+            size: [16.0, 60.0],
             data: [2, 3],
         }],
-        bars: &[ENERGY],
+        bars: &[energy([8.0, 8.0]), progress(1, [103.0, 34.0], Grow::Right)],
         choices: &[],
         inventory_y: 84.0,
     },
@@ -236,10 +393,10 @@ const FLUID_SHEETS: [Sheet; 5] = [
         ],
         gauges: &[Gauge {
             at: [152.0, 9.0],
-            size: [16.0, 47.0],
+            size: [16.0, 60.0],
             data: [2, 3],
         }],
-        bars: &[ENERGY],
+        bars: &[energy([8.0, 8.0]), progress(1, [112.0, 19.0], Grow::Right)],
         choices: TRANSPOSER_CHOICES,
         inventory_y: 84.0,
     },
@@ -251,10 +408,10 @@ const FLUID_SHEETS: [Sheet; 5] = [
         slots: &[Some([80.0, 49.0]), Some([8.0, 53.0])],
         gauges: &[Gauge {
             at: [152.0, 9.0],
-            size: [16.0, 47.0],
+            size: [16.0, 60.0],
             data: [2, 3],
         }],
-        bars: &[ENERGY],
+        bars: &[energy([8.0, 8.0]), progress(1, [112.0, 49.0], Grow::Left)],
         choices: PRECIPITATOR_CHOICES,
         inventory_y: 84.0,
     },
@@ -267,16 +424,19 @@ const FLUID_SHEETS: [Sheet; 5] = [
         gauges: &[
             Gauge {
                 at: [8.0, 9.0],
-                size: [16.0, 47.0],
+                size: [16.0, 60.0],
                 data: [2, 3],
             },
             Gauge {
                 at: [152.0, 9.0],
-                size: [16.0, 47.0],
+                size: [16.0, 60.0],
                 data: [4, 5],
             },
         ],
-        bars: &[],
+        bars: &[
+            progress(1, [40.0, 49.0], Grow::Right),
+            progress(1, [112.0, 49.0], Grow::Left),
+        ],
         choices: EXTRUDER_CHOICES,
         inventory_y: 84.0,
     },
@@ -292,14 +452,14 @@ const FLUID_SHEETS: [Sheet; 5] = [
             Some([8.0, 53.0]),
         ],
         gauges: &[],
-        bars: &[ENERGY],
+        bars: &[energy([8.0, 8.0])],
         choices: &[],
         inventory_y: 84.0,
     },
 ];
 
-/// The accumulator's and the insolator's screens. The insolator's data: energy px (of 48), progress px (of 24),
-/// fluid code, fluid px (of 47), locked (1 or 0).
+/// The accumulator's and the insolator's screens. The insolator's data: energy px (of 42), progress px (of 24),
+/// fluid code, fluid px (of 60), locked (1 or 0), scale px (of 16).
 const GROWER_SHEETS: [Sheet; 2] = [
     Sheet {
         kind: Key::Accumulator,
@@ -309,7 +469,7 @@ const GROWER_SHEETS: [Sheet; 2] = [
         slots: &[],
         gauges: &[Gauge {
             at: [152.0, 9.0],
-            size: [16.0, 47.0],
+            size: [16.0, 60.0],
             data: [0, 1],
         }],
         bars: &[],
@@ -330,19 +490,13 @@ const GROWER_SHEETS: [Sheet; 2] = [
         ],
         gauges: &[Gauge {
             at: [152.0, 9.0],
-            size: [16.0, 47.0],
+            size: [16.0, 60.0],
             data: [2, 3],
         }],
         bars: &[
-            ENERGY,
-            Bar {
-                data: 1,
-                at: [79.0, 34.0],
-                from: [176.0, 16.0],
-                size: [24.0, 16.0],
-                grow: Grow::Right,
-                extra: 0.0,
-            },
+            energy([8.0, 8.0]),
+            progress(1, [79.0, 34.0], Grow::Right),
+            scale(5, [44.0, 44.0]),
         ],
         choices: INSOLATOR_CHOICES,
         inventory_y: 84.0,
@@ -413,10 +567,10 @@ const ASSEMBLER_SHEET: Sheet = Sheet {
     ],
     gauges: &[Gauge {
         at: [152.0, 9.0],
-        size: [16.0, 47.0],
+        size: [16.0, 60.0],
         data: [1, 2],
     }],
-    bars: &[ENERGY],
+    bars: &[energy([8.0, 8.0])],
     choices: &[],
     inventory_y: 123.0,
 };
@@ -436,6 +590,43 @@ fn menu(count: usize) -> usize {
 /// Whether `at` is inside `rect` (x, y, width, height).
 pub fn inside(rect: [f32; 4], at: [f32; 2]) -> bool {
     at[0] >= rect[0] && at[0] < rect[0] + rect[2] && at[1] >= rect[1] && at[1] < rect[1] + rect[3]
+}
+
+/// The original's side tab, always open: the width it adds to a 176 pixel screen, and its rows of one button each.
+pub const TAB_WIDTH: f32 = 108.0;
+
+pub fn tab_rect(row: usize) -> [f32; 4] {
+    [232.0, 6.0 + 18.0 * row as f32, 48.0, 16.0]
+}
+
+/// Draws the tab's rows: a label and what its button shows.
+pub fn tab(page: &mut Page, rows: &[(&str, &str)]) {
+    let height = 8.0 + 18.0 * rows.len() as f32;
+    page.fill([176.0, 2.0, TAB_WIDTH, height + 2.0], 0xFF00_0000);
+    page.fill([176.0, 3.0, TAB_WIDTH - 1.0, height], 0xFFC6_C6C6);
+    for (row, (label, shown)) in rows.iter().enumerate() {
+        let rect = tab_rect(row);
+        page.text(label, [180.0, rect[1] + 4.0], LABEL);
+        page.button(rect, shown);
+    }
+}
+
+/// A plain click on a block with a screen opens its menu; a sneaking click is left to the block.
+pub fn open_on_click(
+    host: &mut dyn ServerHost,
+    event: &mut UseWithoutItemEvent<'_>,
+) -> Option<InteractionResult> {
+    let player = host.player(event.click.player)?;
+    let level = player.level(host)?;
+    if Game::at(host, level)
+        .with_player(event.click.player, None)
+        .is_sneaking()
+    {
+        return None;
+    }
+    Game::at(host, level)
+        .open_menu(event.click.pos, player)
+        .then_some(InteractionResult::Success)
 }
 
 pub fn screen(sheet: &Sheet) -> Screen {
@@ -463,19 +654,20 @@ fn bar(page: &mut Page, bar: &Bar, value: &impl Fn(usize) -> i32) {
     let [w, h] = bar.size;
     match bar.grow {
         Grow::Right => page.part([x, y], [u, v], [length, h]),
+        Grow::Left => page.part([x + w - length, y], [u + w - length, v], [length, h]),
         Grow::Up => page.part([x, y + h - length], [u, v + h - length], [w, length]),
     }
 }
 
-/// A tank's fluid, its foot on the gauge's bottom edge.
+/// A tank's fluid, its foot on the gauge's bottom edge, then the tank's scale lines over it.
 fn gauge(page: &mut Page, gauge: &Gauge, value: &impl Fn(usize) -> i32) {
-    let Some(fluid) = fluid_machine::fluid_name(value(gauge.data[0])) else {
-        return;
-    };
-    let height = value(gauge.data[1]).clamp(0, gauge.size[1] as i32) as f32;
-    if height > 0.0 {
-        page.fluid(fluid, [gauge.at[0], gauge.at[1] + gauge.size[1]], height);
+    if let Some(fluid) = fluid_machine::fluid_name(value(gauge.data[0])) {
+        let height = value(gauge.data[1]).clamp(0, gauge.size[1] as i32) as f32;
+        if height > 0.0 {
+            page.fluid(fluid, [gauge.at[0], gauge.at[1] + gauge.size[1]], height);
+        }
     }
+    page.part(gauge.at, TANK_LINES_FROM, gauge.size);
 }
 
 /// Draws the screen of `sheet` over its texture.
@@ -496,19 +688,44 @@ pub fn paint(sheet: &Sheet, draw: &mut dyn DrawContext, origin: [f32; 2], data: 
     for choice in sheet.choices {
         page.button(choice.rect, choice.label(&value));
     }
+    if sheet.kind == Key::Cell {
+        // The receive (data 1) and send (data 2) limits as numbers, at the x of the original's GuiEnergyCell.
+        let recv_x = if value(1) < 10 { 32.0 } else { 20.0 };
+        page.text(&value(1).to_string(), [recv_x, 44.0], LABEL);
+        page.text(&value(2).to_string(), [110.0, 44.0], LABEL);
+        // The face each side button (cells.rs) sets.
+        for (row, face) in ["D", "U", "N", "S", "W", "E"].into_iter().enumerate() {
+            page.text(face, [148.0, 12.0 + 12.0 * row as f32], LABEL);
+        }
+    }
+    let code = value(redstone_at(sheet.kind));
+    if code != 0 {
+        page.button(REDSTONE_RECT, redstone_label(code));
+    }
+    if value(RECONFIG_AT) != 0 {
+        let states = match sheet.kind {
+            Key::Item(kind) => kind.spec().sides,
+            Key::Fluid(kind) => kind.spec().sides,
+            _ => &[],
+        };
+        for (face, rect) in SIDE_RECTS.into_iter().enumerate() {
+            let state = usize::try_from(value(SIDE_AT + face)).unwrap_or(0);
+            page.button(rect, &side_label(states, state));
+        }
+    }
     page.title(sheet.title, sheet.size[0], 6.0);
-    page.text("Inventory", [8.0, sheet.inventory_y - 12.0], LABEL);
+    // The redstone button stands at the caption's place: the caption moves past it.
+    let caption_x = if code != 0 { 60.0 } else { 8.0 };
+    page.text("Inventory", [caption_x, sheet.inventory_y - 12.0], LABEL);
 }
 
-/// Gives the machine block `name` its slots, and the menu `thermal_expansion:slots_N`. The
-/// engine's own sides (hoppers) follow the default side states; `provide` applies the machine's
-/// current ones to everything else.
+/// Gives the machine block `name` its slots, and the menu `thermal_expansion:slots_N`. Every
+/// slot is on every face, so the engine's slot numbers are the machine's own; `sides::provide` applies
+/// the machine's side states.
 pub fn container(r: &mut dyn Registrar, name: &str, kind: Kind) {
     let block = r.block_key(&format!("thermal_expansion:{name}"));
     let spec = kind.spec();
     let count = menu(spec.slot_count);
-    let faces: [Vec<usize>; 6] =
-        std::array::from_fn(|side| spec.sides[spec.default_sides[side]].slots.to_vec());
     r.block_container(
         &block,
         ModContainer {
@@ -516,7 +733,7 @@ pub fn container(r: &mut dyn Registrar, name: &str, kind: Kind) {
             menu: Some(format!("thermal_expansion:slots_{count}").as_str().into()),
             inputs: spec.insert_slots.to_vec(),
             outputs: spec.extract_slots.to_vec(),
-            faces,
+            faces: std::array::from_fn(|_| (0..spec.slot_count).collect()),
         },
     );
 }

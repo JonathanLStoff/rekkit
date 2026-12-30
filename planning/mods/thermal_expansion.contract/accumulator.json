@@ -12,5 +12,507 @@
   },
   "gui": {
     "slots": []
-  }
+  },
+  "scenarios": [
+    {
+      "for": [
+        "accumulator"
+      ],
+      "name": "accumulator fills 800 mB per cycle from two water blocks touching it (3)",
+      "level": 3,
+      "covers": [
+        "fills its tank with 800 mB per cycle when two or more water blocks touch it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:accumulator"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "water\\D{0,20}(800)\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "accumulator"
+      ],
+      "name": "accumulator fills while it rains under open sky (3)",
+      "level": 3,
+      "covers": [
+        "also fills while it rains under open sky"
+      ],
+      "steps": [
+        {
+          "command": "weather rain"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:accumulator"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "water\\D{0,20}(800|1600|2400|3200|4000)\\b"
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    },
+    {
+      "for": [
+        "accumulator"
+      ],
+      "name": "accumulator's auto output moves its water into a tank on its side, up to 500 mB per tick (4)",
+      "level": 4,
+      "covers": [
+        "with the auto-output augment pushes up to 500 mB per tick into fluid handlers on its sides"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:accumulator{fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_expansion:tank_basic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount\\W+(?:[1-9]\\d{0,2}|1000)\\D"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "accumulator"
+      ],
+      "name": "accumulator keeps its water through a chunk reload (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:accumulator{fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+4000\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "accumulator"
+      ],
+      "name": "accumulator: does not fill in the Nether biome (3)",
+      "level": 3,
+      "covers": [
+        "does not fill in the Nether biome"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:accumulator"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} 100 {z} thermal_expansion:accumulator"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run setblock ~1 ~ ~ minecraft:water"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run setblock ~-1 ~ ~ minecraft:water"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data block {x} {y} {z} fluids[{Fluid:\"minecraft:water\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether if block {x} 100 {z} thermal_expansion:accumulator"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether unless data block {x} 100 {z} fluids[{Fluid:\"minecraft:water\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run setblock ~1 ~ ~ minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run setblock ~-1 ~ ~ minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} 100 {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload remove {x} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
 }

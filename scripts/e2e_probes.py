@@ -44,7 +44,7 @@ STATIONS = {
     "minecraft:smithing_transform": ("minecraft:smithing_table", [300, 301, 302], 303, 4),
 }
 FUEL = "minecraft:coal"
-COMPOUND = {"none", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
+COMPOUND = {"none", "c_tick_step", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
             "c_entity_attr", "c_click_at", "c_click_slot"}
 NUMBER = r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
 
@@ -317,12 +317,16 @@ def entity_steps(spec: dict, plot_index: int) -> list[dict]:
         tag = {"entity": e["id"]}
         key = f"{spec['id']}_entity_{e['name']}"
         living = not NOT_LIVING.match(e["template"] or "")
-        nbt = "{NoAI:1b,PersistenceRequired:1b,Silent:1b}" if living else "{NoGravity:1b}"
+        # Without the effect an undead mob burns to death in the noon sun before its attributes are read.
+        nbt = ("{NoAI:1b,PersistenceRequired:1b,Silent:1b,active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,"
+               "show_particles:0b}]}") if living else "{NoGravity:1b}"
         at = (ox + 0.5, y, oz + 0.5)
         part = patch("11_entity_patch", ox - 3, oz - 4, ox + 3, oz + 3, y, height=5)
         part += [tp("11_entity_stand", ox + 0.5, y, oz - 3.5), wait("11_entity_settle", 5),
                  {"stage": "11_entity_aim_empty", "cmd": "look_at", "args": {"x": at[0], "y": y + 0.6, "z": at[2]}},
                  {"stage": "11_entity_empty", "cmd": "screenshot", "args": {"path": f"{key}_empty.png"}},
+                 # A monster cannot be summoned in Peaceful, which the run is in.
+                 command("11_entity_difficulty", "difficulty easy"),
                  command("11_entity_summon", f"summon {e['id']} {at[0]} {at[1]} {at[2]} {nbt}"),
                  wait("11_entity_lands", 10),
                  raw("11_entity_exists", "entities", 8, e["id"], check={"type": "count", "item": "*", "op": ">=", "value": 1},
@@ -333,13 +337,16 @@ def entity_steps(spec: dict, plot_index: int) -> list[dict]:
         attrs = dict(e.get("attributes") or {})
         attrs.update(e.get("contract", {}).get("attributes_values") or {})
         for attr, want in sorted(attrs.items()) if living else []:
-            part.append({"stage": "11_entity_attribute", "cmd": "c_entity_attr", "args": {"type": e["id"], "attribute": attr},
-                         "check": {"type": "value_of", "op": "==", "value": float(want)}, "what": f"{e['id']} {attr}"})
+            # The contract may give [lowest, highest] for one each mob rolls, or null for one /attribute does not list.
+            for op, value in [] if want is None else [(">=", want[0]), ("<=", want[1])] if isinstance(want, list) else [("==", want)]:
+                part.append({"stage": "11_entity_attribute", "cmd": "c_entity_attr", "args": {"type": e["id"], "attribute": attr},
+                             "check": {"type": "value_of", "op": op, "value": float(value)}, "what": f"{e['id']} {attr}"})
         part += [command("11_entity_kill", f"kill @e[type={e['id']}]"), wait("11_entity_drops", 10)]
         for drop in e.get("sure_drops", []) if living else []:
             part.append(raw("11_entity_drop", "entities", 8, "item", check={"type": "count", "item": drop, "op": ">=", "value": 1},
                             what=f"{e['id']} killed drops {drop} (its loot table)"))
-        part.append(command("11_entity_cleanup", "kill @e[type=item,distance=..16]"))
+        part += [command("11_entity_cleanup", "kill @e[type=item,distance=..16]"),
+                 command("11_entity_peaceful", "difficulty peaceful")]
         for st in part:
             st.update(tag)
         steps += part
@@ -379,7 +386,17 @@ def worldgen_steps(spec: dict, plot_index: int) -> list[dict]:
             buried = re.search(r"minecraft:(?:ore|scattered_ore|replace_single_block|replace_blob|disk)", feature["text"])
             origin_y = y - 6 if buried else y
             part = patch("12_feature_patch", ox - 8, oz - 8, ox + 8, oz + 8, y, height=16, depth=12)
-            part += [command("12_feature_top", f"fill {ox - 8} {y - 1} {oz - 8} {ox + 8} {y - 1} {oz + 8} minecraft:grass_block"),
+            told = (spec.get("actions") or {}).get("features", {}).get(feature["id"])
+            if told:
+                # A feature of the mod's own type says nothing about the blocks it replaces and places:
+                # tests/e2e_actions.json does. All of the chunk it may write in is that ground.
+                w = {**w, "mod_blocks": told["places"]}
+                for gx in (ox - 16, ox):
+                    for gz in (oz - 16, oz):
+                        part.append(command("12_feature_ground", f"fill {gx} 2 {gz} {gx + 15} {y - 1} {gz + 15} {told['ground']}"))
+            else:
+                part.append(command("12_feature_top", f"fill {ox - 8} {y - 1} {oz - 8} {ox + 8} {y - 1} {oz + 8} minecraft:grass_block"))
+            part += [
                      raw("12_feature_before", "blocks", ox - 8, y - 12, oz - 8, ox + 8, y + 15, oz + 8,
                          save={"name": f"wg_before_{n}", "total": True}),
                      command("12_feature_place", f"place feature {feature['id']} {ox} {origin_y} {oz}",
@@ -445,6 +462,20 @@ def resolve_ingredient(ing, tags: dict, vanilla: dict, depth: int = 0) -> str | 
         if got:
             return got
     return None
+
+
+def recipe_loads(recipe: dict, mods: set[str]) -> bool:
+    """Whether the game loads a recipe when these mods are installed (its `neoforge:conditions`)."""
+    def holds(c: dict) -> bool:
+        kind = c.get("type", "").removeprefix("neoforge:")
+        if kind == "mod_loaded":
+            return c.get("modid") in mods
+        if kind == "not":
+            return not holds(c.get("value", {}))
+        if kind in ("and", "or"):
+            return (all if kind == "and" else any)(holds(v) for v in c.get("values", []))
+        return True  # one this does not know: play it, so a recipe is never skipped unseen
+    return all(holds(c) for c in recipe.get("neoforge:conditions", []))
 
 
 def recipe_steps(spec: dict, all_tags: dict, base_x: int, base_y: int, base_z: int) -> list[dict]:
@@ -735,7 +766,7 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
             a = at(d[:3])
             text = f"data get block {a['x']} {a['y']} {a['z']} {d[3] if len(d) > 3 else ''}".rstrip()
         name = st.get("save") if isinstance(st.get("save"), str) else (st.get("save") or {}).get("name", "data")
-        return [command("10_scenario_data", text, save={"name": name, "regex": rf"data: {NUMBER}|{NUMBER}[bsLfd]?\s*$"})]
+        return [command("10_scenario_data", text, save={"name": name, "regex": rf"data: \"?{NUMBER}|{NUMBER}[bsLfd]?\s*$"})]
     save = st.get("save")
     if isinstance(save, str):
         save = {"name": save}
@@ -758,7 +789,9 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
     if "hold" in st:
         return [{"stage": "10_scenario_hold", "cmd": "give", "args": {"item": st["hold"], "count": st.get("count", 1)}},
                 wait("10_scenario_sync", 4),
-                {"stage": "10_scenario_select", "cmd": "select", "args": {"slot": st["hold"].split("[")[0].split("{")[0]}}]
+                {"stage": "10_scenario_select", "cmd": "select", "args": {"slot": st["hold"].split("[")[0].split("{")[0]}},
+                # the server hears of the new slot a tick later: a command that reads SelectedItem at once finds an empty hand
+                wait("10_scenario_select_sync", 2)]
     if "use_item" in st:
         secs = st["use_item"]
         words = ["use-item"] + (["--hold", secs] if isinstance(secs, (int, float)) and not isinstance(secs, bool) else [])
@@ -802,6 +835,8 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
             step["save"] = {"regex": rf"is {NUMBER}", **save}
         return [step]
     if "insert" in st:
+        if "[" in st["insert"][3]:  # the game would take the whole text as an id no mod has
+            raise ValueError(f"insert takes a plain item id; for components use ctl `item replace block {{x}} {{y}} {{z}} container.N with ...`: {st['insert'][3][:60]}")
         p = at(st["insert"][:3])
         return [raw("10_scenario_insert", "container", p["x"], p["y"], p["z"], st["insert"][3], st["insert"][4] if len(st["insert"]) > 4 else 1),
                 wait("10_scenario_insert_lands", 2)]
@@ -822,7 +857,7 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
             cfg = {"name": cfg}
         else:
             cfg = dict(cfg)
-        for k in ("diff_from", "gauge", "size", "fill", "grow", "region", "min_changed", "max_changed", "no_magenta", "min_colors"):
+        for k in ("diff_from", "gauge", "size", "fill", "grow", "region", "min_changed", "max_changed", "no_magenta", "min_colors", "mean"):
             if k in st and k not in cfg:
                 cfg[k] = st[k]
         return [{"stage": "10_scenario_expect_photo", "cmd": "screenshot",
@@ -956,7 +991,7 @@ def evaluate(expr, variables: dict):
         return expr
     names = {}
     # Prefixed, so a value may be saved under a word of Python's ("with").
-    text = re.sub(r"\$(\w+)", lambda m: "v_" + names.setdefault(m.group(1), m.group(1)), str(expr))
+    text = re.sub(r"\$(\w+)", lambda m: "v_" + names.setdefault(m.group(1), m.group(1)), str(expr)).replace("&&", " and ").replace("||", " or ")
     for n in names:
         if n not in variables:
             raise KeyError(f"${n} was never saved (an earlier step failed, or no step saves it)")
@@ -991,7 +1026,11 @@ def evaluate(expr, variables: dict):
             return funcs[node.func.id](*[ev(a) for a in node.args])
         raise ValueError(f"not allowed in an expression: {ast.dump(node)[:60]}")
 
-    return ev(ast.parse(text, mode="eval"))
+    try:
+        tree = ast.parse(text.strip(), mode="eval")
+    except SyntaxError as error:  # one bad expression must not end the whole run
+        raise ValueError(f"cannot read the expression {expr!r}: {error.msg}") from error
+    return ev(tree)
 
 
 def compare(got: float, op: str, want, variables: dict) -> bool:
@@ -1157,15 +1196,18 @@ def check(step: dict, reply: dict, variables: dict) -> str | None:
             else:
                 slot = next((d for d in walk(reply) if isinstance(d, dict) and d.get("slot") == c["slot"]), None)
                 slot = (slot or {}).get("stack", slot)  # `menu` nests the item, `inventory` does not
-                held = (slot or {}).get("item")
-                if held and re.fullmatch(c["item"], held):
-                    got = float(slot.get("count", 1))
-                elif compare(0.0, c.get("op", "=="), c.get("value", 1), variables):
-                    return None  # none of it is what the step expects ("==0")
-                elif held:
-                    return f"{what}: slot {c['slot']} holds {held}, expected {c['item']}"
-                else:
-                    return f"{what}: slot {c['slot']} is empty, expected {c['item']} ({json.dumps(reply)[:200]})"
+                none_fits = compare(0.0, c.get("op", "=="), c.get("value", 1), variables)  # "==0": none of that item
+                if none_fits and (not isinstance(reply.get("slots"), list) or c["slot"] >= 200 and reply.get("screen") == "other"):
+                    return f"{what}: no menu is open, so slot {c['slot']} says nothing ({json.dumps(reply)[:200]})"  # empty slots are left out
+                if not slot or not slot.get("item"):
+                    if none_fits:
+                        return None
+                    return f"{what}: slot {c['slot']} is empty ({json.dumps(reply)[:200]})"
+                if not re.fullmatch(c["item"], slot["item"]):
+                    if none_fits:
+                        return None
+                    return f"{what}: slot {c['slot']} holds {slot['item']}, expected {c['item']}"
+                got = float(slot.get("count", 1))
             if got is None:
                 return f"{what}: no number in the reply ({json.dumps(reply)[:200]})"
             if not compare(float(got), c.get("op", "=="), c.get("value", 1), variables):
@@ -1225,7 +1267,20 @@ def _number_near(reply, *words) -> float | None:
 
 
 def _menu_slots(menu: dict) -> list[dict]:
-    return [d for d in walk(menu) if isinstance(d, dict) and isinstance(d.get("slot"), int)]
+    """The menu's slots, each with its item and count beside its number (Horizon nests them in `stack`)."""
+    return [{**(d["stack"] if isinstance(d.get("stack"), dict) else {}), **d} for d in walk(menu)
+            if isinstance(d, dict) and isinstance(d.get("slot"), int)]
+
+
+def _open_menu(ctl) -> dict:
+    """The open block's slots: `screen` shows a container's, which `menu` leaves out. {} when nothing is open
+    (`menu` would then show the player's own slots). A crafting table's screen is named "inventory" like the
+    player's own; only its 3x3 grid tells it apart."""
+    _, shown = ctl("screen")
+    table = shown.get("screen") == "inventory" and shown.get("craft_size") == 3
+    if not table and shown.get("screen") in (None, "none", "playing", "inventory", "creative"):
+        return {}
+    return shown if shown.get("slots") else ctl("menu")[1]
 
 
 def _click_slot_real(ctl, slot: int, right: bool = False, shift: bool = False) -> tuple[int, dict]:
@@ -1302,6 +1357,23 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
             return 1, {"error": "the ui has no size", "kind": "unparsed"}
         left, top = ((int(whole) - int(own)) // 2 for whole, own in zip(ui["gui_size"], a["size"]))
         return ctl("click-at", left + a["at"][0], top + a["at"][1], *(["right"] if a.get("right") else []))
+    if cmd == "c_tick_step":
+        def clock():
+            # The server's own clock. `time query` would write in the chat, and says nothing with command feedback off.
+            told = ctl("simulation")[1].get("game_time")
+            return told if told is not None else number_in(ctl("command", "time query gametime")[1], rf"{NUMBER}\D*$")
+        start, ticks = clock(), int(a["command"].split()[-1])
+        code, reply = ctl("command", a["command"])
+        if start is None or "error" in reply or reply.get("chat") and "tepping" not in str(reply["chat"]):
+            return code, reply  # not frozen, or a game that does not tell its time: as a plain command
+        seen, moved = start, time.time()
+        while (now := clock()) is None or now < start + ticks:
+            if now is not None and now > seen:
+                seen, moved = now, time.time()
+            elif time.time() - moved > 30:
+                return 1, {"error": f"{a['command']}: the game stands still after {seen - start:.0f} ticks", "kind": "state"}
+            time.sleep(0.05)
+        return code, {**reply, "stepped": ticks}
     if cmd == "c_damage":
         _survival(ctl)
         before = _state(ctl)
@@ -1409,24 +1481,35 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
             if "error" in reply:
                 return code, {**reply, "error": f"give {item}: {reply['error']}"}
         ctl("setblock", x, y, z, a["block"])
+        fx, fy, fz = (int(v // 1) for v in a["stand"])  # a floor, or the player falls out of reach and the menu shuts
+        ctl("command", f"fill {fx - 1} {fy - 1} {fz - 1} {fx + 1} {fy - 1} {fz + 1} minecraft:stone keep")
         ctl("command", "tp @s {} {} {}".format(*a["stand"]))
         ctl("wait", 6)
         ctl("look-at-block", x, y, z)
-        ctl("mouse", "right", "click")
+        ctl("wait", 3)
+        ctl("interact", x, y, z)
         ctl("wait", 6)
-        _, menu = ctl("menu")
-        if not _menu_slots(menu):
-            return 1, {"error": f"right-clicking the {a['block']} opened no menu ({json.dumps(menu)[:200]})", "kind": "state"}
+        menu = _open_menu(ctl)
+        if not menu:
+            return 1, {"error": f"right-clicking the {a['block']} opened no menu", "kind": "state"}
+        # Each stack is picked up once and shared out: putting it back and taking it again at once is a double
+        # click, which gathers the same item back out of the grid.
+        wanted: dict[str, list[int]] = {}
         for slot, item, n in a["inputs"]:
-            for _ in range(n):
+            wanted.setdefault(item, []).extend([slot] * n)
+        for item, slots in wanted.items():
+            while slots:
                 src = next((d for d in _menu_slots(menu) if d["slot"] < 36 and d.get("item") == item), None)
                 if src is None:
-                    return 1, {"error": f"{item} is not in the inventory to put in slot {slot}", "kind": "state"}
+                    return 1, {"error": f"{item} is not in the inventory to put in slot {slots[0]}", "kind": "state"}
+                held = max(1, int(src.get("count") or 1))
                 _click_slot_real(ctl, src["slot"])
-                _click_slot_real(ctl, slot, right=True)
+                for slot in slots[:held]:
+                    _click_slot_real(ctl, slot, right=True)
                 _click_slot_real(ctl, src["slot"])
-                _, menu = ctl("menu")
+                slots = slots[held:]
+                menu = _open_menu(ctl)
         ctl("wait", a.get("ticks", 2))
-        _, menu = ctl("menu")
+        menu = _open_menu(ctl)
         return 0, {**menu, "ok": True}
     raise ValueError(f"unknown compound step {cmd}")

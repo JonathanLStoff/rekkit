@@ -1,12 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: feature
 status: open
 priority: normal
-epic: thaumcraft-3
+epic: blood-magic-2
 ---
 
-# harness: no step can check that a sound played
+# harness: no step equips armour or reads durability, worn armour or item sprites
 
-The crucible's throw-back must play random.pop, and no scenario step can prove it.
+Bound and omega pieces (16 items, 4 bound) have no scenario because equip (item replace), armour reduction, durability and boost values cannot be read by a step. Add an equip and an attribute read step, or accept the contract fields for sprite and durability.

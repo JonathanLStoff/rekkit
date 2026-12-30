@@ -31,7 +31,7 @@ KINDS = [
     ("biome_gen", r"Biome"),
     ("structure_gen", r"^Component[A-Z]|^Structure|^MapGen|Village|Schematic"),
     ("ore_gen", r"WorldGen|OreGen|^Gen[A-Z]|Populat|WorldGenerator"),
-    ("block_entities", r"^Tile[A-Z]|TileEntity|^Container[A-Z]|^Gui[A-Z]|^Slot[A-Z]"),
+    ("block_entities", r"^Tile[A-Z]|TileEntity|^TE(SR)?[A-Z][a-z]|^Container[A-Z]|^G(ui|UI)[A-Z]|^Slot[A-Z]"),
     ("mobs", r"^EntityAI|^(Model|Render)?(Mob|Monster|Villager|Creature)|Entity(Mob|Monster|Animal|Creature|Living|Villager|Tameable)"),
     ("entities", r"^Entity|^(Render|Model)Entity|Cart|Projectile"),
     ("items", r"^Item"),
@@ -69,7 +69,7 @@ def parts(mod: str) -> list[dict]:
     spec = spec_path.read_text(encoding="utf-8", errors="replace") if spec_path.is_file() else ""
     out: list[dict] = []
     for _, _, _, archive in context.archives(mod, spec):
-        dec = ROOT / "assets" / "decompiled" / Path(archive).stem
+        dec = context.ROOT / "assets" / "decompiled" / Path(archive).stem
         if not dec.is_dir():
             continue
         current: dict | None = None
@@ -78,7 +78,7 @@ def parts(mod: str) -> list[dict]:
             size = java_lines(java)
             kind = PASSES[index]
             if current is None or current["pass"] != kind or current["lines"] + size > PART_LINES:
-                current = {"archive": dec.relative_to(ROOT).as_posix(), "pass": kind, "files": [], "lines": 0}
+                current = {"archive": dec.relative_to(context.ROOT).as_posix(), "pass": kind, "files": [], "lines": 0}
                 out.append(current)
             current["files"].append(java.relative_to(dec).as_posix())
             current["lines"] += size

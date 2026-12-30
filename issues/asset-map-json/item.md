@@ -1,20 +1,12 @@
 ---
-created: 2026-12-27
+created: 2026-12-28
 updated: 2026-12-28
 type: bug
-status: fixed
+status: open
 priority: normal
-epic: thaumcraft-3-3-2
-closed: 2026-12-28
-closed_by: conductor
+epic: soul-shards-3-2
 ---
 
-# asset-map.json lacks thaumcraft/resources/ss_world.png and ss_core.png
+# asset-map.json: soulshards-b.png and soulshards-i.png not found in its archives
 
-contract-check reports no archive holds the icon sheets of alumentum (ss_world.png#208) and iron_golem_guardian (ss_core.png#220), so their item textures cannot be made.
-
-## Resolution
-
-### 2026-12-28T05:25:38Z · @conductor
-
-Now part of tc3-content-loose-ends.
+contract-check cannot verify the soul_forge faces or five item icons (blank_soul_shard, corrupted_essence, corrupted_fragment, corrupted_ingot, vile_dust).

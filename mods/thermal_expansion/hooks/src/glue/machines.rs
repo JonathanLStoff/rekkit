@@ -1,15 +1,18 @@
 //! The four item machines: each keeps its slots in the engine's container, its `Machine` in the
 //! block entity, ticks it on the server and takes RF from any side.
 
+use super::keeps;
 use super::screens;
 use super::sides;
 use mod_api::*;
 use rekkit_core::inventory::ItemStack as Held;
+use rekkit_core::side::Direction as Side;
 use rekkit_core::util::XorShift64;
 use rekkit_hooks::rf::{RF, RfReceiver, RfStore};
-use rekkit_hooks::{Entity, Game, game, machine};
+use rekkit_hooks::{Entity, Game, bridge, game, machine};
+use std::collections::HashMap;
 use thermal::augment;
-use thermal::machine::{AugmentError, Kind, Machine, Step, TickInput};
+use thermal::machine::{AugmentError, Kind, Machine, Step, TickInput, Tier};
 
 /// The machine blocks, by name, and their kind.
 pub const KINDS: [(&str, Kind); 4] = [
@@ -40,6 +43,20 @@ fn refuses(kind: Kind, slot: usize) -> bool {
 
 #[mod_api::horizon_part]
 impl BlockPart for MachineBlock {
+    /// `ItemBlockMachine` placement: the placed machine takes the tier of its item.
+    fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
+        let Some(stack) = event.stack else {
+            return;
+        };
+        let kind = self.0;
+        let tier = keeps::tier_of(stack);
+        if let Some(mut game) = Game::new(host) {
+            game.native_with_mod_block_entity(event.pos, |entity| {
+                machine::store(&mut entity.nbt, &Machine::new(kind, tier));
+            });
+        }
+    }
+
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -56,6 +73,9 @@ impl BlockPart for MachineBlock {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
+        if let Some(done) = super::tools::tool_click(host, event.click) {
+            return Some(done);
+        }
         let kind = self.0;
         use_augment(host, event, |game, pos, name| {
             let augment = augment::machine_augment(name).ok_or(AugmentError::NoEffect)?;
@@ -73,6 +93,19 @@ impl BlockPart for MachineBlock {
         host: &mut dyn ServerHost,
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
+        let kind = self.0;
+        if let Some(done) = take_augment(host, event, |game, pos| {
+            let mut machine = sides::load(game, kind, pos);
+            let removed = machine.remove_last_augment()?;
+            let name = augment::machine_item(&removed)?.to_string();
+            let give = augment::machine_drop(&removed).is_some();
+            game.native_with_mod_block_entity(pos, |other| {
+                machine::store(&mut other.nbt, &machine)
+            });
+            Some((name, give))
+        }) {
+            return Some(done);
+        }
         let player = host.player(event.click.player)?;
         let level = player.level(host)?;
         if Game::at(host, level)
@@ -108,7 +141,8 @@ impl BlockEntityPart for MachineBlock {
         }
     }
 
-    /// The installed augments come out with the block, one item each.
+    /// The broken machine drops one item of its tier (the block's loot table is empty); the installed
+    /// augments come out with it, one item each.
     fn pre_remove_side_effects(
         &self,
         host: &mut dyn LevelRandomHost,
@@ -118,6 +152,11 @@ impl BlockEntityPart for MachineBlock {
             return;
         }
         let machine = sides::from_nbt(self.0, &event.entity.nbt);
+        if let Some((name, _)) = KINDS.iter().find(|(_, kind)| *kind == self.0)
+            && let Some(stack) = machine_item(name, machine.tier())
+        {
+            event.drops.push(stack);
+        }
         for installed in &machine.augments {
             if let Some(stack) = augment::machine_drop(installed).and_then(drop_of) {
                 event.drops.push(stack);
@@ -127,6 +166,14 @@ impl BlockEntityPart for MachineBlock {
 
     fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
         Some(screens::screen(screens::sheet(self.0)))
+    }
+
+    /// The engine gives a press on a block's own screen to the block, and the button to the menu.
+    fn screen_click(&self, _: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
+        if event.right {
+            return None;
+        }
+        screens::side_click(event.at).or_else(|| screens::redstone_click(event.at))
     }
 
     fn screen_draw_v2(&self, _: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
@@ -164,7 +211,58 @@ impl MenuPart for SlotRules {
     }
 }
 
-/// One item stack of the augment item `id` (a name without the namespace), if the engine knows it.
+/// The item machines' side buttons: a left click cycles that face, if the reconfig augment is in.
+pub struct SideButtons;
+
+#[mod_api::horizon_part]
+impl MenuPart for SideButtons {
+    fn menu_button_click(&self, host: &mut dyn ServerHost, event: &mut MenuButtonClickEvent<'_>) {
+        let face = screens::side_face(event.context.id);
+        if face.is_none() && event.context.id != screens::REDSTONE_ID {
+            return;
+        }
+        let Some(pos) = event.context.pos else {
+            return;
+        };
+        let Some(player) = host.player(event.context.player) else {
+            return;
+        };
+        let Some(level) = player.level(host) else {
+            return;
+        };
+        let block = level.block(host, pos).map(|key| key.id(host));
+        let Some(kind) = block
+            .as_deref()
+            .and_then(|id| id.strip_prefix("thermal_expansion:"))
+            .and_then(|name| KINDS.iter().find(|(block, _)| *block == name))
+            .map(|(_, kind)| *kind)
+        else {
+            return;
+        };
+        let Some(other) = event.entity.as_deref_mut() else {
+            return;
+        };
+        let mut machine = sides::from_nbt(kind, &other.nbt);
+        match face {
+            Some(face) if machine.flags.reconfig_sides => {
+                machine.cycle_side(Side::ALL[face]);
+            }
+            None if machine.flags.redstone_control => machine.redstone = machine.redstone.next(),
+            _ => return,
+        }
+        machine::store(&mut other.nbt, &machine);
+    }
+}
+
+/// Makes the item `name` (without the namespace) known to `drop_of`: a removed block's hook cannot look
+/// an item up, so one that nothing has touched since the game started would drop nothing.
+pub(super) fn droppable(r: &mut dyn Registrar, name: &str) {
+    let id = format!("thermal_expansion:{name}");
+    let key = r.item_key(&id);
+    game::remember(&id, key);
+}
+
+/// One item stack of the item `id` (a name without the namespace), if the engine knows it.
 pub fn drop_of(id: &str) -> Option<ItemStack> {
     let full = format!("thermal_expansion:{id}");
     let key = game::known_key(&full)?;
@@ -175,6 +273,16 @@ pub fn drop_of(id: &str) -> Option<ItemStack> {
         extra: None,
     };
     game::build(key, &item)
+}
+
+/// The machine item a broken machine `name` of `tier` drops: its tier, and the upgrade's display name.
+pub(super) fn machine_item(name: &str, tier: Tier) -> Option<ItemStack> {
+    let mut stack = drop_of(name)?;
+    keeps::with_tier(&mut stack, tier);
+    if let Some(display) = keeps::display_name(&format!("thermal_expansion:{name}"), tier) {
+        bridge::set_custom_data(&mut stack, &HashMap::new(), Some(display.as_str()));
+    }
+    Some(stack)
 }
 
 /// A click with an augment in hand: `install` puts it into the block at the click and saves the
@@ -207,6 +315,41 @@ pub fn use_augment(
     }
 }
 
+/// A sneak click with an empty main hand takes the block's last augment out. `take` removes it, saves
+/// the block and returns the item's name with whether to give it: a default gives none, since a new
+/// block starts with it again, so a break and a place would make one for free. None from `take`
+/// means no augment is installed. Says in chat which one came out. None when the click is not a
+/// sneak with an empty hand, so the screen still opens.
+pub(super) fn take_augment(
+    host: &mut dyn ServerHost,
+    event: &UseWithoutItemEvent<'_>,
+    take: impl FnOnce(&mut Game, [i32; 3]) -> Option<(String, bool)>,
+) -> Option<InteractionResult> {
+    let click = event.click;
+    if click.hand != Hand::Main || click.stack.is_some() {
+        return None;
+    }
+    let mut game = Game::new(host)?.with_player(click.player, None);
+    if !game.is_sneaking() {
+        return None;
+    }
+    match take(&mut game, click.pos) {
+        Some((name, give)) => {
+            if give {
+                game.give(&game::Stack {
+                    item: format!("thermal_expansion:{name}"),
+                    count: 1,
+                    damage: 0,
+                    extra: None,
+                });
+            }
+            game.native_chat(&format!("Took out {name}."));
+        }
+        None => game.native_chat("No augment is installed."),
+    }
+    Some(InteractionResult::Success)
+}
+
 /// Why an augment will not go into a block, in one line of chat.
 pub fn refusal(error: AugmentError) -> &'static str {
     match error {
@@ -214,7 +357,9 @@ pub fn refusal(error: AugmentError) -> &'static str {
         AugmentError::TierTooLow => "This block's tier is too low for that augment.",
         AugmentError::Duplicate => "That augment is already installed.",
         AugmentError::ChainBroken => "An augment it needs is not installed yet.",
-        AugmentError::SlotsFull => "No augment slot is free.",
+        AugmentError::SlotsFull => {
+            "No augment slot is free. Sneak and click with an empty hand to take one out."
+        }
     }
 }
 
@@ -273,15 +418,20 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: Kind) {
         game.native_set_block_property(pos, "active", if active { "true" } else { "false" });
     }
     let energy = machine.energy;
-    let scaled_energy = match energy.capacity_rf {
-        0 => 0,
-        capacity => energy.stored_rf * 100 / capacity,
-    };
-    entity.data = vec![
-        scaled_energy as i32,
-        machine.progress_scaled(24) as i32,
-        machine.speed_scaled(16) as i32,
-    ];
+    let scaled_energy = screens::px(energy.stored_rf, energy.capacity_rf, screens::ENERGY_PX);
+    entity.data = screens::with_sides(
+        vec![
+            scaled_energy,
+            machine.progress_scaled(24) as i32,
+            machine.speed_scaled(16) as i32,
+        ],
+        machine.sides,
+        machine.flags.reconfig_sides,
+    );
+    entity.data.push(screens::redstone_data(
+        machine.flags.redstone_control,
+        machine.redstone,
+    ));
     machine::store(&mut entity.nbt, &machine);
 }
 
@@ -331,7 +481,11 @@ impl RfReceiver for Power {
 }
 
 pub fn register(r: &mut dyn Registrar) {
+    for id in augment::item_ids() {
+        droppable(r, id);
+    }
     for (name, kind) in KINDS {
+        droppable(r, name);
         let entity = r.block_entity_type(name).blocks(&[name]).build();
         if let Err(error) = r.block_entity_part(&entity, MachineBlock(kind)) {
             log::error!("thermal_expansion:{name}: {error:?}");
@@ -346,5 +500,8 @@ pub fn register(r: &mut dyn Registrar) {
     }
     for slots in screens::MENUS {
         r.menu_part(&format!("thermal_expansion:slots_{slots}"), SlotRules);
+    }
+    for slots in [3, 5, 6] {
+        r.menu_part(&format!("thermal_expansion:slots_{slots}"), SideButtons);
     }
 }

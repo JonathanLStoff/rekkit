@@ -2,7 +2,7 @@
 //! `Schematic`, call `plan` (which takes nothing), look the result up on `Craft::grid`, and call
 //! `commit`, which takes ingredients and energy only when that result fits the output slot.
 
-use crate::machine::Redstone;
+use crate::machine::{Redstone, Tier};
 use rekkit_core::energy::RfBuffer;
 use rekkit_core::fluid::{FluidStack, FluidTank};
 use rekkit_core::inventory::{Inventory, ItemStack};
@@ -94,6 +94,13 @@ pub struct Assembler {
     /// Defaults for saves made before the field existed.
     #[serde(default)]
     pub redstone: Redstone,
+    /// Defaults to basic for saves made before the field existed.
+    #[serde(default = "basic_tier")]
+    pub tier: Tier,
+}
+
+fn basic_tier() -> Tier {
+    Tier::Basic
 }
 
 impl Assembler {
@@ -104,6 +111,7 @@ impl Assembler {
             tank: FluidTank::new(TANK_MB),
             sides: DEFAULT_SIDES,
             redstone: Redstone::default(),
+            tier: Tier::Basic,
         }
     }
 

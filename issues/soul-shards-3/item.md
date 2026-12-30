@@ -6,15 +6,15 @@ status: open
 priority: low
 labels:
 - mod
-- mod:soul_shards
+- mod:oxidized_shards
 - needs:rekkit_core
-- path:mods/soul_shards
+- path:mods/oxidized_shards
 - tier:Std
 - wave:3
 beads_id: rk-3d4
 ---
 
-# soul_shards
+# oxidized_shards
 
 ## Beads import
 

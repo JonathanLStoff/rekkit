@@ -1,12 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: bug
 status: open
 priority: normal
-epic: thaumcraft-3-4
+epic: soul-shards-2-2
 ---
 
-# tooling: test-smith brief for thaumrust_3 items lacks the contract format and most of the item classes
+# tooling: test-smith brief asks for checks that cannot pass on a contract ticket before the crate exists
 
-The brief for thaumcraft-3-phials-2 had only ItemEssence#onItemUseFirst and ItemJarFilledItem#onItemUse. Sprite, stack size, name and tint code, ItemWispEssence, EnumTag and the contract format had to be fetched separately.
+For soul-shards-contracts-11 the brief lists cargo test, e2e-gen and the e2e-mod dry run. Without mods/<id>, cargo test and the dry run fail, and e2e-gen creates a mods/<id> folder holding only tests/e2e_actions.json.

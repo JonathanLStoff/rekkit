@@ -1,12 +1,12 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-28
+updated: 2026-12-28
 type: feature
 status: open
 priority: normal
-epic: tooling-test-writers
+epic: gravity-gun-2-2
 ---
 
-# harness: a scenario step that drags the mouse on a screen
+# harness: a scenario step that reads which sounds were played
 
-The Thaumonomicon map is dragged and clamped to the used area (GuiResearchWindow:96-151); no documented scenario step can drag, so only a unit test can prove it.
+The equip sound (TickHandlerClient#preRenderTick, volume 0.3, once the gun is up) and the mod's other sounds are named in covers but no scenario checks them.
