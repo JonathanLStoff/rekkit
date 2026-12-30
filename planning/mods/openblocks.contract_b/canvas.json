@@ -1,0 +1,446 @@
+{
+ "id": "canvas",
+ "name": "Canvas",
+ "java": "BlockCanvas (IPaintableBlock, Material.sponge) with TileEntityCanvas and BlockCanvasRenderer; a block item; hardness 1.0 (OpenBlock default)",
+ "shape": "full",
+ "facing": "none",
+ "faces": {
+  "all": "openblocks/textures/blocks/canvas.png"
+ },
+ "gui": null,
+ "energy": null,
+ "hardness": 1.0,
+ "use": "Plain canvas: base colour 16777215 (white) on all six sides, shows openblocks:canvas (blocks/canvas.png) on every side. A coloured paint brush (plain click: the clicked side; sneak: all six) or a stencil use on a block PaintUtils allows (stone, glass, planks, sandstone, lapis block and others; not wool) turns it into a canvas that keeps that block as paintedBlock with its paintedBlockMeta. Each side shows the painted block's texture (getBaseTexture) tinted by its baseColors entry (white = no tint). Each side holds a LinkedList of layers: colour, rotation 0 to 3, stencil name (the Stencil enum name, e.g. BORDER) and hasStencilCover. Plain click on a cover rotates it; sneak click removes the top layer and drops its stencil. A brush on a covered side moves the cover to a new top layer and colours the layer under it; a brush on a plain side clears its layers and sets its base colour. A squeegee removes the top stencil and clears the side (sneak: all six); when all sides are clean and a painted block is valid, the block becomes that block again. Break drops the top stencil of every covered side; harvest drops are the painted block's drops when the painted block is valid (the canvas's own drop is suppressed). Saved names: paintedBlock (block name), paintedBlockMeta (int), baseColors (int array of six, each 16777215), stencilsDown, stencilsUp, stencilsNorth, stencilsSouth, stencilsWest, stencilsEast (each size and layer_N, layer_N holding color, rotation, stencil, hasStencilCover; SyncableBlockLayers.writeToNBT). Item: block item, stack 64, no durability. Port fixes, as the policy says: at most 127 layers per side (writeToStream writes the count as a byte: 128 would be -128); an unknown stencil name skips that layer on load (createFromNBT's Stencil.valueOf throws).",
+ "not_shared": "a hidden-block canvas that takes stencil layers on each side; nothing like Rust's sign canvas",
+ "scenarios": [
+  {
+   "name": "breaking a canvas drops the stencil of every covered side",
+   "for": [
+    "canvas",
+    "stencil"
+   ],
+   "level": 3,
+   "covers": [
+    "plain click on a cover rotates it, sneak click removes it; any side with a cover drops its stencil when the block breaks"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {stencilsNorth:{size:1,layer_0:{color:16777215,rotation:0b,stencil:\"BORDER\",hasStencilCover:1b}},stencilsSouth:{size:1,layer_0:{color:16777215,rotation:0b,stencil:\"STRIPES\",hasStencilCover:1b}}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air destroy"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      ">=2"
+     ],
+     "radius": 3
+    }
+   ]
+  },
+  {
+   "name": "a plain squeegee click takes the cover off the clicked side and leaves the other sides alone",
+   "for": [
+    "canvas",
+    "squeegee"
+   ],
+   "level": 3,
+   "covers": [
+    "removePaint drops the top stencil of each painted side as a stencil item and clears the side; when every side is clean the block returns to its painted block"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {stencilsNorth:{size:1,layer_0:{color:16777215,rotation:0b,stencil:\"BORDER\",hasStencilCover:1b}},stencilsSouth:{size:1,layer_0:{color:16777215,rotation:0b,stencil:\"STRIPES\",hasStencilCover:1b}}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "hold": "openblocks:squeegee"
+    },
+    {
+     "use": "openblocks:squeegee",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+0[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsSouth\\W+size\\W+1[^0-9]"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a plain click on a cover at rotation 3 wraps to 0",
+   "for": [
+    "canvas"
+   ],
+   "level": 3,
+   "covers": [
+    "plain click on a cover rotates it, sneak click removes it; any side with a cover drops its stencil when the block breaks"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {stencilsNorth:{size:1,layer_0:{color:16777215,rotation:3b,stencil:\"BORDER\",hasStencilCover:1b}}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "clear @s openblocks:stencil"
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "rotation\\W+0[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+1[^0-9]"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "layers per side capped at 127: a brush use that would add a 128th layer changes nothing",
+   "for": [
+    "canvas",
+    "paint_brush"
+   ],
+   "level": 3,
+   "covers": [
+    "layers per side capped at 127: the use that would add a 128th changes nothing"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {stencilsNorth:{size:127,layer_0:{stencil:\"BORDER\",hasStencilCover:0b},layer_1:{stencil:\"BORDER\",hasStencilCover:0b},layer_2:{stencil:\"BORDER\",hasStencilCover:0b},layer_3:{stencil:\"BORDER\",hasStencilCover:0b},layer_4:{stencil:\"BORDER\",hasStencilCover:0b},layer_5:{stencil:\"BORDER\",hasStencilCover:0b},layer_6:{stencil:\"BORDER\",hasStencilCover:0b},layer_7:{stencil:\"BORDER\",hasStencilCover:0b},layer_8:{stencil:\"BORDER\",hasStencilCover:0b},layer_9:{stencil:\"BORDER\",hasStencilCover:0b},layer_10:{stencil:\"BORDER\",hasStencilCover:0b},layer_11:{stencil:\"BORDER\",hasStencilCover:0b},layer_12:{stencil:\"BORDER\",hasStencilCover:0b},layer_13:{stencil:\"BORDER\",hasStencilCover:0b},layer_14:{stencil:\"BORDER\",hasStencilCover:0b},layer_15:{stencil:\"BORDER\",hasStencilCover:0b},layer_16:{stencil:\"BORDER\",hasStencilCover:0b},layer_17:{stencil:\"BORDER\",hasStencilCover:0b},layer_18:{stencil:\"BORDER\",hasStencilCover:0b},layer_19:{stencil:\"BORDER\",hasStencilCover:0b},layer_20:{stencil:\"BORDER\",hasStencilCover:0b},layer_21:{stencil:\"BORDER\",hasStencilCover:0b},layer_22:{stencil:\"BORDER\",hasStencilCover:0b},layer_23:{stencil:\"BORDER\",hasStencilCover:0b},layer_24:{stencil:\"BORDER\",hasStencilCover:0b},layer_25:{stencil:\"BORDER\",hasStencilCover:0b},layer_26:{stencil:\"BORDER\",hasStencilCover:0b},layer_27:{stencil:\"BORDER\",hasStencilCover:0b},layer_28:{stencil:\"BORDER\",hasStencilCover:0b},layer_29:{stencil:\"BORDER\",hasStencilCover:0b},layer_30:{stencil:\"BORDER\",hasStencilCover:0b},layer_31:{stencil:\"BORDER\",hasStencilCover:0b},layer_32:{stencil:\"BORDER\",hasStencilCover:0b},layer_33:{stencil:\"BORDER\",hasStencilCover:0b},layer_34:{stencil:\"BORDER\",hasStencilCover:0b},layer_35:{stencil:\"BORDER\",hasStencilCover:0b},layer_36:{stencil:\"BORDER\",hasStencilCover:0b},layer_37:{stencil:\"BORDER\",hasStencilCover:0b},layer_38:{stencil:\"BORDER\",hasStencilCover:0b},layer_39:{stencil:\"BORDER\",hasStencilCover:0b},layer_40:{stencil:\"BORDER\",hasStencilCover:0b},layer_41:{stencil:\"BORDER\",hasStencilCover:0b},layer_42:{stencil:\"BORDER\",hasStencilCover:0b},layer_43:{stencil:\"BORDER\",hasStencilCover:0b},layer_44:{stencil:\"BORDER\",hasStencilCover:0b},layer_45:{stencil:\"BORDER\",hasStencilCover:0b},layer_46:{stencil:\"BORDER\",hasStencilCover:0b},layer_47:{stencil:\"BORDER\",hasStencilCover:0b},layer_48:{stencil:\"BORDER\",hasStencilCover:0b},layer_49:{stencil:\"BORDER\",hasStencilCover:0b},layer_50:{stencil:\"BORDER\",hasStencilCover:0b},layer_51:{stencil:\"BORDER\",hasStencilCover:0b},layer_52:{stencil:\"BORDER\",hasStencilCover:0b},layer_53:{stencil:\"BORDER\",hasStencilCover:0b},layer_54:{stencil:\"BORDER\",hasStencilCover:0b},layer_55:{stencil:\"BORDER\",hasStencilCover:0b},layer_56:{stencil:\"BORDER\",hasStencilCover:0b},layer_57:{stencil:\"BORDER\",hasStencilCover:0b},layer_58:{stencil:\"BORDER\",hasStencilCover:0b},layer_59:{stencil:\"BORDER\",hasStencilCover:0b},layer_60:{stencil:\"BORDER\",hasStencilCover:0b},layer_61:{stencil:\"BORDER\",hasStencilCover:0b},layer_62:{stencil:\"BORDER\",hasStencilCover:0b},layer_63:{stencil:\"BORDER\",hasStencilCover:0b},layer_64:{stencil:\"BORDER\",hasStencilCover:0b},layer_65:{stencil:\"BORDER\",hasStencilCover:0b},layer_66:{stencil:\"BORDER\",hasStencilCover:0b},layer_67:{stencil:\"BORDER\",hasStencilCover:0b},layer_68:{stencil:\"BORDER\",hasStencilCover:0b},layer_69:{stencil:\"BORDER\",hasStencilCover:0b},layer_70:{stencil:\"BORDER\",hasStencilCover:0b},layer_71:{stencil:\"BORDER\",hasStencilCover:0b},layer_72:{stencil:\"BORDER\",hasStencilCover:0b},layer_73:{stencil:\"BORDER\",hasStencilCover:0b},layer_74:{stencil:\"BORDER\",hasStencilCover:0b},layer_75:{stencil:\"BORDER\",hasStencilCover:0b},layer_76:{stencil:\"BORDER\",hasStencilCover:0b},layer_77:{stencil:\"BORDER\",hasStencilCover:0b},layer_78:{stencil:\"BORDER\",hasStencilCover:0b},layer_79:{stencil:\"BORDER\",hasStencilCover:0b},layer_80:{stencil:\"BORDER\",hasStencilCover:0b},layer_81:{stencil:\"BORDER\",hasStencilCover:0b},layer_82:{stencil:\"BORDER\",hasStencilCover:0b},layer_83:{stencil:\"BORDER\",hasStencilCover:0b},layer_84:{stencil:\"BORDER\",hasStencilCover:0b},layer_85:{stencil:\"BORDER\",hasStencilCover:0b},layer_86:{stencil:\"BORDER\",hasStencilCover:0b},layer_87:{stencil:\"BORDER\",hasStencilCover:0b},layer_88:{stencil:\"BORDER\",hasStencilCover:0b},layer_89:{stencil:\"BORDER\",hasStencilCover:0b},layer_90:{stencil:\"BORDER\",hasStencilCover:0b},layer_91:{stencil:\"BORDER\",hasStencilCover:0b},layer_92:{stencil:\"BORDER\",hasStencilCover:0b},layer_93:{stencil:\"BORDER\",hasStencilCover:0b},layer_94:{stencil:\"BORDER\",hasStencilCover:0b},layer_95:{stencil:\"BORDER\",hasStencilCover:0b},layer_96:{stencil:\"BORDER\",hasStencilCover:0b},layer_97:{stencil:\"BORDER\",hasStencilCover:0b},layer_98:{stencil:\"BORDER\",hasStencilCover:0b},layer_99:{stencil:\"BORDER\",hasStencilCover:0b},layer_100:{stencil:\"BORDER\",hasStencilCover:0b},layer_101:{stencil:\"BORDER\",hasStencilCover:0b},layer_102:{stencil:\"BORDER\",hasStencilCover:0b},layer_103:{stencil:\"BORDER\",hasStencilCover:0b},layer_104:{stencil:\"BORDER\",hasStencilCover:0b},layer_105:{stencil:\"BORDER\",hasStencilCover:0b},layer_106:{stencil:\"BORDER\",hasStencilCover:0b},layer_107:{stencil:\"BORDER\",hasStencilCover:0b},layer_108:{stencil:\"BORDER\",hasStencilCover:0b},layer_109:{stencil:\"BORDER\",hasStencilCover:0b},layer_110:{stencil:\"BORDER\",hasStencilCover:0b},layer_111:{stencil:\"BORDER\",hasStencilCover:0b},layer_112:{stencil:\"BORDER\",hasStencilCover:0b},layer_113:{stencil:\"BORDER\",hasStencilCover:0b},layer_114:{stencil:\"BORDER\",hasStencilCover:0b},layer_115:{stencil:\"BORDER\",hasStencilCover:0b},layer_116:{stencil:\"BORDER\",hasStencilCover:0b},layer_117:{stencil:\"BORDER\",hasStencilCover:0b},layer_118:{stencil:\"BORDER\",hasStencilCover:0b},layer_119:{stencil:\"BORDER\",hasStencilCover:0b},layer_120:{stencil:\"BORDER\",hasStencilCover:0b},layer_121:{stencil:\"BORDER\",hasStencilCover:0b},layer_122:{stencil:\"BORDER\",hasStencilCover:0b},layer_123:{stencil:\"BORDER\",hasStencilCover:0b},layer_124:{stencil:\"BORDER\",hasStencilCover:0b},layer_125:{stencil:\"BORDER\",hasStencilCover:0b},layer_126:{color:16777215,rotation:0b,stencil:\"BORDER\",hasStencilCover:1b}}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "hold": "openblocks:paint_brush[custom_data={color:255}]"
+    },
+    {
+     "use": "openblocks:paint_brush[custom_data={color:255}]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+127[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "layer_126\\W+color\\W+16777215[^0-9]"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "layers keep their colour, rotation and cover over a chunk reload",
+   "for": [
+    "canvas"
+   ],
+   "level": 5,
+   "covers": [
+    "per side it stores a stack of layers; each layer has a colour, a rotation (0 to 3) and an optional stencil cover on top"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {stencilsNorth:{size:2,layer_0:{color:255,rotation:2b,stencil:\"BORDER\",hasStencilCover:0b},layer_1:{color:16711680,rotation:1b,stencil:\"STRIPES\",hasStencilCover:1b}}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "reload_chunk": true
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+2[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "layer_0\\W+color\\W+255[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "layer_1\\W+color\\W+16711680[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "rotation\\W+2[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "STRIPES"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a layer with an unknown or missing stencil is skipped on load; the rest of the canvas loads",
+   "for": [
+    "canvas"
+   ],
+   "level": 5,
+   "covers": [
+    "a layer with an unknown or missing stencil name is skipped on load; the rest of the canvas loads"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {stencilsNorth:{size:2,layer_0:{color:255,rotation:0b,stencil:\"NOPE\",hasStencilCover:0b},layer_1:{color:16777215,rotation:0b,stencil:\"BORDER\",hasStencilCover:1b}}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "reload_chunk": true
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "BORDER"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a painted canvas keeps the painted block's name and its meta",
+   "for": [
+    "canvas"
+   ],
+   "level": 3,
+   "covers": [
+    "looks like the block it was made from (painted block, meta kept): each face takes that block's texture; with no painted block it shows the canvas texture"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {paintedBlock:\"minecraft:birch_planks\",paintedBlockMeta:2}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "paintedBlock\\W+minecraft:birch_planks\\b"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "paintedBlockMeta\\W+2[^0-9]"
+     ]
+    }
+   ]
+  }
+ ]
+}

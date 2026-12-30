@@ -1,0 +1,811 @@
+{
+ "id": "canvas",
+ "name": "Canvas",
+ "java": "BlockCanvas (IPaintableBlock, Material.sponge) with TileEntityCanvas and BlockCanvasRenderer; a block item; hardness 1.0 (OpenBlock default)",
+ "shape": "full",
+ "facing": "none",
+ "faces": {
+  "all": "openblocks/textures/blocks/canvas.png"
+ },
+ "gui": null,
+ "energy": null,
+ "hardness": 1.0,
+ "use": "Plain canvas: base colour 16777215 (white) on all six sides, shows openblocks:canvas (blocks/canvas.png) on every side. A coloured paint brush (plain click: the clicked side; sneak: all six) or a stencil use on a block PaintUtils allows (stone, glass, planks, sandstone, lapis block and others; not wool) turns it into a canvas that keeps that block as paintedBlock with its paintedBlockMeta. Each side shows the painted block's texture (getBaseTexture) tinted by its baseColors entry (white = no tint). Each side holds a LinkedList of layers: colour, rotation 0 to 3, stencil name (the Stencil enum name, e.g. BORDER) and hasStencilCover. Plain click on a cover rotates it; sneak click removes the top layer and drops its stencil. A brush on a covered side moves the cover to a new top layer and colours the layer under it; a brush on a plain side clears its layers and sets its base colour. A squeegee removes the top stencil and clears the side (sneak: all six); when all sides are clean and a painted block is valid, the block becomes that block again. Break drops the top stencil of every covered side; harvest drops are the painted block's drops when the painted block is valid (the canvas's own drop is suppressed). Saved names: paintedBlock (block name), paintedBlockMeta (int), baseColors (int array of six, each 16777215), stencilsDown, stencilsUp, stencilsNorth, stencilsSouth, stencilsWest, stencilsEast (each size and layer_N, layer_N holding color, rotation, stencil, hasStencilCover; SyncableBlockLayers.writeToNBT). Item: block item, stack 64, no durability. Port fixes, as the policy says: at most 127 layers per side (writeToStream writes the count as a byte: 128 would be -128); an unknown stencil name skips that layer on load (createFromNBT's Stencil.valueOf throws).",
+ "not_shared": "a hidden-block canvas that takes stencil layers on each side; nothing like Rust's sign canvas",
+ "scenarios": [
+  {
+   "name": "canvas is a block item and crafts nine from paper and oak fences",
+   "for": [
+    "canvas"
+   ],
+   "level": 1,
+   "covers": [
+    "registered, sponge material, hardness 1.0, a block item, crafted from paper and oak fences (ppp / pfp / ppp, nine results)"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:crafter[orientation=down_north]"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.0 with minecraft:paper 1"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.1 with minecraft:paper 1"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.2 with minecraft:paper 1"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.3 with minecraft:paper 1"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.4 with minecraft:oak_fence 1"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.5 with minecraft:paper 1"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.6 with minecraft:paper 1"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.7 with minecraft:paper 1"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.8 with minecraft:paper 1"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_container": [
+      0,
+      0,
+      0,
+      "openblocks:canvas",
+      "==9"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a brush on stone makes a canvas that keeps the stone as its painted block",
+   "for": [
+    "canvas",
+    "paint_brush"
+   ],
+   "level": 3,
+   "covers": [
+    "looks like the block it was made from (painted block, meta kept): each face takes that block's texture; with no painted block it shows the canvas texture"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "hold": "openblocks:paint_brush[custom_data={color:16777215}]"
+    },
+    {
+     "use": "openblocks:paint_brush[custom_data={color:16777215}]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "paintedBlock\\W+minecraft:stone\\b"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a sneak brush on a covered side moves the cover up, colours the layer under it, and sets the other sides' base colour",
+   "for": [
+    "canvas",
+    "paint_brush",
+    "stencil"
+   ],
+   "level": 3,
+   "covers": [
+    "per side it stores a stack of layers; each layer has a colour, a rotation (0 to 3) and an optional stencil cover on top",
+    "applyPaint on a side with a cover moves the cover to a new top layer and colours the layer under it; otherwise the side's layers are cleared and the base colour is set"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "hold": "openblocks:paint_brush[custom_data={color:16777215}]"
+    },
+    {
+     "use": "openblocks:paint_brush[custom_data={color:16777215}]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "hold": "openblocks:stencil[damage=1]"
+    },
+    {
+     "use": "openblocks:stencil[damage=1]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+1[^0-9]"
+     ]
+    },
+    {
+     "hold": "openblocks:paint_brush[custom_data={color:255}]"
+    },
+    {
+     "key": "shift",
+     "action": "down"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "use": "openblocks:paint_brush[custom_data={color:255}]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "key": "shift",
+     "action": "up"
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+2[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "layer_0\\W+color\\W+255[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "baseColors[^0-9-]*255[^0-9-]+255[^0-9-]+16777215[^0-9-]+255[^0-9]"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a plain brush on a side with no cover clears its layers and sets its base colour",
+   "for": [
+    "canvas",
+    "paint_brush",
+    "stencil"
+   ],
+   "level": 3,
+   "covers": [
+    "applyPaint on a side with a cover moves the cover to a new top layer and colours the layer under it; otherwise the side's layers are cleared and the base colour is set"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "hold": "openblocks:paint_brush[custom_data={color:16777215}]"
+    },
+    {
+     "use": "openblocks:paint_brush[custom_data={color:16777215}]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "hold": "openblocks:stencil[damage=1]"
+    },
+    {
+     "use": "openblocks:stencil[damage=1]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+1[^0-9]"
+     ]
+    },
+    {
+     "key": "shift",
+     "action": "down"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "clear @s openblocks:stencil"
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "key": "shift",
+     "action": "up"
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+0[^0-9]"
+     ]
+    },
+    {
+     "hold": "openblocks:paint_brush[custom_data={color:255}]"
+    },
+    {
+     "use": "openblocks:paint_brush[custom_data={color:255}]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "baseColors[^0-9-]*16777215[^0-9-]+16777215[^0-9-]+255[^0-9]"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "squeegee sneak removes every side: stencils drop and the block returns to stone",
+   "for": [
+    "canvas",
+    "squeegee",
+    "stencil"
+   ],
+   "level": 3,
+   "covers": [
+    "removePaint drops the top stencil of each painted side as a stencil item and clears the side; when every side is clean the block returns to its painted block"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "hold": "openblocks:paint_brush[custom_data={color:16777215}]"
+    },
+    {
+     "use": "openblocks:paint_brush[custom_data={color:16777215}]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "hold": "openblocks:stencil[damage=1]"
+    },
+    {
+     "use": "openblocks:stencil[damage=1]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "hold": "openblocks:squeegee"
+    },
+    {
+     "key": "shift",
+     "action": "down"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "use": "openblocks:squeegee",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "key": "shift",
+     "action": "up"
+    },
+    {
+     "expect_blocks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "minecraft:stone",
+      "==1"
+     ]
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      ">=1"
+     ],
+     "radius": 3
+    },
+    {
+     "ctl": [
+      "command",
+      "data get entity @e[type=item,limit=1,distance=..6] Item"
+     ],
+     "expect": "openblocks:stencil[\\s\\S]*damage[^0-9]+1[^0-9]"
+    }
+   ]
+  },
+  {
+   "name": "using a stencil on a side with the same stencil changes nothing; another stencil drops the old one and takes the new",
+   "for": [
+    "canvas",
+    "stencil"
+   ],
+   "level": 3,
+   "covers": [
+    "useStencil on a side with a cover returns false for the same stencil, else drops the old stencil and takes the new one; with no cover pushes a new one"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "hold": "openblocks:stencil[damage=1]"
+    },
+    {
+     "use": "openblocks:stencil[damage=1]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+1[^0-9]"
+     ]
+    },
+    {
+     "hold": "openblocks:stencil[damage=1]"
+    },
+    {
+     "use": "openblocks:stencil[damage=1]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+1[^0-9]"
+     ]
+    },
+    {
+     "hold": "openblocks:stencil[damage=2]"
+    },
+    {
+     "use": "openblocks:stencil[damage=2]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+1[^0-9]"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "STRIPES"
+     ]
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      ">=1"
+     ],
+     "radius": 3
+    },
+    {
+     "ctl": [
+      "command",
+      "data get entity @e[type=item,limit=1,distance=..6] Item"
+     ],
+     "expect": "openblocks:stencil[\\s\\S]*damage[^0-9]+1[^0-9]"
+    }
+   ]
+  },
+  {
+   "name": "plain click rotates a cover, sneak click removes it",
+   "for": [
+    "canvas",
+    "stencil"
+   ],
+   "level": 3,
+   "covers": [
+    "plain click on a cover rotates it, sneak click removes it; any side with a cover drops its stencil when the block breaks"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "openblocks:canvas"
+     ]
+    },
+    {
+     "hold": "openblocks:stencil[damage=1]"
+    },
+    {
+     "use": "openblocks:stencil[damage=1]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+1[^0-9]"
+     ]
+    },
+    {
+     "command": "clear @s openblocks:stencil"
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "rotation\\W+1[^0-9]"
+     ]
+    },
+    {
+     "key": "shift",
+     "action": "down"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "clear @s openblocks:stencil"
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "key": "shift",
+     "action": "up"
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "stencilsNorth\\W+size\\W+0[^0-9]"
+     ]
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      ">=1"
+     ],
+     "radius": 3
+    }
+   ]
+  },
+  {
+   "name": "painted canvas breaks into the painted block's drops",
+   "for": [
+    "canvas",
+    "paint_brush"
+   ],
+   "level": 4,
+   "covers": [
+    "harvest drops are the painted block's drops when the painted block is valid"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:oak_planks"
+     ]
+    },
+    {
+     "hold": "openblocks:paint_brush[custom_data={color:16777215}]"
+    },
+    {
+     "use": "openblocks:paint_brush[custom_data={color:16777215}]",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air destroy"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      ">=1"
+     ],
+     "radius": 3
+    },
+    {
+     "ctl": [
+      "command",
+      "data get entity @e[type=item,limit=1,distance=..6] Item"
+     ],
+     "expect": "oak_planks"
+    }
+   ]
+  }
+ ]
+}
