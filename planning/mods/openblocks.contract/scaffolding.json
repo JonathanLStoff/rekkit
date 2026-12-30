@@ -150,14 +150,10 @@
       ]
     },
     {
-      "name": "at the default rate 4 about 0.16 of the scaffoldings go per random tick, so about 150 of 256 stand after 3 ticks",
+      "name": "at the default rate 4 each random tick breaks a quarter, so about 121 of 256 scaffoldings stand after 3 ticks of about one random tick each",
       "level": 3,
       "covers": [
         "random tick: drops one item and removes itself with chance 1/scaffoldingDespawnRate (0 breaks at once)"
-      ],
-      "area": [
-        16,
-        16
       ],
       "steps": [
         {
@@ -215,7 +211,7 @@
             0,
             15,
             "openblocks:scaffolding",
-            ">=130"
+            ">=89"
           ]
         },
         {
@@ -227,7 +223,7 @@
             0,
             15,
             "openblocks:scaffolding",
-            "<=175"
+            "<=153"
           ]
         },
         {
@@ -273,6 +269,10 @@
             "scaffolding.despawnRate": 4
           }
         }
+      ],
+      "area": [
+        16,
+        16
       ]
     },
     {
@@ -382,25 +382,32 @@
           ]
         },
         {
-          "insert": [
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 8"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "openblocks:scaffolding",
-            2
+            0
           ]
         },
         {
-          "insert": [
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:scaffolding 2"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "minecraft:cobblestone",
-            1
+            0
           ]
         },
         {
-          "wait": 50
+          "command": "tick step 5"
         },
         {
           "expect_container": [
@@ -412,7 +419,19 @@
           ]
         },
         {
-          "wait": 60
+          "command": "tick step 85"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:scaffolding",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick step 20"
         },
         {
           "expect_container": [
@@ -422,6 +441,9 @@
             "openblocks:scaffolding",
             "==0"
           ]
+        },
+        {
+          "command": "tick unfreeze"
         }
       ]
     }

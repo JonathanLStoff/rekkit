@@ -53,15 +53,14 @@
     {
       "name": "sponge stick on a block soaks the liquids in its cube and costs one damage each",
       "level": 3,
-      "area": [
-        10,
-        8
-      ],
       "covers": [
         "each liquid block removed costs one damage; at the limit the stack is destroyed",
         "use on a block (use_on) soaks up every liquid in a cube of radius Config.spongeStickRange (default 3) around it; use in the air (use_item) around the player"
       ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "settings": {
             "sponge.spongeStickRange": 3
@@ -289,22 +288,25 @@
           "ctl": [
             "inventory"
           ],
-          "expect": "[Dd]amage[^0-9]+3\\b"
+          "expect": "durability_left[^0-9]+253(?![0-9])"
         }
+      ],
+      "area": [
+        10,
+        8
       ]
     },
     {
       "name": "sponge stick in the air soaks the liquids in the cube around the player",
       "level": 3,
-      "area": [
-        10,
-        8
-      ],
       "covers": [
         "each liquid block removed costs one damage; at the limit the stack is destroyed",
         "use on a block (use_on) soaks up every liquid in a cube of radius Config.spongeStickRange (default 3) around it; use in the air (use_item) around the player"
       ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "build": [
             [
@@ -532,21 +534,24 @@
           "ctl": [
             "inventory"
           ],
-          "expect": "[Dd]amage[^0-9]+3\\b"
+          "expect": "durability_left[^0-9]+253(?![0-9])"
         }
+      ],
+      "area": [
+        10,
+        8
       ]
     },
     {
       "name": "sponge stick is destroyed when its damage reaches the configured limit",
       "level": 3,
-      "area": [
-        10,
-        8
-      ],
       "covers": [
         "each liquid block removed costs one damage; at the limit the stack is destroyed"
       ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "settings": {
             "sponge.spongeStickUseCount": 2
@@ -630,7 +635,7 @@
           "ctl": [
             "inventory"
           ],
-          "expect": "[Dd]amage[^0-9]+1\\b"
+          "expect": "durability_left[^0-9]+1(?![0-9])"
         },
         {
           "build": [
@@ -684,7 +689,8 @@
             0,
             0,
             0
-          ]
+          ],
+          "keep": true
         },
         {
           "wait": 5
@@ -702,7 +708,16 @@
             "openblocks:spongeonastick",
             "==0"
           ]
+        },
+        {
+          "settings": {
+            "sponge.spongeStickUseCount": 256
+          }
         }
+      ],
+      "area": [
+        10,
+        8
       ]
     },
     {
@@ -867,11 +882,13 @@
       "covers": [
         "durability Config.spongeMaxDamage (default 256)"
       ],
-      "area": [
-        8,
-        8
-      ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "tick freeze"
+        },
         {
           "setblock": [
             1,
@@ -890,19 +907,26 @@
           "wait": 2
         },
         {
-          "ctl": [
-            "inventory"
-          ],
-          "expect": "[Dd]amage[^0-9]+1\\b"
-        },
-        {
           "expect_block": [
             1,
             0,
             -1,
             "air(?![a-z_])"
           ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "durability_left[^0-9]+255(?![0-9])"
+        },
+        {
+          "command": "tick unfreeze"
         }
+      ],
+      "area": [
+        8,
+        8
       ]
     },
     {
@@ -911,11 +935,10 @@
       "covers": [
         "lava among the removed blocks destroys the stack and sets the player on fire for 6 seconds"
       ],
-      "area": [
-        8,
-        8
-      ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "setblock": [
             1,
@@ -940,14 +963,69 @@
           ]
         },
         {
-          "command": "data get entity @s Fire",
-          "save": "fire"
+          "ctl": [
+            "command",
+            "data get entity @s Fire"
+          ],
+          "expect": "data: ([6-9][0-9]|1[01][0-9]|120)s"
         },
         {
-          "expect_value": "$fire > 100"
+          "command": "gamemode creative @s"
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "in creative a sponge on a stick soaks without wear",
+      "level": 3,
+      "covers": [],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative @s"
         },
         {
-          "expect_value": "$fire <= 120"
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:water"
+          ]
+        },
+        {
+          "hold": "openblocks:spongeonastick"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            -1,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "durability_left[^0-9]+256(?![0-9])"
+        },
+        {
+          "command": "tick unfreeze"
         }
       ]
     }

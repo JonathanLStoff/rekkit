@@ -72,7 +72,7 @@ MANIFEST_KEYS = {
 NATIVE_JSON_KEYS = {"schema", "id", "version", "game", "horizon", "mixins", "hooks"}
 REGISTRY_TOML_KEYS = {"name", "summary", "description", "authors", "license"}
 BLOCK_FILE_KEYS = {"template", "properties", "shapes", "collision_shapes", "default_state", "state_properties", "connects_to", "thickness", "wood_type", "wall_block", "item", "components",
-                   "shapes_from_block_entity", "state_light"}
+                   "shapes_from_block_entity", "state_light", "collision_context_shapes", "outline_context_shapes"}
 BLOCK_PROP_KEYS = {
     "hardness",
     "explosion_resistance",

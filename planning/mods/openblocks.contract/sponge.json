@@ -13,29 +13,20 @@
   "energy": null,
   "scenarios": [
     {
-      "name": "sponge clears water in its 7x7x7 cube and not outside it",
+      "name": "sponge clears water in its 7x7x7 cube, corners too, and not at distance 4",
       "level": 3,
       "covers": [
-        "range from Config.spongeRange (default 3)"
-      ],
-      "area": [
-        10,
-        10,
-        9
+        "range from Config.spongeRange (default 3)",
+        "clearing is capped at the 7x7x7 cube; no neighbour chain"
       ],
       "steps": [
         {
-          "setblock": [
-            0,
-            0,
-            0,
-            "minecraft:stone"
-          ]
+          "command": "tick freeze"
         },
         {
           "setblock": [
             3,
-            1,
+            0,
             0,
             "minecraft:water"
           ]
@@ -43,7 +34,15 @@
         {
           "setblock": [
             4,
-            1,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
             0,
             "minecraft:water"
           ]
@@ -59,15 +58,7 @@
         {
           "setblock": [
             0,
-            5,
             0,
-            "minecraft:water"
-          ]
-        },
-        {
-          "setblock": [
-            0,
-            1,
             3,
             "minecraft:water"
           ]
@@ -75,97 +66,147 @@
         {
           "setblock": [
             0,
-            1,
+            0,
             4,
             "minecraft:water"
           ]
         },
         {
-          "hold": "openblocks:sponge"
+          "setblock": [
+            3,
+            3,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            3,
+            3,
+            "minecraft:water"
+          ]
         },
         {
           "use": "openblocks:sponge",
           "on": [
             0,
-            0,
+            -1,
             0
           ]
         },
         {
-          "wait": 2
-        },
-        {
-          "expect_blocks": [
-            3,
-            1,
-            0,
-            3,
-            1,
-            0,
-            "minecraft:water",
-            "==0"
-          ]
-        },
-        {
-          "expect_blocks": [
-            0,
-            4,
-            0,
-            0,
-            4,
-            0,
-            "minecraft:water",
-            "==0"
-          ]
-        },
-        {
-          "expect_blocks": [
-            0,
-            1,
+          "expect_block": [
             3,
             0,
-            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
             3,
-            "minecraft:water",
-            "==0"
+            0,
+            "air(?![a-z_])"
           ]
         },
         {
-          "expect_blocks": [
-            4,
-            1,
+          "expect_block": [
             0,
-            4,
-            1,
             0,
-            "minecraft:water",
-            "==1"
+            3,
+            "air(?![a-z_])"
           ]
         },
         {
-          "expect_blocks": [
-            0,
-            5,
-            0,
-            0,
-            5,
-            0,
-            "minecraft:water",
-            "==1"
+          "expect_block": [
+            3,
+            3,
+            3,
+            "air(?![a-z_])"
           ]
         },
         {
-          "expect_blocks": [
-            0,
-            1,
+          "expect_block": [
             4,
             0,
-            1,
-            4,
-            "minecraft:water",
-            "==1"
+            0,
+            "water(?![a-z_])"
           ]
+        },
+        {
+          "expect_block": [
+            0,
+            4,
+            0,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            4,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            3,
+            3,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:sponge(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
         }
+      ],
+      "area": [
+        8,
+        8,
+        6
       ]
     },
     {
@@ -254,13 +295,9 @@
       "covers": [
         "registered, full cube, axe harvest level 1"
       ],
-      "area": [
-        8,
-        8
-      ],
       "steps": [
         {
-          "hold": "openblocks:sponge"
+          "command": "gamemode survival @s"
         },
         {
           "use": "openblocks:sponge",
@@ -278,11 +315,8 @@
             0,
             0,
             0,
-            "sponge(?![a-z_])"
+            "openblocks:sponge(?![a-z_])"
           ]
-        },
-        {
-          "command": "gamemode survival"
         },
         {
           "hold": "minecraft:iron_axe"
@@ -295,74 +329,31 @@
           ]
         },
         {
-          "wait": 5
-        },
-        {
-          "expect_entity": [
-            "minecraft:item",
-            ">=1"
-          ],
-          "radius": 3
-        }
-      ]
-    },
-    {
-      "name": "placed sponge clears the corner of its cube at distance 3 on every axis, not the cell at 4 [b]",
-      "level": 4,
-      "covers": [
-        "clearing is capped at the 7x7x7 cube; no neighbour chain"
-      ],
-      "area": [
-        8,
-        8
-      ],
-      "steps": [
-        {
-          "setblock": [
-            3,
-            3,
-            3,
-            "minecraft:water"
-          ]
-        },
-        {
-          "setblock": [
-            4,
-            3,
-            3,
-            "minecraft:water"
-          ]
-        },
-        {
-          "hold": "openblocks:sponge"
-        },
-        {
-          "use": "openblocks:sponge",
-          "on": [
+          "tp": [
             0,
-            -1,
+            0,
             0
           ]
         },
         {
-          "wait": 2
+          "wait": 15
         },
         {
-          "expect_block": [
-            3,
-            3,
-            3,
-            "air(?![a-z_])"
-          ]
+          "command": "execute at @s run tp @e[type=item,distance=..12] @s"
         },
         {
-          "expect_block": [
-            4,
-            3,
-            3,
-            "water(?![a-z_])"
+          "wait": 15
+        },
+        {
+          "expect_item": [
+            "openblocks:sponge",
+            "==1"
           ]
         }
+      ],
+      "area": [
+        8,
+        8
       ]
     },
     {
@@ -371,16 +362,12 @@
       "covers": [
         "placement and every tick (scheduled or random) clear all liquid in the cube by setting air, then schedule the next tick 100 + 0..4 ticks later"
       ],
-      "area": [
-        8,
-        8
-      ],
       "steps": [
         {
           "command": "gamerule random_tick_speed 0"
         },
         {
-          "hold": "openblocks:sponge"
+          "command": "tick freeze"
         },
         {
           "use": "openblocks:sponge",
@@ -391,55 +378,47 @@
           ]
         },
         {
-          "setblock": [
-            2,
-            0,
-            0,
-            "minecraft:stone"
+          "build": [
+            [
+              2,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              -1,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:water"
+            ]
           ]
         },
         {
-          "setblock": [
-            4,
-            0,
-            0,
-            "minecraft:stone"
-          ]
-        },
-        {
-          "setblock": [
-            3,
-            0,
-            -1,
-            "minecraft:stone"
-          ]
-        },
-        {
-          "setblock": [
-            3,
-            0,
-            1,
-            "minecraft:stone"
-          ]
-        },
-        {
-          "setblock": [
-            3,
-            1,
-            0,
-            "minecraft:stone"
-          ]
-        },
-        {
-          "setblock": [
-            3,
-            0,
-            0,
-            "minecraft:water"
-          ]
-        },
-        {
-          "wait": 90
+          "command": "tick step 98"
         },
         {
           "expect_block": [
@@ -450,7 +429,7 @@
           ]
         },
         {
-          "wait": 20
+          "command": "tick step 7"
         },
         {
           "expect_block": [
@@ -469,7 +448,7 @@
           ]
         },
         {
-          "wait": 85
+          "command": "tick step 91"
         },
         {
           "expect_block": [
@@ -480,7 +459,7 @@
           ]
         },
         {
-          "wait": 20
+          "command": "tick step 14"
         },
         {
           "expect_block": [
@@ -489,10 +468,17 @@
             0,
             "air(?![a-z_])"
           ]
+        },
+        {
+          "command": "tick unfreeze"
         },
         {
           "command": "gamerule random_tick_speed 3"
         }
+      ],
+      "area": [
+        8,
+        8
       ]
     },
     {
@@ -688,6 +674,124 @@
             0,
             "stone(?![a-z_])"
           ]
+        }
+      ]
+    },
+    {
+      "name": "a sponge dries a waterlogged slab and leaves it standing",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:oak_slab[type=bottom,waterlogged=true]"
+          ]
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "oak_slab.*waterlogged[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:sponge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a sponge set by a command clears nothing before its first tick",
+      "level": 3,
+      "covers": [],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "build": [
+            [
+              3,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              -1,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:water"
+            ]
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sponge"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
         }
       ]
     }

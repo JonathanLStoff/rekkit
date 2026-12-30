@@ -20,13 +20,13 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
 /// is at hand to read a state's properties, so they are looked up before it, once.
 static OPEN: OnceLock<Vec<BlockState>> = OnceLock::new();
 
-pub fn player_tick_pre(host: HostSide) {
+pub fn player_tick_pre(host: &HostSide) {
     if OPEN.get().is_some() {
         return;
     }
     let host: &dyn Host = match host {
-        HostSide::Server(host) => host,
-        HostSide::Client(host) => host,
+        HostSide::Server(host) => &**host,
+        HostSide::Client(host) => &**host,
     };
     let Some(ladder) = host.block_key(LADDER) else {
         return;
