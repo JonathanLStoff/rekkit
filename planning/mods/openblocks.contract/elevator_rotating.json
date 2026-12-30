@@ -27,10 +27,10 @@
           ]
         },
         {
-          "hold": "openblocks:elevator_rotating[damage=14]"
+          "hold": "openblocks:elevator_rotating[custom_model_data={floats:[14.0f]}]"
         },
         {
-          "use": "openblocks:elevator_rotating[damage=14]",
+          "use": "openblocks:elevator_rotating[custom_model_data={floats:[14.0f]}]",
           "on": [
             0,
             0,
@@ -145,6 +145,9 @@
           "wait": 5
         },
         {
+          "command": "gamemode spectator"
+        },
+        {
           "ctl": [
             "command",
             "setblock {x} {y} {z} minecraft:air destroy"
@@ -168,9 +171,12 @@
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,distance=..3,limit=1]"
+            "data get entity @e[type=item,distance=..3,limit=1] Item"
           ],
-          "expect": "elevator_rotating.*damage[^0-9]+14(?![0-9])"
+          "expect": "^(?=.*openblocks:elevator_rotating\\W)(?=.*floats\\W+14(?![0-9]))"
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     },
@@ -258,7 +264,7 @@
             "command",
             "data get entity @s Rotation"
           ],
-          "expect": "\\[180\\.0*f"
+          "expect": "\\[-?180\\.0*f"
         }
       ]
     },
@@ -448,7 +454,7 @@
             "command",
             "data get entity @s Rotation"
           ],
-          "expect": "\\[180\\.0*f"
+          "expect": "\\[-?180\\.0*f"
         }
       ]
     },
@@ -648,16 +654,21 @@
             0,
             0,
             0,
-            "openblocks:elevator_rotating[damage=0]",
+            "openblocks:elevator_rotating",
             "==1"
           ]
         },
         {
           "ctl": [
             "command",
-            "data get block 0 0 0 Items"
+            "data get block {x} {y} {z} Items"
           ],
-          "expect": "elevator_rotating[^}]*damage\\W+0(?![0-9])"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?!.*floats\\W+[1-9])(?=.*openblocks:elevator_rotating\\W)"
         }
       ]
     },
@@ -687,7 +698,7 @@
         {
           "ctl": [
             "command",
-            "item replace block {x} {y} {z} container.0 with openblocks:elevator[damage=0] 1"
+            "item replace block {x} {y} {z} container.0 with openblocks:elevator[custom_model_data={floats:[0.0f]}] 1"
           ],
           "at": [
             0,
@@ -733,16 +744,21 @@
             0,
             0,
             0,
-            "openblocks:elevator_rotating[damage=0]",
+            "openblocks:elevator_rotating",
             "==1"
           ]
         },
         {
           "ctl": [
             "command",
-            "data get block 0 0 0 Items"
+            "data get block {x} {y} {z} Items"
           ],
-          "expect": "elevator_rotating[^}]*damage\\W+0(?![0-9])"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?!.*floats\\W+[1-9])(?=.*openblocks:elevator_rotating\\W)"
         }
       ]
     },
@@ -762,12 +778,14 @@
           ]
         },
         {
-          "wait": 5
-        },
-        {
           "ctl": [
             "command",
-            "data get block 0 0 0"
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
           ],
           "expect": "(?i)color\\W+black"
         }
@@ -781,10 +799,10 @@
       ],
       "steps": [
         {
-          "hold": "openblocks:elevator_rotating[damage=0]"
+          "hold": "openblocks:elevator_rotating[custom_model_data={floats:[0.0f]}]"
         },
         {
-          "use": "openblocks:elevator_rotating[damage=0]",
+          "use": "openblocks:elevator_rotating",
           "on": [
             0,
             -1,
@@ -792,12 +810,17 @@
           ]
         },
         {
-          "wait": 5
+          "wait": 2
         },
         {
           "ctl": [
             "command",
-            "data get block 0 0 0"
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
           ],
           "expect": "(?i)color\\W+white"
         }
