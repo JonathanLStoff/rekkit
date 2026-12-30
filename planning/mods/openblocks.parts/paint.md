@@ -71,7 +71,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
 
 ### squeegee
 
-- Item `ItemSqueegee`: default stack size (64), no metadata. `func_77648_a` on a block that is a `TileEntityCanvas`: sneak removes the paint from all six sides, else from the clicked side (`removePaint`), sound `openblocks:squeegee.use` (1.0, 1.0), returns true. Otherwise returns false (default behaviour).
+- Item `ItemSqueegee`: stack size 1 (`func_77625_d(1)`), no kinds. `func_77648_a` on a block that is a `TileEntityCanvas`: sneak removes the paint from all six sides, else from the clicked side (`removePaint`), sound `openblocks:squeegee.use` (1.0, 1.0), returns true. Otherwise returns false (default behaviour).
 - Crafting (`Config.java` 754-760): shaped `sss` / ` w ` / ` w `, `s` sponge (`field_150360_v`), `w` `c:rods/wooden`; when the sponge is not registered, `slimeball` (`c:slime_balls`) instead.
 
 ### canvas
@@ -99,7 +99,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
 
 ### stencil
 
-- Item `ItemStencil`: `hasSubtypes` (`func_77627_a(true)`), creative tab `tabOpenBlocks`, one entry per pattern (15, damage = ordinal). Icon = the pattern's cover icon (`stencilcover_<name>`), falling back to the default icon when none (`firstNonNull`). The sub-type 0 icon is `stencilcover_full` (the registry texture name).
+- Item `ItemStencil`: `hasSubtypes` (`func_77627_a(true)`), creative tab `tabOpenBlocks`, one entry per pattern (15, damage = ordinal). Icon = the pattern's cover icon (`stencilcover_<name>`), falling back to the default icon when none (`firstNonNull`). Sub-type 0 is `creeperface` like any other; `stencilcover_full` (the registry texture name) is only the default for a damage outside the 15.
 - Use on a block: if `isAllowedToReplace`, `BlockCanvas.replaceBlock`; then on a canvas: the pattern from damage (`Stencil.VALUES[damage]`, out of range returns false), `useStencil(side, stencil)`; if that returns true, the stack's count -1. Returns true when the block is a canvas (even when nothing changed), false otherwise.
 - Crafting: none. The drawing table makes it, the canvas drops it, the loot below gives it.
 - Settings: `stencilLoot` (default false, `Config.java` 320-321, 746-752): each of the 15 patterns, weight 1, 1 to 2, into `dungeonChest` and `mineshaftCorridor`.
