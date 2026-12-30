@@ -8,6 +8,7 @@ pub mod village_highlighter;
 pub mod village_highlighter_draw;
 
 use mod_api::*;
+use ox::base::facing::towards_player;
 
 /// A horizontal side: its name in a block state, the side itself and the step towards it.
 #[derive(Clone, Copy)]
@@ -56,9 +57,7 @@ impl Side {
 
     /// The side that looks at a player who looks along `yaw`.
     fn towards_player(yaw: f32) -> Self {
-        let [south, west, north, east] = [1, 2, 0, 3].map(|i| SIDES[i]);
-        let quarter = (yaw / 90.0).round() as i32;
-        [north, east, south, west][quarter.rem_euclid(4) as usize]
+        Self::named(towards_player(yaw)).unwrap_or(SIDES[0])
     }
 
     fn opposite(self) -> Self {

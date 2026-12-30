@@ -2,8 +2,8 @@
 //! block state has it too, for a section is not drawn again when only a block entity changes.
 
 use mod_api::*;
+use ox::base::facing::towards_player;
 use ox::transport::elevator::Colour;
-use ox::transport::elevator_rotating::placed_facing;
 use rekkit_hooks::game::Game;
 
 use super::elevator::{ROTATING, clicked, colour_of, picked, recolour};
@@ -31,7 +31,7 @@ impl BlockPart for RotatingElevator {
         level: &dyn LevelHost,
         event: &mut StateForPlacementEvent<'_>,
     ) -> Option<Option<BlockState>> {
-        let facing = placed_facing(event.context.yaw);
+        let facing = towards_player(event.context.yaw);
         Some(event.state.with(&level.block_states(), FACING, facing).ok())
     }
 

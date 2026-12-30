@@ -5,10 +5,11 @@ use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
 use ox::base::config::settings;
+use ox::base::facing::towards_player;
 use ox::xp::liquid_xp::{liquid_to_xp, xp_to_liquid};
 use ox::xp::tank::points_in_level;
 use ox::xp::xpdrain::{
-    Below, cell, find, floor, offered, placed_facing, searches_at, sounds_at, whole_orbs, without,
+    Below, cell, find, floor, offered, searches_at, sounds_at, whole_orbs, without,
 };
 use ox::xp::xpjuice;
 use rekkit_hooks::game::Game;
@@ -25,11 +26,13 @@ struct Target {
     ran: i64,
 }
 
-/// By dimension and place. Never saved: a loaded drain searches again, as the original's does.
-static TARGETS: LazyLock<Mutex<HashMap<(String, [i32; 3]), Target>>> =
-    LazyLock::new(Mutex::default);
+/// By dimension and place.
+type Targets = HashMap<(String, [i32; 3]), Target>;
 
-fn targets() -> MutexGuard<'static, HashMap<(String, [i32; 3]), Target>> {
+/// Never saved: a loaded drain searches again, as the original's does.
+static TARGETS: LazyLock<Mutex<Targets>> = LazyLock::new(Mutex::default);
+
+fn targets() -> MutexGuard<'static, Targets> {
     TARGETS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -53,7 +56,7 @@ impl BlockPart for Drain {
         level: &dyn LevelHost,
         event: &mut StateForPlacementEvent<'_>,
     ) -> Option<Option<BlockState>> {
-        let facing = placed_facing(event.context.yaw);
+        let facing = towards_player(event.context.yaw);
         Some(event.state.with(&level.block_states(), FACING, facing).ok())
     }
 }

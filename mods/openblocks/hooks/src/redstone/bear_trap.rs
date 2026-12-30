@@ -11,7 +11,7 @@ use ox::redstone::bear_trap::{
 use rekkit_hooks::game::Game;
 use rekkit_hooks::model_box::ModelBox;
 
-use super::{fallen, on_solid, truth};
+use super::{Side, fallen, on_solid, truth};
 
 const TRAP: &str = "openblocks:bear_trap";
 const SPRITE: &str = "openblocks:models/beartrap";
@@ -64,8 +64,10 @@ impl BlockPart for BearTrap {
         if context.face != Direction::Up || !on_solid(level, context.pos) {
             return Some(None);
         }
-        let quarter = (context.yaw / 90.0).round() as i32;
-        let axis = if quarter.rem_euclid(2) == 0 { "z" } else { "x" };
+        let axis = match Side::towards_player(context.yaw).name {
+            "north" | "south" => "z",
+            _ => "x",
+        };
         Some(event.state.with(&level.block_states(), AXIS, axis).ok())
     }
 

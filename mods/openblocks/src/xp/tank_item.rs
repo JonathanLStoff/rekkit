@@ -23,9 +23,21 @@ pub fn line(tank: &FluidTank) -> Option<String> {
     (mb > 0).then(|| format!("{mb} mB ({percent}%)"))
 }
 
+/// Whether the item lists show a tank of this fluid: the original knew no flowing ones.
+pub fn listed(fluid: &str) -> bool {
+    let name = fluid.split_once(':').map_or(fluid, |(_, name)| name);
+    name != "empty" && !name.contains("flowing")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_lists_show_still_fluids() {
+        assert!(listed("minecraft:lava") && listed("openblocks:xpjuice"));
+        assert!(!listed("minecraft:flowing_lava") && !listed("minecraft:empty"));
+    }
 
     fn tank(mb: u32) -> FluidTank {
         crate::xp::tank_fluid::stored("minecraft:water", mb.into(), 16_000)

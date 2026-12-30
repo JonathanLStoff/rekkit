@@ -1,12 +1,14 @@
 //! The tank in a hand: it keeps its fluid in its custom data, under `tank`, as the block does.
 
 use mod_api::*;
-use ox::xp::tank_fluid::FluidTank;
+use ox::base::config::settings;
+use ox::xp::tank_fluid::{FluidTank, stored};
 use ox::xp::tank_item;
 
 use super::tank::{self, SAVED, TANK};
 
 const CUSTOM_DATA: &str = "minecraft:custom_data";
+const SEARCH_TAB: &str = "minecraft:search";
 
 pub fn register(r: &mut dyn Registrar) {
     let item = r.item_key(TANK);
@@ -56,6 +58,37 @@ pub fn with_contents(stack: &ItemStack, held: &FluidTank) -> Option<ItemStack> {
             log::error!("a tank could not keep its fluid: {error:?}");
             None
         }
+    }
+}
+
+/// A full tank of each fluid, for the search tab alone: the original lists them where it is asked
+/// without a tab (`BlockTank.getSubBlocks`), and `displayAllFluids` can stop it.
+pub fn edit_creative_mode_tab_contents(
+    host: &dyn Host,
+    event: &mut EditCreativeModeTabContentsEvent<'_>,
+) {
+    if event.tab.to_string() != SEARCH_TAB || !settings().tanks.display_all_fluids {
+        return;
+    }
+    let tank = Identifier::parse(TANK)
+        .ok()
+        .and_then(|id| host.item_key(&id));
+    let Some(empty) = tank.map(ItemStack::of) else {
+        return;
+    };
+    let mut anchor = empty.clone();
+    let fluids = host.registry_entries("minecraft:fluid").unwrap_or_default();
+    let fluids = fluids.iter().map(ToString::to_string);
+    for fluid in fluids.filter(|fluid| tank_item::listed(fluid)) {
+        let full = stored(&fluid, i64::from(tank::size()), tank::size());
+        let Some(stack) = with_contents(&empty, &full) else {
+            continue;
+        };
+        event.edits.push(CreativeTabEdit::InsertAfter {
+            anchor,
+            stack: stack.clone(),
+        });
+        anchor = stack;
     }
 }
 

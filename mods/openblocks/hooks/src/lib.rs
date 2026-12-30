@@ -160,6 +160,7 @@ impl mod_api::Hooks for OpenBlocks {
         sleep::sleeping_bag::register(r, ctx);
         sleep::sleeping_bag_render::register(r, ctx);
         sleep::sleeping_bag_return::register(r, ctx);
+        transport::elevator::register(r, ctx);
         transport::elevator_rotating::register(r, ctx);
         transport::elevator_teleport::register(r, ctx);
         transport::fan::register(r, ctx);
@@ -194,12 +195,55 @@ impl mod_api::Hooks for OpenBlocks {
         logging::write_down(host);
     }
 
+    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        simple::later::stopped();
+        gadgets::cursor::stopped();
+        gadgets::devnull::stopped();
+        xp::xp_orb_look::server_stopped();
+        xp::tank::server_stopped();
+        xp::xpdrain::server_stopped();
+    }
+
+    fn level_tick_post(&self, host: HostSide, event: &mut LevelTickPostEvent) {
+        if let HostSide::Server(host) = host {
+            simple::later::level_tick(host, event.level);
+            gadgets::devnull::level_tick(host, event.level);
+            xp::xp_orb_look::level_tick(host, event.level);
+            xp::tank::level_tick(host, event.level);
+        }
+    }
+
+    fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {
+        simple::ropeladder::block_drops(level, event);
+        Flow::Continue
+    }
+
+    fn player_tick_pre(&self, host: HostSide, event: &mut PlayerTickPreEvent) {
+        simple::ladder::player_tick_pre(&host);
+        gadgets::cursor::player_tick_pre(&host, event.player);
+        gadgets::pedometer::player_tick_pre(&host, event.player);
+        simple::ropeladder::player_tick_pre(host, event.player);
+    }
+
     fn entity_join_level(
         &self,
         host: &mut dyn ServerHost,
         event: &mut EntityJoinLevelEvent<'_>,
     ) -> Flow {
         base::blacklist::entity_join_level(host, event)
+    }
+
+    fn hears_projectile_impacts(&self, _: &dyn Host, event: &mut HearsProjectileImpactsEvent) {
+        event.hears |= redstone::target::hears();
+    }
+
+    fn projectile_impact(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut ProjectileImpactEvent<'_>,
+    ) -> Flow {
+        redstone::target::projectile_impact(host, event);
+        Flow::Continue
     }
 
     fn entity_interact(
@@ -217,6 +261,176 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut RegisterVillagerProfessionsEvent<'_>,
     ) {
         base::radio_villager::register_villager_professions(event);
+    }
+
+    fn movement_input(&self, host: &dyn ClientHost, event: &mut MovementInputEvent) {
+        transport::elevator_teleport::movement_input(host, event);
+    }
+
+    fn edit_creative_mode_tab_contents(
+        &self,
+        host: &dyn Host,
+        event: &mut EditCreativeModeTabContentsEvent<'_>,
+    ) {
+        xp::tank_item::edit_creative_mode_tab_contents(host, event);
+    }
+
+    fn block_highlight(&self, host: &dyn ClientHost, event: &mut BlockHighlightEvent) -> Flow {
+        decor::sky::block_highlight(host, event)
+    }
+
+    fn use_item_on_block(&self, host: HostSide, event: &mut UseItemOnBlockEvent<'_>) -> Flow {
+        decor::flag::use_item_on_block(&host, event)
+    }
+
+    fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
+        decor::flag::right_click_item(&host, event);
+        Flow::Continue
+    }
+
+    fn modify_default_components(
+        &self,
+        _: &dyn DataLoadContext,
+        event: &mut ModifyDefaultComponentsEvent<'_>,
+    ) {
+        transport::elevator::modify_default_components(event);
+        decor::flag::modify_default_components(event);
+    }
+
+    fn register_block_tint_sources(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterBlockTintSourcesEvent<'_>,
+    ) {
+        transport::elevator::register_block_tint_sources(event);
+    }
+
+    fn register_special_model_renderer(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterSpecialModelRendererEvent<'_>,
+    ) {
+        xp::tank_render::register_special_model_renderer(event);
+        gadgets::devnull_screen::register_special_model_renderer(event);
+    }
+
+    fn render_non_living_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut RenderNonLivingPreEvent<'_>,
+    ) -> Flow {
+        xp::xp_orb_look::render_non_living_pre(host, event)
+    }
+
+    fn consume_effect(&self, host: &mut dyn ServerHost, event: &mut ConsumeEffectEvent<'_>) {
+        gadgets::tasty_clay::consume_effect(host, event);
+    }
+
+    fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
+        gadgets::bricks::living_drops(host, event);
+        Flow::Continue
+    }
+
+    fn item_picked_up(&self, host: &mut dyn ServerHost, event: &mut ItemPickedUpEvent<'_>) {
+        gadgets::devnull::item_picked_up(host, event);
+    }
+
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
+        gadgets::brick_key::client_tick_post(host);
+        gadgets::cursor::client_tick_post(host);
+        gadgets::sound_events::client_tick_post(host);
+    }
+
+    fn screen_opening(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenOpeningEvent<'_>,
+    ) -> Option<ScreenOpening> {
+        gadgets::brick_key::screen_opening(host, event)
+    }
+
+    fn screen_key_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenKeyPressedPreEvent<'_>,
+    ) -> Flow {
+        gadgets::brick_key::screen_key_pressed_pre(host, event);
+        Flow::Continue
+    }
+
+    fn block_interaction_range(
+        &self,
+        _: &dyn LoopContext,
+        event: &mut BlockInteractionRangeEvent,
+    ) {
+        gadgets::cursor::block_interaction_range(event);
+    }
+
+    fn right_click_block(&self, host: HostSide, event: &mut RightClickBlockEvent<'_>) -> Flow {
+        gadgets::cursor::right_click_block(host, event);
+        Flow::Continue
+    }
+
+    fn register_render_pipelines(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterRenderPipelinesEvent<'_>,
+    ) {
+        gadgets::sound_events::register_render_pipelines(event);
+        decor::sky_draw::register_render_pipelines(event);
+    }
+
+    fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {
+        gadgets::sound_events::resources_loaded(host);
+        decor::sky_draw::resources_loaded(host);
+    }
+
+    fn client_resources_reloaded(
+        &self,
+        host: &mut dyn ClientHost,
+        _: &mut ClientResourcesReloadedEvent,
+    ) {
+        gadgets::sound_events::resources_loaded(host);
+        decor::sky_draw::resources_loaded(host);
+    }
+
+    fn play_sound(&self, _: &dyn LoopContext, event: &mut PlaySoundEvent<'_>) {
+        gadgets::sound_events::play_sound(event);
+    }
+
+    fn render_level_stage(&self, host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
+        gadgets::sound_events::render_level_stage(host, event);
+        decor::sky_draw::render_level_stage(event);
+    }
+
+    fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
+        gadgets::sonicglasses::loot_table_load(event);
+        decor::donation_station::loot_table_load(event);
+    }
+
+    fn client_player_clone(&self, _: &mut dyn ClientHost, _: &mut ClientPlayerCloneEvent) {
+        gadgets::pedometer_tracker::player_replaced();
+    }
+
+    fn client_player_logging_out(
+        &self,
+        _: &mut dyn ClientHost,
+        _: &mut ClientPlayerLoggingOutEvent,
+    ) {
+        gadgets::pedometer_tracker::player_replaced();
+        gadgets::sound_events::left_the_world();
+    }
+
+    fn register_item_models(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterItemModelsEvent<'_>,
+    ) {
+        gadgets::pedometer::register_item_models(event);
+    }
+
+    fn item_model_update(&self, host: &dyn ClientHost, event: &mut ItemModelUpdateEvent<'_>) {
+        gadgets::pedometer::item_model_update(host, event);
     }
 
     fn register_configs(&self, _: HostSide, event: &mut RegisterConfigsEvent<'_>) {

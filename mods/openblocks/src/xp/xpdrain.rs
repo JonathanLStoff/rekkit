@@ -16,13 +16,6 @@ pub fn sounds_at(time: i64) -> bool {
     time.rem_euclid(SOUND) == 0
 }
 
-/// The side it turns to a player who places it and looks along `yaw`. Exactly between two sides it
-/// is the one clockwise, as `BlockUtils.get2dOrientation` rounds.
-pub fn placed_facing(yaw: f32) -> &'static str {
-    let quarter = (yaw / 90.0 + 0.5).floor() as i32;
-    ["north", "east", "south", "west"][quarter.rem_euclid(4) as usize]
-}
-
 /// What a place under the drain is to its search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Below {
@@ -112,13 +105,6 @@ mod tests {
     fn looks_every_hundred_ticks() {
         assert!(searches_at(0) && searches_at(300) && !searches_at(301));
         assert_eq!((0..100).filter(|&t| sounds_at(t)).count(), 25);
-    }
-
-    #[test]
-    fn faces_who_places_it() {
-        let faces = [0.0, 90.0, 180.0, -180.0, -90.0].map(placed_facing);
-        assert_eq!(faces, ["north", "east", "south", "south", "west"]);
-        assert_eq!([-45.0, 45.0].map(placed_facing), ["north", "east"]);
     }
 
     #[test]
