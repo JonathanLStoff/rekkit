@@ -1,0 +1,94 @@
+{
+  "id": "pencil_glasses",
+  "java": "ItemImaginationGlasses (Type PENCIL, the base class, not ItemCrayonGlasses): ctor super(ArmorMaterial.GOLD, renderIndex 1, armour type 0 = helmet) (ItemImaginationGlasses.java:33); stack size 1 and durability 77 (GOLD factor 7 x helmet base 11, vanilla ArmorMaterial, not in the OpenBlocks Java); GOLD helmet armour 2 and toughness 0 (vanilla); creative tab OpenBlocks (:35); icon openblocks:glasses_pencil; getRenderPasses 1 (:61-63); name item.openblocks.glasses.pencil.name = 'Pencil Glasses'; visibility Type.PENCIL.checkBlock (:107-108) = te.isPencil() ^ te.isInverted(); isPencil = no Color tag (TileEntityImaginary.java:94-96)",
+  "sprite": "openblocks/textures/items/glasses_pencil.png",
+  "max_stack": 1,
+  "durability": 77,
+  "armor": 2,
+  "toughness": 0,
+  "armor_slot": "head",
+  "worn": {"minecraft:armor": 2},
+  "use": "No right-click action; worn in the helmet slot (GOLD helmet, armour 2). The worn look is openblocks/textures/models/glasses_pencil.png (getArmorTexture returns the Type's textureName; no overlay). The helmet shows a pencil that is not inverted and an inverted crayon, and hides an inverted pencil and a plain crayon, by imaginary_visibility_rule. The Color tag is never read by this item. Sound: none.",
+  "scenarios": [
+    {
+      "name": "pencil glasses in the helmet: armour 2 over bare (GOLD helmet)",
+      "level": 1,
+      "covers": [
+        "registered, armour in the helmet slot (GOLD material), creative tab OpenBlocks, icon glasses_pencil"
+      ],
+      "steps": [
+        {"attribute": "minecraft:armor", "target": "@s", "save": "bare"},
+        {"equip": "openblocks:pencil_glasses", "slot": "head"}, {"wait": 5},
+        {"attribute": "minecraft:armor", "target": "@s", "save": "worn"},
+        {"expect_value": "$worn == $bare + 2"}
+      ]
+    },
+    {
+      "name": "pencil glasses worn: the head from behind differs from the bare head",
+      "level": 3,
+      "covers": [
+        "worn look: equipment texture models/glasses_pencil.png"
+      ],
+      "steps": [
+        {"key": "f5"}, {"wait": 5}, {"photo": "bare"},
+        {"equip": "openblocks:pencil_glasses", "slot": "head"}, {"wait": 5},
+        {"photo": "worn"},
+        {"expect_photo": {"name": "worn", "diff_from": "bare", "min_changed": 20}},
+        {"key": "f5"}, {"key": "f5"}
+      ]
+    },
+    {
+      "name": "pencil glasses show a plain pencil and an inverted crayon, and hide an inverted pencil and a plain crayon",
+      "level": 3,
+      "for": ["pencil_glasses", "imaginary"],
+      "covers": [
+        "helmet shows pencils (not inverted) and inverted crayons; the rule in imaginary_visibility_rule"
+      ],
+      "steps": [
+        {"equip": "openblocks:pencil_glasses", "slot": "head"},
+        {"setblock": [0, 0, 0, "openblocks:imaginary[shape=block,facing=north]"]},
+        {"setblock": [1, 0, 0, "openblocks:imaginary[shape=block,facing=north]"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {IsInverted:1b}"], "at": [1, 0, 0]},
+        {"setblock": [2, 0, 0, "openblocks:imaginary[shape=block,facing=north]"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {Color:11743532,IsInverted:1b}"], "at": [2, 0, 0]},
+        {"setblock": [0, 0, 1, "openblocks:imaginary[shape=block,facing=north]"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {Color:11743532}"], "at": [0, 0, 1]},
+        {"wait": 10},
+        {"expect_block": [0, 0, 0, "view[^a-z]+normal"]},
+        {"expect_block": [1, 0, 0, "view[^a-z]+solid_only"]},
+        {"expect_block": [2, 0, 0, "view[^a-z]+normal"]},
+        {"expect_block": [0, 0, 1, "view[^a-z]+ghost"]}
+      ]
+    },
+    {
+      "name": "a pencil and paper, shapeless, make pencil glasses; the pencil is left with 9 uses",
+      "level": 4,
+      "covers": [
+        "recipe: a pencil (any uses) and paper, shapeless (pencil_glasses_recipe)"
+      ],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with openblocks:imaginary[custom_data={Uses:10}] 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:pencil_glasses", "==1"]},
+        {"ctl": ["command", "data get block {x} {y} {z} Items"], "at": [0, 1, 0], "expect": "Uses[^0-9]+9\\b"}
+      ]
+    },
+    {
+      "name": "a survival player hit for 4 by a mob: the worn pencil glasses lose 1 durability of 77 (armour takes damage / 4)",
+      "level": 2,
+      "covers": [
+        "registered, armour in the helmet slot (GOLD material), creative tab OpenBlocks, icon glasses_pencil"
+      ],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"equip": "openblocks:pencil_glasses", "slot": "head"}, {"wait": 5},
+        {"damage": 4, "type": "minecraft:mob_attack"}, {"wait": 5},
+        {"ctl": ["command", "data get entity @s equipment.head"], "expect": "damage[^0-9]+1\\b"},
+        {"command": "gamemode creative"}
+      ]
+    }
+  ]
+}
