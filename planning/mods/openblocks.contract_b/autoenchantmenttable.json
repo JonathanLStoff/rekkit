@@ -2,7 +2,14 @@
   "id": "autoenchantmenttable",
   "name": "Auto Enchantment Table",
   "java": "BlockAutoEnchantmentTable (extends OpenBlock; TileEntityAutoEnchantmentTable; GuiAutoEnchantmentTable 176x175; ContainerAutoEnchantmentTable). Not opaque (isOpaqueCube, func_149662_c, returns false); no solid side (func_149747_d returns false, no name in names.md); render mode BOTH: the block model plus the enchanting book drawn by the tile entity renderer. Shape: setBlockBounds (0,0,0)-(1,0.75,1). Client particles: enchantmenttable from the table top (y + 2) toward bookshelves in the 5x5 ring. No facing: no onBlockPlacedBy, the block stores no direction. Tank capacity LiquidXpUtils.getLiquidForLevel(30) = 20 (Config.xpToLiquidRatio) x 825 XP = 16500 mB.",
-  "shape": [0, 0, 0, 16, 12, 16],
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    12,
+    16
+  ],
   "facing": "none",
   "faces": {
     "top": "openblocks/textures/blocks/autoenchantmenttable_top.png",
@@ -10,11 +17,35 @@
     "side": "openblocks/textures/blocks/autoenchantmenttable.png"
   },
   "gui": {
-    "size": [176, 175],
+    "size": [
+      176,
+      175
+    ],
     "title": "Auto Enchantment Table",
-    "slots": [[18, 40], [100, 40]],
+    "slots": [
+      [
+        18,
+        40
+      ],
+      [
+        100,
+        40
+      ]
+    ],
     "gauges": [
-      {"at": [140, 30], "size": [17, 37], "grow": "up", "shows": "fluid", "full": 16500}
+      {
+        "at": [
+          140,
+          30
+        ],
+        "size": [
+          17,
+          37
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 16500
+      }
     ]
   },
   "energy": null,
@@ -33,89 +64,412 @@
     {
       "name": "input from the chest on its input side with the input flag: the pickaxe moves in",
       "level": 3,
-      "covers": ["three side sets (input, output, XP) and three auto flags with GUI tabs"],
+      "covers": [
+        "three side sets (input, output, XP) and three auto flags with GUI tabs"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "openblocks:autoenchantmenttable"]},
-        {"setblock": [1, 0, 0, "minecraft:chest[facing=north]"]},
-        {"insert": [1, 0, 0, "minecraft:iron_pickaxe", 1]},
-        {"ctl": ["command", "data merge block {x} {y} {z} {inputSides:32b,automaticSlots:1b}"], "at": [0, 0, 0]},
-        {"wait": 40},
-        {"expect_container": [0, 0, 0, "minecraft:iron_pickaxe", "==1"]},
-        {"expect_container": [1, 0, 0, "minecraft:iron_pickaxe", "==0"]}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputSides:32b,automaticSlots:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==0"
+          ]
+        }
       ]
     },
     {
       "name": "no side and no flag set: a chest beside the table keeps its pickaxe",
       "level": 3,
-      "covers": ["three side sets (input, output, XP) and three auto flags with GUI tabs"],
+      "covers": [
+        "three side sets (input, output, XP) and three auto flags with GUI tabs"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "openblocks:autoenchantmenttable"]},
-        {"setblock": [-1, 0, 0, "minecraft:chest[facing=north]"]},
-        {"insert": [-1, 0, 0, "minecraft:iron_pickaxe", 1]},
-        {"wait": 40},
-        {"expect_container": [-1, 0, 0, "minecraft:iron_pickaxe", "==1"]},
-        {"expect_container": [0, 0, 0, "minecraft:iron_pickaxe", "==0"]}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_pickaxe",
+            "==0"
+          ]
+        }
       ]
     },
     {
       "name": "XP side with its flag fills 80 mB a tick, then the whole tank beside it",
       "level": 4,
-      "covers": ["fills its tank from neighbours on the XP faces, 80 mB per tick"],
+      "covers": [
+        "fills its tank from neighbours on the XP faces, 80 mB per tick"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "openblocks:autoenchantmenttable"]},
-        {"setblock": [1, 0, 0, "openblocks:tank"]},
-        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:4000}}"], "at": [1, 0, 0]},
-        {"ctl": ["command", "data merge block {x} {y} {z} {xpSides:32b,automaticSlots:4b}"], "at": [0, 0, 0]},
-        {"wait": 10},
-        {"expect_data": [0, 0, 0, "Amount\\W+(6[4-9]\\d|[7-8]\\d\\d|9[0-6]\\d)\\b"]},
-        {"wait": 100},
-        {"expect_data": [0, 0, 0, "Amount\\W+4000\\b"]}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:4000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpSides:32b,automaticSlots:4b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+(6[4-9]\\d|[7-8]\\d\\d|9[0-6]\\d)\\b"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+4000(?![0-9])"
+          ]
+        }
       ]
     },
     {
       "name": "XP side without the XP flag leaves the tank beside it alone",
       "level": 3,
-      "covers": ["three side sets (input, output, XP) and three auto flags with GUI tabs"],
+      "covers": [
+        "three side sets (input, output, XP) and three auto flags with GUI tabs"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "openblocks:autoenchantmenttable"]},
-        {"setblock": [1, 0, 0, "openblocks:tank"]},
-        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:4000}}"], "at": [1, 0, 0]},
-        {"ctl": ["command", "data merge block {x} {y} {z} {xpSides:32b,automaticSlots:3b}"], "at": [0, 0, 0]},
-        {"wait": 60},
-        {"expect_data": [1, 0, 0, "Amount\\W+4000\\b"]}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:4000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpSides:32b,automaticSlots:3b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount\\W+4000(?![0-9])"
+          ]
+        }
       ]
     },
     {
       "name": "inventory kept across a chunk reload",
       "level": 5,
-      "covers": ["saves the 2-slot inventory; tank, sides, flags and target level must be saved too"],
+      "covers": [
+        "saves the 2-slot inventory; tank, sides, flags and target level must be saved too"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "openblocks:autoenchantmenttable"]},
-        {"hold": "minecraft:iron_pickaxe"},
-        {"interact": [0, 0, 0], "keep": true}, {"wait": 5},
-        {"click_slot": 0}, {"click_slot": 300}, {"wait": 5},
-        {"ctl": ["close"]}, {"wait": 5},
-        {"reload_chunk": true}, {"wait": 10},
-        {"interact": [0, 0, 0], "keep": true}, {"wait": 5},
-        {"ctl": ["screen"], "expect": "\"screen\"\\W+(container|station|mod|book)\\b"},
-        {"expect_slot": [300, "iron_pickaxe", "==1"]}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "expect_slot": [
+            300,
+            "iron_pickaxe",
+            "==1"
+          ]
+        }
       ]
     },
     {
       "name": "tank, sides, flags and target level kept across a chunk reload",
       "level": 5,
-      "covers": ["saves the 2-slot inventory; tank, sides, flags and target level must be saved too"],
+      "covers": [
+        "saves the 2-slot inventory; tank, sides, flags and target level must be saved too"
+      ],
       "steps": [
-        {"setblock": [0, 0, 0, "openblocks:autoenchantmenttable"]},
-        {"ctl": ["command", "data merge block {x} {y} {z} {targetLevel:7,inputSides:32b,outputSides:16b,xpSides:8b,automaticSlots:7b,tank:{FluidName:\"xpjuice\",Amount:1234}}"], "at": [0, 0, 0]},
-        {"wait": 5},
-        {"reload_chunk": true}, {"wait": 10},
-        {"expect_data": [0, 0, 0, "targetLevel\\W+7\\b"]},
-        {"expect_data": [0, 0, 0, "inputSides\\W+32\\b"]},
-        {"expect_data": [0, 0, 0, "outputSides\\W+16\\b"]},
-        {"expect_data": [0, 0, 0, "xpSides\\W+8\\b"]},
-        {"expect_data": [0, 0, 0, "automaticSlots\\W+7\\b"]},
-        {"expect_data": [0, 0, 0, "Amount\\W+1234\\b"]}
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {targetLevel:7,inputSides:32b,outputSides:16b,xpSides:8b,automaticSlots:7b,tank:{FluidName:\"xpjuice\",Amount:1234}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "targetLevel\\W+7(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "inputSides\\W+32(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "outputSides\\W+16(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "xpSides\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "automaticSlots\\W+7(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1234(?![0-9])"
+          ]
+        }
       ]
     }
   ]

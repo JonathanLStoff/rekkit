@@ -1,109 +1,754 @@
 {
-  "blocks": [{
-    "id": "elevator_rotating", "name": "Rotating Elevator", "java": "BlockElevatorRotating; the colour lives in TileEntityElevatorRotating (SyncableEnum ColorMeta, default BLACK), set on placement from the stack's damage, by a dye click and by recolourBlock; the harvest and pick block give one item of this block with the colour as damage, normal drops suppressed",
-    "shape": "full",
-    "facing": "horizontal",
-    "faces": {"top": "openblocks/textures/blocks/elevator_rot.png", "side": "openblocks/textures/blocks/elevator.png"},
-    "gui": null,
-    "energy": null
-  }],
+  "blocks": [
+    {
+      "id": "elevator_rotating",
+      "name": "Rotating Elevator",
+      "java": "BlockElevatorRotating; the colour lives in TileEntityElevatorRotating (SyncableEnum ColorMeta, default BLACK), set on placement from the stack's damage, by a dye click and by recolourBlock; the harvest and pick block give one item of this block with the colour as damage, normal drops suppressed",
+      "shape": "full",
+      "facing": "horizontal",
+      "faces": {
+        "top": "openblocks/textures/blocks/elevator_rot.png",
+        "side": "openblocks/textures/blocks/elevator.png"
+      },
+      "gui": null,
+      "energy": null
+    }
+  ],
   "scenarios": [
-    {"name": "a placed rotating elevator takes the colour of its stack and holds it in its tile entity", "level": 1, "covers": [
-      "registered as elevator_rotating, block item ItemElevator, tile entity holds the colour"], "steps": [
-      {"setblock": [0, 0, 0, "minecraft:stone"]},
-      {"hold": "openblocks:elevator_rotating[damage=14]"},
-      {"use": "openblocks:elevator_rotating[damage=14]", "on": [0, 0, 0]}, {"wait": 5},
-      {"expect_block": [0, 0, -1, "[^a-z_]elevator_rotating[^a-z_]"]},
-      {"expect_data": [0, 0, -1, "[Cc]olou?r\\W+[Rr][Ee][Dd]\\b"]}
-    ]},
-    {"name": "the top face is a different texture from the plain elevator", "level": 1, "covers": [
-      "rotation mode FOUR_DIRECTIONS; top face texture openblocks:elevator_rot, other faces elevator"], "steps": [
-      {"setblock": [0, 0, 0, "openblocks:elevator[color=black]"]}, {"wait": 5},
-      {"tp": [0, 2, 0]}, {"look": [0, 90]}, {"wait": 20},
-      {"photo": "plain_top"},
-      {"setblock": [0, 0, 0, "openblocks:elevator_rotating[facing=south]"]}, {"wait": 20},
-      {"photo": "rotating_top"},
-      {"expect_photo": {"name": "rotating_top", "diff_from": "plain_top", "min_changed": 20}}
-    ]},
-    {"name": "a broken rotating elevator drops one item with its colour as damage", "level": 3, "covers": [
-      "harvest and pick block give the item with the colour as damage; normal drops suppressed"], "steps": [
-      {"setblock": [0, 0, 0, "openblocks:elevator_rotating[facing=south]"]},
-      {"use": "minecraft:red_dye", "on": [0, 0, 0]}, {"wait": 5},
-      {"ctl": ["command", "setblock {x} {y} {z} minecraft:air destroy"], "at": [0, 0, 0]}, {"wait": 20},
-      {"expect_entity": ["minecraft:item", "==1"], "radius": 3},
-      {"ctl": ["command", "data get entity @e[type=item,distance=..3,limit=1]"], "expect": "elevator_rotating.*damage[^0-9]+14\\b"}
-    ]},
-    {"name": "a teleport turns the player to the back of a rotating elevator facing north: yaw 180", "level": 3, "covers": [
-      "getRotation is the block's north-facing direction (NORTH, SOUTH, EAST, WEST); a teleport turns the player to it"], "steps": [
-      {"setblock": [0, 0, 0, "openblocks:elevator"]},
-      {"setblock": [0, 4, 0, "openblocks:elevator_rotating[facing=north]"]},
-      {"use": "minecraft:white_dye", "on": [0, 4, 0]}, {"wait": 5},
-      {"expect_block": [0, 4, 0, "facing[^a-z]+north"]},
-      {"tp": [0, 1, 0]}, {"look": [45, 30]}, {"wait": 5},
-      {"key": "space", "action": "down"}, {"wait": 3}, {"key": "space", "action": "up"}, {"wait": 40},
-      {"ctl": ["command", "data get entity @s Pos"], "expect": "5\\.[01]\\d*d"},
-      {"ctl": ["command", "data get entity @s Rotation"], "expect": "\\[180\\.0*f"}
-    ]},
-    {"name": "a teleport turns the player to the front of a rotating elevator facing south: yaw 0", "level": 3, "covers": [
-      "getRotation is the block's north-facing direction (NORTH, SOUTH, EAST, WEST); a teleport turns the player to it"], "steps": [
-      {"setblock": [0, 0, 0, "openblocks:elevator"]},
-      {"setblock": [0, 4, 0, "openblocks:elevator_rotating[facing=south]"]},
-      {"use": "minecraft:white_dye", "on": [0, 4, 0]}, {"wait": 5},
-      {"expect_block": [0, 4, 0, "facing[^a-z]+south"]},
-      {"tp": [0, 1, 0]}, {"look": [45, 30]}, {"wait": 5},
-      {"key": "space", "action": "down"}, {"wait": 3}, {"key": "space", "action": "up"}, {"wait": 40},
-      {"ctl": ["command", "data get entity @s Pos"], "expect": "5\\.[01]\\d*d"},
-      {"ctl": ["command", "data get entity @s Rotation"], "expect": "\\[0\\.0*f"}
-    ]},
-    {"name": "colour and facing survive a chunk reload", "level": 5, "covers": [
-      "colour and facing survive save and reload (tile entity and metadata)"], "steps": [
-      {"setblock": [0, 0, 0, "openblocks:elevator[color=red]"]},
-      {"setblock": [0, 4, 0, "openblocks:elevator_rotating[facing=north]"]},
-      {"use": "minecraft:red_dye", "on": [0, 4, 0]}, {"wait": 5},
-      {"reload_chunk": true}, {"wait": 10},
-      {"expect_data": [0, 4, 0, "[Cc]olou?r\\W+[Rr][Ee][Dd]\\b"]},
-      {"expect_block": [0, 4, 0, "facing[^a-z]+north"]},
-      {"tp": [0, 1, 0]}, {"look": [45, 30]}, {"wait": 5},
-      {"key": "space", "action": "down"}, {"wait": 3}, {"key": "space", "action": "up"}, {"wait": 40},
-      {"ctl": ["command", "data get entity @s Pos"], "expect": "5\\.[01]\\d*d"},
-      {"ctl": ["command", "data get entity @s Rotation"], "expect": "\\[180\\.0*f"}
-    ]},
-    {"name": "a dye right click sets the colour, other stacks do nothing", "level": 3, "covers": [
-      "right click with a dye stack sets the colour and syncs on the server; other stacks do nothing"], "steps": [
-      {"setblock": [0, 0, 0, "openblocks:elevator_rotating[facing=south]"]},
-      {"use": "minecraft:red_dye", "on": [0, 0, 0]}, {"wait": 5},
-      {"expect_data": [0, 0, 0, "[Cc]olou?r\\W+[Rr][Ee][Dd]\\b"]},
-      {"hold": "minecraft:stone"},
-      {"use": "minecraft:stone", "on": [0, 0, 0]}, {"wait": 5},
-      {"expect_data": [0, 0, 0, "[Cc]olou?r\\W+[Rr][Ee][Dd]\\b"]}
-    ]},
-    {"name": "the shaped recipe of wool, iron ingots and an ender pearl gives the rotating elevator (metadata 0)", "level": 3, "covers": [
-      "recipes: shaped wool/iron ingot/ender pearl; shapeless white elevator plus 2 iron ingots gives a white rotating elevator (metadata 0)"], "steps": [
-      {"setblock": [0, 0, 0, "minecraft:chest"]},
-      {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:white_wool 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:white_wool 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:white_wool 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:ender_pearl 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:white_wool 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:white_wool 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.8 with minecraft:white_wool 1"], "at": [0, 1, 0]},
-      {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
-      {"expect_container": [0, 0, 0, "openblocks:elevator_rotating[damage=0]", "==1"]},
-      {"ctl": ["command", "data get block 0 0 0 Items"], "expect": "elevator_rotating[^}]*damage\\W+0\\b"}
-    ]},
-    {"name": "the shapeless recipe of a white elevator and 2 iron ingots gives a white rotating elevator (metadata 0)", "level": 3, "covers": [
-      "recipes: shaped wool/iron ingot/ender pearl; shapeless white elevator plus 2 iron ingots gives a white rotating elevator (metadata 0)"], "steps": [
-      {"setblock": [0, 0, 0, "minecraft:chest"]},
-      {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.0 with openblocks:elevator[damage=0] 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
-      {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
-      {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
-      {"expect_container": [0, 0, 0, "openblocks:elevator_rotating[damage=0]", "==1"]},
-      {"ctl": ["command", "data get block 0 0 0 Items"], "expect": "elevator_rotating[^}]*damage\\W+0\\b"}
-    ]}
+    {
+      "name": "a placed rotating elevator takes the colour of its stack and holds it in its tile entity",
+      "level": 1,
+      "covers": [
+        "registered as elevator_rotating, block item ItemElevator, tile entity holds the colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:elevator_rotating[damage=14]"
+        },
+        {
+          "use": "openblocks:elevator_rotating[damage=14]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "[^a-z_]elevator_rotating[^a-z_]"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "[Cc]olou?r\\W+[Rr][Ee][Dd]\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the top face is a different texture from the plain elevator",
+      "level": 1,
+      "covers": [
+        "rotation mode FOUR_DIRECTIONS; top face texture openblocks:elevator_rot, other faces elevator"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator[color=black]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "plain_top"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator_rotating[facing=south]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "rotating_top"
+        },
+        {
+          "expect_photo": {
+            "name": "rotating_top",
+            "diff_from": "plain_top",
+            "min_changed": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "a broken rotating elevator drops one item with its colour as damage",
+      "level": 3,
+      "covers": [
+        "harvest and pick block give the item with the colour as damage; normal drops suppressed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator_rotating[facing=south]"
+          ]
+        },
+        {
+          "use": "minecraft:red_dye",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,distance=..3,limit=1]"
+          ],
+          "expect": "elevator_rotating.*damage[^0-9]+14(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a teleport turns the player to the back of a rotating elevator facing north: yaw 180",
+      "level": 3,
+      "covers": [
+        "getRotation is the block's north-facing direction (NORTH, SOUTH, EAST, WEST); a teleport turns the player to it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:elevator_rotating[facing=north]"
+          ]
+        },
+        {
+          "use": "minecraft:white_dye",
+          "on": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            4,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "look": [
+            45,
+            30
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "5\\.[01]\\d*d"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Rotation"
+          ],
+          "expect": "\\[180\\.0*f"
+        }
+      ]
+    },
+    {
+      "name": "a teleport turns the player to the front of a rotating elevator facing south: yaw 0",
+      "level": 3,
+      "covers": [
+        "getRotation is the block's north-facing direction (NORTH, SOUTH, EAST, WEST); a teleport turns the player to it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:elevator_rotating[facing=south]"
+          ]
+        },
+        {
+          "use": "minecraft:white_dye",
+          "on": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            4,
+            0,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "look": [
+            45,
+            30
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "5\\.[01]\\d*d"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Rotation"
+          ],
+          "expect": "\\[0\\.0*f"
+        }
+      ]
+    },
+    {
+      "name": "colour and facing survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "colour and facing survive save and reload (tile entity and metadata)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator[color=red]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:elevator_rotating[facing=north]"
+          ]
+        },
+        {
+          "use": "minecraft:red_dye",
+          "on": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            4,
+            0,
+            "[Cc]olou?r\\W+[Rr][Ee][Dd]\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            4,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "look": [
+            45,
+            30
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "5\\.[01]\\d*d"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Rotation"
+          ],
+          "expect": "\\[180\\.0*f"
+        }
+      ]
+    },
+    {
+      "name": "a dye right click sets the colour, other stacks do nothing",
+      "level": 3,
+      "covers": [
+        "right click with a dye stack sets the colour and syncs on the server; other stacks do nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator_rotating[facing=south]"
+          ]
+        },
+        {
+          "use": "minecraft:red_dye",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Cc]olou?r\\W+[Rr][Ee][Dd]\\b"
+          ]
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "use": "minecraft:stone",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Cc]olou?r\\W+[Rr][Ee][Dd]\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the shaped recipe of wool, iron ingots and an ender pearl gives the rotating elevator (metadata 0)",
+      "level": 3,
+      "covers": [
+        "recipes: shaped wool/iron ingot/ender pearl; shapeless white elevator plus 2 iron ingots gives a white rotating elevator (metadata 0)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:ender_pearl 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:elevator_rotating[damage=0]",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block 0 0 0 Items"
+          ],
+          "expect": "elevator_rotating[^}]*damage\\W+0(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "the shapeless recipe of a white elevator and 2 iron ingots gives a white rotating elevator (metadata 0)",
+      "level": 3,
+      "covers": [
+        "recipes: shaped wool/iron ingot/ender pearl; shapeless white elevator plus 2 iron ingots gives a white rotating elevator (metadata 0)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:elevator[damage=0] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:elevator_rotating[damage=0]",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block 0 0 0 Items"
+          ],
+          "expect": "elevator_rotating[^}]*damage\\W+0(?![0-9])"
+        }
+      ]
+    }
   ]
 }

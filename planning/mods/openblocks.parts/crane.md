@@ -41,7 +41,7 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 
 - Class `ItemCraneControl` (extends `Item`). Registry name `crane_control` (`OpenBlocks.java` 570, unlocalized `crane_control`, texture sprite `manipulator_idle`). Creative tab `tabOpenBlocks`. Max stack 1 (`setMaxStackSize(1)`, `func_77625_d(1)`).
 - Recipe (`Config.java` 690-696): shaped, rows `ili` / `grg` / `iri`: i = `c:ingots/iron`, g = `c:nuggets/gold`, l = `c:dusts/glowstone`, r = `c:dusts/redstone`. Result 1.
-- Harvest: `canHarvestBlock` returns false (`func_150897_b`): the control breaks nothing.
+- Harvest: `canHarvestBlock` returns false (`func_150897_b`): a block that needs a tool, such as stone, breaks as slowly as by hand and drops nothing.
 - Icon sprites (client only, `func_94581_a`): `openblocks:manipulator_down`, `openblocks:manipulator_up` (the extending state while held), `openblocks:manipulator_locked` (carrying), `openblocks:manipulator_detected` (something under the magnet). The base icon is `manipulator_idle`.
 - Icon choice (`getIcon`, client, only when the holder wears the backpack and has crane data): while the control is the held item: `manipulator_down` when extending, `manipulator_up` when retracting; otherwise `manipulator_locked` when the magnet carries something, else `manipulator_detected` when the magnet is above a target (see `isAboveTarget`), else the base icon.
 
