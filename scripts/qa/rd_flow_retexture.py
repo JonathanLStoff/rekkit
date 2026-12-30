@@ -373,7 +373,7 @@ def mark_asset_map_rdflow(mod_id: str, updated_rels: set[str]) -> None:
             pass
 
 
-def format_output(gen_im, orig_size: tuple[int, int], target_square: int, has_mcmeta: bool, pipe, caption: str, transparent: bool, palette, seed: int, steps: int, guidance: float):
+def format_output(gen_im, orig_size: tuple[int, int], target_square: int, has_mcmeta: bool, extra_frames=None):
     from PIL import Image
     ow, oh = orig_size
     if ow == oh and not has_mcmeta:
@@ -386,13 +386,9 @@ def format_output(gen_im, orig_size: tuple[int, int], target_square: int, has_mc
         frames = oh // ow
         fw = target_square
         strip = Image.new("RGBA", (fw, fw * frames), (0, 0, 0, 0))
-        # Generate up to 4 unique frames and cycle for smooth animation
-        n_gen = min(frames, 4)
-        extra = [gen_im]
-        if n_gen > 1:
-            extra.extend(pipe(caption, n=n_gen - 1, seed=seed + 1, transparent=transparent, palette=palette, steps=steps, guidance=guidance))
+        pool = [gen_im, *(extra_frames or [])]
         for i in range(frames):
-            f_im = extra[i % len(extra)]
+            f_im = pool[i % len(pool)]
             if fw != 64:
                 f_im = f_im.resize((fw, fw), Image.NEAREST)
             strip.paste(f_im, (0, i * fw))
@@ -401,7 +397,6 @@ def format_output(gen_im, orig_size: tuple[int, int], target_square: int, has_mc
     # Non-square entity/model/GUI UV atlas: preserve exact original aspect ratio & dimensions cleanly
     if ow != oh:
         canvas = Image.new("RGBA", (ow, oh), (0, 0, 0, 0))
-        # Tile/fit generated 64x64 motif cleanly into exact UV dimensions
         tile_h = oh
         tile_w = min(ow, oh)
         tile = gen_im.resize((tile_w, tile_h), Image.NEAREST)
@@ -410,6 +405,96 @@ def format_output(gen_im, orig_size: tuple[int, int], target_square: int, has_mc
         return canvas
 
     return gen_im.resize((target_square, target_square), Image.NEAREST)
+
+
+def _load_flow_model(device: str, dtype):
+    import torch
+    from safetensors.torch import load_file
+    from rdflow.pipeline import _files, _config
+    from rdflow.model import PixelFlowModel
+
+    weights_file, config_file = _files(None, None)
+    model = PixelFlowModel(_config(config_file))
+    state = load_file(weights_file)
+    model.load_state_dict({k: v.to(dtype) for k, v in state.items()})
+    return model.to(device, dtype).eval().requires_grad_(False)
+
+
+def run_two_phase_chunk(jobs: list[dict], palette, steps: int, guidance: float, target_square: int, text_dev: str, model_dev: str, draw_batch: int = 4) -> list:
+    """Phase 1: encode captions on GPU (or CPU fallback), free text encoder. Phase 2: draw on GPU in batches."""
+    import gc
+    import numpy as np
+    import torch
+    from PIL import Image
+    from rdflow.text import TextEncoder, threads_hint
+    from rdflow.flow import sample
+    from rdflow.palette import decode
+
+    threads_hint()
+    dtype = torch.bfloat16 if model_dev == "cuda" and torch.cuda.is_bf16_supported() else torch.float32
+
+    # Phase 1: Encode all captions in this chunk
+    t0 = time.perf_counter()
+    try:
+        encoder = TextEncoder(text_dev)
+    except RuntimeError as exc:
+        if text_dev == "cuda" and "out of memory" in str(exc).lower():
+            print("[rdflow] TextEncoder OOM on CUDA; falling back to CPU for this chunk", flush=True)
+            torch.cuda.empty_cache()
+            encoder = TextEncoder("cpu")
+        else:
+            raise
+
+    encoded: list[tuple[torch.Tensor, torch.Tensor]] = []
+    with torch.no_grad():
+        enc_bs = 4 if encoder.device.type == "cuda" else 1
+        for i in range(0, len(jobs), enc_bs):
+            batch_caps = [j["caption"] for j in jobs[i:i + enc_bs]]
+            try:
+                feats, mask = encoder(batch_caps)
+            except RuntimeError as exc:
+                if encoder.device.type == "cuda" and "out of memory" in str(exc).lower():
+                    torch.cuda.empty_cache()
+                    feats_list, mask_list = [], []
+                    for c in batch_caps:
+                        f1, m1 = encoder([c])
+                        encoded.append((f1.cpu(), m1.cpu()))
+                    continue
+                raise
+            for b in range(len(batch_caps)):
+                encoded.append((feats[b:b + 1].cpu(), mask[b:b + 1].cpu()))
+    t_enc = time.perf_counter() - t0
+    del encoder
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+    # Phase 2: Load compact 271M drawing model on GPU and render all jobs
+    t1 = time.perf_counter()
+    model = _load_flow_model(model_dev, dtype)
+    results = []
+    with torch.no_grad():
+        for j, (feats, mask) in zip(jobs, encoded):
+            n = j["n_frames"]
+            seeds = [j["seed"] + k for k in range(n)]
+            f_dev = feats.to(model_dev, dtype).expand(n, -1, -1)
+            m_dev = mask.to(model_dev).expand(n, -1)
+            noise = torch.stack([torch.randn((64, 64, 4), generator=torch.Generator().manual_seed(s)) for s in seeds]).to(model_dev)
+            bg = torch.full((n,), 2 if j["transparent"] else 1, dtype=torch.long, device=model_dev)
+            lock = [palette] * n if (palette is not None and len(palette)) else None
+            with torch.autocast(device_type=model_dev, dtype=dtype, enabled=(model_dev == "cuda" and dtype == torch.bfloat16)):
+                out = sample(model, f_dev, m_dev, noise, bg, steps=steps, guidance=guidance, lock_palette=lock)
+            pal = out["pal"].cpu().numpy().astype(np.uint8)
+            tok = out["tokens"].cpu().numpy()
+            imgs = [Image.fromarray(decode(pal[k], tok[k]), "RGBA") for k in range(n)]
+            results.append((j, imgs))
+    t_draw = time.perf_counter() - t1
+    del model
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    print(f"  [chunk {len(jobs)} sprites] encode={t_enc:.1f}s draw={t_draw:.1f}s ({(t_enc + t_draw)/max(1,len(jobs)):.2f}s/sprite)", flush=True)
+    return results
 
 
 def main() -> int:
@@ -422,6 +507,8 @@ def main() -> int:
     ap.add_argument("--size", type=int, default=64, choices=(16, 32, 64), help="Square texture resolution (default: 64)")
     ap.add_argument("--steps", type=int, default=16, help="RD Flow 64 sampling steps (default: 16)")
     ap.add_argument("--guidance", type=float, default=3.8, help="CFG guidance (default: 3.8)")
+    ap.add_argument("--chunk-size", type=int, default=128, help="Captions per 2-phase CUDA chunk (default: 128)")
+    ap.add_argument("--text-device", default="auto", choices=("auto", "cuda", "cpu"), help="Text encoder device (auto=cuda in 2-phase mode)")
     ap.add_argument("--use-llm", action="store_true", help="Expand captions via local LLAMA_HOST/Ollama if reachable")
     ap.add_argument("--limit", type=int, default=0, help="Stop after N textures (for quick preview tests)")
     ap.add_argument("--out-dir", default="", help="Write copies to this preview directory instead of overwriting mods/<id>/")
@@ -444,19 +531,20 @@ def main() -> int:
         print("Pass --mod <id> or --all-flagged", file=sys.stderr)
         return 2
 
+    import torch
     from PIL import Image
-    from rdflow import Pipeline, read_palette_file
+    from rdflow import read_palette_file
 
     palette = read_palette_file(PALETTE_PATH) if PALETTE_PATH.is_file() else None
-    palette_hex = [f"#{r:02x}{g:02x}{b:02x}" for r, g, b in palette] if palette else []
+    palette_hex = [f"#{int(r):02x}{int(g):02x}{int(b):02x}" for r, g, b in palette] if palette is not None else []
     llm_cfg = discover_local_llm() if args.use_llm else None
     if args.use_llm:
         print(f"[rdflow] local LLM: {llm_cfg[0]} ({llm_cfg[1]})" if llm_cfg else "[rdflow] local LLM unreachable; using built-in rich captions", flush=True)
 
-    t0 = time.perf_counter()
-    print(f"[rdflow] Loading RD Flow 64 pipeline (HF_HOME={os.environ['HF_HOME']})...", flush=True)
-    pipe = Pipeline.load(text_device="auto", model_device="auto", precision="auto")
-    print(f"[rdflow] Loaded in {time.perf_counter() - t0:.1f}s ({pipe.placement})", flush=True)
+    has_cuda = torch.cuda.is_available()
+    model_dev = "cuda" if has_cuda else "cpu"
+    text_dev = ("cuda" if has_cuda else "cpu") if args.text_device == "auto" else args.text_device
+    print(f"[rdflow] Two-phase mode: text_dev={text_dev}, model_dev={model_dev}, chunk={args.chunk_size}, size={args.size}", flush=True)
 
     total_done = 0
     for mod_id in mods:
@@ -477,50 +565,52 @@ def main() -> int:
         if args.limit > 0:
             todo = todo[: args.limit]
         print(f"=== [{mod_id}] {len(todo)}/{len(targets)} textures to generate (size={args.size}) ===", flush=True)
+        if not todo:
+            continue
 
-        updated_rels: set[str] = set()
-        for idx, tex_path in enumerate(todo, 1):
+        # Prepare job metadata without keeping images open
+        jobs: list[dict] = []
+        for tex_path in todo:
             rel = tex_path.relative_to(tex_root).as_posix()
-            # Skip GUI screen layouts (drawn by scripts/gui_art.py) unless explicitly non-gui
             if rel.startswith("gui/") and not args.flagged_only:
                 continue
-            orig_im = Image.open(tex_path).convert("RGBA")
-            orig_size = orig_im.size
+            with Image.open(tex_path) as raw_im:
+                orig_im = raw_im.convert("RGBA")
+                orig_size = orig_im.size
+                transparent = is_transparent_texture(rel, orig_im)
             has_mcmeta = Path(str(tex_path) + ".mcmeta").is_file()
-            transparent = is_transparent_texture(rel, orig_im)
+            ow, oh = orig_size
+            n_frames = min(oh // ow, 4) if (has_mcmeta and ow > 0 and oh > ow and oh % ow == 0) else 1
             label = friendly_name(rel, mod_id, lang)
-
-            caption = expand_caption_via_llm(llm_cfg, rel, label, not transparent, palette_hex)
-            if not caption:
-                caption = build_local_caption(rel, mod_id, label, opaque=not transparent)
-
+            caption = expand_caption_via_llm(llm_cfg, rel, label, not transparent, palette_hex) or build_local_caption(rel, mod_id, label, opaque=not transparent)
             seed = int(hashlib.sha256(f"{mod_id}:{rel}:oxidized-v1".encode()).hexdigest()[:8], 16) % (2**31 - 1)
-            gen_im = pipe(
-                caption,
-                n=1,
-                seed=seed,
-                transparent=transparent,
-                palette=palette,
-                steps=args.steps,
-                guidance=args.guidance,
-            )[0]
-            final_im = format_output(
-                gen_im, orig_size, args.size, has_mcmeta, pipe, caption, transparent, palette, seed, args.steps, args.guidance
-            )
+            jobs.append({
+                "tex_path": tex_path,
+                "rel": rel,
+                "orig_size": orig_size,
+                "has_mcmeta": has_mcmeta,
+                "transparent": transparent,
+                "caption": caption,
+                "seed": seed,
+                "n_frames": n_frames,
+            })
 
-            out_path = (Path(args.out_dir) / mod_id / rel) if args.out_dir else tex_path
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            final_im.save(out_path, format="PNG")
-            updated_rels.add(rel)
-            total_done += 1
-
+        updated_rels: set[str] = set()
+        for start in range(0, len(jobs), args.chunk_size):
+            chunk = jobs[start:start + args.chunk_size]
+            rendered = run_two_phase_chunk(chunk, palette, args.steps, args.guidance, args.size, text_dev, model_dev)
+            for j, imgs in rendered:
+                final_im = format_output(imgs[0], j["orig_size"], args.size, j["has_mcmeta"], extra_frames=imgs[1:])
+                out_path = (Path(args.out_dir) / mod_id / j["rel"]) if args.out_dir else j["tex_path"]
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                final_im.save(out_path, format="PNG")
+                updated_rels.add(j["rel"])
+                total_done += 1
+                if not args.out_dir:
+                    done_set.add(j["rel"])
             if not args.out_dir:
-                done_set.add(rel)
-                if idx % 10 == 0 or idx == len(todo):
-                    state_file.write_text(json.dumps(sorted(done_set), indent=1), encoding="utf-8")
-
-            if idx % 5 == 0 or idx == len(todo):
-                print(f"  [{mod_id}] {idx}/{len(todo)} ({rel} -> {final_im.size[0]}x{final_im.size[1]}, transparent={transparent})", flush=True)
+                state_file.write_text(json.dumps(sorted(done_set), indent=1), encoding="utf-8")
+            print(f"  [{mod_id}] saved {min(start + len(chunk), len(jobs))}/{len(jobs)} textures", flush=True)
 
         if not args.out_dir and updated_rels:
             mark_asset_map_rdflow(mod_id, updated_rels)
