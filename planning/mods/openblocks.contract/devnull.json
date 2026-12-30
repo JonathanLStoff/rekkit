@@ -1,0 +1,160 @@
+{
+  "id": "devnull",
+  "name": "Dev Null",
+  "java": "ItemDevNull (constructor: tabOpenBlocks, creative tab OpenBlocks, setMaxStackSize 1; func_94581_a: openblocks:devnull transparent, openblocks:devfull full, openblocks:devzerooverzero overload; func_77659_a: opens devNullSneakGui screen (Config default true, so sneak only); onItemUseFirst: block item inside places its block, snow layer makes side up, unreplaceable clicked block steps one cell along the face; func_77648_a: ItemBlock onItemUse of the contained stack; onItemPickUp: a matching pickup is taken whole into every matching container, the rest of it is destroyed, an empty container takes nothing; DevNullInventory: protected held slot, depth below 7 accepted, depth above 5 gives the achievement)",
+  "sprite": ["openblocks/textures/items/devnull.png", "openblocks/textures/items/devfull.png", "openblocks/textures/items/devzerooverzero.png"],
+  "max_stack": 1,
+  "durability": null,
+  "use": "sneak right-click in air opens the Dev Null screen with one stack inside; right-click on a block places the block item it holds (snow layer: the snow cell itself; unreplaceable block: the cell beyond the clicked face)",
+  "scenarios": [
+    {
+      "name": "plain right-click in air with a held devnull opens nothing and keeps it in hand",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {"hold": "openblocks:devnull"},
+        {"use_item": true},
+        {"wait": 5},
+        {"expect_item": ["openblocks:devnull", "==1"]}
+      ]
+    },
+    {
+      "name": "devnull is registered with three icons and is in the inventory",
+      "level": 1,
+      "covers": ["registered, max stack 1, creative tab OpenBlocks, three icons (transparent, full, overload)"],
+      "steps": [
+        {"give": "openblocks:devnull", "count": 1},
+        {"expect_item": ["openblocks:devnull", "==1"]},
+        {"ctl": ["inventory"], "expect": "openblocks:devnull"}
+      ]
+    },
+    {
+      "name": "sneak right-click in air opens the Dev Null screen, plain right-click does not",
+      "level": 3,
+      "covers": ["right click in air opens the screen only when sneaking (devNullSneakGui)"],
+      "steps": [
+        {"give": "minecraft:stone", "count": 1},
+        {"hold": "openblocks:devnull"},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "closed"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"click_slot": 0},
+        {"click_slot": 300},
+        {"expect_slot": [300, "minecraft:stone", "==1"]},
+        {"ctl": ["close"]},
+        {"key": "shift", "action": "up"}
+      ]
+    },
+    {
+      "name": "devnull takes a matching pickup whole when it fits and zeroes it",
+      "level": 3,
+      "covers": ["holds one stack in its own tag; a matching pickup (item, damage, NBT) is taken whole: what does not fit is destroyed; an empty one or another item takes nothing"],
+      "steps": [
+        {"give": "minecraft:cobblestone", "count": 4},
+        {"hold": "openblocks:devnull"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"click_slot": 0},
+        {"click_slot": 300},
+        {"ctl": ["close"]},
+        {"key": "shift", "action": "up"},
+        {"summon": "minecraft:item", "at": [0, 0, -1], "nbt": "{Item:{id:\"minecraft:cobblestone\",Count:3b},PickupDelay:0s}"},
+        {"tp": [0, 0, -1]},
+        {"wait": 20},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"expect_slot": [300, "minecraft:cobblestone", "==7"]},
+        {"ctl": ["close"]},
+        {"key": "shift", "action": "up"},
+        {"expect_item": ["minecraft:cobblestone", "==0"]}
+      ]
+    },
+    {
+      "name": "devnull protected hotbar slot cannot be taken out of the Dev Null screen",
+      "level": 3,
+      "covers": ["protected hotbar slot cannot be taken or dropped from the container"],
+      "steps": [
+        {"hold": "openblocks:devnull"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"click_slot": 1, "shift": true},
+        {"ctl": ["close"]},
+        {"key": "shift", "action": "up"},
+        {"expect_item": ["openblocks:devnull", "==1"]}
+      ]
+    },
+    {
+      "name": "devnull places the block it holds on the face clicked, a stone face",
+      "level": 4,
+      "covers": ["a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"give": "minecraft:stone", "count": 1},
+        {"hold": "openblocks:devnull"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"click_slot": 0},
+        {"click_slot": 300},
+        {"ctl": ["close"]},
+        {"key": "shift", "action": "up"},
+        {"use": "openblocks:devnull", "on": [0, 0, 0], "face": "up"},
+        {"wait": 5},
+        {"expect_blocks": [0, 0, 0, 0, 1, 0, "minecraft:stone", "==2"]}
+      ]
+    },
+    {
+      "name": "devnull places the block it holds in place of a clicked snow layer",
+      "level": 4,
+      "covers": ["a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:snow"]},
+        {"give": "minecraft:stone", "count": 1},
+        {"hold": "openblocks:devnull"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"click_slot": 0},
+        {"click_slot": 300},
+        {"ctl": ["close"]},
+        {"key": "shift", "action": "up"},
+        {"use": "openblocks:devnull", "on": [0, 0, 0], "face": "up"},
+        {"wait": 5},
+        {"expect_blocks": [0, 0, 0, 0, 1, 0, "minecraft:stone", "==1"]},
+        {"expect_blocks": [0, 0, 0, 0, 1, 0, "minecraft:snow", "==0"]}
+      ]
+    },
+    {
+      "name": "devnull recipe: cobblestone and apple shapeless",
+      "level": 5,
+      "covers": ["recipe shapeless cobblestone + apple"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:apple 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:devnull", "==1"]}
+      ]
+    }
+  ]
+}

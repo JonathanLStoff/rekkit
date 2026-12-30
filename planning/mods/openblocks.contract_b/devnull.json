@@ -1,0 +1,75 @@
+{
+  "id": "devnull",
+  "name": "Dev Null",
+  "java": "ItemDevNull (constructor: tabOpenBlocks, creative tab OpenBlocks, setMaxStackSize 1; func_94581_a: openblocks:devnull transparent, openblocks:devfull full, openblocks:devzerooverzero overload; func_77659_a: opens devNullSneakGui screen (Config default true, so sneak only); onItemUseFirst: block item inside places its block, snow layer makes side up, unreplaceable clicked block steps one cell along the face; func_77648_a: ItemBlock onItemUse of the contained stack; onItemPickUp: a matching pickup is taken whole into every matching container, the rest of it is destroyed, an empty container takes nothing; DevNullInventory: protected held slot, depth below 7 accepted, depth above 5 gives the achievement)",
+  "sprite": ["openblocks/textures/items/devnull.png", "openblocks/textures/items/devfull.png", "openblocks/textures/items/devzerooverzero.png"],
+  "max_stack": 1,
+  "durability": null,
+  "use": "sneak right-click in air opens the Dev Null screen with one stack inside; right-click on a block places the block item it holds (snow layer: the snow cell itself; unreplaceable block: the cell beyond the clicked face)",
+  "scenarios": [
+    {
+      "name": "devnull takes a pickup larger than the free space whole and destroys the rest",
+      "level": 3,
+      "covers": ["holds one stack in its own tag; a matching pickup (item, damage, NBT) is taken whole: what does not fit is destroyed; an empty one or another item takes nothing"],
+      "steps": [
+        {"give": "minecraft:dirt", "count": 60},
+        {"hold": "openblocks:devnull"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"click_slot": 0},
+        {"click_slot": 300},
+        {"ctl": ["close"]},
+        {"key": "shift", "action": "up"},
+        {"summon": "minecraft:item", "at": [0, 0, -1], "nbt": "{Item:{id:\"minecraft:dirt\",Count:10b},PickupDelay:0s}"},
+        {"tp": [0, 0, -1]},
+        {"wait": 20},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"expect_slot": [300, "minecraft:dirt", "==64"]},
+        {"ctl": ["close"]},
+        {"key": "shift", "action": "up"},
+        {"expect_item": ["minecraft:dirt", "==0"]}
+      ]
+    },
+    {
+      "name": "devnull leaves a pickup of another item alone",
+      "level": 3,
+      "covers": ["holds one stack in its own tag; a matching pickup (item, damage, NBT) is taken whole: what does not fit is destroyed; an empty one or another item takes nothing"],
+      "steps": [
+        {"give": "minecraft:dirt", "count": 1},
+        {"hold": "openblocks:devnull"},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"ctl": ["menu"], "expect": "slots"},
+        {"click_slot": 0},
+        {"click_slot": 300},
+        {"ctl": ["close"]},
+        {"key": "shift", "action": "up"},
+        {"summon": "minecraft:item", "at": [0, 0, -1], "nbt": "{Item:{id:\"minecraft:stone\",Count:5b},PickupDelay:0s}"},
+        {"tp": [0, 0, -1]},
+        {"wait": 20},
+        {"expect_item": ["minecraft:stone", "==5"]}
+      ]
+    },
+    {
+      "name": "an empty devnull takes nothing of a matching pickup",
+      "level": 3,
+      "covers": ["holds one stack in its own tag; a matching pickup (item, damage, NBT) is taken whole: what does not fit is destroyed; an empty one or another item takes nothing"],
+      "steps": [
+        {"hold": "openblocks:devnull"},
+        {"summon": "minecraft:item", "at": [0, 0, -1], "nbt": "{Item:{id:\"minecraft:dirt\",Count:5b},PickupDelay:0s}"},
+        {"tp": [0, 0, -1]},
+        {"wait": 20},
+        {"expect_item": ["minecraft:dirt", "==5"]}
+      ]
+    }
+  ]
+}
