@@ -1,0 +1,64 @@
+{
+  "id": "empty_map",
+  "name": "Empty Map",
+  "java": "ItemEmptyMap (openblocks/common/item/ItemEmptyMap.java): tab tabOpenBlocks; meta 0; the scale is the NBT tag Scale (byte 0 to 4); creative list: four stacks, scales 0, 1, 2, 3 (func_150895_a); tooltip 'Scale: 1:%d' with 1 << Scale (func_77624_a); upgradeToMap (ItemEmptyMap.java:44-49) makes a new map id with MapDataManager.createNewMap(world, scale) (a valid record of that scale, not a stub) and returns new ItemStack(heightMap, 1, newMapId); no durability set; stack size not set (64). No right-click of its own. Recipe (Config.java:772): shaped ' m ', 'mcm', ' m ' with m = map_memory and c = map_controller, result createMap(0). Resize recipe (MapResizeRecipe) is feature map_resize_recipe, not this name.",
+  "sprite": "openblocks/textures/items/empty_map.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": null,
+  "attributes": [
+    "L1: registered as empty_map, creative tab tabOpenBlocks, no subtypes, meta 0; the scale is the NBT tag Scale (byte 0 to 4)",
+    "L1: creative list holds four stacks, scales 0, 1, 2 and 3",
+    "L3: tooltip Scale 1:N, N = 2 to the power of Scale",
+    "L3: upgradeToMap creates a new map id (MapDataManager.createNewMap at this scale) and gives a height_map stack (count 1, damage = the new id); used by the projector slot and the cartographer",
+    "L4: recipe: four map_memory around one map_controller, result one empty map with Scale 0"
+  ],
+  "scenarios": [
+    {
+      "name": "empty map carries its scale in the NBT tag Scale",
+      "level": 1,
+      "covers": ["registered as empty_map, creative tab tabOpenBlocks, no subtypes, meta 0; the scale is the NBT tag Scale (byte 0 to 4)"],
+      "steps": [
+        {"hold": "openblocks:empty_map[custom_data={Scale:2b}]"},
+        {"ctl": ["inventory"], "expect": "Scale\\W+2(?![0-9])"}
+      ]
+    },
+    {
+      "name": "cartographer upgrades a held empty map to a height map of its scale",
+      "level": 3,
+      "for": ["empty_map", "height_map", "cartographer"],
+      "covers": ["upgradeToMap creates a new map id (MapDataManager.createNewMap at this scale) and gives a height_map stack (count 1, damage = the new id); used by the projector slot and the cartographer"],
+      "steps": [
+        {"summon": "openblocks:cartographer", "at": [0, 1, 0]}, {"wait": 5},
+        {"hold": "openblocks:empty_map[custom_data={Scale:1b}]"},
+        {"key": "shift", "action": "down"}, {"wait": 5},
+        {"interact_entity": "openblocks:cartographer", "keep": true}, {"wait": 5},
+        {"key": "shift", "action": "up"}, {"wait": 5},
+        {"expect_item": ["openblocks:empty_map", "==0"]},
+        {"key": "shift", "action": "down"}, {"wait": 5},
+        {"interact_entity": "openblocks:cartographer"}, {"wait": 5},
+        {"key": "shift", "action": "up"}, {"wait": 5},
+        {"expect_item": ["openblocks:height_map", "==1"]},
+        {"ctl": ["inventory"], "expect": "height_map"},
+        {"command": "kill @e[type=openblocks:cartographer]"}
+      ]
+    },
+    {
+      "name": "four map memories around a map controller make an empty map of scale 0",
+      "level": 4,
+      "covers": ["recipe: four map_memory around one map_controller, result one empty map with Scale 0"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with openblocks:map_memory 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with openblocks:map_memory 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with openblocks:map_memory 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with openblocks:map_memory 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with openblocks:map_controller 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:empty_map", "==1"]},
+        {"ctl": ["command", "data get block {x} {y} {z} Items[0].components"], "at": [0, 0, 0], "expect": "Scale\\W+0b"}
+      ]
+    }
+  ]
+}
