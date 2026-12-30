@@ -183,9 +183,9 @@ pub fn hole_faces(pos: [i32; 3], around: [Neighbour; 6]) -> Vec<Face> {
 
 const OPENING: [[f64; 4]; 5] = [
     [6.0, 3.0, 10.0, 4.0],
-    [5.0, 4.0, 11.0, 5.0],
-    [4.0, 5.0, 12.0, 11.0],
-    [5.0, 11.0, 11.0, 12.0],
+    [5.0, 4.0, 11.0, 6.0],
+    [4.0, 6.0, 12.0, 10.0],
+    [5.0, 10.0, 11.0, 12.0],
     [6.0, 12.0, 10.0, 13.0],
 ];
 
@@ -361,7 +361,7 @@ mod tests {
         assert!(near(sheen.corners[0][0], 0.0) && near(sheen.corners[0][2], 0.0));
         assert!(near(sheen.corners[0][1], 0.0645));
         let area = |rect: [f64; 4]| (rect[2] - rect[0]) * (rect[3] - rect[1]);
-        assert_eq!(OPENING.map(area).into_iter().sum::<f64>(), 68.0);
+        assert_eq!(OPENING.map(area).into_iter().sum::<f64>(), 64.0);
     }
 
     #[test]
