@@ -1,0 +1,109 @@
+{
+  "id": "player_magnet",
+  "name": "Player Magnet",
+  "java": "EntityMagnet.PlayerBound (OpenBlocks.java 346: registry Player-Magnet, entity id 708, tracking range 64, update 1, velocity on). Base EntityMagnet extends EntitySmoothMove: constructor size 0.5 x 0.5; fixSize each tick: with a rider width max(0.5, rider width), height 0.5 + rider height. Created by CraneRegistry.createMagnetForPlayer (new PlayerBound(world, player)). ensureMagnetExists (server, each armour tick while worn): none or dead -> create; alive but isValid false -> remove and create. EntityPlayerTarget.isValid: owner present and not dead, magnet world == owner world, ItemCraneBackpack.isWearingCrane(owner). EntityPlayerTarget.getTarget (265-275): x = player.x + 2.0 cos((yaw + 90) deg), z = player.z + 2.0 sin(same), y = player.y + player.height - CraneRegistry.getCraneMagnetDistance (the length, 0.25 with no data). EntityMagnet.func_70071_h_ (78-107): fixSize; server: owner null or not valid -> removes itself and returns; else smoother target = owner target minus (0, magnet height, 0). Follow (EntitySmoothMove, server damp 0.5, cutoff 5.0, snap 128; client damp 0.25, cutoff 1.0, snap 8). Rider: getMountedYOffset 0.5 for a player, 0 otherwise; shouldRiderSit false; shouldDismountInWater false; canRiderInteract false. Spawn data: owner entity id (int, -1 none) and isMagic false. Not saved: a loaded magnet has no owner and removes itself on its first server tick. Pick: toggleMagnet (149-179): when carrying, an IMagnetAware rider must canRelease (a block: its cell must be air), else the rider is detached with its position kept; when empty, server only: findEntityToPick first (box grown 0.25 in x and z, bottom lowered by 1), then createBlockEntity (197-221: cell floor(x), floor(y - 0.5), floor(z)). isAboveTarget (235-237): the field and Config.canMagnetPickEntities.",
+  "entity_id": 708,
+  "attributes_values": {},
+  "use": "The crane's magnet: an entity 0.5 x 0.5 that belongs to one worn crane backpack. Its server target is 2.0 blocks ahead of its owner (yaw + 90), at the owner's height minus the crane length (0.25), minus its own height (0.5): with a 1.8 block player the magnet's feet are 1.05 above the player's feet. Each server tick: if the owner is missing or invalid (backpack not worn, another world, dead) the magnet removes itself and the entity it carries is released by the engine's dismount; otherwise it moves toward the target (server: half the gap per tick, cut off at 5.0 blocks, snap at 128). The armour tick makes it when missing or invalid. It is not saved: a loaded magnet has no owner and removes itself on its first tick. Riding: one thing at a time; the control's left click picks an entity first (box grown 0.25 in x and z, bottom 1 lower), else the block at cell floor(x), floor(y - 0.5), floor(z), and a left click releases what it carries (a block only into air). A held right click lengthens or shortens the crane (0.25 to 10.0 blocks), which lowers or raises the magnet. Its riders sit at its base (offset 0.5 for a player, 0 for others). No sound.",
+  "scenarios": [
+    {
+      "name": "owner-less player magnet removes itself on its first tick",
+      "level": 1,
+      "for": ["player_magnet"],
+      "covers": ["not saved: no data; a loaded magnet has no owner and removes itself on its first server tick"],
+      "steps": [
+        {"summon": "openblocks:player_magnet", "at": [0, 1, 0]},
+        {"wait": 3},
+        {"expect_entity": ["openblocks:player_magnet", "==0"], "radius": 3}
+      ]
+    },
+    {
+      "name": "player magnet hangs 2 blocks ahead, its feet 1.05 above the feet of the player",
+      "level": 3,
+      "for": ["player_magnet"],
+      "covers": ["server target: 2.0 blocks ahead of the player (yaw + 90), y = player top minus the crane length, minus its own height"],
+      "steps": [
+        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 30},
+        {"command": "data get entity @s Pos[0]", "save": "px"},
+        {"command": "data get entity @s Pos[1]", "save": "py"},
+        {"command": "data get entity @s Pos[2]", "save": "pz"},
+        {"command": "data get entity @e[type=openblocks:player_magnet,limit=1] Pos[0]", "save": "mx"},
+        {"command": "data get entity @e[type=openblocks:player_magnet,limit=1] Pos[1]", "save": "my"},
+        {"command": "data get entity @e[type=openblocks:player_magnet,limit=1] Pos[2]", "save": "mz"},
+        {"expect_value": "abs($mz - $pz - 2.0) < 0.15"},
+        {"expect_value": "abs($mx - $px) < 0.15"},
+        {"expect_value": "abs($my - $py - 1.05) < 0.15"}
+      ]
+    },
+    {
+      "name": "player magnet follows the player's turn to the new target within 30 ticks",
+      "level": 3,
+      "for": ["player_magnet"],
+      "covers": ["follow each tick (server: damp 0.5, cutoff 5.0 blocks, snap at 128 blocks or 0.01 minimal; client: damp 0.25, cutoff 1.0, snap at 8 blocks): at most 2.5 blocks a tick on the server, collision-resolved"],
+      "steps": [
+        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 30},
+        {"command": "data get entity @s Pos[0]", "save": "px"},
+        {"command": "data get entity @s Pos[2]", "save": "pz"},
+        {"look": [-90, 0]}, {"wait": 30},
+        {"command": "data get entity @e[type=openblocks:player_magnet,limit=1] Pos[0]", "save": "mx"},
+        {"command": "data get entity @e[type=openblocks:player_magnet,limit=1] Pos[2]", "save": "mz"},
+        {"expect_value": "abs($mx - $px - 2.0) < 0.15"},
+        {"expect_value": "abs($mz - $pz) < 0.15"}
+      ]
+    },
+    {
+      "name": "carried pig is released once when the player dies",
+      "level": 4,
+      "for": ["player_magnet", "crane_backpack"],
+      "covers": [],
+      "steps": [
+        {"hold": "openblocks:crane_control"},
+        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 30},
+        {"command": "data get entity @s Pos[1]", "save": "sy"},
+        {"summon": "minecraft:pig", "at": [0, 0, 0], "nbt": "{NoAI:1b}"}, {"wait": 5},
+        {"ctl": ["mouse", "left", "click"]}, {"wait": 10},
+        {"command": "kill @s"}, {"wait": 60},
+        {"expect_entity": ["minecraft:pig", "==1"], "radius": 5},
+        {"command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]", "save": "pigy"},
+        {"expect_value": "$pigy - $sy < 0.5"},
+        {"expect_entity": ["openblocks:player_magnet", "==0"], "radius": 5}
+      ]
+    },
+    {
+      "name": "carried pig is released once after a relog",
+      "level": 4,
+      "for": ["player_magnet", "crane_backpack"],
+      "covers": [],
+      "steps": [
+        {"hold": "openblocks:crane_control"},
+        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 30},
+        {"command": "data get entity @s Pos[1]", "save": "sy"},
+        {"summon": "minecraft:pig", "at": [0, 0, 0], "nbt": "{NoAI:1b}"}, {"wait": 5},
+        {"ctl": ["mouse", "left", "click"]}, {"wait": 10},
+        {"relog": true}, {"wait": 60},
+        {"expect_entity": ["minecraft:pig", "==1"], "radius": 5},
+        {"command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]", "save": "pigy"},
+        {"expect_value": "$pigy - $sy < 0.5"},
+        {"expect_entity": ["openblocks:player_magnet", "==1"], "radius": 5}
+      ]
+    },
+    {
+      "name": "carried pig is released once when its chunk unloads",
+      "level": 4,
+      "for": ["player_magnet", "crane_backpack"],
+      "covers": [],
+      "steps": [
+        {"hold": "openblocks:crane_control"},
+        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 30},
+        {"command": "data get entity @s Pos[1]", "save": "sy"},
+        {"summon": "minecraft:pig", "at": [0, 0, 0], "nbt": "{NoAI:1b}"}, {"wait": 5},
+        {"ctl": ["mouse", "left", "click"]}, {"wait": 10},
+        {"reload_chunk": true}, {"wait": 60},
+        {"expect_entity": ["minecraft:pig", "==1"], "radius": 5},
+        {"command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]", "save": "pigy"},
+        {"expect_value": "$pigy - $sy < 0.5"},
+        {"expect_entity": ["openblocks:player_magnet", "==1"], "radius": 5}
+      ]
+    }
+  ]
+}
