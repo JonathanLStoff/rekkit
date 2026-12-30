@@ -205,6 +205,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::cursor::stopped();
         imaginary::targeting::server_stopped();
         gadgets::devnull::stopped();
+        glider::entity::server_stopped();
         guide::builder::server_stopped();
         world::acts::stopped();
         world::cannon::server_stopped();
@@ -240,6 +241,7 @@ impl mod_api::Hooks for OpenBlocks {
         simple::ladder::player_tick_pre(&host);
         gadgets::cursor::player_tick_pre(&host, event.player);
         gadgets::pedometer::player_tick_pre(&host, event.player);
+        glider::entity::player_tick_pre(&mut host, event.player);
         if let HostSide::Server(host) = &mut host {
             imaginary::glasses::player_tick_pre(&mut **host, event.player);
             imaginary::targeting::player_tick_pre(&mut **host, event.player);
@@ -402,6 +404,14 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::devnull_screen::register_special_model_renderer(event);
     }
 
+    fn set_player_pose(&self, _: &dyn ClientHost, event: &mut SetPlayerPoseEvent<'_>) {
+        glider::pose::set_player_pose(event);
+    }
+
+    fn render_player_post(&self, _: &dyn ClientHost, event: &mut RenderPlayerPostEvent<'_>) {
+        glider::render::render_player_post(event);
+    }
+
     fn render_non_living_pre(
         &self,
         host: &dyn ClientHost,
@@ -430,6 +440,9 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::info_book_screen::close(host);
         gadgets::info_book_screen::client_tick_post(host);
         gadgets::sound_events::client_tick_post(host);
+        glider::keys::client_tick_post(host);
+        glider::audio::client_tick_post(host);
+        glider::render::client_tick_post(host);
         guide::shape_draw::client_tick_post();
     }
 
@@ -492,6 +505,11 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
         gadgets::info_book_join::player_logged_in(host, event.player);
+        glider::entity::player_logged_in(host, event.player);
+    }
+
+    fn player_logged_out(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+        glider::entity::player_logged_out(host, event.player);
     }
 
     fn block_interaction_range(&self, _: &dyn LoopContext, event: &mut BlockInteractionRangeEvent) {
@@ -512,12 +530,14 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut RegisterRenderPipelinesEvent<'_>,
     ) {
         gadgets::sound_events::register_render_pipelines(event);
+        glider::render::register_render_pipelines(event);
         decor::sky_draw::register_render_pipelines(event);
         guide::shape_draw::register_render_pipelines(event);
     }
 
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {
         gadgets::sound_events::resources_loaded(host);
+        glider::render::resources_loaded(host);
         decor::sky_draw::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
@@ -529,6 +549,7 @@ impl mod_api::Hooks for OpenBlocks {
         _: &mut ClientResourcesReloadedEvent,
     ) {
         gadgets::sound_events::resources_loaded(host);
+        glider::render::resources_loaded(host);
         decor::sky_draw::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
@@ -542,6 +563,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::sound_events::render_level_stage(host, event);
         decor::sky_draw::render_level_stage(event);
         world::cannon_render::render_level_stage(event);
+        glider::render::render_level_stage(host, event);
         guide::controls::draw_outline(host, event);
         guide::shape_draw::render_level_stage(event);
     }
@@ -565,6 +587,8 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         gadgets::pedometer_tracker::player_replaced();
         gadgets::sound_events::left_the_world();
+        glider::entity::left_the_world();
+        glider::render::left_the_world();
         guide::shape_draw::left_the_world();
         imaginary::draw::left_the_world();
         paint::canvas_draw::left_the_world();
@@ -576,12 +600,14 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut RegisterItemModelsEvent<'_>,
     ) {
         gadgets::pedometer::register_item_models(event);
+        glider::hand::register_item_models(event);
         decor::trophy_draw::register_item_models(event);
         imaginary::item::register_item_models(event);
     }
 
     fn item_model_update(&self, host: &dyn ClientHost, event: &mut ItemModelUpdateEvent<'_>) {
         gadgets::pedometer::item_model_update(host, event);
+        glider::hand::item_model_update(event);
         decor::trophy_draw::item_model_update(event);
         imaginary::item::item_model_update(event);
     }
