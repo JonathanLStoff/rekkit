@@ -126,6 +126,12 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 - The player at z -1.5 picks up what drops within a block or two: count dropped items with the player in spectator mode, and only near them (`@e[type=item,distance=..6]`).
 - `place structure` builds on the ground, some 35 blocks under the plot. A village: a bed, a villager and 400 ticks on the plot.
 - `expect_photo` takes a NEW picture under its `name`. Take the first with `photo`, change the world, then `expect_photo` with another name and `diff_from` or `same_as` the first, always with a `region`: clouds, chat and the hand change by themselves. Play it once without the feature: it must fail.
+- `use` and `interact` turn the player to the block first, so a `look` before them is lost. A block that takes the player's direction: `tp` the player to that side, then click.
+- A `NoAI` mob never moves, whatever pushes it. One that stands still but can be pushed or carried: `"nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"`.
+- A `data get` reply writes `components` before `id`, and leaves out a component at its default (damage 0). Look for both in any order: `^(?=[\\s\\S]*openblocks:x\\W)(?=[\\s\\S]*floats\\W+2(?![0-9]))`. A yaw of 180 is written -180.
+- A block's data: `{"ctl": ["command", "data get block {x} {y} {z}"], "at": [0, 0, 0]}`; plain numbers are the world's.
+- An item's kind (elevator, flag, stencil, height map) is `[custom_model_data={floats:[2.0f]}]`, see decision 19.
+- Breaking in creative drops nothing: `{"command": "gamemode survival @s"}` first.
 - `py -3 target/fleet/lint_steps.py` finds most of these mistakes in every contract.
 - A block without properties is reported as plain `openblocks:heal`: `openblocks:heal[^a-z]` or `air[^a-z]` never matches; end the pattern with `(?![a-z_])`.
 - Wear on a worn item: `{"equip": "openblocks:x", "slot": "head"}`, `{"damage": 4, "type": "minecraft:mob_attack"}`, then `{"command": "data get entity @s equipment.head"}` as `ctl` with an `expect` on `damage`.

@@ -4058,7 +4058,7 @@ Test levels used below: L1 registered and placed as the original, L3 its own beh
 - Angle: a float stored in `angle`, set on placement from the placer's head yaw (`placer.field_70759_as`; the head-yaw read is not checked by name) and synced. The renderer turns the whole model by `angle` (around y after a 180 degree turn about x).
 - Power: `power` is a synced byte 0-15. `updateRedstone` (on add and on neighbour change, server only, then `sync()`): when `redstoneActivatedFan` is true, it is the power input at the block (`World.getBlockPowerInput`, `func_94572_D`; port: `level_best_neighbor_signal`); when false, 15.
 - Each tick (`func_145845_h`, runs on both sides in the original): `redstonePower = power/15`; `bladeSpeed = redstonePower`; `bladeRotation += redstonePower`. `maxForce = fanForce * redstonePower`. When `maxForce > 0`, it looks for every `Entity` in the search box (`getEntitySearchBoundingBox`: the block column from y-2 to y+3 over the block's 1 x 1 footprint, grown by `fanRange` on every side).
-- Cone: angle = `radians(angle - 90)`; apex = block centre (x + 0.5, y + 0.5, z + 0.5) minus `cos/sin(angle) * 1.1` horizontally; base centre = (x + 0.5, y + 0.5, z + 0.5) plus `cos/sin(angle) * fanRange`; axis = base minus apex.
+- Cone: angle = `radians(angle - 90)`; apex = block centre (x + 0.5, y + 0.5, z + 0.5) minus `cos/sin(angle) * 1.1` horizontally; base centre = (x, y + 0.5, z), without the half block in x and z, plus `cos/sin(angle) * fanRange` (`getConeBaseCenter`); axis = base minus apex.
 - For each entity that is not a creative-mode player: direction = entity position minus apex. If it lies in the cone (`isLyingInSphericalCone`: the cosine of the angle between direction and axis is above `cos(0.6)`, `CONE_HALF_APERTURE` = 0.6 radians), force = `(1 - dist/fanRange) * maxForce`; when force > 0 it adds force times the unit direction to the entity's x and z velocity (no y change).
 - Who moves whom (port decision, the original moves each player on the side that runs the block entity): the server pushes every non-player entity in the cone (items, mobs, boats, minecarts) with `entity_push`, and skips players. The client copy of the fan pushes only its own local player, with the same cone and force, through `push_player` (a push added to the local velocity, as an explosion's knockback; the client's own movement is what the player feels, and other players see it through their own clients' movement). So a player feels exactly one push per tick and nothing is pushed twice. The client reads the synced angle and power.
 - Creative-mode players are skipped on both sides (`player_game_mode`).
@@ -4072,7 +4072,7 @@ Test levels used below: L1 registered and placed as the original, L3 its own beh
 - Search (`findLevel`, from the elevator's y, one step per block, up to `elevatorTravelDistance` steps): step to y+delta (UP +1, DOWN -1). If the chunk is not loaded (`chunk_loaded` false), fail. Air: continue. Otherwise, if it is an `IElevatorBlock` with the same colour (`getColor`) and the player fits above it (`canTeleportPlayer` at y+1 upwards), return that level and its rotation.
 - The search also stops at the world's height (decision 4: the elevator looks at most the world's height); the original's bound is `elevatorTravelDistance`.
 - Non-elevator, non-air blocks: unless `elevatorIgnoreBlocks`, look up the block's action (`ElevatorBlockRules.getActionForBlock`): ABORT fails the search (null); IGNORE passes it without counting; INCREMENT (the default) counts it, and fails once the count exceeds `elevatorMaxBlockPassCount`.
-- `canTeleportPlayer(world, x, y, z)`: the block is air or null: true. Else false unless `irregularBlocksArePassable` (default true), when the block's collision box height is below 0.7 (or null). The player's check covers `ceil(height)` blocks from y+1 upwards (height from the bounding box).
+- `canTeleportPlayer(world, x, y, z)`: the block is air or null: true. Else false unless `irregularBlocksArePassable` (default true), when the mean of the three edge lengths of the block's collision box is below 0.7 (`func_72320_b`: a carpet passes, a slab does not) or the box is null. The player's check covers `ceil(height)` blocks from y+1 upwards (height from the bounding box).
 - XP cost (`checkXpCost`): when `elevatorXpDrainRatio` is non-zero and the player is not in creative: needed = `ceil(ratio * distance)` (distance = |feet y - target level|); if the player has less, no teleport; else take it. Default ratio is 0.0 (free).
 - Teleport (`activate`): yaw set to the rotation's yaw when not NONE (EAST 90, NORTH 0, SOUTH 180, WEST -90); position: if `elevatorCenter` then (x + 0.5, level + 1.1, z + 0.5), else (current x, level + 1.1, current z).
 - Sound: `openblocks:elevator.activate`, volume 1, pitch 1, at the player's position, heard by the players in range: `level_play_sound` (host, `LevelsBackendMut`, range 16 blocks as `ServerLevel.playSound(null, ...)`).
@@ -4080,7 +4080,7 @@ Test levels used below: L1 registered and placed as the original, L3 its own beh
 
 ### elevator block rules (ElevatorBlockRules)
 - Singleton `ElevatorBlockRules.instance`, registered on the event bus when either elevator is registered. Action enum: IGNORE, ABORT, INCREMENT (the config names are lowercase: `ignore`, `abort`, `increment`).
-- Rules come from `dropblock.specialBlockRules` (`Config.elevatorRules`, empty by default): entries `modId:blockName:action`, or `id:<blockId>:action` in the original's older form. A bad entry is logged and skipped; an unknown action is an error for that entry; a missing block is a warning (skipped). Rules rebuild when that config key changes (`onReconfig`).
+- Rules come from `dropblock.specialBlockRules` (`Config.elevatorRules`, empty by default): entries `modId:blockName:action`, while `id:<blockId>:action` has no handling in the Java and counts as an unknown block. A bad entry is logged and skipped; an unknown action is an error for that entry; a missing block is a warning (skipped). Rules rebuild when that config key changes (`onReconfig`).
 - Default for a block with no rule: IGNORE when `elevatorIgnoreHalfBlocks` (default false) and the block is not a full cube; else INCREMENT.
 - Port: the rules are read from the config at load; the lookup is cached per session. The `id:` form is a spec decision (the port's ids are namespaced).
 
@@ -4092,7 +4092,7 @@ Test levels used below: L1 registered and placed as the original, L3 its own beh
 - `centerOnBlock` (`elevatorCenter`) false: move the player to the centre of the block.
 - `specialBlockRules` (`elevatorRules`) empty: see the block rules.
 - `elevatorXpDrainRatio` 0.0: XP per block of distance.
-- `irregularBlocksArePassable` true: blocks with a custom box below 0.7 high are passable.
+- `irregularBlocksArePassable` true: blocks whose box has a mean edge length below 0.7 are passable.
 - Fan: `fanForce` 0.05, `fanRange` 10.0, `isRedstoneActivated` true (`redstoneActivatedFan`).
 
 ### recipes
