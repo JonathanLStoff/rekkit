@@ -54,6 +54,8 @@ field_76424_c 1 speed, field_76421_d 2 slowness, field_76419_f 4 mining_fatigue,
 - Take a picked-up stack away (`/dev/null`): `item_picked_up` is asked as the player touches the item, before the pickup; with `item_entity_set_never_pickup` or by changing the item entity there.
 - A click on a block: `use_without_item` (empty or any hand), `use_item_on_block` (with the held item, as a dye on an elevator); both sides ask it, the server decides.
 - A tag on a stack (the pointer's and the cursor's stored place, a map's number, a luggage's contents): `rekkit_hooks::bridge::{custom_data, set_custom_data, remove_custom_data}`.
+- A block entity's or item's `draw.quad` finds the game's own sprites only without `minecraft:` (`entity/enchantment/enchanting_table_book`), a screen only with it; a mod's sprites always with their namespace. A wrong name draws nothing and says nothing.
+- The renderer of a mod's own declared entity that is not living is never asked (`general_renderer` has no caller): draw it in `render_level_stage`, as the cartographer does. Living ones, items, orbs, TNT and thrown things are asked.
 
 ## The project's own shared code (use it, do not write it again)
 
