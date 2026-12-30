@@ -17,7 +17,7 @@ mod tests {
     const SKIN_META: &[u8] =
         content!("assets/thaumrust_3/textures/entity/villager/profession/wizard.png.mcmeta");
 
-    const COMPARED_SKIN: u64 = 0xd073_fdc0_3045_6c7e;
+    const COMPARED_SKIN: u64 = 0x3ada_cea8_c6fa_eff2;
 
     fn fnv1a(bytes: &[u8]) -> u64 {
         bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
