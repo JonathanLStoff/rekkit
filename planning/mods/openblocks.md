@@ -1212,7 +1212,7 @@ Not checked in this part: display names (the jar's `en_US.lang`, base copies the
 - Class `BlockTrophy` (extends `OpenBlock`), tile entity `TileEntityTrophy` (extends `SyncedTileEntity`, ticks on the server), item `ItemTrophyBlock` (extends `ItemOpenBlock`), handler `TrophyHandler` (the drop rule, event bus), behaviours in `openblocks.trophy.*`. Registry `trophy`, no textureName set (the block's icon is not checked).
 - Material rock (`field_151576_e`). Not opaque. Collision box 0.2..0.8 x, 0..0.8 y, 0.2..0.8 z. Selection box the same, up to y 1.0. Rotation: four directions. Render mode BOTH (block plus tile entity draw).
 - No recipe. Creative only (its item is given by the creative list: `ItemTrophyBlock.getSubItems` gives one stack per trophy, all 25). Drops are the only source: the drop rule below.
-- Tile entity state: `trophy` (synced enum, default `PigZombie`), `cooldown` (int, saved in NBT as `cooldown`).
+- Tile entity state: `trophyIndex` (synced enum, saved as an int, its place in the list of kinds from Wolf 0 to Pig 24; default `PigZombie`, 5), `cooldown` (int, saved in NBT as `cooldown`).
   - Placement (`onBlockPlacedBy`): the trophy is read from the stack's NBT `entity` (name of the enum); cooldown is read from the stack's NBT `cooldown` if present.
   - Tick (server, every tick): run the trophy's tick behaviour (none of the 25 has one), then cooldown -= 1 while > 0.
   - Click (`onBlockActivated`, server): play the mob's living sound at the block (`playSound`, only for living mobs), then if cooldown <= 0: cooldown = the behaviour's return value (0 when it returns nothing). Returns true, so the click is used by the block.
@@ -1336,7 +1336,7 @@ Shared files that base owns (the decor data tickets do not edit them):
 3. Donation station authors: still open. The mod name and authors come from the item's namespace and the mod's metadata; the port has no mod metadata, so the authors line shows empty. Conductor to accept or decide.
 4. Trophy arrow and ender pearl: answered, no gap. Both are spawned with `summon` (the skeleton's arrow with `Motion`, the enderman's pearl with `Owner` and `Motion`), as names.md says. Tickets `decor-trophy-behaviours-creeper-skeleton` and `decor-trophy-behaviours-enderman`.
 5. Trophy mob models: answered. `make hook-find` shows no world draw of a living mob (`entity` is GUI-only). Each mob is boxes with the vanilla texture, five mobs per model ticket (`decor-trophy-models-1` to `-5`); the drawing is `decor-trophy-draw`.
-6. Trophy creeper explosion: answered. The explosion breaks no blocks: the Java's last argument is false and was not read as block damage, so the port's `level_explode` does no block damage.
+6. Trophy creeper explosion: answered. The explosion breaks no blocks: the last argument of 1.7.10's `createExplosion` (`func_72876_a`) is whether blocks are destroyed, and it is false.
 7. Donation station loot: answered. The setting `loot/donationStation` and its chest entry are decor's own (ticket `decor-donation_station`).
 
 ### egg
