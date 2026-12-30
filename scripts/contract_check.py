@@ -742,7 +742,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 f"bars in mods/{mod_id}/art/gui.json (make art MOD={mod_id})")
 
     # Guard against fake diagonal-dot / generic-GUI bulk asset scripts.
-    bad_art_methods = {"procedural palette-matched", "procedural buildrust ui", "procedural minecraft gui", "procedural fuel strip"}
+    bad_art_methods = {"procedural palette-matched", "procedural buildrust ui", "procedural minecraft gui", "procedural fuel strip", "procedural-quantized"}
     amap_path = ROOT / "mods" / mod_id / "asset-map.json"
     if amap_path.is_file():
         try:
@@ -753,8 +753,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             ]
             if bad_entries:
                 problem(mod_id, "asset", "asset-smith",
-                        f"{len(bad_entries)} texture(s) use banned fake procedural-dot/generic-GUI output "
-                        f"(e.g. {bad_entries[0]}): use scripts/gui_art.py, scripts/art.py, or scripts/fast_replace_assets.py")
+                        f"{len(bad_entries)} texture(s) use banned traced/generic procedural output "
+                        f"(e.g. {bad_entries[0]}): redraw from scratch via scripts/gui_art.py or scripts/art.py")
         except Exception:
             pass
 

@@ -423,14 +423,31 @@ def main() -> int:
         if proof_txt:
             proof_section = f"\n## Build proof\n\n{proof_txt}\n"
 
-    rewrite_line = (
-        f"**Clean-room rewrite (not a direct asset/code port):** `{meta.get('name', mod_id)}` is an independent Rust "
-        f"implementation inspired by classic {orig_label}. It contains newly written Rust code and newly created "
-        f"original assets only — zero source code, textures, models, sounds, icons, or language text copied from the "
-        f"original Java mod or from Minecraft/Mojang.\n\n"
-        if orig_label
-        else ""
-    )
+    license_id = str(meta.get("license") or "MIT")
+    is_mmpl_port = license_id.upper().startswith("MMPL") and mod_id == "buildrust"
+    if is_mmpl_port:
+        rewrite_line = (
+            "**License & upstream attribution (MMPL-1.0.1):** `BuildRust` is a Rust port of "
+            "[BuildCraft 3.2.0](https://github.com/BuildCraft/BuildCraft/tree/3.2.0) (SpaceToad and contributors), "
+            "distributed under BuildCraft 3.2.0's [Minecraft Mod Public License 1.0.1 (MMPL-1.0.1)](https://github.com/BuildCraft/BuildCraft/blob/3.2.0/buildcraft_resources/LICENSE.txt) "
+            "with full `LICENSE.txt` included in both the repository (`mods/buildrust/LICENSE.txt`) and the `.hmod` package. "
+            "Modified BuildCraft 3.2.0 textures remain under MMPL-1.0.1; all Minecraft/Mojang crack textures (`blocks_243`–`blocks_249`) have been removed.\n\n"
+        )
+        art_check_line = (
+            "- [x] Upstream BuildCraft 3.2.0 licence (`MMPL-1.0.1`) allows modified redistribution; full `LICENSE.txt` and upstream link are included, and all Mojang textures (`blocks_243`–`blocks_249`) are removed.\n"
+        )
+    else:
+        rewrite_line = (
+            f"**Clean-room rewrite (not a direct asset/code port):** `{meta.get('name', mod_id)}` is an independent Rust "
+            f"implementation inspired by classic {orig_label}. It contains newly written Rust code and newly created "
+            f"original assets only — zero source code, textures, models, sounds, icons, or language text copied from the "
+            f"original Java mod or from Minecraft/Mojang.\n\n"
+            if orig_label
+            else ""
+        )
+        art_check_line = (
+            "- [x] Clean-room rewrite with original code and newly created assets (zero copied code, textures, models, sounds, icons, or language text from the original Java mod).\n"
+        )
 
     pr_body = (
         f"{'Updates' if is_update else 'Adds'} `{mod_id}` `{version}` (`kind = \"native-mod\"`) for Minecraft `{game}`.\n\n"
@@ -443,8 +460,8 @@ def main() -> int:
         + f"- **Pinned SDK:** `native-1/{horizon_pin}/{mixins_pin}`\n"
         + f"- **Screenshots:** `{len(shot_files)}` file(s) (`{', '.join(p.name for p in shot_files) or 'none'}`)\n"
         + f"- **Source:** {source_url}\n\n"
-        + "- [x] I made it, or I am allowed to publish it, under the licence the entry names (`MIT`).\n"
-        + "- [x] Clean-room rewrite with original code and newly created assets (zero copied code, textures, models, sounds, icons, or language text from the original Java mod).\n"
+        + f"- [x] I made it, or I am allowed to publish it, under the licence the entry names (`{license_id}`).\n"
+        + art_check_line
         + "- [x] It has no code, assets or data from Minecraft, Mojang or Microsoft, and nothing that harms players.\n"
         + "- [x] I read and accept the [mod policy](https://github.com/horizon-rust/horizon-mods/blob/main/MOD-POLICY.md): I am this project's author/publisher and responsible for it; the Horizon project is not.\n"
         + "- [x] The `source` link has the code this file was built from.\n"

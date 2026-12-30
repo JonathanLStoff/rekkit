@@ -217,6 +217,11 @@ def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(MOD / "content", OUT)
+    for lic_name in ("LICENSE.txt", "LICENSE"):
+        lic_file = MOD / lic_name
+        if lic_file.is_file():
+            shutil.copy2(lic_file, OUT / lic_name)
+            break
     requested_rev = sys.argv[2] if sys.argv[2:] else os.environ.get("HORIZON_REV", "").strip() or "HEAD"
     revision = resolve_revision(requested_rev)
     manifest = (OUT / "horizon-mod.toml").read_text(encoding="utf-8").rstrip()
