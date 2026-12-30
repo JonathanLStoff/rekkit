@@ -26,6 +26,10 @@ Vanilla names (`func_...`) and "Engine features already found": `planning/mods/o
 - What a block entity saves goes through one place, so that it survives a chunk reload; bad saved data is clamped or ignored, never a panic.
 - Settings are read through `src/base/config.rs` (its head says how); a setting may change while the game runs.
 - Copy the shapes that exist: items and recipes like the eleven materials (`content/data/openblocks/horizon/item/beam.json`, `recipe/beam.json`), models and item files by `make content-gen`, machines and screens like `mods/thermal_expansion/hooks/src` and `mods/oxidized_shards`. Use `rekkit_core` and `rekkit_hooks::game::Game` instead of writing your own.
+- Burn time needs no code: in the block's or item's file `"components": {"minecraft:cooking_fuel": {"burn_time": 300, "speed_multiplier": 1.0}}`. Every Material.wood block needs it.
+- A block hook cannot drop items: `hooks/src/simple/later.rs` keeps drops, chains and fire until the end of the same tick. A block that needs its support drops as in `hooks/src/redstone/`.
+- The engine keeps ONE set of collision exclusions for each player, and `simple::ropeladder::player_tick_pre` sets it: whoever else needs it (imaginary blocks) adds its boxes there.
+- The library's grey panel and slots (`openblocks:gui/components`): as in `hooks/src/redstone/bigbutton_screen.rs`; the second screen that needs them moves that part to `hooks/src/base/panel.rs` and both use it.
 - Comments say why, not what. No `todo!`, no stub that looks finished: what you leave out stands in the report.
 
 ## Building and playing
