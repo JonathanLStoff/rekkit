@@ -151,3 +151,4 @@ The attribute's text exactly as in `planning/mods/openblocks.features.json`, wit
 - `follow_ups` are only for a mistake in the outline, with the Java line that shows it. A wish for the harness, a sound nobody can test, or a part left out goes into the report's `notes`, never into `follow_ups`.
 - Several beads in one prompt: one after the other, each with its brief, file, check and report before the next one starts. Short of budget: report the bead you are on as `partial` with what is missing, and the ones not begun as `partial`, "not started".
 - Never commit, never use the issue tracker, never edit `horizon/` or `scripts/`.
+- `expect_slot`, `expect_container` and `expect_item` compare the whole id: always `openblocks:<name>` or `minecraft:<name>`, never the short name (seen in the first game run).
