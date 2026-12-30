@@ -31,7 +31,7 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 
 #### Follow (where the glider sits)
 - Server, each tick (`fixPositions(player, false)`): copies the owner's previous and current position, sets its position to the owner's position, then raises it by 1.2 blocks (`field_70163_u` and the previous and last-tick y, plus 1.2). Copies the owner's previous body yaw (`field_70760_ar`) and body yaw (`field_70761_aq`) to its previous and current yaw, and the owner's pitch (`field_70125_A`); none of these codes is in names.md. Sets its velocity to the owner's position change this tick.
-- Owner's client, each rendered frame (`updateGliders`, from `ClientTickHandler.onRenderTickStart`, phase START, when a world exists): the same copy, but with no 1.2 offset for the local player (the owner's own glider sits at the feet). For other players the 1.2 offset applies, as on the server.
+- Owner's client, each rendered frame (`updateGliders`, from `ClientTickHandler.onRenderTickStart`, phase START, when a world exists): the same copy, but with no 1.2 offset for the local player (in 1.7.10 the own player's `posY` on the client is 1.62 above the feet, so the owner's glider and its noise are taken there). For other players the 1.2 offset applies, as on the server.
 - A glider whose validity fails in the frame is removed on that client too.
 
 #### Deployed (flying)
@@ -66,7 +66,7 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
   3. Height envelope: v *= min(max(y - 70, 0)/40, 1), then v *= min(max(136 + bonus - y, 0)/(26 + bonus/4), 1), bonus 100 when strong else 0. The constants `THERMAL_HEIGTH_MIN` 70, `_OPT` 110, `_MAX` 136, `_STRONG_BONUS_HEIGTH` 100 exist in the Java; the code uses the literals, so the numbers are the same.
   4. Day envelope on t = world time mod 24000 (`func_72820_D`, not in names.md): v *= min(t/1000, 1), then v *= min(max(12000 - t, 0)/1000, 1). Zero at t = 0, full from 1000 to 11000, zero from 12000 to 24000. Engine: `level_day_time` keeps counting past 24000; the port takes the modulus itself.
   5. Dimension: if the owner's dimension is not 0 (`field_71093_bK`), the noise is 0 (not checked beyond the overworld rule).
-  6. Else, if it rains (`func_72896_J`, `level_is_raining`) and not strong: v = -0.5 where the biome at the owner's block column rains (`biomeRain > 0`, the biome's int rainfall, `func_76744_g`, not in names.md; the port uses `level_precipitation_at` = Rain), else 0. This replaces the value, it is not multiplied.
+  6. Else, if it rains (`func_72896_J`, `level_is_raining`) and not strong: v = -0.5 where the biome at the owner's block column rains (`biomeRain > 0`, the biome's int rainfall, `func_76744_g`, not in names.md; snowy biomes have it too, so the port counts rain and snow of `level_precipitation_at`), else 0. This replaces the value, it is not multiplied.
 - Clients and server both compute the noise from their own copy of the weather and the time; the Java has no sync for them (a desync risk, kept as the port's default: the port reads the server's weather value via the level hooks).
 - Height numbers, worked: noise 0 below y 70; full at y 110; zero at 136 (not strong). Strong: full from 110 to 185, zero from 236.
 
@@ -83,10 +83,10 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 - Beeper (`BeepGenerator`, a thread per start, the Java's audio line):
   - format 44100 Hz, 16-bit signed, mono, big-endian; one buffer is 5512 samples (0.12498866 s), written when the line has room (the Java's check compares the byte count `available()` with 5512, then writes 11024 bytes); the writer thread polls every 100 ms;
   - tone glide: the current tone moves toward the target by at most 50 Hz per buffer (`limit`), and within a buffer the frequency is linear from the buffer's start to its end (sweep rate k = (f1 - f0)/0.12498866). Phase is continued from buffer to buffer and kept modulo 2 pi;
-  - sample = (short)(amplitude * sin(phase)), amplitude = max(volume * master sound, 2), where volume is the beeper's short (2560 at start; `varioVolume << 8` after a volume key: 2048 at 8, 512 at 2, 5120 at 20); master sound level 0 gives a zero buffer; both tones 0 give a zero buffer;
+  - sample = (short)(amplitude * sin(phase)), amplitude = max(volume * master sound, 2), where volume is the beeper's short (`varioVolume << 8`: 2048 at 8, the start, 512 at 2, 5120 at 20); master sound level 0 gives a zero buffer; both tones 0 give a zero buffer;
   - beep gate: samplesPerBeep N = (int)(44100 / beep rate), 0 when the rate is 0 (no gate, continuous tone). With N > 0: samples are on while the gate counter is below N, off after, and the counter resets after 2N (so the gate is on about N samples and off about N, a rate of about (beep rate)/2 gates a second);
   - start with no audio line available: a warning only; the variometer stays silent.
-- Volume (keys): volume up adds 2 to `varioVolume` (max 20), volume down subtracts 2 (min 2); each sets the beeper volume (`varioVolume << 8`) at once. The starting beeper volume is 2560 (10 << 8) before any key, not 2048 (the counter's default of 8).
+- Volume (keys): volume up adds 2 to `varioVolume` (max 20), volume down subtracts 2 (min 2); each sets the beeper volume (`varioVolume << 8`) at once. The starting volume is 2048 (8 << 8): the generator's field says 2560, but `Vario`'s constructor sets the volume at once.
 - Nothing on the server. Nothing for other players: the controller is acquired only for the owner's own glider.
 
 ### variometer keys
@@ -162,7 +162,7 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 1. Flight on both sides: the owner's client moves the owner in predicted movement (`set_local_player_velocity`); the server mirrors with `player_set_velocity`. Same numbers.
 2. Glider record: an explicit per-player record, removed when the glider is removed (item toggle, invalid, dead, logout). The Java's weak maps (`gliderMap`, `spawnedGlidersMap`) hold the glider until the garbage collector runs, so a right click after a glider ended can do nothing once (the item's stale entry). The port clears the record at once: the toggle then spawns on the next click. This is a fix (classic-bug policy: leaks and stale state are fixed), not a preserved quirk.
 3. Velocity guard: the Java has no ceiling on the horizontal push and no ceiling above on the vertical target. The port caps both at a guard value (open question 2).
-4. Keep the Java's variometer quirks: the five-tick window divided by 4.0, the beeper's starting volume 2560, the watchdog's 11 missed wakes (about 0.55 s) before silence, the buffer check in bytes.
+4. Keep the Java's variometer quirks: the five-tick window divided by 4.0, the watchdog's 11 missed wakes (about 0.55 s) before silence, the buffer check in bytes.
 5. Thermal weather: the port takes rain from the engine's level state (`level_is_raining`, `level_precipitation_at`), so both sides agree; the Java lets each side read its own.
 6. The lean and the three body fields are in the pose hook, client only.
 7. The glider is not saved: nothing is persisted (kept from the Java).

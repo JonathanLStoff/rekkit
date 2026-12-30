@@ -14,7 +14,7 @@ use super::paint_brush::{
 pub const CAN: &str = "openblocks:paintcan";
 
 const FACING: &str = "facing";
-const AMOUNT: &str = "amount";
+pub const AMOUNT: &str = "amount";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let item = r.item_key(CAN);

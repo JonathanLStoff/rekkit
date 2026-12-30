@@ -310,7 +310,8 @@
           "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
         },
         {
-          "click_slot": 300
+          "click_slot": 0,
+          "shift": true
         },
         {
           "ctl": [
@@ -348,13 +349,24 @@
           ]
         },
         {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
           "insert": [
             1,
-            1,
+            2,
             0,
             "openblocks:stencil",
             1
           ]
+        },
+        {
+          "wait": 30
         },
         {
           "expect_container": [
@@ -363,6 +375,15 @@
             0,
             "openblocks:stencil",
             "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            2,
+            0,
+            "openblocks:stencil",
+            "==1"
           ]
         }
       ]
@@ -438,7 +459,8 @@
           "wait": 5
         },
         {
-          "click_slot": 300
+          "click_slot": 0,
+          "shift": true
         },
         {
           "ctl": [
@@ -453,6 +475,12 @@
             "minecraft:stone",
             "==0"
           ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==1"
+          ]
         }
       ]
     },
@@ -463,6 +491,9 @@
         "the Draw button turns the slot's unprepared stencil into a stencil of the chosen pattern, same count, pattern as damage"
       ],
       "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
         {
           "setblock": [
             0,
@@ -546,8 +577,16 @@
           ]
         },
         {
-          "use": "openblocks:stencil[custom_model_data={floats:[1.0f]}]",
-          "on": [
+          "ctl": [
+            "select",
+            "openblocks:stencil"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
             1,
             1,
             0
@@ -1087,6 +1126,9 @@
       ],
       "steps": [
         {
+          "command": "gamemode survival @s"
+        },
+        {
           "setblock": [
             0,
             1,
@@ -1154,8 +1196,16 @@
           ]
         },
         {
-          "use": "openblocks:stencil[custom_model_data={floats:[1.0f]}]",
-          "on": [
+          "ctl": [
+            "select",
+            "openblocks:stencil"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
             1,
             1,
             0
@@ -1187,18 +1237,26 @@
           "wait": 5
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            ">=1"
-          ],
-          "radius": 3
+          "tp": [
+            1,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:stencil",
+            "==1"
+          ]
         },
         {
           "ctl": [
-            "command",
-            "data get entity @e[type=item,limit=1,distance=..6] Item"
+            "inventory"
           ],
-          "expect": "^(?=[\\s\\S]*openblocks:stencil(?![a-z_]))(?=[\\s\\S]*floats[^0-9]+1(?![0-9]))"
+          "expect": "floats[^0-9]+1(?![0-9])"
         }
       ]
     }

@@ -23,7 +23,7 @@ fn doubles(values: [f64; 3]) -> Tag {
 }
 
 /// The sides of a box of a model part with `mirror`: its texture is laid on from the other side in x.
-fn mirrored(shape: ModelBox) -> [Quad; 6] {
+pub fn mirrored(shape: ModelBox) -> [Quad; 6] {
     let [x, y, z] = shape.at;
     let other = ModelBox {
         at: [-x - shape.size[0], y, z],

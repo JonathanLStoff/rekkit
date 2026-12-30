@@ -148,6 +148,7 @@ impl mod_api::Hooks for OpenBlocks {
         paint::paint_brush::register(r, ctx);
         paint::paintcan::register(r, ctx);
         paint::squeegee::register(r, ctx);
+        paint::stencil::register(r, ctx);
         redstone::bear_trap::register(r, ctx);
         redstone::bigbutton::register(r, ctx);
         redstone::bigbutton_screen::register(r, ctx);
@@ -349,6 +350,7 @@ impl mod_api::Hooks for OpenBlocks {
         transport::elevator::modify_default_components(event);
         decor::flag::modify_default_components(event);
         imaginary::item::modify_default_components(event);
+        paint::stencil::modify_default_components(event);
     }
 
     fn register_block_tint_sources(
@@ -445,7 +447,35 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut ScreenKeyPressedPreEvent<'_>,
     ) -> Flow {
         gadgets::brick_key::screen_key_pressed_pre(host, event);
+        if paint::mixer_screen::screen_key_pressed_pre(host, event) == Flow::Cancel {
+            return Flow::Cancel;
+        }
         gadgets::info_book_screen::screen_key_pressed_pre(host, event)
+    }
+
+    fn screen_char_typed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenCharTypedPreEvent<'_>,
+    ) -> Flow {
+        paint::mixer_screen::screen_char_typed_pre(host, event)
+    }
+
+    fn screen_mouse_dragged_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseDraggedPreEvent<'_>,
+    ) -> Flow {
+        paint::mixer_screen::screen_mouse_dragged_pre(host, event);
+        Flow::Continue
+    }
+
+    fn screen_render_foreground(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenRenderForegroundEvent<'_>,
+    ) {
+        paint::drawing_table_screen::screen_render_foreground(host, event);
     }
 
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
@@ -521,6 +551,7 @@ impl mod_api::Hooks for OpenBlocks {
         decor::donation_station::loot_table_load(event);
         imaginary::loot::loot_table_load(event);
         paint::paint_brush::loot_table_load(event);
+        paint::stencil::loot_table_load(event);
     }
 
     fn client_player_clone(&self, _: &mut dyn ClientHost, _: &mut ClientPlayerCloneEvent) {

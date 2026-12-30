@@ -2217,7 +2217,7 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 
 #### Follow (where the glider sits)
 - Server, each tick (`fixPositions(player, false)`): copies the owner's previous and current position, sets its position to the owner's position, then raises it by 1.2 blocks (`field_70163_u` and the previous and last-tick y, plus 1.2). Copies the owner's previous body yaw (`field_70760_ar`) and body yaw (`field_70761_aq`) to its previous and current yaw, and the owner's pitch (`field_70125_A`); none of these codes is in names.md. Sets its velocity to the owner's position change this tick.
-- Owner's client, each rendered frame (`updateGliders`, from `ClientTickHandler.onRenderTickStart`, phase START, when a world exists): the same copy, but with no 1.2 offset for the local player (the owner's own glider sits at the feet). For other players the 1.2 offset applies, as on the server.
+- Owner's client, each rendered frame (`updateGliders`, from `ClientTickHandler.onRenderTickStart`, phase START, when a world exists): the same copy, but with no 1.2 offset for the local player (in 1.7.10 the own player's `posY` on the client is 1.62 above the feet, so the owner's glider and its noise are taken there). For other players the 1.2 offset applies, as on the server.
 - A glider whose validity fails in the frame is removed on that client too.
 
 #### Deployed (flying)
@@ -2252,7 +2252,7 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
   3. Height envelope: v *= min(max(y - 70, 0)/40, 1), then v *= min(max(136 + bonus - y, 0)/(26 + bonus/4), 1), bonus 100 when strong else 0. The constants `THERMAL_HEIGTH_MIN` 70, `_OPT` 110, `_MAX` 136, `_STRONG_BONUS_HEIGTH` 100 exist in the Java; the code uses the literals, so the numbers are the same.
   4. Day envelope on t = world time mod 24000 (`func_72820_D`, not in names.md): v *= min(t/1000, 1), then v *= min(max(12000 - t, 0)/1000, 1). Zero at t = 0, full from 1000 to 11000, zero from 12000 to 24000. Engine: `level_day_time` keeps counting past 24000; the port takes the modulus itself.
   5. Dimension: if the owner's dimension is not 0 (`field_71093_bK`), the noise is 0 (not checked beyond the overworld rule).
-  6. Else, if it rains (`func_72896_J`, `level_is_raining`) and not strong: v = -0.5 where the biome at the owner's block column rains (`biomeRain > 0`, the biome's int rainfall, `func_76744_g`, not in names.md; the port uses `level_precipitation_at` = Rain), else 0. This replaces the value, it is not multiplied.
+  6. Else, if it rains (`func_72896_J`, `level_is_raining`) and not strong: v = -0.5 where the biome at the owner's block column rains (`biomeRain > 0`, the biome's int rainfall, `func_76744_g`, not in names.md; snowy biomes have it too, so the port counts rain and snow of `level_precipitation_at`), else 0. This replaces the value, it is not multiplied.
 - Clients and server both compute the noise from their own copy of the weather and the time; the Java has no sync for them (a desync risk, kept as the port's default: the port reads the server's weather value via the level hooks).
 - Height numbers, worked: noise 0 below y 70; full at y 110; zero at 136 (not strong). Strong: full from 110 to 185, zero from 236.
 
@@ -2269,10 +2269,10 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 - Beeper (`BeepGenerator`, a thread per start, the Java's audio line):
   - format 44100 Hz, 16-bit signed, mono, big-endian; one buffer is 5512 samples (0.12498866 s), written when the line has room (the Java's check compares the byte count `available()` with 5512, then writes 11024 bytes); the writer thread polls every 100 ms;
   - tone glide: the current tone moves toward the target by at most 50 Hz per buffer (`limit`), and within a buffer the frequency is linear from the buffer's start to its end (sweep rate k = (f1 - f0)/0.12498866). Phase is continued from buffer to buffer and kept modulo 2 pi;
-  - sample = (short)(amplitude * sin(phase)), amplitude = max(volume * master sound, 2), where volume is the beeper's short (2560 at start; `varioVolume << 8` after a volume key: 2048 at 8, 512 at 2, 5120 at 20); master sound level 0 gives a zero buffer; both tones 0 give a zero buffer;
+  - sample = (short)(amplitude * sin(phase)), amplitude = max(volume * master sound, 2), where volume is the beeper's short (`varioVolume << 8`: 2048 at 8, the start, 512 at 2, 5120 at 20); master sound level 0 gives a zero buffer; both tones 0 give a zero buffer;
   - beep gate: samplesPerBeep N = (int)(44100 / beep rate), 0 when the rate is 0 (no gate, continuous tone). With N > 0: samples are on while the gate counter is below N, off after, and the counter resets after 2N (so the gate is on about N samples and off about N, a rate of about (beep rate)/2 gates a second);
   - start with no audio line available: a warning only; the variometer stays silent.
-- Volume (keys): volume up adds 2 to `varioVolume` (max 20), volume down subtracts 2 (min 2); each sets the beeper volume (`varioVolume << 8`) at once. The starting beeper volume is 2560 (10 << 8) before any key, not 2048 (the counter's default of 8).
+- Volume (keys): volume up adds 2 to `varioVolume` (max 20), volume down subtracts 2 (min 2); each sets the beeper volume (`varioVolume << 8`) at once. The starting volume is 2048 (8 << 8): the generator's field says 2560, but `Vario`'s constructor sets the volume at once.
 - Nothing on the server. Nothing for other players: the controller is acquired only for the owner's own glider.
 
 ### variometer keys
@@ -2348,7 +2348,7 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 1. Flight on both sides: the owner's client moves the owner in predicted movement (`set_local_player_velocity`); the server mirrors with `player_set_velocity`. Same numbers.
 2. Glider record: an explicit per-player record, removed when the glider is removed (item toggle, invalid, dead, logout). The Java's weak maps (`gliderMap`, `spawnedGlidersMap`) hold the glider until the garbage collector runs, so a right click after a glider ended can do nothing once (the item's stale entry). The port clears the record at once: the toggle then spawns on the next click. This is a fix (classic-bug policy: leaks and stale state are fixed), not a preserved quirk.
 3. Velocity guard: the Java has no ceiling on the horizontal push and no ceiling above on the vertical target. The port caps both at a guard value (open question 2).
-4. Keep the Java's variometer quirks: the five-tick window divided by 4.0, the beeper's starting volume 2560, the watchdog's 11 missed wakes (about 0.55 s) before silence, the buffer check in bytes.
+4. Keep the Java's variometer quirks: the five-tick window divided by 4.0, the watchdog's 11 missed wakes (about 0.55 s) before silence, the buffer check in bytes.
 5. Thermal weather: the port takes rain from the engine's level state (`level_is_raining`, `level_precipitation_at`), so both sides agree; the Java lets each side read its own.
 6. The lean and the three body fields are in the pose hook, client only.
 7. The glider is not saved: nothing is persisted (kept from the Java).
@@ -3479,7 +3479,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
   - Four level gauges (`GuiComponentLevel`, 2 x 14, range 0.0 to 2.0, empty colour grey `-7829368`): cyan (118, 80), magenta (162, 80), yellow (118, 100), black (162, 100). Each shows its ink level (`getDyeSlot`); fill direction: not checked (OpenModsLib component).
   - Progress gauge `GuiComponentProgress` (125, 43), max 300, shows `progress`; direction: not checked (OpenModsLib component).
   - Mix button (`GuiComponentTextButton`, 125, 57, 30 x 13, text "Mix") calls `changeColor(selectedColor)`.
-  - Hex text box (65, 90, 44 x 10), colour picker (10, 20), slider 0 to 255 (10, 75, 100 wide, the picker's tone), colour preview (10, 90, 45 x 10), palette picker (112, 25, 5-pixel cells, tooltips) with the 16 colours. Every control keeps the others in step.
+  - Hex text box (65, 90, 44 x 10), colour picker (10, 20), slider 0 to 255 (10, 75, 100 wide, the picker's tone), colour preview (10, 90, 45 x 10), palette picker (112, 25, 5-pixel cells, tooltips) with the 16 colours. Every control keeps the others in step. In the original the slider changes the shown colour but not the one Mix sends; the port mixes the shown colour (decided by the user, 2026-12-30).
   - The background texture is drawn by the base GUI class (`SyncedGuiContainer`): not checked.
 - Model `ModelPaintMixer` (texture `textures/models/paintmixer.png`, 64 x 64): seven boxes (controls 10 x 4 x 1 tilted, right and left 1 x 16 x 12, back 10 x 16 x 1, top 10 x 1 x 10 tilted, bottom 10 x 1 x 12, bottom2 10 x 4 x 1).
 - Renderer `TileEntityPaintMixerRenderer`: draws the model, then, when `hasPaint`, a paint can (sides in white, top in the colour): while mixing (`isEnabled`), the can jitters (`Math.random() * 0.2`) and its top colour fades from `canColor` to `color` by progress / 300 (`RGB.interpolate`).
@@ -3543,7 +3543,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
 - RPC `craft(Stencil)` (from the GUI's Draw button): if slot 0 holds an unprepared stencil, the slot becomes `ItemStack(stencil, count of the unprepared stencil, pattern ordinal)`: the same count, the chosen pattern.
 - Container `ContainerDrawingTable`: slot 0 `RestrictedSlot` at (80, 34); player inventory at y offset 90.
 - GUI `GuiDrawingTable` (176 x 172, title `openblocks.gui.drawingtable`):
-  - Left button (`GuiComponentIconButton`, 47, 32, 16 x 16, sheet icon 0, 82) and right button (108, 32, sheet icon 16, 82, mirrored): step the pattern index through the 15 patterns, wrapping at both ends.
+  - Left button (`GuiComponentIconButton`, 47, 32, 20 x 20 around a 16 x 16 icon, sheet icon 0, 82) and right button (108, 32, sheet icon 16, 82, mirrored): step the pattern index through the 15 patterns, wrapping at both ends.
   - Pattern preview `GuiComponentSprite` (80, 34), shows the chosen pattern's block icon, black overlay (`setColor` 0, 0, 0, overlay mode); enabled only while slot 0 holds an item the slot accepts (checked each tick).
   - Draw button (`GuiComponentTextButton`, 68, 57, 40 x 13, text "Draw") calls `craft(Stencil.VALUES[index])`.
 - Crafting (`Config.java` 613-630, `ShapedOreRecipe`): `sks` / `pcp` / `ppp`, `p` `minecraft:planks` (`plankWood`), `c` `craftingTableWood` (the crafting table, tag not checked), `s` unprepared stencil (base), `k` sketching pencil (base, `MetasGeneric.sketchingPencil`).
@@ -3646,10 +3646,10 @@ What one side of a canvas stores: an ordered list (bottom first) of `Layer`s, ea
 
 1. Decided: 127 layers per side (see Paint layers).
 2. Decided: keep the original overwrite of a used can in the mixer's slot (see Hazards).
-3. On squeegee, a canvas with several stencils: keep the original (only the top stencil drops) or drop all of them?
-4. `PaintUtils.isAllowedToReplace` is used by the brush and the stencil: its Java is not in this part (the other pass or base).
-5. The crafting-table tag for the drawing table (`craftingTableWood`) and the default block icon of the drawing table's other faces (`field_149761_L`): not checked.
-6. Fill direction of the mixer's level and progress gauges: an OpenModsLib component, not read.
+3. Settled: as in the original, only the top stencil drops.
+4. Settled: `openmods.utils.render.PaintUtils` lists the 16 blocks (stone, cobblestones, sandstone, iron, gold, emerald, lapis and quartz blocks, stone bricks, glass, planks, dirt, logs, end stone); the lists for other mods are left out.
+5. Settled: the recipe takes the crafting table; the faces were looked at in the game.
+6. Settled: levels fill upward, progress to the right.
 
 ## Conductor's answers
 

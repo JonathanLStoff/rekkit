@@ -47,7 +47,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
   - Four level gauges (`GuiComponentLevel`, 2 x 14, range 0.0 to 2.0, empty colour grey `-7829368`): cyan (118, 80), magenta (162, 80), yellow (118, 100), black (162, 100). Each shows its ink level (`getDyeSlot`); fill direction: not checked (OpenModsLib component).
   - Progress gauge `GuiComponentProgress` (125, 43), max 300, shows `progress`; direction: not checked (OpenModsLib component).
   - Mix button (`GuiComponentTextButton`, 125, 57, 30 x 13, text "Mix") calls `changeColor(selectedColor)`.
-  - Hex text box (65, 90, 44 x 10), colour picker (10, 20), slider 0 to 255 (10, 75, 100 wide, the picker's tone), colour preview (10, 90, 45 x 10), palette picker (112, 25, 5-pixel cells, tooltips) with the 16 colours. Every control keeps the others in step.
+  - Hex text box (65, 90, 44 x 10), colour picker (10, 20), slider 0 to 255 (10, 75, 100 wide, the picker's tone), colour preview (10, 90, 45 x 10), palette picker (112, 25, 5-pixel cells, tooltips) with the 16 colours. Every control keeps the others in step. In the original the slider changes the shown colour but not the one Mix sends; the port mixes the shown colour (decided by the user, 2026-12-30).
   - The background texture is drawn by the base GUI class (`SyncedGuiContainer`): not checked.
 - Model `ModelPaintMixer` (texture `textures/models/paintmixer.png`, 64 x 64): seven boxes (controls 10 x 4 x 1 tilted, right and left 1 x 16 x 12, back 10 x 16 x 1, top 10 x 1 x 10 tilted, bottom 10 x 1 x 12, bottom2 10 x 4 x 1).
 - Renderer `TileEntityPaintMixerRenderer`: draws the model, then, when `hasPaint`, a paint can (sides in white, top in the colour): while mixing (`isEnabled`), the can jitters (`Math.random() * 0.2`) and its top colour fades from `canColor` to `color` by progress / 300 (`RGB.interpolate`).
@@ -111,7 +111,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
 - RPC `craft(Stencil)` (from the GUI's Draw button): if slot 0 holds an unprepared stencil, the slot becomes `ItemStack(stencil, count of the unprepared stencil, pattern ordinal)`: the same count, the chosen pattern.
 - Container `ContainerDrawingTable`: slot 0 `RestrictedSlot` at (80, 34); player inventory at y offset 90.
 - GUI `GuiDrawingTable` (176 x 172, title `openblocks.gui.drawingtable`):
-  - Left button (`GuiComponentIconButton`, 47, 32, 16 x 16, sheet icon 0, 82) and right button (108, 32, sheet icon 16, 82, mirrored): step the pattern index through the 15 patterns, wrapping at both ends.
+  - Left button (`GuiComponentIconButton`, 47, 32, 20 x 20 around a 16 x 16 icon, sheet icon 0, 82) and right button (108, 32, sheet icon 16, 82, mirrored): step the pattern index through the 15 patterns, wrapping at both ends.
   - Pattern preview `GuiComponentSprite` (80, 34), shows the chosen pattern's block icon, black overlay (`setColor` 0, 0, 0, overlay mode); enabled only while slot 0 holds an item the slot accepts (checked each tick).
   - Draw button (`GuiComponentTextButton`, 68, 57, 40 x 13, text "Draw") calls `craft(Stencil.VALUES[index])`.
 - Crafting (`Config.java` 613-630, `ShapedOreRecipe`): `sks` / `pcp` / `ppp`, `p` `minecraft:planks` (`plankWood`), `c` `craftingTableWood` (the crafting table, tag not checked), `s` unprepared stencil (base), `k` sketching pencil (base, `MetasGeneric.sketchingPencil`).
@@ -214,10 +214,10 @@ What one side of a canvas stores: an ordered list (bottom first) of `Layer`s, ea
 
 1. Decided: 127 layers per side (see Paint layers).
 2. Decided: keep the original overwrite of a used can in the mixer's slot (see Hazards).
-3. On squeegee, a canvas with several stencils: keep the original (only the top stencil drops) or drop all of them?
-4. `PaintUtils.isAllowedToReplace` is used by the brush and the stencil: its Java is not in this part (the other pass or base).
-5. The crafting-table tag for the drawing table (`craftingTableWood`) and the default block icon of the drawing table's other faces (`field_149761_L`): not checked.
-6. Fill direction of the mixer's level and progress gauges: an OpenModsLib component, not read.
+3. Settled: as in the original, only the top stencil drops.
+4. Settled: `openmods.utils.render.PaintUtils` lists the 16 blocks (stone, cobblestones, sandstone, iron, gold, emerald, lapis and quartz blocks, stone bricks, glass, planks, dirt, logs, end stone); the lists for other mods are left out.
+5. Settled: the recipe takes the crafting table; the faces were looked at in the game.
+6. Settled: levels fill upward, progress to the right.
 
 ## Conductor's answers
 

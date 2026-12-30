@@ -2,6 +2,7 @@
 
 pub use rekkit_core::side::Direction as Side;
 
+pub mod buttons;
 pub mod canvas;
 pub mod canvas_draw;
 pub mod canvas_glass;
