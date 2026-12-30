@@ -91,6 +91,10 @@ A machine's work CAN be tested: no click in its side selector is needed. `data m
 - A fluid is `FluidName` (`xpjuice` or `water`) and `Amount`. Two ways to give a machine XP, test each once: into its own `tank`, or a filled `openblocks:tank` beside it with the machine's `xpSides` and its xp flag set.
 - A slider or a tab in a screen: set the saved value (`targetLevel:10`); what the click does is a person's check.
 
+- XP orbs: `{"summon": "minecraft:experience_orb", "at": [0, 1, 0], "nbt": "{Value:20s}"}`, with a capital V (the engine reads no other spelling; `value` gives an orb worth nothing).
+
+A plot starts empty: never clear it. A `command` has the world's coordinates, not the plot's, so no `fill` or `setblock` in one unless it is a `ctl` command with `at` and `{x} {y} {z}`.
+
 ## Worn things, loot, a fresh player
 
 - The player from outside: `{"key": "f5"}` once shows the back, twice the face, three times is first person again; then `photo` / `expect_photo` against a photo taken before.
