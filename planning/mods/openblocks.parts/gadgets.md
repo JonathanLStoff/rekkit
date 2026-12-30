@@ -111,7 +111,7 @@ Shared files this part needs from `base` (never in a ticket's `files`):
 
 - Display names (en_US lang keys, `en_us.json`): slimalyzer, pedometer, devnull, tasty clay, wrench, info book, cursor, sonic glasses; the brick key `openblocks.keybind.drop_brick` and category `openblocks.keybind.category`; the info book pages' keys (`openblocks.gui.credits.*`, `openblocks.gui.bkey.*`, `openblocks.gui.restore_inv.*`, `openblocks.gui.config.*`, `openblocks.gui.blocks`, `openblocks.gui.items`, `openblocks.gui.misc`); the pedometer keys `openblocks.misc.pedometer.*` (spelled as the original: `straght_line_distance` and `straigh_line_speed` keep the typos); `openblocks.misc.hidden_lore` (enchant group).
 - Creative tab `tabOpenBlocks`: all eight items.
-- Textures (`asset-map.json`): slimeoff (slimalyzer off; the on icon name not checked), pedometer_still, pedometer_moving, devnull, devfull, devzerooverzero, yum_yum, info_book, glasses.png (`openblocks:textures/models/glasses.png`), glasses_obsidian.png, bookimage.png (`openblocks:textures/gui/bookimage.png`), the wrench uses the default texture.
+- Textures (`asset-map.json`): slimeoff (slimalyzer off; the on icon name not checked), pedometer_still, pedometer_moving, devnull, devfull, devzerooverzero, yum_yum, info_book, glasses.png (`openblocks:textures/models/glasses.png`), glasses_obsidian.png, bookimage.png (`openblocks:textures/gui/bookimage.png`), wrench (`textures/items/wrench.png`).
 - Sounds (`sounds.json`): `openblocks:slimalyzer.signal`, `openblocks:pedometer.use`, `openblocks:best.feature.ever.fart`.
 - Tags: none of the eight items is a tool or a climbable block; `ItemWrench` is held full 3D (`func_77662_d`), a data flag, not a tag.
 

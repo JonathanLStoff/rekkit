@@ -119,7 +119,7 @@ Common to the five: a block entity that ticks on the server, a sided item and XP
 - Creative tab: the five blocks in the OpenBlocks tab; base picks the place.
 - Mining (base's tag files): vacuumhopper, xpbottler and autoenchantmenttable (rock) and autoanvil (anvil material) need a pickaxe; sprinkler (water material) needs no tool.
 - Textures in `mods/openblocks/asset-map.json`: `openblocks:textures/models/vacuumhopper.png` (64 x 32), `openblocks:textures/models/autoanvil.png` (128 x 32), `openblocks:textures/models/sprinkler.png` (64 x 32); the XP bottler faces `openblocks:xpbottler_front`, `_top`, `_sides`, `_bottom`, `_back`; the table faces `openblocks:autoenchantmenttable_top` and `_bottom` (its four sides: the jar's file name, not checked here). The enchanting book is vanilla's `textures/entity/enchanting_table_book.png`. The sprinkler's spray uses the tank fluid's own sprite (water or xpJuice, from `xp-juice`).
-- GUI backgrounds: the jar's own GUI texture files for the four machine screens (names not checked here); the sprinkler uses the stock container background.
+- GUI backgrounds: none of the five screens has a texture of its own; all draw the library's panel (see "Screens" in planning/mods/openblocks.groups.md).
 - Sounds in `asset-map.json`: `openblocks:bottler.signal` (xpbottler, volume 0.5, pitch 0.8); vanilla `random.anvil_use` (autoanvil, volume 0.3, pitch 1.0); the anvil step (autoanvil block, vanilla).
 - Tab icons are vanilla items (diamond pickaxe, enchanted book, bucket, glass bottle, XP bottle, chest): no texture file.
 - Particles: vanilla `portal` (vacuumhopper, client) and `enchantmenttable` (autoenchantmenttable, client); the sprinkler's spray is `FXLiquidSpray`, client only.

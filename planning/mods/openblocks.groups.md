@@ -82,6 +82,11 @@ ComputerCraft turtles and adapters (`integration`), the changelog pages and the 
 15. The bear trap's 15 ticks count from the moment its block entity exists (placed or loaded), not from its last opening: only the client resets the counter. A mob still standing in a trap opened by hand is caught again at once, as in the original.
 16. Names of block-state properties (`facing`, `axis`, `turn`, `color`, flags) and what each direction means: `planning/mods/openblocks.steps.md`, "Block states". Contracts, blockstate files and code all use them.
 17. The village highlighter gives 15 while it stands in a village. The game no longer counts a village's doors and villagers together, so the original's "can still breed" has nothing to read: the port's one difference, kept.
+18. No cap on the fan's push: at most `fanForce` a tick, falling off with distance, as in the original. Texts that ask for a cap (tickets `fan-push`, `fan-cone`) are out of date.
+
+## Screens
+
+Only the projector (`textures/gui/projector.png`) and the info book (`textures/gui/bookimage.png`) have a screen texture in the jar. Every other screen (`BaseGuiContainer`) is a panel of its own size drawn from OpenModsLib's sheet `assets/openmodslib/textures/gui/components.png` (in `OpenModsLib-1.7.10-0.10.1.jar`): `BoxRenderer(0, 5)` for the corners, edges and fill, `GuiComponentPanel.normalSlot` (u 0, v 20, 18 by 18, one pixel up and left of the slot) under each slot, player slots included. The third constructor value (`openblocks.gui.<name>`) is the title's lang key, not a texture. The info book's pages also use the library's `textures/gui/book.png`.
 
 ## How a part is written
 

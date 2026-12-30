@@ -22,7 +22,7 @@ Class `openblocks.common.block.BlockBigButton` (registered `bigbutton`, tile ent
 
 ### bigbutton screen
 
-`openblocks.client.gui.GuiBigButton` (size 176 by 142, texture `openblocks.gui.bigbutton`) with `openblocks.common.container.ContainerBigButton`: one slot at (80, 23) (`addInventoryGrid(80, 23, 1)`), player inventory at y 60 (`addPlayerInventorySlots(60)`). The slot is the one inventory of `TileEntityInventory(this, "bigbutton", true, 1)`: `true` means the name `bigbutton` is a lang key (`isInvNameLocalized`), and the helper lets a player use it while within 8 blocks (squared distance 64) of the block entity. Breaking the block drops the slot's stack (OpenBlock). Its stack count, not its item, sets the hold time.
+`openblocks.client.gui.GuiBigButton` (size 176 by 142, title key `openblocks.gui.bigbutton`, the library's panel as background: see "Screens" in planning/mods/openblocks.groups.md) with `openblocks.common.container.ContainerBigButton`: one slot at (80, 23) (`addInventoryGrid(80, 23, 1)`), player inventory at y 60 (`addPlayerInventorySlots(60)`). The slot is the one inventory of `TileEntityInventory(this, "bigbutton", true, 1)`: `true` means the name `bigbutton` is a lang key (`isInvNameLocalized`), and the helper lets a player use it while within 8 blocks (squared distance 64) of the block entity. Breaking the block drops the slot's stack (OpenBlock). Its stack count, not its item, sets the hold time.
 
 ### target
 
@@ -90,7 +90,7 @@ Class `openblocks.common.block.BlockVillageHighlighter` (registered `village_hig
 ## For base
 
 - Display names: "Big Button", "Target", "Bear Trap", "Village Highlighter". Their block ids are `bigbutton`, `target`, `bear_trap`, `village_highlighter`.
-- Textures (jar, `assets/openblocks/textures/`): `models/bear_trap.png`, `models/target.png`, `models/village.png` (the ResourceLocations in the renderers); the big button's screen texture `openblocks.gui.bigbutton` (its file path is not checked).
+- Textures (jar, `assets/openblocks/textures/`): `models/bear_trap.png`, `models/target.png`, `models/village.png` (the ResourceLocations in the renderers); the big button's screen has no texture of its own (the library's panel).
 - Sounds the blocks play: `openblocks:target.open`, `openblocks:target.close`, `openblocks:beartrap.open`, `openblocks:beartrap.close`; vanilla `random.click`. The sound files and their names in `sounds.json` are not checked.
 - Creative tab place: base decides; the four blocks are OpenBlocks blocks (no tab placement is in the Java read here).
 - Tool and level: none (no block here needs a harvest tool).

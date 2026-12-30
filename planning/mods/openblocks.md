@@ -2042,7 +2042,7 @@ Shared files this part needs from `base` (never in a ticket's `files`):
 
 - Display names (en_US lang keys, `en_us.json`): slimalyzer, pedometer, devnull, tasty clay, wrench, info book, cursor, sonic glasses; the brick key `openblocks.keybind.drop_brick` and category `openblocks.keybind.category`; the info book pages' keys (`openblocks.gui.credits.*`, `openblocks.gui.bkey.*`, `openblocks.gui.restore_inv.*`, `openblocks.gui.config.*`, `openblocks.gui.blocks`, `openblocks.gui.items`, `openblocks.gui.misc`); the pedometer keys `openblocks.misc.pedometer.*` (spelled as the original: `straght_line_distance` and `straigh_line_speed` keep the typos); `openblocks.misc.hidden_lore` (enchant group).
 - Creative tab `tabOpenBlocks`: all eight items.
-- Textures (`asset-map.json`): slimeoff (slimalyzer off; the on icon name not checked), pedometer_still, pedometer_moving, devnull, devfull, devzerooverzero, yum_yum, info_book, glasses.png (`openblocks:textures/models/glasses.png`), glasses_obsidian.png, bookimage.png (`openblocks:textures/gui/bookimage.png`), the wrench uses the default texture.
+- Textures (`asset-map.json`): slimeoff (slimalyzer off; the on icon name not checked), pedometer_still, pedometer_moving, devnull, devfull, devzerooverzero, yum_yum, info_book, glasses.png (`openblocks:textures/models/glasses.png`), glasses_obsidian.png, bookimage.png (`openblocks:textures/gui/bookimage.png`), wrench (`textures/items/wrench.png`).
 - Sounds (`sounds.json`): `openblocks:slimalyzer.signal`, `openblocks:pedometer.use`, `openblocks:best.feature.ever.fart`.
 - Tags: none of the eight items is a tool or a climbable block; `ItemWrench` is held full 3D (`func_77662_d`), a data flag, not a tag.
 
@@ -3150,7 +3150,7 @@ Common to the five: a block entity that ticks on the server, a sided item and XP
 - Creative tab: the five blocks in the OpenBlocks tab; base picks the place.
 - Mining (base's tag files): vacuumhopper, xpbottler and autoenchantmenttable (rock) and autoanvil (anvil material) need a pickaxe; sprinkler (water material) needs no tool.
 - Textures in `mods/openblocks/asset-map.json`: `openblocks:textures/models/vacuumhopper.png` (64 x 32), `openblocks:textures/models/autoanvil.png` (128 x 32), `openblocks:textures/models/sprinkler.png` (64 x 32); the XP bottler faces `openblocks:xpbottler_front`, `_top`, `_sides`, `_bottom`, `_back`; the table faces `openblocks:autoenchantmenttable_top` and `_bottom` (its four sides: the jar's file name, not checked here). The enchanting book is vanilla's `textures/entity/enchanting_table_book.png`. The sprinkler's spray uses the tank fluid's own sprite (water or xpJuice, from `xp-juice`).
-- GUI backgrounds: the jar's own GUI texture files for the four machine screens (names not checked here); the sprinkler uses the stock container background.
+- GUI backgrounds: none of the five screens has a texture of its own; all draw the library's panel (see "Screens" in planning/mods/openblocks.groups.md).
 - Sounds in `asset-map.json`: `openblocks:bottler.signal` (xpbottler, volume 0.5, pitch 0.8); vanilla `random.anvil_use` (autoanvil, volume 0.3, pitch 1.0); the anvil step (autoanvil block, vanilla).
 - Tab icons are vanilla items (diamond pickaxe, enchanted book, bucket, glass bottle, XP bottle, chest): no texture file.
 - Particles: vanilla `portal` (vacuumhopper, client) and `enchantmenttable` (autoenchantmenttable, client); the sprinkler's spray is `FXLiquidSpray`, client only.
@@ -3676,7 +3676,7 @@ Class `openblocks.common.block.BlockBigButton` (registered `bigbutton`, tile ent
 
 ### bigbutton screen
 
-`openblocks.client.gui.GuiBigButton` (size 176 by 142, texture `openblocks.gui.bigbutton`) with `openblocks.common.container.ContainerBigButton`: one slot at (80, 23) (`addInventoryGrid(80, 23, 1)`), player inventory at y 60 (`addPlayerInventorySlots(60)`). The slot is the one inventory of `TileEntityInventory(this, "bigbutton", true, 1)`: `true` means the name `bigbutton` is a lang key (`isInvNameLocalized`), and the helper lets a player use it while within 8 blocks (squared distance 64) of the block entity. Breaking the block drops the slot's stack (OpenBlock). Its stack count, not its item, sets the hold time.
+`openblocks.client.gui.GuiBigButton` (size 176 by 142, title key `openblocks.gui.bigbutton`, the library's panel as background: see "Screens" in planning/mods/openblocks.groups.md) with `openblocks.common.container.ContainerBigButton`: one slot at (80, 23) (`addInventoryGrid(80, 23, 1)`), player inventory at y 60 (`addPlayerInventorySlots(60)`). The slot is the one inventory of `TileEntityInventory(this, "bigbutton", true, 1)`: `true` means the name `bigbutton` is a lang key (`isInvNameLocalized`), and the helper lets a player use it while within 8 blocks (squared distance 64) of the block entity. Breaking the block drops the slot's stack (OpenBlock). Its stack count, not its item, sets the hold time.
 
 ### target
 
@@ -3744,7 +3744,7 @@ Class `openblocks.common.block.BlockVillageHighlighter` (registered `village_hig
 ## For base
 
 - Display names: "Big Button", "Target", "Bear Trap", "Village Highlighter". Their block ids are `bigbutton`, `target`, `bear_trap`, `village_highlighter`.
-- Textures (jar, `assets/openblocks/textures/`): `models/bear_trap.png`, `models/target.png`, `models/village.png` (the ResourceLocations in the renderers); the big button's screen texture `openblocks.gui.bigbutton` (its file path is not checked).
+- Textures (jar, `assets/openblocks/textures/`): `models/bear_trap.png`, `models/target.png`, `models/village.png` (the ResourceLocations in the renderers); the big button's screen has no texture of its own (the library's panel).
 - Sounds the blocks play: `openblocks:target.open`, `openblocks:target.close`, `openblocks:beartrap.open`, `openblocks:beartrap.close`; vanilla `random.click`. The sound files and their names in `sounds.json` are not checked.
 - Creative tab place: base decides; the four blocks are OpenBlocks blocks (no tab placement is in the Java read here).
 - Tool and level: none (no block here needs a harvest tool).
