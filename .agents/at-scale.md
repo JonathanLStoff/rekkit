@@ -41,11 +41,13 @@ One Opus agent sorts all names into groups that share code, orders the groups in
 
 1. Write `planning/mods/<id>.build.md`, one page of rules for the coding agents (`planning/mods/openblocks.build.md` is the pattern), so that a prompt holds only the beads, their roles and the files the agent owns.
 2. Give an agent a run of related blocks, each with data and code, in order, one finished and played before the next. Under the default budget that is one or two blocks: six beads ran out with nothing proven. It plays its own scenarios before it reports, and says of each failure whether the code or the scenario is wrong.
-3. The lead checks the result, commits it, then starts the next beads of the wave.
+3. Format each file when it is written, one file at a time. The stop gate checks the whole mod, so with two agents in one worktree one agent's unformatted file holds up the other's report: it formats exactly that file, says so in its report and hands in. It never waits for the owner.
+4. The lead checks the result, commits it, then starts the next beads of the wave.
 
 ## The lead
 
 - Rereading a long conversation was the largest single cost. End each large step (outline, contracts, each wave of code) with everything committed and a note on the epic, then go on in a fresh context: `/compact`, or a new session on `make fleet-resume MOD=<id>` when the person starts one.
+- When every report of an agent is filed and it still runs ten minutes later, read the end of its log: it is stuck, not working. A follow-up that names something blocking an agent is done before anything else.
 - Agents fix routine faults themselves and report in a few lines; findings go in their report file.
 - Log every proven mistake with who made it and where it was found, in `planning/mods/<id>.mistakes.md`. A kind of block that fails often in the game becomes `hard` here; one that never fails moves down.
 
