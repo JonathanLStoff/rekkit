@@ -326,8 +326,11 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             except (OSError, UnicodeDecodeError):
                 continue
             rel = p.relative_to(base).parts
+            # Another mod's own code/content may share a block or item name with old_id (e.g. rustpower_2:charging_bench
+            # vs mod charging_bench): only rewrite explicit cross-mod namespace/crate/path references there, never bare words.
+            other_mod = rel[0] == "mods" and len(rel) > 1 and rel[1] != new_id
             # Avoid rewriting hyphenated issue slugs (e.g. buildcraft-1-spec) inside issues/
-            pat = rf"\b{re.escape(old_id)}\b(?!-)" if "issues" in rel else rf"\b{re.escape(old_id)}\b"
+            pat = rf"(?<![:/\.])\b{re.escape(old_id)}\b(?!-)" if "issues" in rel else rf"(?<![:/\.])\b{re.escape(old_id)}\b"
             # planning/*.md (the packs' mod lists, the bug policy) and the scripts name the original mod.
             of_original = rel[0] == "scripts" or (rel[0] == "planning" and len(rel) == 2)
 
@@ -337,6 +340,11 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
                     return text
                 text = text.replace(f"{old_id}:", f"{new_id}:")
                 text = text.replace(f"{old_id}_hooks", f"{new_id}_hooks").replace(f"{old_id}_native", f"{new_id}_native")
+                if other_mod:
+                    text = text.replace(f"mods/{old_id}", f"mods/{new_id}")
+                    if p.suffix.lower() == ".toml":
+                        text = re.sub(rf"^(\s*){re.escape(old_id)}(\s*=)", rf"\g<1>{new_id}\g<2>", text)
+                    return undouble(text, old_id, new_id)
                 text = keep_own_name(undouble(re.sub(pat, new_id, text), old_id, new_id), old_id, new_id)
                 return text if of_original else new_display_name(text, old_display, new_display, authors)
             updated = "".join(line(part) for part in orig.splitlines(keepends=True))
