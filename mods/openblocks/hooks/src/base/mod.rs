@@ -2,5 +2,6 @@
 
 pub mod blacklist;
 pub mod game_rules;
+pub mod kind;
 pub mod pointer;
 pub mod radio_villager;
