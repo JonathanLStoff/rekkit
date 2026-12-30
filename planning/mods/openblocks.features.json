@@ -280,7 +280,7 @@
     "L1: registered, placed only on top of a solid block (canPlaceBlockOnSide = on top of a solid block), not opaque, rock material, tile entity renders through TESR only (no block model)",
     "L4: every 20 game ticks while it has a redstone signal, takes the whole first stack of the first neighbour inventory (all six sides) that has one and fires it",
     "L3: pointing: the pointer item (base's) calls onPointingStart and onPointingEnd; the end sets the target: the lob scale is 5 + horizontal + 4 x vertical distance clamped to 20..75; pitch, yaw and speed come from the trajectory",
-    "L3: the speed is clamped to 0..6.0 blocks a tick (the largest the aim asks for: floor scale 20, target 128 blocks straight below); pitch to -90..90, yaw to -360..360; NaN resets as the tick does",
+    "L3: the port's own guard on input, not in the Java: the speed is clamped to 0..6.0 blocks a tick (the largest the aim asks for: floor scale 20, target 128 blocks straight below); pitch to -90..90, yaw to -360..360; NaN resets as the tick does",
     "L3: targets more than 128 blocks from the cannon are refused (the target stays as it was)",
     "L1: recipe shaped ' d ', ' f ', 'iri': d dispenser (field_150367_z), f iron bars (field_150411_aY), i ingot iron, r block of redstone"
    ]
@@ -1179,7 +1179,7 @@
    "group": "gadgets",
    "attributes": [
     "L1: registered, max stack 1, held full 3D, creative tab OpenBlocks",
-    "L3: right click on a block rotates it about the clicked face when it has that rotation; the player swings",
+    "L3: right click on a block turns it by the clicked face when the block allows that rotation (a six- or four-direction block then faces the clicked side); the player swings",
     "L3: lever, button and chest need sneaking to be turned by the wrench",
     "L3: sneaking bypasses the block's own use",
     "L5: recipe iii / iii with ingotIron"
@@ -1425,14 +1425,13 @@
    "attributes": [
     "L1: registered as entity_item_projectile, a flying item that is an EntityItem subclass (3 constructors: world, world and position, world and position and stack)",
     "L3: each tick the stack's own onEntityItemUpdate runs first; a stack that answers true ends the tick there",
-    "L3: gravity 0.04 a tick downwards; moves with collision; a water cell bounces it up at 0.2 with a fizz sound and random sideways motion",
-    "L3: on ground: horizontal motion x 0.588 x block slipperiness x 0.98, vertical motion x -0.5",
+    "L3: gravity 0.04 a tick downwards; moves with collision; a lava cell (field_151587_i; water does nothing) bounces it up at 0.2 with a fizz sound and random sideways motion",
+    "L3: on ground: horizontal motion x (slipperiness of the block below x 0.98; 0.588 on ordinary blocks), vertical motion x -0.5, once, in the tick it lands; the normal item it becomes keeps that motion",
     "L3: merges with other item entities within 0.5 horizontally (searchForOtherItemsNearby, server only)",
     "L4: on ground on the server, it becomes a normal item entity with the same tag, then removes itself (the item is not duplicated: one of each)",
     "L3: lifespan from the item entity's base lifespan (not checked here); an item expire event may extend it; a stack at size 0 or below removes it",
     "L3: its pickup delay is set to 20 by the cannon at fire time (not by the entity itself)",
-    "L5: rendered as an item (renderer not checked in this group's Java)",
-    "L3: gravity 0.04 a tick downwards; moves with collision; a water cell (field_151586_h) bounces it up at 0.2 with a fizz sound and random sideways motion"
+    "L5: rendered as an item (renderer not checked in this group's Java)"
    ],
    "registry_id": 706,
    "tracking": "range 64, update frequency 1 (EntityRegistry.registerModEntity, spec table)"
