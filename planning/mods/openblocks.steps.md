@@ -82,13 +82,14 @@ One vanilla crafter over a chest; grid slots 0 to 8, row by row. It works for sh
 A machine's work CAN be tested: no click in its side selector is needed. `data merge block` writes a mod block's saved data at once (checked in the engine), and the builder keeps no second copy of it. Never write "no step can fill the tank" or "no step sets a side", and never invent a key such as `setup`: a scenario has only `name`, `for`, `level`, `covers`, `proves` and `steps`.
 
 ```json
-{"ctl": ["command", "data merge block {x} {y} {z} {xpSides:1b,outputSides:32b,automaticSlots:6b,tank:{FluidName:\"xpjuice\",Amount:16000}}"], "at": [0, 1, 0]}
+{"ctl": ["command", "data merge block {x} {y} {z} {xpSides:1b,outputSides:32b,automaticSlots:6b,tank:{FluidName:\"xpjuice\",Amount:160}}"], "at": [0, 1, 0]}
 ```
 
 - A set of sides is one byte, the sum of: down 1, up 2, north 4, south 8, west 16, east 32 (the block's own sides as the world has them, not turned by its facing, unless the Java turns them).
 - `automaticSlots` is one byte, bit by the order of the machine's `AutoSlots`: XP bottler input 1, output 2, xp 4; auto anvil tool 1, modifier 2, output 4, xp 8; auto enchanting table input 1, output 2, xp 4.
 - Names: XP bottler `tank`, `glassSides`, `xpBottleSides`, `xpSides`, `progress`; auto anvil `tank`, `toolSides`, `modifierSides`, `outputSides`, `xpSides`; auto enchanting table `tank`, `inputSides`, `outputSides`, `xpSides`, `targetLevel`, `maxLevel`; vacuum hopper `tank`, `xpOutputs`, `itemOutputs`, `vacuumDisabled`; sprinkler `tank`, `flags`.
-- A fluid is `FluidName` (`xpjuice` or `water`) and `Amount`. Two ways to give a machine XP, test each once: into its own `tank`, or a filled `openblocks:tank` beside it with the machine's `xpSides` and its xp flag set.
+- A fluid is `FluidName` (`xpjuice` or `water`) and `Amount`, never more than the tank holds: XP bottler 160, vacuum hopper 1700, auto anvil 49800, tank 16000; the others in their Java. Two ways to give a machine XP, test each once: into its own `tank`, or a filled `openblocks:tank` beside it with the machine's `xpSides` and its xp flag set.
+- XP juice has NO block of its own (the original registers only the fluid): `openblocks:xpjuice` cannot be placed. The neighbour that gives XP is an `openblocks:tank` with its `tank` data merged; set the machine's sides and flags last, so nothing runs before.
 - A slider or a tab in a screen: set the saved value (`targetLevel:10`); what the click does is a person's check.
 
 - XP orbs: `{"summon": "minecraft:experience_orb", "at": [0, 1, 0], "nbt": "{Value:20s}"}`, with a capital V (the engine reads no other spelling; `value` gives an orb worth nothing).
