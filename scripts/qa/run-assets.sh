@@ -215,7 +215,7 @@ while [ "$INTERRUPTED" = 0 ]; do
     run_headless=0
     if [ "$REMOTE_CONTROL" = 1 ]; then
       launch_prompt="Read tmp/qa/assets-current-prompt.txt and execute all instructions autonomously. Start immediately."
-      claude_args=(--remote-control --dangerously-skip-permissions)
+      claude_args=(--strict-mcp-config --remote-control --dangerously-skip-permissions)
       [ -n "$ORCH_MODEL" ] && claude_args=(--model "$ORCH_MODEL" "${claude_args[@]}")
       [ -n "$EFFORT" ] && claude_args=(--effort "$EFFORT" "${claude_args[@]}")
       claude_args+=(-- "$launch_prompt")
@@ -234,7 +234,7 @@ while [ "$INTERRUPTED" = 0 ]; do
     fi
 
     if [ "$run_headless" = 1 ]; then
-      claude_args=(--dangerously-skip-permissions -p "$(cat "$CURRENT_PROMPT_FILE")")
+      claude_args=(--strict-mcp-config --dangerously-skip-permissions -p "$(cat "$CURRENT_PROMPT_FILE")")
       [ -n "$ORCH_MODEL" ] && claude_args=(--model "$ORCH_MODEL" "${claude_args[@]}")
       [ -n "$EFFORT" ] && claude_args=(--effort "$EFFORT" "${claude_args[@]}")
       claude "${claude_args[@]}" 2>&1 | tee "$pass_out_file" | tee -a "$LOG_FILE"

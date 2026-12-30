@@ -318,7 +318,7 @@ priority_name_map = {
     "thermal expansion": "thermal_rustpansion",
     "forestry": "forestry",
     "rustbm (icbm) & voltz/mekanism companions": "icbm",
-    "blood rust (blood magic) & agrarian skies 2 suite": "blood_magic",
+    "blood rust (blood magic) & agrarian skies 2 suite": "blood_rust",
 }
 priority_order = []
 prio_file = root / "planning" / "priority.md"
@@ -603,7 +603,7 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
     else
       launch_prompt="Read tmp/qa/swarm-current-prompt.txt and execute all instructions autonomously as the Opus 5.6 Swarm Orchestrator coordinating up to ${MAX_SUBAGENTS} haiku-worker subagents across ${CONCURRENT_MODS} active mod(s). Start immediately."
     fi
-    claude_args=(--remote-control --dangerously-skip-permissions)
+    claude_args=(--strict-mcp-config --remote-control --dangerously-skip-permissions)
     [ -n "$ORCH_MODEL" ] && claude_args=(--model "$ORCH_MODEL" "${claude_args[@]}")
     [ -n "$EFFORT" ] && claude_args=(--effort "$EFFORT" "${claude_args[@]}")
     [ -n "$AGENTS_JSON" ] && claude_args=(--agents "$AGENTS_JSON" "${claude_args[@]}")
@@ -663,7 +663,7 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
   fi
 
   if [ "$run_headless" = 1 ]; then
-    claude_args=(--dangerously-skip-permissions -p "$(cat "$CURRENT_PROMPT_FILE")")
+    claude_args=(--strict-mcp-config --dangerously-skip-permissions -p "$(cat "$CURRENT_PROMPT_FILE")")
     [ -n "$ORCH_MODEL" ] && claude_args=(--model "$ORCH_MODEL" "${claude_args[@]}")
     [ -n "$EFFORT" ] && claude_args=(--effort "$EFFORT" "${claude_args[@]}")
     [ -n "$AGENTS_JSON" ] && claude_args=(--agents "$AGENTS_JSON" "${claude_args[@]}")
