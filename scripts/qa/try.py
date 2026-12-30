@@ -106,6 +106,11 @@ with open(log, "w", encoding="utf-8") as out:
             game.kill()
             subprocess.run(["pkill", "-f", f"horizon-client.*--world E2E_part_{name}"], capture_output=True)
 bad = why(name)
+# A step that hangs ends the game, and what comes after it is never played: no failure is printed for it.
+played = {json.loads(line)[0] for p in QA.glob(f"trace_{name}.jsonl") for line in p.read_text(encoding="utf-8").splitlines() if line.endswith("]")}
+if len(played - {None}) < int(count[1]):
+    print(f"NOT A PASS: only {len(played - {None})} of the {count[1]} scenarios were played; the last one began and may not have ended.")
+    bad = bad or 1
 text = log.read_text(encoding="utf-8", errors="replace")
 if not re.search(r"^done|errors$", text, re.M):
     print(f"The run did not end by itself ({code}); the last lines:\n{text[-500:]}")

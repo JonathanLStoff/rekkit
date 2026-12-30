@@ -125,6 +125,10 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 - What lasts 10 ticks or less is over before the next step reads it (each step costs 5 ticks and more): `tick freeze`, act, `tick step n`, read, `tick unfreeze`.
 - The player at z -1.5 picks up what drops within a block or two: count dropped items with the player in spectator mode, and only near them (`@e[type=item,distance=..6]`).
 - `place structure` builds on the ground, some 35 blocks under the plot. A village: a bed, a villager and 400 ticks on the plot.
+- Tests run at 60 ticks a second: a stone button is let go again before the next step reads it. Prove a short pulse with something that keeps it: a `minecraft:copper_bulb` under or behind the button, then its `lit`.
+- A container screen without a click, key or `expect_photo` in the scenario is played without a window: `screen` then hangs 60 s and ends the run. Give it an `expect_photo` (a plain `photo` does not count).
+- The player picks up what drops beside them at once: read the inventory, not the item entity. After `kill @s`, look with `execute at @s if entity ...`, then `{"ctl": ["respawn"]}`.
+- `try.py` says NOT A PASS when fewer scenarios were played than match. Read that line; a 170 s limit fits about 12.
 - `expect_photo` takes a NEW picture under its `name`. So it stands at the moment it judges, before the next change to the world. Take the first with `photo`, change the world, then `expect_photo` with another name and `diff_from` or `same_as` the first, always with a `region`: water, terrain that still loads and the hand change by themselves (clouds, chat and the tutorial box are off in test games; `expect_message` still reads the chat). Play it once without the feature: it must fail.
 - `use` and `interact` turn the player to the block first, so a `look` before them is lost. A block that takes the player's direction: `tp` the player to that side, then click.
 - A `NoAI` mob never moves, whatever pushes it. One that stands still but can be pushed or carried: `"nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"`.

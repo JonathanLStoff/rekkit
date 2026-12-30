@@ -155,7 +155,7 @@ Every item below has two contract tickets, a data ticket `gadgets-<name>-content
   - `onItemUseFirst` (server): with a block item inside, the target cell is the clicked block, except: a snow layer (`snow_layer`, `field_150431_aC`) makes the side up; a clicked block that is not replaceable moves the cell one step along the clicked face. If the block cannot be placed there (`World.canPlaceEntityOnSide` false), the click stops and returns true. If it can be placed, the click falls through to `func_77648_a`.
   - `func_77648_a` (onItemUse): with a block item inside, its own onItemUse runs on the contained stack through `PlayerItemInventory(player, 1)` (the held slot); a count of 0 clears the slot and marks the inventory changed. With anything else inside, returns true and nothing happens.
 - Pickup absorb (`onItemPickUp`, `EntityItemPickupEvent`): for each devnull in the player's inventory that holds a matching stack, `ItemDistribution.tryInsertStack(inventory, 0, picked, canMerge true)`: an empty slot takes up to the inventory's stack limit (the whole stack, then the picked count is 0); a matching slot takes up to its free space. If the picked stack is empty afterwards the search ends; otherwise, when a devnull absorbed something, the pickup is zeroed.
-- Screen (`GuiDevNull`, `BaseGuiContainer`): one big slot (`GuiComponentPanel.bigSlot`) for slot 0. Container (`ContainerDevNull`): one slot at (80, 22); the player's inventory from x 55; the protected slot cannot be taken or dropped (`func_75144_a` with modifier 2, and the slot's `func_82869_a`).
+- Screen (`GuiDevNull`, `BaseGuiContainer`): one big slot (`GuiComponentPanel.bigSlot`) for slot 0. Container (`ContainerDevNull`): one slot at (80, 22); the player's inventory from (8, 55); the protected slot cannot be taken or dropped (`func_75144_a` with modifier 2, and the slot's `func_82869_a`).
 - Renderer (`ItemRendererDevNull`, client): the cube (display list) in hand and on the ground, with a block item inside drawn small on top (`renderInHandStack`). In the inventory: the transparent icon, the held stack's icon and its count (`renderInventoryStack`). A counter stops recursion at depth 5 (`counter.enter() < 5`): past it, the inventory shows the overload icon (`renderOverload`).
 - Settings: `devNullSneakGui`.
 
@@ -215,7 +215,7 @@ Every item below has two contract tickets, a data ticket `gadgets-<name>-content
 - Created for each player when constructed (`onEntityConstruct`, `EntityConstructing`).
 - Death (`onEntityDeath`, `LivingDropsEvent`, server only): `min(brickCount, 16)` bricks (`createBrick` each) join the drops.
 - The BOO action (`onPlayerScared`, `PlayerActionEvent` type BOO from the client, server side): `openblocks:best.feature.ever.fart` plays at the player (volume 1, pitch 1). When `canDropBrick` is true (creative, or one brick taken off the count), a brick is dropped with pickup delay 20 (`drop.field_145804_b = 20`), the achievement `brickAchievement` and the stat `brickStat` +1 (`openblocks.dropped`).
-- `createBrick`: a brick (`field_151118_aC`) from `ItemUtils.createDrop(dropper, brick)`, put 0.75 blocks ahead along the dropper's yaw (`yaw in radians - pi/2`), velocity 0.5 along it and 0.2 up.
+- `createBrick`: a brick (`field_151118_aC`) from `ItemUtils.createDrop(dropper, brick)`, put 0.75 blocks behind the dropper (direction `(cos, sin)(yaw in radians - pi/2)`), velocity 0.5 that way and 0.2 up.
 - `soSerious`/`fartTypying`: see the settings table.
 
 ### brick_key
