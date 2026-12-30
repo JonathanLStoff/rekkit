@@ -10,6 +10,7 @@ use ox::simple::ropeladder::{column, drops, falls, goes_along, opposite, placed,
 use rekkit_hooks::game::Game;
 
 use super::later::{self, Job};
+use crate::imaginary::walk;
 
 const ROPE: &str = "openblocks:ropeladder";
 const FACINGS: [&str; 4] = ["north", "south", "west", "east"];
@@ -227,10 +228,17 @@ static OPEN: LazyLock<Mutex<HashSet<(bool, EntityRef)>>> = LazyLock::new(Mutex::
 /// this mod lets players through blocks has to add its boxes here.
 pub fn player_tick_pre(host: HostSide, player: PlayerRef) {
     let (server, open) = match &host {
-        HostSide::Server(host) => (true, open_to(&**host, player.entity())),
-        HostSide::Client(host) => (false, open_to(&**host, player.entity())),
+        HostSide::Server(host) => {
+            let mut open = open_to(&**host, player.entity()).unwrap_or_default();
+            let left = MOST_BOXES - open.len();
+            open.extend(walk::open_to(&**host, player, left));
+            (true, open)
+        }
+        HostSide::Client(host) => {
+            let open = open_to(&**host, player.entity());
+            (false, open.unwrap_or_default())
+        }
     };
-    let open = open.unwrap_or_default();
     let mut players = OPEN.lock().unwrap_or_else(PoisonError::into_inner);
     let key = (server, player.entity());
     let had = if open.is_empty() {

@@ -26,7 +26,7 @@
   "sprite": "openblocks/textures/blocks/paintcan_top.png",
   "max_stack": 1,
   "durability": 30,
-  "use": "placed like a block on the side clicked (ENTITY_ANGLE: it turns to the player); its colour and amount go to the placed block. Its lid takes the colour, the sides stay white. Right-click with a paint brush held takes the colour from the can (see the block); an empty can (amount 0) goes at the next click. Sounds: game.neutral.swim.splash (0.1, 1.2) when the brush takes colour; a person listens.",
+  "use": "placed like a block on the side clicked (ENTITY_ANGLE: it turns to the player); its colour and amount go to the placed block. Its lid takes the colour, the sides stay white. Right-click with a paint brush held takes the colour from the can (see the block); the click that takes the last unit already leaves the bucket, and a can of amount 0 goes at the next click. Sounds: game.neutral.swim.splash (0.1, 1.2) when the brush takes colour; a person listens.",
   "scenarios": [
     {
       "name": "paint can placed in four directions by setblock and by a player",
@@ -195,7 +195,7 @@
       ]
     },
     {
-      "name": "paint brush takes the can's colour, the can loses a unit each time, and the empty can goes at the next click",
+      "name": "paint brush takes the can's colour, the can loses a unit each time, and the click that takes the last one leaves a bucket",
       "for": [
         "paintcan",
         "paint_brush"
@@ -248,7 +248,7 @@
           "ctl": [
             "inventory"
           ],
-          "expect": "damage[^0-9]+0\\b"
+          "expect": "durability_left[^0-9]+24\\b"
         },
         {
           "expect_data": [
@@ -270,46 +270,34 @@
           "wait": 2
         },
         {
-          "expect_data": [
-            0,
-            0,
-            0,
-            "amount\\W+0(?![0-9])"
-          ]
-        },
-        {
           "expect_block": [
             0,
             0,
             0,
-            "paintcan"
+            "air(?![a-z_])"
           ]
         },
         {
-          "interact": [
+          "tp": [
             0,
             0,
             0
-          ],
-          "keep": true
-        },
-        {
-          "wait": 3
-        },
-        {
-          "expect_block": [
-            0,
-            0,
-            0,
-            "air"
           ]
         },
         {
+          "wait": 20
+        },
+        {
           "ctl": [
-            "command",
-            "data get entity @e[type=item,limit=1,distance=..6] Item"
+            "inventory"
           ],
           "expect": "minecraft:bucket"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "color[^0-9]+65280"
         }
       ]
     },
@@ -343,6 +331,9 @@
           ]
         },
         {
+          "photo": "can"
+        },
+        {
           "interact": [
             0,
             0,
@@ -361,17 +352,39 @@
           ]
         },
         {
+          "expect_photo": {
+            "name": "gone",
+            "diff_from": "can",
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ],
+            "min_changed": 300
+          }
+        },
+        {
           "ctl": [
             "screen"
           ],
           "expect": "\"screen\"\\W+playing\\b"
         },
         {
-          "ctl": [
-            "command",
-            "data get entity @e[type=item,limit=1,distance=..6] Item"
-          ],
-          "expect": "minecraft:bucket"
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==1"
+          ]
         }
       ]
     },
@@ -395,10 +408,28 @@
           "expect": "\"damage\": 18"
         },
         {
+          "command": "clear @s"
+        },
+        {
+          "give": "openblocks:paintcan"
+        },
+        {
+          "give": "openblocks:paintcan"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "openblocks:paintcan",
+            "==2"
+          ]
+        },
+        {
           "ctl": [
             "inventory"
           ],
-          "expect": "max_stack_size[^0-9]+1\\b"
+          "expect": "(?i)count\"?\\W+1\\b[\\s\\S]*count\"?\\W+1\\b"
         }
       ]
     },
@@ -449,7 +480,7 @@
             "command",
             "data get entity @e[type=item,limit=1,distance=..3] Item"
           ],
-          "expect": "paintcan[\\s\\S]*color[^0-9]+255[\\s\\S]*amount[^0-9]+20(?![0-9])"
+          "expect": "^(?=[\\s\\S]*openblocks:paintcan(?![a-z_]))(?=[\\s\\S]*color[^0-9]+255(?![0-9]))(?=[\\s\\S]*amount[^0-9]+20(?![0-9]))"
         },
         {
           "command": "gamemode creative"

@@ -23,13 +23,25 @@
       ],
       "steps": [
         {
-          "hold": "openblocks:paint_brush"
+          "give": "openblocks:paint_brush"
+        },
+        {
+          "give": "openblocks:paint_brush"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "openblocks:paint_brush",
+            "==2"
+          ]
         },
         {
           "ctl": [
             "inventory"
           ],
-          "expect": "max_stack_size[^0-9]+1\\b"
+          "expect": "(?i)count\"?\\W+1\\b[\\s\\S]*count\"?\\W+1\\b"
         },
         {
           "ctl": [
@@ -147,7 +159,7 @@
           "ctl": [
             "inventory"
           ],
-          "expect": "damage[^0-9]+0\\b"
+          "expect": "durability_left[^0-9]+24\\b"
         },
         {
           "expect_data": [
@@ -295,15 +307,13 @@
           ]
         },
         {
-          "hold": "openblocks:paint_brush[custom_data={color:65280},damage=24]"
-        },
-        {
-          "use": "openblocks:paint_brush[custom_data={color:65280},damage=24]",
+          "use": "openblocks:paint_brush[custom_data={color:255},damage=23]",
           "on": [
             0,
             0,
             0
-          ]
+          ],
+          "keep": true
         },
         {
           "wait": 2
@@ -313,14 +323,20 @@
             0,
             0,
             0,
-            "baseColors[^]]*65280"
+            "baseColors[^]]*255(?![0-9])"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:paint_brush",
+            "==1"
           ]
         },
         {
           "ctl": [
             "inventory"
           ],
-          "expect": "damage[^0-9]+0\\b"
+          "expect": "^(?![\\s\\S]*color[^0-9]+255)(?=[\\s\\S]*durability_left[^0-9]+24\\b)"
         },
         {
           "hold": "openblocks:paint_brush"
@@ -358,7 +374,7 @@
       ]
     },
     {
-      "name": "coloured paint brush on a stone block leaves the stone alone [b]",
+      "name": "a coloured paint brush makes a canvas of a stone block, which it keeps and paints on the side clicked; obsidian, which cannot be painted, stays as it is [b]",
       "for": [
         "paint_brush"
       ],
@@ -380,7 +396,7 @@
             1,
             0,
             0,
-            "openblocks:canvas"
+            "minecraft:obsidian"
           ]
         },
         {
@@ -402,7 +418,23 @@
             0,
             0,
             0,
-            "stone"
+            "openblocks:canvas(?![a-z_])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "paintedBlock\\W+minecraft:stone\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors\\W+I;\\W+16777215\\W+16777215\\W+255\\W+16777215"
           ]
         },
         {
@@ -417,17 +449,17 @@
           "wait": 2
         },
         {
-          "expect_data": [
+          "expect_block": [
             1,
             0,
             0,
-            "baseColors[^]]*255"
+            "obsidian"
           ]
         }
       ]
     },
     {
-      "name": "creative players are not charged; in survival a break with the brush breaks stone as a bare hand does [b]",
+      "name": "creative players are not charged; in survival a break with the brush breaks stone as a bare hand does: nothing drops [b]",
       "for": [
         "paint_brush"
       ],
@@ -462,7 +494,7 @@
           "ctl": [
             "inventory"
           ],
-          "expect": "damage[^0-9]+0\\b"
+          "expect": "durability_left[^0-9]+24\\b"
         },
         {
           "command": "gamemode survival"
@@ -489,11 +521,25 @@
           "wait": 5
         },
         {
-          "ctl": [
-            "command",
-            "data get entity @e[type=item,limit=1,distance=..3] Item"
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
           ],
-          "expect": "cobblestone"
+          "radius": 4
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
         },
         {
           "command": "gamemode creative"

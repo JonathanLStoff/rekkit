@@ -3,26 +3,26 @@
 //! Each hook only forwards to the group that owns it; the behaviour goes there.
 
 mod base;
-mod simple;
-mod transport;
-mod redstone;
-mod decor;
-mod gadgets;
-mod xp;
-mod world;
-mod paint;
-mod imaginary;
-mod guide;
-mod glider;
-mod luggage;
-mod death;
-mod sleep;
-mod machines;
-mod maps;
 mod crane;
+mod death;
+mod decor;
+mod egg;
 mod enchant;
 mod eye;
-mod egg;
+mod gadgets;
+mod glider;
+mod guide;
+mod imaginary;
+mod luggage;
+mod machines;
+mod maps;
+mod paint;
+mod redstone;
+mod simple;
+mod sleep;
+mod transport;
+mod world;
+mod xp;
 
 use mod_api::*;
 use ox::base::config;
@@ -140,10 +140,14 @@ impl mod_api::Hooks for OpenBlocks {
         maps::projector_draw::register(r, ctx);
         maps::projector_screen::register(r, ctx);
         maps::recipes::register(r, ctx);
+        paint::canvas::register(r, ctx);
         paint::canvas_draw::register(r, ctx);
         paint::drawing_table_screen::register(r, ctx);
         paint::mixer::register(r, ctx);
         paint::mixer_screen::register(r, ctx);
+        paint::paint_brush::register(r, ctx);
+        paint::paintcan::register(r, ctx);
+        paint::squeegee::register(r, ctx);
         redstone::bear_trap::register(r, ctx);
         redstone::bigbutton::register(r, ctx);
         redstone::bigbutton_screen::register(r, ctx);
@@ -198,6 +202,7 @@ impl mod_api::Hooks for OpenBlocks {
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         simple::later::stopped();
         gadgets::cursor::stopped();
+        imaginary::targeting::server_stopped();
         gadgets::devnull::stopped();
         world::acts::stopped();
         world::cannon::server_stopped();
@@ -205,6 +210,7 @@ impl mod_api::Hooks for OpenBlocks {
         xp::xp_orb_look::server_stopped();
         xp::tank::server_stopped();
         xp::xpdrain::server_stopped();
+        paint::canvas::server_stopped();
     }
 
     fn level_tick_post(&self, host: HostSide, event: &mut LevelTickPostEvent) {
@@ -215,20 +221,35 @@ impl mod_api::Hooks for OpenBlocks {
             world::projectile_look::level_tick(host, event.level);
             xp::xp_orb_look::level_tick(host, event.level);
             xp::tank::level_tick(host, event.level);
+            paint::canvas::level_tick(host, event.level);
         }
     }
 
     fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {
         simple::ropeladder::block_drops(level, event);
         decor::trophy::block_drops(level, event);
+        paint::canvas::block_drops(level, event);
+        paint::paintcan::block_drops(level, event);
         Flow::Continue
     }
 
-    fn player_tick_pre(&self, host: HostSide, event: &mut PlayerTickPreEvent) {
+    fn player_tick_pre(&self, mut host: HostSide, event: &mut PlayerTickPreEvent) {
         simple::ladder::player_tick_pre(&host);
         gadgets::cursor::player_tick_pre(&host, event.player);
         gadgets::pedometer::player_tick_pre(&host, event.player);
+        if let HostSide::Server(host) = &mut host {
+            imaginary::glasses::player_tick_pre(&mut **host, event.player);
+            imaginary::targeting::player_tick_pre(&mut **host, event.player);
+        }
         simple::ropeladder::player_tick_pre(host, event.player);
+    }
+
+    fn chunk_sent(&self, _: &mut dyn ServerHost, event: &mut ChunkSentEvent) {
+        imaginary::targeting::chunk_sent(event);
+    }
+
+    fn left_click_block(&self, host: &mut dyn ServerHost, event: &mut LeftClickBlockEvent) -> Flow {
+        imaginary::targeting::left_click_block(host, event)
     }
 
     fn entity_join_level(
@@ -301,6 +322,7 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         transport::elevator::modify_default_components(event);
         decor::flag::modify_default_components(event);
+        imaginary::item::modify_default_components(event);
     }
 
     fn register_block_tint_sources(
@@ -309,6 +331,38 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut RegisterBlockTintSourcesEvent<'_>,
     ) {
         transport::elevator::register_block_tint_sources(event);
+        paint::canvas_draw::register_block_tint_sources(event);
+        paint::paintcan::register_block_tint_sources(event);
+    }
+
+    fn register_face_sprite_pickers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterFaceSpritePickersEvent<'_>,
+    ) {
+        paint::canvas_draw::register_face_sprite_pickers(event);
+    }
+
+    fn add_section_geometry(
+        &self,
+        _: &RegistrationContext,
+        event: &mut AddSectionGeometryEvent<'_>,
+    ) {
+        paint::canvas_draw::add_section_geometry(event);
+    }
+
+    fn register_item_tint_sources(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterItemTintSourcesEvent<'_>,
+    ) {
+        paint::paint_brush::register_item_tint_sources(event);
+        imaginary::item::register_item_tint_sources(event);
+    }
+
+    fn item_tint_source(&self, _: &dyn ClientHost, event: &mut ItemTintSourceEvent<'_>) {
+        paint::paint_brush::item_tint_source(event);
+        imaginary::item::item_tint_source(event);
     }
 
     fn register_special_model_renderer(
@@ -383,15 +437,14 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::info_book_join::player_logged_in(host, event.player);
     }
 
-    fn block_interaction_range(
-        &self,
-        _: &dyn LoopContext,
-        event: &mut BlockInteractionRangeEvent,
-    ) {
+    fn block_interaction_range(&self, _: &dyn LoopContext, event: &mut BlockInteractionRangeEvent) {
         gadgets::cursor::block_interaction_range(event);
     }
 
     fn right_click_block(&self, host: HostSide, event: &mut RightClickBlockEvent<'_>) -> Flow {
+        if let Flow::Cancel = imaginary::targeting::right_click_block(&host, event) {
+            return Flow::Cancel;
+        }
         gadgets::cursor::right_click_block(host, event);
         Flow::Continue
     }
@@ -408,6 +461,7 @@ impl mod_api::Hooks for OpenBlocks {
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {
         gadgets::sound_events::resources_loaded(host);
         decor::sky_draw::resources_loaded(host);
+        imaginary::draw::resources_loaded(host);
     }
 
     fn client_resources_reloaded(
@@ -417,6 +471,7 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         gadgets::sound_events::resources_loaded(host);
         decor::sky_draw::resources_loaded(host);
+        imaginary::draw::resources_loaded(host);
     }
 
     fn play_sound(&self, _: &dyn LoopContext, event: &mut PlaySoundEvent<'_>) {
@@ -432,6 +487,8 @@ impl mod_api::Hooks for OpenBlocks {
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
         gadgets::sonicglasses::loot_table_load(event);
         decor::donation_station::loot_table_load(event);
+        imaginary::loot::loot_table_load(event);
+        paint::paint_brush::loot_table_load(event);
     }
 
     fn client_player_clone(&self, _: &mut dyn ClientHost, _: &mut ClientPlayerCloneEvent) {
@@ -445,6 +502,8 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         gadgets::pedometer_tracker::player_replaced();
         gadgets::sound_events::left_the_world();
+        imaginary::draw::left_the_world();
+        paint::canvas_draw::left_the_world();
     }
 
     fn register_item_models(
@@ -454,15 +513,18 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         gadgets::pedometer::register_item_models(event);
         decor::trophy_draw::register_item_models(event);
+        imaginary::item::register_item_models(event);
     }
 
     fn item_model_update(&self, host: &dyn ClientHost, event: &mut ItemModelUpdateEvent<'_>) {
         gadgets::pedometer::item_model_update(host, event);
         decor::trophy_draw::item_model_update(event);
+        imaginary::item::item_model_update(event);
     }
 
     fn standalone_models(&self, _: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
         decor::trophy_draw::standalone_models(event);
+        imaginary::draw::standalone_models(event);
     }
 
     fn register_configs(&self, _: HostSide, event: &mut RegisterConfigsEvent<'_>) {

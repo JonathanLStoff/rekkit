@@ -184,3 +184,6 @@ The attribute's text exactly as in `planning/mods/openblocks.features.json`, wit
 - `Item`, `PickupDelay` and `Age` of a mod's own entity stand under `horizon:attachments` in its data, not at the top.
 - Two scenarios must not share a name, not even in two contracts: the runner counts them as one.
 - A cooldown of 10 ticks is over before the next step looks: set a longer one by data, or freeze the game and `tick step`.
+- Water carries a dropped item off the test platform within a second: wall the cell in with stone before water flows.
+- The crafter puts remainders into the chest under it, beside the result: read them there, not in the crafter's slots.
+- `use_item` lets go of a held shift: two sneak uses in a row need mouse clicks.

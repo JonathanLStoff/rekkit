@@ -168,7 +168,7 @@ What one side of a canvas stores: an ordered list (bottom first) of `Layer`s, ea
 | drawingtable | `sks` / `pcp` / `ppp` | `minecraft:planks`, crafting table (wood tag not checked), unprepared stencil (base), sketching pencil (base) |
 | paintbrush | `w  ` / ` s ` / `  s` | wool (any colour, `minecraft:wool`), `c:rods/wooden` |
 | paintbrush (16) | shapeless | any paintbrush (damage 32767), one `c:dyes/<colour>` |
-| squeegee | `sss` / ` w ` / ` w ` | sponge (`field_150360_v`), `c:rods/wooden`; `c:slime_balls` only when there is no sponge |
+| squeegee | `sss` / ` w ` / ` w ` | `openblocks:sponge` (the mod's own, Config.java 755), `c:rods/wooden`; `c:slime_balls` only when there is no sponge |
 | paintcan | none | the mixer makes it |
 | stencil | none | the drawing table makes it |
 | canvasglass | none | made by replacing a glass block |

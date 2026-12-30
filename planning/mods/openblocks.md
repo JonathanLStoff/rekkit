@@ -222,7 +222,7 @@ Registered in `Config#register` (`openblocks/Config.java`, lines 376-860) unless
 | sleeping_bag | shaped | field_150404_cg (name not checked), wool |
 | paint_brush | shaped | wool, stick; plus shapeless per colour (template brush + colour oreName); loot when enabled |
 | stencil | loot only | every `Stencil` value in dungeon and mineshaft chests |
-| squeegee | shaped | sponge block (or slimeball), stick |
+| squeegee | shaped | OpenBlocks' own sponge (or slimeball), stick |
 | empty_map | shaped + custom | map memory x2, map controller; `MapCloneRecipe` and `MapResizeRecipe` (`openblocks:map_clone`, `openblocks:map_resize`) |
 | cartographer | shapeless | `assistantBase`, field_151061_bv |
 | golden_eye | custom + shaped | `GoldenEyeRechargeRecipe` (`openblocks:golden_eye_recharge`); nugget gold x8 with field_151061_bv |
@@ -2608,7 +2608,7 @@ Colours (`ColorUtils.ColorMeta`, rgb decimal, in ordinal order): black 1973019, 
 
 ### imaginary
 
-- Hardness 0.3. Material `new Material(MapColor.field_151660_b)` (default flags not checked). Sound: cloth, volume 0.5, pitch 1.0, step and place sound `openblocks:crayon.place`. Placement sound (ItemOpenBlock): volume 0.75, pitch 0.8.
+- Hardness 0.3. Material `new Material(MapColor.field_151660_b)` (default flags not checked). Sound: cloth, volume 0.5, pitch 1.0, break and place sound `openblocks:crayon.place` (`func_150495_a`, `func_150496_b`); steps sound like cloth. Placement sound (ItemOpenBlock): volume 0.75, pitch 0.8.
 - Render: TESR only (no block model), not opaque, not a normal cube. Block icons (sprites for the drawing): `openblocks:pencilBlock`, `crayonBlock`, `pencilPanel`, `crayonPanel`, `pencilHalfPanel`, `crayonHalfPanel`.
 - Breaking gives nothing (getDrops empty). Vanilla pick suppressed (`suppressPickBlock`): the middle click is `clone_item_stack` (below).
 - No tick (canUpdate false). Saved state: block entity only.
@@ -2703,7 +2703,7 @@ Glasses colour: `Color` tag of the glasses (0 when absent).
 | INV_STAIRS 7 | 1.25 | stairs | yes |
 
 - Mode change: sneak right click in the air: Mode = (Mode + 1) mod 8, wraps INV_STAIRS to BLOCK; the player is told `openblocks.misc.mode.<name>` in chat. A plain right click in the air: not checked. An empty item (uses <= 0) is set to stack size 0 on any right click (the item is gone). (The item part's right click in the air: the hook name is not checked.)
-- Placing (`use_item_on_block`): uses <= 0 gives no placement. uses < cost: no placement. Otherwise the block goes into the cell beside the clicked face, unless the clicked block is replaceable; refused at build height 255 for a solid material, when the player may not edit, or when an entity is in the way. Block meta = damage (0 pencil, 1 crayon). Block entity: colour (crayon only), inverted (the mode), shape data (the mode's shape; stairs facing from the yaw). Sound: `openblocks:crayon.place` 0.75 volume, 0.8 pitch.
+- Placing (`use_item_on_block`): uses <= 0 gives no placement. uses < cost: no placement. Otherwise the block goes into the cell beside the clicked face, unless the clicked block is replaceable; refused at build height 255 for a solid material, or when the player may not edit. An entity in the way never refuses it (`func_149668_a` returns null). Block meta = damage (0 pencil, 1 crayon). Block entity: colour (crayon only), inverted (the mode), shape data (the mode's shape; stairs facing from the yaw). Sound: `openblocks:crayon.place` 0.75 volume, 0.8 pitch.
 - After placing: not in creative, uses = max(uses - cost, 0); at 0 the stack goes to size 0. Creative: uses unchanged, stack not consumed.
 - Uses are floats: 10 uses give 10 BLOCK placements, 20 PANEL or HALF_PANEL, 13 STAIRS (0.25 left), 6 INV_BLOCK (1.0 left, the 7th refused), 10 INV_PANEL or INV_HALF_PANEL, 8 INV_STAIRS (uses reach 0, the item is gone).
 - Container (crafting remainder): copy with uses - 1; null when uses - 1 <= 0 (`crafting_remainder`, see the recipes).
@@ -2729,7 +2729,7 @@ Glasses colour: `Color` tag of the glasses (0 when absent).
 - Shapeless: a pencil (damage 0, any uses) and paper. Result: pencil_glasses, count 1. The pencil's remainder: uses - 1 (null at 0).
 
 ### crayon_glasses_recipe
-- Paper plus one imaginary item with uses >= 1 (a pencil is allowed: its colour is 0). Result: crayon_glasses with Color = that item's Color (0 for a pencil), count 1. The imaginary item's remainder: uses - 1 (null at 0).
+- Paper plus one imaginary item with uses >= 1 (the class also takes a pencil, colour 0, but the shapeless pencil glasses are sorted before it, so a pencil gives pencil glasses). Result: crayon_glasses with Color = that item's Color (0 when absent), count 1. The imaginary item's remainder: uses - 1 (null at 0).
 
 ### epic_eraser_recipe
 - Custom class: CrayonMixingRecipe is registered as `openblocks:crayon_mix`; CrayonGlassesRecipe as `openblocks:crayon_glasses`; EpicEraserRecipe as `openblocks:epic_eraser`.
@@ -2748,7 +2748,7 @@ Glasses colour: `Color` tag of the glasses (0 when absent).
 
 
 - ItemImaginationGlasses extends ItemArmor: ArmorMaterial GOLD (durability and enchantability not checked; stack size vanilla armour, not checked), slot helmet, render index 1, creative tab OpenBlocks, no glint.
-- Icons `openblocks:glasses_pencil`, `glasses_crayon`, `glasses_technicolor`, `glasses_admin`. Worn look: an equipment asset like vanilla armour, `openblocks:textures/models/glasses_pencil.png` (crayon, technicolor, admin likewise). Crayon glasses: an overlay layer `openblocks:textures/models/glasses_crayon_overlay.png` dyed by its Color (one render pass per colour; white when absent). One render pass for the others.
+- Icons `openblocks:glasses_pencil`, `glasses_crayon`, `glasses_technicolor`, `glasses_admin`. Worn look: an equipment asset like vanilla armour, `openblocks:textures/models/glasses_pencil.png` (crayon, technicolor, admin likewise). Crayon glasses: the base layer `glasses_crayon.png` is dyed by its Color, and the overlay layer `openblocks:textures/models/glasses_crayon_overlay.png` is drawn over it undyed (as 1.7.10 draws coloured armour). One render pass for the others.
 - Creative: pencil glasses (1), crayon glasses (16, one per colour, Color set), technicolor glasses (1), serious glasses (1).
 - Tooltip: crayon glasses: `openblocks.misc.color` with the colour.
 ### pencil_glasses
@@ -2762,7 +2762,7 @@ Glasses colour: `Color` tag of the glasses (0 when absent).
 
 ### imaginary_loot
 
-- technicolor_glasses: a random loot entry in `chests/simple_dungeon` and `chests/abandoned_mineshaft` (vanilla chests), min 1, max 2, weight 1. Gated by `loot/technicolorGlasses` (true). Via `loot_table_load`.
+- technicolor_glasses: a random loot entry in `chests/simple_dungeon` and `chests/abandoned_mineshaft` (vanilla chests), one item, weight 2 (Config.java 684: 1, 1, 2). Gated by `loot/technicolorGlasses` (true). Via `loot_table_load`.
 
 ## Hooks (engine features found; do not report these as gaps)
 
@@ -2790,7 +2790,7 @@ No engine gap: the entity-dependent shapes are the content JSON (content-mods.md
 
 - Display names (lang keys, texts copied by base-content from the original's `en_US.lang`, not checked here): `item.openblocks.pencil`, `item.openblocks.crayon`, `item.openblocks.imaginary`, `glasses.pencil`, `glasses.crayon`, `glasses.technicolor`, `glasses.admin`, `epic_eraser`. Tooltip and chat keys: `openblocks.misc.uses`, `openblocks.misc.color`, `openblocks.misc.mode`, `openblocks.misc.mode.<name>` (eight mode names).
 - Textures (the jar's `assets/openblocks/textures/`, the asset map names them): block icons `pencilBlock`, `crayonBlock`, `pencilPanel`, `crayonPanel`, `pencilHalfPanel`, `crayonHalfPanel`; item `pencil`, `crayon_1`, `crayon_2`, `blank`, the eight overlays `overlay_block`, `overlay_panel`, `overlay_half`, `overlay_stairs`, `overlay_inverted_block`, `overlay_inverted_panel`, `overlay_inverted_half`, `overlay_inverted_stairs`; glasses icons `glasses_pencil`, `glasses_crayon`, `glasses_technicolor`, `glasses_admin`; worn `models/glasses_pencil.png`, `models/glasses_crayon.png`, `models/glasses_technicolor.png`, `models/glasses_admin.png`, `models/glasses_crayon_overlay.png`; `epic_eraser`.
-- Sound: `openblocks:crayon.place` (place and step).
+- Sound: `openblocks:crayon.place` (place and break).
 - Creative tab OpenBlocks: the block's item (pencil), 16 crayons, pencil glasses, 16 crayon glasses, technicolor glasses, serious glasses, epic eraser. The tab of ItemImaginary itself is not checked (its constructor sets none).
 - Recipes live in the data files of this group (not in base).
 - Settings in the base table: `imaginary/fadingSpeed`, `imaginary/numberOfUses`, `loot/technicolorGlasses`.
@@ -3600,7 +3600,7 @@ What one side of a canvas stores: an ordered list (bottom first) of `Layer`s, ea
 | drawingtable | `sks` / `pcp` / `ppp` | `minecraft:planks`, crafting table (wood tag not checked), unprepared stencil (base), sketching pencil (base) |
 | paintbrush | `w  ` / ` s ` / `  s` | wool (any colour, `minecraft:wool`), `c:rods/wooden` |
 | paintbrush (16) | shapeless | any paintbrush (damage 32767), one `c:dyes/<colour>` |
-| squeegee | `sss` / ` w ` / ` w ` | sponge (`field_150360_v`), `c:rods/wooden`; `c:slime_balls` only when there is no sponge |
+| squeegee | `sss` / ` w ` / ` w ` | `openblocks:sponge` (the mod's own, Config.java 755), `c:rods/wooden`; `c:slime_balls` only when there is no sponge |
 | paintcan | none | the mixer makes it |
 | stencil | none | the drawing table makes it |
 | canvasglass | none | made by replacing a glass block |
