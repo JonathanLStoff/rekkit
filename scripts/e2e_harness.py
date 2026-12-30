@@ -65,7 +65,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 TARGET_ROOT = pack_mod.TARGET_ROOT
 # What a test game's options.txt says. Nobody watches it, and the game draws 120 frames a second unless told otherwise.
-GAME_OPTIONS = f"onboardAccessibility:false\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\n"
+# No clouds, no chat on the screen and no tutorial box: they change by themselves, and a picture check would count them.
+GAME_OPTIONS = (f"onboardAccessibility:false\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\n"
+                'renderClouds:"false"\nchatScale:0.0\ntutorialStep:none\n')
 HORIZON_ROOT = checkout.shared("horizon")  # a worktree reads the main checkout's
 MODS_ROOT = ROOT / "mods"
 REPORT_DIR = TARGET_ROOT / "e2e-report"
