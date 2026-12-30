@@ -1,0 +1,221 @@
+{
+  "id": "bear_trap",
+  "name": "Bear Trap",
+  "java": "BlockBearTrap (TileEntityBearTrap; TileEntityBearTrapRenderer draws ModelBearTrap). Material rock, not opaque (func_149662_c false), not a normal cube (func_149686_d false). Walk-on collision box func_149668_a: x..x+1, y..y+0.1, z..z+1. Outline func_149719_a: 0.1 to 0.9 in x and z, 0 to 0.4 high. Comparator override on (func_149740_M true), level func_149736_g = TileEntityBearTrap.getComparatorLevel (1 + the trapped creature's creature-attribute ordinal, 0 when empty); no other redstone out. Original's EnumCreatureAttribute order: UNDEFINED 0 (cow, pig), UNDEAD 1 (zombie), ARTHROPOD 2 (spider). onEntityCollided (TileEntityBearTrap.java:97-101) closes only an EntityCreature while unlocked and tickSinceOpened > 15. func_145845_h (66-73) counts tickSinceOpened up on both sides and open() (134-142) does not reset it, so the 15 ticks run from the block entity's creation (decision 15). Jaw model: shut at 1.4 rad, open at max(0, 1.4 - ticks/15); inventory draws renderAll(false, 15).",
+  "shape": [
+    1.6,
+    0,
+    1.6,
+    14.4,
+    6.4,
+    14.4
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/models/beartrap.png"
+  },
+  "gui": null,
+  "energy": null,
+  "use": "right-click a shut trap opens it (openblocks:beartrap.open, volume 0.5, pitch 1.0). A mob that closes it plays openblocks:beartrap.close (volume 0.5, pitch 1.0). Sounds are not testable by a step: a person listens.",
+  "attributes": [
+    "L1: sits on top of a solid block, TWO_DIRECTIONS rotation; outline 0.1 to 0.9 wide and 0.4 high; the walk-on box is the whole top 0.1 high; not opaque, not a cube",
+    "L3: a mob (EntityCreature only) that walks onto it, while unlocked, shut and past 15 ticks since its block entity was made (placed or loaded; opening it does not reset them), closes it on its UUID: sound openblocks:beartrap.close 0.5",
+    "L3: while shut, the mob is pinned to the block centre with zero velocity and fall distance every server tick; a dead or unloaded mob opens the trap",
+    "L3: right-click opens it (openblocks:beartrap.open 0.5); redstone power locks it open, and a locked trap does not close",
+    "L3: comparator output 1 + the trapped mob's creature attribute ordinal, 0 when empty; no redstone power out",
+    "L3: the jaws open over 15 ticks (1.4 radians shut, max(0, 1.4 - ticks/15) open) and draw open in the inventory",
+    "L5: shut state, trapped UUID and lock save and sync (saving not checked, see open questions)"
+  ],
+  "scenarios": [
+    {
+      "name": "placed on top of a solid block by a player, along the z axis",
+      "level": 1,
+      "covers": ["sits on top of a solid block, TWO_DIRECTIONS rotation; outline 0.1 to 0.9 wide and 0.4 high; the walk-on box is the whole top 0.1 high; not opaque, not a cube"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"hold": "openblocks:bear_trap"},
+        {"use": "openblocks:bear_trap", "on": [0, 0, 0]},
+        {"wait": 2},
+        {"expect_block": [0, 1, 0, "bear_trap.*axis[^a-z]+z\\b"]},
+        {"expect_block": [0, 0, 0, "stone"]}
+      ]
+    },
+    {
+      "name": "a cow walking onto the shut trap closes it, and the comparator reads 1",
+      "level": 3,
+      "covers": [
+        "a mob (EntityCreature only) that walks onto it, while unlocked, shut and past 15 ticks since its block entity was made (placed or loaded; opening it does not reset them), closes it on its UUID: sound openblocks:beartrap.close 0.5",
+        "comparator output 1 + the trapped mob's creature attribute ordinal, 0 when empty; no redstone power out"
+      ],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
+        {"setblock": [2, 0, 0, "minecraft:stone"]},
+        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
+        {"wait": 20},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]},
+        {"summon": [0, 2, 0, "minecraft:cow"]},
+        {"wait": 40},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+1\\b"]}
+      ]
+    },
+    {
+      "name": "a zombie on the trap makes the comparator read 2, the cow's ordinal plus one",
+      "level": 3,
+      "covers": ["comparator output 1 + the trapped mob's creature attribute ordinal, 0 when empty; no redstone power out"],
+      "steps": [
+        {"command": "difficulty easy"},
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
+        {"setblock": [2, 0, 0, "minecraft:stone"]},
+        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
+        {"wait": 20},
+        {"summon": [0, 2, 0, "minecraft:zombie"]},
+        {"wait": 40},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+2\\b"]}
+      ]
+    },
+    {
+      "name": "a trapped cow dies and the trap opens, the comparator reads 0",
+      "level": 3,
+      "covers": ["while shut, the mob is pinned to the block centre with zero velocity and fall distance every server tick; a dead or unloaded mob opens the trap"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
+        {"setblock": [2, 0, 0, "minecraft:stone"]},
+        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
+        {"wait": 20},
+        {"summon": [0, 2, 0, "minecraft:cow"]},
+        {"wait": 40},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+1\\b"]},
+        {"command": "kill @e[type=minecraft:cow]"},
+        {"wait": 10},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]}
+      ]
+    },
+    {
+      "name": "a right-click opens a shut trap, and a cow still standing in it is caught again at once",
+      "level": 3,
+      "covers": ["right-click opens it (openblocks:beartrap.open 0.5); redstone power locks it open, and a locked trap does not close"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
+        {"setblock": [2, 0, 0, "minecraft:stone"]},
+        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
+        {"wait": 20},
+        {"summon": [0, 2, 0, "minecraft:cow"]},
+        {"wait": 40},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+1\\b"]},
+        {"interact": [0, 1, 0]},
+        {"wait": 10},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+1\\b"]}
+      ]
+    },
+    {
+      "name": "redstone power locks the trap open, and the comparator reads 0",
+      "level": 3,
+      "covers": ["right-click opens it (openblocks:beartrap.open 0.5); redstone power locks it open, and a locked trap does not close"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
+        {"setblock": [2, 0, 0, "minecraft:stone"]},
+        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
+        {"wait": 20},
+        {"summon": [0, 2, 0, "minecraft:cow"]},
+        {"wait": 40},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+1\\b"]},
+        {"setblock": [-1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 10},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]}
+      ]
+    },
+    {
+      "name": "a locked trap does not close on a walking cow",
+      "level": 3,
+      "covers": ["right-click opens it (openblocks:beartrap.open 0.5); redstone power locks it open, and a locked trap does not close"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
+        {"setblock": [2, 0, 0, "minecraft:stone"]},
+        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
+        {"setblock": [-1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"summon": [0, 2, 0, "minecraft:cow"]},
+        {"wait": 60},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]}
+      ]
+    },
+    {
+      "name": "no redstone comes out of the trap's side, the comparator still reads it",
+      "level": 3,
+      "covers": ["comparator output 1 + the trapped mob's creature attribute ordinal, 0 when empty; no redstone power out"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
+        {"setblock": [0, 0, -1, "minecraft:stone"]},
+        {"setblock": [0, 1, -1, "minecraft:redstone_wire"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
+        {"setblock": [2, 0, 0, "minecraft:stone"]},
+        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
+        {"wait": 20},
+        {"summon": [0, 2, 0, "minecraft:cow"]},
+        {"wait": 40},
+        {"expect_block": [0, 1, -1, "redstone_wire.*power[^a-z0-9]+0\\b"]},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+1\\b"]}
+      ]
+    },
+    {
+      "name": "a trapped cow and the shut trap survive a chunk reload",
+      "level": 5,
+      "covers": ["shut state, trapped UUID and lock save and sync (saving not checked, see open questions)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
+        {"setblock": [2, 0, 0, "minecraft:stone"]},
+        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
+        {"wait": 20},
+        {"summon": [0, 2, 0, "minecraft:cow"]},
+        {"wait": 40},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+1\\b"]},
+        {"reload_chunk": true},
+        {"wait": 4},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+1\\b"]}
+      ]
+    },
+    {
+      "name": "a redstone lock survives a chunk reload",
+      "level": 5,
+      "covers": ["shut state, trapped UUID and lock save and sync (saving not checked, see open questions)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:bear_trap[axis=z]"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 1, 0, "minecraft:comparator[facing=east]"]},
+        {"setblock": [2, 0, 0, "minecraft:stone"]},
+        {"setblock": [2, 1, 0, "minecraft:redstone_wire"]},
+        {"setblock": [-1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 4},
+        {"reload_chunk": true},
+        {"wait": 4},
+        {"summon": [0, 2, 0, "minecraft:cow"]},
+        {"wait": 60},
+        {"expect_block": [2, 1, 0, "redstone_wire.*power[^a-z0-9]+0\\b"]}
+      ]
+    }
+  ]
+}
