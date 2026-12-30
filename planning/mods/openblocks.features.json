@@ -1367,14 +1367,9 @@
    "note": "group by name, not checked",
    "attributes": [
     "L1: registered as entity id 704, tracking range 64, update frequency 1, velocity updates on; size 0.925, gravity off, air factor 0.98 a tick on each motion axis",
-    "L1: spawn data: hasGravity (boolean, false); the block's registry name and meta are in the entity data (slots 11 and 12), sent to every client that tracks it",
-    "L1: drawn as an item-style cube of its block at (x, y + 0.5, z), full brightness, terrain atlas",
-    "L3: stores the block's id and meta and the stored tile entity NBT (name, meta, TileEntity compound); saved with those three; an unknown name removes it",
-    "L3: never placed while riding the magnet; placed by the server's next tick once free: the first air cell of the block's cell, up, north, south, west, east, down",
     "L3: when no cell is free: dropped as its item at 0.1 speed, the stored contents dropped too (the Java drops none: fix)",
     "L3: damage from any source (server): dropped as its item with its contents, then removed; returns no hurt",
     "L3: removed below y -500 (void)",
-    "L4: the block exists as this entity only after the pick: nothing is dropped and nothing copied when it is lifted (the silent remove drops nothing)",
     "L4: a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)",
     "L1: spawn data: hasGravity (boolean, false); the block state id (answer 6) travels in a mod payload (add_payload) to every client that tracks it, so each draws the right state",
     "L1: drawn as an item-style cube of its carried block state at (x, y + 0.5, z), full brightness, terrain atlas; a half chest is drawn as a single chest",
@@ -1510,7 +1505,6 @@
     "L3: level 3: jump multiplier 1.0 + min(sqrt(fall), 10.0), jump blast 5.0, armour blast 4.0, destructive only if explosiveEnchantGrief (default true), 4 gunpowder",
     "L3: boots: fall over 4.0 blocks, not sneaking, gunpowder in the main inventory: blast at feet, fall damage cancelled, boots lose 1 durability",
     "L3: helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order",
-    "L4: the jump is client-driven: the client presses jump and multiplies the velocity (horizontal x5m, vertical xm) at the jump event",
     "L5: blast sound and particles are the explosion's own (not checked here)",
     "L4: the jump boost is applied at the jump by the side that runs it (horizontal x5m, vertical xm); no key is pressed, so none can stick"
    ],
@@ -1527,9 +1521,7 @@
     "L1: armour enchantment, max level 2, table weight 2; minimum cost 15 (level 1) and 25 (level 2), maximum 25 and 35",
     "L1: books only in the creative list; no recipe",
     "L3: ench = sum of its levels over the four armour pieces (0 to 8)",
-    "L3: when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench) by default (formula text lastStandFormula, variables ench xp hp dmg)",
     "L3: if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through",
-    "L4: formula read again when lastStandFormula changes (on-line setting)",
     "L3: when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)",
     "L4: no formula setting in this version: the formula is fixed Rust (conductor's answer)"
    ],
@@ -1592,7 +1584,6 @@
     "L3: one argument: reports the player's luck (openblocks.misc.command.luck_current); a player without the luck property reads 0",
     "L3: two arguments: amount parsed as a Java int (not an int -> invalid), added to luck, reports the new value (openblocks.misc.command.luck_added)",
     "L4: tab completion: player names for the first argument only",
-    "L5: the Java int wraps on overflow; the port clamps (decision not in the spec yet)",
     "L5: the Java int wraps on overflow; the port clamps to the i32 range (conductor's answer)"
    ],
    "original": "CommandLuck"
@@ -1608,7 +1599,6 @@
     "L3: restore <player> <file> (3 args): main stacks into slots 0 to 35 by index, overwriting (port: a displaced stack is dropped at the player's feet, policy 1); reply restored_inventory, else cant_restore_player",
     "L3: spawn <file> [main or sub-inventory key] [slot index] (2 to 4 args): drops the chosen stacks at the sender's block; no success reply; errors cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot",
     "L4: tab completion: sub-commands, player names (store, restore arg 2), store files (restore arg 3, spawn arg 2), main plus sub-inventory keys (spawn arg 3); the username is argument 1 for every sub-command except spawn",
-    "L4: open question O1: restore and spawn may be run again and give the same stacks again",
     "L4: decided O1: restore and spawn may be run again and give the same stacks again (an operator's command, like /give)"
    ]
   },
@@ -1640,9 +1630,6 @@
    "java": "MagnetWhitelists",
    "group": "crane",
    "attributes": [
-    "L1: entities: EntityItem, EntityBoat, EntityMinecart (and subclasses) are accepted; plus every EntityLivingBase (the selector); the owner of a player magnet is excluded",
-    "L1: blocks, in order: hardness below 0 refused (bedrock); render type 0 accepted (opaque cube: port maps to the engine's opaque full cube, open question 4); BlockSand, BlockStairs, BlockFence, BlockFenceGate accepted; cactus accepted by identity",
-    "L1: containers (any BlockContainer): the tile entity must be one of Beacon, BrewingStand, Chest, CommandBlock, Dispenser, EnchantmentTable, EnderChest, Furnace, Hopper, Note, Jukebox; any other container is refused (no fall-through)",
     "L1: entity and block register events are posted (no other mod adds here); the tile entity list has no register event",
     "L3: the first ACCEPT or REJECT wins; no answer means not liftable; a subclass matches (isAssignableFrom)",
     "L1: entities: EntityItem, EntityBoat, EntityMinecart (and subclasses) are accepted; plus every EntityLivingBase (the selector, other players included as in the original: answer 1); the owner of a player magnet is excluded",
@@ -1674,7 +1661,6 @@
     "L3: contents: Inventory (36 main stacks; grave files hold the loot), Created (ms), Type, PlayerName, PlayerUUID; death and command files add Location (doubles) and SubInventories (empty in the port); grave files add PlayerLocation (ints), Placed, and GraveLocation when placed",
     "L3: armour is never stored; the store is a copy and removes nothing",
     "L4: restore and spawn read a file by its id (the name without inventory- and .dat); a missing file gives an error to the command, a file with no Inventory tag restores nothing and still reports success (the port reports it)",
-    "L4: open question O1: stacks in a store file exist again in the grave, world or player; restore and spawn must take them out of the file (recommended) so each stack exists once",
     "L4: decided O1: a store file is a copy; restore and spawn leave the file and put the copies into the player or the world (the displaced stack of a restore goes to a free slot or drops at the player's feet)"
    ]
   },
@@ -1805,9 +1791,6 @@
    "group": "unassigned",
    "note": "not in groups.md",
    "attributes": [
-    "L1: profession id 6156 (config radioVillagerId; -1 disables) with a trade handler",
-    "L3: each villager gets (a) with chance 0.01 per music record (ore dictionary 'record'): buy 7-14 emeralds for the record, when radioVillagerRecords is true; (b) with chance above 0.5: buy 1 emerald for vanilla block field_150323_B (name not checked); (c) with chance above 0.25 or an empty list: buy 3-6 emeralds for vanilla block field_150421_aI (name not checked)",
-    "L4: the port has no villager profession ids; the question is in base.md Open questions",
     "L1: profession id 6156 (config radioVillagerId; -1 disables) with a trade handler on the engine's villager hook",
     "L3: per villager, (a) with chance 0.01 per music disc, buy 7-14 emeralds for the disc when radioVillagerRecords is true; (b) with chance above 0.5, buy 1 emerald for note_block; (c) with chance above 0.25 or an empty list, buy 3-6 emeralds for jukebox",
     "L4: the port has no villager profession ids; the profession question is an open question in base.md"
@@ -1819,10 +1802,6 @@
    "java": "OpenBlocks.tabOpenBlocks",
    "group": "base",
    "attributes": [
-    "L1: one tab, label tabOpenBlocks",
-    "L1: icon is the flag block, or vanilla grass when the flag is missing",
-    "L1: lists every block and item of the mod (through OpenBlock, ItemOBGeneric, ItemOBGenericUnstackable and each group's items)",
-    "L3: client list adds the enchanted books of explosive, lastStand and flimFlam when their enchantments exist",
     "L1: one tab, label tabOpenBlocks, icon item openblocks:flag (grass until the flag exists)",
     "L1: lists every block and item of the mod, the eleven materials after the Items block in table order",
     "L3: the client list adds the enchanted books of explosive, lastStand and flimFlam when their enchantments exist (enchant group)"
@@ -1833,10 +1812,6 @@
    "name": "Config table (whole mod)",
    "java": "openblocks.Config",
    "attributes": [
-    "L1: 91 config keys with the defaults listed in base.md 'Config table'; each key's group is in the table",
-    "L3: online-modifiable keys (OnLineModifiable) take effect without restart; the rest need restart (not checked which in the port)",
-    "L3: sponge stick range is its own key spongeStickRange (default 3); the block keeps spongeRange (default 3)",
-    "L3: cursorMaxDistance, projector lightLevel, elevator ignoreAllBlocks and the two formula strings are capped by policy 2 (see base.md Hazards)",
     "L1: 87 config keys: the 91 rows of the table less the 4 turtle keys left out; defaults as the table, the sponge stick range has its own key spongeStickRange (default 3)",
     "L3: online-modifiable keys take effect without restart; the rest need a restart (not checked which in the port)",
     "L3: cursorMaxDistance (cut at 128), projector lightLevel (clamped 0..15), elevator ignoreAllBlocks (world height) and the two formula strings (default written as Rust) keep the policy caps of base.md Hazards"
@@ -1847,13 +1822,11 @@
    "name": "Game rule openblocks:spawn_graves",
    "java": "openblocks.common.GameRuleManager",
    "attributes": [
-    "L1: on every world load the rule openblocks:spawn_graves is added with value true when not already set",
     "L3: a world with the rule already set keeps its value",
     "L4: read by the grave code (death group)",
     "L1: on every world load the rule openblocks:spawn_graves is set to true when not already set",
     "L1: openblocks:spawn_graves declared as a boolean game rule, default true, set on each world load when not set (base declares it, death reads it)",
     "L3: keepInventory (minecraft:keep_inventory) on: no grave and no drops; the death dump still runs",
-    "L3: settings: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249, dumpStiffsStuff true",
     "L3: settings: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249 (port -58, 313), dumpStiffsStuff true"
    ]
   },
@@ -1862,8 +1835,6 @@
    "name": "Elevator teleport (ElevatorActionHandler)",
    "java": "openblocks.common.ElevatorActionHandler",
    "attributes": [
-    "L4: JUMP moves a riding-free player up to the next same-colour elevator; SNEAK moves down",
-    "L4: search steps up to elevatorTravelDistance blocks; ABORT stops; solid blocks counted up to elevatorMaxBlockPassCount",
     "L4: target feet at level + 1.1; centred on the block when elevatorCenter is set",
     "L4: a rising edge of the jump key (client, movement_input) sends a payload; the server moves the player up to the next same-colour elevator; sneak moves down",
     "L4: search steps up to elevatorTravelDistance blocks and the world's height; ABORT stops; solid blocks counted up to elevatorMaxBlockPassCount"
@@ -1883,8 +1854,6 @@
    "name": "Elevator action event (ElevatorActionEvent, IElevatorBlock)",
    "java": "openblocks.events.ElevatorActionEvent",
    "attributes": [
-    "L4: the client sends the event (position and JUMP or SNEAK) when the block under the player's feet is an elevator",
-    "L4: the server handles it only for an elevator at that position and a player not riding",
     "L4: the client sends one payload per rising edge of jump or sneak (send_payload_to_server, declared with add_payload)",
     "L4: the server handles it only for an IElevatorBlock under the player's feet and a player not riding (entity_is_passenger)"
    ]
@@ -1894,8 +1863,6 @@
    "name": "Fan push (TileEntityFan)",
    "java": "openblocks.common.tileentity.TileEntityFan",
    "attributes": [
-    "L4: pushes entities in the cone each server tick, the force linear in distance and power",
-    "L4: only the horizontal velocity changes",
     "L4: the server pushes non-player entities in the cone each tick (entity_push); the client pushes the local player (push_player)",
     "L4: the force is linear in distance and in power; only the horizontal velocity changes"
    ]
@@ -1913,7 +1880,6 @@
    "name": "Village scan for a block",
    "java": "openblocks.common.tileentity.TileEntityVillageHighlighter#func_145845_h, canVillagersBreed",
    "attributes": [
-    "L3: every 10 server ticks, the villages around the block by its containment test; needs the village records hook (open question 1)",
     "L3: every 10 server ticks, the chunk sections around the block (9 by 5 by 9 at most) that level_is_village marks; no village records are read"
    ]
   },
@@ -1922,7 +1888,6 @@
    "name": "Pin a mob in a trap",
    "java": "openblocks.common.tileentity.TileEntityBearTrap#immobilizeEntity",
    "attributes": [
-    "L3: a shut trap keeps its mob at the block centre every server tick; needs an absolute entity position write (open question 2)",
     "L3: a shut trap keeps its mob at the block centre every server tick (entity_teleport_to, entity_set_velocity zero)"
    ]
   },
@@ -1931,7 +1896,6 @@
    "name": "Village sphere and box drawing",
    "java": "openblocks.client.renderer.tileentity.TileEntityVillageHighlighterRenderer#func_147500_a, drawBox",
    "attributes": [
-    "L3: client only, drawn while powered; needs a line primitive in the block entity draw (open question 3)",
     "L3: client only, drawn while powered; the outer edges of each marked section as thin boxes"
    ]
   },
@@ -1940,7 +1904,6 @@
    "name": "Machines act as a player: break, place, drop",
    "java": "openblocks.common.tileentity.TileEntityBlockBreaker, TileEntityBlockPlacer$1, TileEntityItemDropper (FakePlayerPool and OpenModsFakePlayer, OpenModsLib: not in this decompile)",
    "attributes": [
-    "L4: the breaker and the dropper act through a connectionless player (FakePlayerPool); the placer uses UseItemAction through the same pool",
     "L4: the port's equivalent: player_destroy_block (with into_inventory) for the break, level_use_item_on_block for the placement, level_spawn_item_with_motion for the drop",
     "L3: FakePlayerPool.executeOnPlayer runs only on a WorldServer: the original never acts on the client",
     "L4: the breaker acts through a connectionless player with a diamond pickaxe (BreakBlockAction); the placer uses the item use through the same pool; the dropper drops at a player's place below its cell (OpenModsFakePlayer#dropItemAt)"
@@ -2056,9 +2019,7 @@
    "java": "openblocks.trophy.* (ITrophyBehavior and its 10 classes; TrophyHandler.Trophy enum)",
    "attributes": [
     "L3: item drop behaviour: chicken (egg, cooldown 10000), cow (leather, 20000), pig zombie (gold nugget, 20000), pig (porkchop, 20000), with a sound for the chicken",
-    "L3: creeper: explosion at the block, power 2.0; skeleton: arrow upward (gap: no arrow spawn host)",
     "L3: blaze: the player on fire for 4 seconds; cave spider: poison 200 ticks, amplifier 3; witch: blindness 70 ticks, amplifier 1, and a chat line",
-    "L3: enderman: an ender pearl thrown from the block (gap: no pearl spawn at a point with a velocity), cooldown 10",
     "L3: squid: water in the player's head cell (air only), a sound in the Nether; mooshroom: 9 brown mushrooms in a 3 x 3 square where air; snowman: 9 snow layers with random 0..3 where air",
     "L4: every behaviour is bounded (no loop longer than the 3 x 3 square)",
     "L3: creeper: explosion at the block, power 2.0, no block damage; skeleton: arrow upward, spawned with summon (Motion, Owner)",
@@ -2070,8 +2031,6 @@
    "name": "Active sky shows the world through it (stencil hole and sky draw)",
    "java": "openblocks.client.renderer.tileentity.TileEntitySkyRenderer and openblocks.client.StencilSkyRenderer",
    "attributes": [
-    "L4: needs a stencil or cut-out of the world that the engine does not have (gap, filed as follow-up horizon)",
-    "L3: until the gap is filed, an active sky draws nothing (empty box, no model)",
     "L4: a mod pipeline with writes_depth() and nothing visible (alpha 0), drawn at RenderLevelStage::AfterSky: the world behind the active sky fails the depth test and the sky shows through",
     "L3: an inactive sky is an ordinary cube with texture sky_inactive; the active sky's quads are drawn by the pipeline"
    ]
@@ -2083,7 +2042,6 @@
    "attributes": [
     "L3: 176 x 172 screen; mod name label (55, 31) width 100; authors label (55, 42) width 200, scale 0.5; donate button (31, 60) 115 x 13",
     "L3: one input slot at (30, 30) and the player inventory at y 90",
-    "L3: the donate button opens no address in the port",
     "L3: the donate button stays and says that no address is opened; clicking it does nothing"
    ]
   },
@@ -2262,7 +2220,6 @@
     "L3: p is 0 at luck 0, 5.7% at -30, 18.2% at -100, 37.5% at -250, 52.9% at -500, 63.3% at -1000; never above 75%",
     "L4: checked every server tick per player (PlayerTickEvent start): about one check every 301 ticks while luck is at or below 30",
     "L3: a successful prank adds |cost| to luck (every prank's cost is negative)",
-    "L5: death and copying the player's data are not checked in these files",
     "L3: death leaves luck at 0 (the Java copies nothing), as the original; copying the player's data is not checked"
    ]
   },
@@ -2301,9 +2258,7 @@
    "group": "enchant",
    "attributes": [
     "L1: cost -125 (luck +125), weight 100, applies at luck <= -125, safe",
-    "L3: the first main-inventory slot (0-35) with a stack of max size 1, that passes the Java's damage test, and that is not enchanted gets bane of arthropods level 5",
     "L3: returns false when there is no such stack",
-    "L5: the damage test (func_77956_u) is not checked: damaged or damageable",
     "L3: the first main-inventory slot (0-35) with a stack of max size 1 that can NOT be enchanted, is not enchanted, is not a filled bucket, saddle or potion, and is not damaged, gets bane of arthropods level 5",
     "L5: none: func_77956_u is the 'can be enchanted' test (conductor's answer)"
    ]
@@ -2356,9 +2311,7 @@
    "group": "enchant",
    "attributes": [
     "L1: cost -5 (luck +5), weight 50, applies at luck <= -5, safe",
-    "L3: one random sheep within 20 blocks on each side gets fleece colour = its colour + random 0 to 14 (no wrap in the Java)",
     "L3: returns false when no sheep is near",
-    "L5: masking above 15 is vanilla's and not checked; the fleece-colour setter has no hook (gap)",
     "L3: one random sheep within 20 blocks on each side gets fleece colour = (its colour + random 0 to 14) mod 16 (conductor's answer)",
     "L5: set with entity_merge_nbt (the Color byte); no gap"
    ]
@@ -2451,7 +2404,6 @@
     "L1: cost -60 (luck +60), weight 50, applies at luck <= -60, not safe",
     "L3: 15 creepers with explosion radius 0 and the powered flag; each at x +-10, z +-10 and 5 to 10 blocks above the feet",
     "L3: always true",
-    "L5: the powered flag has no setter hook (gap); radius 0 blast effect is vanilla's (not checked)",
     "L5: spawned with summon, NBT powered 1b and ExplosionRadius 0b (no gap); radius 0 blast effect is vanilla's (not checked)"
    ]
   },
@@ -2489,10 +2441,7 @@
    "group": "enchant",
    "attributes": [
     "L1: cost -100 (luck +100), weight 150, applies only at luck <= -400, not safe",
-    "L3: skipped in the two dimensions the Java names by flag (not checked which); false there",
-    "L3: platform height H = min(block y of the feet + 150, 250): five ice blocks at (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1); all five must be air or false",
     "L3: the player is set to (x + 0.5, H + 1, z + 0.5); the centre cell stays air, so the player drops one block onto the ice",
-    "L4: a player above 250 is moved down to 251; 5 blocks changed per trigger",
     "L3: skipped (false) in the Nether and the End, the dimensions with no sky or hell-like (conductor's answer)",
     "L3: platform height H = min(block y of the feet + 150, build top - 6), build top from level_height: five ice blocks at (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1); all five must be air or false",
     "L4: a player above build top - 6 is moved down to build top - 5; 5 blocks changed per trigger"
@@ -2648,8 +2597,6 @@
    "name": "isInBed class patch (asm) for the bag",
    "java": "openblocks.asm.EntityPlayerVisitor, openblocks.asm.OpenBlocksClassTransformer, openblocks.OpenBlocksCorePlugin, openblocks.Hooks",
    "attributes": [
-    "L2: no class patch in the port; the vanilla isInBed answer while worn is a gap (horizon follow-up)",
-    "L2: the IsInBedHookSuccess safety: when the patch is missing the bag says sleeping_bag_broken and comes off",
     "L3: while the bag is worn, can_continue_sleeping answers Some(true); Some(false) at day, when the bag is gone or the ground under the player is gone",
     "L2: no class patch in the port; the vanilla isInBed read is not reproduced",
     "L2: branch 1 (the patch's IsInBedHookSuccess check, sleeping_bag_broken) has no port: the message is never shown"
@@ -2819,7 +2766,6 @@
     "L3: release (carrying): canRelease asked of IMagnetAware carried things (a block: its cell must be air); players and mobs always release; the thing keeps its height and leaves the magnet",
     "L3: pick (server, empty): an entity first when Config.canMagnetPickEntities (default true), else a block when Config.canMagnetPickBlocks (default true)",
     "L3: entity pick box: the magnet's box grown 0.25 blocks in x and z, its bottom 1 block lower; the first matching entity",
-    "L3: block pick cell: floor(x), floor(y - 0.5), floor(z); the block must pass the block whitelist; the block is removed silently and carried as an entity",
     "L3: isAboveTarget (icon and detected state): an entity is in the pick box and canMagnetPickEntities is true; blocks never count",
     "L4: a carried block or entity is released through the control; the release of a block is refused while its cell is not air",
     "L3: block pick cell: floor(x), floor(y - 0.5), floor(z); the block must pass the block whitelist; the block is taken out of the world and carried as an entity (answer 7)"
@@ -2854,7 +2800,6 @@
    "java": "openblocks.common.entity.EntityMagnet",
    "attributes": [
     "L1: magnet: position and motion by entity tracking; owner id and isMagic in the spawn data; nothing saved",
-    "L1: carried block: spawn data hasGravity; block id and meta in the entity data (every tracking client); tile entity NBT saved only on the server",
     "L1: the click direction is toggled on both sides by the same click; the length is server only",
     "L3: on load, the carried block is free (no link) and is placed by its own tick; a magnet with no owner removes itself",
     "L4: each carried thing ends exactly once (see the ends table in crane.md): no duplication, no loss, no floating block",
