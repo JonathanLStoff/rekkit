@@ -153,6 +153,7 @@ class Session:
         self.last_seen: float = data.get("last_seen", 0)
         self.reads: dict[str, float] = data.get("reads", {})  # "path|start|end" -> the file's mtime then
         self.runs: list[str] = data.get("runs", [])  # read-only make commands already run (java-*, spec-*)
+        self.context: int = data.get("context", 0)  # its context at the last hook call
         self.usage: dict = data.get("usage", {})  # where the transcript was summed up to, and the sums
 
     @property
@@ -174,7 +175,7 @@ class Session:
                                          "touched": sorted(self.touched), "idle_stops": self.idle_stops,
                                          "progress": self.progress,
                                          "last_seen": self.last_seen, "reads": self.reads,
-                                         "runs": self.runs[-200:], "usage": self.usage}),
+                                         "runs": self.runs[-200:], "context": self.context, "usage": self.usage}),
                                      encoding="utf-8")
 
 
@@ -370,9 +371,22 @@ def context_tokens(payload: dict) -> int | None:
     return None
 
 
+def forget_if_compacted(payload: dict, session: "Session") -> None:
+    """A context that suddenly shrank was compacted: what the session read is no longer in it, so it may read it
+    again. Claude Code compacts a subagent without any hook of its own to say so."""
+    if not (session.tasks or session.fleet) or not (now := context_tokens(payload)):
+        return
+    if session.context > 100_000 and now < session.context * 0.6:
+        session.reads, session.runs = {}, []
+    if now != session.context:
+        session.context = now
+        session.save()
+
+
 def over_budget(payload: dict, session: "Session", text: str) -> str | None:
     """A role subagent (or any workmax subagent, even without `make fleet-task`) past its context,
     billed-token, or turn cap may only wrap up: notes, then report/return."""
+    forget_if_compacted(payload, session)
     is_workmax_sub = SWARM_TOPOLOGY == "workmax" and bool(payload.get("agent_id")) and not session.fleet
     if (not session.tasks and not is_workmax_sub) or session.fleet or WRAP_UP.search(text):
         return None

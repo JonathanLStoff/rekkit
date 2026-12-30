@@ -13,7 +13,7 @@ The rule behind it: **Haiku for the bulk, Opus where a mistake is likely or gets
 
 ## Budget
 
-The guard stops a subagent at 200k of context, 500k billed or 60 turns. Opus agents that write and play code get much more: before step 3 have the machine's `.claude/settings.local.json` (never committed) set, under `env`, `REKKIT_TASK_TOKENS` 500000, `REKKIT_TASK_BILLED` 3000000 and `REKKIT_TASK_TURNS` 250. A running session takes the change at once; name the budget in the prompt, because the brief prints the default when the setting is missing. Raising it needs the person's word: a port at scale by this page has it, on a model whose window holds it (Opus: 1M).
+The guard stops a subagent at 200k of context, 500k billed or 60 turns. Opus agents that write and play code get much more: before step 3 have the machine's `.claude/settings.local.json` (never committed) set, under `env`, `REKKIT_TASK_TOKENS` 500000, `REKKIT_TASK_BILLED` 3000000, `REKKIT_TASK_TURNS` 250 and `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 400000: the lead and its agents then compact a little below 400k, and the 500k stop is only a backstop. A running session takes the change at once; name the budget in the prompt, because the brief prints the default when the setting is missing. Raising it needs the person's word: a port at scale by this page has it, on a model whose window holds it (Opus: 1M).
 
 ## Difficulty
 
