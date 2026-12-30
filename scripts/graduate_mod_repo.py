@@ -306,6 +306,7 @@ def set_toml_package_fields(path: Path, authors: list[str], repo_url: str | None
     if not path.is_file():
         return
     text = path.read_text(encoding="utf-8")
+    text = re.sub(r'(?m)^((?:repository|authors)\s*=\s*(?:"[^"]*"|\[[^\]]*\]))(\[)', r"\1\n\n\2", text)
     m_pkg = re.search(r"(?m)^\[package\]\s*$", text)
     if not m_pkg:
         return
@@ -315,17 +316,22 @@ def set_toml_package_fields(path: Path, authors: list[str], repo_url: str | None
     section = text[sec_start:sec_end]
 
     authors_line = f"authors = {json.dumps(authors, ensure_ascii=False)}"
-    if re.search(r"(?m)^authors\s*=\s*\[.*?\]\s*$", section, flags=re.S):
-        section = re.sub(r"(?m)^authors\s*=\s*\[.*?\]\s*$", authors_line, section, count=1, flags=re.S)
+    if re.search(r"(?m)^authors\s*=\s*\[.*?\][ \t]*$", section, flags=re.S):
+        section = re.sub(r"(?m)^authors\s*=\s*\[.*?\][ \t]*$", authors_line, section, count=1, flags=re.S)
     else:
         section = section.rstrip("\r\n") + f"\n{authors_line}\n\n"
 
     if repo_url:
         repo_line = f'repository = {json.dumps(repo_url)}'
-        if re.search(r"(?m)^repository\s*=\s*\".*?\"\s*$", section):
-            section = re.sub(r"(?m)^repository\s*=\s*\".*?\"\s*$", repo_line, section, count=1)
+        if re.search(r"(?m)^repository\s*=\s*\".*?\"[ \t]*$", section):
+            section = re.sub(r"(?m)^repository\s*=\s*\".*?\"[ \t]*$", repo_line, section, count=1)
         else:
             section = section.rstrip("\r\n") + f"\n{repo_line}\n\n"
+
+    if not section.endswith("\n"):
+        section += "\n"
+    if sec_end < len(text) and not section.endswith("\n\n"):
+        section += "\n"
 
     new_text = text[:sec_start] + section + text[sec_end:]
     if new_text != text:
@@ -341,10 +347,12 @@ def set_toml_top_authors(path: Path, authors: list[str]) -> None:
     head_end = m_next.start() if m_next else len(text)
     head = text[:head_end]
     authors_line = f"authors = {json.dumps(authors, ensure_ascii=False)}"
-    if re.search(r"(?m)^authors\s*=\s*\[.*?\]\s*$", head, flags=re.S):
-        head = re.sub(r"(?m)^authors\s*=\s*\[.*?\]\s*$", authors_line, head, count=1, flags=re.S)
+    if re.search(r"(?m)^authors\s*=\s*\[.*?\][ \t]*$", head, flags=re.S):
+        head = re.sub(r"(?m)^authors\s*=\s*\[.*?\][ \t]*$", authors_line, head, count=1, flags=re.S)
     else:
         head = head.rstrip("\r\n") + f"\n{authors_line}\n\n"
+    if head and not head.endswith("\n"):
+        head += "\n"
     new_text = head + text[head_end:]
     if new_text != text:
         path.write_text(new_text, encoding="utf-8", newline="\n")
