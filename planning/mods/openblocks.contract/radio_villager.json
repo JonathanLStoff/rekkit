@@ -1,0 +1,65 @@
+{
+  "id": "radio_villager",
+  "name": "Radio villager",
+  "java": "RadioVillagerTradeManager (15-42): 7-14 emeralds for a music disc (chance 0.01 each), 1 emerald for a note block (chance 0.5), 3-6 emeralds for a jukebox (chance 0.75, or when the list is empty). Vanilla 1.7.10 gave a villager one of the drawn trades at first and one more for each new level.",
+  "scenarios": [
+    {
+      "name": "a radio villager opens a trade screen with one trade: emeralds for a note block, a jukebox or a disc",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,VillagerData:{profession:\"openblocks:radio\",level:1,type:\"minecraft:plains\"}}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact_entity": "minecraft:villager"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "(?i)merchant|villager|trade"
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:villager,limit=1,sort=nearest] Offers.Recipes"
+          ],
+          "expect": "minecraft:(note_block|jukebox|grass_block|music_disc_[a-z0-9_]+)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:villager,limit=1,sort=nearest] Offers.Recipes[0].buy.id"
+          ],
+          "expect": "minecraft:emerald"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @e[type=minecraft:villager,limit=1,sort=nearest] Offers.Recipes[1]"
+          ],
+          "expect": "Test failed|no elements|No "
+        }
+      ]
+    }
+  ]
+}

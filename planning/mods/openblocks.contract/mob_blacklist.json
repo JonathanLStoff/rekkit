@@ -1,0 +1,141 @@
+{
+  "id": "mob_blacklist",
+  "name": "Mob blacklist",
+  "java": "EntityEventHandler (19-90), Config.disableMobNames (additional/disableMobNames, default empty)",
+  "scenarios": [
+    {
+      "name": "a listed mob never enters the world, another one does, by its name of today and by the original's name",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "settings": {
+            "additional.disableMobNames": [
+              "minecraft:pig"
+            ]
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:pig {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:cow {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:cow",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "settings": {
+            "additional.disableMobNames": [
+              "PigZombie"
+            ]
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:zombified_piglin {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:pig {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombified_piglin",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "settings": {
+            "additional.disableMobNames": []
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:zombified_piglin {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombified_piglin",
+            "==1"
+          ],
+          "radius": 6
+        }
+      ]
+    }
+  ]
+}

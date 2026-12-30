@@ -103,8 +103,8 @@ Not ported: `miracle_magnet` and `cursor` (decision 1).
 | graves/requiresGraveInInv | requiresGraveInInv | false | death |
 | graves/specialActionFrequency | graveSpecialAction | 0.03 | death |
 | graves/canSpawnBase | graveBase | true | death |
-| graves/minimalPosY | minGraveY | 6 | death |
-| graves/maximalPosY | maxGraveY | 249 | death |
+| graves/minimalPosY | minGraveY | -58 (original 6) | death |
+| graves/maximalPosY | maxGraveY | 313 (original 249) | death |
 | features/explosiveEnchantmentId | explosiveEnchantmentId | 211 | enchant (numeric enchant id: the port has none) |
 | features/lastStandEnchantmentId | lastStandEnchantmentId | 212 | enchant (as above) |
 | features/flimFlamEnchantmentId | flimFlamEnchantmentId | 213 | enchant (as above) |
@@ -146,7 +146,7 @@ Not ported: `miracle_magnet` and `cursor` (decision 1).
 | devnull/sneakClickToGui | devNullSneakGui | true | gadgets |
 | hangglider/enableThermal | hanggliderEnableThermal | true | glider |
 
-91 rows in the table; the 4 turtle rows are left out, so the port has 87 keys (the sponge stick range is one of them, its own key). Loot flags insert `WeightedRandomChestContent` entries into `ChestGenHooks` when set; each group does its own insert (`Config.java` lines 563-567 donation station, 665-668 sonic glasses, 683-687 technicolor glasses, 734-752 paint brushes and stencils).
+90 rows in the table; the 4 turtle rows are left out, so the port has 86 keys (the sponge stick range is one of them, its own key). Loot flags insert `WeightedRandomChestContent` entries into `ChestGenHooks` when set; each group does its own insert (`Config.java` lines 563-567 donation station, 665-668 sonic glasses, 683-687 technicolor glasses, 734-752 paint brushes and stencils).
 
 ## Game rules
 
