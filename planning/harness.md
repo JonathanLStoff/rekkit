@@ -104,7 +104,7 @@ The test world has hills. A scenario that needs a superflat one says `"world": "
 
 A scenario with one of these fails, or passes by chance, though the mod is right. `make contract-check` refuses the first and notes the others.
 
-- `expect_blocks` never counts `minecraft:air` (Horizon's block census leaves it out). Use `expect_block`.
+- Horizon's block census leaves `minecraft:air` out; `expect_blocks` counts it as the box less every other block.
 - `tp` and `summon` add 0.5 to x and z themselves: `[2, 1, 2]` is the middle of the block, `[2.5, 1, 2.5]` its edge.
 - `area` ([width, depth], default [6, 6]) decides the floor: x from -2 to width-3, z from -2 to max(3, depth-3). A block or mob beyond it stands over a hole, and its drops fall out of the plot.
 - `execute if items entity @e[...]` answers "No entity was found" when no entity matches, and "Test failed" only when one matches without the item. Expect `"Test failed|No entity was found"`.

@@ -585,9 +585,6 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f"{label} has no test level (\"level\": 1-6: {', '.join(f'{k} {v}' for k, v in LEVELS.items())})")
         if not any(k.startswith("expect") or "expect" in st for st in sc.get("steps", []) for k in st):
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author", f"{label} checks nothing (no expect step)")
-        if any("minecraft:air" in json.dumps(st["expect_blocks"]) for st in sc.get("steps", []) if "expect_blocks" in st):
-            problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith",
-                    f"{label} counts air with expect_blocks, which never counts it: use expect_block")
         vacuous = vacuous_scenario(sc)
         if vacuous:
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label} (level {sc.get('level')}) is "
