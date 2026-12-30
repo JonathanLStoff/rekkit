@@ -109,7 +109,7 @@ Texture coordinates in 1/16 units as (left, top, width, height); each side's box
 
 Each generator takes the box (-negX, -negY, -negZ) .. (posX, posY, posZ), both ends included.
 
-- `Sphere` (`ShapeSphereGenerator`): the ellipsoid shell over all octants. Centre (min + max) / 2, radii (max - min) / 2, plus 1 and skip-middle on an odd difference (`GeometryUtils` 49-129).
+- `Sphere` (`ShapeSphereGenerator`): the ellipsoid shell over all octants. Centre (min + max) / 2, radii (max - min) / 2, plus 1 and skip-middle on an odd difference (`openmods/utils/render/GeometryUtils` 49-129). Lines 94-96 cut fractions off; the port keeps that, it is no mistake.
 - `Cylinder` (`ShapeCylinderGenerator`): the ellipse shell in x and z over all quadrants, from y min to y max.
 - `Cuboid` (`ShapeCuboidGenerator`, `Elements.EDGES`): the 8 corners and the 12 edges of the box. No walls.
 - `FullCuboid` (`Elements.WALLS`): corners, edges and the 6 walls of the box.
