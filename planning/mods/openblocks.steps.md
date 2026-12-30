@@ -1,0 +1,89 @@
+# OpenBlocks: how scenario steps really work
+
+For every test-writer. Checked in the harness on 2026-12-29. The full list of steps: `planning/harness.md`, "Scenario steps". This page wins where a brief is silent.
+
+## The plot
+
+- The floor is stone at dy -1; dy 0 is air. The player stands at `[0, 0, -1.5]`, looks south (+z), is in creative with an empty inventory. Difficulty is peaceful, time stands still at day.
+- `x` from -2 to 3 and `z` from -2 to 3 unless `"area": [w, d]` is larger. `summon` and `tp` add 0.5 to x and z themselves: `[0, 1, 0]` is the middle of block 0,0. Never write 0.5 there.
+- Peaceful removes hostile mobs: `{"command": "difficulty easy"}` first when one is needed.
+
+## Items
+
+- `{"hold": X}` gives X and selects it. `{"give": X}` and then `{"hold": X}` gives two. To hold one: only `hold`.
+- An item with data: `"openblocks:x[custom_data={key:1}]"`. The state of a held stack: `{"ctl": ["inventory"], "expect": regex}`.
+- `expect_item` counts what the player carries. An item on the ground: `{"expect_entity": ["minecraft:item", ">=1"], "radius": 3}`, and which item: `{"command": "execute if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:arrow\"}}]"}` by `ctl` with an `expect`.
+
+## Sneaking
+
+No step has a `sneak` option. Hold the key around the click:
+
+```json
+{"hold": "openblocks:devnull"},
+{"key": "shift", "action": "down"}, {"wait": 5},
+{"use_item": true}, {"wait": 5},
+{"key": "shift", "action": "up"}
+```
+
+The same with `{"use": item, "on": [..]}` or `{"interact": [..]}` in the middle. Always let the key go.
+
+## A screen
+
+`{"ctl": ["menu"], "expect": "slots"}` proves that one is open (and its reply lists the slots); `{"ctl": ["close"]}` closes it. The block's own slots start at 300; hotbar 0 to 8, inventory 9 to 35. That no screen opened: `{"ctl": ["menu"]}` with an `expect` that only the closed state gives.
+
+## Reading redstone and block states
+
+`expect_block` matches a regex against the block's reply in JSON, so a property is not next to its value. Write `"redstone_lamp.*lit[^a-z]+true"`, `"redstone_wire.*power[^a-z0-9]+15\\b"`, `"facing[^a-z]+south"`. `make contract-check` calls a scenario of level 2 and up a placeholder unless it both acts and reads a change; a `expect_block` counts only when its regex holds a `[`, as those do. That a block appeared somewhere: `{"expect_blocks": [x1,y1,z1,x2,y2,z2, "minecraft:stone", "==1"]}` (never for air).
+
+## A crafting recipe
+
+One vanilla crafter over a chest; grid slots 0 to 8, row by row. It works for shaped and shapeless recipes:
+
+```json
+{"setblock": [0, 0, 0, "minecraft:chest"]},
+{"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+{"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 1"], "at": [0, 1, 0]},
+{"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:apple 1"], "at": [0, 1, 0]},
+{"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+{"expect_container": [0, 0, 0, "openblocks:devnull", "==1"]}
+```
+
+## Data of a block entity
+
+`expect_data` reads `data get block`. The port's own field names do not exist yet: use the original's NBT name (`strength`, `Inventory`) as the contract, and match loosely between name and value (`"active\\W+1"`). The builder makes the save use these names.
+
+## What no step can check
+
+- Sound: the harness has none. Name the sound, side, volume and pitch in the contract's `use` text; a person listens.
+- Something only `null` or a fake caller reaches: leave it out, say so in the report.
+- An attribute that has several parts, one of them such a part: cover the parts that can be tested. The attribute then counts as covered.
+
+## Texts
+
+Display names, chat lines and tooltips are in the original's `lang/en_US.lang`:
+`unzip -p D:/Programming/rekkit/assets/agrarian/mods/OpenBlocks-1.7.10-1.6.jar assets/openblocks/lang/en_US.lang | grep -i <name>`
+
+## `covers`
+
+The attribute's text exactly as in `planning/mods/openblocks.features.json`, without the leading `L3: `.
+
+## A report's status
+
+`done` when the file is written, every attribute that a step can test has a scenario, and `make contract-check` names no scenario problem in your file. "in the contract, not in the port" is normal now: no code exists yet. `partial` only when something is left that a fresh agent should do.
+
+## The contract file
+
+- A texture is its path in the jar without `assets/`: `"openblocks/textures/items/devnull.png"`, `"openblocks/textures/models/target.png"`; no `#0`, not `openblocks:devnull`. Several icons: a list.
+- Pixels, 0 to 16, in `shape`; `hardness` a number. Facts with no field of their own (opacity, step sound, burn time, tab) go into the text of `java` or `use`; no new keys.
+- A setting of the mod: the step `{"settings": {"group.key": value}}`, with the names of the settings table in `planning/mods/openblocks.parts/base.md`. Random ticks: `{"command": "gamerule random_tick_speed 1000"}`, with `"area"` and a `wait`.
+
+## Rules for every test-writer
+
+- You own only the files your prompt names. A second writer does the same names in another folder: never open, list or search another contract folder of this mod, and ignore what a check says about files that are not yours. Nobody else's report is yours to comment on.
+- Every number, face and rule comes from the Java, with the spec as the guide: from which cell a box starts, which side does it, which call reschedules, what happens at the limit. Where they differ the Java wins.
+- The Java: `D:/Programming/rekkit/assets/decompiled/OpenBlocks-1.7.10-1.6`, the library `OpenModsLib-1.7.10-0.10.1` beside it. Look up a name like `field_1234_a` or `func_1234_a` in `planning/mods/openblocks.names.md` by grep; never guess it.
+- Every scenario must be able to fail, with the exact value the Java gives.
+- No code of the mod exists: play no scenario, build nothing, start no game. The check is `make contract-check MOD=openblocks`, read only for your names (`2>&1 | grep "openblocks:<name>:"`).
+- `follow_ups` are only for a mistake in the outline, with the Java line that shows it. A wish for the harness, a sound nobody can test, or a part left out goes into the report's `notes`, never into `follow_ups`.
+- Several beads in one prompt: one after the other, each with its brief, file, check and report before the next one starts. Short of budget: report the bead you are on as `partial` with what is missing, and the ones not begun as `partial`, "not started".
+- Never commit, never use the issue tracker, never edit `horizon/` or `scripts/`.
