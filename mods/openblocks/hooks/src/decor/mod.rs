@@ -14,7 +14,13 @@ pub mod trophy_behaviour_world_placement;
 pub mod trophy_draw;
 pub mod trophy_drop;
 
+use mod_api::Tag;
 use rekkit_hooks::model_box::{ModelBox, Quad};
+
+/// A place or a speed, as an entity keeps it.
+fn doubles(values: [f64; 3]) -> Tag {
+    Tag::List(values.map(|v| Tag::Double(v.to_bits())).into())
+}
 
 /// The sides of a box of a model part with `mirror`: its texture is laid on from the other side in x.
 fn mirrored(shape: ModelBox) -> [Quad; 6] {

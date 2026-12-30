@@ -14,8 +14,3 @@ pub mod trophy_behaviour_world_placement;
 pub mod trophy_draw;
 pub mod trophy_drop;
 pub mod trophy_kinds;
-pub mod trophy_models_1;
-pub mod trophy_models_2;
-pub mod trophy_models_3;
-pub mod trophy_models_4;
-pub mod trophy_models_5;

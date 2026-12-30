@@ -8,6 +8,7 @@ use rekkit_hooks::game::Game;
 use rekkit_hooks::model_box::ModelBox;
 
 use super::mirrored;
+use super::trophy::TROPHY;
 use crate::base::kind;
 
 pub const FLAG: &str = "openblocks:flag";
@@ -39,22 +40,23 @@ pub fn modify_default_components(event: &mut ModifyDefaultComponentsEvent<'_>) {
     }
 }
 
-/// A click on a flag never uses the item in the air as well: the original's client takes every such
-/// click for done, whatever the server makes of it.
+/// A click on a flag or a trophy never uses the item in the air as well: the original's client takes
+/// every such click for done, whatever the server makes of it.
 pub fn right_click_item(host: &HostSide, event: &mut RightClickItemEvent<'_>) {
     let HostSide::Client(host) = host else {
         return;
     };
-    let on_flag = match host.crosshair_target() {
-        Some(CrosshairTarget::Block { state, .. }) => host
-            .block_state_string(state)
-            .is_some_and(|state| state.starts_with(FLAG)),
+    let takes_it = |state: String| state.starts_with(FLAG) || state.starts_with(TROPHY);
+    let taken = match host.crosshair_target() {
+        Some(CrosshairTarget::Block { state, .. }) => {
+            host.block_state_string(state).is_some_and(takes_it)
+        }
         _ => false,
     };
     let sneaks = host
         .local_player()
         .and_then(|player| player.entity().is_shift_key_down(&**host));
-    if on_flag && sneaks != Some(true) {
+    if taken && sneaks != Some(true) {
         event.cancelled = true;
         *event.cancellation_result = InteractionResult::Consume;
     }

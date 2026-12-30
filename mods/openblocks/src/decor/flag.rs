@@ -104,7 +104,11 @@ pub fn clicked(facing: &str, sneaking: bool) -> Click {
 
 /// The saved angle; a broken one counts as none.
 pub fn angle(saved: f32) -> f32 {
-    if saved.is_finite() { saved } else { 0.0 }
+    if saved.is_finite() {
+        saved
+    } else {
+        0.0
+    }
 }
 
 /// How a flag on a wall leans, after its turn: degrees about x, then a step.

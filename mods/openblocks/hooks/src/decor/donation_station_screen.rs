@@ -89,7 +89,7 @@ fn button(host: &dyn ClientHost, draw: &mut dyn DrawContext, origin: [f32; 2]) {
         ];
         draw.sprite(SHEET, from, to, None);
     }
-    let key = "openblocks.gui.donationstation.no_address";
+    let key = "openblocks.gui.donationstation.donate";
     let text = host.translate(key).unwrap_or_default();
     let across = ((w - draw.text_width(&text)) / 2.0).trunc() + 1.0;
     let at = [left + across, top + BUTTON_TEXT];

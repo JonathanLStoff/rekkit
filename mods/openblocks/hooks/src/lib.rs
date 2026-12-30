@@ -217,6 +217,7 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {
         simple::ropeladder::block_drops(level, event);
+        decor::trophy::block_drops(level, event);
         Flow::Continue
     }
 
@@ -330,6 +331,7 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
         gadgets::bricks::living_drops(host, event);
+        decor::trophy_drop::living_drops(host, event);
         Flow::Continue
     }
 
@@ -429,10 +431,16 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut RegisterItemModelsEvent<'_>,
     ) {
         gadgets::pedometer::register_item_models(event);
+        decor::trophy_draw::register_item_models(event);
     }
 
     fn item_model_update(&self, host: &dyn ClientHost, event: &mut ItemModelUpdateEvent<'_>) {
         gadgets::pedometer::item_model_update(host, event);
+        decor::trophy_draw::item_model_update(event);
+
+    fn standalone_models(&self, _: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
+        decor::trophy_draw::standalone_models(event);
+    }
     }
 
     fn register_configs(&self, _: HostSide, event: &mut RegisterConfigsEvent<'_>) {

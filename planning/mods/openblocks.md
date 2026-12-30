@@ -1219,7 +1219,7 @@ Not checked in this part: display names (the jar's `en_US.lang`, base copies the
   - Harvest (`suppressNormalHarvestDrops` true): drops the trophy item with the current cooldown written into its NBT. Pick block gives the trophy item. So a trophy keeps its cooldown when it is picked up and placed again (the classic behaviour, not a dupe: the item comes back once).
 - Item (`ItemTrophyBlock`): the stack holds NBT `entity` = trophy name. Display name: `entity.<Trophy>.name` inside the item's name key `…entity.name` (base's lang).
 - Renderer (`TileEntityTrophyRenderer`): if a trophy is set, draws the mob's own model at the block centre: translate y + vertical offset + 0.2, turn by the facing angle, scale by the trophy's scale, then the mob's renderer is called on a dummy entity of that type (the mob's skin and model come from the mob). Item renderer (`ItemRendererTrophy`): draws the block in the inventory (`getInventoryRenderMetadata(0)`), then the trophy model at (0, -0.5, 0) turned 270 degrees; in hand the item is moved to (0.5, 0.7, 0.5) first.
-- Port: no engine host draws a living mob's model in the world (`entity` draws living entities in GUI pixels only; `make hook-find` found no other). So each trophy's mob is boxes with the vanilla mob texture, drawn by `block_entity_submit` with `model` (`BlockEntityDrawContext`, one standalone model per kind; `rekkit_hooks::model_box` turns the boxes into quads). Per trophy: the scale and offset of the table below. Five ticket groups of five mobs write the boxes.
+- Port: the engine bakes the vanilla mobs' own model layers (`bake_layer`) and draws them with `model_part`, so no boxes were written. Items show model files, which a test writes from the same drawing (`hooks/src/decor/trophy_item_models.rs`). The rest of this line is the older plan: boxes drawn by `block_entity_submit` with `model` (`BlockEntityDrawContext`, one standalone model per kind; `rekkit_hooks::model_box` turns the boxes into quads). Per trophy: the scale and offset of the table below. Five ticket groups of five mobs write the boxes.
 
 Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown ticks returned on a click):
 
@@ -1229,7 +1229,7 @@ Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown tick
 | Chicken | 0.4 | 0 | drops one egg (`field_151110_aK`), sound `mob.chicken.plop` | 10000 |
 | Cow | 0.4 | 0 | drops one leather (`field_151116_aA`) | 20000 |
 | Creeper | 0.4 | 0 | explosion, power 2.0, at the block, the player as source | 0 |
-| Skeleton | 0.4 | 0 | an arrow (damage 0.1) from the block's top (y+1) upward at speed 40, sideways random -5..+4 in x and z (`nextInt(10) - 5`), sound `random.bow` | 0 |
+| Skeleton | 0.4 | 0 | an arrow (damage 0.1) from the block's top (y+1) upward at speed 1.0 (40 is only the upward part of its direction, beside random -5..+4 in x and z, `nextInt(10) - 5`; spread 6), sound `random.bow` | 0 |
 | PigZombie | 0.4 | 0 | drops one gold nugget (`field_151074_bl`) | 20000 |
 | Bat | 1.0 | -0.3 | none | 0 |
 | Zombie | 0.4 | 0 | none | 0 |
@@ -1279,7 +1279,7 @@ Table of the 25 trophies (name, scale, vertical offset, behaviour, cooldown tick
 | Need | Hook or host call | Blocks |
 |---|---|---|
 | Draw a tile entity (flag cloth and pole, piggy) | `block_entity_submit` (block_entity part, client); `model_part` and `block` (`BlockEntityDrawContext`) | flag, trophy, donation_station |
-| Trophy mob boxes (standalone model under the block's pose) | `model` (host `BlockEntityDrawContext`), inside `block_entity_submit` | trophy |
+| Trophy mobs (the vanilla model layers under the block's pose) | `bake_layer`, `model_part` (host `BlockEntityDrawContext`), inside `block_entity_submit` | trophy |
 | Active sky: see-through and its cube | mod pipeline with `writes_depth()` at `RenderLevelStage::AfterSky` (names.md facts) | sky |
 | Draw distance of a tile entity | `block_entity_view_distance` (block_entity part, client; 64 unless answered) | sky (65536 in the original: always drawn; port answers large) |
 | Right click on a block with no tool (trophy click, flag turn) | `default_block_use` (block part, server; host `player_trigger_block_use` fires it) | trophy, flag |
