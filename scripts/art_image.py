@@ -196,7 +196,7 @@ def accept(mod, key, tag, out):
     rows = ["".join(char.get(px[y * im.width + x], ".") for x in range(im.width)) for y in range(im.height)]
     dst = ROOT / "mods" / mod / "art" / "textures" / f"{key}.pixels"
     dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text("palette:\n" + "".join(f"  {char[c]} #{c[0]:02x}{c[1]:02x}{c[2]:02x}\n" for c in colours)
+    dst.write_text("palette:\n" + "".join(f"  {char[c]} #{c[0]:02x}{c[1]:02x}{c[2]:02x}{'' if c[3] == 255 else format(c[3], '02x')}\n" for c in colours)
                    + "grid:\n" + "".join(f"  {r}\n" for r in rows), encoding="utf-8", newline="\n")
     return dst.relative_to(ROOT).as_posix()
 
