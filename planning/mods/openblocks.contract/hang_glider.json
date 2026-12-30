@@ -1,0 +1,459 @@
+{
+  "id": "hang_glider",
+  "name": "Hang Glider",
+  "java": "EntityHangGlider (extends Entity, spawn data): registry name hang_glider, id 701, tracking range 64, update frequency 1, velocity updates on. No setSize (engine default hitbox), not pickable, not collidable. Owner player is set by the item's spawn (server) or the spawn data (owner's entity id as an int, -42 when the owner is null). Follow (server each tick, fixPositions): copies the owner's position and raises the glider by 1.2 blocks (no offset for the owner's own client); copies the owner's pitch and body yaw. Deployed flag (watcher slot 17, byte 1 deployed, 0 not): the owner is not on the ground, not in water, not sleeping. While deployed and falling faster than lastMotionY, the owner's vertical speed is set to max(-0.052 + noise * vspeed, -0.32) (sneaking: horizontal 0.1, vertical max(-0.176 + noise * vspeed, -0.32)), else horizontal 0.03 along the owner's yaw + 90 degrees. Validity (isGliderValid, every tick): owner and glider alive, the owner's main-hand item is a hangglider, same dimension; otherwise the glider removes itself. Not saved: writeEntityToNBT and readEntityFromNBT are empty and the save check returns false, so no glider is written to the world. Thermal noise (getNoise, Config hanggliderEnableThermal): zero when the world time is at or past 12000 (the scenarios set time 18000, so the numbers are exact), so the descent is -0.052 a tick (-0.176 sneaking).",
+  "entity_id": 701,
+  "tracking_range": 64,
+  "update_frequency": 1,
+  "scenarios": [
+    {
+      "name": "a right click spawns the hang glider entity, registered as openblocks:hang_glider",
+      "level": 1,
+      "covers": [
+        "registered entity 'Hang Glider', id 701, tracking range 64, update frequency 1, velocity updates sent (OpenBlocks.java 343)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "the glider rides 1.2 blocks above its owner, follows a sideways move and copies the owner's pitch",
+      "level": 3,
+      "covers": [
+        "follows its player every tick: server places it at the player's position plus 1.2 blocks up and copies the player's body yaw and pitch; the owner's client copies the position without the 1.2 each drawn frame"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            20,
+            -2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -30
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.1",
+          "save": "py"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:hang_glider,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "gy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:hang_glider,limit=1]",
+            "path": "Rotation[1]"
+          },
+          "save": "gp"
+        },
+        {
+          "expect_value": "($gy - $py) > 1.1"
+        },
+        {
+          "expect_value": "($gy - $py) < 1.35"
+        },
+        {
+          "expect_value": "($gp + 30) > -2"
+        },
+        {
+          "expect_value": "($gp + 30) < 2"
+        },
+        {
+          "tp": [
+            2,
+            20,
+            -2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.0",
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:hang_glider,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "gx"
+        },
+        {
+          "expect_value": "($gx - $px) > -0.3"
+        },
+        {
+          "expect_value": "($gx - $px) < 0.3"
+        }
+      ]
+    },
+    {
+      "name": "deployed in the air: the fall with a glider is about 0.052 a tick, where a bare fall of 20 ticks loses over 8 blocks",
+      "level": 3,
+      "covers": [
+        "deployed (flying) when the player is off the ground, not in water and not sleeping; the deployed flag reaches every client (synced flag, default 1 before the first tick)"
+      ],
+      "steps": [
+        {
+          "command": "time set 18000"
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "tp": [
+            0,
+            20,
+            -2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.1",
+          "save": "b0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "b1"
+        },
+        {
+          "expect_value": "($b0 - $b1) > 8"
+        },
+        {
+          "tp": [
+            0,
+            20,
+            -2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.1",
+          "save": "g0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "g1"
+        },
+        {
+          "expect_value": "($g0 - $g1) > 0.8"
+        },
+        {
+          "expect_value": "($g0 - $g1) < 1.3"
+        }
+      ]
+    },
+    {
+      "name": "on the ground the glider is not deployed: a player standing on the floor does not move",
+      "level": 3,
+      "covers": [
+        "deployed (flying) when the player is off the ground, not in water and not sleeping; the deployed flag reaches every client (synced flag, default 1 before the first tick)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "($z1 - $z0) < 0.2"
+        },
+        {
+          "expect_value": "($z1 - $z0) > -0.2"
+        },
+        {
+          "expect_value": "($y1 - $y0) < 0.2"
+        },
+        {
+          "expect_value": "($y1 - $y0) > -0.2"
+        }
+      ]
+    },
+    {
+      "name": "the flight moves a falling player forward: 20 ticks with the glider drift south more than 1 block",
+      "level": 4,
+      "covers": [
+        "the flight (feature glider_flight) moves the player: vertical and forward numbers on the owner's client and the server copy"
+      ],
+      "steps": [
+        {
+          "command": "time set 18000"
+        },
+        {
+          "tp": [
+            0,
+            20,
+            -2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "($z1 - $z0) > 1"
+        }
+      ]
+    },
+    {
+      "name": "sneaking in the glider falls about 0.176 a tick: 20 ticks lose 2.8 to 4 blocks",
+      "level": 4,
+      "covers": [
+        "the flight (feature glider_flight) moves the player: vertical and forward numbers on the owner's client and the server copy"
+      ],
+      "steps": [
+        {
+          "command": "time set 18000"
+        },
+        {
+          "tp": [
+            0,
+            20,
+            -2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.1",
+          "save": "s0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "s1"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_value": "($s0 - $s1) > 2.8"
+        },
+        {
+          "expect_value": "($s0 - $s1) < 4"
+        }
+      ]
+    },
+    {
+      "name": "removed when the item leaves the hand; the next right click then spawns a new glider, so the record was cleared",
+      "level": 3,
+      "covers": [
+        "removed when invalid (not held, other dimension, player dead, toggled off by the item, or entity dead); the player's record is cleared on removal"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "a glider is not saved: after leaving and joining the world none is out",
+      "level": 5,
+      "covers": [
+        "not saved (the save check returns false, the NBT methods are empty): gone after a reload"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    }
+  ]
+}

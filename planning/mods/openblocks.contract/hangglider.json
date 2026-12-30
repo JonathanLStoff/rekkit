@@ -1,0 +1,185 @@
+{
+  "id": "hangglider",
+  "name": "Hang Glider",
+  "java": "ItemHangGlider (extends Item), creative tab tabOpenBlocks (func_77637_a). No setMaxDamage, no tool class, no setMaxStackSize (item class default 64, not checked). Right click (func_77659_a, server only, the stack is returned unchanged): when spawnedGlidersMap holds a glider of this player it is despawned, else spawnGlider puts a new EntityHangGlider at the player's position with the player's pitch and yaw. The glider lives while the held (main hand) item is a hangglider and the player is in the same dimension (isGliderValid). Recipe: Config.java 650, ShapedOreRecipe 'wsw', w = openblocks:gliderwing, s = c:rods/wooden (the wooden stick, minecraft:stick). Texture openblocks/textures/items/hangglider.png (one sprite, the item's own icon). Name Hang Glider (lang item.openblocks.hangglider.name).",
+  "sprite": "openblocks/textures/items/hangglider.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right click in the air (server): spawns a hang glider entity at the player when none is out, removes it when one is; the stack is never used up",
+  "scenarios": [
+    {
+      "name": "the hang glider item is in the creative inventory with its name",
+      "level": 1,
+      "covers": [
+        "registered as hangglider, creative tab tabOpenBlocks, no durability, no tool class; max stack size not set in the Java (item class default, not checked)"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:hangglider"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:hangglider"
+        }
+      ]
+    },
+    {
+      "name": "the glider recipe: gliderwing, stick, gliderwing in one row makes one hang glider",
+      "level": 2,
+      "covers": [
+        "recipe (Config.java 650): shaped, 1 hangglider from `openblocks:gliderwing`, `c:rods/wooden`, `openblocks:gliderwing` in one row (pattern 'wsw')"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:gliderwing 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with openblocks:gliderwing 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:hangglider",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a stick and two wings in the wrong row (stick, wing, stick) makes nothing",
+      "level": 2,
+      "covers": [
+        "recipe (Config.java 650): shaped, 1 hangglider from `openblocks:gliderwing`, `c:rods/wooden`, `openblocks:gliderwing` in one row (pattern 'wsw')"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:gliderwing 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:hangglider",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

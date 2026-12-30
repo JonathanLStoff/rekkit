@@ -1,0 +1,227 @@
+{
+  "id": "hangglider",
+  "java": "ItemHangGlider (Item; creative tab tabOpenBlocks; no durability, no tool class; max stack 64 is the Item class default, never set)",
+  "sprite": "openblocks/textures/items/hangglider.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right click in the air (server): spawns a hang glider entity at the player when none is out, removes it when one is; the stack is never used up",
+  "scenarios": [
+    {
+      "name": "right click spawns the glider, a second click removes it, a third spawns it again; the stack stays at one",
+      "level": 3,
+      "covers": [
+        "right click on the server toggles the glider: spawns one for the player when none is out, removes it when one is; the stack is never used up"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_item": [
+            "openblocks:hangglider",
+            "==1"
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_item": [
+            "openblocks:hangglider",
+            "==1"
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_item": [
+            "openblocks:hangglider",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the hand shows no hang glider item while a glider is out",
+      "level": 3,
+      "covers": [
+        "while a glider of the holder is out, the item is not drawn in the hand (hand_item)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "photo": "out"
+        },
+        {
+          "expect_photo": {
+            "name": "out",
+            "diff_from": "held"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the glider is removed when another item is held, and does not come back when the hang glider is held again",
+      "level": 3,
+      "covers": [
+        "the glider is valid only while this item is the held item (main hand) and the player is in the same dimension"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "leaving and joining the world again leaves no glider out, the item is kept and the next click spawns one",
+      "level": 5,
+      "covers": [
+        "no save: the glider is not written to the world, a reload leaves none out"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:hangglider"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_item": [
+            "openblocks:hangglider",
+            "==1"
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:hang_glider",
+            "==1"
+          ],
+          "radius": 3
+        }
+      ]
+    }
+  ]
+}
