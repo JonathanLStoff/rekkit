@@ -1,0 +1,54 @@
+{
+  "id": "game_rule_spawn_graves",
+  "name": "Game rule openblocks:spawn_graves",
+  "java": "GameRuleManager: on each world load the rule is set to true when the world has none",
+  "scenarios": [
+    {
+      "name": "the spawn_graves rule is true in a new world, and a world that says false keeps it after a relog",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "gamerule openblocks:spawn_graves"
+          ],
+          "expect": "(?i)spawn_graves.*true"
+        },
+        {
+          "command": "gamerule openblocks:spawn_graves false"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule openblocks:spawn_graves"
+          ],
+          "expect": "(?i)spawn_graves.*false"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule openblocks:spawn_graves"
+          ],
+          "expect": "(?i)spawn_graves.*false"
+        },
+        {
+          "command": "gamerule openblocks:spawn_graves true"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule openblocks:spawn_graves"
+          ],
+          "expect": "(?i)spawn_graves.*true"
+        }
+      ]
+    }
+  ]
+}

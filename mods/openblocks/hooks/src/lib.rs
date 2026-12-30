@@ -25,6 +25,8 @@ mod eye;
 mod egg;
 
 use mod_api::*;
+use ox::base::config;
+use rekkit_hooks::logging;
 
 #[derive(Default)]
 pub struct OpenBlocks;
@@ -32,8 +34,11 @@ pub struct OpenBlocks;
 #[mod_api::horizon_mod]
 impl mod_api::Hooks for OpenBlocks {
     fn register(&self, r: &mut dyn Registrar, ctx: &RegistrationContext) {
+        // Without this and `write_down`, no `log::` line of the mod reaches the game's log.
+        logging::register();
         base::blacklist::register(r, ctx);
         base::game_rules::register(r, ctx);
+        base::pointer::register(r, ctx);
         base::radio_villager::register(r, ctx);
         crane::backpack::register(r, ctx);
         crane::carried::register(r, ctx);
@@ -179,5 +184,63 @@ impl mod_api::Hooks for OpenBlocks {
         enchant::pranks::names::register(r, ctx);
         enchant::pranks::places::register(r, ctx);
         enchant::pranks::sounds::register(r, ctx);
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {
+        logging::write_down(host);
+    }
+
+    fn server_stopping(&self, host: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
+        logging::write_down(host);
+    }
+
+    fn entity_join_level(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityJoinLevelEvent<'_>,
+    ) -> Flow {
+        base::blacklist::entity_join_level(host, event)
+    }
+
+    fn entity_interact(
+        &self,
+        host: HostSide,
+        event: &mut EntityInteractEvent<'_>,
+    ) -> Option<InteractionResult> {
+        base::radio_villager::entity_interact(host, event);
+        None
+    }
+
+    fn register_villager_professions(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterVillagerProfessionsEvent<'_>,
+    ) {
+        base::radio_villager::register_villager_professions(event);
+    }
+
+    fn register_configs(&self, _: HostSide, event: &mut RegisterConfigsEvent<'_>) {
+        event.configs.push(Config::new(
+            config::MOD_ID,
+            ConfigKind::Common,
+            &config::default_text(),
+        ));
+    }
+
+    fn config_loading(&self, _: HostSide, event: &mut ConfigLoadingEvent<'_>) {
+        take_config(event.config, config::load);
+    }
+
+    fn config_reloading(&self, _: HostSide, event: &mut ConfigReloadingEvent<'_>) {
+        take_config(event.config, config::reload);
+    }
+}
+
+/// Every mod hears every mod's files.
+fn take_config(file: &ConfigFile, take: fn(&str) -> Vec<String>) {
+    if file.mod_id == config::MOD_ID {
+        for problem in take(&file.text) {
+            log::warn!("{}: {problem}", file.file);
+        }
     }
 }
