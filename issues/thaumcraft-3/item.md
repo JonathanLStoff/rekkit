@@ -16,6 +16,7 @@ beads_id: rk-g99v
 
 
 
+
 # thaumrust_3
 
 rk-hic
@@ -189,3 +190,7 @@ The user, 2026-12-29: option 1 is cleared with Jonathan (maintainer): this port,
 ### 2026-12-30T04:06:27Z · @conductor
 
 Paused by the user on 2026-12-29 and resumed the same evening: the port follows AGENTS.md's rule as intended, do not copy or cite the original's Java.
+
+### 2026-12-30T04:47:49Z · @conductor
+
+The user, 2026-12-29 late: merge the newest main again, play the full tests, fix what they find; they playtest in the morning.
