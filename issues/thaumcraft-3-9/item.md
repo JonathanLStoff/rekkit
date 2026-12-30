@@ -1,8 +1,8 @@
 ---
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-29
 type: task
-status: open
+status: in-progress
 priority: normal
 epic: thaumcraft-3
 labels:
