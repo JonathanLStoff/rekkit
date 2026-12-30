@@ -1,0 +1,508 @@
+{
+  "id": "ritual_dismantler",
+  "name": "Ritual Dismantler",
+  "java": "ItemRitualDismantler (registry ritualDismantler)",
+  "sprite": "textures/items/ritual_dismantler.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click the master stone of a valid ritual: its ritual stones are removed and dropped at the player (no LP when creative)",
+  "attributes": [
+    "L2: max stack 1",
+    "L2: sprite ritual_dismantler",
+    "L3: dismantles a ritual (use not read)",
+    "L2: tooltip reads \"You can turn this upside down?\"",
+    "L3: an activated ritual laid out turned loses all its stones"
+  ],
+  "notes": "ItemRitualDismantler#breakRitualStoneAtMasterStone: removes each stone of the layout, syphons getEnergyUsed() per stone, drops ritual stone items at the player.",
+  "scenarios": [
+    {
+      "name": "dismantler removes the water layout",
+      "level": 3,
+      "covers": [
+        "dismantles a ritual (use not read)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:master_ritual_stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "blood_magic:ritual_stone[rune=water]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            -1,
+            "blood_magic:ritual_stone[rune=water]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "blood_magic:ritual_stone[rune=water]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_magic:ritual_stone[rune=water]"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 2000"
+        },
+        {
+          "give": "blood_magic:ritual_dismantler"
+        },
+        {
+          "hold": "blood_magic:ritual_dismantler"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_magic:ritual_dismantler",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            "blood_magic:ritual_stone",
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "blood_magic:ritual_stone",
+            "==4"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$after == $before"
+        }
+      ]
+    },
+    {
+      "name": "ritual_dismantler: max stack 1",
+      "level": 2,
+      "covers": [
+        "max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:ritual_dismantler",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:ritual_dismantler",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "blood_magic:ritual_dismantler",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ritual_dismantler: sprite",
+      "level": 2,
+      "covers": [
+        "sprite ritual_dismantler"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:ritual_dismantler",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:ritual_dismantler"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "tooltip has its own line, paper of the same name has none [ritual_dismantler]",
+      "for": [
+        "ritual_dismantler"
+      ],
+      "level": 2,
+      "covers": [
+        "tooltip reads \"You can turn this upside down?\""
+      ],
+      "notes": "No step reads a tooltip's text, so a photo: place and threshold are the teleposition focus's (one line).",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:paper[item_name=\"Ritual Dismantler\"]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "name_only"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with blood_magic:ritual_dismantler"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "tooltip",
+            "diff_from": "name_only",
+            "region": [
+              0.36,
+              0.78,
+              0.62,
+              0.86
+            ],
+            "min_changed": 300
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "dismantler removes an activated ritual that was laid out turned a quarter [ritual_dismantler]",
+      "for": [
+        "ritual_dismantler"
+      ],
+      "level": 3,
+      "covers": [
+        "an activated ritual laid out turned loses all its stones"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "notes": "The speed ritual's layout (9 stones) turned a quarter. Activation stores the side it was found on, and the dismantler takes the stones of that side; the master stone stays. The network holds just the start's 1000 LP, so the running ritual cannot pay to launch the player. A turned ritual never activated is left out: the original misses stones there and the port does not.",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:master_ritual_stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:ritual_stone[rune=dusk]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_magic:ritual_stone[rune=air]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "blood_magic:ritual_stone[rune=air]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "blood_magic:ritual_stone[rune=air]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "blood_magic:ritual_stone[rune=air]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "blood_magic:ritual_stone[rune=air]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            -2,
+            "blood_magic:ritual_stone[rune=air]"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "blood_magic:ritual_stone[rune=air]"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            -2,
+            "blood_magic:ritual_stone[rune=air]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "give": "blood_magic:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_magic:weak_activation_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\"Active\":true"
+          ]
+        },
+        {
+          "give": "blood_magic:ritual_dismantler",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:ritual_dismantler"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_magic:ritual_dismantler",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            0,
+            2,
+            "blood_magic:ritual_stone",
+            "0"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:master_ritual_stone"
+          ]
+        },
+        {
+          "expect_item": [
+            "blood_magic:ritual_stone",
+            "==9"
+          ]
+        }
+      ]
+    }
+  ]
+}

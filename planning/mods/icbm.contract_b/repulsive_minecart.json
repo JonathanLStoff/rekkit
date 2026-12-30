@@ -1,0 +1,879 @@
+{
+  "id": "repulsive_minecart",
+  "name": "Repulsive minecart",
+  "java": "ItChe",
+  "sprite": "/gui/items.png#135",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click a rail (any kind of rail) to place the cart; the item is used up. cart fuse 120 ticks (the larger of the kind's 120 and 60), blast radius 16",
+  "scenarios": [
+    {
+      "name": "repulsive_minecart: the item exists, one to a slot",
+      "for": [
+        "repulsive_minecart"
+      ],
+      "level": 1,
+      "covers": [
+        "item repulsive_minecart, base texture 135"
+      ],
+      "steps": [
+        {
+          "give": "icbm:repulsive_minecart",
+          "count": 2
+        },
+        {
+          "expect_item": [
+            "icbm:repulsive_minecart",
+            "==2"
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "icbm:repulsive_minecart",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_minecart: placing it on a rail makes one cart, one item each",
+      "for": [
+        "repulsive_minecart"
+      ],
+      "level": 1,
+      "covers": [
+        "placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "use": "icbm:repulsive_minecart",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:minecart,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        }
+      ]
+    },
+    {
+      "name": "repulsive_minecart: using it on a rail uses up the item, and a dispenser places it too",
+      "for": [
+        "repulsive_minecart"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: right click on a rail places the cart; the item is used up",
+        "placed on rails or dispensed as an EChe of kind repulsive"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "use": "icbm:repulsive_minecart",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_item": [
+            "icbm:repulsive_minecart",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:rail"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:dispenser[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            1,
+            "icbm:repulsive_minecart",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            1,
+            "icbm:repulsive_minecart",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_minecart: a dispenser places it on the rail ahead or one below, with no ban check",
+      "for": [
+        "repulsive_minecart"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:rail"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:dispenser[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            1,
+            "icbm:repulsive_minecart",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            1,
+            "icbm:repulsive_minecart",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            2,
+            "minecraft:rail"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            1,
+            "minecraft:dispenser[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            4,
+            2,
+            1,
+            "icbm:repulsive_minecart",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "repulsive_minecart: only a powered plain rail primes it, and it burns 120 ticks",
+      "for": [
+        "repulsive_minecart"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "use": "icbm:repulsive_minecart",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "remove": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:powered_rail[shape=east_west]"
+          ]
+        },
+        {
+          "give": "icbm:repulsive_minecart",
+          "count": 1
+        },
+        {
+          "use": "icbm:repulsive_minecart",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        }
+      ],
+      "area": [
+        20,
+        8
+      ]
+    },
+    {
+      "name": "repulsive_minecart: flint and steel primes it; breaking an unprimed one drops the item",
+      "for": [
+        "repulsive_minecart"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "use": "icbm:repulsive_minecart",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "damage @e[type=minecraft:minecart,limit=1] 100 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"icbm:repulsive_minecart\"}},distance=..6]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "icbm:repulsive_minecart",
+          "count": 1
+        },
+        {
+          "use": "icbm:repulsive_minecart",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "hold": "minecraft:flint_and_steel"
+        },
+        {
+          "interact_entity": "minecraft:minecart"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==0"
+          ],
+          "radius": 12
+        }
+      ],
+      "area": [
+        20,
+        8
+      ]
+    },
+    {
+      "name": "repulsive_minecart: the blast throws a mob away",
+      "for": [
+        "repulsive_minecart"
+      ],
+      "level": 3,
+      "covers": [
+        "all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius"
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            1,
+            2
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "a"
+        },
+        {
+          "ctl": [
+            "command",
+            "icbm ban {x} {y} {z} {x} {y} {z} minecart"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "use": "icbm:repulsive_minecart",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$b > $a + 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "icbm unban {x} {y} {z} {x} {y} {z} minecart"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        }
+      ],
+      "area": [
+        20,
+        8
+      ]
+    },
+    {
+      "name": "repulsive_minecart: crafted from its explosive over a minecart",
+      "for": [
+        "repulsive_minecart"
+      ],
+      "level": 4,
+      "covers": [
+        "crafted as rcp-repulsive-minecart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "icbm:repulsive_explosives",
+          "count": 1
+        },
+        {
+          "give": "minecraft:minecart",
+          "count": 1
+        },
+        {
+          "interact": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 302
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 305
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "icbm:repulsive_minecart",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_minecart: a placed cart is still of its kind after a chunk reload",
+      "for": [
+        "repulsive_minecart"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:minecart]"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "use": "icbm:repulsive_minecart",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "damage @e[type=minecraft:minecart,limit=1] 100 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"icbm:repulsive_minecart\"}},distance=..6]"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

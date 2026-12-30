@@ -1,0 +1,336 @@
+{
+  "id": "spectral_container",
+  "name": "Spectral Container",
+  "java": "BlockSpectralContainer (registry spectralContainer); TESpectralContainer",
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "max_stack": null,
+  "durability": null,
+  "use": "Invisible holder of the block it replaced (the fluid sigil and ritual make it); that block comes back when the timer ends.",
+  "attributes": [
+    "L1: invisible and non-solid; a block placed into its cell takes its place",
+    "L3: holds the block it replaced and puts it back when its duration (ticksRemaining) ends; an empty one leaves air"
+  ],
+  "notes": "No collision, no outline, replaceable, never drops. Hardness 0 (not set in the class). Explosion resistance is 100 on purpose, that of the fluids it stands in for (classic-bug policy: a blast must not lose the held block); the class sets none. A block with an entity is never held, as its contents would be lost, and a phase block never overwrites a container (the original's isAir let it, losing the block). The whole block state is held, and a state that is unknown at the end stays held. A block a player places into the cell replaces what it holds, as it would replace the fluid itself. The held block and the timer are set by block data in the test. Invisible (the model has no elements) is not read by any step.",
+  "scenarios": [
+    {
+      "name": "spectral container is non-solid: a player falls through its cell",
+      "level": 1,
+      "covers": [
+        "invisible and non-solid; a block placed into its cell takes its place"
+      ],
+      "for": [
+        "spectral_container"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spectral_container"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @a[dx=1,dy=0.5,dz=1] run setblock ~ ~2 ~ minecraft:gold_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "minecraft:gold_block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a stone cell holds a falling player on top",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @a[dx=1,dy=0,dz=1] run setblock ~ ~2 ~ minecraft:gold_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            0,
+            2,
+            0,
+            "minecraft:gold_block",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spectral container is gone after its duration",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spectral_container"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "blood_magic:spectral_container",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spectral container returns its held stone when the timer ends",
+      "level": 3,
+      "covers": [
+        "holds the block it replaced and puts it back when its duration (ticksRemaining) ends; an empty one leaves air"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_magic:spectral_container{Item:\"minecraft:stone\",ticksRemaining:40}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:spectral_container"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            ">=1"
+          ]
+        }
+      ],
+      "for": [
+        "spectral_container"
+      ]
+    },
+    {
+      "name": "a block placed into a spectral container's cell takes its place",
+      "level": 1,
+      "covers": [
+        "invisible and non-solid; a block placed into its cell takes its place"
+      ],
+      "for": [
+        "spectral_container"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_magic:spectral_container{ticksRemaining:100000}"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "use": "minecraft:stone",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spectral container survives a blast and returns its block",
+      "level": 3,
+      "covers": [
+        "holds the block it replaced and puts it back when its duration (ticksRemaining) ends; an empty one leaves air"
+      ],
+      "for": [
+        "spectral_container"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_magic:spectral_container{Item:\"minecraft:gold_block\",ticksRemaining:120}"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~0.5 ~1 ~0.5 {fuse:10}"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:spectral_container"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:gold_block",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ],
+  "shape": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "facing": "none",
+  "gui": null,
+  "energy": null,
+  "tile_entity": "TESpectralContainer",
+  "tile_entity_id": "spectralContainerTileEntity"
+}

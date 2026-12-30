@@ -1,0 +1,606 @@
+{
+  "id": "remote_detonator",
+  "name": "remoteDetonator",
+  "java": "icbm.zhapin.dianqi.ItYaoKong",
+  "sprite": "icbm/textures/items.png#4",
+  "max_stack": 1,
+  "durability": 100,
+  "use": "sneak right-click a condensed or breaching explosive to lock it; right-click in air fires the explosive looked at within 100 blocks; sneak right-click in air fires the locked one",
+  "attributes": [
+    "L1: item remote_detonator (ItemID8 3907), texture 4",
+    "L2: stores coords (setSavedCoords, getSavedCoord) to detonate remotely",
+    "L4: input of rcp-laser-designator",
+    "L2: sneak right-click on an explosive (yaSuo or tuPuo) locks it, costs 1500 J",
+    "L2: right-click in air fires the locked explosive, or the one hit within 100 blocks, costs 1500 J",
+    "L5: saves the locked coordinate as NBT x, y, z",
+    "L4: triggers the explosive block of the carriers slice"
+  ],
+  "scenarios": [
+    {
+      "name": "remote_detonator: the item exists, one to a slot",
+      "for": [
+        "remote_detonator"
+      ],
+      "level": 1,
+      "covers": [
+        "item remote_detonator (ItemID8 3907), texture 4"
+      ],
+      "steps": [
+        {
+          "give": "icbm:remote_detonator",
+          "count": 2
+        },
+        {
+          "expect_item": [
+            "icbm:remote_detonator",
+            "==2"
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "icbm:remote_detonator",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "remote detonator: sneak right-click locks an explosive for 1500 J",
+      "for": [
+        "remote_detonator"
+      ],
+      "level": 2,
+      "covers": [
+        "sneak right-click on an explosive (yaSuo or tuPuo) locks it, costs 1500 J"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "give": "icbm:remote_detonator[custom_data={joules:50000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:remote_detonator"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "icbm:remote_detonator",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_message": "Remote Locked to: X:"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "(?s)(?=.*\\bx: -?\\d)(?=.*\\by: -?\\d)(?=.*\\bz: -?\\d)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "j",
+            "regex": "joules: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$j == 48500"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "condensed_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "remote detonator: sneaking in air fires the locked explosive",
+      "for": [
+        "remote_detonator"
+      ],
+      "level": 2,
+      "covers": [
+        "stores coords (setSavedCoords, getSavedCoord) to detonate remotely",
+        "right-click in air fires the locked explosive, or the one hit within 100 blocks, costs 1500 J"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "give": "icbm:remote_detonator[custom_data={joules:50000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:remote_detonator"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "icbm:remote_detonator",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "j0",
+            "regex": "joules: ?(-?\\d+)"
+          }
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "j1",
+            "regex": "joules: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$j0 - $j1 == 3000"
+        },
+        {
+          "wait": 200
+        }
+      ]
+    },
+    {
+      "name": "remote detonator: right-click fires the explosive looked at for 1500 J",
+      "for": [
+        "remote_detonator"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click in air fires the locked explosive, or the one hit within 100 blocks, costs 1500 J"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            2,
+            10,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "give": "icbm:remote_detonator[custom_data={joules:50000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:remote_detonator"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            2,
+            10,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "j",
+            "regex": "joules: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$j == 48500"
+        },
+        {
+          "wait": 200
+        }
+      ],
+      "area": [
+        6,
+        16
+      ]
+    },
+    {
+      "name": "remote detonator: triggers a carrier explosive block",
+      "for": [
+        "remote_detonator"
+      ],
+      "level": 4,
+      "covers": [
+        "triggers the explosive block of the carriers slice"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "give": "icbm:remote_detonator[custom_data={joules:50000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:remote_detonator"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "icbm:remote_detonator",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "j0",
+            "regex": "joules: ?(-?\\d+)"
+          }
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "j1",
+            "regex": "joules: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$j0 - $j1 == 3000"
+        },
+        {
+          "wait": 200
+        }
+      ]
+    },
+    {
+      "name": "remote detonator: the lock is kept as x, y, z over a relog",
+      "for": [
+        "remote_detonator"
+      ],
+      "level": 5,
+      "covers": [
+        "saves the locked coordinate as NBT x, y, z"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "give": "icbm:remote_detonator[custom_data={joules:50000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:remote_detonator"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "icbm:remote_detonator",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "x0",
+            "regex": "\\bx: ?(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "z0",
+            "regex": "\\bz: ?(-?\\d+)"
+          }
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "x1",
+            "regex": "\\bx: ?(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "z1",
+            "regex": "\\bz: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$x1 == $x0"
+        },
+        {
+          "expect_value": "$z1 == $z0"
+        }
+      ]
+    },
+    {
+      "name": "remote detonator: goes into the laser designator recipe",
+      "for": [
+        "remote_detonator"
+      ],
+      "level": 4,
+      "covers": [
+        "input of rcp-laser-designator"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "icbm:radar_gun",
+          "count": 1
+        },
+        {
+          "give": "icbm:remote_detonator",
+          "count": 1
+        },
+        {
+          "give": "inrustrialcraft_2:advanced_circuit",
+          "count": 1
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 305
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 309
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "icbm:laser_designator",
+            "==1"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    }
+  ]
+}

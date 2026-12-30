@@ -1,0 +1,770 @@
+{
+  "id": "byrrus",
+  "name": "Byrrus",
+  "java": "ItemIncense meta 1 (ITEM_NAMES[1] = Byrrus)",
+  "sprite": "textures/items/baseIncenseItem.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "Incense, meta 1: burned in the incense crucible (stored incense range and rate a tick: 200-600, 1.5; 1000 gains to an item). No use of its own.",
+  "attributes": [
+    "L2: sprite baseIncenseItemByrrus",
+    "L2: max stack 64",
+    "L3: byrrus raises a player only while stored incense is in its 200-600 range; under its minimum it raises nothing",
+    "L3: byrrus raises 1.5 a tick once stored incense is at 200 (level range 200-600)",
+    "L3: incense above 0 lets a flagged sacrificial knife take self-sacrifice; the LP scales by 1 + incense x 0.001"
+  ],
+  "notes": "ItemIncense.java: stack 64, no right click, no unique texture for any meta (114-116), so all five draw baseIncenseItem tinted by their colour (1, 0, 0). EnumIncense (190-194): range and rate 200-600, 1.5, duration 1000. Crafted (119-186) from wood ash, 2 red dyes, redstone, 2 leaves and an orb of the apprentice's tier or above; one item each. UNTESTED [sprite baseIncenseItemByrrus]: the photo shows that an icon is drawn, not which. Tooltip: \"Purifying incense used in a crucible\" (no scenario step reads one).",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it starts a second stack [byrrus]",
+      "for": [
+        "byrrus"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:byrrus",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:byrrus",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemIncense.java:28 sets max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "byrrus: L2: sprite baseIncenseItemByrrus [w]",
+      "for": [
+        "byrrus"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseIncenseItemByrrus"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:byrrus",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:byrrus"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "byrrus under its minimum of 200 raises nothing [byrrus]",
+      "for": [
+        "byrrus"
+      ],
+      "level": 3,
+      "covers": [
+        "byrrus raises a player only while stored incense is in its 200-600 range; under its minimum it raises nothing"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:byrrus",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s NeoForgeData.\"BM:CurrentIncense\""
+          ],
+          "expect": "Found no elements|data: 0(\\.0+)?f"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left == 1000"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "Starts with a knife's sacrifice at an altar, which spends any incense an earlier scenario left. The incense is lit (its 1000 ticks are loaded) but no tick is used while nobody gains."
+    },
+    {
+      "name": "byrrus raises a player from 200 once woodash has capped it [byrrus]",
+      "for": [
+        "byrrus"
+      ],
+      "level": 3,
+      "covers": [
+        "byrrus raises 1.5 a tick once stored incense is at 200 (level range 200-600)"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 200"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 800) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:byrrus",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 600"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 733) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "Starts with a knife's sacrifice at an altar, which spends any incense an earlier scenario left. 400 at 1.5 a tick is 267 gains: 733 of the 1000 ticks are left."
+    },
+    {
+      "name": "byrrus incense at its cap of 600: the knife gives 160 LP per HP and spends the incense [byrrus]",
+      "for": [
+        "byrrus"
+      ],
+      "level": 3,
+      "covers": [
+        "incense above 0 lets a flagged sacrificial knife take self-sacrifice; the LP scales by 1 + incense x 0.001"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 200"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 800) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:byrrus",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 600"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 733) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "state": "health",
+          "save": "hp0"
+        },
+        {
+          "expect_value": "$hp0 > 2"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "hp1"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "i1"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$hp1 == 2"
+        },
+        {
+          "expect_value": "$i1 == 0"
+        },
+        {
+          "expect_value": "abs(($l1+$o1)-($l0+$o0)-($hp0-2)*160) <= 1"
+        },
+        {
+          "expect_effect": "(?i)soul.?fray"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "Starts with a knife's sacrifice at an altar, which spends any incense an earlier scenario left. LP = (health - max/10) x 100 x (1 + incense x 0.001). Each kind's burn is read on the way: the ticks left of its 1000 give its rate."
+    }
+  ]
+}

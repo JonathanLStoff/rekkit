@@ -1,0 +1,524 @@
+{
+  "id": "remote_detonator",
+  "name": "remoteDetonator",
+  "java": "assets/decompiled/ICBM_Explosion_v1.0.6.168: icbm.zhapin.dianqi.ItYaoKong",
+  "sprite": "icbm/textures/items.png#4",
+  "max_stack": 1,
+  "durability": 100,
+  "use": "sneak right-click an explosive to lock it; right-click in air to fire the locked explosive",
+  "scenarios": [
+    {
+      "name": "remote_detonator: sneak right-click locks an explosive for 1500 J",
+      "level": 2,
+      "covers": [
+        "sneak right-click on an explosive (yaSuo or tuPuo) locks it, costs 1500 J"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "icbm:remote_detonator[custom_data={joules:50000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:remote_detonator"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "icbm:remote_detonator",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 1500"
+        }
+      ]
+    },
+    {
+      "name": "remote_detonator: right-click in air fires the locked explosive",
+      "level": 2,
+      "covers": [
+        "right-click in air fires the locked explosive, or the one hit within 100 blocks, costs 1500 J",
+        "stores coords (setSavedCoords, getSavedCoord) to detonate remotely"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "icbm:remote_detonator[custom_data={joules:50000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:remote_detonator"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "icbm:remote_detonator",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j2"
+        },
+        {
+          "expect_value": "$j1 - $j2 == 1500"
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        }
+      ],
+      "notes": "A condensed explosive's fuse is 1 tick (a breaching one's 10), so the blast is over: the block is gone and the stone under it is blown out."
+    },
+    {
+      "name": "remote_detonator: the locked coordinate is saved as x",
+      "level": 5,
+      "covers": [
+        "saves the locked coordinate as NBT x, y, z"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "icbm:remote_detonator[custom_data={joules:50000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:remote_detonator"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "icbm:remote_detonator",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".x"
+          },
+          "save": "dx"
+        },
+        {
+          "expect_value": "$dx > -30000000"
+        }
+      ]
+    },
+    {
+      "name": "remote_detonator: a fired lock lights the explosive block it holds",
+      "level": 4,
+      "covers": [
+        "triggers the explosive block of the carriers slice"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "icbm:condensed_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "icbm:remote_detonator[custom_data={joules:50000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:remote_detonator"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "icbm:remote_detonator",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j2"
+        },
+        {
+          "expect_value": "$j1 - $j2 == 1500"
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        }
+      ],
+      "notes": "A condensed explosive's fuse is 1 tick (a breaching one's 10), so the blast is over: the block is gone and the stone under it is blown out."
+    },
+    {
+      "for": [
+        "remote_detonator"
+      ],
+      "name": "laser_designator: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "input of rcp-laser-designator"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with icbm:radar_gun"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with inrustrialcraft_2:iridium_plate"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with icbm:remote_detonator"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "icbm:laser_designator",
+            "==1"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "remote_detonator: the item exists and can be given",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "give": "icbm:remote_detonator",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "icbm:remote_detonator",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

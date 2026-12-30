@@ -1,0 +1,428 @@
+{
+ "tickets": [
+  {
+   "key": "altar-tiers",
+   "title": "Altar tiers: multiblock layouts",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "blood_altar_tiers"
+   ],
+   "files": [
+    "mods/blood_magic/src/altar/mod.rs",
+    "mods/blood_magic/src/altar/tiers.rs"
+   ],
+   "spec": [
+    "Tiers and multiblock (`common/bloodAltarUpgrade/UpgradedAltars.java`)",
+    "Block and tile entity"
+   ],
+   "java": [
+    "UpgradedAltars#isAltarValid",
+    "UpgradedAltars#loadAltars",
+    "UpgradedAltars#checkAltarIsValid"
+   ],
+   "after": [
+    "scaffold-mod",
+    "core-world"
+   ],
+   "description": "src/altar/tiers.rs (and declare it in altar/mod.rs): tiers 6 to 2 tested from the highest down; the first valid layout is the tier, else tier 1. Offsets (x, y, z) from the altar. Tier 2: 8 blood runes at y=-1 around the centre, 4 edge cells are upgrade slots. Tier 3: 8 ring runes at y=-1 and 8 air, 4 glowstone at (+-3, 1, +-3), 20 runes at y=-2 on x or z = +-3; 28 upgrade slots. Tier 4 adds 28 runes at y=-3 on x or z = +-5, 16 air, 4 large bloodstone bricks at (+-5, 2, +-5); 56 slots. Tier 5 adds 4 beacons at (+-8, -3, +-8) and 52 runes at y=-4; 108 slots. Tier 6 adds 28 air, 4 crystal blocks at (+-11, 3, +-11) and 76 runes at y=-5; 184 slots. Air entries are no requirement; any BloodRune meta is a blood rune. Done: the layout check returns the right tier for each test layout (missing one rune drops a tier) and the crate builds."
+  },
+  {
+   "key": "altar-upgrades",
+   "title": "Altar upgrades: rune counts and multipliers",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "blood_altar_upgrades",
+    "runes"
+   ],
+   "files": [
+    "mods/blood_magic/src/altar/upgrades.rs",
+    "mods/blood_magic/src/altar/mod.rs"
+   ],
+   "spec": [
+    "Rune effects (`common/block/BloodRune.java`)",
+    "Upgrade multipliers (`TEAltar#checkAndSetAltar`, `AltarUpgradeComponent`)"
+   ],
+   "java": [
+    "UpgradedAltars#getUpgrades",
+    "BloodRune#getRuneEffect",
+    "TEAltar#checkAndSetAltar"
+   ],
+   "after": [
+    "altar-tiers"
+   ],
+   "description": "src/altar/upgrades.rs: count the upgrade slots of the tier list by effect (speed S, efficiency E, sacrifice Sa, self-sacrifice Ss, altar capacity A, dislocation D, orb capacity O, better capacity B, acceleration Ac). Blood rune meta: 0 blank, 1 capacity, 2 dislocation, 3 orb, 4 better capacity, 5 acceleration; the block ids speed_rune 1, efficiency_rune 2, rune_of_sacrifice 3, rune_of_self_sacrifice 4. Tier 1: consumption 0, efficiency 1.0, sacrifice 0, self-sacrifice 0, capacity 1.0, orb 1.0, dislocation 1.0, acceleration 0, not upgraded. Tier 2 and up: consumption 0.2 x S; efficiency 0.85^S; sacrifice 0.1 x Sa; self-sacrifice 0.1 x Ss; capacity 1.1^B + 0.2 x A; dislocation 1.2^D; orb 1 + 0.02 x O; acceleration Ac. The tier is the layout tier, not the count. A faded rune is re-counted at its limit tier. Done: the multipliers match the spec numbers for a set of test layouts and the crate builds."
+  },
+  {
+   "key": "altar-tank",
+   "title": "Altar LP tank, buffers, syphon, sacrificial calls",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "blood_altar_capacity_syphon"
+   ],
+   "files": [
+    "mods/blood_magic/src/altar/tank.rs",
+    "mods/blood_magic/src/altar/mod.rs"
+   ],
+   "spec": [
+    "Capacity and buffers (`TEAltar` constructor, `checkAndSetAltar`)",
+    "Syphon and transfer (`TEAltar#func_145845_h`, `fill`, `drain`)"
+   ],
+   "java": [
+    "TEAltar#fill",
+    "TEAltar#sacrificialDaggerCall"
+   ],
+   "after": [
+    "altar-upgrades",
+    "core-world"
+   ],
+   "description": "src/altar/tank.rs: main tank capacity 10000 x capacityMultiplier (int, clamped); input and output buffers 1000 x capacityMultiplier each. fill accepts only LP up to the input buffer's room. Every max(20 - accelerationUpgrades, 1) ticks: syphonMax = int(20 x dislocationMultiplier); input to main moves min(syphonMax, capacity - main, input); main to output moves min(syphonMax, bufferCap - output, main). Drain takes from the output; an emptied output resets to zero. sacrificialDaggerCall(amount, isSacrifice): mob dagger (true) adds min(room, (1 + sacrificeEff) x amount) to main; self-sacrifice with lockdown > 0 adds min(room, (1 + selfEff) x amount) to the input buffer; otherwise self-sacrifice adds to main. Lockdown: +20 per check for each player within 15 blocks with regeneration 2 or higher (config lockdownAltar), -1 per tick. Done: the numbers match the spec for a test set and the crate builds."
+  },
+  {
+   "key": "altar-cycle",
+   "title": "Altar crafting cycle and orb filling",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 170,
+   "covers": [
+    "blood_altar_crafting"
+   ],
+   "files": [
+    "mods/blood_magic/src/altar/cycle.rs",
+    "mods/blood_magic/src/altar/mod.rs"
+   ],
+   "spec": [
+    "Crafting cycle (`TEAltar#startCycle`, `func_145845_h`)",
+    "SOUL NETWORK (`api/soulNetwork/SoulNetworkHandler.java`, `api/soulNetwork/LifeEssenceNetwork.java`)"
+   ],
+   "java": [
+    "TEAltar#startCycle"
+   ],
+   "after": [
+    "altar-tank",
+    "core-network"
+   ],
+   "description": "src/altar/cycle.rs: startCycle runs every 100 ticks while active or cooldown <= 0, and on fill, right-click and sacrifice. With main >= 1 and a slot item matching a recipe at the altar tier, it becomes active and copies liquidRequired, canBeFilled, consumption and drain; else inactive. Crafting: per tick take min(consumption x (1 + consumptionMult) at tier 2 or more, else consumption, main), capped at liquidRequired x stack - progress. At progress >= liquidRequired x stack the slot becomes result x stack and progress resets: consume before produce, one slot for input and output. With no LP taken, progress drops by int(efficiency x drain). Orb fill: the slot orb needs an owner, else nothing; the LP goes to the owner's network with cap = orb max x orbCapacityMult via add_from_orb (a full network takes 0). cooldownAfterCrafting starts at 500 and falls by 1 per tick while inactive. Done: a test per branch (no LP, output full, store full, orb fill) matches the spec and the crate builds."
+  },
+  {
+   "key": "altar-comparator",
+   "title": "Altar comparator output",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "altar_comparator"
+   ],
+   "files": [
+    "mods/blood_magic/src/altar/comparator.rs",
+    "mods/blood_magic/src/altar/mod.rs"
+   ],
+   "spec": [
+    "Comparator output (`BlockAltar#func_149736_g`)"
+   ],
+   "java": [
+    "BlockAltar#func_149736_g"
+   ],
+   "after": [
+    "altar-cycle",
+    "core-network"
+   ],
+   "description": "src/altar/comparator.rs: level = min(15, current x 15 / max) where current is the owner's network essence and max is the orb's unmultiplied base capacity. Slot not an orb: 0. The tile entity's power output is the constant 5. Done: levels 0, half and full match the spec and the crate builds."
+  },
+  {
+   "key": "altar-block",
+   "title": "Blood altar block and tile entity: right-click, slot, LP",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "blood_altar"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/altar.rs"
+   ],
+   "spec": [
+    "Block and tile entity",
+    "blood_magic: block registry (blocks part)"
+   ],
+   "java": [
+    "BlockAltar#func_149727_a"
+   ],
+   "after": [
+    "altar-cycle",
+    "altar-comparator",
+    "core-acts",
+    "contracts-altar-a",
+    "contracts-altar-b"
+   ],
+   "description": "hooks/src/glue/altar.rs: blood_altar (BlockAltar and TEAltar, one inventory slot). Shape and faces from its contract. Right-click: sneaking does nothing; an empty slot with a held item takes one into the slot and starts the cycle; an empty hand with a filled slot gives the item back and sets the altar inactive; a divination or seer sigil shows the LP and tier in chat; an IAltarManipulator item passes. Done: contract-check is clean for blood_altar and its scenarios at their levels pass; photo for the block."
+  },
+  {
+   "key": "altar-rune-blood",
+   "title": "Blood rune family: capacity, dislocation, orb, better capacity, acceleration",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "blood_rune",
+    "rune_of_augmented_capacity",
+    "rune_of_dislocation",
+    "rune_of_the_orb",
+    "rune_of_superior_capacity",
+    "rune_of_acceleration"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/rune.rs"
+   ],
+   "spec": [
+    "Rune effects (`common/block/BloodRune.java`)",
+    "Runes (getRuneEffect)"
+   ],
+   "java": [
+    "BloodRune#getRuneEffect"
+   ],
+   "after": [
+    "altar-upgrades",
+    "core-acts",
+    "contracts-altar-a",
+    "contracts-altar-b"
+   ],
+   "description": "hooks/src/glue/rune.rs: the rune blocks of the blood rune family. Meta sets the effect: 0 blank, 1 altar capacity, 2 dislocation, 3 orb capacity, 4 better capacity, 5 acceleration; blood_rune is meta 0; each id's meta is in its features entry. Every rune is a full cube with its contract's faces; an unknown meta is effect 0. Done: contract-check is clean for the six ids and their scenarios at their levels pass."
+  },
+  {
+   "key": "altar-rune-tools",
+   "title": "Speed, efficiency, sacrifice and self-sacrifice runes",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "speed_rune",
+    "efficiency_rune",
+    "rune_of_sacrifice",
+    "rune_of_self_sacrifice"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/rune.rs"
+   ],
+   "spec": [
+    "Runes (getRuneEffect)"
+   ],
+   "java": [],
+   "after": [
+    "altar-rune-blood",
+    "contracts-altar-a",
+    "contracts-altar-b"
+   ],
+   "description": "hooks/src/glue/rune.rs (after the blood rune family ticket): speed_rune gives effect 1, efficiency_rune 2, rune_of_sacrifice 3, rune_of_self_sacrifice 4. They count as upgrade slots in the tier layout like blood runes; their multipliers come from altar-upgrades. Done: contract-check is clean for the four ids and their scenarios at their levels pass."
+  },
+  {
+   "key": "altar-recipes",
+   "title": "Altar recipe table: 25 crafts and 6 orb fills",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "altar_recipes"
+   ],
+   "files": [
+    "mods/blood_magic/src/altar/recipes.rs",
+    "mods/blood_magic/src/altar/mod.rs"
+   ],
+   "spec": [
+    "ALTAR RECIPES (`AlchemicalWizardry#initAltarRecipes`, registry `api/altarRecipeRegistry/AltarRecipeRegistry.java`)"
+   ],
+   "java": [
+    "AlchemicalWizardry#initAltarRecipes"
+   ],
+   "after": [
+    "altar-cycle",
+    "altar-comparator",
+    "core-orb-items",
+    "core-life-essence"
+   ],
+   "description": "src/altar/recipes.rs: the 31 rows of the ALTAR RECIPES table: 25 crafting rows and 6 orb fills (rows 7-12). Match: tier >= min tier, same item and meta (no NBT). Output count = result x input stack; LP = LP required x input stack. Vanilla inputs are minecraft ids; the field_ names in the table are mapped to them by the contract step, not here. Cross-lane inputs (lava_crystal, teleposition_focus, empty_socket, dusk and other scribe tools, block_crystal) are plain ids. Done: every row matches at its min tier and not below; the crate builds."
+  },
+  {
+   "key": "altar-sacrifice",
+   "title": "Self-sacrifice with incense (PlayerSacrificeHandler)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "self_sacrifice_incense"
+   ],
+   "files": [
+    "mods/blood_magic/src/altar/sacrifice.rs",
+    "mods/blood_magic/src/altar/mod.rs"
+   ],
+   "spec": [
+    "Self-sacrifice with incense (`api/sacrifice/PlayerSacrificeHandler.java`)",
+    "Dagger of Sacrifice (`common/items/DaggerOfSacrifice.java`, extends EnergyItems; registry \"daggerOfSacrifice\")"
+   ],
+   "java": [
+    "PlayerSacrificeHandler#sacrificePlayerHealth"
+   ],
+   "after": [
+    "altar-tank",
+    "altar-cycle",
+    "altar-recipes"
+   ],
+   "description": "src/altar/sacrifice.rs: sacrificePlayerHealth is refused while Soul Fray (400 ticks) is active, needs incense >= 0 and health > max/10. LP = int((health - max/10) x 100 x (1 + incense x 0.001)). It finds an altar in x and z within 2, y from -2 to +1, and calls sacrificialDaggerCall(LP, false) then startCycle. Only if an altar is found: health = max/10, incense = 0, Soul Fray for 400 ticks, returns true; with no altar nothing happens. Done: the LP and the refusals match a test set and the crate builds; covers the feature, no contract id."
+  },
+  {
+   "key": "altar-knife-dagger",
+   "title": "Sacrificial knife and Dagger of Sacrifice: items and use",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "sacrificial_knife",
+    "creative_sacrificial_knife",
+    "dagger_of_sacrifice",
+    "sacrificial_knife_use",
+    "dagger_of_sacrifice_mobs"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/sacrifice.rs"
+   ],
+   "spec": [
+    "Sacrificial knife (`common/items/SacrificialDagger.java`, registry name \"sacrificialKnife\", field sacrificialDagger)",
+    "Dagger of Sacrifice (`common/items/DaggerOfSacrifice.java`, extends EnergyItems; registry \"daggerOfSacrifice\")"
+   ],
+   "java": [
+    "SacrificialDagger#func_77659_a",
+    "DaggerOfSacrifice#func_77644_a"
+   ],
+   "after": [
+    "altar-sacrifice",
+    "core-acts",
+    "contracts-altar-a",
+    "contracts-altar-b"
+   ],
+   "description": "hooks/src/glue/sacrifice.rs: knife right-click without the flag: 2 HP cost (creative players skip the cost, not the fill), fills an altar in the player's box with 200 LP (20 with Soul Fray), then startCycle. The flagged knife starts a use and calls sacrificePlayerHealth on finish. Dagger hit on a mob: amount 500 default, villager 2000, slime 150, enderman 200, animal 250; skips players, children, bosses, hoard demons and health < 0.5; a mob with no altar in range survives; with one, it is killed. Creative knife and dagger: read their classes. Done: contract-check is clean for the three ids and their scenarios at their levels pass."
+  },
+  {
+   "key": "altar-incense",
+   "title": "Incense crucible and the five incense items",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "incense_crucible",
+    "wood_ash",
+    "byrrus",
+    "livens",
+    "viridis",
+    "purpura"
+   ],
+   "files": [
+    "mods/blood_magic/src/altar/incense.rs",
+    "mods/blood_magic/src/altar/mod.rs",
+    "mods/blood_magic/hooks/src/glue/incense.rs"
+   ],
+   "spec": [
+    "Incense crucible (TECrucible, PlayerSacrificeHandler)",
+    "Incense (`common/items/ItemIncense.java`, enum EnumIncense; registry \"bloodMagicIncenseItem\", field itemIncense; our id \"incense\")",
+    "Gap fill: incense"
+   ],
+   "java": [],
+   "after": [
+    "altar-sacrifice",
+    "altar-recipes",
+    "altar-comparator",
+    "core-acts",
+    "contracts-altar-a",
+    "contracts-altar-b",
+    "contracts-alchemy-a",
+    "contracts-alchemy-b"
+   ],
+   "description": "src/altar/incense.rs and hooks/src/glue/incense.rs: crucible radius 5. Slot 0 takes an incense item; when the timer is empty it takes one and copies colour, duration (1000 ticks), min, max and tick rate. Each tick each player in range below max gains min(tickRate, max - incense) and the timer drops 1 per player. State 2 if any player gained, 1 if all are at max, 0 if none or the timer ends. Tiers: Woodash 0-200 (rate 1.0), Red 200-600 (1.5), Blue 600-1200 (3.0), Green 1200-2000 (4.0), Purple 2000-3000 (5.0); the incense value is a float under BM:CurrentIncense. Item metas 0-4 are wood_ash, byrrus, livens, viridis, purpura in that tier order; confirm each meta in its contract. Decay: read it in the Java (not in the incense classes). Done: contract-check is clean for the six ids and their scenarios at their levels pass."
+  },
+  {
+   "key": "altar-bloodstone-crystal",
+   "title": "Bloodstone bricks and crystal cluster",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "bloodstone_brick",
+    "large_bloodstone_brick",
+    "crystal_cluster",
+    "crystal_cluster_brick"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/altar.rs"
+   ],
+   "spec": [
+    "blood_magic: block registry (blocks part)"
+   ],
+   "java": [],
+   "after": [
+    "altar-block",
+    "contracts-altar-a",
+    "contracts-altar-b"
+   ],
+   "description": "hooks/src/glue/altar.rs (after the altar block): bloodstone_brick and large_bloodstone_brick are the tier 4 altar components (4 large bricks at tier 4); crystal_cluster is the tier 6 crystal (4 entries). crystal_cluster_brick: read its class. Shapes and faces from each contract. Done: contract-check is clean for the four ids and their scenarios at their levels pass."
+  },
+  {
+   "key": "altar-slates",
+   "title": "Slates: blank, reinforced, imbued, demonic, ethereal",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "blank_slate",
+    "reinforced_slate",
+    "imbued_slate",
+    "demonic_slate",
+    "ethereal_slate"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/altar.rs"
+   ],
+   "spec": [
+    "ALTAR RECIPES (`AlchemicalWizardry#initAltarRecipes`, registry `api/altarRecipeRegistry/AltarRecipeRegistry.java`)"
+   ],
+   "java": [],
+   "after": [
+    "altar-bloodstone-crystal",
+    "altar-recipes",
+    "contracts-altar-a",
+    "contracts-altar-b"
+   ],
+   "description": "hooks/src/glue/altar.rs (after the bloodstone ticket): the slate items. Made on the altar: blank_slate from stone (tier 1, 1000 LP), reinforced_slate from blank (tier 2, 2000 LP), imbued_slate from reinforced (tier 3, 5000 LP), demonic_slate from imbued (tier 4, 15000 LP). ethereal_slate: read its class. Done: contract-check is clean for the five ids and their scenarios at their levels pass."
+  },
+  {
+   "key": "altar-shards",
+   "title": "Shards and orb of testing",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "weak_blood_shard",
+    "demon_blood_shard",
+    "life_shard",
+    "soul_shard",
+    "orb_of_testing"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/altar.rs"
+   ],
+   "spec": [
+    "Orb capacities (`ModItems#init` for the constructor argument, `EnergyBattery` base maxEssence)"
+   ],
+   "java": [],
+   "after": [
+    "altar-slates",
+    "contracts-altar-a",
+    "contracts-altar-b"
+   ],
+   "description": "hooks/src/glue/altar.rs (after the slates ticket): weak_blood_shard is the input of the master orb recipe (tier 4, 40000 LP) and demon_blood_shard of the archmage orb (tier 5, 75000 LP). life_shard, soul_shard and orb_of_testing: read their classes. Done: contract-check is clean for the five ids and their scenarios at their levels pass."
+  }
+ ]
+}

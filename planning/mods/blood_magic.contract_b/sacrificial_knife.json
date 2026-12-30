@@ -1,0 +1,233 @@
+{
+  "id": "sacrificial_knife",
+  "sprite": "textures/items/SacrificialDagger.png",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "sacrificial_knife: L3: right-click deals 2 HP",
+      "level": 3,
+      "covers": [
+        "L3: right-click deals 2 HP to the player (not in creative) and fills the altar with 200 LP, or 20 LP while soul fray is active"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "blood_magic:sacrificial_knife"
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "e1"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h2"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "e2"
+        },
+        {
+          "expect_value": "$h1 - $h2 >= 1.9"
+        },
+        {
+          "expect_value": "$e2 - $e1 >= 200"
+        }
+      ]
+    },
+    {
+      "name": "sacrificial_knife: L3: a knife flagged for sacrifice",
+      "level": 3,
+      "covers": [
+        "L3: a knife flagged for sacrifice is held, and on finish takes (health - max/10) HP as LP (x100, x incense modifier) and sets health to max/10"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "blood_magic:sacrificial_knife[custom_data={sacrifice:1b}]"
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife[custom_data={sacrifice:1b}]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "e1"
+        },
+        {
+          "use_item": 3
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "health",
+          "save": "h2"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "e2"
+        },
+        {
+          "expect_value": "$h2 <= 2.5"
+        },
+        {
+          "expect_value": "$e2 - $e1 >= ($h1 - 2) * 90"
+        }
+      ]
+    },
+    {
+      "name": "sacrificial_knife: L3: sacrifice needs an altar",
+      "level": 3,
+      "covers": [
+        "L3: sacrifice needs an altar within 2 blocks sideways and 2 below to 1 above the player, else nothing happens"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "blood_magic:sacrificial_knife[custom_data={sacrifice:1b}]"
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife[custom_data={sacrifice:1b}]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "use_item": 3
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "health",
+          "save": "h2"
+        },
+        {
+          "expect_value": "abs($h1 - $h2) < 0.1"
+        }
+      ]
+    },
+    {
+      "name": "sacrificial_knife: L2: max stack 1",
+      "level": 2,
+      "covers": [
+        "L2: max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:sacrificial_knife",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: right-click deals 2 HP to the player (not in creative) and fills the altar with 200 LP, or 20 LP while soul fray is active",
+    "L3: a knife flagged for sacrifice is held, and on finish takes (health - max/10) HP as LP (x100, x incense modifier) and sets health to max/10",
+    "L3: sacrifice needs an altar within 2 blocks sideways and 2 below to 1 above the player, else nothing happens",
+    "L2: max stack 1",
+    "L3: sacrifice dagger (use not read)"
+  ],
+  "use": ""
+}

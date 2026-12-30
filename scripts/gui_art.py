@@ -179,6 +179,9 @@ def same_pixels(img, path):
 
 def main():
     args = sys.argv[1:]
+    if "-h" in args or "--help" in args:
+        print("usage: gui_art.py [--mod <id>] [--check]  (no --mod: equivalent_rust_2)")
+        return 0
     check_only = "--check" in args
     args = [a for a in args if a != "--check"]
     mod = "equivalent_rust_2"

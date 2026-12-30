@@ -1,0 +1,124 @@
+{
+  "type": "item",
+  "id": "fertilizer_compound",
+  "java": "ItemForestryBonemeal",
+  "sprite": "forestry/textures/items/fertilizerCompound.png",
+  "max_stack": 64,
+  "use": "right-click a block: bone meal, one consumed",
+  "scenarios": [
+    {
+      "for": [
+        "fertilizer_compound"
+      ],
+      "name": "fertilizer from apatite and sand (3)",
+      "level": 3,
+      "covers": [
+        "fermenter fuel (value 56, 200 cycles) and apatite fertilizer output"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"minecraft:sand\",count:1},{Slot:4b,id:\"forestry:apatite\",count:1},{Slot:7b,id:\"minecraft:sand\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forestry:fertilizer_compound",
+            "==6"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "fertilizer_compound"
+      ],
+      "name": "fertilizer grows wheat like bone meal (2)",
+      "level": 2,
+      "covers": [
+        "right-click a block applies vanilla bonemeal (ItemDye applyBonemeal), consumes one, plays effect 2005"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wheat[age=6]"
+          ]
+        },
+        {
+          "give": "forestry:fertilizer_compound",
+          "count": 2
+        },
+        {
+          "use": "forestry:fertilizer_compound",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:wheat.*age[^0-9]+7"
+          ]
+        },
+        {
+          "expect_item": [
+            "forestry:fertilizer_compound",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

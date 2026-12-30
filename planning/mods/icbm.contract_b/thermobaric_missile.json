@@ -1,0 +1,65 @@
+{
+  "id": "thermobaric_missile",
+  "name": "Thermobaric missile",
+  "java": "icbm/zhapin/daodan/ItDaoDan.java (meta 12)",
+  "sprite": "icbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click with the hand-held rocket launcher: launches a thermobaric missile",
+  "attributes": [
+    "L1: item thermobaric_missile meta 12 (ItemID4 3903), base texture 32",
+    "L2: right click launches a missile of kind thermobaric (missile slice)",
+    "L4: shapeless missile_module + thermobaric_explosives (rcp-thermobaric-missile)",
+    "L1: item stack 1, meta 12 = kind id, icon index 32 on items.png, creative tab ICBM",
+    "L1: drawn as the thermobaric model with /icbm/textures/MissileIon.png (RItDaoDan)",
+    "L2: fired by the hand-held rocket launcher (meta 12 is under 13)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind thermobaric",
+    "L5: the kind is the meta, saved with the item stack",
+    "L7: a banned spot (missile flag or ban_thermobaric) drops it back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "thermobaric_missile: a charged launcher fires it",
+      "for": [
+        "thermobaric_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: fired by the hand-held rocket launcher (meta 12 is under 13)"
+      ],
+      "steps": [
+        {
+          "give": "icbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "icbm:thermobaric_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==1"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "icbm:thermobaric_missile",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

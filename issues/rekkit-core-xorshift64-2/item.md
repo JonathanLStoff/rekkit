@@ -1,15 +1,15 @@
 ---
-created: 2026-12-27
-updated: 2026-12-27
+created: 2026-12-29
+updated: 2026-12-29
 type: feature
 status: open
 priority: normal
 epic: rekkit-core-3
 labels:
 - core
-- for:thaumrust_3
+- for:balkons_weaponmod
 ---
 
-# rekkit_core: XorShift64 with a small seed starts with floats of 0
+# rekkit_core: XorShift64::unit() -> f64 (0 to below 1) and gaussian() -> f64
 
-XorShift64::new(3).unit() is exactly 0.0, because a small seed has not reached the top bits after one step. A mod that seeds from a small number (a key, a tick) gets a fixed first chance roll. Mixing the seed in new() would fix it, but would change the sequences existing tests rely on.
+balkons_weaponmod and icbm each carry their own copy; mods/balkons_weaponmod/src/lib.rs `unit` and flight.rs `gaussian` can then go.

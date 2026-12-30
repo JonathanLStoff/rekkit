@@ -1,4 +1,4 @@
-//! Redstone Flux (RF) between mods (Thermal Expansion, EnderIO, Big Reactors, Power Converters).
+//! Redstone Flux (RF) between mods (Thermal Rustpansion, EnderIO, Big Reactors, Power Converters).
 //! Intentionally separate from EU (`crate::eu::EU`) and MJ (`crate::power::MJ`), while sharing the
 //! same `mod_api` capability pattern so Power Converters can bridge all three cleanly.
 

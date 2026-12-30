@@ -1,12 +1,12 @@
 ---
 created: 2026-12-29
 updated: 2026-12-29
-type: feature
+type: bug
 status: open
 priority: normal
-epic: thaumcraft-3
+epic: balkons-weaponmod-3-2
 ---
 
-# horizon: shadow_radius for content types that are not living
+# horizon: a shadow radius for a mod's EntityRenderer for balkons_weaponmod
 
-Magic and following items have a shadow of radius 0.15 and strength 0.75 (RenderSpecialItem.java:14-15); entity_shadow_casters lists no content projectiles and shadow_radius is for living types only.
+Needed for: Dynamite entity, shadow 0.2. Missing: EntityRenderer has no shadow. Proposed hook: fn shadow_radius(&self, entity: &EntityRenderState) -> f32. Workaround: drawn without a shadow.

@@ -4,9 +4,9 @@ updated: 2026-12-29
 type: feature
 status: open
 priority: normal
-epic: thaumcraft-3
+epic: blood-magic-3
 ---
 
-# horizon: BlockEntityDrawContext::quad has no alpha
+# horizon: BlockEntityDrawContext.quad with an alpha (0xAARRGGBB or an extra argument)
 
-The bore's second and third vortex discs are drawn at alpha 0.8 in TileArcaneBoreRenderer.java:55,63; ours are opaque (hooks render_arcane_bore.rs:219-235).
+The original's reagent opacity is 200 * amount / capacity; quad takes only 0xRRGGBB, so a nearly empty jar looks like a full one. Shortcut comment in relay_render.rs.

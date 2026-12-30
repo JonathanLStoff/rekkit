@@ -118,6 +118,7 @@
 * `peripheral.getMethods(sideOrName)`: Introspects exposed API methods.
 * `peripheral.call(sideOrName, method, ...args)`: Dispatches remote method.
 * `peripheral.wrap(sideOrName)`: Returns a high-level proxy table wrapping methods.
+* **Other mods' blocks:** a neighbour that is not a ComputerCraft block is a peripheral when its mod answers `rekkit_hooks::peripheral::PERIPHERAL`; one that does not stays invisible. The read-only files it lends (`rom/...` only; ComputerCraft's own files win) join the ROM at each start of the computer, before `rom/apis` loads, and last until the next start. A table given as an argument arrives as nil, as in the original.
 
 #### `http`
 * `http.get(url, headers)`: Performs HTTP GET request.

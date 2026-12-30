@@ -32,8 +32,8 @@ What happens, by how the ore goes (`BlockNetherOres#removedByPlayer`, `#func_149
 | Ruby | `rustpower_2:ruby` | 2 | 3 |
 | Peridot | `rustpower_2:green_sapphire` | 2 | 3 |
 | Sapphire | `rustpower_2:sapphire` | 2 | 3 |
-| Sulfur | `railcraft:sulfur`, `thermal_expansion:sulfur_dust` | 8 | 1 |
-| Saltpeter | `railcraft:saltpeter`, `thermal_expansion:niter_dust` | 3 | 1 |
+| Sulfur | `railcraft:sulfur`, `thermal_rustpansion:sulfur_dust` | 8 | 1 |
+| Saltpeter | `railcraft:saltpeter`, `thermal_rustpansion:niter_dust` | 3 | 1 |
 | Uranium | `inrustrialcraft_2:refined_uranium` (its `ingotUranium`) | 1 | - |
 | Iridium, Magnesium (ingots), Amber, Salt | no ported mod has it: the ore block | 1, 1, 2, 4 | -, -, 2, 1 |
 

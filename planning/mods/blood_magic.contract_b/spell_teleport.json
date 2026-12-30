@@ -1,0 +1,1315 @@
+{
+  "id": "spell_teleport",
+  "name": "Teleport",
+  "for": [
+    "spell_table"
+  ],
+  "java": "SpellTeleport.java:21-142, TeleportProjectile.java:66-119, BlankSpell.java:49-80",
+  "notes": "All four paradigms are dead (quirk, original quirk: `!checkAndSetItemOwner(..) && !isSneaking()` (SoulNetworkHandler.java:271-287 is true for any bound stack), so the effect never runs; the table still charges (BlankSpell.java:62-63)).",
+  "attributes": [
+    "L3: defensive use teleports the player randomly within 128 blocks",
+    "L3: environmental use teleports nearby living entities (not the player) within 128 blocks",
+    "L3: energy use 500 / 300 / 500 / 1000"
+  ],
+  "scenarios": [
+    {
+      "name": "spell_teleport: ranged is paid but teleports nothing (quirk)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: energy use 500 / 300 / 500 / 1000"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:husk]"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            6,
+            0,
+            8
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:ender_pearl",
+          "on": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            6,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.0",
+          "save": "px0"
+        },
+        {
+          "state": "position.2",
+          "save": "pz0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz0"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before > $after"
+        },
+        {
+          "state": "position.0",
+          "save": "px1"
+        },
+        {
+          "state": "position.2",
+          "save": "pz1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz1"
+        },
+        {
+          "expect_value": "$px0 == $px1"
+        },
+        {
+          "expect_value": "$pz0 == $pz1"
+        },
+        {
+          "expect_value": "$mx0 == $mx1"
+        },
+        {
+          "expect_value": "$mz0 == $mz1"
+        }
+      ],
+      "area": [
+        14,
+        16
+      ]
+    },
+    {
+      "name": "spell_teleport: melee is paid but teleports nothing (quirk)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: energy use 500 / 300 / 500 / 1000"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:husk]"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            6,
+            0,
+            8
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:ender_pearl",
+          "on": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            6,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.0",
+          "save": "px0"
+        },
+        {
+          "state": "position.2",
+          "save": "pz0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz0"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before > $after"
+        },
+        {
+          "state": "position.0",
+          "save": "px1"
+        },
+        {
+          "state": "position.2",
+          "save": "pz1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz1"
+        },
+        {
+          "expect_value": "$px0 == $px1"
+        },
+        {
+          "expect_value": "$pz0 == $pz1"
+        },
+        {
+          "expect_value": "$mx0 == $mx1"
+        },
+        {
+          "expect_value": "$mz0 == $mz1"
+        }
+      ],
+      "area": [
+        14,
+        16
+      ]
+    },
+    {
+      "name": "spell_teleport: defensive is paid but teleports nothing (quirk)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: energy use 500 / 300 / 500 / 1000"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:husk]"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            6,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:ender_pearl",
+          "on": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            6,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.0",
+          "save": "px0"
+        },
+        {
+          "state": "position.2",
+          "save": "pz0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz0"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before > $after"
+        },
+        {
+          "state": "position.0",
+          "save": "px1"
+        },
+        {
+          "state": "position.2",
+          "save": "pz1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz1"
+        },
+        {
+          "expect_value": "$px0 == $px1"
+        },
+        {
+          "expect_value": "$pz0 == $pz1"
+        },
+        {
+          "expect_value": "$mx0 == $mx1"
+        },
+        {
+          "expect_value": "$mz0 == $mz1"
+        }
+      ],
+      "area": [
+        14,
+        16
+      ]
+    },
+    {
+      "name": "spell_teleport: environmental is paid but teleports nothing (quirk)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: energy use 500 / 300 / 500 / 1000"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:husk]"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            6,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:ender_pearl",
+          "on": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            6,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.0",
+          "save": "px0"
+        },
+        {
+          "state": "position.2",
+          "save": "pz0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz0"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before > $after"
+        },
+        {
+          "state": "position.0",
+          "save": "px1"
+        },
+        {
+          "state": "position.2",
+          "save": "pz1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz1"
+        },
+        {
+          "expect_value": "$px0 == $px1"
+        },
+        {
+          "expect_value": "$pz0 == $pz1"
+        },
+        {
+          "expect_value": "$mx0 == $mx1"
+        },
+        {
+          "expect_value": "$mz0 == $mz1"
+        }
+      ],
+      "area": [
+        14,
+        16
+      ]
+    },
+    {
+      "name": "spell_teleport: ranged costs 500 LP, charged twice",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: energy use 500 / 300 / 500 / 1000"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:ender_pearl",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1000"
+        }
+      ]
+    },
+    {
+      "name": "spell_teleport: melee costs 300 LP, charged twice",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: energy use 500 / 300 / 500 / 1000"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:ender_pearl",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 600"
+        }
+      ]
+    },
+    {
+      "name": "spell_teleport: defensive costs 500 LP, charged twice",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: energy use 500 / 300 / 500 / 1000"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:ender_pearl",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1000"
+        }
+      ]
+    },
+    {
+      "name": "spell_teleport: environmental costs 1000 LP, charged twice",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: energy use 500 / 300 / 500 / 1000"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:ender_pearl",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 2000"
+        }
+      ]
+    },
+    {
+      "name": "spell_teleport: short LP is paid in health",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: energy use 500 / 300 / 500 / 1000"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:ender_pearl",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 499"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$before == $after"
+        },
+        {
+          "expect_value": "$h0 - $h1 >= 10"
+        }
+      ]
+    }
+  ],
+  "untested": {
+    "spell_teleport: defensive use teleports the player randomly within 128 blocks": "never happens: inverted guard at SpellTeleport.java:56",
+    "spell_teleport: environmental use teleports nearby living entities (not the player) within 128 blocks": "never happens: inverted guard at SpellTeleport.java:92"
+  }
+}

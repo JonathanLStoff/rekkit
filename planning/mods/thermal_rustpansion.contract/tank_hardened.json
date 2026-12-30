@@ -1,0 +1,607 @@
+{
+  "id": "tank_hardened",
+  "name": "Hardened Tank",
+  "java": "BlockTank meta 2 (TileTank)",
+  "facing": "none",
+  "gui": null,
+  "shape": [
+    2,
+    0,
+    2,
+    14,
+    16,
+    14
+  ],
+  "faces": {
+    "bottom": "thermalexpansion/textures/blocks/tank/Tank_Hardened_Bottom_Blue.png",
+    "side": "thermalexpansion/textures/blocks/tank/Tank_Hardened_Side_Blue.png",
+    "top": "thermalexpansion/textures/blocks/tank/Tank_Hardened_Top_Blue.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "tank_hardened"
+      ],
+      "name": "hand craft: tank_hardened, upgraded from a basic tank (2)",
+      "level": 2,
+      "covers": [
+        "upgraded from a basic tank with invar ingots, or crafted from invar ingots, glass and copper"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:1b,id:\"minecraft:glass\",count:1},{Slot:2b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:3b,id:\"minecraft:glass\",count:1},{Slot:4b,id:\"minecraft:copper_ingot\",count:1},{Slot:5b,id:\"minecraft:glass\",count:1},{Slot:6b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:7b,id:\"minecraft:glass\",count:1},{Slot:8b,id:\"thermal_rustpansion:invar_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:tank_hardened",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:3b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:4b,id:\"thermal_rustpansion:tank_basic\",count:1},{Slot:5b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:7b,id:\"thermal_rustpansion:invar_ingot\",count:1}]}"
+          ],
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "thermal_rustpansion:tank_hardened",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_hardened"
+      ],
+      "name": "tank_hardened with its output mode pushes its fluid into the tank below (4)",
+      "level": 4,
+      "covers": [
+        "with mode 1 (set by the wrench) pushes up to 1000 mB per tick into the fluid handler below"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:tank_hardened{fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "thermal_rustpansion:tank_hardened"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "Amount\\W+4000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+0\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_hardened"
+      ],
+      "name": "tank_hardened holds exactly 32000 mB and refuses more (3)",
+      "level": 3,
+      "covers": [
+        "holds 32000 mB of one fluid"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:tank_hardened{fluids:[{Fluid:\"minecraft:water\",Amount:31000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+32000\\D"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+32000\\D"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_hardened"
+      ],
+      "name": "tank_hardened takes a fluid container to fill and an empty one to drain (2)",
+      "level": 2,
+      "covers": [
+        "right-click with a fluid container fills the tank; with an empty container it fills the container"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:tank_hardened"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1000\\D"
+          ]
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\\A(?!.*Amount\\W+[1-9])"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            2,
+            1,
+            "minecraft:water",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_hardened"
+      ],
+      "name": "tank_hardened keeps its fluid when broken and placed again (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:tank_hardened{fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "hold": "thermal_rustpansion:tank_hardened"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}",
+            "up"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+4000\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_hardened"
+      ],
+      "name": "tank_hardened lights up with its fill level (3)",
+      "level": 3,
+      "covers": [
+        "its light rises with the fill level, half of the fluid's light when quarter full"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:tank_hardened"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {fluids:[{Fluid:\"minecraft:lava\",Amount:8000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+7\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {fluids:[{Fluid:\"minecraft:lava\",Amount:16000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+b\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {fluids:[{Fluid:\"minecraft:lava\",Amount:32000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tank_hardened"
+      ],
+      "name": "tank_hardened keeps its fluid in its item, with a tooltip line (2)",
+      "level": 2,
+      "covers": [
+        "carries its fluid in its item NBT, shown in the tooltip"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:tank_hardened{fluids:[{Fluid:\"minecraft:water\",Amount:4000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "water: 4000 / 32000 mB"
+        }
+      ]
+    }
+  ]
+}

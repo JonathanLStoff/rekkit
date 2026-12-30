@@ -1,0 +1,103 @@
+{
+  "id": "sigil_of_ender_severance",
+  "name": "Sigil of Ender Severance",
+  "java": "SigilOfEnderSeverance (IHolding) (reg sigilOfEnderSeverance)",
+  "reg": "sigilOfEnderSeverance",
+  "sprite": "textures/items/SigilOfSeverance_deactivated.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "active/passive toggle; planar binding 5 ticks within 4.5 blocks; LP sigilEnderSeveranceCost",
+  "attributes": [
+    "L2: sprites SigilOfSeverance_deactivated, SigilOfSeverance_activated",
+    "L3: planar binding potion, 4.5 block radius, while active"
+  ],
+  "scenarios": [
+    {
+      "name": "Sigil of Ender Severance: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:sigil_of_ender_severance",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:sigil_of_ender_severance",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigil of Ender Severance: sprite L2: sprites SigilOfSeverance_deactivated, SigilOfSeverance_activated",
+      "level": 2,
+      "covers": [
+        "L2: sprites SigilOfSeverance_deactivated, SigilOfSeverance_activated"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:sigil_of_ender_severance"
+        },
+        {
+          "hold": "blood_magic:sigil_of_ender_severance"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sigil of Ender Severance: L3: planar binding, 4.5 block radius",
+      "level": 3,
+      "covers": [
+        "L3: planar binding potion, 4.5 block radius, while active"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:sigil_of_ender_severance"
+        },
+        {
+          "hold": "blood_magic:sigil_of_ender_severance"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_effect": "planar binding"
+        }
+      ]
+    }
+  ],
+  "untested": [],
+  "notes": "Java: planar binding potion for 5 ticks within 4.5 blocks while active (outline). Doubtful: the expect_effect name is the lang name, not read."
+}

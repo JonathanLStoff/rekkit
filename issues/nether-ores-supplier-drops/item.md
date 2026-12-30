@@ -19,7 +19,7 @@ closed_by: conductor
 
 Write the scenarios that prove the ores' drops when the mods that supply their items are installed. Today's contracts cover only the ore dropping itself without them. Add to planning/mods/rusty_nether_ores.contract/ore_drops.json, each scenario with a "with" list naming exactly the mods it needs (`"with": ["rustpower_2"]`; planning/harness.md, "Scenario steps"), so a session without them skips it.
 
-Items by ore, in the port (mods/rusty_nether_ores/hooks/src/drops.rs, table ORES): uranium inrustrialcraft_2:refined_uranium; nikolite rustpower_2:nikolite; ruby rustpower_2:ruby; peridot rustpower_2:green_sapphire; sapphire rustpower_2:sapphire; sulfur railcraft:sulfur, else thermal_expansion:sulfur_dust; saltpeter railcraft:saltpeter, else thermal_expansion:niter_dust. All four mods will be loaded in one session, so railcraft wins for sulfur and saltpeter.
+Items by ore, in the port (mods/rusty_nether_ores/hooks/src/drops.rs, table ORES): uranium inrustrialcraft_2:refined_uranium; nikolite rustpower_2:nikolite; ruby rustpower_2:ruby; peridot rustpower_2:green_sapphire; sapphire rustpower_2:sapphire; sulfur railcraft:sulfur, else thermal_rustpansion:sulfur_dust; saltpeter railcraft:saltpeter, else thermal_rustpansion:niter_dust. All four mods will be loaded in one session, so railcraft wins for sulfur and saltpeter.
 
 Prove for each of these seven ores: mined with an iron pickaxe without Silk Touch it gives the item (count between 1 and the Java's maximum for its drop count) and no ore block; with Silk Touch it gives exactly one ore block and no item. For one gem and one dust: Fortune III stays within the Java's maximum and gives more in all than no Fortune (follow the existing Fortune scenarios' shape and sample size). For one gem: mining gives experience points within the Java's range, and Silk Touch none. An ore no installed mod supplies (salt) still drops itself. Expectations come from the Java and the spec, not from the port's code. Check that the harness item ids exist under mods/<id>/content/assets/<id>/items/.
 
@@ -39,7 +39,7 @@ Files: planning/mods/rusty_nether_ores.contract/ore_drops.json
 Files: planning/mods/rusty_nether_ores.contract/ore_drops.json
 TESTS: 18 scenarios added, not played live (the conductor runs them); cargo test passes.
 E2E: dry-run pass, e2e-gen nothing new, contract-check clean. The dry run loads rusty_nether_ores alone, so it does not show the 18 running.
-UNTESTED: thermal_expansion:sulfur_dust and niter_dust as fallbacks (railcraft wins when both are loaded).
+UNTESTED: thermal_rustpansion:sulfur_dust and niter_dust as fallbacks (railcraft wins when both are loaded).
 Scenarios:
 - uranium ore with inrustrialcraft_2: one refined_uranium each, no ore block, no experience
 - uranium ore with inrustrialcraft_2: Silk Touch gives one ore block, no refined_uranium, no experience

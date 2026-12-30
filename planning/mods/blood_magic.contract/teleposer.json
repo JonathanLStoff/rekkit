@@ -1,0 +1,1733 @@
+{
+  "id": "teleposer",
+  "name": "Teleposer",
+  "java": "BlockTeleposer (registry blockTeleposer, unlocalised bloodTeleposer); TETeleposer; ContainerTeleposer",
+  "sprite": {
+    "top": "textures/blocks/Teleposer_Top.png",
+    "side": "textures/blocks/Teleposer_Side.png",
+    "bottom": "textures/blocks/Teleposer_Side.png"
+  },
+  "max_stack": null,
+  "durability": null,
+  "use": "Redstone-triggered swap of a (2L-1) area with the focus target; LP cost; entity transport; blacklist.",
+  "attributes": [
+    "L3: right-click holding a TelepositionFocus stores this block's x, y, z and dimension on the focus (NBT); otherwise opens the GUI",
+    "L4: the block class provides the block swap used for teleporting (swapBlocks, not read in full)",
+    "L5: drops its contents when broken",
+    "L4: a rising redstone edge (0 to nonzero) triggers one swap, with no period",
+    "L3: swap area is (2L-1) by (2L-1) by (2L-1) for focus level L, starting one block above both teleposers",
+    "L3: LP cost is damage*(2L-1)^3 + damage*entities, damage = floor(0.5*distance to the target, y+1 included)",
+    "L3: a swap is cancelled when either block matches the teleposer blacklist",
+    "L3: portal blocks are not swapped unless the caller is a demon portal",
+    "L3: a shift-click moves only a focus: into the slot when it is empty, else into the first empty player slot, the backpack before the hotbar",
+    "L6: a hopper puts only a teleposition focus in the slot, and only one"
+  ],
+  "notes": "Hardness 2, explosion resistance 3 (Java setResistance(5)), material rock, full cube, no facing. The GUI opens only when no TelepositionFocus is held (TETeleposer). Java: TETeleposer.func_145845_h:59-194 swaps on a rising edge (previousInput 0 to nonzero) when the slot-0 focus has a link to another TETeleposer; damage = int(0.5 * distance, y+1 included); cost = damage*(2L-1)^3 + damage*entities, syphoned from the focus's network as damage*swaps + damage*entities. The swap is 2L-1 layers from one above the teleposer. The focus link is custom data (xCoord, yCoord, zCoord as strings, dimensionId): the swap scenarios hold a focus, interact to bind and link it (owner from the hand), then move it into the teleposer's slot through its menu (click_slot 300 to 0). Decisions: the far chunks are loaded as in the original; a linked teleposer in another open dimension works, its bodies are checked for but not charged, a body on portal cooldown stays, the others get 150 ticks of it. A focus with no owner does nothing, too little LP does nothing (no hurt). Fixed against the original: a pair past the top or bottom of either world stays (the original lost the block); neighbours are told only when the whole cube is down, so doors, torches and rails move whole instead of popping; the pair that holds the pulsing teleposer itself stays, because its focus would be lost; a pair the engine cannot place is put back and not charged; the owner, when online in that dimension, must be allowed to change both cells. The sound plays for the first 8 pairs of a pulse. A cube is swapped in one tick (686 blocks at most) from the budget the whole mod shares, or waits a tick. Quirks kept: the body boxes are centred on the block's corner, a body in both boxes goes there and back and is paid for twice, bedrock moves, and blocks swap in overlapping areas pair by pair. Mined with an iron pickaxe or better (harvest level 2: tags mineable/pickaxe and needs_iron_tool).",
+  "scenarios": [
+    {
+      "name": "teleposer swaps the block above it with its focus target on a rising redstone edge [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 4,
+      "covers": [
+        "the block class provides the block swap used for teleporting (swapBlocks, not read in full)",
+        "a rising redstone edge (0 to nonzero) triggers one swap, with no period"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "hold": "blood_magic:teleposition_focus"
+        },
+        {
+          "interact": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp0"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:oak_log\\[axis=x\\]"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp1"
+        },
+        {
+          "expect_value": "$lp0 - $lp1 == 2"
+        }
+      ],
+      "notes": "Focus level 1 (a 1-block swap at one above each teleposer). damage = int(0.5 * sqrt(4*4 + 1*1)) = 2, so the cost is 2 x 1 + 2 x 0 = 2 LP. Needs the focus owned by @s."
+    },
+    {
+      "name": "teleposer swap area and LP cost for focus level 1 [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 3,
+      "covers": [
+        "swap area is (2L-1) by (2L-1) by (2L-1) for focus level L, starting one block above both teleposers",
+        "LP cost is damage*(2L-1)^3 + damage*entities, damage = floor(0.5*distance to the target, y+1 included)"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "hold": "blood_magic:teleposition_focus"
+        },
+        {
+          "interact": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp0"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:oak_log\\[axis=x\\]"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp1"
+        },
+        {
+          "expect_value": "$lp0 - $lp1 == 2"
+        }
+      ],
+      "notes": "Focus level 1 (a 1-block swap at one above each teleposer). damage = int(0.5 * sqrt(4*4 + 1*1)) = 2, so the cost is 2 x 1 + 2 x 0 = 2 LP. Needs the focus owned by @s."
+    },
+    {
+      "name": "teleposer does not swap without LP [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 3,
+      "covers": [
+        "LP cost is damage*(2L-1)^3 + damage*entities, damage = floor(0.5*distance to the target, y+1 included)"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "hold": "blood_magic:teleposition_focus"
+        },
+        {
+          "interact": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log\\[axis=x\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        }
+      ],
+      "notes": "With an empty network the swap is refused, so both blocks stay where they were."
+    },
+    {
+      "name": "right-click opens teleposer's screen [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click holding a TelepositionFocus stores this block's x, y, z and dimension on the focus (NBT); otherwise opens the GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "slots"
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "no_magenta": true
+          }
+        }
+      ],
+      "notes": "GuiTeleposer 176x121, slot 0 at (80,15) takes a teleposition focus only; GUI id 1 (spec)"
+    },
+    {
+      "name": "teleposer keeps its item through a chunk reload and drops it [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 5,
+      "covers": [
+        "drops its contents when broken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposition_focus",
+            1
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "blood_magic:teleposition_focus",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "TETeleposer keeps the focus in slot 0 and drops it on break (the item is the focus, the only slot-0 item)"
+    },
+    {
+      "name": "teleposer does not swap a portal block unless the caller is a demon portal [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 3,
+      "covers": [
+        "portal blocks are not swapped unless the caller is a demon portal"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:nether_portal[axis=x]"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "hold": "blood_magic:teleposition_focus"
+        },
+        {
+          "interact": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log\\[axis=x\\]"
+          ]
+        }
+      ],
+      "notes": "The swap is refused, so the log stays at (0,1,0). The positive control is the dirt swap in the L4 scenario of this file. Only the source is checked: a portal with no frame may vanish on a neighbour update, which would not be a swap. Needs the focus owned by @s, as the other teleposer scenarios."
+    },
+    {
+      "name": "teleposer does not swap a blacklisted block, on either side [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 3,
+      "area": [
+        9,
+        6
+      ],
+      "covers": [
+        "a swap is cancelled when either block matches the teleposer blacklist"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "hold": "blood_magic:teleposition_focus"
+        },
+        {
+          "interact": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp0"
+        },
+        {
+          "settings": {
+            "teleposer_blacklist.blacklist": [
+              "minecraft:dirt:0"
+            ]
+          }
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "settings": {
+            "teleposer_blacklist.blacklist": [
+              "minecraft:cobblestone:0"
+            ]
+          }
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp1"
+        },
+        {
+          "expect_value": "$lp0 - $lp1 == 0"
+        },
+        {
+          "remove": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "settings": null
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:cobblestone"
+          ]
+        }
+      ],
+      "notes": "AlchemicalWizardryEventHooks.onTelepose:586-592 cancels the swap when the block at either end is on the list; no swap, so no LP (cost is damage x swaps). First the target's dirt is listed, then the source's cobblestone; the last edge, with the options as they were, swaps and so proves the rig. The Java option is category \"Teleposer Blacklist\", key \"Blacklist\", empty by default, entries modid:blockname:meta. The mod registers that option as teleposer_blacklist.blacklist in blood_magic-common.toml. The :0 here also shows that a meta part is accepted: it covers every state of the named block, since what meta told apart is a block id today."
+    },
+    {
+      "name": "teleposer moves a chest with its contents, nothing dropped or doubled [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 4,
+      "covers": [
+        "L4: the block class provides the block swap used for teleporting (swapBlocks, not read in full)"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            5
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "hold": "blood_magic:teleposition_focus"
+        },
+        {
+          "interact": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp0"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            0,
+            "minecraft:diamond",
+            "==5"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        }
+      ],
+      "notes": "BlockTeleposer.swapBlocks:134-216 moves the block entity data with its block.",
+      "area": [
+        9,
+        6
+      ]
+    },
+    {
+      "name": "teleposer moves a torch and a door whole with a level 2 focus [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 3,
+      "covers": [
+        "L4: the block class provides the block swap used for teleporting (swapBlocks, not read in full)"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:torch"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:oak_door[half=lower]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:oak_door[half=upper]"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "hold": "blood_magic:enhanced_teleposition_focus"
+        },
+        {
+          "interact": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp0"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            2,
+            0,
+            "minecraft:torch"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            1,
+            0,
+            "minecraft:oak_door"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            2,
+            0,
+            "minecraft:oak_door"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        }
+      ],
+      "notes": "Level 2: 3x3x3 from one above each teleposer. The original popped such blocks half-way through the cube; fixed under the classic-bug policy. Only four of the 27 pairs hold a block, so only those are paid for.",
+      "area": [
+        9,
+        6
+      ]
+    },
+    {
+      "name": "teleposer carries a mob above it to the other side and charges for it [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 3,
+      "covers": [
+        "L3: LP cost is damage*(2L-1)^3 + damage*entities, damage = floor(0.5*distance to the target, y+1 included)"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "hold": "blood_magic:teleposition_focus"
+        },
+        {
+          "interact": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp0"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:pig,distance=..1.5]"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp1"
+        },
+        {
+          "expect_value": "$lp0 - $lp1 == 4"
+        }
+      ],
+      "notes": "One pair (air and dirt) and one body at 2 LP each. TETeleposer.func_145845_h:83-158: the body keeps its place within the block.",
+      "area": [
+        9,
+        6
+      ]
+    },
+    {
+      "name": "teleposer's screen moves only a focus by shift-click [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 3,
+      "covers": [
+        "a shift-click moves only a focus: into the slot when it is empty, else into the first empty player slot, the backpack before the hotbar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s inventory.0 with blood_magic:teleposition_focus"
+        },
+        {
+          "command": "item replace entity @s inventory.5 with blood_magic:enhanced_teleposition_focus"
+        },
+        {
+          "command": "item replace entity @s inventory.26 with minecraft:dirt"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 35,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            35,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 9,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposition_focus",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 14,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            9,
+            "blood_magic:enhanced_teleposition_focus",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposition_focus",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            10,
+            "blood_magic:teleposition_focus",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposition_focus",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ],
+      "notes": "Dirt stays where vanilla would send it to the hotbar; the second focus finds the slot full and goes to the first empty backpack slot."
+    },
+    {
+      "name": "a hopper puts one focus and no stone in the teleposer",
+      "for": [
+        "teleposer"
+      ],
+      "level": 6,
+      "covers": [
+        "a hopper puts only a teleposition focus in the slot, and only one"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            3
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==3"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "blood_magic:teleposition_focus",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposition_focus",
+            "==1"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "blood_magic:teleposition_focus",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposition_focus",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "blood_magic:teleposition_focus",
+            "==1"
+          ]
+        }
+      ],
+      "notes": "The slot takes what the original's slot rule takes, one at a time."
+    },
+    {
+      "name": "teleposer's screen shows the focus in its slot [teleposer]",
+      "for": [
+        "teleposer"
+      ],
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:demonic_teleposition_focus",
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "demonic_teleposition_focus"
+        },
+        {
+          "expect_photo": {
+            "name": "focus",
+            "no_magenta": true,
+            "diff_from": "empty",
+            "min_changed": 50
+          }
+        }
+      ],
+      "notes": "The original's screen writes its title and \"Inventory\" only; the target is in the focus's tooltip."
+    }
+  ],
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    16
+  ],
+  "facing": "none",
+  "gui": {
+    "class": "GuiTeleposer",
+    "container": "ContainerTeleposer",
+    "size": [
+      176,
+      121
+    ],
+    "texture": "textures/gui/Teleposer.png",
+    "title": "Teleposer",
+    "slots": [
+      {
+        "index": 0,
+        "x": 80,
+        "y": 15,
+        "role": "teleposition focus only (inner SlotTeleposer)"
+      }
+    ],
+    "player_inventory": "27 slots at x=8+18j, y=39+18i; hotbar 9 at x=8+18i, y=97"
+  },
+  "energy": null,
+  "tile_entity": "TETeleposer",
+  "tile_entity_id": "containerTeleposer",
+  "render": "no renderer bound for TETeleposer in ClientProxy",
+  "faces": {
+    "top": "textures/blocks/Teleposer_Top.png",
+    "bottom": "textures/blocks/Teleposer_Side.png",
+    "side": "textures/blocks/Teleposer_Side.png"
+  }
+}

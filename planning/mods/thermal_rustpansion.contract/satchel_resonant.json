@@ -1,0 +1,244 @@
+{
+  "id": "satchel_resonant",
+  "name": "Resonant Satchel",
+  "java": "ItemSatchel meta 4",
+  "max_stack": 1,
+  "sprite": "thermalexpansion/textures/items/satchel/SatchelResonant.png",
+  "scenarios": [
+    {
+      "for": [
+        "satchel_resonant"
+      ],
+      "name": "hand craft: satchel_resonant, upgraded from a reinforced satchel with enderium ingots and electrum nuggets (2)",
+      "level": 2,
+      "covers": [
+        "upgraded from a reinforced satchel with enderium ingots and electrum nuggets"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_rustpansion:electrum_nugget\",count:1},{Slot:3b,id:\"thermal_rustpansion:enderium_ingot\",count:1},{Slot:4b,id:\"thermal_rustpansion:satchel_reinforced\",count:1},{Slot:5b,id:\"thermal_rustpansion:enderium_ingot\",count:1},{Slot:6b,id:\"thermal_rustpansion:electrum_nugget\",count:1},{Slot:8b,id:\"thermal_rustpansion:electrum_nugget\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:satchel_resonant",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_resonant"
+      ],
+      "name": "satchel_resonant opens its inventory with its saved contents (2)",
+      "level": 2,
+      "covers": [
+        "right-click opens its inventory; an unsecured satchel opens for anyone"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_rustpansion:satchel_resonant[custom_data={\"thermal_rustpansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]"
+        },
+        {
+          "use": "thermal_rustpansion:satchel_resonant[custom_data={\"thermal_rustpansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:coal",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_resonant"
+      ],
+      "name": "satchel_resonant refuses another player (2)",
+      "level": 2,
+      "covers": [
+        "can be secured to its owner; a secured satchel refuses other players"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_rustpansion:satchel_resonant[custom_data={\"thermal_rustpansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\",owner:\"1\",owner_name:\"Bob\"}]"
+        },
+        {
+          "use": "thermal_rustpansion:satchel_resonant[custom_data={\"thermal_rustpansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\",owner:\"1\",owner_name:\"Bob\"}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "belongs to Bob"
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "^(?!.*minecraft:coal)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_resonant"
+      ],
+      "name": "satchel_resonant is secured and opens for its owner (2)",
+      "level": 2,
+      "covers": [
+        "can be secured to its owner; a secured satchel refuses other players"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_rustpansion:satchel_resonant[custom_data={\"thermal_rustpansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "thermal_rustpansion:satchel_resonant[custom_data={\"thermal_rustpansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "secured to you"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "owner_name"
+        },
+        {
+          "use": "thermal_rustpansion:satchel_resonant[custom_data={\"thermal_rustpansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:coal",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_resonant"
+      ],
+      "name": "satchel_resonant glints and cannot be repaired (2)",
+      "level": 2,
+      "covers": [
+        "no repair; shows the enchanted glint"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_rustpansion:satchel_resonant"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_rustpansion:satchel_resonant[minecraft:enchantment_glint_override=true,!minecraft:max_damage]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_resonant"
+      ],
+      "name": "satchel_resonant holds more with holding (2)",
+      "level": 2,
+      "covers": [
+        "inventory grows with the holding enchantment"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_rustpansion:satchel_resonant[custom_data={\"thermal_rustpansion:satchel\":\"[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"},enchantments={\"thermal_rustpansion:holding\":1}]"
+        },
+        {
+          "use": "thermal_rustpansion:satchel_resonant[custom_data={\"thermal_rustpansion:satchel\":\"[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"},enchantments={\"thermal_rustpansion:holding\":1}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_slot": [
+            336,
+            "minecraft:coal",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

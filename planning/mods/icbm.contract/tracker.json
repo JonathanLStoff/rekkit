@@ -1,0 +1,813 @@
+{
+  "id": "tracker",
+  "name": "tracker",
+  "java": "assets/decompiled/ICBM_Contraption_v1.0.6.168: icbm.core.ItGenZongQi",
+  "sprite": "icbm/textures/tracker.png#0",
+  "max_stack": 1,
+  "durability": 100,
+  "use": "left-click an entity to track it (0.05 J); its needle points at the tracked entity",
+  "scenarios": [
+    {
+      "name": "tracker: left-click on a mob starts tracking it",
+      "level": 2,
+      "covers": [
+        "left-click on an entity starts tracking it (requires 0.05 J), message 'Now tracking'",
+        "left click an entity to track it (ItGenZongQi#onLeftClickEntity)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:tracker[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:tracker"
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 4
+        },
+        {
+          "expect_message": "Now tracking"
+        }
+      ]
+    },
+    {
+      "name": "tracker: tracking drains 0.05 J a tick (about 5 J in 100 ticks)",
+      "level": 3,
+      "covers": [
+        "drains 0.05 J per tick while held in the hand and tracking; clears tracking under 0.05 J"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:tracker[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:tracker"
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 4
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 >= 4"
+        }
+      ]
+    },
+    {
+      "name": "tracker: tracking drains 0.05 J a tick and stops below 0.05 J",
+      "level": 3,
+      "covers": [
+        "while tracking, drains 0.05 J per tick and stops below 0.05 J"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:tracker[custom_data={joules:0.12f}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:tracker"
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 4
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j"
+        },
+        {
+          "expect_value": "$j >= 0"
+        },
+        {
+          "expect_value": "$j < 0.05"
+        }
+      ]
+    },
+    {
+      "name": "tracker: the tracked entity's session id is saved in the item",
+      "level": 5,
+      "covers": [
+        "saves the tracked entity's session id"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:tracker[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:tracker"
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 4
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".trackingEntity"
+          },
+          "save": "t"
+        },
+        {
+          "expect_value": "$t >= 0"
+        }
+      ]
+    },
+    {
+      "name": "tracker: the needle targets the tracked pig's block",
+      "level": 3,
+      "covers": [
+        "the needle (minecraft:lodestone_tracker component) targets the tracked entity's block"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:tracker[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:tracker"
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 4
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=pig,limit=1,distance=..6]",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "lx",
+            "regex": "lodestone_tracker[\\s\\S]*?pos\\W+(?:I;\\W*)?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$lx - $px >= -1"
+        },
+        {
+          "expect_value": "$lx - $px <= 1"
+        }
+      ]
+    },
+    {
+      "name": "tracker: crafted through tracker, proximity_detector from their recipes",
+      "level": 4,
+      "for": [
+        "tracker"
+      ],
+      "covers": [
+        "crafted as rcp-tracker; input of rcp-proximity-detector"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:compass"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with inrustrialcraft_2:re_battery"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with inrustrialcraft_2:electronic_circuit"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "icbm:tracker",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with icbm:tracker"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with rustyrails:steel_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "icbm:proximity_detector",
+            "==1"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2",
+        "rustyrails"
+      ]
+    },
+    {
+      "name": "tracker: a fresh tracker held with no click tracks its holder",
+      "level": 2,
+      "covers": [
+        "created item tracks its holder"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "icbm:tracker[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:tracker"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".trackingEntity"
+          },
+          "save": "t"
+        },
+        {
+          "expect_value": "$t >= 0"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "lx",
+            "regex": "lodestone_tracker[\\s\\S]*?pos\\W+(?:I;\\W*)?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$lx - $px >= -1"
+        },
+        {
+          "expect_value": "$lx - $px <= 1"
+        }
+      ]
+    },
+    {
+      "name": "tracker: tracking stops draining after a chunk reload (the stored id no longer resolves)",
+      "level": 5,
+      "covers": [
+        "lost after reload (quirk kept, flagged)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:tracker[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "hold": "icbm:tracker"
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 4
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "a"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$a - $b >= 0.5"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "c"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "d"
+        },
+        {
+          "expect_value": "$c - $d < 0.01"
+        }
+      ]
+    },
+    {
+      "name": "tracker: the item exists and can be given",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "give": "icbm:tracker",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "icbm:tracker",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

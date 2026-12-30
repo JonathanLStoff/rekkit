@@ -31,7 +31,7 @@ ARCHIVES = {
     "rustyrails": "rustyrails",
     "computercraft": "computercraft",
     "applied_energistics": "appeng-rv9-i",
-    "thermal_expansion": "ThermalExpansion-[1.7.10]4.1.5-248",
+    "thermal_rustpansion": "ThermalExpansion-[1.7.10]4.1.5-248",
 }
 CALL = re.compile(r"\b(?:b|drawTexturedModalRect|func_73729_b)\((.*)\);")
 SHEET = re.compile(r'"([^"]+\.png)"')

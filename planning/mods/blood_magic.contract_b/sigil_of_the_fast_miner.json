@@ -1,0 +1,109 @@
+{
+  "id": "sigil_of_the_fast_miner",
+  "name": "Sigil of the Fast Miner",
+  "java": "SigilOfTheFastMiner (reg sigilOfTheFastMiner)",
+  "reg": "sigilOfTheFastMiner",
+  "sprite": "textures/items/MiningSigil_deactivated.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "active/passive toggle; LP sigilFastMinerCost",
+  "attributes": [
+    "L2: sprites MiningSigil_deactivated, MiningSigil_activated",
+    "L3: active toggle, draws LP while active (sigilFastMinerCost not read)",
+    "L3: getEnergyForTenSeconds 50"
+  ],
+  "scenarios": [
+    {
+      "name": "Sigil of the Fast Miner: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:sigil_of_the_fast_miner",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:sigil_of_the_fast_miner",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigil of the Fast Miner: sprite L2: sprites MiningSigil_deactivated, MiningSigil_activated",
+      "level": 2,
+      "covers": [
+        "L2: sprites MiningSigil_deactivated, MiningSigil_activated"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:sigil_of_the_fast_miner"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_fast_miner"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sigil of the Fast Miner: active toggle photo",
+      "level": 3,
+      "covers": [
+        "L3: active toggle, draws LP while active (sigilFastMinerCost not read)"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:sigil_of_the_fast_miner"
+        },
+        {
+          "hold": "blood_magic:sigil_of_the_fast_miner"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "off"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "on",
+            "diff_from": "off"
+          }
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L3: getEnergyForTenSeconds 50",
+      "reason": "the passive drain is not measurable in a short run"
+    }
+  ],
+  "notes": "Java: the toggle is isActive in NBT (per the outline). The LP draw value is config (sigilFastMinerCost, not read); the 50 getEnergyForTenSeconds is not a step."
+}

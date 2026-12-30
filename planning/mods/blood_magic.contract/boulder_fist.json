@@ -1,0 +1,162 @@
+{
+  "kind": "entity",
+  "id": "boulder_fist",
+  "name": "Boulder Fist",
+  "java": "WayofTime.alchemicalWizardry.common.entity.mob.EntityBoulderFist",
+  "attributes": [
+    "L3: spawns as Boulder Fist, speed 0.3, melee only: 7 damage untamed (6 tamed), leaps at its target (0.4), chase 1.0 (its 1.2 chase of players never gets a turn), paths around water; no ranged attack",
+    "L4: attacks players in aggro range once a plinth or portal sent it or the player hit it; an unprovoked one leaves them alone"
+  ],
+  "scenarios": [
+    {
+      "name": "boulder_fist spawns with its untamed health",
+      "level": 3,
+      "covers": [
+        "spawns as Boulder Fist, speed 0.3, melee only: 7 damage untamed (6 tamed), leaps at its target (0.4), chase 1.0 (its 1.2 chase of players never gets a turn), paths around water; no ranged attack"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "blood_magic:boulder_fist",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "blood_magic:boulder_fist",
+            ">=1"
+          ],
+          "radius": 4
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_magic:boulder_fist,limit=1]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 50"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@e[type=blood_magic:boulder_fist,limit=1]",
+          "save": "s"
+        },
+        {
+          "expect_value": "abs($s - 0.3) < 0.001"
+        }
+      ]
+    },
+    {
+      "name": "boulder_fist leaves a player alone until the player hits it, then hurts the player",
+      "level": 4,
+      "covers": [
+        "attacks players in aggro range once a plinth or portal sent it or the player hit it; an unprovoked one leaves them alone"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "summon": "blood_magic:boulder_fist",
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 == $hp0"
+        },
+        {
+          "command": "data merge entity @e[type=blood_magic:boulder_fist,limit=1] {NoAI:1b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=blood_magic:boulder_fist,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "attack": "blood_magic:boulder_fist"
+        },
+        {
+          "command": "data merge entity @e[type=blood_magic:boulder_fist,limit=1] {NoAI:0b}"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp2"
+        },
+        {
+          "expect_value": "$hp2 < $hp1"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    }
+  ],
+  "attributes_values": {
+    "minecraft:max_health": 50,
+    "minecraft:movement_speed": 0.3
+  }
+}

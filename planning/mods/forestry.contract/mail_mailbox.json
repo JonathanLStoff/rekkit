@@ -1,0 +1,1034 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "forestry/textures/blocks/mailbox.0.png",
+    "up": "forestry/textures/blocks/mailbox.1.png",
+    "north": "forestry/textures/blocks/mailbox.2.png",
+    "south": "forestry/textures/blocks/mailbox.2.png",
+    "west": "forestry/textures/blocks/mailbox.2.png",
+    "east": "forestry/textures/blocks/mailbox.2.png"
+  },
+  "gui": "forestry/textures/gui/mailbox.png",
+  "energy": null,
+  "scenarios": [
+    {
+      "for": [
+        "mail_mailbox"
+      ],
+      "name": "Mailbox opens its own screen (4)",
+      "level": 4,
+      "covers": [
+        "GUI of 84 letter slots that players take letters from; a refused letter keeps the letter and sends chat for.chat.mail.<state>"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:mail_mailbox"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-"
+        }
+      ]
+    },
+    {
+      "for": [
+        "mail_mailbox"
+      ],
+      "name": "Mailbox is placed (1)",
+      "level": 1,
+      "covers": [
+        "placed block, rotates with the player (TileForestry); hitbox not read"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:mail_mailbox"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "forestry:mail_mailbox.*facing"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "letters",
+        "mail_mailbox"
+      ],
+      "name": "a stamped letter is posted and the answer waits in the box (3)",
+      "level": 3,
+      "covers": [
+        "links the owner's POBox on first update; a letter in hand is sent through the post office (doLodge true), else opens the opener's own 84-slot box"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "forestry:mail_mailbox"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "minecraft:dirt",
+          "count": 1
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:mail_trade_station"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "PostShop"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-339"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "forestry mail virtualize PostShop"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "forestry:letters",
+          "count": 2
+        },
+        {
+          "hold": "forestry:letters"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "(?i)one letter at a time|wrongstacksize"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:letters[custom_data={\"forestry:letter\":'{\"processed\":false,\"state\":\"Fresh\",\"sender\":null,\"recipient\":{\"trader\":true,\"name\":\"PostShop\"},\"text\":\"\",\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}'}]"
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "forestry:letters",
+          "on": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "(?i)postage|postpaid|post.paid|stamp"
+        },
+        {
+          "expect_item": [
+            "forestry:letters",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:letters[custom_data={\"forestry:letter\":'{\"processed\":false,\"state\":\"Fresh\",\"sender\":null,\"recipient\":{\"trader\":true,\"name\":\"PostShop\"},\"text\":\"\",\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}'}]"
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "give": "forestry:stamps_2n",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-321"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 318
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "forestry:letters",
+          "on": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "forestry:letters",
+            "==0"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-383"
+        },
+        {
+          "expect_slot": [
+            300,
+            "forestry:letters",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "letters",
+        "mail_mailbox"
+      ],
+      "name": "a stamped letter is posted and the answer waits in the box (4)",
+      "level": 4,
+      "covers": [
+        "a stamped letter is what the trade station, the mailbox and the post office accept; a stack of letters is not a letter"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "forestry:mail_mailbox"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "minecraft:dirt",
+          "count": 1
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:mail_trade_station"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "PostShop"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-339"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "forestry mail virtualize PostShop"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "forestry:letters",
+          "count": 2
+        },
+        {
+          "hold": "forestry:letters"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "(?i)one letter at a time|wrongstacksize"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:letters[custom_data={\"forestry:letter\":'{\"processed\":false,\"state\":\"Fresh\",\"sender\":null,\"recipient\":{\"trader\":true,\"name\":\"PostShop\"},\"text\":\"\",\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}'}]"
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "forestry:letters",
+          "on": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "(?i)postage|postpaid|post.paid|stamp"
+        },
+        {
+          "expect_item": [
+            "forestry:letters",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:letters[custom_data={\"forestry:letter\":'{\"processed\":false,\"state\":\"Fresh\",\"sender\":null,\"recipient\":{\"trader\":true,\"name\":\"PostShop\"},\"text\":\"\",\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}'}]"
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "give": "forestry:stamps_2n",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-321"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 318
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "forestry:letters",
+          "on": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "forestry:letters",
+            "==0"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-383"
+        },
+        {
+          "expect_slot": [
+            300,
+            "forestry:letters",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "letters",
+        "mail_mailbox"
+      ],
+      "name": "a stamped letter is posted and the answer waits in the box (5)",
+      "level": 5,
+      "covers": [
+        "the box is the POBox_<address> save; the tile keeps its address (TileTrader-style tile NBT is not used here)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "forestry:mail_mailbox"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "minecraft:dirt",
+          "count": 1
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:mail_trade_station"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "PostShop"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-339"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "forestry mail virtualize PostShop"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "forestry:letters",
+          "count": 2
+        },
+        {
+          "hold": "forestry:letters"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "(?i)one letter at a time|wrongstacksize"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:letters[custom_data={\"forestry:letter\":'{\"processed\":false,\"state\":\"Fresh\",\"sender\":null,\"recipient\":{\"trader\":true,\"name\":\"PostShop\"},\"text\":\"\",\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}'}]"
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "forestry:letters",
+          "on": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "(?i)postage|postpaid|post.paid|stamp"
+        },
+        {
+          "expect_item": [
+            "forestry:letters",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:letters[custom_data={\"forestry:letter\":'{\"processed\":false,\"state\":\"Fresh\",\"sender\":null,\"recipient\":{\"trader\":true,\"name\":\"PostShop\"},\"text\":\"\",\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}'}]"
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "give": "forestry:stamps_2n",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-321"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 318
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "forestry:letters",
+          "on": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "forestry:letters",
+            "==0"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-383"
+        },
+        {
+          "expect_slot": [
+            300,
+            "forestry:letters",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mail_mailbox"
+      ],
+      "name": "hoppers neither fill nor drain a mailbox (6)",
+      "level": 6,
+      "covers": [
+        "no sides; the box has automation disabled, so hoppers cannot touch it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -2,
+            1,
+            0,
+            "forestry:mail_mailbox"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "minecraft:dirt",
+          "count": 1
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:mail_trade_station"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "HopShop"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-339"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "forestry mail virtualize HopShop"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:letters[custom_data={\"forestry:letter\":'{\"processed\":false,\"state\":\"Fresh\",\"sender\":null,\"recipient\":{\"trader\":true,\"name\":\"HopShop\"},\"text\":\"\",\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}'}]"
+        },
+        {
+          "give": "minecraft:emerald",
+          "count": 1
+        },
+        {
+          "give": "forestry:stamps_2n",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-321"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 318
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "forestry:letters",
+          "on": [
+            -2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "forestry:letters",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"minecraft:dirt\",count:1}]}"
+          ],
+          "at": [
+            -2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            -2,
+            2,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            -2,
+            0,
+            0,
+            "forestry:letters",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

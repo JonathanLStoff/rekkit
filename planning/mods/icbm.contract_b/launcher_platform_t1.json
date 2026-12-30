@@ -1,0 +1,213 @@
+{
+  "id": "launcher_platform_t1",
+  "name": "Launcher Platform T1",
+  "java": "BJiQi meta 0 (tier 1)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    13,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "icbm/textures/Launcher0.png"
+  },
+  "gui": {
+    "title": "Launcher Platform",
+    "size": [
+      176,
+      166
+    ],
+    "slots": [
+      [
+        84,
+        47
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "launcher_platform_t1: placed on air makes the 3x3 multiblock (2 side cells checked)",
+      "level": 1,
+      "covers": [
+        "L1: 3x3 multiblock placed on air (7 cells), base at the bottom middle"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "launcher_platform_t1: right click with a held missile fills slot 0",
+      "level": 3,
+      "covers": [
+        "L4: right click inserts a held missile or opens the platform GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:condensed_missile"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            1,
+            "icbm:condensed_missile",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "launcher_platform_t1: missile and tier survive a reload; breaking drops it and clears the cells",
+      "level": 5,
+      "covers": [
+        "L5: missile slot and tier persist; breaking it drops the machine item and clears the multiblock"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:condensed_missile"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "icbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            1,
+            "icbm:condensed_missile",
+            "==1"
+          ]
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"icbm:launcher_platform_t1\"}}",
+            "==1"
+          ],
+          "radius": 4
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "id": "water_sigil",
+  "name": "Water Sigil",
+  "java": "SigilWater extends ItemBucket (SigilWater.java:28-177)",
+  "sprite": "textures/items/WaterSigil.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Right-click on a block places water beside the clicked face, using the bucket path; LP is taken only when the placement succeeds (SigilWater.java:65-118).",
+  "attributes": [
+    "L2: sprite WaterSigil",
+    "L3: places water, LP cost from config sigilWaterCost (default not read)",
+    "L3: in the nether the water is lost and the LP still taken"
+  ],
+  "notes": "Energy used is sigilWaterCost (SigilWater.java:35). Default 100 is from the outline's config list, not re-read in AlchemicalWizardry#preInit: the scenario's exact LP value depends on it. UNTESTED [sprite WaterSigil]: the sprite is a pixel compare of the icon the Java registers; no step reads an item's or block's icon",
+  "scenarios": [
+    {
+      "name": "water_sigil: sprite",
+      "level": 2,
+      "covers": [
+        "sprite WaterSigil"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:water_sigil",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:water_sigil"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "water_sigil places water beside the clicked stone and takes LP",
+      "level": 3,
+      "covers": [
+        "places water, LP cost from config sigilWaterCost (default not read)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            1.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:water_sigil",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:water_sigil"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use": "blood_magic:water_sigil",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a > 0"
+        }
+      ]
+    },
+    {
+      "name": "water sigil in the nether fizzes away: no water, 100 LP taken [water_sigil]",
+      "for": [
+        "water_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "in the nether the water is lost and the LP still taken"
+      ],
+      "notes": "SigilWater off a tank. The player looks at the bedrock floor of a closed room. The check compares the air layers at the floor with the air above them, so any water in reach fails it.",
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:water_sigil",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:water_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run forceload add ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run fill ~-7 ~-1 ~-7 ~7 ~7 ~7 minecraft:bedrock hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s {x} 100 {z} 0 60"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "expect_value": "($b - $a) == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} if blocks ~-3 ~ ~-3 ~3 ~2 ~3 ~-3 ~3 ~-3 all"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z} 0 0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 100 {z} run forceload remove ~-8 ~-8 ~8 ~8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        }
+      ]
+    }
+  ]
+}

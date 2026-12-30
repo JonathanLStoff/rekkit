@@ -1,0 +1,64 @@
+{
+  "id": "cluster_missile",
+  "name": "Cluster missile",
+  "java": "icbm/zhapin/daodan/ItTeBieDaoDan.java (meta 2)",
+  "sprite": "icbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "not fired by the hand-held launcher; see attributes",
+  "attributes": [
+    "L1: special missile meta 2 (DaoDan list 102)",
+    "L4: crafted as rcp-cluster-missile",
+    "L1: ItTeBieDaoDan meta 2 = DaoDan 102 (DFenZhiDan)",
+    "L1: drawn with specialModels[1] MissileCluster",
+    "L3: releases up to 12 kind-0 children on descent, then vanishes silently",
+    "L5: the meta is saved with the item stack",
+    "L2: the hand-held launcher does not fire specials (meta 101..104 are not in its scan)",
+    "L7: a banned spot drops the missile back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "cluster_missile: a charged launcher does not fire it",
+      "for": [
+        "cluster_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: the hand-held launcher does not fire specials (meta 101..104 are not in its scan)"
+      ],
+      "steps": [
+        {
+          "give": "icbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "icbm:cluster_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==0"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "icbm:cluster_missile",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

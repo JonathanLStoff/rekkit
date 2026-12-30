@@ -1,0 +1,73 @@
+{
+  "id": "antidote",
+  "attributes": [
+    "L1: item antidote (ItemID3 3902), texture 2, stack 32, drink action",
+    "L2: right click consumes it and clears the player's potion effects (ItYao#b)",
+    "L4: crafted as rcp-antidote-x6 or rcp-antidote"
+  ],
+  "sprite": "icbm/textures/items.png#2",
+  "max_stack": 32,
+  "use": "drink: clears the player's potion effects",
+  "scenarios": [
+    {
+      "for": [
+        "antidote"
+      ],
+      "name": "antidote: item antidote, stack of 32 (1)",
+      "level": 1,
+      "covers": [
+        "L1: item antidote (ItemID3 3902), texture 2, stack 32, drink action"
+      ],
+      "steps": [
+        {
+          "give": "icbm:antidote",
+          "count": 32
+        },
+        {
+          "expect_item": [
+            "icbm:antidote",
+            "==32"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "antidote"
+      ],
+      "name": "antidote: drinking an antidote clears the potion effects (2)",
+      "level": 2,
+      "covers": [
+        "L2: right click consumes it and clears the player's potion effects (ItYao#b)"
+      ],
+      "steps": [
+        {
+          "command": "effect give @s minecraft:poison 30 1"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_effect": "poison"
+        },
+        {
+          "hold": "icbm:antidote",
+          "count": 1
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "effect query @s"
+          ],
+          "expect": "(?s)^((?!poison).)*$"
+        }
+      ]
+    }
+  ]
+}

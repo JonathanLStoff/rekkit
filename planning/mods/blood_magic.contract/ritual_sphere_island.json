@@ -1,0 +1,55 @@
+{
+  "id": "ritual_sphere_island",
+  "name": "Blood of the New Moon",
+  "java": "AW036SphereIsland (Rituals registration)",
+  "for": [
+    "master_ritual_stone"
+  ],
+  "crystal": "2",
+  "activation_lp": 10000,
+  "refresh_lp": 0,
+  "scenarios": [
+    {
+      "name": "ritual_sphere_island starts and pays its 10000 LP",
+      "level": 2,
+      "covers": [
+        "ritual_sphere_island: starts from its 16-stone layout for 10000 LP with a level 2 activation crystal"
+      ],
+      "for": [
+        "master_ritual_stone"
+      ],
+      "steps": [
+       {"command": "gamemode survival"},
+       {"setblock": [0, 0, 0, "blood_magic:master_ritual_stone"]},
+       {"setblock": [1, 0, 1, "blood_magic:ritual_stone[rune=earth]"]},
+       {"setblock": [1, 0, -1, "blood_magic:ritual_stone[rune=earth]"]},
+       {"setblock": [-1, 0, 1, "blood_magic:ritual_stone[rune=earth]"]},
+       {"setblock": [-1, 0, -1, "blood_magic:ritual_stone[rune=earth]"]},
+       {"setblock": [2, 1, 0, "blood_magic:ritual_stone[rune=earth]"]},
+       {"setblock": [0, 1, 2, "blood_magic:ritual_stone[rune=earth]"]},
+       {"setblock": [-2, 1, 0, "blood_magic:ritual_stone[rune=earth]"]},
+       {"setblock": [0, 1, -2, "blood_magic:ritual_stone[rune=earth]"]},
+       {"setblock": [2, 1, 2, "blood_magic:ritual_stone[rune=air]"]},
+       {"setblock": [2, 1, -2, "blood_magic:ritual_stone[rune=air]"]},
+       {"setblock": [-2, 1, 2, "blood_magic:ritual_stone[rune=air]"]},
+       {"setblock": [-2, 1, -2, "blood_magic:ritual_stone[rune=air]"]},
+       {"setblock": [2, 2, 0, "blood_magic:ritual_stone[rune=fire]"]},
+       {"setblock": [0, 2, 2, "blood_magic:ritual_stone[rune=fire]"]},
+       {"setblock": [-2, 2, 0, "blood_magic:ritual_stone[rune=fire]"]},
+       {"setblock": [0, 2, -2, "blood_magic:ritual_stone[rune=dusk]"]},
+       {"give": "blood_magic:awakened_activation_crystal"},
+       {"hold": "blood_magic:awakened_activation_crystal"},
+       {"command": "bloodmagic bind"},
+       {"command": "bloodmagic network set @s 11000"},
+       {"command": "bloodmagic network get @s", "save": {"name": "before", "regex": "(\\d+)LP"}},
+       {"tp": [0.5, 1, 0.5]},
+       {"use": "blood_magic:awakened_activation_crystal", "on": [0, 0, 0]},
+       {"tp": [0.5, 0, -2.5]},
+       {"wait": 40},
+       {"expect_data": [0, 0, 0, "\"Active\":true"]},
+       {"command": "bloodmagic network get @s", "save": {"name": "after", "regex": "(\\d+)LP"}},
+       {"expect_value": "$before - $after >= 10000"}
+      ]
+    }
+  ]
+}

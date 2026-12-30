@@ -1,0 +1,482 @@
+{
+  "id": "speed_rune",
+  "name": "Speed Rune",
+  "java": "SpeedRune extends BloodRune meta 0 (registry \"speedRune\")",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/SpeedRune.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L2: shows the Speed Rune on every face",
+    "L4: getRuneEffect is 1 for the altar",
+    "L3: getRuneEffect returns 1; use in ritual logic not read"
+  ],
+  "scenarios": [
+    {
+      "name": "speed_rune is placed with its art",
+      "level": 2,
+      "covers": [
+        "shows the Speed Rune on every face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:speed_rune"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:speed_rune"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "blood_magic:speed_rune",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "speed rune raises the consumption by 20 percent",
+      "level": 4,
+      "covers": [
+        "getRuneEffect is 1 for the altar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "build": [
+            [
+              -1,
+              -1,
+              -1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              -1,
+              -1,
+              0,
+              "blood_magic:blood_rune"
+            ],
+            [
+              -1,
+              -1,
+              1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              0,
+              -1,
+              -1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              0,
+              -1,
+              1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              1,
+              -1,
+              -1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              1,
+              -1,
+              0,
+              "blood_magic:blood_rune"
+            ],
+            [
+              1,
+              -1,
+              1,
+              "blood_magic:blood_rune"
+            ]
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:emerald",
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {LifeEssence:10000,Cooldown:0}"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Progress:0,LifeEssence:10000}"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Progress"
+          ],
+          "save": "p0"
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Progress"
+          ],
+          "save": "p1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            -1,
+            "blood_magic:speed_rune"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Progress:0,LifeEssence:10000}"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Progress"
+          ],
+          "save": "q0"
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Progress"
+          ],
+          "save": "q1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($p1 - $p0) == 100"
+        },
+        {
+          "expect_value": "($q1 - $q0) == 120"
+        }
+      ]
+    },
+    {
+      "name": "speed_rune: L2: shows the Speed Rune [b]",
+      "level": 2,
+      "covers": [
+        "shows the Speed Rune on every face"
+      ],
+      "steps": [
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:speed_rune"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:speed_rune"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "block",
+            "diff_from": "bare",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "speed rune in ritual logic: the altar drain rises with a speed rune",
+      "level": 3,
+      "covers": [
+        "getRuneEffect returns 1; use in ritual logic not read"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "build": [
+            [
+              -1,
+              -1,
+              -1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              -1,
+              -1,
+              0,
+              "blood_magic:blood_rune"
+            ],
+            [
+              -1,
+              -1,
+              1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              0,
+              -1,
+              -1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              0,
+              -1,
+              1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              1,
+              -1,
+              -1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              1,
+              -1,
+              0,
+              "blood_magic:blood_rune"
+            ],
+            [
+              1,
+              -1,
+              1,
+              "blood_magic:blood_rune"
+            ]
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:emerald",
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {LifeEssence:10000,Cooldown:0}"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Progress:0,LifeEssence:10000}"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Progress"
+          ],
+          "save": "p0"
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Progress"
+          ],
+          "save": "p1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            -1,
+            "blood_magic:speed_rune"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Progress:0,LifeEssence:10000}"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Progress"
+          ],
+          "save": "q0"
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Progress"
+          ],
+          "save": "q1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($p1 - $p0) == 100"
+        },
+        {
+          "expect_value": "($q1 - $q0) == 120"
+        }
+      ]
+    }
+  ]
+}

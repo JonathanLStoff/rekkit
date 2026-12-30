@@ -1,0 +1,461 @@
+{
+  "id": "apprentice_blood_orb",
+  "name": "Apprentice Blood Orb",
+  "java": "ApprenticeBloodOrb(25000)",
+  "sprite": "textures/items/ApprenticeBloodOrb.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "",
+  "attributes": [
+    "L3: soul network capacity 25000 for its owner",
+    "L3: a tier 2 altar fills it at 5 per tick",
+    "L3: orbLevel 2; sets owner's max orb when setMaxOrbToMax runs",
+    "L2: max stack 1 (EnergyBattery base)",
+    "L3: stores 25000 LP"
+  ],
+  "scenarios": [
+    {
+      "name": "apprentice_blood_orb holds 1 to a slot",
+      "for": [
+        "apprentice_blood_orb"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 1 (EnergyBattery base)"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:apprentice_blood_orb",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:apprentice_blood_orb",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "apprentice_blood_orb holds 25000 LP in its owner network",
+      "for": [
+        "apprentice_blood_orb"
+      ],
+      "level": 3,
+      "covers": [
+        "stores 25000 LP"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "hold": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set @s 24900"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "full",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "n",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$full == 25000"
+        },
+        {
+          "expect_value": "$n == 25000"
+        }
+      ]
+    },
+    {
+      "name": "apprentice_blood_orb fills at 5 LP a tick",
+      "for": [
+        "apprentice_blood_orb"
+      ],
+      "level": 3,
+      "covers": [
+        "a tier 2 altar fills it at 5 per tick"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {LifeEssence:4000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              -1,
+              -1,
+              -1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              -1,
+              -1,
+              0,
+              "blood_magic:blood_rune"
+            ],
+            [
+              -1,
+              -1,
+              1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              0,
+              -1,
+              -1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              0,
+              -1,
+              1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              1,
+              -1,
+              -1,
+              "blood_magic:blood_rune"
+            ],
+            [
+              1,
+              -1,
+              0,
+              "blood_magic:blood_rune"
+            ],
+            [
+              1,
+              -1,
+              1,
+              "blood_magic:blood_rune"
+            ]
+          ]
+        },
+        {
+          "give": "blood_magic:apprentice_blood_orb",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set @p 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_magic:apprentice_blood_orb",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {LifeEssence:10000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @p",
+          "save": {
+            "name": "n0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t_n0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @p",
+          "save": {
+            "name": "n1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t_n1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$n1 - $n0 >= 5 * ($t_n1 - $t_n0) * 0.9"
+        },
+        {
+          "expect_value": "$n1 - $n0 <= 5 * ($t_n1 - $t_n0) * 1.1"
+        }
+      ]
+    },
+    {
+      "name": "apprentice_blood_orb: L2: max stack 1 [b]",
+      "for": [
+        "apprentice_blood_orb"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 1 (EnergyBattery base)"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:apprentice_blood_orb",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:apprentice_blood_orb",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "apprentice_blood_orb: L3: soul network capacity 25000 [b]",
+      "for": [
+        "apprentice_blood_orb"
+      ],
+      "level": 3,
+      "covers": [
+        "soul network capacity 25000 for its owner"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "hold": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set @s 24900"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "full",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "lp",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$full == 25000"
+        },
+        {
+          "expect_value": "$lp == 25000"
+        }
+      ]
+    },
+    {
+      "name": "apprentice_blood_orb: L3: stores 25000 LP [b]",
+      "for": [
+        "apprentice_blood_orb"
+      ],
+      "level": 3,
+      "covers": [
+        "stores 25000 LP"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "hold": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set @s 24900"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "full",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "lp",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$full == 25000"
+        },
+        {
+          "expect_value": "$lp == 25000"
+        }
+      ]
+    },
+    {
+      "name": "apprentice_blood_orb: L3: orbLevel 2 [b]",
+      "for": [
+        "apprentice_blood_orb"
+      ],
+      "level": 3,
+      "covers": [
+        "orbLevel 2; sets owner's max orb when setMaxOrbToMax runs"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "hold": "blood_magic:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "bloodmagic network cap @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "lp",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$lp >= 25000"
+        }
+      ]
+    }
+  ]
+}

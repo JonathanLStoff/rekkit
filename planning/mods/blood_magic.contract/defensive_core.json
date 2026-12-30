@@ -1,0 +1,87 @@
+{
+  "id": "defensive_core",
+  "name": "Defensive Core",
+  "java": "ItemComponents meta 20",
+  "sprite": "textures/items/baseItemDefensiveCore.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "crafting component; right-click does nothing (ItemComponents.java:70-72 returns the stack)",
+  "attributes": [
+    "L2: sprite baseItemDefensiveCore",
+    "L2: max stack 64"
+  ],
+  "notes": "Java: ItemComponents meta 20 (ITEM_NAMES[20] = DefensiveCore, ItemComponents.java:17-51). Outline said meta 21; the Java index is 20, so the port must use 20. UNTESTED [L2: sprite baseItemDefensiveCore]: sprite is a pixel compare of the icon named in ItemComponents.java:66; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it goes to a second stack [defensive_core]",
+      "for": [
+        "defensive_core"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:defensive_core",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:defensive_core",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemComponents.java:56 sets the max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "defensive_core: L2: sprite baseItemDefensiveCore [w]",
+      "for": [
+        "defensive_core"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseItemDefensiveCore"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:defensive_core",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:defensive_core"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+ "tickets": [
+  {
+   "key": "block_entities-state",
+   "title": "Sensor and controller state: cards, channel, name, probe, saving",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "remote_sensor",
+    "sensor_controller"
+   ],
+   "files": [
+    "mods/ccsensors/src/sensor.rs",
+    "mods/ccsensors/src/controller.rs",
+    "mods/ccsensors/src/lib.rs"
+   ],
+   "spec": [
+    "2.2.1 Sensor state and slots",
+    "2.3.1 Controller state, slot and channel"
+   ],
+   "java": [
+    "TileEntityComputerSensor#updateActiveSensor",
+    "TileEntityComputerSensor#updateChannelFreq",
+    "TileEntitySensorController#registerFreq",
+    "TileEntitySensorController#decodeTransmitter"
+   ],
+   "after": [
+    "blocks-scaffold",
+    "items-cards-logic",
+    "blocks-tests-blocks-a",
+    "blocks-tests-blocks-b"
+   ],
+   "description": "Pure Rust, no mod_api. The two states as plain structs: what each slot accepts (one rule for the screen and for every side), what putting a card in and taking it out changes, choosing a probe by number or name, renaming (trimmed, 1 to 16 characters), New, Encode, Decode, SetOwner, and which button shows. Saved under the keys `name`, `probe`, `channel`, `owner` (the contracts read `name` and `probe`), plus the slots. The channel lists belong to the sensor network of the `other` part: take what is needed as arguments (is it full, the free channel), so this builds before that part. Channel limit (Q3) one constant or setting; range and target (Q4) behind one accessor, so a person's answer changes one place. Done: the crate builds and clippy is clean."
+  },
+  {
+   "key": "block_entities-calls",
+   "title": "Controller methods: arguments, answers and failure texts",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 140,
+   "covers": [
+    "controller_peripheral"
+   ],
+   "files": [
+    "mods/ccsensors/src/calls.rs",
+    "mods/ccsensors/src/lib.rs"
+   ],
+   "spec": [
+    "2.3 Controller and its computer peripheral"
+   ],
+   "java": [
+    "TileEntitySensorController#callMethod",
+    "TileEntitySensorController#getSensorInfo",
+    "TileEntityComputerSensor#getReading2",
+    "TileEntityComputerSensor#a"
+   ],
+   "after": [
+    "block_entities-state",
+    "blocks-scaffold",
+    "other-tests-program-a",
+    "other-tests-program-b"
+   ],
+   "description": "Pure Rust: the 11 methods as one function from (method, arguments, the sensors on the channel) to a list of values. The sensors come through a small trait (name, state, place, module names, probes, range, targets, fields, read), which the reading engine and the module cards of the `other` part fill in; until then a sensor without a module answers `no card in slot`. Exact texts, pair order and key words of 2.3.2; failures are values, never errors. Fix the listed bugs: whole numbers accepted for the range and the ByProbe keys, names of any type, no crash without a module card. The first argument (the sensor's name) is passed on to the module with the rest, as in the original: what the module makes of it is settled by the `other` part. Its own value type stays small and maps one to one on rekkit_hooks::peripheral::Value. Done: the crate builds and clippy is clean."
+  },
+  {
+   "key": "block_entities-sensor-hooks",
+   "title": "Remote sensor block entity: container, sides, saving",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "remote_sensor"
+   ],
+   "files": [
+    "mods/ccsensors/hooks/src/sensor.rs",
+    "mods/ccsensors/hooks/src/lib.rs"
+   ],
+   "spec": [
+    "2.2.1 Sensor state and slots",
+    "8. Hazards",
+    "9. Hooks needed"
+   ],
+   "java": [
+    "ContainerComputerSensor#ContainerComputerSensor",
+    "SlotComputerSensor#a"
+   ],
+   "after": [
+    "block_entities-state",
+    "blocks-scaffold",
+    "other-network-hooks",
+    "blocks-tests-blocks-a",
+    "blocks-tests-blocks-b"
+   ],
+   "description": "The block entity on the mod_api container: two one-card slots at (36, 186) and (10, 186), the hotbar at (48, 220), no main inventory, no shift-click; slot rules on the screen, on hoppers and on `/item` alike. A changed slot (also by a hopper or a command) updates state, network and the block's `channel` and `module` states. Leaves the network when unloaded or removed, joins again on load. The menu closes when the block is gone or 8 blocks away. Placing, right-clicking with a card and drops are the blocks part's tickets; channel membership needs the network ticket of the `other` part. Done: these scenarios of the sensor's contract pass: both slot scenarios, the shift-click one and the hopper one."
+  },
+  {
+   "key": "block_entities-controller-hooks",
+   "title": "Sensor controller block entity: container, buttons, owner",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 160,
+   "covers": [
+    "sensor_controller",
+    "packets"
+   ],
+   "files": [
+    "mods/ccsensors/hooks/src/controller.rs",
+    "mods/ccsensors/hooks/src/lib.rs"
+   ],
+   "spec": [
+    "2.3.1 Controller state, slot and channel",
+    "2.13.1 What the port must send"
+   ],
+   "java": [
+    "ContainerSensorController#ContainerSensorController",
+    "SlotComputerTransmitter#a",
+    "TileEntitySensorController#encodeTransmitter",
+    "TileEntitySensorController#newChannel",
+    "TileEntitySensorController#onDataPacket"
+   ],
+   "after": [
+    "block_entities-sensor-hooks",
+    "blocks-scaffold",
+    "blocks-tests-blocks-a",
+    "blocks-tests-blocks-b",
+    "other-tests-program-a",
+    "other-tests-program-b"
+   ],
+   "description": "As the sensor's: one slot at (10, 186), blank or encoded transmitter card. New, Encode, Decode and SetOwner as menu buttons handled on the server, each checked against the state that shows the button, SetOwner also against the owner. A card put in the slot by hand changes no channel. Sends channel, owner and sensor names to whoever has the screen open. Channel membership needs the network ticket of the `other` part. Done: the contract's slot, New, Decode, Encode and hopper scenarios pass (the button ones once the screen ticket has drawn them)."
+  },
+  {
+   "key": "block_entities-screen-art",
+   "title": "Pictures of the sensor and controller screens",
+   "role": "asset-smith",
+   "step": 5,
+   "effort_k": 60,
+   "covers": [
+    "block_screens"
+   ],
+   "files": [
+    "mods/ccsensors/content/assets/ccsensors/textures/gui/remote_sensor.png",
+    "mods/ccsensors/content/assets/ccsensors/textures/gui/sensor_controller.png",
+    "mods/ccsensors/asset-map.json"
+   ],
+   "spec": [
+    "2.9.1 Remote sensor screen",
+    "2.9.2 Controller screen"
+   ],
+   "java": [],
+   "after": [
+    "blocks-scaffold"
+   ],
+   "description": "The two 256 x 256 backgrounds: `ccSensors/gui/gui_term256b2.png` (sensor, two card slots) and `gui_term256b1.png` (controller, one). The archive has no licence (Q1), so our own drawing of the same layout: black screen (5, 5) to (250, 180) in a grey frame, the card slots with their small pictures at (10, 186) and (36, 186), the hotbar tray at y 220. The five other pictures in that folder belong to screens that never open. Done: both pictures in place and in the asset map, slot frames on the contract's slot positions."
+  },
+  {
+   "key": "block_entities-sensor-screen",
+   "title": "Remote sensor screen: probes, targets, reading, name box",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 190,
+   "covers": [
+    "block_screens",
+    "remote_sensor",
+    "packets"
+   ],
+   "files": [
+    "mods/ccsensors/hooks/src/sensor_screen.rs",
+    "mods/ccsensors/hooks/src/sensor.rs",
+    "mods/ccsensors/hooks/src/lib.rs"
+   ],
+   "spec": [
+    "2.9.1 Remote sensor screen",
+    "2.13.1 What the port must send"
+   ],
+   "java": [
+    "GuiSensorsBase#d",
+    "GuiSensorsBase#a",
+    "GuiSensorsBase#e"
+   ],
+   "after": [
+    "block_entities-controller-hooks",
+    "block_entities-screen-art",
+    "blocks-scaffold",
+    "other-reading-hooks",
+    "blocks-tests-blocks-a",
+    "blocks-tests-blocks-b",
+    "other-tests-screens-a",
+    "other-tests-screens-b",
+    "other-tests-program-a",
+    "other-tests-program-b"
+   ],
+   "description": "The screen drawn as 2.9.1 says, with its own arrow and page keys, which go to the name box while that has the focus. Every choice is sent to the server, which sets the sensor's probe and target, looks for targets or reads, and sends the result back. Target lists and readings need the reading engine and at least the World and Inventory modules of the `other` part; until they are in, only the help, the name box and the list of probes can be proved. Watch the load guard of section 8: one scan per sensor and probe a tick. Done: the sensor's scenarios for the up and down keys, the reading, the name and the kept probe and name pass."
+  },
+  {
+   "key": "block_entities-controller-screen",
+   "title": "Sensor controller screen: Help, Info, Sensors, four buttons",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "block_screens",
+    "sensor_controller"
+   ],
+   "files": [
+    "mods/ccsensors/hooks/src/controller_screen.rs",
+    "mods/ccsensors/hooks/src/controller.rs",
+    "mods/ccsensors/hooks/src/lib.rs"
+   ],
+   "spec": [
+    "2.9.2 Controller screen"
+   ],
+   "java": [
+    "GUISensorCtrl#updateChannelButton",
+    "GUISensorCtrl#d",
+    "GUISensorCtrl#c"
+   ],
+   "after": [
+    "block_entities-sensor-screen",
+    "blocks-scaffold",
+    "blocks-tests-blocks-a",
+    "blocks-tests-blocks-b",
+    "other-tests-screens-a",
+    "other-tests-screens-b"
+   ],
+   "description": "Shares lines, list and colours with the sensor's screen (one helper in sensor_screen.rs, used from here). Up and Down change the page. The three channel buttons share one place and at most one shows; it changes as soon as the slot or the channel does. Channel numbers with a decimal, as the original. Done: the controller's scenarios for the pages, New, Decode and Encode pass."
+  },
+  {
+   "key": "block_entities-sensornet-screen",
+   "title": "SensorNet screen and its key",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "sensornet_screen"
+   ],
+   "files": [
+    "mods/ccsensors/hooks/src/sensornet_screen.rs",
+    "mods/ccsensors/hooks/src/lib.rs"
+   ],
+   "spec": [
+    "2.11 SensorNet screen and key",
+    "2.13.1 What the port must send"
+   ],
+   "java": [
+    "GUISensorNet#displayUI",
+    "GUISensorNet#a",
+    "GUISensorNet#c"
+   ],
+   "after": [
+    "block_entities-controller-screen",
+    "blocks-scaffold",
+    "other-tests-screens-a",
+    "other-tests-screens-b"
+   ],
+   "description": "Key `;`, 'Open SensorNet' in the controls. The screen has no container: it asks the server for the channel list when it opens and on Refresh, and draws it as 2.11.1 says. Unlike the original, opening it must not change the number of channels (Q3 decides that number). Counts come from the network ticket of the `other` part. Done: the key opens it, it lists a channel with a controller and a sensor as `1 - 1`, and OK, Escape and the inventory key close it."
+  },
+  {
+   "key": "block_entities-controller-peripheral",
+   "title": "WAITS on ComputerCraft asking for rekkit_hooks::peripheral: the controller as a peripheral",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 170,
+   "covers": [
+    "controller_peripheral",
+    "lua_files"
+   ],
+   "files": [
+    "mods/ccsensors/hooks/src/controller_peripheral.rs",
+    "mods/ccsensors/hooks/src/controller.rs",
+    "mods/ccsensors/hooks/src/lib.rs"
+   ],
+   "spec": [
+    "2.3.2 Controller method answers",
+    "2.3.3 Controller on the shared peripheral capability",
+    "9.1 The ComputerCraft peripheral API"
+   ],
+   "java": [
+    "TileEntitySensorController#attach",
+    "TileEntitySensorController#detach"
+   ],
+   "after": [
+    "block_entities-calls",
+    "block_entities-sensornet-screen",
+    "blocks-scaffold",
+    "other-tests-program-a",
+    "other-tests-program-b",
+    "other-lua-programs",
+    "other-lua-small"
+   ],
+   "description": "DO NOT START before mods/computercraft asks a neighbour it does not know for `rekkit_hooks::peripheral::PERIPHERAL` (the lead's work). Register the trait `Peripheral` for the controller's block on all six faces. `kind`: SensorController. `methods`: the 11 names in order. `call`: the calls module, failures as values. `mounts`, read only, one file each: `rom/help/ccSensors`, `rom/apis/sensors`, `rom/apis/sensorsUI`, `rom/apis/sensorsData`, and `ccSensors/` with `console`, `console_OLD`, `dash_bcengine`, `dash_multiEngine`, `dash_reactor`, `getProbes`, `getReading`, `getSensors`, `getTargets`, `test4`; they must be there before the computer loads rom/apis. Our own Lua files come from the `other` part, compiled in with include_str!. `attached`: keep the callers by id and last tick, drop the silent ones; their number is getConnectedComputers and sets the block's `attached` state. Nothing more is asked of the capability: no events, no writable folder. Done: the controller's level 4 scenarios pass with ComputerCraft loaded (the ones that read a card need the modules of the `other` part)."
+  }
+ ]
+}

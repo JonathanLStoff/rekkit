@@ -1,0 +1,322 @@
+{
+  "id": "air_sigil",
+  "name": "Air Sigil",
+  "java": "SigilAir extends EnergyItems (SigilAir.java:18-114)",
+  "sprite": "textures/items/AirSigil.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Right-click launches the player along the look direction at 1.7 (+0.35 per Boost level) and zeroes fall distance, then syphons LP; the launch happens before the syphon (SigilAir.java:53-72).",
+  "attributes": [
+    "L2: sprite AirSigil",
+    "L2: right-click on a use syphons LP",
+    "L3: right-click launches the player along the look direction",
+    "L3: syphons LP per use",
+    "L3: an empty network costs the holder a hundredth of the cost in health instead, and the launch still happens"
+  ],
+  "notes": "The velocity is set before the LP is taken, so a use on an empty network still launches and costs health. Cost sigilAirCost, default 50; a creative holder pays nothing. The fizz sound plays on each launch; a sneaking use only binds. No cooldown.",
+  "scenarios": [
+    {
+      "name": "air sigil syphons LP on a use [air_sigil]",
+      "for": [
+        "air_sigil"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click on a use syphons LP"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "give": "blood_magic:air_sigil"
+        },
+        {
+          "hold": "blood_magic:air_sigil"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "hold": "blood_magic:air_sigil"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a > 0"
+        }
+      ],
+      "notes": "Proves the LP syphon on a use. Launch movement and the unusable flag are not covered by this scenario."
+    },
+    {
+      "name": "air sigil use drains LP from the network it is bound to [air_sigil]",
+      "for": [
+        "air_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "syphons LP per use"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "give": "blood_magic:air_sigil"
+        },
+        {
+          "hold": "blood_magic:air_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a > 0"
+        }
+      ],
+      "notes": "Per-use cost (sigilAirCost is not read, so only a drop is asserted). Binds first, as the owner must be set before the syphon."
+    },
+    {
+      "name": "air sigil icon is drawn in the held slot [air_sigil]",
+      "for": [
+        "air_sigil"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite AirSigil"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:air_sigil",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:air_sigil"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "air sigil use launches the player along the look direction [air_sigil]",
+      "for": [
+        "air_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click launches the player along the look direction"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "give": "blood_magic:air_sigil",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:air_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data get entity @s Pos[2]",
+          "save": {
+            "name": "z0",
+            "regex": "(-?\\d+\\.?\\d*)[bdfsL]?\\s*$"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "data get entity @s Pos[2]",
+          "save": {
+            "name": "z1",
+            "regex": "(-?\\d+\\.?\\d*)[bdfsL]?\\s*$"
+          }
+        },
+        {
+          "expect_value": "$z1 > $z0 + 0.5"
+        }
+      ],
+      "notes": "Yaw 0 faces +z, so the launch moves Pos[2] up. Reads the player's position only; the velocity is not read."
+    },
+    {
+      "name": "air sigil on an empty network still launches and costs health [air_sigil]",
+      "for": [
+        "air_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "an empty network costs the holder a hundredth of the cost in health instead, and the launch still happens"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_magic:air_sigil",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:air_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set @s 0"
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "command": "data get entity @s Pos[2]",
+          "save": {
+            "name": "za",
+            "regex": "(-?\\d+\\.?\\d*)[bdfsL]?\\s*$"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "data get entity @s Pos[2]",
+          "save": {
+            "name": "z0",
+            "regex": "(-?\\d+\\.?\\d*)[bdfsL]?\\s*$"
+          }
+        },
+        {
+          "expect_value": "$z0 > $za + 0.5"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "data get entity @s Pos[2]",
+          "save": {
+            "name": "z1",
+            "regex": "(-?\\d+\\.?\\d*)[bdfsL]?\\s*$"
+          }
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$z1 > $z0 + 0.5"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "EnergyItems.syphonBatteries returns true for a short network (cost / 100 health instead), so SigilAir never sets its unusable flag."
+    }
+  ]
+}

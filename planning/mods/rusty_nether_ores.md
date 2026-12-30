@@ -25,7 +25,7 @@ Class names without a version are 2.3.2B1's (`assets/decompiled/NetherOres-[1.7.
 | Furnace | 1 normal ore (coal 1, diamond 1, lapis 8, redstone 6) | 2 normal ore | 2.3.2B1 |
 | Macerator | coal, diamond 2; gold, iron dust 4; lapis 8; redstone 6; copper, tin ore 2 | see section 5 | 2.3.2B1 |
 | Ore veins | own counts and heights | section 2.6 | 2.3.2B1 |
-| Quartz override, hellfish, creative tab, Thermal Expansion and AE recipes | no | yes | 2.3.2B1 |
+| Quartz override, hellfish, creative tab, Thermal Rustpansion and AE recipes | no | yes | 2.3.2B1 |
 
 Nothing exists only in 1.2.1. Its fuse sound packet (`mod_NetherOres#onPacketData`) is only how it played the sound: not ported.
 
@@ -170,8 +170,8 @@ Hellfish: 9 veins of 12 `hellfish_netherrack` per chunk, y 1 to 126, after the o
 No crafting recipes. All are made at start-up from the ore dictionary (`NetherOresCore#postInit`, `registerOreDict*`; `Ores#registerSmelting`, `#registerPulverizing`). An ore whose material no installed mod has gets no recipe.
 
 - **Furnace**: 1 nether ore gives 2 of the normal ore, 1.0 experience. With no normal ore, 2 of `<prefix><Name>` (steel: 2 steel ingots).
-- **Induction smelter** (`thermal_expansion:induction_smelter`), n = 2: ore + sand gives n, 10% rich slag, 3200 RF; ore + rich slag gives 3, slag 100%, 7200 RF.
-- **Pulverizer** (`thermal_expansion:pulverizer`): the Grind count of the Grind item, 15% netherrack, 3200 RF.
+- **Induction smelter** (`thermal_rustpansion:induction_smelter`), n = 2: ore + sand gives n, 10% rich slag, 3200 RF; ore + rich slag gives 3, slag 100%, 7200 RF.
+- **Pulverizer** (`thermal_rustpansion:pulverizer`): the Grind count of the Grind item, 15% netherrack, 3200 RF.
 - **Macerator** (`inrustrialcraft_2:macerator`): the same item and count.
 - **Grindstone** (`applied_energistics` grinder): the same item and count, twice the turns of the normal ore's recipe, or 16.
 
@@ -186,30 +186,30 @@ The Drop columns are for mining without Silk Touch (section 2.3); names such as 
 | Lapis | minecraft:lapis_ore | 2 | `dustLapis`, else `gemLapis` | 24 | gemLapis | 1 to 16 | 2 |
 | Redstone | minecraft:redstone_ore | 2 | `dustRedstone`, else `dustRedstone` | 21 | dustRedstone | 1 to 6 | 2 |
 | Copper | minecraft:copper_ore | 2 | `dustCopper`, else `crystallineCopper` | 4 | itself | 1 | - |
-| Tin | thermal_expansion:tin_ore, inrustrialcraft_2:tin_ore, rustpower_2:ore_tin | 2 | `dustTin`, else `crystallineTin` | 4 | itself | 1 | - |
+| Tin | thermal_rustpansion:tin_ore, inrustrialcraft_2:tin_ore, rustpower_2:ore_tin | 2 | `dustTin`, else `crystallineTin` | 4 | itself | 1 | - |
 | Emerald | minecraft:emerald_ore | 2 | `dustEmerald`, else `gemEmerald` | 5 | gemEmerald | 1 to 2 | 3 |
-| Silver | thermal_expansion:silver_ore, rustpower_2:ore_silver | 2 | `dustSilver`, else `crystallineSilver` | 4 | itself | 1 | - |
-| Lead | thermal_expansion:lead_ore | 2 | `dustLead`, else `crystallineLead` | 4 | itself | 1 | - |
+| Silver | thermal_rustpansion:silver_ore, rustpower_2:ore_silver | 2 | `dustSilver`, else `crystallineSilver` | 4 | itself | 1 | - |
+| Lead | thermal_rustpansion:lead_ore | 2 | `dustLead`, else `crystallineLead` | 4 | itself | 1 | - |
 | Uranium | inrustrialcraft_2:uranium_ore | 2 | `dustUranium`, else `crushedUranium` | 4 | ingotUranium | 1 | - |
 | Nikolite | rustpower_2:ore_nikolite | 2 | `dustNikolite`, else `dustNikolite` | 21 | dustNikolite | 1 to 7 | 2 |
 | Ruby | rustpower_2:ore_ruby | 2 | `dustRuby`, else `gemRuby` | 5 | gemRuby | 1 to 2 | 3 |
 | Peridot | rustpower_2:ore_green_sapphire (Q5) | 2 | `dustPeridot`, else `gemPeridot` | 5 | gemPeridot | 1 to 2 | 3 |
 | Sapphire | rustpower_2:ore_sapphire | 2 | `dustSapphire`, else `gemSapphire` | 5 | gemSapphire | 1 to 2 | 3 |
-| Platinum | thermal_expansion:platinum_ore | 2 | `dustPlatinum`, else `crystallinePlatinum` | 4 | itself | 1 | - |
-| Nickel | thermal_expansion:nickel_ore | 2 | `dustNickel`, else `crystallineNickel` | 4 | itself | 1 | - |
+| Platinum | thermal_rustpansion:platinum_ore | 2 | `dustPlatinum`, else `crystallinePlatinum` | 4 | itself | 1 | - |
+| Nickel | thermal_rustpansion:nickel_ore | 2 | `dustNickel`, else `crystallineNickel` | 4 | itself | 1 | - |
 | Steel | railcraft:steel_ingot (no ore exists) | 2 | `dustSteel`, else `crystallineSteel` | 4 | itself | 1 | - |
 | Iridium | inrustrialcraft_2:iridium_ore (Q5) | 2 | `dustIridium`, else `dropIridium` | 4 | ingotIridium | 1 | - |
 | Osmium | none: no ported mod has it | 2 | `dustOsmium`, else `crystallineOsmium` | 4 | itself | 1 | - |
-| Sulfur | railcraft:sulfur_ore, thermal_expansion:sulfur_dust | 2 | `dustSulfur`, else `crystalSulfur` | 24 | dustSulfur | 1 to 8 | 1 |
+| Sulfur | railcraft:sulfur_ore, thermal_rustpansion:sulfur_dust | 2 | `dustSulfur`, else `crystalSulfur` | 24 | dustSulfur | 1 to 8 | 1 |
 | Titanium | none: no ported mod has it | 2 | `dustTitanium`, else `crystallineTitanium` | 4 | itself | 1 | - |
-| Mithril | thermal_expansion:mithril_ore | 2 | `dustMithril`, else `crystallineMithril` | 4 | itself | 1 | - |
+| Mithril | thermal_rustpansion:mithril_ore | 2 | `dustMithril`, else `crystallineMithril` | 4 | itself | 1 | - |
 | Adamantium | none: no ported mod has it | 2 | `dustAdamantium`, else `crystallineAdamantium` | 4 | itself | 1 | - |
 | Rutile | none: no ported mod has it | 2 | `dustRutile`, else `crystallineRutile` | 4 | itself | 1 | - |
 | Tungsten | rustpower_2:ore_tungsten | 2 | `dustTungsten`, else `crystallineTungsten` | 4 | itself | 1 | - |
 | Amber | none: no ported mod has it | 2 | `dustAmber`, else `gemAmber` | 5 | gemAmber | 1 to 2 | 2 |
 | Tennantite | none: no ported mod has it | 2 | `dustTennantite`, else `crystallineTennantite` | 4 | itself | 1 | - |
 | Salt | none: no ported mod has it | 2 | `dustSalt`, else `foodSalt` | 12 | foodSalt | 1 to 4 | 1 |
-| Saltpeter | railcraft:saltpeter_ore, thermal_expansion:niter_dust | 2 | `dustSaltpeter`, else `crystalSaltpeter` | 10 | dustSaltpeter | 1 to 3 | 1 |
+| Saltpeter | railcraft:saltpeter_ore, thermal_rustpansion:niter_dust | 2 | `dustSaltpeter`, else `crystalSaltpeter` | 10 | dustSaltpeter | 1 to 3 | 1 |
 | Magnesium | none: no ported mod has it | 2 | `dustMagnesium`, else `crushedMagnesium` | 8 | ingotMagnesium | 1 | - |
 
 Where several mods have the ore, the first installed in the order given (the original took the first registered). Every recipe that names another mod's item loads only with that mod.
@@ -317,8 +317,8 @@ What happens, by how the ore goes (`BlockNetherOres#removedByPlayer`, `#func_149
 | Ruby | `rustpower_2:ruby` | 2 | 3 |
 | Peridot | `rustpower_2:green_sapphire` | 2 | 3 |
 | Sapphire | `rustpower_2:sapphire` | 2 | 3 |
-| Sulfur | `railcraft:sulfur`, `thermal_expansion:sulfur_dust` | 8 | 1 |
-| Saltpeter | `railcraft:saltpeter`, `thermal_expansion:niter_dust` | 3 | 1 |
+| Sulfur | `railcraft:sulfur`, `thermal_rustpansion:sulfur_dust` | 8 | 1 |
+| Saltpeter | `railcraft:saltpeter`, `thermal_rustpansion:niter_dust` | 3 | 1 |
 | Uranium | `inrustrialcraft_2:refined_uranium` (its `ingotUranium`) | 1 | - |
 | Iridium, Magnesium (ingots), Amber, Salt | no ported mod has it: the ore block | 1, 1, 2, 4 | -, -, 2, 1 |
 
@@ -407,12 +407,12 @@ An ore generates only if its material is installed (Q7). In the port that is one
 | Ores | Generate with |
 |---|---|
 | Coal, Diamond, Gold, Iron, Lapis, Redstone, Copper, Emerald | always |
-| Tin, Silver | thermal_expansion, inrustrialcraft_2 or rustpower_2 |
-| Lead, Platinum, Nickel, Mithril | thermal_expansion |
+| Tin, Silver | thermal_rustpansion, inrustrialcraft_2 or rustpower_2 |
+| Lead, Platinum, Nickel, Mithril | thermal_rustpansion |
 | Uranium, Iridium | inrustrialcraft_2 |
 | Nikolite, Ruby, Peridot, Sapphire, Tungsten | rustpower_2 |
 | Steel | railcraft |
-| Sulfur, Saltpeter | railcraft or thermal_expansion |
+| Sulfur, Saltpeter | railcraft or thermal_rustpansion |
 | Osmium, Titanium, Adamantium, Rutile, Amber, Tennantite, Salt, Magnesium | never: no ported mod has the material |
 
 ### Vein shape
@@ -487,8 +487,8 @@ Block and entity part hooks (`exp_drop`, `on_destroyed_by_player`, `on_block_exp
 ### Furnace recipe files
 `Ores#registerSmelting`. Data only (Q2): `data/rusty_nether_ores/recipe/<ore>_from_smelting_<mod>.json`, `minecraft:smelting`, ingredient `rusty_nether_ores:nether_<ore>_ore`, result count 2, experience 1.0, cookingtime 200. No blasting recipe: the original has none.
 - **Always** (8 files, no condition): coal, diamond, gold, iron, lapis, redstone, copper, emerald to `minecraft:<name>_ore`.
-- **One mod** (condition `neoforge:mod_loaded` of the result's mod): lead, platinum, nickel, mithril to `thermal_expansion:<name>_ore`; uranium, iridium to `inrustrialcraft_2:<name>_ore`; nikolite, ruby, sapphire, tungsten to `rustpower_2:ore_<name>`; peridot to `rustpower_2:ore_green_sapphire`; steel to `railcraft:steel_ingot`.
-- **First installed in this order**: tin: `thermal_expansion:tin_ore`, `inrustrialcraft_2:tin_ore`, `rustpower_2:ore_tin`; silver: `thermal_expansion:silver_ore`, `rustpower_2:ore_silver`; sulfur: `railcraft:sulfur_ore`, `thermal_expansion:sulfur_dust`; saltpeter: `railcraft:saltpeter_ore`, `thermal_expansion:niter_dust` (its `dustSaltpeter`). One file each; a later one also has `{"type": "neoforge:not", "value": {"type": "neoforge:mod_loaded", "modid": "<earlier>"}}` for every earlier mod, so exactly one loads. The two dusts are the original's fallback when no mod has the ore (`<prefix><Name>`).
+- **One mod** (condition `neoforge:mod_loaded` of the result's mod): lead, platinum, nickel, mithril to `thermal_rustpansion:<name>_ore`; uranium, iridium to `inrustrialcraft_2:<name>_ore`; nikolite, ruby, sapphire, tungsten to `rustpower_2:ore_<name>`; peridot to `rustpower_2:ore_green_sapphire`; steel to `railcraft:steel_ingot`.
+- **First installed in this order**: tin: `thermal_rustpansion:tin_ore`, `inrustrialcraft_2:tin_ore`, `rustpower_2:ore_tin`; silver: `thermal_rustpansion:silver_ore`, `rustpower_2:ore_silver`; sulfur: `railcraft:sulfur_ore`, `thermal_rustpansion:sulfur_dust`; saltpeter: `railcraft:saltpeter_ore`, `thermal_rustpansion:niter_dust` (its `dustSaltpeter`). One file each; a later one also has `{"type": "neoforge:not", "value": {"type": "neoforge:mod_loaded", "modid": "<earlier>"}}` for every earlier mod, so exactly one loads. The two dusts are the original's fallback when no mod has the ore (`<prefix><Name>`).
 - **No file**: osmium, titanium, adamantium, rutile, amber, tennantite, salt, magnesium.
 
 29 files. Conditions: `horizon/docs/modding/src/how-to/items/conditional-data.md`.

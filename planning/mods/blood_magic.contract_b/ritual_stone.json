@@ -1,0 +1,332 @@
+{
+  "id": "ritual_stone",
+  "name": "Ritual Stone",
+  "java": "RitualStone meta 0-6 (registry ritualStone)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/RitualStone.png"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": "Java RitualStone.java:56-79. Scribe needs damage < max (10) or max 0; each non-creative use adds 1 damage and sets meta = tool type. No LP is charged (no syphon in this method). Per-meta sprites: WaterRitualStone, FireRitualStone, EarthRitualStone, AirRitualStone, DuskRitualStone, LightRitualStone (meta 0-6 in that order with RitualStone). Sprite faces are icon names: png paths not read.",
+  "scenarios": [
+    {
+      "name": "scribe sets the rune type and costs one tool use",
+      "level": 1,
+      "covers": [
+        "L1: a Scribe Tool (ScribeTool) right-click sets its rune type (meta = tool type) and costs one tool use, unless creative"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_magic:elemental_inscription_tool_water",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:elemental_inscription_tool_water"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_magic:ritual_stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_magic:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_magic:ritual_stone\\[meta=1\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 1"
+        }
+      ],
+      "for": [
+        "blood_magic:ritual_stone",
+        "blood_magic:elemental_inscription_tool_water"
+      ]
+    },
+    {
+      "name": "scribe in creative sets the rune type and costs no tool use",
+      "level": 1,
+      "covers": [
+        "L1: a Scribe Tool (ScribeTool) right-click sets its rune type (meta = tool type) and costs one tool use, unless creative"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "blood_magic:elemental_inscription_tool_water",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:elemental_inscription_tool_water"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_magic:ritual_stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_magic:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_magic:ritual_stone\\[meta=1\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 0"
+        }
+      ],
+      "for": [
+        "blood_magic:ritual_stone",
+        "blood_magic:elemental_inscription_tool_water"
+      ]
+    },
+    {
+      "name": "a layout with one wrong-type stone does not start the ritual",
+      "level": 4,
+      "covers": [
+        "L4: isRuneType is true when meta equals the rune type"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "S S",
+                " M ",
+                "S W"
+              ]
+            ],
+            "key": {
+              "S": "blood_magic:ritual_stone[meta=1]",
+              "W": "blood_magic:ritual_stone[meta=2]",
+              "M": "blood_magic:master_ritual_stone"
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_magic:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "Active:\\s*0b"
+          ]
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ],
+      "for": [
+        "blood_magic:ritual_stone",
+        "blood_magic:master_ritual_stone",
+        "weak_activation_crystal"
+      ]
+    },
+    {
+      "name": "a layout of matching stones starts the ritual",
+      "level": 4,
+      "covers": [
+        "L4: isRuneType is true when meta equals the rune type"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "S S",
+                " M ",
+                "S S"
+              ]
+            ],
+            "key": {
+              "S": "blood_magic:ritual_stone[meta=1]",
+              "W": "blood_magic:ritual_stone[meta=2]",
+              "M": "blood_magic:master_ritual_stone"
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_magic:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "Active:\\s*1b"
+          ]
+        },
+        {
+          "expect_value": "$before - $after >= 500"
+        },
+        {
+          "expect_value": "$before - $after < 600"
+        }
+      ],
+      "for": [
+        "blood_magic:ritual_stone",
+        "blood_magic:master_ritual_stone",
+        "weak_activation_crystal"
+      ]
+    }
+  ],
+  "attributes": [
+    "L1: a Scribe Tool (ScribeTool) right-click sets its rune type (meta = tool type) and costs one tool use, unless creative",
+    "L2: seven sprites by meta",
+    "L4: isRuneType is true when meta equals the rune type"
+  ],
+  "metas": {
+    "blank": "textures/blocks/RitualStone.png",
+    "water": "textures/blocks/WaterRitualStone.png",
+    "fire": "textures/blocks/FireRitualStone.png",
+    "earth": "textures/blocks/EarthRitualStone.png",
+    "air": "textures/blocks/AirRitualStone.png",
+    "dusk": "textures/blocks/DuskRitualStone.png",
+    "dawn": "textures/blocks/LightRitualStone.png"
+  }
+}

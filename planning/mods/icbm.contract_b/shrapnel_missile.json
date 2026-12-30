@@ -1,0 +1,65 @@
+{
+  "id": "shrapnel_missile",
+  "name": "Shrapnel missile",
+  "java": "icbm/zhapin/daodan/ItDaoDan.java (meta 1)",
+  "sprite": "icbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click with the hand-held rocket launcher: launches a shrapnel missile",
+  "attributes": [
+    "L1: item shrapnel_missile meta 1 (ItemID4 3903), base texture 32",
+    "L2: right click launches a missile of kind shrapnel (missile slice)",
+    "L4: shapeless missile_module + shrapnel_explosives (rcp-shrapnel-missile)",
+    "L1: item stack 1, meta 1 = kind id, icon index 32 on items.png, creative tab ICBM",
+    "L1: drawn as the shrapnel model with /icbm/textures/MissileShrapnel.png (RItDaoDan)",
+    "L2: fired by the hand-held rocket launcher (meta 1 is under 13)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind shrapnel",
+    "L5: the kind is the meta, saved with the item stack",
+    "L7: a banned spot (missile flag or ban_shrapnel) drops it back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "shrapnel_missile: a charged launcher fires it",
+      "for": [
+        "shrapnel_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: fired by the hand-held rocket launcher (meta 1 is under 13)"
+      ],
+      "steps": [
+        {
+          "give": "icbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "icbm:shrapnel_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==1"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "icbm:shrapnel_missile",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

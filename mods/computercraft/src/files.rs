@@ -1,6 +1,7 @@
 //! A computer's files (`FileSystem`, `FileMount`): real folders of the world joined to one tree, and the read-only
 //! `rom`. Programs are untrusted: every path is cleaned, so no name leads out of a mounted folder.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -18,7 +19,7 @@ fn fail<T>(message: &str) -> Res<T> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Source {
     /// Path from the top of the mount, and contents.
-    Fixed(&'static [(&'static str, &'static [u8])]),
+    Fixed(Vec<(Cow<'static, str>, Cow<'static, [u8]>)>),
     /// A folder, and the bytes it may hold.
     Folder(PathBuf, u64),
 }

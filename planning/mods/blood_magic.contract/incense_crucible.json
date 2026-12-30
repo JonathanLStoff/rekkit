@@ -1,0 +1,1804 @@
+{
+  "id": "incense_crucible",
+  "name": "Incense Crucible",
+  "java": "BlockCrucible (registry \"blockCrucible\"); TECrucible; bounds [5,0,5,11,10,11], not opaque",
+  "shape": [
+    5,
+    0,
+    5,
+    11,
+    10,
+    11
+  ],
+  "facing": "none",
+  "faces": {
+    "top": "textures/blocks/Crucible_Top.png",
+    "side": "textures/blocks/Crucible_Side.png",
+    "bottom": "textures/blocks/Crucible_Bottom.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: right-click with an incense item (IIncense) puts one in the slot; no GUI",
+    "L2: emits client particles on random tick (spawnClientParticle)",
+    "L4: redstone output from the TE",
+    "L5: drops its item when broken",
+    "L3: takes one incense item into slot 0 and burns it for its duration, one per use",
+    "L3: raises each player within radius 5 by min(tickRate, max - value) while value is at least min and below max",
+    "L4: state is 2 while incense is flowing and 1 when all players are at max (redstone output not read)",
+    "L3: the five metas raise a player only inside their level ranges (woodash caps at 200; byrrus under 200 raises nothing)",
+    "L3: self_sacrifice_incense: incense above 0 lets a flagged sacrificial knife take self-sacrifice; the LP scales by 1 + incense x 0.001",
+    "L3: slot 0 takes incense only; hoppers put it in and draw it out on every side",
+    "L3: the burn loses one tick for each player it raises and stands still while it raises nobody"
+  ],
+  "notes": "BlockCrucible.java: hardness 2, setResistance 1.5, anvil material, default stone step sound. A plain click takes one incense into an empty slot; any other plain click is used up and does nothing; nothing can be taken out by hand. TECrucible.java 40-101: an incense is lit even with no player near; players are looked for in the box of 5.5 around the block's centre; each gain is min(rate, max - value) and costs a tick of the 1000. State 2 while someone gains, 1 when nobody can, 0 with nobody there or nothing lit. Comparator (212-213): 15 at state 2, else 0. Particles: two display ticks in three, dark grey at 0, white at 1, the incense's colour and a flame at 2; 1.7.10's red dust reads red 0 as full red, so livens burns magenta and viridis yellow. The stored incense is BM:CurrentIncense in the player's data; nothing makes it decay, a death or a knife's sacrifice clears it.",
+  "scenarios": [
+    {
+      "name": "crucible takes an incense item and no GUI opens",
+      "level": 3,
+      "covers": [
+        "right-click with an incense item (IIncense) puts one in the slot; no GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_magic:wood_ash",
+          "count": 2
+        },
+        {
+          "use": "blood_magic:wood_ash",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:wood_ash"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_magic:wood_ash",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:wood_ash",
+            "==1"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Ticks"
+          ],
+          "save": "burn"
+        },
+        {
+          "expect_value": "$burn > 0"
+        }
+      ]
+    },
+    {
+      "name": "crucible uses one tick a gain and keeps the rest while everyone is full",
+      "level": 3,
+      "covers": [
+        "takes one incense item into slot 0 and burns it for its duration, one per use",
+        "the burn loses one tick for each player it raises and stands still while it raises nobody"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "t0"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "t1"
+        },
+        {
+          "expect_value": "abs($t0 - 800) <= 1"
+        },
+        {
+          "expect_value": "$t1 == $t0"
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            3,
+            "blood_magic:wood_ash",
+            "==1"
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "Starts with a knife's sacrifice at an altar, which spends any incense an earlier scenario left. 200 gains of 1 leave 800 ticks; at the cap the burn stands still and the second ash stays in the slot.",
+      "for": [
+        "incense_crucible"
+      ]
+    },
+    {
+      "name": "crucible drops its incense when broken",
+      "level": 5,
+      "covers": [
+        "drops its item when broken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:wood_ash",
+            2
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:wood_ash",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "blood_magic:incense_crucible",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "blood_magic:wood_ash",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crucible raises a player 5 blocks away and not one 6 blocks away [incense_crucible]",
+      "level": 3,
+      "area": [
+        12,
+        6
+      ],
+      "covers": [
+        "raises each player within radius 5 by min(tickRate, max - value) while value is at least min and below max"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Ticks"
+          ],
+          "save": "far"
+        },
+        {
+          "tp": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Ticks"
+          ],
+          "save": "near"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$far == 1000"
+        },
+        {
+          "expect_value": "$near < 1000"
+        },
+        {
+          "expect_value": "$inc >= 30"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "Starts with a knife's sacrifice at an altar, which spends any incense an earlier scenario left. The box reaches 5.5 from the crucible's centre and a player is 0.6 wide: 5 blocks away is inside, 6 (its edge at 5.7) is not.",
+      "for": [
+        "incense_crucible"
+      ]
+    },
+    {
+      "name": "crucible does not raise a player 14 blocks away [incense_crucible]",
+      "level": 3,
+      "covers": [
+        "raises each player within radius 5 by min(tickRate, max - value) while value is at least min and below max"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            14,
+            0,
+            14,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            14,
+            0,
+            14,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s NeoForgeData.\"BM:CurrentIncense\""
+          ],
+          "expect": "Found no elements|data: 0(\\.0+)?f"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "Starts with a knife's sacrifice at an altar, which spends any incense an earlier scenario left. Out of radius 5 nothing is added to the player.",
+      "area": [
+        18,
+        18
+      ]
+    },
+    {
+      "name": "crucible comparator reads 15 while incense raises a player, 0 once he leaves or is full [incense_crucible]",
+      "level": 4,
+      "area": [
+        18,
+        6
+      ],
+      "covers": [
+        "state is 2 while incense is flowing and 1 when all players are at max (redstone output not read)",
+        "redstone output from the TE"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:comparator[facing=west]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=false"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=true"
+          ]
+        },
+        {
+          "tp": [
+            14,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=false"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=true"
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=false"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "State"
+          ],
+          "save": "state"
+        },
+        {
+          "expect_value": "$state == 1"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "Starts with a knife's sacrifice at an altar, which spends any incense an earlier scenario left. 15 at state 2, else 0; a comparator behind it is powered only while the output is above 0.",
+      "for": [
+        "incense_crucible"
+      ]
+    },
+    {
+      "name": "crucible takes one woodash incense into slot 0 [incense_crucible]",
+      "level": 3,
+      "covers": [
+        "takes one incense item into slot 0 and burns it for its duration, one per use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "give": "blood_magic:wood_ash",
+          "count": 2
+        },
+        {
+          "use": "blood_magic:wood_ash",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_magic:wood_ash",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:wood_ash",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "knife gives 120 LP per HP at the 200 incense of a woodash crucible [incense_crucible]",
+      "for": [
+        "incense_crucible"
+      ],
+      "level": 3,
+      "covers": [
+        "self_sacrifice_incense: incense above 0 lets a flagged sacrificial knife take self-sacrifice; the LP scales by 1 + incense x 0.001"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 200"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 800) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "state": "health",
+          "save": "hp0"
+        },
+        {
+          "expect_value": "$hp0 > 2"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "hp1"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "i1"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$hp1 == 2"
+        },
+        {
+          "expect_value": "$i1 == 0"
+        },
+        {
+          "expect_value": "abs(($l1+$o1)-($l0+$o0)-($hp0-2)*120) <= 1"
+        },
+        {
+          "expect_effect": "(?i)soul.?fray"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "Starts with a knife's sacrifice at an altar, which spends any incense an earlier scenario left. LP = (health - max/10) x 100 x (1 + incense x 0.001). Each kind's burn is read on the way: the ticks left of its 1000 give its rate."
+    },
+    {
+      "name": "the five incenses climb in turn to 200, 600, 1200, 2000 and 3000, each at its own rate [incense_crucible]",
+      "level": 3,
+      "covers": [
+        "the five metas raise a player only inside their level ranges (woodash caps at 200; byrrus under 200 raises nothing)"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "give": "blood_magic:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 200"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 800) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:byrrus",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 600"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 733) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:livens",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 1200"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 800) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:viridis",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 2000"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 800) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_magic:purpura",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "inc"
+        },
+        {
+          "expect_value": "$inc == 3000"
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "Ticks"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($left - 800) <= 1"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "notes": "Starts with a knife's sacrifice at an altar, which spends any incense an earlier scenario left. Ticks used of 1000: 200 at 1.0, 400/1.5, 600/3, 800/4, 1000/5.",
+      "for": [
+        "incense_crucible"
+      ]
+    },
+    {
+      "name": "burning crucible gives off dust and flame: two photos of it differ, two of stone do not [incense_crucible]",
+      "level": 2,
+      "covers": [
+        "emits client particles on random tick (spawnClientParticle)"
+      ],
+      "notes": "Two photos of the same scene 20 ticks apart: with stone in the place nothing changes; with the block the grains of its random display tick move.",
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-6 ~ ~3 ~6 ~5 ~3 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 15"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "crucible_still"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "crucible_still2",
+            "diff_from": "crucible_still",
+            "region": [
+              0.42,
+              0.2,
+              0.58,
+              0.42
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "blood_magic:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "crucible_moving"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "crucible_moving2",
+            "diff_from": "crucible_moving",
+            "region": [
+              0.42,
+              0.2,
+              0.58,
+              0.42
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "hoppers put only incense into the crucible and draw it out [incense_crucible]",
+      "for": [
+        "incense_crucible"
+      ],
+      "level": 3,
+      "covers": [
+        "slot 0 takes incense only; hoppers put it in and draw it out on every side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "blood_magic:incense_crucible"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            2,
+            0,
+            "minecraft:iron_ingot",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            2,
+            0,
+            "blood_magic:wood_ash",
+            3
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "blood_magic:wood_ash",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_magic:wood_ash",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "The iron never leaves the upper hopper. Of three ashes one is lit; the lower hopper draws at least one more out."
+    }
+  ]
+}

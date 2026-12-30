@@ -1,0 +1,290 @@
+{
+  "id": "railgun_bullet",
+  "name": "Railgun Bullet",
+  "java": "icbm/sentry/turret/ItemAmmo.java meta 2",
+  "sprite": "icbm/sentry/textures/items.png#2",
+  "max_stack": 64,
+  "durability": null,
+  "use": "none: loaded into a turret platform's ammunition slots",
+  "attributes": [
+    "L4: crafted as rcp-railgun-bullet",
+    "L2: the railgun's ammunition when no antimatter bullet is loaded",
+    "L4: crafted as rcp-railgun-bullet"
+  ],
+  "scenarios": [
+    {
+      "name": "railgun_bullet: given as ammunition, the item exists",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "icbm:railgun_bullet",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "icbm:railgun_bullet",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "railgun_bullet: the railgun fires it when no antimatter bullet is loaded",
+      "level": 2,
+      "covers": [
+        "the railgun's ammunition when no antimatter bullet is loaded"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "icbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:3000000.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "give": "icbm:railgun",
+          "count": 1
+        },
+        {
+          "use": "icbm:railgun",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"icbm:railgun_bullet\",count:1,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            3,
+            10,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            2,
+            4,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "icbm:railgun_bullet",
+            "==0"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            3,
+            10,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "railgun_bullet"
+      ],
+      "name": "railgun_bullet: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "crafted as rcp-railgun-bullet"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with icbm:bullet"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with icbm:bullet"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "icbm:railgun_bullet",
+            "==2"
+          ]
+        }
+      ]
+    }
+  ]
+}

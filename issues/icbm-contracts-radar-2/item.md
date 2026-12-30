@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: task
-status: open
+status: done
 priority: normal
 epic: icbm-2-scaffold
 labels:
@@ -12,6 +12,8 @@ labels:
 - step:2
 - ticket
 - needs-split
+closed: 2026-12-29
+closed_by: conductor
 ---
 
 # icbm: Contracts of radar, writer b
@@ -39,3 +41,20 @@ Files: mods/icbm/gen_contracts_radar.py, planning/mods/icbm.contract/defuser.jso
 ### 2026-12-28T13:03:32Z · @conductor
 
 Two agents could not finish this ticket (or one finished nothing): split it into smaller tickets (a spec-writer in split mode), then close this one.
+
+### 2026-12-30T00:30:56Z · @test-smith
+
+[test-smith] done: All 8 radar-group writer-b contracts rewritten from the Java (60 scenarios). Validated with contract_check on a scratch copy: no format, level or placeholder problem; 9 outline attributes have no scenario, reasons in notes. No scenario was played.
+Files: planning/mods/icbm.contract_b/radar_station.json, planning/mods/icbm.contract_b/emp_tower.json, planning/mods/icbm.contract_b/missile_coordinator.json, planning/mods/icbm.contract_b/radar_gun.json, planning/mods/icbm.contract_b/laser_designator.json, planning/mods/icbm.contract_b/remote_detonator.json, planning/mods/icbm.contract_b/defuser.json, planning/mods/icbm.contract_b/tracker.json, planning/mods/icbm.contract_b/gen_radar.py (removed: it would overwrite the files; copy in target/fleet/scratch/icbm-contracts-radar-2/gen_radar_superseded.py)
+JAVA FACTS. Radar (TLeiDaTai:73-81,212-245,262-273,291-301,364-366; GLeiDaTai:35,86,97): 15 J a tick (300 W), no store; 9 filler cells above, cleared with the base; GUI 256x166. EMP tower (TDianCiQi:142-149, BJiQi:111-112, GDianCiQi:59,73): max joules = max(2000000*radius/150, 1000000), radius 10..150, GUI 176x166. Coordinator (BJiQi:45-63,149-151; TYinDaoQi:10-33): 4 horizontal facings set only by a player's placement; no wrench, no energy. Items (ItemElectric:8-91): stack 1, max damage 100, 0 J when given, Java NBT key 'electricity'. Radar gun (ItLeiDaQiang:41-117): 80000 J, 1000 J a scan. Laser designator (ItLeiSheZhiBiao:89-130): 60000 J, 5000 J a strike, 119-tick countdown, launches 40 ticks apart. Remote (ItYaoKong:41-125): 50000 J, 1500 J a use. Defuser (ItJieJa:24-72): 80000 J, 2000 J a use, strictly more than 2000 needed; a missile is charged, not defused. Tracker (ItGenZongQi:30-93): 100000 J, 0.05 J a tick.
+JAVA AGAINST THE OUTLINE. (1) Radar powers the neighbour TOWARD the threat, not away. (2) EMP tower also needs air above and places one filler cell there. (3) Remote: a plain right-click fires the explosive looked at (1500 J); sneaking in air fires the locked one and is billed twice (3000 J, TZhaDan:37-40, ZhaPinPacketGuanLi:45). (4) Tracker under 0.05 J: setTrackingEntity(null) writes nothing, so the old id and needle stay. (5) Radar gun on a tier 1 panel: y is zeroed (TFaSheShiMuo:99-101).
+NOT TESTED. crafted as rcp-radar-station, rcp-emp-tower, rcp-defuser, rcp-tracker, and radar_gun 'input of ...': ingredients are common tags (steel plate, motor, circuits) with no id confirmed; harness stage 6_craft makes every recipe whose ingredients load. tracker 'created item tracks its holder': needs that craft. radar 'screen shows dots...': no reliable way to type in the fields or check dots. laser designator 'hides the holder from radar': only visible in the radar screen. defuser 'region protection': no protection to set up.
+COVERED ONLY IN PART. Radar L3: shows power is drawn from a battery, not the 15 J rate, spin or list. EMP L4 blasts: electrics half only, not missiles. EMP L3: radius clamp not tested.
+ASSUMED. Item charge key is 'joules', as in the sibling files, not the Java's 'electricity'. inrustrialcraft_2:wrench, batbox (energy, facing), advanced_circuit as elite circuit. Lit explosive = minecraft:tnt. Crafting slots 300-309. GUI photo thresholds (20000 pixels) and button positions are guesses from the Java's layout. Platform linked to a panel on its +z side.
+LIKELIEST TO FAIL IN PLAY. Radar alarm/redstone and air-strike scenarios (long chains through the launcher and laser designator; the Java client knows a panel's charge only while its GUI is open); defuser on a loaded missile (needs a clickable hitbox on the missile).
+
+## Resolution
+
+### 2026-12-30T00:30:57Z · @conductor
+
+All 8 radar-group writer-b contracts rewritten from the Java (60 scenarios). Validated with contract_check on a scratch copy: no format, level or placeholder problem; 9 outline attributes have no scen

@@ -1,0 +1,720 @@
+{
+  "id": "dynamo_reactant",
+  "name": "Reactant Dynamo",
+  "java": "BlockDynamo meta 3 (TileDynamoReactant)",
+  "facing": "all",
+  "shape": "full",
+  "faces": {
+    "all": "thermalexpansion/textures/blocks/dynamo/Dynamo_Reactant.png"
+  },
+  "gui": {
+    "slots": [
+      [
+        44,
+        35
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "dynamo_reactant"
+      ],
+      "name": "hand craft: dynamo_reactant, crafted from bronze gears (2)",
+      "level": 2,
+      "covers": [
+        "crafted from bronze gears, bronze ingots and redstone dust"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_rustpansion:power_coil_silver\",count:1},{Slot:3b,id:\"thermal_rustpansion:bronze_gear\",count:1},{Slot:4b,id:\"thermal_rustpansion:bronze_ingot\",count:1},{Slot:5b,id:\"thermal_rustpansion:bronze_gear\",count:1},{Slot:6b,id:\"thermal_rustpansion:bronze_ingot\",count:1},{Slot:7b,id:\"minecraft:redstone\",count:1},{Slot:8b,id:\"thermal_rustpansion:bronze_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:dynamo_reactant",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_reactant"
+      ],
+      "name": "dynamo_reactant pushes its stored RF into the receiver on its facing side (3)",
+      "level": 3,
+      "covers": [
+        "pushes its stored RF into the energy receiver on its facing side"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:sugar\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "thermal_rustpansion:cell_basic"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_reactant"
+      ],
+      "name": "keeps dynamo_reactant's RF (5)",
+      "level": 5,
+      "covers": [
+        "keeps dynamo_reactant's RF when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:sugar\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_reactant"
+      ],
+      "name": "dynamo_reactant burns fuel fluid from its tank: redstone, glowstone (3)",
+      "level": 3,
+      "covers": [
+        "burns fuel fluid from its tank: redstone 600000 RF, glowstone 750000 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:sugar\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:glowstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:sugar\",count:1}]}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 4"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "fuel_rf\\W+29[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "fuel_rf\\W+37[0-4][0-9]{2}\\D"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_reactant"
+      ],
+      "name": "dynamo_reactant burns a reactant item in its slot (3)",
+      "level": 3,
+      "covers": [
+        "burns a reactant item in its slot: sugar 16000 RF, gunpowder 160000 RF, blaze powder 640000 RF, ghast tear 1600000 RF, nether star 6400000 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:sugar\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:gunpowder\",count:1}]}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:blaze_powder\",count:1}]}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:ghast_tear\",count:1}]}"
+          ],
+          "at": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:nether_star\",count:1}]}"
+          ],
+          "at": [
+            8,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 4"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "reactant_rf\\W+15[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "reactant_rf\\W+159[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "reactant_rf\\W+639[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            6,
+            0,
+            0,
+            "reactant_rf\\W+1599[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            8,
+            0,
+            0,
+            "reactant_rf\\W+6399[0-9]{3}\\D"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_reactant"
+      ],
+      "name": "dynamo_reactant keeps its RF in the item it drops when broken (2)",
+      "level": 2,
+      "covers": [
+        "keeps its energy and augments in its item NBT when broken"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:sugar\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "dynamo\\W+\\[[1-9][0-9]*,"
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_reactant"
+      ],
+      "name": "dynamo_reactant: ignores redstone by default (control mode DISABLED); a redst (3)",
+      "level": 3,
+      "covers": [
+        "ignores redstone by default (control mode DISABLED); a redstone-control augment adds a mode"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_reactant{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:sugar\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            32,
+            77
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\W+Disabled"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:augment_general_redstone_control",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:augment_general_redstone_control"
+        },
+        {
+          "use": "thermal_rustpansion:augment_general_redstone_control",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            32,
+            77
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\W+Low"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b == $a"
+        }
+      ]
+    }
+  ]
+}

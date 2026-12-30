@@ -1,0 +1,174 @@
+{
+  "id": "blast",
+  "scenarios": [
+    {
+      "name": "blast: block function: runs the kind's doBaoZha every tick (interval -1 from the base), ends when doBaoZha returns false or endExplosion is set",
+      "for": [
+        "blast"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: runs the kind's doBaoZha every tick (interval -1 from the base), ends when doBaoZha returns false or endExplosion is set"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~40 ~0 ~40 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:red_matter_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            40,
+            0,
+            40,
+            "minecraft:stone"
+          ],
+          "save": "n1"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            40,
+            0,
+            40,
+            "minecraft:stone"
+          ],
+          "save": "n2"
+        },
+        {
+          "command": "icbm lag 64"
+        },
+        {
+          "expect_value": "$n2 < $n1"
+        }
+      ]
+    },
+    {
+      "name": "blast: persistence: kind, metadata, call counter and ticks saved",
+      "for": [
+        "blast"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: kind, metadata, call counter and ticks saved"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~40 ~0 ~40 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:red_matter_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            40,
+            0,
+            40,
+            "minecraft:stone"
+          ],
+          "save": "n1"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            40,
+            0,
+            40,
+            "minecraft:stone"
+          ],
+          "save": "n2"
+        },
+        {
+          "command": "icbm lag 64"
+        },
+        {
+          "expect_value": "$n2 < $n1"
+        }
+      ]
+    }
+  ]
+}

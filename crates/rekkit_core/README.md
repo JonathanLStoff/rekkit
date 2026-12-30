@@ -4,7 +4,7 @@ Shared foundation crate (`rlib`) for Rekkit mods targeting the **[Horizon](file:
 
 ## Modules
 
-- **[`energy`](file:///Users/jonathanstoff/Desktop/scripts/rekkit/crates/rekkit_core/src/lib.rs)**: InrustrialCraft 2 `EU` (voltage tiers `LV`/`MV`/`HV`/`EV`, over-voltage explosion checks, cable loss), BuildRust/Thermal Expansion `MJ` (engine thermal stages, 5% conduit loss), RustPower 2 Blutricity ($V, I, Q$ Ohm's law), Applied Energistics `AE`, and `Power Converters` cross-mod conversion ratios (`1 MJ = 2.5 EU = 5 AE = 10 RF`).
+- **[`energy`](file:///Users/jonathanstoff/Desktop/scripts/rekkit/crates/rekkit_core/src/lib.rs)**: InrustrialCraft 2 `EU` (voltage tiers `LV`/`MV`/`HV`/`EV`, over-voltage explosion checks, cable loss), BuildRust/Thermal Rustpansion `MJ` (engine thermal stages, 5% conduit loss), RustPower 2 Blutricity ($V, I, Q$ Ohm's law), Applied Energistics `AE`, and `Power Converters` cross-mod conversion ratios (`1 MJ = 2.5 EU = 5 AE = 10 RF`).
 - **[`inventory`](file:///Users/jonathanstoff/Desktop/scripts/rekkit/crates/rekkit_core/src/lib.rs)**: `ItemStack`, fixed-size `Inventory`, sided slot insertion/extraction, and redstone comparator fill signal calculation (`0..=15`).
 - **[`fluid`](file:///Users/jonathanstoff/Desktop/scripts/rekkit/crates/rekkit_core/src/lib.rs)**: `FluidStack` and millibucket `FluidTank` with NBT serialization helpers.
 - **[`side`](file:///Users/jonathanstoff/Desktop/scripts/rekkit/crates/rekkit_core/src/lib.rs)**: 6-face `Direction`, 6-bit `ConnectionMask` (`native_update_shape` API 32), and CoFH 6-color `SideMode` / `SideConfig`.

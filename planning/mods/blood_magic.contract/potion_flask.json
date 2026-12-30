@@ -1,0 +1,188 @@
+{
+  "id": "potion_flask",
+  "name": "Potion Flask",
+  "java": "potion.AlchemyFlask",
+  "sprite": "textures/items/PotionFlask.png",
+  "max_stack": 1,
+  "durability": 8,
+  "use": "Holds a list of alchemy potion effects; crafted at the writing table",
+  "attributes": [
+    "L3: holds a list of alchemy potion effects; a binding agent with an ingredient adds the ingredient's effect",
+    "L2: durability 8",
+    "L2: max stack 1"
+  ],
+  "notes": "AlchemyFlask.java:32 sets durability 8 (func_77656_e); :33 max stack 1. UNTESTED [holds a list of alchemy potion effects; crafted with ingredient and catalyst at the writing table]: the writing table's potion and recipe branches need items placed in numbered slots and a read of the output slot; the insert step fills the first free slot only, so the branch is not driven here | UNTESTED [durability 8]: the damage path (use) is past AlchemyFlask.java:40 and not read; a count of 8 uses is not driven",
+  "scenarios": [
+    {
+      "name": "stack holds 1, the one past it starts a second stack [potion_flask]",
+      "for": [
+        "potion_flask"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:potion_flask",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:potion_flask",
+            "==1"
+          ]
+        }
+      ],
+      "notes": "AlchemyFlask.java:33 sets the max stack 1; the inventory reply must show a stack of 1."
+    },
+    {
+      "name": "potion flask drinks and takes one damage [potion_flask]",
+      "for": [
+        "potion_flask"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_magic:potion_flask",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:potion_flask"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 1"
+        }
+      ],
+      "notes": "AlchemyFlask.func_77654_b adds one damage per drink (creative exempt). Max damage 8 (func_77958_k) is not read; the effects drunk are not checked (no effect written in the scenario)."
+    },
+    {
+      "name": "potion_flask: L2: durability 8 [w]",
+      "for": [
+        "potion_flask"
+      ],
+      "level": 2,
+      "covers": [
+        "durability 8"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:potion_flask",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:potion_flask"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "blood_magic:potion_flask"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 8"
+        }
+      ]
+    },
+    {
+      "name": "binding agent adds the ingredient's effect to an empty flask [potion_flask]",
+      "for": [
+        "potion_flask"
+      ],
+      "level": 3,
+      "covers": [
+        "holds a list of alchemy potion effects; a binding agent with an ingredient adds the ingredient's effect"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:apprentice_blood_orb",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:potion_flask",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:sugar",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:standard_binding_agent",
+            1
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:speed"
+          ]
+        }
+      ]
+    }
+  ]
+}

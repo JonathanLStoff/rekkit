@@ -1,0 +1,283 @@
+{
+  "id": "harvest_goddess_sigil",
+  "name": "Harvest Goddess Sigil",
+  "java": "SigilHarvest (isActive toggle, range 3, vertical 1)",
+  "sprite": [
+    "textures/items/HarvestGoddessSigil_deactivated.png",
+    "textures/items/HarvestGoddessSigil_activated.png"
+  ],
+  "max_stack": 1,
+  "durability": null,
+  "use": "Active/passive toggle; harvests blocks in a 7x3x7 area every tick while active; LP cost sigilHarvestCost (default 500).",
+  "attributes": [
+    "L3: harvests a 7x3x7 area while active",
+    "L3: getEnergyForTenSeconds 500"
+  ],
+  "notes": "UNTESTED [getEnergyForTenSeconds 500]: the charge figure feeds the energy bar and the tooltip; no step reads it.",
+  "scenarios": [
+    {
+      "name": "harvest goddess sigil harvests a wheat block at the corner of its 7x3x7 area and takes 500 LP",
+      "for": [
+        "harvest_goddess_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "harvests a 7x3x7 area while active"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            5,
+            3,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            6,
+            3,
+            "minecraft:wheat[age=7]"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            6,
+            0.5
+          ]
+        },
+        {
+          "hold": "blood_magic:harvest_goddess_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 500"
+        }
+      ],
+      "notes": "SigilHarvest.java:98-108 calls HarvestRegistry.harvestBlock over x and z in +-3 and y in +-1 of the player each tick while active; the corner [3,6,3] is inside that box. A harvested wheat drops items into the world, so an item in radius 6 proves the harvest; a sigil that does nothing leaves no item. Activation syphons sigilHarvestCost 500 (SigilHarvest.java:79)."
+    },
+    {
+      "name": "harvest goddess sigil is given and held",
+      "for": [
+        "harvest_goddess_sigil"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:harvest_goddess_sigil",
+          "count": 1
+        },
+        {
+          "hold": "blood_magic:harvest_goddess_sigil"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ],
+      "notes": "A held sigil differs from the empty hand; the sprite pair is a pixel compare by contract-check."
+    },
+    {
+      "name": "harvest goddess sigil draws 500 LP per 200 ticks while active [harvest_goddess_sigil]",
+      "for": [
+        "harvest_goddess_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "getEnergyForTenSeconds 500"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:harvest_goddess_sigil"
+        },
+        {
+          "hold": "blood_magic:harvest_goddess_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 450"
+        },
+        {
+          "expect_value": "$b - $a < 551"
+        }
+      ],
+      "notes": "Drain = Toggle::Harvest 500 per 200 ticks."
+    },
+    {
+      "name": "harvest goddess sigil draws 500 LP per 200 ticks while active [harvest_goddess_sigil]",
+      "for": [
+        "harvest_goddess_sigil"
+      ],
+      "level": 3,
+      "covers": [
+        "getEnergyForTenSeconds 500"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_magic:harvest_goddess_sigil"
+        },
+        {
+          "hold": "blood_magic:harvest_goddess_sigil"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 450"
+        },
+        {
+          "expect_value": "$b - $a < 551"
+        }
+      ],
+      "notes": "Drain = Toggle::Harvest 500 per 200 ticks."
+    }
+  ]
+}

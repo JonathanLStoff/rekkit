@@ -1,0 +1,230 @@
+{
+ "shape": [
+  4,
+  4,
+  4,
+  12,
+  12,
+  12
+ ],
+ "facing": "none",
+ "faces": {
+  "all": "net/minecraft/src/buildcraft/additionalpipes/gui/RSL.png"
+ },
+ "gui": null,
+ "energy": null,
+ "scenarios": [
+  {
+   "name": "the lamp lights when the middle is full",
+   "level": 4,
+   "covers": [
+    "gives a redstone signal while its middle is full"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "additional_pipes:pipe_liquids_redstone"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:8.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 200
+    },
+    {
+     "expect_block": [
+      1,
+      0,
+      0,
+      "pipe_liquids_redstone.*powered[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_liquids_redstone"
+   ]
+  },
+  {
+   "name": "as fast as a golden pipe, over twice a cobblestone one",
+   "level": 4,
+   "covers": [
+    "carries liquid as a golden waterproof pipe"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "buildrust:tank"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "additional_pipes:pipe_liquids_redstone"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:pipe_liquids_emerald{{mj:4.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      2
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      2,
+      "buildrust:tank"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      2,
+      "buildrust:pipe_liquids_cobblestone"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:pipe_liquids_emerald{{mj:4.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      2
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "data": [
+      2,
+      0,
+      0,
+      "fluids[0].Amount"
+     ],
+     "save": "this"
+    },
+    {
+     "data": [
+      2,
+      0,
+      2,
+      "fluids[0].Amount"
+     ],
+     "save": "other"
+    },
+    {
+     "expect_value": "$this > 0"
+    },
+    {
+     "expect_value": "$this > $other * 2"
+    }
+   ],
+   "for": [
+    "pipe_liquids_redstone"
+   ]
+  }
+ ]
+}

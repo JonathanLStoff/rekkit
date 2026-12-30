@@ -1,0 +1,197 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "net/minecraft/src/buildcraft/additionalpipes/gui/RS.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "the lamp is lit while the coal is inside",
+      "level": 4,
+      "covers": [
+        "gives a redstone signal while an item is in it"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:coal\",count:1}}]}}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "additional_pipes:pipe_items_redstone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildrust:pipe_items_stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp.*lit[^a-z]+false"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildrust:pipe_items_wood"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{mj:1.0f}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 175
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "pipe_items_redstone.*powered[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "pipe_items_redstone.*powered[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp.*lit[^a-z]+false"
+          ]
+        }
+      ],
+      "for": [
+        "pipe_items_redstone"
+      ]
+    },
+    {
+      "name": "no cobblestone pipe",
+      "level": 4,
+      "covers": [
+        "joins no cobblestone pipe"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "additional_pipes:pipe_items_redstone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildrust:pipe_items_cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "buildrust:pipe_items_gold"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "pipe_items_redstone.*east[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "pipe_items_redstone.*west[^a-z]+true"
+          ]
+        }
+      ],
+      "for": [
+        "pipe_items_redstone"
+      ]
+    }
+  ]
+}

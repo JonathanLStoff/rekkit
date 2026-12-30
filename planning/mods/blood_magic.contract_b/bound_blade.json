@@ -1,0 +1,115 @@
+{
+  "id": "bound_blade",
+  "name": "Bound Blade",
+  "java": "EnergySword (reg energySword)",
+  "reg": "energySword",
+  "sprite": "textures/items/BoundSword_activated.png",
+  "max_stack": 1,
+  "durability": 100,
+  "use": "sword on bloodBoundToolMaterial; LP use 50",
+  "attributes": [
+    "L2: durability 100",
+    "L3: sword that draws 50 LP per use"
+  ],
+  "scenarios": [
+    {
+      "name": "Bound Blade: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:bound_blade",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:bound_blade",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bound Blade: sprite ",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:bound_blade"
+        },
+        {
+          "hold": "blood_magic:bound_blade"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bound Blade: L3: sword that draws 50 LP per use",
+      "level": 3,
+      "covers": [
+        "L3: sword that draws 50 LP per use"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "give": "blood_magic:bound_blade"
+        },
+        {
+          "hold": "blood_magic:bound_blade"
+        },
+        {
+          "attack": "minecraft:pig"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s"
+        },
+        {
+          "expect_message": "950"
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L2: durability 100",
+      "reason": "durability is not visible to any step; ctl inventory is not used"
+    }
+  ],
+  "notes": "Java: EnergySword (sprite BoundSword_activated). LP 50 per hit from the ctor (setEnergyUsed 50). Doubtful: the expected 950 assumes one hit costs exactly 50 on a 1000 network."
+}

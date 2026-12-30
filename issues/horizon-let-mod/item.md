@@ -1,12 +1,12 @@
 ---
-created: 2026-12-28
-updated: 2026-12-28
+created: 2026-12-29
+updated: 2026-12-29
 type: feature
 status: open
 priority: normal
-epic: thaumcraft-3-3-2
+epic: blood-magic-3
 ---
 
-# horizon: let a mod read the note block instrument of any block state
+# horizon: let a mod read a projectile's owner from EntityRef
 
-The engine knows it (StateFacts.instrument in horizon-world) but no host call gives it. The arcane ear must compare the instrument the game gives the block below it and uses its own table by tags and names (tc::arcane_ear::tone_below), which can differ for rarer and modded blocks. Replace the table once the call exists.
+I found no such call in horizon-mod-api; suggested EntityRef::projectile_owner(&dyn ServerHost) -> Option<EntityRef>. The whirlwind needs it to return shots to the shooter and to spare the holder's own.

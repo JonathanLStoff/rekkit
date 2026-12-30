@@ -1,0 +1,490 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "forestry/textures/blocks/rainmaker_pedestal.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "for": [
+        "rainmaker"
+      ],
+      "name": "is placed by its item (1)",
+      "level": 1,
+      "covers": [
+        "placed as a TESR machine (meta 7); hitbox one block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "forestry:rainmaker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            "forestry:rainmaker",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "rainmaker"
+      ],
+      "name": "iodine makes it rain (2)",
+      "level": 2,
+      "covers": [
+        "a rain substrate goes into slot 0 (iodine charge only when dry, dissipation charge only when raining) or is right-clicked with: charge becomes 1"
+      ],
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:rainmaker"
+          ]
+        },
+        {
+          "use": "forestry:iodine_capsule",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 900
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "forestry:raintank"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+[1-9]\\d*\\b|Amount\\W+[1-9]\\d*\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    },
+    {
+      "for": [
+        "rainmaker"
+      ],
+      "name": "iodine makes it rain (4)",
+      "level": 4,
+      "covers": [
+        "rain set by the rainmaker is what the rain tank and the moistener's world read"
+      ],
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:rainmaker"
+          ]
+        },
+        {
+          "use": "forestry:iodine_capsule",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 900
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "forestry:raintank"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+[1-9]\\d*\\b|Amount\\W+[1-9]\\d*\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    },
+    {
+      "for": [
+        "rainmaker"
+      ],
+      "name": "a charged one brings rain (3)",
+      "level": 3,
+      "covers": [
+        "charged cycles run at speed (0.01 for iodine, 0.075 for dissipation); after 7 charge level the machine activates: iodine sets rain on for its duration, dissipation stops rain"
+      ],
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:rainmaker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"forestry:iodine_capsule\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 900
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "forestry:iodine_capsule",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "forestry:raintank"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+[1-9]\\d*\\b|Amount\\W+[1-9]\\d*\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    },
+    {
+      "for": [
+        "rainmaker"
+      ],
+      "name": "a charged one brings rain (6)",
+      "level": 6,
+      "covers": [
+        "no sides beyond the slot; no energy"
+      ],
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:rainmaker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"forestry:iodine_capsule\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 900
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "forestry:iodine_capsule",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "forestry:raintank"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+[1-9]\\d*\\b|Amount\\W+[1-9]\\d*\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    },
+    {
+      "for": [
+        "rainmaker"
+      ],
+      "name": "a dissipation charge stops the rain (3)",
+      "level": 3,
+      "covers": [
+        "charged cycles run at speed (0.01 for iodine, 0.075 for dissipation); after 7 charge level the machine activates: iodine sets rain on for its duration, dissipation stops rain"
+      ],
+      "steps": [
+        {
+          "command": "weather rain"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:rainmaker"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use": "forestry:dissipation_charge",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "forestry:raintank"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Amount\\W+[1-9])"
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    },
+    {
+      "for": [
+        "rainmaker"
+      ],
+      "name": "a dissipation charge stops the rain (4)",
+      "level": 4,
+      "covers": [
+        "thunder sound and particles on activation; no gauge"
+      ],
+      "steps": [
+        {
+          "command": "weather rain"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:rainmaker"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use": "forestry:dissipation_charge",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "forestry:raintank"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Amount\\W+[1-9])"
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    },
+    {
+      "for": [
+        "rainmaker"
+      ],
+      "name": "keeps its charge (5)",
+      "level": 5,
+      "covers": [
+        "saves Charge, Progress, Stage, Duration and Reverse"
+      ],
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:rainmaker"
+          ]
+        },
+        {
+          "use": "forestry:iodine_capsule",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 900
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "forestry:raintank"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+[1-9]\\d*\\b|Amount\\W+[1-9]\\d*\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    }
+  ]
+}

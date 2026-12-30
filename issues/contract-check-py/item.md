@@ -1,12 +1,12 @@
 ---
-created: 2026-12-28
-updated: 2026-12-28
+created: 2026-12-29
+updated: 2026-12-29
 type: bug
 status: open
 priority: normal
-epic: thaumcraft-3-4
+epic: blood-magic-2
 ---
 
-# contract_check.py --contract with a wrong path reports a match
+# contract_check.py crashes on another contract_b file's shape
 
-Given a folder that does not exist, or a contract folder instead of the features.json, it prints 'matches its contract' instead of an error, a false pass.
+Run on a copy of the whole contract_b folder it stops in rotate_box: 'expected 6, got 2'. A file of another group has a malformed shape; not traced.

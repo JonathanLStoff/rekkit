@@ -1,0 +1,255 @@
+{
+  "id": "blood_light",
+  "name": "Blood Light",
+  "java": "BlockBloodLightSource (registry bloodLight)",
+  "faces": {
+    "all": "textures/blocks/BlockBloodLight.png"
+  },
+  "max_stack": null,
+  "durability": null,
+  "use": "Light source; no interaction.",
+  "attributes": [
+    "L2: light level 15 (getLightValue)",
+    "L2: sprays redstone-dust particles on random tick (client)"
+  ],
+  "notes": "Light 15, material cloth, collision box [6.4,6.4,6.4,9.6,9.6,9.6], no drops. The light level is read by a location_check predicate in a scenario, with a roofed air cell as control; the inline predicate form is untried in the engine.",
+  "scenarios": [
+    {
+      "name": "blood light lights its cell under a roof",
+      "level": 2,
+      "covers": [
+        "light level 15 (getLightValue)"
+      ],
+      "for": [
+        "blood_light"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:blood_light"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:water",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a roofed air cell with no blood light stays dark",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:ice",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blood light sprays dust grains: two photos of it differ, two of stone do not [blood_light]",
+      "level": 2,
+      "covers": [
+        "sprays redstone-dust particles on random tick (client)"
+      ],
+      "notes": "Two photos of the same scene 20 ticks apart: with stone in the place nothing changes; with the block the grains of its random display tick move.",
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-6 ~ ~3 ~6 ~5 ~3 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~ ~1 ~3 ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 15"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "blight_still"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "blight_still2",
+            "diff_from": "blight_still",
+            "region": [
+              0.42,
+              0.2,
+              0.58,
+              0.42
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~ ~1 ~3 ~2 blood_magic:blood_light"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "blight_moving"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "blight_moving2",
+            "diff_from": "blight_moving",
+            "region": [
+              0.42,
+              0.2,
+              0.58,
+              0.42
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "shape": [
+    6.4,
+    6.4,
+    6.4,
+    9.6,
+    9.6,
+    9.6
+  ],
+  "facing": "none",
+  "gui": null,
+  "energy": null,
+  "tile_entity": null,
+  "light": 15
+}

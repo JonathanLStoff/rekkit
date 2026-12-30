@@ -1,0 +1,225 @@
+{
+  "kind": "entity",
+  "id": "ice_demon",
+  "name": "Ice Demon",
+  "java": "WayofTime.alchemicalWizardry.common.entity.mob.EntityIceDemon",
+  "attributes": [
+    "L3: spawns as Ice Demon, speed 0.4, ranged only: ice projectile (damage 3) every 30-50 ticks within 15, no melee",
+    "L4: attacks players in aggro range once a plinth or portal sent it or the player hit it; an unprovoked one leaves them alone",
+    "L4: freezes water within 2 blocks into ice as it moves about"
+  ],
+  "scenarios": [
+    {
+      "name": "ice_demon spawns with its untamed health",
+      "level": 3,
+      "covers": [
+        "spawns as Ice Demon, speed 0.4, ranged only: ice projectile (damage 3) every 30-50 ticks within 15, no melee"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "blood_magic:ice_demon",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "blood_magic:ice_demon",
+            ">=1"
+          ],
+          "radius": 4
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_magic:ice_demon,limit=1]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 30"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@e[type=blood_magic:ice_demon,limit=1]",
+          "save": "s"
+        },
+        {
+          "expect_value": "abs($s - 0.4) < 0.001"
+        }
+      ]
+    },
+    {
+      "name": "ice_demon leaves a player alone until the player hits it, then hurts the player",
+      "level": 4,
+      "covers": [
+        "attacks players in aggro range once a plinth or portal sent it or the player hit it; an unprovoked one leaves them alone"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "summon": "blood_magic:ice_demon",
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 == $hp0"
+        },
+        {
+          "command": "data merge entity @e[type=blood_magic:ice_demon,limit=1] {NoAI:1b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=blood_magic:ice_demon,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "attack": "blood_magic:ice_demon"
+        },
+        {
+          "command": "data merge entity @e[type=blood_magic:ice_demon,limit=1] {NoAI:0b}"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp2"
+        },
+        {
+          "expect_value": "$hp2 < $hp1"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "ice_demon turns water beside it into ice",
+      "level": 4,
+      "covers": [
+        "freezes water within 2 blocks into ice as it moves about"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "summon": "blood_magic:ice_demon",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:ice",
+            ">=1"
+          ]
+        },
+        {
+          "command": "kill @e[type=blood_magic:ice_demon]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    }
+  ],
+  "attributes_values": {
+    "minecraft:max_health": 30,
+    "minecraft:movement_speed": 0.4
+  }
+}

@@ -1,0 +1,1158 @@
+{
+  "id": "spell_table",
+  "name": "Spell Table",
+  "java": "BlockHomHeart (registry \"blockHomHeart\")",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "textures/blocks/HomHeart_top.png",
+    "bottom": "textures/blocks/HomHeart_bottom.png",
+    "side": "textures/blocks/HomHeart_side.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: right-click with a Blank Spell stores this block's x, y, z and dimension on the spell (NBT); no GUI",
+    "L3: spell_earth_bender: ranged use fires one mud projectile; melee use fires nine in a 3x3 fan",
+    "L3: spell_earth_bender: energy use 100 / 150 / 350 / 200 (ranged / melee / defensive / environmental)",
+    "L3: spell_explosions: ranged use fires an explosive projectile; environmental use makes ten explosions around the player and returns no item",
+    "L3: spell_explosions: energy use 400 / 500 / 1900 / 1500",
+    "L3: spell_fire_burst: defensive use sets living entities within 2 blocks on fire for 100 seconds and deals 2 damage",
+    "L3: spell_fire_burst: energy use 100 / 300 / 400 / 100",
+    "L3: spell_frozen_water: melee use fires five ice projectiles; environmental use turns water within 3 blocks into the frozen block",
+    "L3: spell_frozen_water: energy use 100 / 200 / 150 / 100",
+    "L3: spell_holy_blast: defensive use fires twenty holy projectiles in a ring; environmental deals 5 damage (15 to undead) to living entities within 3 blocks",
+    "L3: spell_holy_blast: energy use 100 / 300 / 500 / 400",
+    "L3: spell_lightning_bolt: defensive use strikes five lightning bolts within 32 blocks",
+    "L3: spell_lightning_bolt: ranged and melee uses have inverted owner check (verify in play)",
+    "L3: spell_lightning_bolt: energy use 75 / 200 / 700 / 700",
+    "L3: spell_teleport: defensive use teleports the player randomly within 128 blocks",
+    "L3: spell_teleport: environmental use teleports nearby living entities (not the player) within 128 blocks",
+    "L3: spell_teleport: energy use 500 / 300 / 500 / 1000",
+    "L3: spell_watery_grave: environmental use places a 5x5 layer of water at the player's feet level where air",
+    "L3: spell_watery_grave: defensive use deals 2 damage and Drowning for 100 ticks to nearby living entities",
+    "L3: spell_watery_grave: energy use 250 / 350 / 500 / 750",
+    "L3: spell_wind_gust: defensive use launches the player with velocity 5 along the look direction",
+    "L3: spell_wind_gust: environmental use pushes nearby living entities away from the player",
+    "L3: spell_wind_gust: energy use 300 / 400 / 300 / 500"
+  ],
+  "notes": "Spell table (TEHomHeart). canCastSpell is always true. getSpell reads slot 0 of the altars at x-1, x+1, z-1, z+1, in that order; the first item that is a trigger picks the spell: flint_and_steel fire burst, ice frozen water, tnt explosions, apprentice_blood_orb holy blast, ghast_tear wind gust, glowstone_dust lightning bolt, water_bucket watery grave, obsidian earth bender, ender_pearl teleport. The skull above picks the paradigm: skeleton ranged, wither skeleton melee, zombie defensive, creeper environmental. No spell or no skull costs 0 LP and does nothing but the crystal's fizz. The link works from any dimension and loads the table's chunk. The energy and effect scenarios are in this file and the spell_*.json files; the ones named 'cost only' or 'cast draws twice' check the LP and leave the effect open. The link shows only in the tooltip.",
+  "scenarios": [
+    {
+      "name": "block registers and places [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:spell_table"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        }
+      ],
+      "notes": "existence only"
+    },
+    {
+      "name": "Spell Table places as its own block [b]",
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_magic:spell_table (existence only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_magic:spell_table"
+          ]
+        }
+      ],
+      "for": [
+        "spell_table"
+      ]
+    },
+    {
+      "name": "spell table link: right-click with a blank crystal stores its x, y, z and dimension [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click with a Blank Spell stores this block's x, y, z and dimension on the spell (NBT); no GUI"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "interact": [
+            3,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s SelectedItem.components.\"minecraft:custom_data\"{xCoord:\"{x}\",zCoord:\"{z}\"}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "notes": "write_link (glue/spell_items.rs) stores xCoord, yCoord, zCoord and dimensionId as strings in the custom data. The no-GUI part is not asserted: the harness has no check for an open screen."
+    },
+    {
+      "name": "spell_fire_burst defensive: living bodies within 2 blocks catch fire for 100 seconds and take 2 damage [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_fire_burst: defensive use sets living entities within 2 blocks on fire for 100 seconds and deals 2 damage"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:flint_and_steel",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Fire"
+          },
+          "save": "f1"
+        },
+        {
+          "expect_value": "$hp0 - $hp1 >= 2"
+        },
+        {
+          "expect_value": "$f1 > 1900 && $f1 <= 2000"
+        }
+      ],
+      "proves": "SpellFireBurst#onDefensiveRightClick: entityLiving.func_70015_d(100), setFire takes seconds, so 100 seconds = 2000 ticks",
+      "notes": "Fire is read in ticks. 100 seconds is 2000 ticks; after about 45 ticks it reads near 1955. A port that sets 100 ticks shows Fire near 60 and fails here."
+    },
+    {
+      "name": "spell_teleport defensive: the player lands at a random spot at least 3 blocks away [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: defensive use teleports the player randomly within 128 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ender_pearl",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "x0"
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.0",
+          "save": "x1"
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($x1 - $x0) + abs($z1 - $z0) >= 3"
+        }
+      ],
+      "notes": "Teleports the caster to a random landing within 128 blocks (simple/teleport.rs, teleport_randomly). A landing within 3 blocks on both axes would fail: that is rare with 128 blocks of range, not impossible."
+    },
+    {
+      "name": "spell_teleport environmental: nearby living bodies other than the player are moved within 128 blocks [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_teleport: environmental use teleports nearby living entities (not the player) within 128 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ender_pearl",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=bm_tp]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"bm_tp\"]}"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=bm_tp,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "x0"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=bm_tp,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[tag=bm_tp,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "x1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=bm_tp,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($x1 - $x0) + abs($z1 - $z0) >= 3"
+        }
+      ],
+      "notes": "Moves each living body in the 3-block box, not the player (simple/teleport.rs, environmental). The cow's position is read before and after."
+    },
+    {
+      "name": "spell_watery_grave environmental: a 5 by 5 layer of water at the feet, where there is air [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_watery_grave: environmental use places a 5x5 layer of water at the player's feet level where air"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:water_bucket",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            10,
+            -1,
+            10,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            10,
+            0,
+            10
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            8,
+            0,
+            8,
+            8,
+            0,
+            8,
+            "minecraft:water",
+            "==0"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            8,
+            0,
+            8,
+            8,
+            0,
+            8,
+            "minecraft:water",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            12,
+            0,
+            12,
+            12,
+            0,
+            12,
+            "minecraft:water",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            7,
+            0,
+            7,
+            7,
+            0,
+            7,
+            "minecraft:water",
+            "==0"
+          ]
+        }
+      ],
+      "notes": "Each air block in the 5x5 square round the caster's feet block turns to water (simple/watery_grave.rs, environmental). The player stands at (10.5, 0, 10.5), so the square is x and z 8 to 12. The floor under y 0 is assumed solid."
+    },
+    {
+      "name": "spell_watery_grave defensive: 2 damage and drowning for 100 ticks to a body in range [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_watery_grave: defensive use deals 2 damage and Drowning for 100 ticks to nearby living entities"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:water_bucket",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..16]"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "active_effects[0].duration"
+          },
+          "save": "d1"
+        },
+        {
+          "expect_value": "$hp0 - $hp1 >= 2"
+        },
+        {
+          "expect_value": "$d1 > 40 && $d1 <= 100"
+        }
+      ],
+      "notes": "A pig is not undead, so the port's level is 1: 2 damage and drowning level 1 (simple/watery_grave.rs, defensive). The undead doubling in the port is not in this attribute and is not tested here."
+    },
+    {
+      "name": "spell_wind_gust defensive: the player is launched about 5 blocks per second along the look [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_wind_gust: defensive use launches the player with velocity 5 along the look direction"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ghast_tear",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 8"
+        }
+      ],
+      "notes": "The gust sets the player's motion to 5 times the look vector (simple/wind_gust.rs, defensive). The speed is read one tick or two after the cast, so the check allows for gravity and drag."
+    },
+    {
+      "name": "spell_wind_gust environmental: a nearby living body is pushed away from the player [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_wind_gust: environmental use pushes nearby living entities away from the player"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ghast_tear",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-6 ~-1 ~-6 ~10 ~-1 ~10 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1,
+            0,
+            -2
+          ],
+          "nbt": "{PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x0"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x1"
+        },
+        {
+          "expect_value": "$x1 - $x0 >= 3"
+        }
+      ],
+      "notes": "A living body in the 3-block box is given a push of 2 away from the player (simple/wind_gust.rs, environmental). The cow starts with no motion, so any motion comes from the push."
+    },
+    {
+      "name": "lightning ranged use with an owned crystal spends 75 LP twice (the spell, then its table) and strikes a pig in front [spell_table]",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: ranged and melee uses have inverted owner check (verify in play)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:glowstone_dust",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..12]"
+        },
+        {
+          "command": "summon minecraft:pig ~ ~ ~5 {NoAI:1b}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "lp0",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            11
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "lp1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$lp0 - $lp1 == 150"
+        },
+        {
+          "expect_value": "$hp1 < $hp0"
+        }
+      ]
+    }
+  ]
+}

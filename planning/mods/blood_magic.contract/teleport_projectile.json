@@ -1,0 +1,379 @@
+{
+  "kind": "entity",
+  "id": "teleport_projectile",
+  "name": "Teleport Projectile",
+  "java": "WayofTime.alchemicalWizardry.common.entity.projectile.TeleportProjectile",
+  "attributes": [
+    "L3: flies and hits on impact, registered for tracking",
+    "L4: on a block or living hit an ender pearl shot moves its player caster to the impact point; a shot not flagged for the caster instead teleports the hit mob randomly (range 64); no damage"
+  ],
+  "scenarios": [
+    {
+      "name": "teleport_projectile: an ender pearl cast into a stone wall moves the player up to the wall",
+      "level": 3,
+      "covers": [
+        "flies and hits on impact, registered for tracking",
+        "on a block or living hit an ender pearl shot moves its player caster to the impact point; a shot not flagged for the caster instead teleports the hit mob randomly (range 64); no damage"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ender_pearl",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "$z1 - $z0 > 1"
+        }
+      ]
+    },
+    {
+      "name": "teleport_projectile control: the same cast with no shot fired leaves the player where it stood",
+      "level": 3,
+      "covers": [
+        "flies and hits on impact, registered for tracking"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ender_pearl",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($z1 - $z0) < 0.5"
+        }
+      ]
+    },
+    {
+      "name": "teleport_projectile: the melee cast sends the pig it hits off at random and leaves the player",
+      "level": 4,
+      "covers": [
+        "on a block or living hit an ender pearl shot moves its player caster to the impact point; a shot not flagged for the caster instead teleports the hit mob randomly (range 64); no damage"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_magic:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ender_pearl",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_magic:unbound_crystal"
+        },
+        {
+          "hold": "blood_magic:unbound_crystal"
+        },
+        {
+          "use": "blood_magic:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "kill @e[tag=bm_teleport]"
+        },
+        {
+          "command": "summon minecraft:pig ~ ~ ~5 {NoAI:1b,Tags:[\"bm_teleport\"]}"
+        },
+        {
+          "look": [
+            0,
+            11
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "data get entity @e[tag=bm_teleport,limit=1] Pos",
+          "save": {
+            "name": "px0",
+            "regex": "data: \\[([-0-9.]+)"
+          }
+        },
+        {
+          "command": "data get entity @e[tag=bm_teleport,limit=1] Pos",
+          "save": {
+            "name": "pz0",
+            "regex": "data: \\[[^,]+, [^,]+, ([-0-9.]+)"
+          }
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "data get entity @e[tag=bm_teleport,limit=1] Pos",
+          "save": {
+            "name": "px1",
+            "regex": "data: \\[([-0-9.]+)"
+          }
+        },
+        {
+          "command": "data get entity @e[tag=bm_teleport,limit=1] Pos",
+          "save": {
+            "name": "pz1",
+            "regex": "data: \\[[^,]+, [^,]+, ([-0-9.]+)"
+          }
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($px1 - $px0) + abs($pz1 - $pz0) > 1"
+        },
+        {
+          "expect_value": "abs($z1 - $z0) < 0.5"
+        }
+      ]
+    }
+  ]
+}

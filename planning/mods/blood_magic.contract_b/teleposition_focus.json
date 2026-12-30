@@ -1,0 +1,139 @@
+{
+  "id": "teleposition_focus",
+  "name": "Teleposition Focus",
+  "java": "TelepositionFocus(1) (reg telepositionFocus)",
+  "reg": "telepositionFocus",
+  "sprite": "textures/items/TeleposerFocus.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "teleposer focus, level 1",
+  "attributes": [
+    "L3: stores a target that is another teleposer; level 1 gives a 1-block swap",
+    "L2: max stack 1",
+    "L3: focus level 1"
+  ],
+  "scenarios": [
+    {
+      "name": "Teleposition Focus: L2: max stack 1",
+      "level": 2,
+      "covers": [
+        "L2: max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_magic:teleposition_focus",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:teleposition_focus",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teleposer: store target and swap on a rising edge (L1 focus)",
+      "level": 4,
+      "covers": [
+        "L3: stores a target that is another teleposer; level 1 gives a 1-block swap",
+        "L3: focus level 1"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_magic:teleposer"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:gold_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:diamond_block"
+          ]
+        },
+        {
+          "give": "blood_magic:teleposition_focus"
+        },
+        {
+          "hold": "blood_magic:teleposition_focus"
+        },
+        {
+          "interact": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_magic:teleposition_focus",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:diamond_block"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:gold_block"
+          ]
+        }
+      ]
+    }
+  ],
+  "untested": [],
+  "notes": "Java: TelepositionFocus(1). The store and the 1-block swap are the teleposer scenario, reused here (the focus is what holds the target)."
+}

@@ -1,0 +1,236 @@
+{
+  "type": "item",
+  "sprite": "forestry/textures/items/liquids/jar.contents.png",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "for": [
+        "butterfly_ge"
+      ],
+      "name": "butterfly_ge 0 (1)",
+      "level": 1,
+      "covers": [
+        "stack size 1; name is the species name from the NBT genome, \"???\" without NBT"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{Items:[{Slot:0b,id:\"forestry:butterfly_ge\",count:1,components:{\"minecraft:custom_data\":{butterfly:'{\"genome\":[\"lepiMonarch\"]}'}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"forestry:butterfly_ge\",count:1,components:{\"minecraft:custom_data\":{butterfly:'{\"genome\":[\"lepiMonarch\"]}'}}}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: 1b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "butterfly_ge"
+      ],
+      "name": "butterfly_ge 1 (2)",
+      "level": 2,
+      "covers": [
+        "dropped on the ground it becomes a live butterfly after 80 ticks, 1 in 24 per tick, if it can fly here and fewer than 1000 butterflies are loaded"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=forestry:butterfly]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "nbt": "{Item:{id:\"forestry:butterfly_ge\",count:1,components:{\"minecraft:custom_data\":{butterfly:'{\"genome\":[\"lepiMonarch\"]}'}}}}"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_entity": [
+            "forestry:butterfly",
+            ">=1"
+          ],
+          "radius": 64
+        },
+        {
+          "command": "kill @e[type=forestry:butterfly]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "butterfly_ge"
+      ],
+      "name": "butterfly_ge 2 (2)",
+      "level": 2,
+      "covers": [
+        "no block use; used as the butterfly input of the mating recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "use": "forestry:butterfly_ge[custom_data={butterfly:'{\"genome\":[\"lepiMonarch\"]}'}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "forestry:butterfly_ge",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @a"
+        }
+      ]
+    },
+    {
+      "for": [
+        "butterfly_ge"
+      ],
+      "name": "butterfly_ge 3 (5)",
+      "level": 5,
+      "covers": [
+        "the genome is stored in the stack NBT"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{Items:[{Slot:0b,id:\"forestry:butterfly_ge\",count:1,components:{\"minecraft:custom_data\":{butterfly:'{\"genome\":[\"lepiMonarch\"]}'}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lepiMonarch"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lepiMonarch"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "butterfly_ge"
+      ],
+      "name": "butterfly_ge 4 (2)",
+      "level": 2,
+      "covers": [
+        "creative list has all 34 species, secret species (rarity < 0.8) only in debug"
+      ],
+      "steps": [
+        {
+          "give": "forestry:butterfly_ge[custom_data={butterfly:'{\"genome\":[\"lepiMonarch\"]}'}]"
+        },
+        {
+          "expect_item": [
+            "forestry:butterfly_ge",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

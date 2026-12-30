@@ -1,0 +1,157 @@
+{
+  "id": "plate_frame",
+  "name": "Plate Frame",
+  "java": "BlockPlate meta 0 (TilePlateBase)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    1,
+    16
+  ],
+  "facing": "all",
+  "gui": null,
+  "faces": {
+    "bottom": "thermalexpansion/textures/blocks/plate/Plate_Bottom.png",
+    "top": "thermalexpansion/textures/blocks/plate/Plate_Top_Circle.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "plate_frame"
+      ],
+      "name": "plate_frame: a thin plate on the clicked face with no collision (2)",
+      "level": 2,
+      "covers": [
+        "a thin plate (1/16) that lies on the clicked face, with no collision"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:plate_frame",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_frame[facing=up]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:pig,distance=..2,nbt={OnGround:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_frame"
+      ],
+      "name": "plate_frame: crafted from signalum ingots, invar ingots and hardened glass (2)",
+      "level": 2,
+      "covers": [
+        "crafted from signalum ingots, invar ingots and hardened glass"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:signalum_ingot\",count:1},{Slot:1b,id:\"thermal_rustpansion:hardened_glass\",count:1},{Slot:2b,id:\"thermal_rustpansion:signalum_ingot\",count:1},{Slot:3b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:5b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:6b,id:\"thermal_rustpansion:signalum_ingot\",count:1},{Slot:7b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:8b,id:\"thermal_rustpansion:signalum_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_frame",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

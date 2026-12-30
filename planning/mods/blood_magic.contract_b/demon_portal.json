@@ -1,0 +1,249 @@
+{
+  "id": "demon_portal",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/DemonPortal.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 1000.0,
+  "resistance": 6000.0,
+  "quirks": [
+    "resistance 6000 today (setResistance 10000 * 0.6)",
+    "the click does nothing and passes; placed by hand it stays dormant (only start() arms it)",
+    "mining it removes every enthralled hoard demon"
+  ],
+  "scenarios": [
+    {
+      "name": "demon_portal: a TNT blast leaves it standing",
+      "level": 1,
+      "covers": [
+        "L1: very hard to break (hardness 1000, resistance 10000); breaking calls notifyPortalOfBreak"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=!player,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "blood_magic:demon_portal"
+          ]
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{fuse:20}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "blood_magic:demon_portal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "demon_portal: breaking it removes an enthralled grunt",
+      "level": 1,
+      "covers": [
+        "L1: very hard to break (hardness 1000, resistance 10000); breaking calls notifyPortalOfBreak"
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!player,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "blood_magic:demon_portal"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon blood_magic:minor_demon_grunt ~2 ~ ~1 {xCoord:{x},yCoord:{y},zCoord:{z},dropCrystal:0b}"
+          ],
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "blood_magic:minor_demon_grunt",
+            "==1"
+          ],
+          "radius": 30
+        },
+        {
+          "break": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "blood_magic:minor_demon_grunt",
+            "==0"
+          ],
+          "radius": 30
+        }
+      ]
+    },
+    {
+      "name": "demon_portal: a click opens nothing and a held block is placed against it",
+      "level": 3,
+      "covers": [
+        "L3: right-click passes to the TE's rightClickBlock and returns false (no GUI)"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=!player,distance=..40]"
+        },
+        {
+          "give": "blood_magic:demon_portal"
+        },
+        {
+          "use": "blood_magic:demon_portal",
+          "on": [
+            1,
+            -1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "blood_magic:demon_portal"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "clicked"
+        },
+        {
+          "give": "minecraft:cobblestone"
+        },
+        {
+          "use": "minecraft:cobblestone",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            2,
+            1,
+            3,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "demon_portal: dormant when placed by hand",
+      "level": 3,
+      "covers": [
+        "L3: right-click passes to the TE's rightClickBlock and returns false (no GUI)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!player,distance=..40]"
+        },
+        {
+          "give": "blood_magic:demon_portal"
+        },
+        {
+          "use": "blood_magic:demon_portal",
+          "on": [
+            1,
+            -1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "blood_magic:demon_portal"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run execute unless entity @e[type=!player,type=!item,distance=..30]"
+          ],
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

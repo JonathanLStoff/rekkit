@@ -1,0 +1,80 @@
+{
+  "id": "sigil_of_supression",
+  "name": "Sigil of Supression",
+  "java": "SigilOfSupression (reg sigilOfSupression)",
+  "reg": "sigilOfSupression",
+  "sprite": "textures/items/SigilOfSupression_deactivated.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "active/passive toggle; radius 5, refresh 100; LP sigilSuppressionCost",
+  "attributes": [
+    "L2: sprites SigilOfSupression_deactivated, SigilOfSupression_activated",
+    "L3: suppresses within radius 5, refresh 100 ticks",
+    "L3: getEnergyForTenSeconds 200"
+  ],
+  "scenarios": [
+    {
+      "name": "Sigil of Supression: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_magic:sigil_of_supression",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_magic:sigil_of_supression",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigil of Supression: sprite L2: sprites SigilOfSupression_deactivated, SigilOfSupression_activated",
+      "level": 2,
+      "covers": [
+        "L2: sprites SigilOfSupression_deactivated, SigilOfSupression_activated"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_magic:sigil_of_supression"
+        },
+        {
+          "hold": "blood_magic:sigil_of_supression"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L3: suppresses within radius 5, refresh 100 ticks",
+      "reason": "the suppression effect is not read"
+    },
+    {
+      "attribute": "L3: getEnergyForTenSeconds 200",
+      "reason": "passive drain not measurable"
+    }
+  ],
+  "notes": "Java: suppression effect (radius 5) was not read for writer B; photo of the toggle only."
+}

@@ -1,0 +1,218 @@
+{
+  "id": "cruise_launcher",
+  "name": "Cruise Launcher",
+  "java": "BJiQi meta 11 (cruise_launcher)",
+  "shape": [
+    5,
+    0,
+    5,
+    11,
+    6,
+    11
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "icbm/textures/CruiseLauncher.png"
+  },
+  "gui": {
+    "title": "Cruise Launcher",
+    "size": [
+      176,
+      166
+    ],
+    "slots": [
+      [
+        151,
+        23
+      ],
+      [
+        151,
+        47
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": {
+    "role": "storage"
+  },
+  "scenarios": [
+    {
+      "name": "cruise_launcher: placed on solid ground",
+      "level": 1,
+      "covers": [
+        "L1: placed on solid ground only (default placement rule)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:cruise_launcher"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "icbm:cruise_launcher"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "cruise_launcher: right click with a held cruise missile fills slot 0",
+      "level": 3,
+      "covers": [
+        "L2: right click with a cruise missile in hand inserts it into slot 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:cruise_launcher"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:condensed_missile"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            1,
+            "icbm:condensed_missile",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "cruise_launcher: missile and target survive a reload",
+      "level": 5,
+      "covers": [
+        "L5: missile, battery, target and frequency persist"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "icbm:cruise_launcher"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "icbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:condensed_missile"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "icbm:cruise_launcher"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            1,
+            "icbm:condensed_missile",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "target[^a-z]+"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    }
+  ]
+}

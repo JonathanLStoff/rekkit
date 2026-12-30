@@ -1,0 +1,108 @@
+{
+  "blocks": [],
+  "items": [],
+  "entities": [
+    {
+      "id": "flying_block",
+      "java": "icbm/zhapin/EFeiBlock.java",
+      "attributes": [
+        "L1: a block-sized flying entity (0.98 x 0.98) made only by sonic, hypersonic and anti-gravitational blasts; no hitbox of its own beyond the entity box",
+        "L2: not held or used by a player; spawned only by blasts",
+        "L3: falls with gravity 0.045 (0.0 when made by anti-gravitational, so it floats), spins with yawChange and pitchChange decaying by 2 a tick",
+        "L3: when it hits living entities at speed above 2 it deals int(1.2 * (|mx|+|my|+|mz|)) falling-block damage",
+        "L3: removed without placing the block when its block id is missing, it is above y 400, or it is the multiblock, piston extension, water or lava block",
+        "L4: lands by placing its block at its floored position after 20 ticks on the ground, or after 2401 ticks in the air",
+        "L5: save and load of blockID, metadata and gravity to NBT; the same three values are sent on spawn",
+        "L4: flying blocks from one blast land in the same ticks as the other blasts' ray and entity pushes"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "blast_sonic",
+      "java": "icbm/zhapin/zhapin/ex/ExShengBuo.java",
+      "attributes": [
+        "L3: ray field of a side-8 cube, power 40 * (0.7..1.3) per ray, bedrock stops rays, fluids cost 2.0, other blocks cost (resistance + 0.3) * 0.3",
+        "L3: 9 wave steps every 4 ticks (36 ticks), shell r-3..r at radius 8; removes blocks to air, and spawns flying blocks with chance 0.3 * (8 - r)",
+        "L3: explosive blocks in the shell are detonated (BZhaDan.yinZha) instead of removed; missiles in the cube explode and stop the push loop",
+        "L3: pushes entities in a cube of half-size 2r: motionX/Z by (8 - offset) * 0.02 * rand, motionY += 3 * rand",
+        "L3: tier 2, radius 8.0, energy 0.0 (NENG_LIANG 40 unused), sound icbm.sonicwave volume 4.0",
+        "L4: shares the ray and flying-block code with the other ray blasts"
+      ]
+    },
+    {
+      "id": "blast_hypersonic",
+      "java": "icbm/zhapin/zhapin/ex/ExChaoShengBuo.java",
+      "attributes": [
+        "L3: clears every block in a 48-cube that is glass or has explosion resistance above 70 (bedrock and fluids kept), in one call",
+        "L3: ray field of a side-12 cube, power 70 * (0.7..1.3), same resistance rule as sonic",
+        "L3: 13 wave steps every 4 ticks (52 ticks), shell r-3..r at radius 12, flying-block chance 0.2 * (12 - r), motionY += 4 * rand",
+        "L3: tier 3, radius 12.0, energy 500.0 (NENG_LIANG 70 unused), sound icbm.hypersonic volume 6.0",
+        "L5: no state beyond the flying blocks and the wave; nothing saved"
+      ]
+    },
+    {
+      "id": "blast_thermobaric",
+      "java": "icbm/zhapin/zhapin/ex/ExWenYa.java",
+      "attributes": [
+        "L3: 7938 ray directions (2 * 63 * 63 from steps = ceil(pi / atan 0.05)); 801 rays are marched per tick, 10 ticks to cover them",
+        "L3: rays walk up to 20 blocks, power 75..150 starting, 2.25 lost per step; blocks cost 1.0 (fluid), 80 (obsidian), resistance * 5 (others)",
+        "L3: broken blocks are recorded in dataList2 and removed at the end (air, then the block's onBlockDestroyedByExplosion); 41 ticks in total",
+        "L3: then doDamageEntities(radius 20, power 150000); sounds icbm.redmatter every tick (copy of the redmatter sound) and icbm.explosion at the end",
+        "L3: tier 2, radius 20.0, energy 80000.0 (NENG_LIANG 150 unused), yinXin 120 set by the constructor",
+        "L4: client only: hugeexplosion and smoke particles in an expanding and then shrinking ring"
+      ]
+    },
+    {
+      "id": "blast_ender",
+      "java": "icbm/zhapin/zhapin/ex/ExWan.java",
+      "attributes": [
+        "L3: creates a power-5 explosion (fire flag true) when it starts, then lasts 161 ticks",
+        "L3: every tick pulls entities in a cube of half-size 20 toward the centre (motionX and motionZ by 6e-4, motionY by 0.0011 times the squared offset)",
+        "L3: an entity within 4 blocks is sent to the other dimension (End to overworld, overworld to End); 'hugeexplosion' once every 5 ticks",
+        "L3: after the last tick spawns 20 endermen at the centre; tier 3, radius 20.0, energy 0.0, mobile",
+        "L4: client only: portal particles on the expanding then shrinking shell, sound portal.portal volume 2.0"
+      ]
+    },
+    {
+      "id": "blast_rejuvenation",
+      "java": "icbm/zhapin/zhapin/ex/ExHuanYuan.java",
+      "attributes": [
+        "L3: one tick: regenerates the chunk under the centre from the world generator (all block ids, metadata and tile entities), then runs the generator's populate step",
+        "L3: failures print 'ICBM Rejuvenation Failed!' and the stack trace and leave the chunk as it was; tier 2, radius 16.0 (only the centre chunk is used), energy 0.0",
+        "L5: the regenerated chunk is saved as any chunk; nothing else is stored"
+      ]
+    },
+    {
+      "id": "blast_anti_gravitational",
+      "java": "icbm/zhapin/zhapin/ex/ExPiaoFu.java",
+      "attributes": [
+        "L3: ray field of a side-15 cube, power 15 * (0.7..1.3); fluids cost 1.0, other blocks (resistance + 0.3) * 0.3",
+        "L3: 2401 ticks; each tick removes up to 20 blocks on the shell r-2..r, turning some into flying blocks with gravity 0 (they float), chance 0.3 * (15 - r)",
+        "L3: lifts entities in a box of radius 15 (top at absolute y 100) below centre + 100 by 0.15 in motionY while motionY < 0.4",
+        "L3: tier 3, radius 15.0, energy 0.0, sound icbm.antigravity volume 6.0",
+        "L3: floating blocks land when their 2401 ticks end, at their position"
+      ]
+    },
+    {
+      "id": "blast_emp",
+      "java": "icbm/zhapin/zhapin/ex/ExDianCi.java",
+      "attributes": [
+        "L3: one tick: EMP signal then EMP wave over radius 50 (the wrapper is ExDianCi, the halves are ExDianCiSignal and ExDianCiWave)",
+        "L3: signal: missiles in radar range are dropped as items; player items: IEMPItem onEMP, IItemElectric setJoules 0, ICustomElectricItem discharged; explosive block entities killed",
+        "L3: wave: cube of radius 50 (dist not greater than 50): force-field weakened, IEMPBlock onEMP, tile energy zeroed, IDisableable disabled for 400 ticks, IEnergyStorage set to 0",
+        "L3: quirk kept: forcefield energy drain is (int) rand, which is 0, so drains nothing; smoke test uses round(x + y) against centre Y",
+        "L3: tier 3, radius 50.0, energy 0.0, sound icbm.emp volume 4.0"
+      ]
+    },
+    {
+      "id": "blast_decay",
+      "java": "icbm/zhapin/zhapin/ex/ExFuLan.java",
+      "attributes": [
+        "L3: one tick over a sphere of radius 50: grass and sand (90%), stone (97%) and tilled field become the decay block",
+        "L3: leaves become air; tall grass becomes cobblestone half the time and air otherwise",
+        "L3: tier 3, radius 50.0, energy 0.0; no entities touched"
+      ]
+    }
+  ]
+}

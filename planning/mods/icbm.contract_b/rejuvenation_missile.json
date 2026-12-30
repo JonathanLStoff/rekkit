@@ -1,0 +1,65 @@
+{
+  "id": "rejuvenation_missile",
+  "name": "Rejuvenation missile",
+  "java": "icbm/zhapin/daodan/ItDaoDan.java (meta 11)",
+  "sprite": "icbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click with the hand-held rocket launcher: launches a rejuvenation missile",
+  "attributes": [
+    "L1: item rejuvenation_missile meta 11 (ItemID4 3903), base texture 32",
+    "L2: right click launches a missile of kind rejuvenation (missile slice)",
+    "L4: shapeless missile_module + rejuvenation_explosives (rcp-rejuvenation-missile)",
+    "L1: item stack 1, meta 11 = kind id, icon index 32 on items.png, creative tab ICBM",
+    "L1: drawn as the rejuvenation model with /icbm/textures/MissileRejuvenation.png (RItDaoDan)",
+    "L2: fired by the hand-held rocket launcher (meta 11 is under 13)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind rejuvenation",
+    "L5: the kind is the meta, saved with the item stack",
+    "L7: a banned spot (missile flag or ban_rejuvenation) drops it back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "rejuvenation_missile: a charged launcher fires it",
+      "for": [
+        "rejuvenation_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: fired by the hand-held rocket launcher (meta 11 is under 13)"
+      ],
+      "steps": [
+        {
+          "give": "icbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "icbm:rejuvenation_missile",
+          "count": 1
+        },
+        {
+          "hold": "icbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==1"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "icbm:rejuvenation_missile",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

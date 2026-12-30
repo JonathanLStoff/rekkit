@@ -1,0 +1,296 @@
+{
+ "tickets": [
+  {
+   "key": "carriers-registry",
+   "title": "Explosive registry: ZhaPin base, kind table, ban check",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "explosive_registry",
+    "explosion_ban_flags",
+    "explosion_damage_entities"
+   ],
+   "files": [
+    "mods/icbm/src/explosive.rs",
+    "mods/icbm/src/protection.rs"
+   ],
+   "spec": [
+    "Carriers: ZhaPin base and registry",
+    "Carriers: ban check and damage",
+    "Carriers: protection flags"
+   ],
+   "java": [
+    "ZhaPin#createBaoZha",
+    "ZhaPin#doDamageEntities",
+    "ZhuYaoZhaPin#shiBaoHu",
+    "ZhaPin#spawnZhaDan"
+   ],
+   "after": [],
+   "description": "Build the ZhaPin base in mods/icbm/src/explosive.rs: id table 0-31 with tiers and gaps, per-kind fuse default 100, disable config, the ban check (shiBaoHu) and doDamageEntities as shared functions in pure Rust. Done: make contract-check clean for explosion_ban_flags and explosion_damage_entities; registry ids match the table in the spec."
+  },
+  {
+   "key": "carriers-explosive-block",
+   "title": "Explosive block and S-mine: placement, priming, texture, facing",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "s_mine",
+    "condensed_explosives",
+    "shrapnel_explosives",
+    "incendiary_explosives",
+    "chemical_explosives",
+    "anvil_explosives",
+    "repulsive_explosives",
+    "attractive_explosives",
+    "fragmentation_explosives",
+    "contagious_explosives",
+    "sonic_explosives",
+    "breaching_explosives",
+    "rejuvenation_explosives",
+    "thermobaric_explosives",
+    "nuclear_explosives",
+    "emp_explosives",
+    "exothermic_explosives",
+    "endothermic_explosives",
+    "anti_gravitational_explosives",
+    "ender_explosives",
+    "hypersonic_explosives",
+    "antimatter_explosives",
+    "red_matter_explosives"
+   ],
+   "files": [
+    "mods/icbm/src/explosive.rs",
+    "mods/icbm/hooks/src/glue/explosive.rs"
+   ],
+   "spec": [
+    "Carriers: explosive block",
+    "Carriers: S-mine"
+   ],
+   "java": [
+    "BZhaDan#onBlockPlacedBy",
+    "BZhaDan#yinZha",
+    "BZhaDan#onNeighborBlockChange",
+    "BZhaDan#onBlockActivated",
+    "BZhaDan#determineOrientation",
+    "BZhaDan#a"
+   ],
+   "after": [
+    "carriers-registry",
+    "blasts_basic-explosive-core",
+    "contracts-carriers-a",
+    "contracts-carriers-b"
+   ],
+   "description": "Build the 22 <kind>_explosives blocks and the s_mine block: the tile entity holding the explosive id, the 6-way facing with the wrench, the sprite index formula, the priming causes (redstone, fire or lava neighbours, flint and steel, remote, neighbour blast), the banned-placement drop, the S-mine's 0.2 m plate. Hooks side in mods/icbm/hooks/src/glue/explosive.rs. Done: make contract-check clean for the blocks; their L1, L3 and L4 scenarios pass."
+  },
+  {
+   "key": "carriers-lit-explosive",
+   "title": "Lit explosive entity: fuse, gravity, explode",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "explosive"
+   ],
+   "files": [
+    "mods/icbm/src/explosive.rs",
+    "mods/icbm/hooks/src/glue/explosive.rs"
+   ],
+   "spec": [
+    "Carriers: lit explosive entity"
+   ],
+   "java": [
+    "EZhaDan#j_",
+    "EZhaDan#explode",
+    "EZhaDan#destroyedByExplosion"
+   ],
+   "after": [
+    "carriers-explosive-block",
+    "contracts-carriers-a",
+    "contracts-carriers-b"
+   ],
+   "description": "Build the lit explosive entity (id 50): the fuse from the kind, the drift and gravity per tick, the explode path into createBaoZha, the NBT fuse byte. Done: make contract-check clean for explosive; its L1, L3 and L5 scenarios pass."
+  },
+  {
+   "key": "carriers-blast",
+   "title": "Blast entity: procedural tick loop over the kind's doBaoZha",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "blast"
+   ],
+   "files": [
+    "mods/icbm/src/blasts/mod.rs",
+    "mods/icbm/hooks/src/glue/blast.rs"
+   ],
+   "spec": [
+    "Carriers: blast entity"
+   ],
+   "java": [
+    "EZhaPin#j_",
+    "EZhaPin#endExplosion",
+    "ZhaPin#createBaoZha"
+   ],
+   "after": [
+    "carriers-lit-explosive",
+    "contracts-carriers-a",
+    "contracts-carriers-b",
+    "blasts_basic-explosive-core"
+   ],
+   "description": "Build the blast entity (id 52): the tick order (ban check, mobile move, pre-explosion at tick 1, call counter against proceduralInterval, doBaoZha, post-explosion, gengXin), the NBT fields. The kind's doBaoZha work is the blasts slices. Done: make contract-check clean for blast; its L3 and L5 scenarios pass."
+  },
+  {
+   "key": "carriers-grenades",
+   "title": "Grenade item and entity: throw, dispense, fuse",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "condensed_grenade",
+    "shrapnel_grenade",
+    "incendiary_grenade",
+    "chemical_grenade",
+    "anvil_grenade",
+    "repulsive_grenade",
+    "attractive_grenade",
+    "grenade"
+   ],
+   "files": [
+    "mods/icbm/src/grenade.rs",
+    "mods/icbm/hooks/src/glue/grenade.rs"
+   ],
+   "spec": [
+    "Carriers: grenade"
+   ],
+   "java": [
+    "EShouLiuDan#setThrowableHeading",
+    "EShouLiuDan#j_",
+    "ItShouLiuDan#a",
+    "EShouLiuDan#EShouLiuDan"
+   ],
+   "after": [
+    "carriers-blast",
+    "contracts-carriers-a",
+    "contracts-carriers-b"
+   ],
+   "description": "Build the 7 <kind>_grenade items (damage = kind id, stack 64) and the grenade entity (id 56): throw from the eye, heading noise, bounce and drag, fuse max(60, kind fuse), dispenser throw without the ban check. Done: make contract-check clean for the grenade items and grenade; their L2 and L3 scenarios pass."
+  },
+  {
+   "key": "carriers-minecarts",
+   "title": "Explosive minecart item and entity: rail placement, priming, drops",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "condensed_minecart",
+    "shrapnel_minecart",
+    "incendiary_minecart",
+    "chemical_minecart",
+    "anvil_minecart",
+    "repulsive_minecart",
+    "attractive_minecart",
+    "fragmentation_minecart",
+    "contagious_minecart",
+    "sonic_minecart",
+    "breaching_minecart",
+    "rejuvenation_minecart",
+    "thermobaric_minecart",
+    "explosive_minecart"
+   ],
+   "files": [
+    "mods/icbm/src/minecart.rs",
+    "mods/icbm/hooks/src/glue/minecart.rs"
+   ],
+   "spec": [
+    "Carriers: explosive minecart"
+   ],
+   "java": [
+    "EChe#j_",
+    "EChe#explode",
+    "EChe#getItemsDropped",
+    "ItChe#a"
+   ],
+   "after": [
+    "carriers-grenades",
+    "contracts-carriers-a",
+    "contracts-carriers-b"
+   ],
+   "description": "Build the 13 <kind>_minecart items (damage = kind id, stack 1) and the explosive minecart entity (id 58): rail placement, the dispenser placement, priming by flint and steel or a powered rail, the fuse and explode, the drop while unprimed. Done: make contract-check clean for the minecart items and explosive_minecart; their L2 and L3 scenarios pass."
+  },
+  {
+   "key": "carriers-content",
+   "title": "Content JSON for the carrier blocks, items and entities",
+   "role": "content-author",
+   "step": 5,
+   "effort_k": 60,
+   "covers": [
+    "s_mine",
+    "condensed_explosives",
+    "shrapnel_explosives",
+    "incendiary_explosives",
+    "chemical_explosives",
+    "anvil_explosives",
+    "repulsive_explosives",
+    "attractive_explosives",
+    "fragmentation_explosives",
+    "contagious_explosives",
+    "sonic_explosives",
+    "breaching_explosives",
+    "rejuvenation_explosives",
+    "thermobaric_explosives",
+    "nuclear_explosives",
+    "emp_explosives",
+    "exothermic_explosives",
+    "endothermic_explosives",
+    "anti_gravitational_explosives",
+    "ender_explosives",
+    "hypersonic_explosives",
+    "antimatter_explosives",
+    "red_matter_explosives",
+    "condensed_grenade",
+    "shrapnel_grenade",
+    "incendiary_grenade",
+    "chemical_grenade",
+    "anvil_grenade",
+    "repulsive_grenade",
+    "attractive_grenade",
+    "condensed_minecart",
+    "shrapnel_minecart",
+    "incendiary_minecart",
+    "chemical_minecart",
+    "anvil_minecart",
+    "repulsive_minecart",
+    "attractive_minecart",
+    "fragmentation_minecart",
+    "contagious_minecart",
+    "sonic_minecart",
+    "breaching_minecart",
+    "rejuvenation_minecart",
+    "thermobaric_minecart",
+    "explosive",
+    "blast",
+    "grenade",
+    "explosive_minecart"
+   ],
+   "files": [
+    "mods/icbm/gen_carriers.py"
+   ],
+   "spec": [
+    "Carriers: explosive block",
+    "Carriers: grenade",
+    "Carriers: explosive minecart"
+   ],
+   "java": [],
+   "after": [
+    "carriers-explosive-block",
+    "carriers-lit-explosive",
+    "carriers-blast",
+    "carriers-grenades",
+    "carriers-minecarts"
+   ],
+   "description": "Write mods/icbm/gen_carriers.py, which writes the content JSON under mods/icbm/content/ for the carrier ids from the features file. Done: the script runs, and make contract-check is clean for the carrier ids."
+  }
+ ]
+}

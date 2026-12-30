@@ -21,7 +21,7 @@ One line each, with the class that holds it:
 ## 2. Core Systems & Mechanics
 
 ### 2.1 Energy System: Minecraft Joules (MJ)
-* **Energy Unit:** 1 MJ (Minecraft Joule). Standard conversion: $1 \text{ MJ} \approx 2.5 \text{ EU}$ (IndustrialCraft) or $10 \text{ RF}$ (Thermal Expansion). [unchecked]
+* **Energy Unit:** 1 MJ (Minecraft Joule). Standard conversion: $1 \text{ MJ} \approx 2.5 \text{ EU}$ (IndustrialCraft) or $10 \text{ RF}$ (Thermal Rustpansion). [unchecked]
 * **Engines** (`Engine` subclasses; numbers read from the Java, same in both versions):
 
 | Engine | Block meta | Buffer (`maxEnergy`) | Max accepted per tick (`maxEnergyReceived`) | Explosion range (`explosionRange`) |
