@@ -42,6 +42,8 @@ Write the state out in every `setblock` that depends on it (`"openblocks:blockbr
 - **Two directions** (`TWO_DIRECTIONS`): `axis` = `x` when placed looking east or west, else `z`. Default `axis=x` (metadata 0).
 - **Guide** (`THREE_FOUR_DIRECTIONS`): `facing` = `up()` (six values) and `turn` 0 to 3.
 - **Ladder** (a trapdoor in the original): `facing`, `half` (`top` or `bottom`) and `open`, as the game's trapdoors name them.
+- **Sky**: `inverted`, `powered`, `active` (= powered XOR inverted); the inverted item is `openblocks:sky[custom_data={inverted:1}]`.
+- **Imaginary**: `shape` (`block`, `panel`, `half_panel`, `stairs`), `facing`, `view` (`normal`, `solid_only`, `ghost`; what one player's client is shown).
 - **Item dropper** (`NONE`): no direction; it always drops below.
 - **Colour**: `color=white` ... `color=black`, as vanilla names them. A flag: the original field's own name in lower case with `_` (`active`, `is_shut`, `is_locked`, `powered`), `true` or `false`.
 - The player of a scenario stands at z -1.5 and looks south: what they place has `facing=north`.
