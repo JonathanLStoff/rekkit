@@ -23,6 +23,11 @@ The hooks (`scripts/fleet/guard.py`) check every command, read, edit and agent s
 
 Who is held to it: a role agent is refused; a conductor is refused the pushes and deletes, the reads over 400 lines (200 of Java), and is only warned about the rest; a session that neither conducts nor has a ticket meets only those same refusals.
 
+## When you stop
+
+- **A subagent in Claude Code** may stop when every ticket it fetched has its report and the `.rs` files it wrote with the file tools are formatted, whether or not it has tickets. Only those files count, not another agent's and not the modules they name. A refusal gives the exact `rustfmt` command: run that one, not `cargo fmt`, which also changes other agents' files. Clippy, the tests and the mod's checks do not run then; they are the conductor's (`make agent-gate MOD=<id>`). A file changed only by a shell command is not known to the gate. Past its budget an agent may run nothing, so only its reports count.
+- **A main session** that neither conducts nor has a ticket: rustfmt, clippy, tests and checks of every mod it wrote in. A conductor: its mod is finished.
+
 ## The commands agents read scripts to learn
 
 | To | Run |

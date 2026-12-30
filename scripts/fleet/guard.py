@@ -25,7 +25,9 @@ Checks a hook runs:
            - a role subagent has written its report for every bead it took (target/fleet/inbox/);
            - the conductor of a fleet run has filed every report (`make fleet-inbox`) and its mod is
              finished in the tracker: steps 1-9 done, or the epic blocked with a reason;
-           - outside a fleet run, tests and checks pass for what the session wrote.
+           - a Claude Code subagent has formatted the .rs files it wrote with the file tools; only those,
+             since another agent's unfinished files are in the same worktree (own_format);
+           - any other session outside a fleet run: tests and checks pass for what it wrote.
          In an interactive Claude Code session a conductor may end its turn while a command or subagent of its
          own still runs in the background: the end of it wakes the session (wakes_itself).
          Elsewhere, while a conductor's subagents are still working, the gate waits (up to WAIT_FOR_REPORTS) for
@@ -52,6 +54,7 @@ the Stop hook when the user interrupts).
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -60,7 +63,15 @@ import shlex
 import subprocess
 import sys
 import time
+import zlib
+from contextlib import contextmanager
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
 
 import tracker
 
@@ -127,18 +138,72 @@ def session_id(payload: dict) -> str | None:
     return (re.sub(r"[^A-Za-z0-9_-]", "", str(raw))[:64] or None) if raw else None
 
 
+LOCK_WAIT = 1.0  # seconds a hook waits for another hook of its session to finish saving, then it goes on
+READ_WAIT = 0.1  # seconds to try again on a record that is being written or replaced
+RETRY = 0.002
+
+
+@contextmanager
+def record_lock(name: str):
+    """Hold the lock of one session's record while it is changed; yields whether it is held. Every session has a
+    byte of its own in one file, and the system lets go of it when the process ends, so a killed hook leaves
+    nothing behind."""
+    fd = os.open(STATE / "records.lock", os.O_RDWR | os.O_CREAT)
+    byte = zlib.crc32(name.encode()) % 2**30
+    held, end = False, time.monotonic() + LOCK_WAIT
+    try:
+        while not held:
+            try:
+                if fcntl:
+                    fcntl.lockf(fd, fcntl.LOCK_EX | fcntl.LOCK_NB, 1, byte)
+                else:
+                    os.lseek(fd, byte, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                held = True
+            except OSError as exc:
+                if exc.errno not in (errno.EACCES, errno.EAGAIN) or time.monotonic() >= end:
+                    break  # no locks on this disk, or a holder that hangs: go on without
+                time.sleep(RETRY)
+        yield held
+    finally:
+        if held and not fcntl:
+            os.lseek(fd, byte, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        os.close(fd)
+
+
+def read_record(path: Path) -> dict | None:
+    """A session's record; None when there is none or it is damaged for good. One that is only being written (a
+    guard before 2026-12-30 wrote in place) or replaced right now is read again: taken for an empty record, it
+    would be saved as one. Raises OSError when it cannot be read."""
+    end = time.monotonic() + READ_WAIT
+    while True:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else None
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError) as exc:
+            if time.monotonic() >= end:
+                if isinstance(exc, ValueError):
+                    return None
+                raise
+        time.sleep(RETRY)
+
+
 class Session:
     """What the hooks know about one agent session: its fleet mod or tasks, what it wrote, its stops."""
 
     def __init__(self, payload: dict):
         self.id = session_id(payload)
         self.path = STATE / f"{self.id}.json" if self.id else None
-        data = {}
-        if self.path and self.path.is_file():
-            try:
-                data = json.loads(self.path.read_text(encoding="utf-8"))
-            except ValueError:
-                data = {}
+        try:
+            data = read_record(self.path) if self.path else None
+        except OSError:
+            data = None  # save() reads it again, and writes nothing when it still cannot
+        self.load(data or {})
+
+    def load(self, data: dict) -> None:
         self.fleet: str | None = data.get("fleet")
         raw_fleets = data.get("fleets")
         if isinstance(raw_fleets, list):
@@ -148,6 +213,7 @@ class Session:
         self.tasks: list[str] = data.get("tasks", [])
         self.role: str | None = data.get("role")
         self.touched: set[str] = set(data.get("touched", []))
+        self.wrote: set[str] = set(data.get("wrote", []))  # a subagent's own .rs files, full paths
         self.idle_stops: int = data.get("idle_stops", 0)
         self.progress: str = data.get("progress", "")
         self.last_seen: float = data.get("last_seen", 0)
@@ -155,6 +221,7 @@ class Session:
         self.runs: list[str] = data.get("runs", [])  # read-only make commands already run (java-*, spec-*)
         self.context: int = data.get("context", 0)  # its context at the last hook call
         self.usage: dict = data.get("usage", {})  # where the transcript was summed up to, and the sums
+        self.loaded: dict = json.loads(json.dumps(self.record()))  # what save() compares with, a copy
 
     @property
     def who(self) -> str:
@@ -166,17 +233,59 @@ class Session:
             self.last_seen = time.time()
             self.save()
 
+    def record(self) -> dict:
+        return {"fleet": self.fleet, "fleets": self.fleets, "tasks": self.tasks, "role": self.role,
+                "checkout": str(ROOT), "touched": sorted(self.touched), "wrote": sorted(self.wrote),
+                "idle_stops": self.idle_stops, "progress": self.progress, "last_seen": self.last_seen,
+                "reads": self.reads, "runs": self.runs[-200:], "context": self.context, "usage": self.usage}
+
+    def merged(self, now: dict) -> dict:
+        """The record as it is on disk now, with what this process changed since it read it: added to and taken
+        from the lists, set anew in the rest. Another hook's changes in between stay."""
+        mine, was = self.record(), self.loaded
+        out = {**mine, **now, "checkout": mine["checkout"]}
+        for key, value in mine.items():
+            old = was[key]
+            if value == old:
+                continue
+            if key == "reads":
+                out[key] = {k: v for k, v in out[key].items() if k in value or k not in old}
+                out[key].update({k: v for k, v in value.items() if old.get(k) != v})
+            elif key in ("tasks", "runs", "touched", "wrote") or (key == "fleets" and MULTI_MOD):
+                kept = [x for x in out[key] if x in value or x not in old]
+                out[key] = kept + [x for x in value if x not in old and x not in kept]
+            else:
+                out[key] = value
+        out["touched"], out["wrote"], out["runs"] = sorted(out["touched"]), sorted(out["wrote"]), out["runs"][-200:]
+        if out["fleet"]:  # a conductor is never a role subagent, also when it took a bead at the same moment
+            out["tasks"], out["role"] = [], None
+        return out
+
     def save(self) -> None:
         if not self.path:
             return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"fleet": self.fleet, "fleets": self.fleets, "tasks": self.tasks, "role": self.role,
-                                         "checkout": str(ROOT),
-                                         "touched": sorted(self.touched), "idle_stops": self.idle_stops,
-                                         "progress": self.progress,
-                                         "last_seen": self.last_seen, "reads": self.reads,
-                                         "runs": self.runs[-200:], "context": self.context, "usage": self.usage}),
-                                     encoding="utf-8")
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with record_lock(self.id) as held:
+                now = read_record(self.path)
+                data = self.merged(self.loaded if now is None else now)
+                new = self.path.with_suffix(".tmp" if held else f".{os.getpid()}.tmp")
+                new.write_text(json.dumps(data), encoding="utf-8")
+                end = time.monotonic() + READ_WAIT
+                while True:
+                    try:
+                        os.replace(new, self.path)
+                        break
+                    except PermissionError:  # Windows, while someone reads the old one
+                        if time.monotonic() >= end:  # always someone: in place, and read_record waits for the end
+                            self.path.write_text(json.dumps(data), encoding="utf-8")
+                            new.unlink(missing_ok=True)
+                            break
+                        time.sleep(RETRY)
+        except OSError as exc:  # never an error of the hook: its refusal would be lost with it
+            print(f"Rekkit guard: this session's record was not saved ({exc}).", file=sys.stderr)
+            return
+        self.load(data)
 
 
 def journal(session: Session, kind: str, text: str) -> None:
@@ -226,12 +335,17 @@ def strings_named(node: object, want) -> list[str]:
     return found
 
 
+def full_paths(payload: dict) -> list[Path]:
+    """Paths the tool call names, in full."""
+    return [(ROOT / value).resolve() for value in
+            strings_named(tool_input(payload), lambda k: "path" in k or k in ("file", "target", "targetfile"))]
+
+
 def repo_paths(payload: dict) -> list[str]:
     """Paths the tool call names, relative to the checkout, for those inside it."""
     out = []
-    for value in strings_named(tool_input(payload), lambda k: "path" in k or k in ("file", "target", "targetfile")):
-        target = Path(value)
-        full = (target if target.is_absolute() else ROOT / target).resolve().as_posix()
+    for path in full_paths(payload):
+        full = path.as_posix()
         for base in {ROOT.as_posix(), MAIN.as_posix()}:
             # macOS and Windows volumes are usually case-insensitive, so compare prefixes that way.
             if full.lower() == base.lower():
@@ -617,11 +731,13 @@ def check_shell(payload: dict) -> str | None:
         # A conductor is never a role subagent: drop a bead it took by looking at a brief.
         session.tasks, session.role = [], None
         session.save()
-    elif (m := FLEET_TASK.search(text)) and not session.fleet and not flat_mode():
-        # A conductor that runs `make fleet-task` is only reading the brief; a subagent takes the bead.
-        if m.group(1) not in session.tasks:
-            session.tasks.append(m.group(1))
-        session.role = m.group(2) or session.role
+    elif (taken := FLEET_TASK.findall(text)) and not session.fleet and not flat_mode():
+        # A conductor that runs `make fleet-task` is only reading the brief; a subagent takes the bead, and each
+        # of them when one command fetches several.
+        for bead, role in taken:
+            if bead not in session.tasks:
+                session.tasks.append(bead)
+            session.role = role or session.role
         session.save()
     if budget := over_budget(payload, session, text):
         return budget
@@ -720,8 +836,11 @@ def check_paths(payload: dict) -> str | None:
         if unit := owner(rel):
             units.add(unit)
     session = Session(payload)
-    if session.id and not units <= session.touched:
+    rust = {p.as_posix() for p in full_paths(payload) if p.suffix == ".rs"
+            and (p.is_relative_to(ROOT) or p.is_relative_to(MAIN))} if payload.get("agent_id") else set()
+    if session.id and not (units <= session.touched and rust <= session.wrote):
         session.touched |= units
+        session.wrote |= rust
         session.save()
     for rel in repo_paths(payload):
         journal(session, "write", rel)
@@ -892,6 +1011,53 @@ def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> t
     return failed, "\n".join(log[-60:])
 
 
+MOD_FILE = re.compile(rb"\bmod\s+(?:r#)?\w+\s*;")  # `mod name;`: the module is a file of its own
+
+
+def crate_edition(path: Path) -> str | None:
+    """The Rust edition of the crate a file is in; None for a file in no crate."""
+    found = None
+    for folder in path.parents:
+        if (manifest := folder / "Cargo.toml").is_file():
+            if m := re.search(r'^edition\s*=\s*"(\d+)"', manifest.read_text(encoding="utf-8", errors="replace"), re.M):
+                return m.group(1)
+            found = "2015"  # what Cargo takes when neither the crate nor its workspace says
+    return found
+
+
+def own_format(session: Session) -> str | None:
+    """Which of the files this subagent wrote are not formatted, and the command that formats them. rustfmt gets
+    each file on stdin: given its name it goes on into the files of its `mod` lines, which may be another agent's."""
+    names, errors, commands = [], [], []
+    plain: dict[str, list[str]] = {}
+    for path in sorted({Path(f).resolve() for f in session.wrote if Path(f).is_file()}):
+        if not (edition := crate_edition(path)):
+            continue
+        code = path.read_bytes()
+        try:
+            r = subprocess.run(["rustfmt", "--check", "--edition", edition], cwd=path.parent, input=code,
+                               capture_output=True)
+        except FileNotFoundError:
+            print("Rekkit guard: no rustfmt here, so your files' format is not checked.", file=sys.stderr)
+            return None
+        if not r.returncode and not r.stdout.strip():  # on stdin a difference is only printed, no exit code
+            continue
+        names.append(path.as_posix())
+        if r.returncode:
+            error = r.stderr.decode("utf-8", "replace").replace("<stdin>", path.as_posix())
+            errors += error.strip().splitlines()[:8]
+        if MOD_FILE.search(code):
+            folder, name, new = (shlex.quote(s) for s in (path.parent.as_posix(), path.name, f"{path.name}.new"))
+            commands.append(f"(cd {folder} && rustfmt --edition {edition} < {name} > {new} && mv {new} {name} || rm {new})")
+        else:
+            plain.setdefault(edition, []).append(shlex.quote(path.as_posix()))
+    if not names:
+        return None
+    commands = [f"rustfmt --edition {edition} {' '.join(files)}" for edition, files in plain.items()] + commands
+    return "\n".join([f"Files you wrote are not formatted: {', '.join(names)}. Before you stop, run exactly this in Bash "
+                      "(`cargo fmt` would change other agents' files too):", *(f"  {c}" for c in commands), *errors])
+
+
 def progress_mark() -> str:
     """Changes whenever the issues or the inbox change, so a working agent is never taken for a stuck one."""
     newest = max((p.stat().st_mtime_ns for p in tracker.ISSUES_DIR.rglob("*") if p.is_file()),
@@ -906,8 +1072,10 @@ def running_tasks(mod: str | None = None) -> list[str]:
     now, out = time.time(), []
     for f in STATE.glob("*.json") if STATE.is_dir() else []:
         try:
-            data = json.loads(f.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            data = read_record(f)
+        except OSError:
+            continue
+        if data is None:
             continue
         if now - (data.get("last_seen") or f.stat().st_mtime) < LIVE_WINDOW:
             if mod and data.get("checkout", str(ROOT)) != str(ROOT):
@@ -1036,7 +1204,12 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
                 f"Subagents are still working ({', '.join(still_running)}); this stop already waited "
                 f"{WAIT_FOR_REPORTS // 60} minutes for them. Start any other step whose inputs are ready; if "
                 "none is, end your turn again to keep waiting. Do not repeat status messages or invent work.")
-    if not session.tasks and not session.fleet:
+    if payload.get("agent_id"):
+        # Its own files only: clippy, the tests and the mod's checks also see what other agents have half done, so
+        # they are the conductor's (`make agent-gate`). Past its budget it may run nothing, so not rustfmt either.
+        if (why := own_format(session)) and not over_budget(payload, session, ""):
+            problems.append(why)
+    elif not session.tasks and not session.fleet:
         failed, log = run_checks(units if units is not None else session.touched)
         if failed:
             problems.append(f"Checks fail for {', '.join(failed)}; fix them before stopping.\n{log}")
