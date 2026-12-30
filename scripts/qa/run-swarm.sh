@@ -202,7 +202,11 @@ PY
 elif [ "$TOPOLOGY" = "workit" ]; then
   AGENT_TEAMS=0
   export REKKIT_SWARM_TOPOLOGY=workit
-  export REKKIT_MULTI_MOD=0
+  if [ "$CONCURRENT_MODS" -gt 1 ]; then
+    export REKKIT_MULTI_MOD=1
+  else
+    export REKKIT_MULTI_MOD=0
+  fi
   export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=0
   export CLAUDE_CODE_SUBAGENT_MODEL="$AGENT_MODEL"
   export CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1
@@ -481,7 +485,12 @@ if [ "$DRY_RUN" = 1 ]; then
     echo "  agent_teams=$AGENT_TEAMS (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=${CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS:-0})"
     echo "  effort=$EFFORT"
     echo "  max_subagents=$MAX_SUBAGENTS (REKKIT_MAX_SUBAGENTS=$REKKIT_MAX_SUBAGENTS)"
-    echo "  active_mod=${INITIAL_MOD:-<none>}"
+    echo "  rekkit_games=${REKKIT_GAMES:-2} build_quiet=${REKKIT_BUILD_QUIET:-1}"
+    if [ "$CONCURRENT_MODS" -gt 1 ]; then
+      echo "  concurrent_mods=$CONCURRENT_MODS (active_mods=${INITIAL_ACTIVE_MODS:-<none>})"
+    else
+      echo "  active_mod=${INITIAL_MOD:-<none>}"
+    fi
   fi
   echo "  prompt_file=$PROMPT_FILE"
   echo "  rotate_after=compactions:$MAX_COMPACTIONS, turns:$MAX_TURNS, minutes:$MAX_MINUTES"
@@ -570,7 +579,11 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
       printf 'ORCHESTRATOR: %s (%s) | WORKERS: %sx %s (%s) | LEAVES: up to %sx %s (%s) per worker | ASSET TOOL: %s | CARGO_TARGET_DIR: %s\n' \
         "$ORCH_MODEL" "$EFFORT" "$MAX_SUBAGENTS" "$AGENT_MODEL" "$WORKER_EFFORT" "$MAX_LEAVES" "$LEAF_MODEL" "$LEAF_EFFORT" "$ASSET_TOOL" "${CARGO_TARGET_DIR:-default}"
     else
-      printf 'PASS #%s | ACTIVE MOD: %s | MOD QUEUE: %s\n' "$run" "$ACTIVE_MOD" "$QUEUE_PREVIEW"
+      if [ "$CONCURRENT_MODS" -gt 1 ]; then
+        printf 'PASS #%s | ACTIVE MODS (%s/%s): %s | MOD QUEUE: %s\n' "$run" "${#ACTIVE_MODS_ARR[@]}" "$CONCURRENT_MODS" "$ACTIVE_MODS_CSV" "$QUEUE_PREVIEW"
+      else
+        printf 'PASS #%s | ACTIVE MOD: %s | MOD QUEUE: %s\n' "$run" "$ACTIVE_MOD" "$QUEUE_PREVIEW"
+      fi
       printf 'TOPOLOGY: %s | ORCHESTRATOR: %s (%s) | WORKERS: %sx %s (%s) | AGENT TEAMS: %s | REKKIT_GAMES: %s | CARGO_TARGET_DIR: %s\n' \
         "$TOPOLOGY" "$ORCH_MODEL" "$EFFORT" "$MAX_SUBAGENTS" "$AGENT_MODEL" "$WORKER_EFFORT" "$AGENT_TEAMS" "${REKKIT_GAMES:-2}" "${CARGO_TARGET_DIR:-default}"
     fi
@@ -588,7 +601,7 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
     if [ "$TOPOLOGY" = "workmax" ]; then
       launch_prompt="Read tmp/qa/swarm-current-prompt.txt and execute all instructions autonomously as the Fable 5.2 Workmax Orchestrator coordinating up to ${MAX_SUBAGENTS} opus-worker subagents (each with up to ${MAX_LEAVES} sonnet-worker leaves) across ${CONCURRENT_MODS} concurrent mods. Start immediately."
     else
-      launch_prompt="Read tmp/qa/swarm-current-prompt.txt and execute all instructions autonomously as the Opus 5.6 Swarm Orchestrator with Haiku subagents. Start immediately."
+      launch_prompt="Read tmp/qa/swarm-current-prompt.txt and execute all instructions autonomously as the Opus 5.6 Swarm Orchestrator coordinating up to ${MAX_SUBAGENTS} haiku-worker subagents across ${CONCURRENT_MODS} active mod(s). Start immediately."
     fi
     claude_args=(--remote-control --dangerously-skip-permissions)
     [ -n "$ORCH_MODEL" ] && claude_args=(--model "$ORCH_MODEL" "${claude_args[@]}")
