@@ -31,7 +31,7 @@ The same with `{"use": item, "on": [..]}` or `{"interact": [..]}` in the middle.
 
 ## A screen
 
-`{"ctl": ["menu"], "expect": "slots"}` proves that one is open (and its reply lists the slots); `{"ctl": ["close"]}` closes it. The block's own slots start at 300; hotbar 0 to 8, inventory 9 to 35. That no screen opened: `{"ctl": ["menu"]}` with an `expect` that only the closed state gives.
+A screen is open: `{"ctl": ["screen"], "expect": "\"screen\"\\W+(container|station|mod|book)\\b"}`. None is open: `{"ctl": ["screen"], "expect": "\"screen\"\\W+playing\\b"}`. Never `menu` with `slots` for this: with no screen open it answers with the player's own slots, so it cannot fail. `{"ctl": ["close"]}` closes a screen. The block's own slots start at 300; hotbar 0 to 8, inventory 9 to 35.
 
 ## Block states: names every file uses
 
