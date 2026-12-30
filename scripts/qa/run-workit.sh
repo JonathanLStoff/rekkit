@@ -91,6 +91,17 @@ if [ "$MODE" = "workmax" ]; then
   ASSETS_EFFORT="${ASSETS_EFFORT:-high}"
   ASSETS_SUBAGENT_EFFORT="${ASSETS_SUBAGENT_EFFORT:-high}"
   ASSETS_MAX_SUBAGENTS="${ASSETS_MAX_SUBAGENTS:-3}"
+else
+  ORCH_MODEL="${ORCH_MODEL:-claude-opus-5-6}"
+  WORKER_MODEL="${WORKER_MODEL:-haiku}"
+  EFFORT="${EFFORT:-medium}"
+  WORKER_EFFORT="${WORKER_EFFORT:-low}"
+  MAX_WORKERS="${MAX_WORKERS:-4}"
+  CONCURRENT_MODS="${CONCURRENT_MODS:-1}"
+  IDLE_SECONDS="${IDLE_SECONDS:-300}"
+  MAX_COMPACTIONS="${MAX_COMPACTIONS:-2}"
+  MAX_TURNS="${MAX_TURNS:-120}"
+  MAX_MINUTES="${MAX_MINUTES:-120}"
 fi
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -180,7 +191,21 @@ build_swarm_args() {
       --max-minutes "$MAX_MINUTES"
     )
   else
-    SWARM_ARGS+=(--stop-on-mod-complete)
+    SWARM_ARGS+=(
+      --topology workit
+      --no-agent-teams
+      --orch-model "$ORCH_MODEL"
+      --worker-model "$WORKER_MODEL"
+      --effort "$EFFORT"
+      --worker-effort "$WORKER_EFFORT"
+      --max-workers "$MAX_WORKERS"
+      --concurrent-mods "$CONCURRENT_MODS"
+      --idle-seconds "$IDLE_SECONDS"
+      --max-compactions "$MAX_COMPACTIONS"
+      --max-turns "$MAX_TURNS"
+      --max-minutes "$MAX_MINUTES"
+      --stop-on-mod-complete
+    )
   fi
   [ -n "$REMOTE_ARG" ] && SWARM_ARGS+=("$REMOTE_ARG")
   [ -n "$MOD_ARG" ] && SWARM_ARGS+=(--mod "$MOD_ARG")

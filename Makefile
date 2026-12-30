@@ -505,11 +505,14 @@ OVERNIGHT_MODEL   ?= claude-opus-5-6
 REMOTE            ?= auto
 SWARM_ORCH_MODEL      ?= claude-opus-5-6
 SWARM_AGENT_MODEL     ?= haiku
-SWARM_TEAMS           ?= 1
+SWARM_WORKER_EFFORT   ?= low
+SWARM_TEAMS           ?= 0
 SWARM_EFFORT          ?= medium
 SWARM_MAX_SUBAGENTS   ?= 4
 SWARM_MAX_COMPACTIONS ?= 2
 SWARM_MAX_TURNS       ?= 120
+SWARM_MAX_MINUTES     ?= 120
+SWARM_IDLE_SEC        ?= 300
 SWARM_PASSES          ?= $(OVERNIGHT_PASSES)
 WORKMAX_ORCH_MODEL           ?= claude-fable-5-2
 WORKMAX_WORKER_MODEL         ?= opus
@@ -623,8 +626,19 @@ assets-agy-inf:
 
 workit:
 	@bash scripts/qa/run-workit.sh \
+		--mode workit \
 		--asset-tool "$(ASSET_TOOL)" \
+		--orch-model "$(SWARM_ORCH_MODEL)" \
+		--worker-model "$(SWARM_AGENT_MODEL)" \
+		--effort "$(SWARM_EFFORT)" \
+		--worker-effort "$(SWARM_WORKER_EFFORT)" \
+		--max-workers "$(SWARM_MAX_SUBAGENTS)" \
+		--idle-seconds "$(SWARM_IDLE_SEC)" \
+		--max-compactions "$(SWARM_MAX_COMPACTIONS)" \
+		--max-turns "$(SWARM_MAX_TURNS)" \
+		--max-minutes "$(SWARM_MAX_MINUTES)" \
 		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,)) \
 		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
 
 workmax:

@@ -118,18 +118,9 @@ if [ -z "${CARGO_TARGET_DIR:-}" ] && [ -f "$ROOT/.env" ]; then
 fi
 export REKKIT_FLAT=0
 export REKKIT_MAX_SUBAGENTS="$MAX_SUBAGENTS"
-AGENTS_JSON=""
-if [ "$TOPOLOGY" = "workmax" ]; then
-  AGENT_TEAMS=0
-  export REKKIT_SWARM_TOPOLOGY=workmax
-  export REKKIT_MULTI_MOD=1
-  export REKKIT_WORKMAX_MAX_WORKERS="$MAX_SUBAGENTS"
-  export CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=2
-  export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=0
-  export CLAUDE_CODE_SUBAGENT_EFFORT="$WORKER_EFFORT"
-  # RAM-aware concurrency: when >=14 GB RAM is free (e.g. rust-analyzer paused), allow 4 games + builds in parallel.
-  if [ -z "${REKKIT_GAMES:-}" ] || [ -z "${REKKIT_BUILD_QUIET:-}" ]; then
-    read -r _auto_games _auto_quiet <<<"$("$PYTHON" - <<'PY'
+# RAM-aware concurrency (shared across workit and workmax): when >=14 GB RAM is free, allow 4 games + builds in parallel.
+if [ -z "${REKKIT_GAMES:-}" ] || [ -z "${REKKIT_BUILD_QUIET:-}" ]; then
+  read -r _auto_games _auto_quiet <<<"$("$PYTHON" - <<'PY'
 import ctypes, os
 free_gb = 0.0
 try:
@@ -154,9 +145,18 @@ except Exception:
 print("4 0" if free_gb >= 14.0 else "2 1")
 PY
 )"
-    export REKKIT_GAMES="${REKKIT_GAMES:-${_auto_games:-2}}"
-    export REKKIT_BUILD_QUIET="${REKKIT_BUILD_QUIET:-${_auto_quiet:-1}}"
-  fi
+  export REKKIT_GAMES="${REKKIT_GAMES:-${_auto_games:-2}}"
+  export REKKIT_BUILD_QUIET="${REKKIT_BUILD_QUIET:-${_auto_quiet:-1}}"
+fi
+AGENTS_JSON=""
+if [ "$TOPOLOGY" = "workmax" ]; then
+  AGENT_TEAMS=0
+  export REKKIT_SWARM_TOPOLOGY=workmax
+  export REKKIT_MULTI_MOD=1
+  export REKKIT_WORKMAX_MAX_WORKERS="$MAX_SUBAGENTS"
+  export CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=2
+  export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=0
+  export CLAUDE_CODE_SUBAGENT_EFFORT="$WORKER_EFFORT"
   unset CLAUDE_CODE_SUBAGENT_MODEL CLAUDE_CODE_SUBAGENT_MODEL_FORCE
   AGENTS_JSON="$("$PYTHON" - "$AGENT_MODEL" "$WORKER_EFFORT" "$LEAF_MODEL" "$LEAF_EFFORT" "$MAX_LEAVES" <<'PY'
 import json, sys
@@ -193,6 +193,40 @@ spec = {
             "Edit ONLY the exact disjoint file paths your parent opus-worker assigned. "
             "NEVER spawn subagents, NEVER claim make fleet-task beads or run issuectl, NEVER run sleep/ps polling loops, and NEVER edit "
             "crates/rekkit_core/, crates/rekkit_hooks/, or horizon/. Batch tool calls and finish within 35 turns."
+        ),
+    },
+}
+print(json.dumps(spec, separators=(",", ":")))
+PY
+)"
+elif [ "$TOPOLOGY" = "workit" ]; then
+  AGENT_TEAMS=0
+  export REKKIT_SWARM_TOPOLOGY=workit
+  export REKKIT_MULTI_MOD=0
+  export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=0
+  export CLAUDE_CODE_SUBAGENT_MODEL="$AGENT_MODEL"
+  export CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1
+  export CLAUDE_CODE_SUBAGENT_EFFORT="$WORKER_EFFORT"
+  unset CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH
+  AGENTS_JSON="$("$PYTHON" - "$AGENT_MODEL" "$WORKER_EFFORT" <<'PY'
+import json, sys
+w_model, w_effort = sys.argv[1:3]
+spec = {
+    "haiku-worker": {
+        "description": (
+            f"Haiku ({w_effort}) parallel slice worker. Executes ONE scoped, disjoint slice/bead (<=35 turns / 190k ctx): "
+            "batch Java reads, content/contract JSONs, isolated Rust/hooks modules, art batches, or clippy/test fixes. Cannot spawn subagents."
+        ),
+        "model": w_model,
+        "effort": w_effort,
+        "disallowedTools": ["Agent", "Task"],
+        "prompt": (
+            f"You are a Haiku {w_effort}-effort slice worker in Rekkit workit mode (hard cap: 35 turns / 190k context — finish one scoped slice and return). "
+            "Edit ONLY the exact disjoint file paths assigned by the Opus orchestrator (<=3-4 files). "
+            "NEVER spawn subagents, NEVER edit crates/rekkit_core/, crates/rekkit_hooks/, or horizon/, "
+            "NEVER run sleep/ps/tail polling loops, NEVER spawn detached setsid/nohup *_chain.sh background builds, and NEVER stack scratch *_apply.py scripts. "
+            "Run native_build.sh, run_part.py, or suite.sh directly in foreground (OS locks serialize safely). "
+            "Batch 3-5 tool calls per turn; if assigned a bead, run `make fleet-task BEAD=<bead> ROLE=<role>` first and write target/fleet/inbox/<bead>.json before returning."
         ),
     },
 }
@@ -537,7 +571,8 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
         "$ORCH_MODEL" "$EFFORT" "$MAX_SUBAGENTS" "$AGENT_MODEL" "$WORKER_EFFORT" "$MAX_LEAVES" "$LEAF_MODEL" "$LEAF_EFFORT" "$ASSET_TOOL" "${CARGO_TARGET_DIR:-default}"
     else
       printf 'PASS #%s | ACTIVE MOD: %s | MOD QUEUE: %s\n' "$run" "$ACTIVE_MOD" "$QUEUE_PREVIEW"
-      printf 'ORCHESTRATOR MODEL: %s | AGENT MODEL: %s | AGENT TEAMS: %s | CARGO_TARGET_DIR: %s\n' "$ORCH_MODEL" "$AGENT_MODEL" "$AGENT_TEAMS" "${CARGO_TARGET_DIR:-default}"
+      printf 'TOPOLOGY: %s | ORCHESTRATOR: %s (%s) | WORKERS: %sx %s (%s) | AGENT TEAMS: %s | REKKIT_GAMES: %s | CARGO_TARGET_DIR: %s\n' \
+        "$TOPOLOGY" "$ORCH_MODEL" "$EFFORT" "$MAX_SUBAGENTS" "$AGENT_MODEL" "$WORKER_EFFORT" "$AGENT_TEAMS" "${REKKIT_GAMES:-2}" "${CARGO_TARGET_DIR:-default}"
     fi
     printf 'CURRENT TIME: %s | TARGET STOP: %s (%s)\n\n' "$(date '+%Y-%m-%d %H:%M')" "$STOP_CLOCK" "$STOP_LABEL"
     printf '%s\n' "$BASE_PROMPT"
