@@ -872,6 +872,404 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a stack of three cobblestone two blocks away is taken whole",
+      "level": 4,
+      "covers": [
+        "an item goes into a 10-slot inventory; an XP orb fills its xpJuice tank at 20 mB per point (a tank that takes only part leaves the orb with the points left over: the port's fix, the original loses them)"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:3}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "a hopper with ten full slots leaves three cobblestone outside; a chest at its output face gives room and it takes them by itself",
+      "level": 4,
+      "covers": [
+        "every 10 ticks distributes 50 mB xpJuice to the XP faces and moves one inventory slot (up to 64) to one item face"
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:16b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:3}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==640"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 4
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==643"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "the tank bar grows upward: empty, 680 of 1700 mB (0.4), full",
+      "level": 3,
+      "covers": [
+        "six-face item and XP side sets, GUI side selectors and a tank bar"
+      ],
+      "proves": [
+        "gauge"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{value:34}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*680\\b"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "expect_photo": {
+            "name": "part",
+            "diff_from": "empty",
+            "gauge": [
+              140,
+              18,
+              17,
+              37
+            ],
+            "fill": 0.4,
+            "grow": "up"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{value:51}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*1700\\b"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "expect_photo": {
+            "name": "full",
+            "diff_from": "empty",
+            "gauge": [
+              140,
+              18,
+              17,
+              37
+            ],
+            "fill": 1,
+            "grow": "up"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
     }
   ]
 }
