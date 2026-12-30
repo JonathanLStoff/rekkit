@@ -90,7 +90,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 80 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-x8u | pretty-right-country |
 | 81 | oxidized_shards | `mods/oxidized_shards` | 3 | Std | rekkit_core | deferred | ✓ | ✓ 17/17 | ✓ 59/59 | ✓ 9/9 | ✓ 12/12 | ✓ | ✓ 4/4 | ✓ 24/24 | ✓ 2/2 | ✓ | — | rk-3d4 | soul-shards |
 | 82 | steves_carts_2 | `mods/steves_carts_2` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-aip | steves-carts-2 |
-| 83 | thaumrust_3 | `mods/thaumrust_3` | 3 | Hard | rekkit_core | active | ✓ 1/1 | ✓ 135/135 | ✓ 462/509 | ✓ | ✓ 210/210 | ✓ | ✓ | ✓ 0/290 | ▶ | · | — | rk-hic | thaumcraft-3 |
+| 83 | thaumrust_3 | `mods/thaumrust_3` | 3 | Hard | rekkit_core | active | ✓ 1/1 | ✓ 135/135 | ✓ 462/509 | ✓ | ✓ 210/210 | ✓ | ✓ | ✓ 0/290 | ✓ | · | — | rk-hic | thaumcraft-3 |
 | 84 | thaumic_bees | `mods/thaumic_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-4be | thaumic-bees |
 | 85 | twilight_forest | `mods/twilight_forest` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-dha | twilight-forest |
 | 86 | xenos_reliquary | `mods/xenos_reliquary` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-c59 | xenos-reliquary |

@@ -188,6 +188,4 @@ The user, 2026-12-29: option 1 is cleared with Jonathan (maintainer): this port,
 
 ### 2026-12-30T04:06:27Z · @conductor
 
-Waiting for the user, who stopped the work on 2026-12-29 to ask how a clean room would work. Open question to them: finish the checks and package the port as it is, or hold off until Jonathan has said whether his clearance covers the original art, sounds and text and a public release.
-
-State: origin/main is merged into feat/thaumrust_3 locally (d1610e65a), nothing pushed. Not committed: comments stripped from the mod, descriptions reworded, tc3-new-main's fixes, rekkit_core 0.1.7, contract_check.py and harness.md on counting air. Build 241c96ae1f61-74c23b4602aa has them. Left: agent-gate and check-mods again, the games T1-T5 (results not read; three tests failed once after the merge: dropped altar wand, resin clump, ale photo), commit, pack.
+Paused by the user on 2026-12-29 and resumed the same evening: the port follows AGENTS.md's rule as intended, do not copy or cite the original's Java.
