@@ -391,54 +391,58 @@ struct Piece {
     part: ModelPart,
 }
 
-const NECK: f32 = 30.0;
-const SCALE: f32 = 0.4;
+const SCALE: f32 = 0.85;
+const SOLE: f32 = 28.4;
+const HIP: f32 = SOLE - 6.0;
+const NECK: f32 = SOLE - 13.0;
+const SHOULDER: f32 = 4.0;
+const SHEET_SIZE: u32 = 64;
 
-type Cube = ([i32; 2], [f32; 3], [f32; 3]);
+const LOAD_SCALE: f32 = 0.4 / SCALE;
+const LOAD_DOWN: f32 = 0.2;
 
-fn piece(limb: Limb, mirrored: bool, cubes: &[Cube]) -> Piece {
-    piece_grown(limb, mirrored, cubes, &[])
+type Cube = ([i32; 2], [f32; 3], [f32; 3], f32);
+
+fn piece(limb: Limb, cubes: &[Cube]) -> Piece {
+    piece_turned(limb, false, cubes)
 }
 
-fn piece_grown(limb: Limb, mirrored: bool, cubes: &[Cube], grown: &[Cube]) -> Piece {
+fn piece_turned(limb: Limb, mirrored: bool, cubes: &[Cube]) -> Piece {
     let pivot = match limb {
-        Limb::Head => PartPose::offset(0.0, NECK, -2.0),
-        Limb::RightLeg => PartPose::offset(-4.0, NECK + 18.0, 0.0),
-        Limb::LeftLeg => PartPose::offset(5.0, NECK + 18.0, 0.0),
-        Limb::Body | Limb::RightArm | Limb::LeftArm => PartPose::offset(0.0, NECK, 0.0),
+        Limb::Head | Limb::Body => PartPose::offset(0.0, NECK, 0.0),
+        Limb::RightArm => PartPose::offset(-SHOULDER, NECK, 0.0),
+        Limb::LeftArm => PartPose::offset(SHOULDER, NECK, 0.0),
+        Limb::RightLeg | Limb::LeftLeg => PartPose::offset(0.0, HIP, 0.0),
     };
     let mut list = CubeListBuilder::create().set_mirror(mirrored);
-    for ([u, v], corner, size) in cubes {
-        list = list.tex_offs(*u, *v).add_box(*corner, *size);
-    }
-    for ([u, v], corner, size) in grown {
-        let more = CubeDeformation::new(0.5);
+    for ([u, v], corner, size, grown) in cubes {
+        let more = CubeDeformation::new(*grown);
         list = list.tex_offs(*u, *v).add_box_with(*corner, *size, more);
     }
     let mut mesh = MeshDefinition::new();
     let root = mesh.root();
     mesh.add_or_replace_child(root, "piece", list, pivot);
-    let root = LayerDefinition::create(mesh, 128, 128).bake_root();
+    let root = LayerDefinition::create(mesh, SHEET_SIZE, SHEET_SIZE).bake_root();
     let part = root.get_child("piece").cloned().unwrap_or(root);
     Piece { limb, part }
 }
 
 struct Models {
     head: Piece,
-    smart_head: Piece,
-    observer_head: Piece,
     body: Piece,
-    marker: Piece,
-    legs: [Piece; 2],
-    fast_legs: [Piece; 2],
     arms: [Piece; 2],
-    strong_arms: [Piece; 2],
+    legs: [Piece; 2],
 
-    advanced_head: Piece,
-    brain: Piece,
-    jar: Piece,
+    tuft: Piece,
+    twig: Piece,
+    pads: [Piece; 2],
+    brow: Piece,
+
+    marker: Piece,
+    crystals: [Piece; 5],
+    cage: Piece,
     fez: Piece,
-    hat: [Piece; 2],
+    hat: Piece,
     glasses: Piece,
     visor: Piece,
     bowtie: Piece,
@@ -446,64 +450,114 @@ struct Models {
     dart_gun: Piece,
 }
 
-fn legs(uv: [i32; 2]) -> [Piece; 2] {
-    let leg: Cube = (uv, [-3.5, -3.0, -3.0], [6.0, 16.0, 5.0]);
-    [
-        piece(Limb::RightLeg, false, &[leg]),
-        piece(Limb::LeftLeg, true, &[leg]),
-    ]
-}
-
-fn arms(uv: [i32; 2]) -> [Piece; 2] {
-    let size = [4.0, 25.0, 6.0];
-    [
-        piece(Limb::RightArm, false, &[(uv, [-12.0, -2.5, -3.0], size)]),
-        piece(Limb::LeftArm, true, &[(uv, [8.0, -2.5, -3.0], size)]),
-    ]
-}
-
 static MODELS: LazyLock<Models> = LazyLock::new(|| {
-    let head = |uv, corner, size| piece(Limb::Head, false, &[(uv, corner, size)]);
-    let body = |uv, corner, size| piece(Limb::Body, false, &[(uv, corner, size)]);
-    Models {
-        head: head([0, 0], [-4.0, -11.0, -5.5], [8.0, 9.0, 8.0]),
-        smart_head: head([0, 96], [-4.0, -13.0, -5.5], [8.0, 11.0, 8.0]),
-        observer_head: head([0, 17], [-4.0, -11.0, -5.5], [8.0, 9.0, 8.0]),
-        body: piece_grown(
+    let crystal = |u| {
+        piece(
             Limb::Body,
-            false,
-            &[([0, 40], [-8.0, -2.0, -6.0], [16.0, 12.0, 11.0])],
-            &[([0, 70], [-4.5, 10.0, -3.0], [9.0, 5.0, 6.0])],
+            &[([u, 52], [-1.0, 1.7, -3.3], [2.0, 3.0, 1.0], 0.0)],
+        )
+    };
+    let arm = [2.0, 11.0, 3.0];
+    let leg = [3.0, 6.0, 3.0];
+    let pad = [3.0, 3.0, 4.0];
+    Models {
+        head: piece(
+            Limb::Head,
+            &[([0, 0], [-3.5, -6.0, -3.7], [7.0, 6.0, 6.0], 0.0)],
         ),
-        marker: body([0, 88], [-2.0, 3.0, -7.0], [4.0, 6.0, 1.0]),
-        legs: legs([37, 0]),
-        fast_legs: legs([60, 0]),
-        arms: arms([60, 21]),
-        strong_arms: arms([60, 58]),
-        advanced_head: head([64, 113], [-4.0, -9.0, -5.5], [8.0, 7.0, 8.0]),
-        brain: head([96, 118], [-3.5, -12.0, -5.0], [7.0, 3.0, 7.0]),
-        jar: head([96, 104], [-4.0, -13.0, -5.5], [8.0, 4.0, 8.0]),
-        fez: head([0, 94], [-4.5, -15.0, -6.0], [9.0, 7.0, 9.0]),
-        hat: [
-            head([0, 110], [-4.5, -17.0, -6.0], [9.0, 9.0, 9.0]),
-            head([36, 114], [-6.5, -9.0, -8.0], [13.0, 1.0, 13.0]),
+        body: piece(
+            Limb::Body,
+            &[
+                ([26, 0], [-4.0, 0.0, -2.5], [8.0, 5.0, 5.0], 0.0),
+                ([0, 12], [-3.0, 5.0, -2.0], [6.0, 2.0, 4.0], 0.0),
+            ],
+        ),
+        arms: [
+            piece(Limb::RightArm, &[([20, 12], [-2.0, -0.5, -1.5], arm, 0.0)]),
+            piece(Limb::LeftArm, &[([30, 12], [0.0, -0.5, -1.5], arm, 0.0)]),
         ],
-        glasses: head([0, 80], [-4.5, -8.0, -6.0], [9.0, 4.0, 9.0]),
-        visor: head([0, 70], [-5.0, -8.0, -6.0], [10.0, 5.0, 5.0]),
-        bowtie: body([0, 0], [-8.5, -2.0, -6.5], [17.0, 4.0, 12.0]),
+        legs: [
+            piece(Limb::RightLeg, &[([40, 12], [-3.15, 0.0, -1.5], leg, 0.0)]),
+            piece(Limb::LeftLeg, &[([52, 12], [0.15, 0.0, -1.5], leg, 0.0)]),
+        ],
+        tuft: piece(
+            Limb::Head,
+            &[([28, 26], [-2.5, -7.0, -2.7], [5.0, 1.0, 4.0], 0.0)],
+        ),
+        twig: piece(
+            Limb::Head,
+            &[
+                ([46, 26], [3.1, -5.0, -1.0], [2.0, 2.0, 2.0], 0.0),
+                ([0, 33], [3.9, -5.8, -1.5], [3.0, 1.0, 3.0], 0.0),
+            ],
+        ),
+        pads: [
+            piece(Limb::RightArm, &[([0, 26], [-2.5, -1.1, -2.0], pad, 0.0)]),
+            piece(Limb::LeftArm, &[([14, 26], [-0.5, -1.1, -2.0], pad, 0.0)]),
+        ],
+        brow: piece(
+            Limb::Head,
+            &[([12, 33], [-3.5, -5.0, -4.3], [7.0, 1.0, 1.0], 0.0)],
+        ),
+        marker: piece(
+            Limb::Body,
+            &[([32, 52], [-2.0, 4.8, -2.7], [4.0, 3.0, 1.0], 0.0)],
+        ),
+        crystals: [0, 6, 12, 18, 24].map(crystal),
+        cage: piece(
+            Limb::Head,
+            &[
+                ([0, 0], [-3.5, -6.2, -3.7], [7.0, 1.0, 6.0], 0.2),
+                ([44, 0], [-1.5, -8.4, -1.7], [3.0, 2.0, 2.0], 0.2),
+                ([26, 0], [-2.5, -8.4, -2.7], [5.0, 2.0, 4.0], 0.0),
+                ([0, 7], [-2.5, -9.3, -2.7], [5.0, 1.0, 4.0], -0.1),
+            ],
+        ),
+        fez: piece(
+            Limb::Head,
+            &[
+                ([0, 12], [-3.0, -10.0, -3.2], [6.0, 4.0, 5.0], 0.15),
+                ([22, 12], [2.6, -10.1, -1.2], [1.0, 3.0, 1.0], 0.1),
+            ],
+        ),
+        hat: piece(
+            Limb::Head,
+            &[
+                ([0, 22], [-4.5, -6.9, -4.7], [9.0, 1.0, 8.0], 0.0),
+                ([26, 12], [-3.0, -11.8, -3.2], [6.0, 5.0, 5.0], 0.1),
+            ],
+        ),
+        glasses: piece(
+            Limb::Head,
+            &[([34, 22], [-3.5, -5.0, -3.7], [7.0, 4.0, 5.0], 0.35)],
+        ),
+        visor: piece(
+            Limb::Head,
+            &[([0, 31], [-3.5, -5.0, -3.7], [7.0, 4.0, 4.0], 0.55)],
+        ),
+        bowtie: piece(
+            Limb::Body,
+            &[([22, 31], [-2.5, -1.2, -4.2], [5.0, 3.0, 1.0], 0.0)],
+        ),
         plates: [
-            body([32, 40], [-6.5, -1.0, -7.0], [13.0, 12.0, 13.0]),
-            body([0, 44], [-8.5, -4.0, -6.5], [3.0, 6.0, 12.0]),
             piece(
                 Limb::Body,
+                &[([34, 31], [-4.0, 0.0, -2.5], [8.0, 5.0, 5.0], 0.4)],
+            ),
+            piece(Limb::RightArm, &[([0, 41], [-2.2, -1.0, -2.0], pad, 0.5)]),
+            piece_turned(
+                Limb::LeftArm,
                 true,
-                &[([0, 44], [5.5, -4.0, -6.5], [3.0, 6.0, 12.0])],
+                &[([0, 41], [-0.8, -1.0, -2.0], pad, 0.5)],
             ),
         ],
         dart_gun: piece(
             Limb::LeftArm,
-            false,
-            &[([80, 80], [7.9, 7.5, -3.5], [6.0, 16.0, 7.0])],
+            &[
+                ([14, 41], [1.6, 2.5, -1.0], [2.0, 8.0, 2.0], 0.0),
+                ([22, 41], [2.1, 8.6, -4.5], [1.0, 1.0, 9.0], 0.0),
+                ([42, 41], [1.6, 10.3, -1.0], [2.0, 2.0, 2.0], 0.1),
+            ],
         ),
     }
 });
@@ -523,28 +577,53 @@ const fn is_advanced(kind: GolemKind) -> bool {
     matches!(kind, GolemKind::AdvancedClay | GolemKind::AdvancedStone)
 }
 
-fn own_pieces(models: &Models, kind: GolemKind, core: Core) -> Vec<&Piece> {
-    if is_advanced(kind) {
-        let mut pieces = vec![&models.advanced_head, &models.brain, &models.body];
-        pieces.extend(models.legs.iter().chain(&models.arms));
-        pieces.push(&models.jar);
-        return pieces;
+fn bare_pieces(models: &Models) -> Vec<&Piece> {
+    let mut pieces = vec![&models.head, &models.body];
+    pieces.extend(models.legs.iter().chain(&models.arms));
+    pieces
+}
+
+fn skin_pieces<'a>(models: &'a Models, kind: GolemKind, worn: &Accessories) -> Vec<&'a Piece> {
+    let mut pieces = bare_pieces(models);
+    let hatted = worn.has(Accessory::Fez) || worn.has(Accessory::TopHat);
+    match kind {
+        GolemKind::Straw if !hatted => pieces.push(&models.tuft),
+        GolemKind::Wood if !hatted => pieces.push(&models.twig),
+        GolemKind::IronGuardian => {
+            if !worn.has(Accessory::IronPlating) {
+                pieces.extend(&models.pads);
+            }
+            if !worn.has(Accessory::Visor) {
+                pieces.push(&models.brow);
+            }
+        }
+        _ => {}
     }
-    let head = match core {
-        Core::Intelligence => &models.smart_head,
-        Core::Perception => &models.observer_head,
-        Core::Basic | Core::Speed | Core::Strength => &models.head,
-    };
-    let legs = match core {
-        Core::Speed => &models.fast_legs,
-        _ => &models.legs,
-    };
-    let arms = match core {
-        Core::Strength => &models.strong_arms,
-        _ => &models.arms,
-    };
-    let mut pieces = vec![head, &models.body];
-    pieces.extend(legs.iter().chain(arms));
+    pieces
+}
+
+const fn crystal(models: &Models, core: Core) -> &Piece {
+    let [basic, speed, intelligence, perception, strength] = &models.crystals;
+    match core {
+        Core::Basic => basic,
+        Core::Speed => speed,
+        Core::Intelligence => intelligence,
+        Core::Perception => perception,
+        Core::Strength => strength,
+    }
+}
+
+fn trim_pieces<'a>(
+    models: &'a Models,
+    kind: GolemKind,
+    core: Core,
+    worn: &Accessories,
+) -> Vec<&'a Piece> {
+    let mut pieces = vec![crystal(models, core)];
+    if is_advanced(kind) {
+        pieces.push(&models.cage);
+    }
+    pieces.extend(worn_pieces(models, worn));
     pieces
 }
 
@@ -556,7 +635,7 @@ fn worn_pieces<'a>(models: &'a Models, worn: &Accessories) -> Vec<&'a Piece> {
     if worn.has(Accessory::Fez) {
         pieces.push(&models.fez);
     } else if worn.has(Accessory::TopHat) {
-        pieces.extend(&models.hat);
+        pieces.push(&models.hat);
     }
     if worn.has(Accessory::Bowtie) {
         pieces.push(&models.bowtie);
@@ -729,12 +808,16 @@ impl EntityRenderer for Golem {
         if let Some(step) = look.cracks
             && let Cracks::Made(kinds) = cracks
         {
-            for part in self.posed(&look, &pose) {
-                draw_cracks(draw, &part, kinds[usize::from(step)]);
+            for piece in bare_pieces(&MODELS) {
+                draw_cracks(draw, &pose.put(piece), kinds[usize::from(step)]);
             }
         }
         if !dying && let Some(load) = lock(&LOADS).get(&entity.id) {
+            draw.push();
+            draw.scale([LOAD_SCALE; 3]);
+            draw.translate([0.0, LOAD_DOWN, 0.0]);
             render_extras::draw(draw, &load.stack, load.hold, entity.id as i32);
+            draw.pop();
         }
         draw.pop();
         self.result(drawn)
@@ -763,14 +846,6 @@ impl Golem {
         color_rgb(look.color).filter(|_| !is_advanced(self.0))
     }
 
-    fn posed(&self, look: &Look, pose: &Pose) -> Vec<ModelPart> {
-        let models = &*MODELS;
-        let marker = self.marker(look).map(|_| &models.marker);
-        let pieces = own_pieces(models, self.0, look.core);
-        let pieces = marker.into_iter().chain(pieces);
-        pieces.map(|piece| pose.put(piece)).collect()
-    }
-
     fn draw_model(
         &self,
         draw: &mut dyn BlockEntityDrawContext,
@@ -782,12 +857,12 @@ impl Golem {
         let skin = sheet(self.0);
         let mut drawn = true;
         if let Some(color) = self.marker(look) {
-            drawn &= draw.model_part(&pose.put(&models.marker), skin, color);
+            drawn &= draw.model_part(&pose.put(&models.marker), DECORATION, color);
         }
-        for piece in own_pieces(models, self.0, look.core) {
+        for piece in skin_pieces(models, self.0, &look.accessories) {
             drawn &= draw.model_part(&pose.put(piece), skin, tint);
         }
-        for piece in worn_pieces(models, &look.accessories) {
+        for piece in trim_pieces(models, self.0, look.core, &look.accessories) {
             drawn &= draw.model_part(&pose.put(piece), DECORATION, tint);
         }
         drawn
@@ -854,7 +929,7 @@ mod tests {
                 .iter()
                 .fold(0, |n, b| n << 8 | u32::from(*b))
         };
-        assert_eq!([side(16), side(20)], [256; 2]);
+        assert_eq!([side(16), side(20)], [SHEET_SIZE; 2]);
     }
 
     #[test]
@@ -879,29 +954,29 @@ mod tests {
         assert_eq!(Look::load(&Compound::default()), Look::default());
     }
 
-    #[test]
-    fn the_core_changes_one_piece_of_the_plain_model() {
-        let models = &*MODELS;
-        let drawn = |core, piece: &Piece| {
-            own_pieces(models, GolemKind::Wood, core)
-                .iter()
-                .any(|drawn| std::ptr::eq(*drawn, piece))
-        };
-        assert!(drawn(Core::Basic, &models.head));
-        assert!(drawn(Core::Speed, &models.fast_legs[0]) && !drawn(Core::Speed, &models.legs[0]));
-        assert!(drawn(Core::Intelligence, &models.smart_head));
-        assert!(drawn(Core::Perception, &models.observer_head));
-        assert!(drawn(Core::Strength, &models.strong_arms[1]));
-        assert!(!drawn(Core::Basic, &models.strong_arms[1]));
+    fn has(pieces: &[&Piece], piece: &Piece) -> bool {
+        pieces.iter().any(|drawn| std::ptr::eq(*drawn, piece))
     }
 
     #[test]
-    fn an_advanced_golem_has_a_brain_in_a_jar_and_no_marker() {
+    fn each_core_has_its_own_crystal() {
         let models = &*MODELS;
-        let pieces = own_pieces(models, GolemKind::AdvancedClay, Core::Intelligence);
-        assert!(std::ptr::eq(pieces[1], &models.brain));
-        let last = pieces.last().copied();
-        assert!(last.is_some_and(|last| std::ptr::eq(last, &models.jar)));
+        let bare = Accessories::from_letters("");
+        for (at, core) in Core::ALL.into_iter().enumerate() {
+            let pieces = trim_pieces(models, GolemKind::Wood, core, &bare);
+            assert_eq!(pieces.len(), 1);
+            assert!(has(&pieces, &models.crystals[at]), "{core:?}");
+        }
+    }
+
+    #[test]
+    fn an_advanced_golem_has_a_caged_crystal_and_no_marker() {
+        let models = &*MODELS;
+        let bare = Accessories::from_letters("");
+        for kind in GolemKind::ALL {
+            let pieces = trim_pieces(models, kind, Core::Intelligence, &bare);
+            assert_eq!(has(&pieces, &models.cage), is_advanced(kind), "{kind:?}");
+        }
         let red = Look {
             color: 14,
             ..Look::default()
@@ -912,23 +987,41 @@ mod tests {
     }
 
     #[test]
-    fn every_piece_has_its_faces_and_its_feet_stand_on_the_ground() {
+    fn what_a_golem_wears_takes_the_place_of_what_it_would_cut_through() {
         let models = &*MODELS;
-        for core in Core::ALL {
-            for piece in own_pieces(models, GolemKind::Stone, core) {
-                let boxes = if std::ptr::eq(piece, &models.body) {
-                    2
-                } else {
-                    1
-                };
-                assert_eq!(piece.part.polygons.len(), boxes * 6);
+        let skin = |kind, letters| skin_pieces(models, kind, &Accessories::from_letters(letters));
+        assert!(has(&skin(GolemKind::Straw, "G"), &models.tuft));
+        assert!(!has(&skin(GolemKind::Straw, "F"), &models.tuft));
+        assert!(has(&skin(GolemKind::Wood, ""), &models.twig));
+        assert!(!has(&skin(GolemKind::Wood, "H"), &models.twig));
+        assert!(has(&skin(GolemKind::IronGuardian, "V"), &models.pads[0]));
+        assert!(!has(&skin(GolemKind::IronGuardian, "V"), &models.brow));
+        assert!(!has(&skin(GolemKind::IronGuardian, "P"), &models.pads[1]));
+        assert_eq!(skin(GolemKind::Clay, "").len(), bare_pieces(models).len());
+    }
+
+    #[test]
+    fn every_piece_is_on_its_sheet_and_the_feet_stand_on_the_ground() {
+        let models = &*MODELS;
+        for kind in GolemKind::ALL {
+            for core in Core::ALL {
+                let worn = Accessories::from_letters("RHPV");
+                let mut pieces = skin_pieces(models, kind, &Accessories::from_letters(""));
+                pieces.extend(trim_pieces(models, kind, core, &worn));
+                for face in pieces.iter().flat_map(|piece| &piece.part.polygons) {
+                    for corner in face.vertices {
+                        assert!((0.0..=1.0).contains(&corner.u), "{}", corner.u);
+                        assert!((0.0..=1.0).contains(&corner.v), "{}", corner.v);
+                    }
+                }
             }
         }
-        let leg = &models.legs[0].part;
-        let corners = leg.polygons.iter().flat_map(|face| face.vertices);
-        let lowest = corners.map(|corner| corner.pos[1]).fold(0.0, f32::max);
-        let sole = (leg.y + lowest) * SCALE;
-        assert!((sole - 24.125).abs() < 0.5, "the sole is at {sole}");
+        for leg in &models.legs {
+            let corners = leg.part.polygons.iter().flat_map(|face| face.vertices);
+            let lowest = corners.map(|corner| corner.pos[1]).fold(0.0, f32::max);
+            let sole = (leg.part.y + lowest) * SCALE;
+            assert!((sole - 24.125).abs() < 0.1, "the sole is at {sole}");
+        }
     }
 
     #[test]
@@ -936,10 +1029,10 @@ mod tests {
         let count = |letters| worn_pieces(&MODELS, &Accessories::from_letters(letters)).len();
         assert_eq!(count(""), 0);
         assert_eq!(count("F"), 1);
-        assert_eq!(count("H"), 2);
+        assert_eq!(count("H"), 1);
         assert_eq!(count("P"), 3);
-        assert_eq!(count("HGB"), 4);
-        assert_eq!(count("RHPV"), 7);
+        assert_eq!(count("HGB"), 3);
+        assert_eq!(count("RHPV"), 6);
     }
 
     #[test]

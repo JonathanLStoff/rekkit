@@ -80,6 +80,7 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 - **Aura Node Vis depletion:** **FIX (slow regen)** — depleted Aura Nodes regenerate back toward their base cap **very slowly** so areas are never permanently dead.
 - **Flux storms, Wisps & failed-research item loss:** **LEAVE LIKE ORIGINAL** (authentic TC3 risk/reward).
 - **Golem pathfinding / stuck-entity bugs & XP dupes:** **FIX**.
+- **ThaumRust golem look (decided by the user, 2026-12-30):** our own model instead of the original's: Minecraft's copper golem without its stalk and nose, slimmed towards the iron golem, 64x64 sheets, empty eyes. The core shows as a coloured crystal on the chest (no other heads, arms or legs), the marker colour as a cloth tab, an advanced golem has a caged crystal (no brain in a jar), the wood golem is greatwood. The golem items draw this model, not a sprite.
 
 ### 16. Mystcraft (`mystcraft` -> Mystic Rust)
 - **Age Instability (decay blocks, meteors, explosions, poison) & rich Dense-Ore worlds:** **LEAVE LIKE ORIGINAL**.
