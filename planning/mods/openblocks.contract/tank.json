@@ -209,6 +209,22 @@
           ]
         },
         {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
           "wait": 2
         },
         {
@@ -554,6 +570,14 @@
           ]
         },
         {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
           "command": "clear @s"
         },
         {
@@ -582,7 +606,10 @@
         },
         {
           "command": "xp query @s levels",
-          "save": "lvl"
+          "save": {
+            "name": "lvl",
+            "regex": "has (\\d+)"
+          }
         },
         {
           "expect_value": "$lvl == 1"
@@ -1456,7 +1483,10 @@
         },
         {
           "command": "xp query @s levels",
-          "save": "l1"
+          "save": {
+            "name": "l1",
+            "regex": "has (\\d+)"
+          }
         },
         {
           "expect_value": "$l1 == 0"
@@ -1673,6 +1703,9 @@
           "wait": 5
         },
         {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
           "break": [
             0,
             0,
@@ -1680,24 +1713,27 @@
           ]
         },
         {
-          "wait": 20
+          "tp": [
+            0,
+            0,
+            0
+          ]
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            ">=1"
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "inventory"
           ],
-          "radius": 3
+          "expect": "openblocks:tank"
         },
         {
-          "data": {
-            "entity": "@e[type=item,limit=1,distance=..6]",
-            "path": "Item.components.\"minecraft:custom_data\".tank.Amount"
-          },
-          "save": "drop"
-        },
-        {
-          "expect_value": "$drop == 16000"
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "Amount\\W+16000(?![0-9])"
         },
         {
           "command": "gamemode creative"
