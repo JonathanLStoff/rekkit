@@ -1,0 +1,949 @@
+{
+  "id": "sleeping_bag",
+  "name": "Sleeping Bag",
+  "java": "ItemSleepingBag extends ItemArmor: ArmorMaterial.IRON, armour type 1 (chest), render index 2, creative tab tabOpenBlocks, stack 1; worn model ModelSleepingBag (main panel 18x26x7, pillow 8x18x1 rotated 90 degrees, texture 128x64 openblocks/textures/models/sleepingbag.png, the same on every slot); SleepingBagRenderHandler draws another player asleep in a bag at yOffset 1.7",
+  "sprite": "openblocks/textures/items/sleepingbag.png",
+  "max_stack": 1,
+  "durability": 240,
+  "armor": 6,
+  "toughness": 0,
+  "armor_slot": "chest",
+  "use": "Right click (func_77659_a, server side): the selected hotbar index goes into the bag's Slot tag and the bag into the chest slot; a chestplate worn there goes to the hand, else the bag leaves the hand. The tick after (onArmorTick, player not asleep, server player): canPlayerSleep at the feet cell (floor of x, y, z). Refused: the bag comes off (tryReturnToSlot puts it back in its Slot hotbar slot; a chestplate there goes back to the chest, another item sends the bag to the inventory or drops it). Chat: 'You want to sleep on THAT!?' (openblocks.misc.oh_no_ground) when the block under is not solid enough (width, depth and height at least 0.5) or the feet cell suffocates; 'You can only sleep at night.' at day (tile.bed.noSleep); 'You may not rest now, there are monsters nearby.' with an EntityMob within x and z 8, y 5 (tile.bed.notSafe); no chat with no sky. The sleep event result ALLOW sleeps with no chat, DEFAULT sleeps by the vanilla answer and sends its chat, DENY refuses and sends its chat. Allowed: the spawn (only when a bed location exists) and the exact position are stored, the Sleeping tag set, the player sleeps in place. Waking (Sleeping tag set, player awake): spawn and position restored, tag removed, bag back to its Slot. Sounds: none from the item; a person listens to the vanilla bed sounds.",
+  "scenarios": [
+    {
+      "name": "bag is iron chest armour of 6 points",
+      "level": 1,
+      "covers": [
+        "registered as an iron chest-armour item (armour type 1, render index 2), creative tab from base"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "bare"
+        },
+        {
+          "equip": "openblocks:sleeping_bag",
+          "slot": "chest"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn - $bare == 6"
+        }
+      ]
+    },
+    {
+      "name": "right click with no chestplate wears the bag from the hand and stores the selected slot",
+      "level": 3,
+      "covers": [
+        "right click with no chestplate uses the bag up from the hand; with one, the chestplate takes the bag's place in the hand",
+        "right click stores the hotbar index (0-8) in the bag's Slot tag"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "sleeping_bag"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "Slot\\W+[0-8]\\b"
+        }
+      ]
+    },
+    {
+      "name": "right click with a chestplate puts the bag in the chest and the chestplate back in the hand",
+      "level": 2,
+      "covers": [
+        "only the chest slot takes it; right click swaps it into the chest and returns any chestplate to the hand",
+        "right click with no chestplate uses the bag up from the hand; with one, the chestplate takes the bag's place in the hand"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "equip": "minecraft:iron_chestplate",
+          "slot": "chest"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_chestplate",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "sleeping_bag"
+        }
+      ]
+    },
+    {
+      "name": "daytime refusal: the bag comes off and the chestplate goes back to the chest",
+      "level": 3,
+      "covers": [
+        "the tick after a right click, the sleep checks run: refused -> the bag comes off, the chestplate goes back to the chest",
+        "refusals: oh_no_ground (block under not solid enough, or feet block in the way), tile.bed.noSleep (daytime), tile.bed.notSafe (mob within 8x5x8), no message for no sky",
+        "result ALLOW / DEFAULT / DENY decides the sleep and the chat"
+      ],
+      "steps": [
+        {
+          "command": "time set day"
+        },
+        {
+          "equip": "minecraft:iron_chestplate",
+          "slot": "chest"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "only sleep at night"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "iron_chestplate"
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "daytime refusal with no chestplate returns the bag to its hotbar slot",
+      "level": 3,
+      "covers": [
+        "the tick after a right click, the sleep checks run: refused -> the bag comes off, the chestplate goes back to the chest",
+        "right click stores the hotbar index (0-8) in the bag's Slot tag"
+      ],
+      "steps": [
+        {
+          "command": "time set day"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "only sleep at night"
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "Found no elements|air|empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "sleeping_bag"
+        }
+      ]
+    },
+    {
+      "name": "a hostile mob within 8x5x8 at night refuses with 'monsters nearby'",
+      "level": 3,
+      "covers": [
+        "refusals: oh_no_ground (block under not solid enough, or feet block in the way), tile.bed.noSleep (daytime), tile.bed.notSafe (mob within 8x5x8), no message for no sky",
+        "vanilla status order: no sky, daytime, mobs within 8x5x8; first hit wins"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "monsters nearby"
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "time set day"
+        }
+      ]
+    },
+    {
+      "name": "a mob 10 blocks away does not refuse the sleep",
+      "level": 3,
+      "area": [
+        14,
+        6
+      ],
+      "covers": [
+        "vanilla status order: no sky, daytime, mobs within 8x5x8; first hit wins"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            10,
+            1,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "sleeping",
+          "save": "asleep"
+        },
+        {
+          "expect_value": "$asleep == 1"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "a block in the feet cell refuses the sleep",
+      "level": 3,
+      "covers": [
+        "refusals: oh_no_ground (block under not solid enough, or feet block in the way), tile.bed.noSleep (daytime), tile.bed.notSafe (mob within 8x5x8), no message for no sky",
+        "ground check: feet block not suffocating, block below at least 0.5 solid in each axis"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "sleep on THAT"
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "waking puts the sleeper back on the exact spot it lay down",
+      "level": 3,
+      "covers": [
+        "spawn point and exact position are stored before sleeping and restored on waking; the bag never sets a spawn",
+        "exact position stored in the Position tag and restored on waking"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "x0"
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.0",
+          "save": "x1"
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($x1 - $x0) < 0.01 and abs($z1 - $z0) < 0.01"
+        }
+      ]
+    },
+    {
+      "name": "the bag keeps the spawn point the sleeper had and sets none of its own",
+      "level": 3,
+      "covers": [
+        "spawn point and exact position are stored before sleeping and restored on waking; the bag never sets a spawn",
+        "spawn stored in the Spawn tag only when there is a bed location; restored and the tag removed on waking"
+      ],
+      "steps": [
+        {
+          "command": "spawnpoint @s 1 0 1"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s respawn"
+          ],
+          "expect": "1[^0-9-]+0[^0-9-]+1"
+        }
+      ]
+    },
+    {
+      "name": "asleep in the bag: stays in place with the bag worn, and waking puts the bag back in the hotbar",
+      "level": 4,
+      "covers": [
+        "a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot",
+        "no block is placed: the sleep at the feet cell is living_set_sleeping_pos, waking goes through living_stop_sleeping / living_clear_sleeping_pos (sleep.md, Conductor's answers)"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "player"
+          ],
+          "expect": "\"sleeping\"\\W+true"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "state": "position.0",
+          "save": "x0"
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.0",
+          "save": "x1"
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($x1 - $x0) < 0.01 and abs($z1 - $z0) < 0.01"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "sleeping_bag"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "Found no elements|air|empty"
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "sleeping_bag"
+        }
+      ]
+    },
+    {
+      "name": "the ground under the sleeper gone while asleep wakes the sleeper",
+      "level": 3,
+      "covers": [
+        "the worn bag keeps the sleeper asleep through can_continue_sleeping (Some(true) while worn; Some(false) at day, when the bag is gone or the ground is gone)"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "state": "sleeping",
+          "save": "before"
+        },
+        {
+          "expect_value": "$before == 1"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            -2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "sleeping",
+          "save": "asleep"
+        },
+        {
+          "expect_value": "$asleep == 0"
+        }
+      ]
+    },
+    {
+      "name": "a sleeper in the bag counts for the night skip: the night ends in about 15 seconds",
+      "level": 3,
+      "covers": [
+        "sleepers count for the night skip while asleep in the bag"
+      ],
+      "steps": [
+        {
+          "command": "gamerule doDaylightCycle true"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 300
+        },
+        {
+          "command": "time query daytime",
+          "save": "t"
+        },
+        {
+          "expect_value": "$t < 1500"
+        },
+        {
+          "command": "gamerule doDaylightCycle false"
+        }
+      ]
+    },
+    {
+      "name": "worn bag is drawn on the player's back in third person",
+      "level": 3,
+      "covers": [
+        "the chest model and texture are drawn on the worn player; other sleeping players in a bag are drawn at height offset 1.7"
+      ],
+      "steps": [
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "equip": "openblocks:sleeping_bag",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "worn"
+        },
+        {
+          "expect_photo": {
+            "name": "worn",
+            "diff_from": "bare",
+            "region": [
+              0.3,
+              0.15,
+              0.7,
+              0.9
+            ],
+            "min_changed": 300
+          }
+        }
+      ]
+    },
+    {
+      "name": "three rows of carpet and wool craft one sleeping bag",
+      "level": 3,
+      "covers": [
+        "crafting, shaped rows 'cc ' / 'www' / 'ccw' (c carpet, w wool, any colour), 1 bag out"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:red_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:red_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:blue_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:blue_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:black_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a grid with the wrong pattern makes no sleeping bag",
+      "level": 3,
+      "covers": [
+        "crafting, shaped rows 'cc ' / 'www' / 'ccw' (c carpet, w wool, any colour), 1 bag out"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:red_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:red_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:blue_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:blue_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:black_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sleeping_bag",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

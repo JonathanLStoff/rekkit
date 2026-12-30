@@ -1,0 +1,90 @@
+{
+  "id": "sleeping_bag",
+  "name": "Sleeping Bag",
+  "java": "ItemSleepingBag extends ItemArmor: ArmorMaterial.IRON, armour type 1 (chest), render index 2, creative tab tabOpenBlocks, stack 1; worn model ModelSleepingBag (main panel 18x26x7, pillow 8x18x1 rotated 90 degrees, texture 128x64 openblocks/textures/models/sleepingbag.png, the same on every slot); SleepingBagRenderHandler draws another player asleep in a bag at yOffset 1.7",
+  "sprite": "openblocks/textures/items/sleepingbag.png",
+  "max_stack": 1,
+  "durability": 240,
+  "armor": 6,
+  "toughness": 0,
+  "armor_slot": "chest",
+  "use": "Right click (func_77659_a, server side): the selected hotbar index goes into the bag's Slot tag and the bag into the chest slot; a chestplate worn there goes to the hand, else the bag leaves the hand. The tick after (onArmorTick, player not asleep, server player): canPlayerSleep at the feet cell (floor of x, y, z). Refused: the bag comes off (tryReturnToSlot puts it back in its Slot hotbar slot; a chestplate there goes back to the chest, another item sends the bag to the inventory or drops it). Chat: 'You want to sleep on THAT!?' (openblocks.misc.oh_no_ground) when the block under is not solid enough (width, depth and height at least 0.5) or the feet cell suffocates; 'You can only sleep at night.' at day (tile.bed.noSleep); 'You may not rest now, there are monsters nearby.' with an EntityMob within x and z 8, y 5 (tile.bed.notSafe); no chat with no sky. The sleep event result ALLOW sleeps with no chat, DEFAULT sleeps by the vanilla answer and sends its chat, DENY refuses and sends its chat. Allowed: the spawn (only when a bed location exists) and the exact position are stored, the Sleeping tag set, the player sleeps in place. Waking (Sleeping tag set, player awake): spawn and position restored, tag removed, bag back to its Slot. Sounds: none from the item; a person listens to the vanilla bed sounds.",
+  "scenarios": [
+    {"name": "a worn chestplate comes back to the chest and the bag to its hotbar slot at day", "level": 4,
+     "covers": ["a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot"],
+     "steps": [
+      {"command": "time set midnight"},
+      {"equip": "minecraft:iron_chestplate", "slot": "chest"},
+      {"hold": "openblocks:sleeping_bag"},
+      {"use_item": true}, {"wait": 20},
+      {"ctl": ["command", "data get entity @s equipment.chest"], "expect": "sleeping_bag"},
+      {"ctl": ["inventory"], "expect": "iron_chestplate"},
+      {"command": "time set day"}, {"wait": 40},
+      {"ctl": ["command", "data get entity @s equipment.chest"], "expect": "iron_chestplate"},
+      {"expect_item": ["openblocks:sleeping_bag", "==1"]}
+     ]},
+
+    {"name": "a hostile mob by day: the daytime answer comes first", "level": 3,
+     "covers": [
+       "vanilla status order: no sky, daytime, mobs within 8x5x8; first hit wins",
+       "refusals: oh_no_ground (block under not solid enough, or feet block in the way), tile.bed.noSleep (daytime), tile.bed.notSafe (mob within 8x5x8), no message for no sky"
+     ],
+     "steps": [
+      {"command": "difficulty easy"},
+      {"command": "time set day"},
+      {"summon": "minecraft:zombie", "at": [2, 1, 2], "nbt": "{NoAI:1b}"}, {"wait": 5},
+      {"hold": "openblocks:sleeping_bag"},
+      {"use_item": true}, {"wait": 10},
+      {"expect_message": "only sleep at night"},
+      {"expect_item": ["openblocks:sleeping_bag", "==1"]},
+      {"command": "kill @e[type=minecraft:zombie]"},
+      {"command": "difficulty peaceful"}
+     ]},
+
+    {"name": "no solid ground under the feet: 'You want to sleep on THAT!?' and the bag comes off", "level": 3,
+     "covers": [
+       "refusals: oh_no_ground (block under not solid enough, or feet block in the way), tile.bed.noSleep (daytime), tile.bed.notSafe (mob within 8x5x8), no message for no sky",
+       "ground check: feet block not suffocating, block below at least 0.5 solid in each axis"
+     ],
+     "steps": [
+      {"setblock": [0, -1, -2, "minecraft:oak_fence"]},
+      {"command": "time set midnight"},
+      {"hold": "openblocks:sleeping_bag"},
+      {"use_item": true}, {"wait": 5},
+      {"expect_message": "sleep on THAT"},
+      {"expect_item": ["openblocks:sleeping_bag", "==1"]},
+      {"setblock": [0, -1, -2, "minecraft:stone"]},
+      {"command": "time set day"}
+     ]},
+
+    {"name": "the worn bag keeps the sleeper asleep at night; removing the bag wakes them", "level": 3,
+     "covers": [
+       "the worn bag keeps the sleeper asleep through can_continue_sleeping (Some(true) while worn; Some(false) at day, when the bag is gone or the ground is gone)",
+       "while the bag is worn, can_continue_sleeping answers Some(true); Some(false) at day, when the bag is gone or the ground under the player is gone"
+     ],
+     "steps": [
+      {"command": "time set midnight"},
+      {"hold": "openblocks:sleeping_bag"},
+      {"use_item": true}, {"wait": 20},
+      {"ctl": ["player"], "expect": "\"sleeping\"\\W+true"},
+      {"wait": 200},
+      {"ctl": ["player"], "expect": "\"sleeping\"\\W+true"},
+      {"command": "item replace entity @s armor.chest with minecraft:air"},
+      {"wait": 20},
+      {"ctl": ["player"], "expect": "\"sleeping\"\\W+false"},
+      {"command": "time set day"}
+     ]},
+
+    {"name": "the bag is drawn on the sleeping player (photo while asleep differs from the standing one)", "level": 3,
+     "covers": ["the chest model and texture are drawn on the worn player; other sleeping players in a bag are drawn at height offset 1.7"],
+     "steps": [
+      {"command": "time set midnight"},
+      {"photo": "bare"},
+      {"hold": "openblocks:sleeping_bag"},
+      {"use_item": true}, {"wait": 40},
+      {"photo": "bag"},
+      {"expect_photo": {"name": "bag", "diff_from": "bare", "min_changed": 300}},
+      {"command": "time set day"}, {"wait": 40}
+     ]}
+  ]
+}
