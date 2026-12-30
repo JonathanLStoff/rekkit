@@ -42,7 +42,7 @@ Checks a hook runs:
 Commands for people and agents:
   claim <id>   what `make fleet-start MOD=<id>` runs first: checks the mod and clears a stop request
   task <bead>  what `make fleet-task BEAD=<id> ROLE=<role>` runs: prints where the report goes
-  stop         what `make fleet-stop` runs: every fleet session may stop at its next turn end
+  stop         what `make fleet-stop` runs: this checkout's fleet sessions may stop at their next turn end
 
 Formats: plain (by hand: `make agent-gate`; exit 1 on a failure), agy (.agents/hooks.json: JSON on
 stdout), claude (.claude/settings.json: exit 2 with the reason on stderr blocks; Claude Code never runs
@@ -68,9 +68,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import version_sync  # noqa: E402 (scripts/, beside this folder)
 
 ROOT = Path(__file__).resolve().parents[2]  # this checkout (a worktree's own files)
-MAIN = tracker.MAIN  # the main checkout: shared state, inbox, stop request
+MAIN = tracker.MAIN  # the main checkout: every checkout's sessions, so the limit on subagents counts them all
 STATE = MAIN / "target" / "agent-gate"
-STOP_FILE = MAIN / "target" / "fleet.stop"
+STOP_FILE = tracker.HOME / "target" / "fleet.stop"  # a worktree's run stops, and starts again, by itself
 ALLOWED_WARNINGS = "planning/harness-allowed-warnings.txt"
 BLOCKED_SHELL = re.compile(
     r"git push|gh release|minisign|git submodule|git reset --hard|--force|rm -rf|horizon[-_]pull|make\s+(?:-[Cf]\s*\S+\s+|-\S+\s+|\w+=\S*\s+)*pull(?![\w-])"
@@ -1225,7 +1225,8 @@ def main() -> int:
     if args.check == "stop":
         STOP_FILE.parent.mkdir(parents=True, exist_ok=True)
         STOP_FILE.write_text("stop\n", encoding="utf-8")
-        print("Fleet agents may stop at the end of their current turn; headless runs end after it. "
+        print(f"Fleet agents of {tracker.HOME.as_posix()} may stop at the end of their current turn; headless runs end "
+              "after it. Another worktree's run is stopped from that worktree. "
               "`make fleet-start MOD=<id>` clears this.")
         return 0
     payload = read_payload() if args.format != "plain" else {}

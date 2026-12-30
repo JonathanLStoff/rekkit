@@ -4,6 +4,7 @@
 A worktree has the tracked files only. What is large, slow to make or the player's own stays in the main
 checkout, and a worktree reads it there: horizon/ (the engine's source), assets/ (the original mods and
 their Java), the prepared game resources and the launcher's builds. Nothing here writes to horizon/.
+The issue tracker is not shared: a worktree on its own branch has its own (TRACKER), committed with its mod.
 
   shared(rel)        this checkout's own copy when it has one, else the main checkout's
   machine_lock(name) one holder at a time on this machine, whichever checkout asks. "horizon": one build
@@ -51,6 +52,29 @@ def _main_checkout() -> Path:
 
 
 MAIN = _main_checkout()
+
+
+def _tracker_checkout() -> Path:
+    """The checkout whose issues/, board and stop request this one works with: its own when it is on a branch, so
+    a mod's tickets are committed with the mod and never show up as changes on another branch. A worktree without
+    a branch (a swarm lane, wiped and refreshed from main between mods) uses the main checkout's. Read from git's
+    files, not by running git: every hook asks."""
+    dot_git = ROOT / ".git"
+    if ROOT.resolve() == MAIN.resolve() or not dot_git.is_file():
+        return MAIN if MAIN.is_dir() else ROOT
+    named = dot_git.read_text(encoding="utf-8").partition("gitdir:")[2].strip()
+    if sys.platform.startswith("win"):
+        named = re.sub(r"^/([A-Za-z])/", r"\1:/", named)
+    gitdir = ROOT / named
+    try:
+        on_branch = (gitdir / "HEAD").read_text(encoding="utf-8").startswith("ref:")
+    except OSError:
+        return MAIN
+    rebasing = any((gitdir / d).is_dir() for d in ("rebase-merge", "rebase-apply"))  # its branch is back after it
+    return ROOT if (on_branch or rebasing) and (ROOT / "issues" / ".schema.yaml").is_file() else MAIN
+
+
+TRACKER = _tracker_checkout()
 
 
 def build_jobs(share: int) -> str:

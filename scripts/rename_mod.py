@@ -319,9 +319,9 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     self_path = Path(__file__).resolve()
     saved_path = SAVED_NAMES_PATH.resolve()
     repo_changed = 0
-    # The tracker is the main checkout's, shared by every worktree (scripts/checkout.py). From a worktree
-    # only this mod's own issues change there, and none while another conductor files reports.
-    issues, in_worktree = checkout.MAIN / "issues", checkout.MAIN.resolve() != ROOT.resolve()
+    # A worktree without a branch uses the main checkout's tracker (scripts/checkout.py): only this mod's own
+    # issues change there, and none while another conductor files reports.
+    issues, in_worktree = checkout.TRACKER / "issues", checkout.TRACKER.resolve() != ROOT.resolve()
     labels = re.compile(rf"\b(?:mod|for):{re.escape(old_id)}\b(?!-)")
 
     def own_issue(path: Path) -> bool:
@@ -393,7 +393,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
         if sr.exists():
             rewrite([sr] if sr.is_file() else sorted(sr.rglob("*")), ROOT)
     with checkout.machine_lock("inbox"):
-        rewrite(own, checkout.MAIN)
+        rewrite(own, checkout.TRACKER)
     print(f"  updated {repo_changed} cross-repo file(s) (crates/, mods/, scripts/, planning/, issues/, README.md, Makefile)")
 
     if not dry_run:

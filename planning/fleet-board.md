@@ -16,16 +16,16 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 6 | inrustrialcraft_2 | `mods/inrustrialcraft_2` | 1 | Hard | rekkit_core | blocked | ✓ | ✓ | ✓ | · | ✓ | · | · | · | · | · | — | rk-x3e | industrialcraft-2 |
 | 7 | rustyrails | `mods/rustyrails` | 1 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-28f | profoundly-pastoral-force |
 | 8 | rustpower_2 | `mods/rustpower_2` | 1 | Hard | rekkit_core | done | ✓ 4/4 | ✓ 2/2 | ✓ 503/503 | ✓ 12/12 | ✓ 225/225 | ✓ 89/89 | ✓ | ✓ 337/337 | ✓ | ✓ | ✓ | domain (`src/lib.rs`) + unit tests (`tests/mod_tests.rs`) written; content subagents authoring 42 blocks, 29 items, 15 recipes | redpower-2-3 |
-| 9 | rekkit_core | `crates/rekkit_core` | core | Hard | — | growing: 39 for bagginses, balkons_weaponmod, blood_magic, buildrust, equivalent_rust_2, icbm, inrustrialcraft_2, oxidized_shards, rustpower_2, thaumrust_3 | · | · | · | · | · | · | · | · | · | · | · | shared library complete (`crates/rekkit_core` v0.1.0) | rekkit-core-3 |
+| 9 | rekkit_core | `crates/rekkit_core` | core | Hard | — | growing: 35 for balkons_weaponmod, blood_magic, buildrust, equivalent_rust_2, icbm, inrustrialcraft_2, oxidized_shards, rustpower_2, thaumrust_3 | · | · | · | · | · | · | · | · | · | · | · | shared library complete (`crates/rekkit_core` v0.1.0) | rekkit-core-3 |
 | 10 | enderstorage | `mods/enderstorage` | 1 | Std | rekkit_core | done | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | rk-0av | seriously-plastic-glass |
 | 11 | thermal_rustpansion | `mods/thermal_rustpansion` | 1 | Std | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-6xj | thermal-expansion |
-| 12 | blood_magic | `mods/blood_magic` | 3 | Big | rekkit_core | active | ✓ | ▶ 19/23 | · 51/453 | · 0/1 | · 4/248 | · | · | · 0/304 | · | · | — | ## Description | blood-magic |
+| 12 | blood_magic | `mods/blood_magic` | 3 | Big | rekkit_core | active | ✓ | ▶ 19/23 | · 58/453 | · 1/1 | · 4/248 | · | · | · 0/304 | · | · | — | ## Description | blood-magic |
 | 13 | mffs | `mods/mffs` | 2 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-avs | acceptably-demonic-door |
 | 14 | ccsensors | `mods/ccsensors` | 2 | Std | computercraft | active | · | · 20/20 | · 22/67 | · | · 3/35 | · | · | · 0/34 | · | · | — |  | acceptably-dirty-gold |
-| 15 | additional_pipes | `mods/additional_pipes` | 2 | Std | buildrust | active | · | · | · | · | · | · | · | · | · | · | — | rk-6hk | additional-pipes |
-| 16 | advanced_machines | `mods/advanced_machines` | 2 | Std | inrustrialcraft_2 | active | ✓ | · 2/2 | · 5/14 | · | · 1/5 | · | · | · 0/7 | · | · | — | rk-1hg | advanced-machines |
+| 15 | extra_rustpipes | `mods/extra_rustpipes` | 2 | Std | buildrust | active | · | · | · | · | · | · | · | · | · | · | — | rk-6hk | additional-pipes |
+| 16 | advanced_rustchines | `mods/advanced_rustchines` | 2 | Std | inrustrialcraft_2 | active | ✓ | · 2/2 | · 5/14 | · | · 1/5 | · | · | · 0/7 | · | · | — | rk-1hg | advanced-machines |
 | 17 | balkons_weaponmod | `mods/balkons_weaponmod` | 2 | Std | rekkit_core | active | · | · 27/27 | · 6/91 | · | · 3/53 | · | · | · 0/48 | · | · | — | rk-vwt | balkons-weaponmod |
-| 18 | charging_bench | `mods/charging_bench` | 2 | Std | inrustrialcraft_2 | active | · | · | · | · | · | · | · | · | · | · | — | rk-6t2 | charging-bench |
+| 18 | charging_rustbench | `mods/charging_rustbench` | 2 | Std | inrustrialcraft_2 | active | ✓ | · 2/2 | · 3/10 | · | · 1/4 | · | · | · 0/6 | · | · | — | rk-6t2 | charging-bench |
 | 19 | compact_solars | `mods/compact_solars` | 2 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-5vi | compact-solars |
 | 20 | dimensional_anchors | `mods/dimensional_anchors` | 2 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-p5e | dimensional-anchors |
 | 21 | ic2_nuclear_control | `mods/ic2_nuclear_control` | 2 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-xwg | ic2-nuclear-control |
@@ -59,7 +59,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 49 | simply_jetpacks | `mods/simply_jetpacks` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | simply-jetpacks |
 | 50 | solar_flux | `mods/solar_flux` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | solar-flux |
 | 51 | special_ai | `mods/special_ai` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | special-ai |
-| 52 | bagginses | `mods/bagginses` | 3 | Small | rekkit_core | active | · 1/2 | · | · | · | · | · | · | · | · | · | — | ## Description | starkly-gaping-truck |
+| 52 | bagginses | `mods/bagginses` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | starkly-gaping-truck |
 | 53 | storage_drawers | `mods/storage_drawers` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | storage-drawers |
 | 54 | automagy | `mods/automagy` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | terribly-abusive-verse |
 | 55 | thaumic_energistics | `mods/thaumic_energistics` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | thaumic-energistics |

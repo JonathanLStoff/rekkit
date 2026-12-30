@@ -394,11 +394,15 @@ def step_git_hooks(r: Report, check: bool) -> None:
     """The repo's .githooks: export the board before each commit, import it (and refresh the MCP
     tools) after each pull. A clone's local core.hooksPath, so a global one does not hide them."""
     res = sh(["git", "config", "--local", "--get", "core.hooksPath"], capture_output=True)
-    if res.stdout.strip() == ".githooks":
+    driver = sh(["git", "config", "--local", "--get", "merge.fleet-board.driver"], capture_output=True)
+    if res.stdout.strip() == ".githooks" and driver.stdout.strip():
         r.add("git hooks", OK, "board and MCP tools sync on commit and pull (.githooks)")
     elif check:
-        r.add("git hooks", TODO, f"not enabled: {RERUN} sets core.hooksPath to .githooks")
+        r.add("git hooks", TODO, f"not enabled: {RERUN} sets core.hooksPath to .githooks and the board's merge driver")
     else:
+        # The board is generated: a merge keeps either side, and the hooks write it again from the merged issues.
+        sh(["git", "config", "--local", "merge.fleet-board.name", "generated from issues/"], capture_output=True)
+        sh(["git", "config", "--local", "merge.fleet-board.driver", "true"], capture_output=True)
         res = sh(["git", "config", "--local", "core.hooksPath", ".githooks"], capture_output=True)
         r.add("git hooks", OK if res.returncode == 0 else FAILED,
               "enabled: board and MCP tools sync on commit and pull" if res.returncode == 0 else tail_of(res, 3))

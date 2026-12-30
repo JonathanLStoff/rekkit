@@ -27,7 +27,7 @@ from pathlib import Path
 
 import tracker
 
-ROOT = tracker.main_checkout()
+ROOT = tracker.MAIN
 CONFIG = ROOT / ".agents" / "models.json"
 STATE = ROOT / "target" / "fleet" / "models.json"
 DEFAULT_REST = 30 * 60

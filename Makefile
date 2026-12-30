@@ -416,7 +416,7 @@ make fleet-models [ARGS=--clear]
                       The model chain and which models are resting after a limit (--clear: none)
 make fleet-start MOD=<id>
                       The conductor's first command: claims the mod, creates its stories, checks Horizon
-make fleet-stop       Tell every fleet agent to stop at the end of its current turn
+make fleet-stop       Tell this checkout's fleet agents to stop at the end of their current turn
 make fleet-task BEAD=<id> ROLE=<role>
                       A role subagent's first command: its whole brief; it reports to target/fleet/inbox/<id>.json
 make fleet-tickets MOD=<id> [CHECK=1] / fleet-tickets SCHEMA=1 / spec-merge MOD=<id>
