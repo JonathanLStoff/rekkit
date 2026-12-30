@@ -81,7 +81,10 @@ write, in one pass, three files of your own:
   block, item, entity and multiblock gets two test-smith tickets, step 2: one
   writes <id>.contract/<name>.json, the other <id>.contract_b/<name>.json, with
   no order between them and neither naming the other. Every ticket that builds
-  it is `after` both. Name
+  it is `after` both. Give each outline entry a `difficulty`: `simple` (no
+  behaviour of its own: only the first of the two tickets), `ordinary`, or
+  `hard` (a creature, a follower of its player, a screen, an enchantment,
+  anything random). Name
   tickets in other parts you depend on by their key if you know it; otherwise
   say so in Open questions of your report.
 `make fleet-tickets MOD=<id> CHECK=1` merges the part files into the spec and

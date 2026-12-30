@@ -1,0 +1,50 @@
+# Porting at scale: which model does what
+
+For a whole mod, or several, that a person asks to have ported with subagents, in a tool that can choose a subagent's model (Claude Code: the Agent tool's `model`). In any other tool every role stays on the model the tool is on, and the steps below hold without the model names.
+
+The rule behind it: **Haiku for the bulk, Opus where a mistake is likely or gets copied.** The person asking for a port at scale has chosen this split; another choice of theirs wins.
+
+| Work | Model | How many at once |
+|---|---|---|
+| Lead (the conductor) | Opus | one, a fresh context for each large step |
+| Outline, difficulty, groups and their order (step 1) | Opus | 1 or 2 |
+| Contracts, facts and scenarios (step 2) | by difficulty, below | Haiku: `REKKIT_MAX_SUBAGENTS`, 2 unless the person set more on this machine |
+| Code (step 3) and every fix | Opus | 1 or 2, on files that do not overlap |
+
+## Difficulty
+
+The spec-writer gives each block, item, entity and multiblock of the outline a `difficulty`; an entry without one is `ordinary`.
+
+| `difficulty` | What | Who writes the contract |
+|---|---|---|
+| `simple` | materials, items with no behaviour, plain blocks | one Haiku writer in `<id>.contract/`, no second copy; the checks do the rest |
+| `ordinary` | everything else | two Haiku writers who do not see each other's work, a third Haiku settles the differences from the Java |
+| `hard` | creatures, whatever follows its player, screens, enchantments, anything random | two Haiku drafts, then one Opus `test-smith` settles the differences and checks every fact and scenario against the Java, also where the drafts agree |
+
+In doubt take the harder one. `make fleet-tickets` and `make contract-compare` read the field: they want one writer for `simple` and two for the rest.
+
+## Step 1: groups before writers
+
+One Opus agent sorts all names into groups that share code, orders the groups in waves (a group starts when every group it needs is closed) and settles the questions that several groups share. It writes `planning/mods/<id>.groups.md`: groups, waves, numbered decisions. Done when every outline id is in exactly one group and `make fleet-tickets MOD=<id> CHECK=1` is clean.
+
+## Step 2: a sample first
+
+1. Write one contract of each group. An Opus agent checks these against the Java, and `scripts/qa/try.py` or the dry run shows that the engine accepts their steps.
+2. Put each mistake that can repeat into one page, `planning/mods/<id>.steps.md`, and name that page in every later writer's prompt. Known repeaters: whole ids in every `expect_*` step (`<id>:<name>`), survival mode for what is used up, a relog for what follows its player, flat contract files named after the id.
+3. Write the rest, a few names of one group per agent.
+
+## Step 3: code
+
+1. Write `planning/mods/<id>.build.md`, one page of rules for the coding agents (`planning/mods/openblocks.build.md` is the pattern), so that a prompt holds only the beads, their roles and the files the agent owns.
+2. Give an agent 2 to 4 related beads, whole blocks with data and code. It plays its own scenarios before it reports, and says of each failure whether the code or the scenario is wrong.
+3. The lead checks the result, commits it, then starts the next beads of the wave.
+
+## The lead
+
+- Rereading a long conversation was the largest single cost. End each large step (outline, contracts, each wave of code) with everything committed and a note on the epic, then go on in a fresh context: `/compact`, or a new session on `make fleet-resume MOD=<id>` when the person starts one.
+- Agents fix routine faults themselves and report in a few lines; findings go in their report file.
+- Log every proven mistake with who made it and where it was found, in `planning/mods/<id>.mistakes.md`. A kind of block that fails often in the game becomes `hard` here; one that never fails moves down.
+
+## Where the split comes from
+
+OpenBlocks, 90 contracts, list prices: about USD 0.25 each by Haiku in pairs, 0.74 by Opus; the split above is estimated at 0.40 to 0.45. The Opus figure rests on two runs, and how many mistakes each kind hides is known only once the game has played them.

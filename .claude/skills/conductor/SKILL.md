@@ -26,6 +26,12 @@ After every round of subagents run `make fleet-inbox` (it files their reports:
 comments, closed issues, follow-ups as new issues; never move inbox files
 yourself) and act on what it filed.
 
+# At scale
+A whole mod ported with subagents in a tool that can choose their model: read
+`.agents/at-scale.md` before step 1. Its models, difficulty, groups and sample
+hold over the steps' text; code then goes to Opus subagents you start, with the
+prompt below, instead of the dispatcher.
+
 # The ticket loop
 Steps 3, 5 and 6, and any bug a check filed. Run `make fleet-dispatch MOD=<id>`
 in the background (it runs for hours) and end your turn; it starts a fresh

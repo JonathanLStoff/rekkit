@@ -666,7 +666,15 @@ def ticket_plan(mod: str) -> tuple[list[dict], list[str]]:
             if same and a["key"] not in before(b["key"]) and b["key"] not in before(a["key"]):
                 problems.append(f"{a['key']} and {b['key']} both edit {', '.join(sorted(same))} with no order: "
                                 f"put one after the other (or split the file)")
+    outline_path = WORK / "planning" / "mods" / f"{mod}.features.json"
+    try:
+        outline = json.loads(outline_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        outline = {}
     # Tests before code, for a mod whose spec was written in passes (scripts/fleet/parts.py); older plans had none.
+    # What the outline calls simple (no behaviour of its own) has one writer (.agents/at-scale.md).
+    simple = {e.get("id") for v in outline.values() if isinstance(v, list) for e in v
+              if isinstance(e, dict) and e.get("difficulty") == "simple"}
     if any(t["_file"].startswith("blocks") for t in tickets):
         tests: dict[str, dict[str, str]] = {}  # what is tested -> the writer's folder -> its ticket
         for t in tickets:
@@ -677,14 +685,13 @@ def ticket_plan(mod: str) -> tuple[list[dict], list[str]]:
             if t.get("role") in ("content-author", "domain-builder", "domain-builder-pro", "hook-engineer"):
                 for c in t.get("covers", []):
                     writers = set(tests.get(c, {}).values())
-                    if len(writers) < 2 or not writers <= before(t["key"]):
+                    if c in simple:
+                        if "contract" not in tests.get(c, {}) or not writers <= before(t["key"]):
+                            problems.append(f"{t['_file']}: {t['key']} builds {c}, which needs a test-smith ticket before "
+                                            f"it for .contract/{c}.json")
+                    elif len(writers) < 2 or not writers <= before(t["key"]):
                         problems.append(f"{t['_file']}: {t['key']} builds {c}, which needs two test-smith tickets before "
                                         f"it, one for .contract/{c}.json and another for .contract_b/{c}.json")
-    outline_path = WORK / "planning" / "mods" / f"{mod}.features.json"
-    try:
-        outline = json.loads(outline_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        outline = {}
     covered = {c for t in tickets for c in t.get("covers", [])}
     for kind in ("blocks", "items", "entities", "features"):
         for e in outline.get(kind, []):
