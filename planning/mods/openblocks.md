@@ -2405,7 +2405,7 @@ Texture coordinates in 1/16 units as (left, top, width, height); each side's box
   - right: (12, 4, 3, 3) decrement the half axis on that side; (12, 9, 3, 3) increment; (10, 6, 2, 4) copy.
   - bottom: (9, 12, 3, 3) decrement NEG_Y; (4, 12, 3, 3) increment NEG_Y; (6, 10, 4, 2) copy: POS_Y takes NEG_Y's value.
   - left: (1, 9, 3, 3) decrement; (1, 4, 3, 3) increment; (4, 6, 2, 4) copy.
-  - A copy sets the opposite half axis to this one (`createHalfAxisCopier`, copies the value, negated for the other half).
+  - A copy sets the opposite half axis to this one (`createHalfAxisCopier`, copies the value as it is: every half axis is stored as a size of 0 or more).
 - Up and down faces (`createTopBottomSide`):
   - (1, 3, 4, 11): rotate around NEG_Y (`createRotationManipulator`, which calls `RotationHelper.rotateAroundAxis`).
   - (11, 3, 4, 11): rotate around POS_Y.
@@ -2425,7 +2425,7 @@ Texture coordinates in 1/16 units as (left, top, width, height); each side's box
 - Half axes: each value is a half axis. The box runs x from -negX to +posX, y from -negY to +posY, z from -negZ to +posZ, both ends included.
 - Limit (new, rule 2): a half axis goes from 0 to `guide.maxHalfAxis` (setting, default 64, allowed 1 to 128). An increment at the cap does nothing and sends no message. A loaded or placed item's value above the cap is cut to it. The original has no upper cap (`incrementHalfAxis` modifies by 1 with no check): a huge box froze the server and the client when the shape was made.
 - `decrementHalfAxis` stops at 0 (only when the value is above 0).
-- Each size or mode change: recreate the shape, sync to clients, then chat: `openblocks.misc.change_box_size` with the six values (negX .. posZ), then `openblocks.misc.total_blocks` with the shape's cell count. A mode change sends `openblocks.misc.change_mode` (the localised shape name) and then the total.
+- Each size or mode change: recreate the shape, sync to clients, then chat: `openblocks.misc.change_box_size` with the six values (-negX, -negY, -negZ, posX, posY, posZ), then `openblocks.misc.total_blocks` with the shape's cell count. A mode change sends `openblocks.misc.change_mode` (the localised shape name) and then the total.
 - `setSize` (scripts): each value must be above 0 in the original (Preconditions). Port: each value is checked against its own axis (0 is allowed, as the click lets it reach 0). Original bug: the PosY and PosZ messages check negY and negZ (a typo). Port: each message names its own axis.
 - Colour (`onItemUse` with a held stack): the stack is turned to a colour through the ore names of the dyes (`ColorUtils.stackToColor`: a random one when the stack gives several). The colour is set and synced. A held stack that gives no colour changes nothing. The 16 colours are the table in `openblocks.names.md` (`colour_table`).
 - Animation: a sync change of any size or the mode sets `timeSinceChange` to 0 (`onSync`). On each client tick it adds 0.1 until it reaches 1.0 (10 ticks). The renderer draws the new shape at scale t and the previous one at scale 1 - t; the previous shape is deleted after its drawing.

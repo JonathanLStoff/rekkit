@@ -40,7 +40,7 @@ Write the state out in every `setblock` that depends on it (`"openblocks:blockbr
 - **Four directions** (`FOUR_DIRECTIONS`): `facing` = `getOrientation().south()`. That is the side turned to the player who places it, or the clicked face for `SURFACE` placement; the wall it hangs on is `north()`, the opposite. Default `facing=south` (metadata 0).
 - **Six directions** (`SIX_DIRECTIONS`): `facing` = `getOrientation().up()`, the side that looks at the player, or the clicked face for `SURFACE`. It is the side the block breaker breaks and the placer places on. Default `facing=down` (metadata 0).
 - **Two directions** (`TWO_DIRECTIONS`): `axis` = `x` when placed looking east or west, else `z`. Default `axis=x` (metadata 0).
-- **Guide** (`THREE_FOUR_DIRECTIONS`): `facing` = `up()` (six values) and `turn` 0 to 3.
+- **Guide** (`THREE_FOUR_DIRECTIONS`): `facing` = `up()` (up, north or west: the original has 12 orientations, no others) and `turn` 0 to 3.
 - **Ladder** (a trapdoor in the original): `facing`, `half` (`top` or `bottom`) and `open`, as the game's trapdoors name them.
 - **Sky**: `inverted`, `powered`, `active` (= powered XOR inverted); the inverted item is `openblocks:sky[custom_data={inverted:1}]`.
 - **Imaginary**: `shape` (`block`, `panel`, `half_panel`, `stairs`), `facing`, `view` (`normal`, `solid_only`, `ghost`; what one player's client is shown).
