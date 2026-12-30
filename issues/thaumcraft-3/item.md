@@ -206,3 +206,7 @@ Steps 0 to 9 are closed; step 10 waits for a person: the playtest (py -3 scripts
 ### 2026-12-30T09:31:31Z · @conductor
 
 Blocked on a person: playtest the mod, then push the branch and open the PR (step 10). Nothing is left for an agent: the open tickets under step 3 are gaps of the Horizon engine and of the tools.
+
+### 2026-12-30T15:25:06Z · @conductor
+
+Playtest by a person, 2026-12-30, on build 241c96ae1f61-15e080101954: blocks, Thaumonomicon, Wand of Equal Trade, brain in a jar, golem and its screen, cracks, Wand of Fire, Portable Hole and free play are all good, nothing to fix. Not played: a golem's screen with two players. Left for a person: push and PR.
