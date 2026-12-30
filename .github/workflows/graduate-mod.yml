@@ -1,0 +1,84 @@
+# Graduates human-verified mods (brand_approved=true + human_approved=true in mods/<id>/rekkit-release.json)
+# into their own standalone GitHub repositories (`<owner>/<id>`) and converts `mods/<id>` into a git submodule.
+name: Graduate approved mods to standalone repos
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "mods/*/rekkit-release.json"
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "Specific mod ID to graduate (leave blank for all newly human-approved mods)"
+        required: false
+        type: string
+      sync_existing:
+        description: "Also push updates to already-graduated submodule mod repos"
+        required: false
+        default: false
+        type: boolean
+      auto_merge:
+        description: "Automatically merge the submodule conversion PR into main"
+        required: false
+        default: true
+        type: boolean
+      dry_run:
+        description: "Preview eligible mods without creating repos or opening PRs"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: graduate-mod
+  cancel-in-progress: false
+
+jobs:
+  graduate:
+    runs-on: ubuntu-latest
+    env:
+      HORIZON_MODS_PR_TOKEN: ${{ secrets.HORIZON_MODS_PR_TOKEN }}
+      GH_TOKEN: ${{ secrets.HORIZON_MODS_PR_TOKEN }}
+      REKKIT_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+
+      - name: Graduate human-approved mod(s) to standalone repos + submodules
+        run: |
+          args=(--rekkit-repo "$REKKIT_REPO" --convert-submodule --open-pr)
+          if [ "${{ inputs.sync_existing }}" = "true" ]; then
+            args+=(--sync-existing)
+          fi
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.auto_merge }}" = "true" ]; then
+            args+=(--auto-merge)
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+
+          if [ -n "${{ inputs.mod }}" ]; then
+            python3 scripts/graduate_mod_repo.py "${args[@]}" --mod "${{ inputs.mod }}"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            before="${{ github.event.before }}"
+            if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+              before="HEAD~1"
+            fi
+            changed=$(git diff --name-only "$before" HEAD -- 'mods/*/rekkit-release.json' || true)
+            if [ -z "$changed" ]; then
+              echo "No mods/*/rekkit-release.json changes in push."
+              exit 0
+            fi
+            for f in $changed; do
+              mid=$(basename "$(dirname "$f")")
+              python3 scripts/graduate_mod_repo.py "${args[@]}" --mod "$mid"
+            done
+          else
+            python3 scripts/graduate_mod_repo.py "${args[@]}" --all-eligible
+          fi

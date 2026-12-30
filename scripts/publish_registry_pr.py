@@ -331,7 +331,13 @@ def main() -> int:
     pubkey = read_minisign_pubkey(ROOT / "minisign.pub") if signature else None
 
     owner, owner_id = resolve_owner(args.owner, args.owner_id, env)
-    source_url = f"https://github.com/{args.repo}"
+    stamp_early = {}
+    if (ROOT / "mods" / mod_id / "rekkit-release.json").is_file():
+        try:
+            stamp_early = json.loads((ROOT / "mods" / mod_id / "rekkit-release.json").read_text(encoding="utf-8"))
+        except ValueError:
+            stamp_early = {}
+    source_url = str(stamp_early.get("standalone_repo") or f"https://github.com/{args.repo}")
     download_url = f"https://github.com/{args.repo}/releases/download/{args.release_tag}/{art.name}"
     published = datetime.date.today().isoformat()
 

@@ -95,7 +95,18 @@ def cmd_rescue(wt: pathlib.Path, main: pathlib.Path, mods: set[str]) -> int:
                 if p.is_file():
                     candidates.add(p.relative_to(wt).as_posix())
 
+    # Also skip submodule root entries so graduated mod submodules are never synced as files
+    sub_roots: set[str] = set()
+    gm = main / ".gitmodules"
+    if gm.is_file():
+        for ln in gm.read_text(encoding="utf-8", errors="replace").splitlines():
+            mm = re.match(r"^\s*path\s*=\s*(.+?)\s*$", ln)
+            if mm:
+                sub_roots.add(mm.group(1).replace("\\", "/").strip("/"))
+
     for rel in sorted(candidates):
+        if rel in sub_roots or any(rel.startswith(sr + "/") for sr in sub_roots):
+            continue
         if not rel.startswith(ALLOWED_PREFIXES):
             continue
         if not mod_matches(rel, mods):
