@@ -992,7 +992,7 @@ Search (line 342-358):
 - Each cell: y = limitedPosY + dy; the cell is skipped when y is above the top limit or below the bottom limit. Else x = posX + dx, z = posZ + dz, and the checker runs on (x, y, z).
 - Cells are never searched above or below the height limits: the search is a cube clipped to the limits, in the player's own dimension. No special case for other dimensions (the nether, the end): the same limits apply there (the port's limits are one set for every dimension).
 
-`POLITE` (line 415-426, the shared checker): the cell must be loaded (`world.blockExists`, a chunk exists), the player must be allowed to mine there (`canMineBlock`, the spawn protection and claim rule), and the block there must be air or replaceable (`isReplaceable`). Port: air or the engine's `canBeReplaced` (air, grass, water, snow layers; `block_state_replaceable`). Water is therefore a place: the grave replaces the water. Lava is not replaceable in the engine list, so lava is not a place in the polite pass. The original's `isReplaceable` for liquids is not checked.
+`POLITE` (line 415-426, the shared checker): the cell must be loaded (`world.blockExists`, a chunk exists), the player must be allowed to mine there (`canMineBlock`, the spawn protection and claim rule), and the block there must be air or replaceable (`isReplaceable`). Port: air or the engine's `canBeReplaced` (air, grass, water, snow layers; `block_state_replaceable`). Water is therefore a place: the grave replaces the water. Lava is a place too: 1.7.10's liquid materials are replaceable, and the engine's `replaceable` says so as well (seen in the game).
 
 `BRUTAL` (line 73-78): the cell must be loaded and mineable, the block's hardness must be 0 or more (`getBlockHardness >= 0`: bedrock, hardness -1, is excluded, air at 0 is in), and there must be no tile entity at the cell (chests, furnaces, other mods' machines are excluded). Then the cell is replaced: what was there is not dropped (liquids and plants are removed as they are). Lava's and water's hardness are not checked here; the port reads them from the engine's block table.
 
@@ -1006,7 +1006,7 @@ Search (line 342-358):
 4. The grave: `setBlock(grave, meta 0, flags 3)` at the location. If the tile entity is there: (a) if `backupGraves` (default true): the `grave` backup file is written first (a copy of the loot, see the store section; `Placed` true; `GraveLocation` = the cell); (b) the username is set to the player's name; (c) the loot is set into the grave (`setLoot`, a copy); (d) the death message is set (the cause and the day, below). Returns true.
 5. The tile entity missing: a warning and false. The port then removes the bare block it just set (back to air), so no grave without its contents is left; the stacks and the used grave item drop as in "No place found" (path E). The original leaves the bare block (not checked what it does).
 
-The death message (`GraveCallable` constructor, line 250-252): the lang key `openblocks.misc.grave_msg` with the death cause (the player's last damage message component) and the day: the world time in days, `world.getWorldTime / 24000` formatted "%.1f", white, bold. The lang text is not checked (base). Port: the same two values; the text comes from the port's lang entry copied by `base-content`.
+The death message (`GraveCallable` constructor, line 250-252): the lang key `openblocks.misc.grave_msg` with the death cause (the player's last damage message component) and the day: the world time in days, `world.getTotalWorldTime / 24000` (`func_82737_E`: it does not jump back with `/time set`) formatted "%.1f", white, bold. The lang text is not checked (base). Port: the same two values; the text comes from the port's lang entry copied by `base-content`.
 
 The username (grave name) is the player's name (`gravestoneText`), or the event's override (API, not ported).
 
@@ -1106,13 +1106,13 @@ Store files of a player (`death`, `command`) hold the armour too: `storeInventor
 - `spawn`'s index: a negative or too-large index is not checked in the original (an uncaught array error on the main inventory: the port returns the empty-slot error instead).
 - Tab completion (line 172-216): arg 1 completes the sub-commands (`store`, `restore`, `spawn`); for `store` and `restore`, arg 2 completes player names; `restore` arg 3 completes the store files; `spawn` arg 2 completes the store files, and arg 3 completes `main` plus the file's sub-inventory keys.
 - Usernames (`isUsernameIndex`, line 218-220): argument index 1 is a player name for every sub-command except `spawn`.
-- Copies (O1, decided): `restore` and `spawn` leave the file as it is, so running either again gives the same stacks again, as an operator's command does (like `/give`). `store` is a snapshot.
+- Copies (O1, decided): `restore` and `spawn` leave the file as it is, so a second `spawn` gives the same stacks again, as an operator's command does (like `/give`); a second `restore` changes nothing. `store` is a snapshot.
 
 ## Port rules (decided; the conductor's answers below)
 
 - **Every stack has one live place (policy 1)**: after a death each stack is in exactly one of the grave, the world or the player (the table above). Paths G, I, J and the displaced stacks of N are fixed: nothing is lost, nothing is doubled.
 - **The newest 2048 store files are kept (user's decision, 2026-12-30)**: the original keeps all, but the engine gives a mod 4096 files in a world and the maps need room. Older ones are deleted (`KEPT` in `src/death/store.rs`).
-- **Store files are copies (O1, decided)**: `restore` and `spawn` read a file and leave it; running them again gives the stacks again. `store` takes a snapshot. A file is never a live place.
+- **Store files are copies (O1, decided)**: `restore` and `spawn` read a file and leave it. A second `spawn` gives the stacks again; a second `restore` changes nothing, because a stack that still lies in its slot as saved stays there (`PlayerInventoryStore` 264-267 sets the same slots). `store` takes a snapshot. A file is never a live place.
 - **Creative grave (O2, decided)**: the grave made by a creative placer holds a copy of the placer's main inventory, as in the original.
 - **Skeletons**: the 5-mob cap counts hostile mobs and bats (port cap, above).
 - **Death dump and grave backup are records** (not spawned, not restorable as live items on their own).

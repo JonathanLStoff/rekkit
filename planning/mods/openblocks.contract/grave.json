@@ -86,6 +86,15 @@
           ]
         },
         {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
           "wait": 2
         },
         {
@@ -188,7 +197,7 @@
             0,
             3
           ],
-          "nbt": "{ExplosionRadius:4b,Fuse:1s}"
+          "nbt": "{ExplosionRadius:4b,Fuse:1s,ignited:1b}"
         },
         {
           "wait": 60
@@ -267,6 +276,12 @@
           ]
         },
         {
+          "command": "give @s minecraft:cobblestone 2304"
+        },
+        {
+          "wait": 5
+        },
+        {
           "break": [
             0,
             0,
@@ -293,7 +308,7 @@
             "minecraft:item",
             "==2"
           ],
-          "radius": 3
+          "radius": 5
         }
       ]
     },
@@ -483,6 +498,12 @@
           "hold": "minecraft:wooden_shovel"
         },
         {
+          "command": "give @s minecraft:cobblestone 2240"
+        },
+        {
+          "wait": 5
+        },
+        {
           "use": "minecraft:wooden_shovel",
           "on": [
             0,
@@ -515,7 +536,7 @@
             "minecraft:item",
             "==2"
           ],
-          "radius": 3
+          "radius": 5
         },
         {
           "ctl": [
@@ -545,7 +566,7 @@
             "minecraft:item",
             "==2"
           ],
-          "radius": 3
+          "radius": 5
         }
       ]
     },
@@ -572,11 +593,20 @@
           }
         },
         {
-          "setblock": [
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~-1 ~-1 ~1 ~2 ~1 minecraft:stone"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "minecraft:stone"
+            0
           ]
         },
         {
@@ -596,11 +626,17 @@
           "wait": 40
         },
         {
+          "command": "gamemode spectator"
+        },
+        {
           "tp": [
             0,
             0,
             -2
           ]
+        },
+        {
+          "wait": 5
         },
         {
           "expect_block": [
@@ -620,11 +656,45 @@
           ]
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            "==0"
+          "expect_blocks": [
+            -1,
+            -1,
+            -1,
+            1,
+            2,
+            1,
+            "minecraft:stone",
+            "==35"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
           ],
-          "radius": 3
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "settings": {
+            "graves.spawnRange": 10,
+            "graves.destructiveGraves": false
+          }
         }
       ]
     },
@@ -893,7 +963,7 @@
       "covers": [
         "each drop is STORE by default (the API's DELETE and DROP are not ported); STORE stacks go to the grave, DROP stacks drop as vanilla",
         "the grave is placed one tick later from a callback holding the death position (floored), the stacks (no weak references in the port)",
-        "polite test: loaded, mineable by the player, and air or replaceable (port: the engine's canBeReplaced: air, grass, water, snow layers; lava is not)"
+        "polite test: loaded, mineable by the player, and air or replaceable (port: the engine's canBeReplaced: air, grass, water, lava, snow layers)"
       ],
       "steps": [
         {
@@ -1113,6 +1183,34 @@
           "command": "gamerule immediate_respawn true"
         },
         {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~4 ~2 minecraft:glass outline"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
           "give": "minecraft:apple"
         },
         {
@@ -1122,10 +1220,7 @@
           "give": "minecraft:cobblestone"
         },
         {
-          "expect_item": [
-            "minecraft:apple",
-            "==1"
-          ]
+          "wait": 10
         },
         {
           "tp": [
@@ -1141,11 +1236,17 @@
           "wait": 40
         },
         {
+          "command": "gamemode spectator"
+        },
+        {
           "tp": [
             0,
             0,
             -2
           ]
+        },
+        {
+          "wait": 5
         },
         {
           "expect_blocks": [
@@ -1160,32 +1261,52 @@
           ]
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            "==3"
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
           ],
-          "radius": 6
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 3(?![0-9])"
         },
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,nbt={Item:{id:\"minecraft:apple\"}},limit=1]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:apple\",count:1}}]"
           ],
-          "expect": "minecraft:apple"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,nbt={Item:{id:\"minecraft:stick\"}},limit=1]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:stick\",count:1}}]"
           ],
-          "expect": "minecraft:stick"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,nbt={Item:{id:\"minecraft:cobblestone\"}},limit=1]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:cobblestone\",count:1}}]"
           ],
-          "expect": "minecraft:cobblestone"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "command": "gamerule openblocks:spawn_graves true"
@@ -1347,6 +1468,12 @@
           "command": "gamerule immediate_respawn true"
         },
         {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
           "give": "minecraft:apple"
         },
         {
@@ -1356,10 +1483,7 @@
           "give": "minecraft:cobblestone"
         },
         {
-          "expect_item": [
-            "minecraft:apple",
-            "==1"
-          ]
+          "wait": 10
         },
         {
           "ctl": [
@@ -1371,6 +1495,12 @@
             0,
             0
           ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
         },
         {
           "wait": 2
@@ -1389,7 +1519,7 @@
           "wait": 40
         },
         {
-          "command": "gamemode creative"
+          "command": "gamemode spectator"
         },
         {
           "tp": [
@@ -1397,6 +1527,9 @@
             0,
             -2
           ]
+        },
+        {
+          "wait": 5
         },
         {
           "expect_blocks": [
@@ -1411,32 +1544,52 @@
           ]
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            "==3"
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..9]"
           ],
-          "radius": 6
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 3(?![0-9])"
         },
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,nbt={Item:{id:\"minecraft:apple\"}},limit=1]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..9,nbt={Item:{id:\"minecraft:apple\",count:1}}]"
           ],
-          "expect": "minecraft:apple"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,nbt={Item:{id:\"minecraft:stick\"}},limit=1]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..9,nbt={Item:{id:\"minecraft:stick\",count:1}}]"
           ],
-          "expect": "minecraft:stick"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,nbt={Item:{id:\"minecraft:cobblestone\"}},limit=1]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..9,nbt={Item:{id:\"minecraft:cobblestone\",count:1}}]"
           ],
-          "expect": "minecraft:cobblestone"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "ctl": [
@@ -1545,6 +1698,34 @@
           "command": "gamerule immediate_respawn true"
         },
         {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~4 ~2 minecraft:glass outline"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
           "give": "minecraft:apple"
         },
         {
@@ -1554,10 +1735,7 @@
           "give": "minecraft:cobblestone"
         },
         {
-          "expect_item": [
-            "minecraft:apple",
-            "==1"
-          ]
+          "wait": 10
         },
         {
           "tp": [
@@ -1573,11 +1751,17 @@
           "wait": 40
         },
         {
+          "command": "gamemode spectator"
+        },
+        {
           "tp": [
             0,
             0,
             -2
           ]
+        },
+        {
+          "wait": 5
         },
         {
           "expect_blocks": [
@@ -1592,32 +1776,52 @@
           ]
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            "==3"
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
           ],
-          "radius": 6
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 3(?![0-9])"
         },
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,nbt={Item:{id:\"minecraft:apple\"}},limit=1]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:apple\",count:1}}]"
           ],
-          "expect": "minecraft:apple"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,nbt={Item:{id:\"minecraft:stick\"}},limit=1]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:stick\",count:1}}]"
           ],
-          "expect": "minecraft:stick"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "ctl": [
             "command",
-            "data get entity @e[type=item,nbt={Item:{id:\"minecraft:cobblestone\"}},limit=1]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:cobblestone\",count:1}}]"
           ],
-          "expect": "minecraft:cobblestone"
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "settings": {
@@ -1948,6 +2152,12 @@
           "hold": "minecraft:wooden_shovel"
         },
         {
+          "command": "give @s minecraft:cobblestone 2240"
+        },
+        {
+          "wait": 5
+        },
+        {
           "expect_block": [
             0,
             0,
@@ -1979,11 +2189,25 @@
           ]
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            "==1"
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..60,nbt={Item:{id:\"minecraft:apple\",count:1}}]"
           ],
-          "radius": 6
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
         },
         {
           "settings": {
@@ -2101,11 +2325,6 @@
       ],
       "steps": [
         {
-          "settings": {
-            "graves.skeletonSpawnRate": 1.0
-          }
-        },
-        {
           "command": "difficulty easy"
         },
         {
@@ -2113,14 +2332,6 @@
         },
         {
           "command": "gamemode creative"
-        },
-        {
-          "setblock": [
-            0,
-            0,
-            0,
-            "openblocks:grave[facing=south]"
-          ]
         },
         {
           "summon": "minecraft:zombie",
@@ -2166,6 +2377,19 @@
             3
           ],
           "nbt": "{NoAI:1b}"
+        },
+        {
+          "settings": {
+            "graves.skeletonSpawnRate": 1.0
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:grave[facing=south]"
+          ]
         },
         {
           "wait": 60
@@ -2255,6 +2479,2921 @@
             0,
             "perishedUsername\\W+\\w+"
           ]
+        }
+      ]
+    },
+    {
+      "name": "armour, off hand and a named stack go into the grave, a sword with the curse of vanishing does not",
+      "level": 3,
+      "covers": [
+        "each drop is STORE by default (the API's DELETE and DROP are not ported); STORE stacks go to the grave, DROP stacks drop as vanilla",
+        "tile entity holds one GenericInventory of as many slots as the loot entries it was given; username, death message and onSoil are saved and synced"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.head with minecraft:iron_helmet"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.feet with minecraft:iron_boots"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.offhand with minecraft:shield"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.3 with minecraft:diamond_sword[enchantments={vanishing_curse:1}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.4 with minecraft:apple[custom_name=\"Odd\"] 7"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_helmet",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_boots",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:shield",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_sword",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==7"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Odd"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "death\\.attack"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "bold"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "\\(day: \\d+\\.\\d\\)"
+        }
+      ]
+    },
+    {
+      "name": "a second death at one place gets a grave beside the first, and both drop everything when broken",
+      "level": 3,
+      "covers": [
+        "search cube of half-size graveSpawnRange/2 (default 5: 11 x 11 x 11 = 1331 cells) around the floored player X and Z, sorted by |dx|+|dy|+|dz| ascending, ties by largest max(|dx|,|dy|,|dz|) first",
+        "drops no block item on break; breaking drops the tile entity's inventory once (OpenBlock)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            3,
+            1,
+            3,
+            "openblocks:grave",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stick",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "gamerule block_drops true"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~1 ~2 minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 2(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:apple\",count:1}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:stick\",count:1}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a death in lava and one in water: the grave takes the place of both",
+      "level": 3,
+      "covers": [
+        "polite test: loaded, mineable by the player, and air or replaceable (port: the engine's canBeReplaced: air, grass, water, lava, snow layers)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            3,
+            0,
+            3,
+            "openblocks:grave",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            3,
+            2,
+            3,
+            "openblocks:grave",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a blast that kills loses nothing, and a second one leaves the grave",
+      "level": 3,
+      "covers": [
+        "the grave is placed one tick later from a callback holding the death position (floored), the stacks (no weak references in the port)",
+        "no entity destroys it (canEntityDestroy false)"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @s 15"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x} {y} {z} {fuse:1}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "expect_blocks": [
+            -5,
+            -3,
+            -5,
+            5,
+            5,
+            5,
+            "openblocks:grave",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "minecraft:apple"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "minecraft:stick"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x} {y} {z} {fuse:1}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "a player with a full inventory breaks the grave: everything lies on the ground once",
+      "level": 3,
+      "covers": [
+        "drops no block item on break; breaking drops the tile entity's inventory once (OpenBlock)"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:grave[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:diamond",
+            5
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:gold_ingot",
+            64
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.5 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.6 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.7 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.8 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.6 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.7 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.8 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.9 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.10 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.11 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.12 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.13 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.14 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.15 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.16 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.17 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.18 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.19 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.20 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.21 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.22 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.23 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.24 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.25 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.26 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with minecraft:iron_pickaxe"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            3,
+            0,
+            3,
+            "openblocks:grave",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:diamond\",count:5}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_ingot",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==2240"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_ingot",
+            "==64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "graves work with the store of dead players switched off",
+      "level": 3,
+      "covers": [
+        "the grave is placed one tick later from a callback holding the death position (floored), the stacks (no weak references in the port)"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "graves.storeContents": false,
+            "additional.dumpDeadPlayersInventories": false
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "settings": {
+            "graves.storeContents": true,
+            "additional.dumpDeadPlayersInventories": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 full stacks survive a chunk reload and a relog and come back by the shovel",
+      "level": 3,
+      "covers": [
+        "tile entity holds one GenericInventory of as many slots as the loot entries it was given; username, death message and onSoil are saved and synced",
+        "right click with a shovel (item tag minecraft:shovels) drops every stack once and clears the inventory; damages the shovel by 2 only when something dropped"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.5 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.6 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.7 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.8 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.6 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.7 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.8 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.9 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.10 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.11 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.12 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.13 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.14 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.15 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.16 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.17 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.18 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.19 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.20 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.21 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.22 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.23 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.24 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.25 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.26 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==2304"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==2304"
+          ]
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==2304"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.1 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.2 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.3 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.4 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.5 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.6 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.7 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.8 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.0 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.1 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.2 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.3 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.6 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.7 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.8 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.9 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.10 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.11 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.12 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.13 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.14 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.15 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.16 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.17 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.18 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.19 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.20 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.21 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.22 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.23 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.24 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.25 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.26 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with minecraft:iron_shovel"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "minecraft:iron_shovel",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..60,nbt={Item:{id:\"minecraft:cobblestone\",count:64}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 36(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a death over the air of a cave: the cell below the grave becomes dirt",
+      "level": 3,
+      "covers": [
+        "base: with graveBase (default true) and air one below, the cell below becomes dirt; the grave then stands on soil"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:cave_air"
+          ]
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "expect_block": [
+            0,
+            -1,
+            0,
+            "dirt(?![a-z_])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "a hopper under a grave does not rob it",
+      "level": 3,
+      "covers": [
+        "tile entity holds one GenericInventory of as many slots as the loot entries it was given; username, death message and onSoil are saved and synced"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:grave[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            5
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            "==5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a death in the Nether: the grave stands there and holds everything",
+      "level": 3,
+      "covers": [
+        "the grave is placed one tick later from a callback holding the death position (floored), the stacks (no weak references in the port)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add 0 0 15 15"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned 8 100 8 run fill 3 95 3 13 108 13 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned 8 100 8 run fill 3 99 3 13 99 13 minecraft:netherrack"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 8 100 8"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block 8 100 8 Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "minecraft:apple"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get block 8 100 8 Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "minecraft:stick"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned 8 100 8 if entity @e[type=item,distance=..16,nbt={Item:{id:\"minecraft:apple\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned 8 100 8 if entity @e[type=item,distance=..16,nbt={Item:{id:\"minecraft:stick\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock 8 100 8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload remove 0 0 15 15"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the grave from the front, the side and behind, on grass",
+      "level": 3,
+      "covers": [
+        "drawing: stone 12 x 15 x 2 at texture offset (64, 0) with a lean (-0.0743572, 0, 0.0371786 rad), at y 15.5 on soil or 16.5 off soil; floor 16 x 1 x 16 at (0, 0), on soil only; texture 128 x 32; name text scaled to at most 0.02, at (0.3, 0.36) on soil or (0.35, 0.34) off soil"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            40
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "ll_empty"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:grave[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {perishedUsername:\"Steve\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "ll_front",
+            "diff_from": "ll_empty",
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.9
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:grave[facing=east]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {perishedUsername:\"Steve\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "ll_side",
+            "diff_from": "ll_empty",
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.9
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:grave[facing=south]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {perishedUsername:\"Steve\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "ll_back",
+            "diff_from": "ll_empty",
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.9
+            ],
+            "min_changed": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "the grave on stone, with a long name",
+      "level": 3,
+      "covers": [
+        "drawing: stone 12 x 15 x 2 at texture offset (64, 0) with a lean (-0.0743572, 0, 0.0371786 rad), at y 15.5 on soil or 16.5 off soil; floor 16 x 1 x 16 at (0, 0), on soil only; texture 128 x 32; name text scaled to at most 0.02, at (0.3, 0.36) on soil or (0.35, 0.34) off soil"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            40
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "ll_empty2"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:grave[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {perishedUsername:\"A very long name indeed\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "ll_stone",
+            "diff_from": "ll_empty2",
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.9
+            ],
+            "min_changed": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "the grave item in the hand and in a slot",
+      "level": 3,
+      "covers": [
+        "registered as grave with its tile entity, default item block (the grave item), creative tab tabOpenBlocks"
+      ],
+      "steps": [
+        {
+          "photo": "ll_hand0"
+        },
+        {
+          "hold": "openblocks:grave"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ll_hand",
+            "diff_from": "ll_hand0",
+            "region": [
+              0.3,
+              0.4,
+              1.0,
+              1.0
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with openblocks:grave"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ll_slot",
+            "diff_from": "ll_hand0",
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.9
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "key": "e"
         }
       ]
     }

@@ -20,15 +20,10 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
 }
 
 /// Whether graves are to be made; the grave group asks this at each death.
-#[allow(
-    dead_code,
-    reason = "the grave group, which calls it, is not written yet"
-)]
 pub fn spawn_graves(host: &dyn ServerHost) -> bool {
     value(host.game_rule(SPAWN_GRAVES))
 }
 
-#[allow(dead_code, reason = "only `spawn_graves` calls it")]
 fn value(rule: Result<GameRuleValue, GameRuleReadError>) -> bool {
     match rule {
         Ok(GameRuleValue::Bool(on)) => on,

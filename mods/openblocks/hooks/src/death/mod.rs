@@ -4,4 +4,5 @@ pub mod command;
 pub mod draw;
 pub mod drops;
 pub mod grave;
+mod message;
 pub mod store;

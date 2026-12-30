@@ -50,9 +50,7 @@ impl mod_api::Hooks for OpenBlocks {
         crane::magnet::register(r, ctx);
         death::command::register(r, ctx);
         death::draw::register(r, ctx);
-        death::drops::register(r, ctx);
         death::grave::register(r, ctx);
-        death::store::register(r, ctx);
         decor::donation_station::register(r, ctx);
         decor::donation_station_screen::register(r, ctx);
         decor::flag::register(r, ctx);
@@ -195,12 +193,33 @@ impl mod_api::Hooks for OpenBlocks {
         logging::write_down(host);
     }
 
+    fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
+        death::store::server_started(host);
+    }
+
     fn server_stopping(&self, host: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
+        death::drops::server_stopping(host);
         logging::write_down(host);
+    }
+
+    fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        death::command::register_commands(event);
+    }
+
+    fn run_mod_command(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut RunModCommandEvent<'_>,
+    ) -> Flow {
+        if death::command::run(host, event.command) {
+            event.cancelled = true;
+        }
+        Flow::Continue
     }
 
     fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
         enchant::explosive::living_death(host, event);
+        death::store::living_death(host, event);
         Flow::Continue
     }
 
@@ -244,7 +263,17 @@ impl mod_api::Hooks for OpenBlocks {
         }
     }
 
+    fn player_death_message(
+        &self,
+        _: &mut dyn ServerHost,
+        event: &mut PlayerDeathMessageEvent<'_>,
+    ) {
+        death::drops::player_death_message(event);
+    }
+
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        death::drops::server_stopped();
+        death::store::server_stopped();
         enchant::explosive::server_stopped();
         enchant::last_stand::server_stopped();
         simple::later::stopped();
@@ -277,6 +306,7 @@ impl mod_api::Hooks for OpenBlocks {
             xp::xp_orb_look::level_tick(host, event.level);
             xp::tank::level_tick(host, event.level);
             paint::canvas::level_tick(host, event.level);
+            death::drops::level_tick(host, event.level);
             luggage::screen::level_tick(host, event.level);
         }
     }
@@ -542,6 +572,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::bricks::living_drops(host, event);
         enchant::explosive::living_drops(host, event);
         decor::trophy_drop::living_drops(host, event);
+        death::drops::living_drops(host, event);
         Flow::Continue
     }
 
