@@ -147,9 +147,27 @@ def reset_seconds(text: str) -> float | None:
     return None
 
 
+def succeeded(output: str) -> bool:
+    """True when the run's last result event (Claude's JSON stream) says that it ended without an error."""
+    for line in reversed(output.splitlines()[-TAIL:]):
+        if not line.lstrip().startswith("{") or '"is_error"' not in line:
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "result":
+            return event.get("subtype") == "success" and event.get("is_error") is False
+    return False
+
+
 def limit_in(output: str, tool_log: str = "") -> tuple[str, float | None] | None:
     """(reason, rest seconds) when a run ended on a limit or an unusable model, else None."""
-    lines = output.splitlines()[-TAIL:] + [ln for ln in tool_log.splitlines() if ln.startswith("E")]
+    if succeeded(output):  # what a finished agent wrote ("a vanilla or unknown model") is not an error
+        return None
+    # A tool's output that the agent read (`make help` names quotas) is not the model's own error.
+    shown = [ln for ln in output.splitlines()[-TAIL:] if not ln.lstrip().startswith('{"type":"user"')]
+    lines = shown + [ln for ln in tool_log.splitlines() if ln.startswith("E")]
     for pattern, kind in ((LIMIT, "limit"), (UNAVAILABLE, "unavailable")):
         hits = [ln.strip() for ln in lines if pattern.search(ln)]
         if hits:

@@ -86,7 +86,7 @@ print(f"{count[1]} scenarios match; running (only those {'with' if '--drawn' in 
 limit = int(args[args.index("--limit") + 1]) if "--limit" in args else 560
 log = QA / f"run_{name}.log"
 with open(log, "w", encoding="utf-8") as out:
-    game = subprocess.Popen([*base, "--rate", args[args.index("--rate") + 1] if "--rate" in args else "60"], stdout=out, stderr=subprocess.STDOUT, cwd=ROOT)
+    game = subprocess.Popen([*base, "--rate", args[args.index("--rate") + 1] if "--rate" in args else "20"], stdout=out, stderr=subprocess.STDOUT, cwd=ROOT)
     try:
         code = game.wait(timeout=limit)
     except subprocess.TimeoutExpired:

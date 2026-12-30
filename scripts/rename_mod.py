@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import re
 import shutil
@@ -111,15 +112,59 @@ def current_display_name(mod_dir: Path, mod_id: str) -> str:
     return " ".join(w.capitalize() for w in mod_id.split("_"))
 
 
+def read_exact(path: Path) -> str:
+    """The text with its own line endings (`read_text` turns them into \\n, `write_text` into this system's)."""
+    with path.open(encoding="utf-8", newline="") as f:
+        return f.read()
+
+
+def write_exact(path: Path, text: str) -> None:
+    with path.open("w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
+def rename_in_structure(path: Path, old_id: str, new_id: str, dry_run: bool) -> bool:
+    """A structure file (.nbt, gzipped or not) names blocks, loot tables and entities of the mod: its strings
+    have their length before them, so an id of another length cannot simply be written over."""
+    raw = path.read_bytes()
+    packed = raw[:2] == b"\x1f\x8b"
+    data = gzip.decompress(raw) if packed else raw
+    old, new = old_id.encode(), new_id.encode()
+    out, i = bytearray(), 0
+    for m in re.finditer(rb"(?<![a-z0-9_])" + re.escape(old) + rb"(?![a-z0-9_])", data):
+        # The string that holds it: the nearest length in front that reaches past it, over printable text only.
+        for start in range(m.start(), max(m.start() - 256, 1), -1):
+            size = int.from_bytes(data[start - 2:start], "big")
+            text = data[start:start + size]
+            if start + size >= m.end() and all(32 <= c < 127 for c in text) and all(32 <= c < 127 for c in data[start:m.start()]):
+                break
+        else:
+            sys.exit(f"{path}: no string around {old_id} at byte {m.start()}")
+        if start - 2 < i:
+            sys.exit(f"{path}: {old_id} twice in one string at byte {m.start()}")
+        text = text.replace(old, new)
+        out += data[i:start - 2] + len(text).to_bytes(2, "big") + text
+        i = start + size
+    if not i:
+        return False
+    out += data[i:]
+    if not dry_run:
+        path.write_bytes(gzip.compress(bytes(out), mtime=0) if packed else bytes(out))
+    return True
+
+
 def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_display: str, dry_run: bool) -> int:
     changed = 0
     for p in sorted(root.rglob("*")):
         if not p.is_file() or "target" in p.parts or ".horizon" in p.parts:
             continue
+        if p.suffix.lower() == ".nbt":
+            changed += rename_in_structure(p, old_id, new_id, dry_run)
+            continue
         if p.suffix.lower() not in TEXT_EXTS:
             continue
         try:
-            orig = p.read_text(encoding="utf-8")
+            orig = read_exact(p)
         except (OSError, UnicodeDecodeError):
             continue
         updated = orig
@@ -128,12 +173,14 @@ def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_
         updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
         updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
         updated = re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated)
+        # The hooks' package is named with hyphens.
+        updated = updated.replace(f"rekkit-{old_id.replace('_', '-')}-hooks", f"rekkit-{new_id.replace('_', '-')}-hooks")
         if old_display and old_display != new_display:
             updated = updated.replace(old_display, new_display)
         if updated != orig:
             changed += 1
             if not dry_run:
-                p.write_text(updated, encoding="utf-8")
+                write_exact(p, updated)
     return changed
 
 
@@ -183,6 +230,13 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             pass
 
     # 3. Update text/code/manifest/lang references inside the mod folder
+    # Files named after the mod itself (its creative tab), and folders inside packs and structures.
+    for p in sorted(target_dir.rglob(f"{old_id}*"), key=lambda p: -len(p.parts)):
+        if "target" in p.parts or old_id == new_id or p.name.split(".")[0] != old_id:
+            continue
+        print(f"  mv {p.relative_to(ROOT)} -> {new_id}{p.name[len(old_id):]}")
+        if not dry_run:
+            p.rename(p.with_name(new_id + p.name[len(old_id):]))
     n_mod = replace_in_tree(target_dir, old_id, new_id, old_display, new_display, dry_run)
     print(f"  updated {n_mod} file(s) under mods/{new_id}/")
 
@@ -191,6 +245,8 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
         (PLANNING_MODS / f"{old_id}.md", PLANNING_MODS / f"{new_id}.md"),
         (PLANNING_MODS / f"{old_id}.features.json", PLANNING_MODS / f"{new_id}.features.json"),
         (PLANNING_MODS / f"{old_id}.contract", PLANNING_MODS / f"{new_id}.contract"),
+        (PLANNING_MODS / f"{old_id}.setup.json", PLANNING_MODS / f"{new_id}.setup.json"),
+        (PLANNING_MODS / f"{old_id}.tickets", PLANNING_MODS / f"{new_id}.tickets"),
     ):
         if src.exists() and new_id != old_id and not dst.exists():
             print(f"  mv {src.relative_to(ROOT)} -> {dst.relative_to(ROOT)}")
@@ -199,10 +255,10 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     if not dry_run:
         for p in (PLANNING_MODS / f"{new_id}.md", PLANNING_MODS / f"{new_id}.features.json"):
             if p.is_file():
-                txt = p.read_text(encoding="utf-8")
+                txt = read_exact(p)
                 txt = txt.replace(f"{old_id}:", f"{new_id}:")
                 txt = re.sub(rf"\b{re.escape(old_id)}\b", new_id, txt)
-                p.write_text(txt, encoding="utf-8")
+                write_exact(p, txt)
         cdir = PLANNING_MODS / f"{new_id}.contract"
         if cdir.is_dir():
             replace_in_tree(cdir, old_id, new_id, old_display, new_display, dry_run=False)
@@ -242,7 +298,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             if p.name != "Makefile" and p.suffix.lower() not in TEXT_EXTS:
                 continue
             try:
-                orig = p.read_text(encoding="utf-8")
+                orig = read_exact(p)
             except (OSError, UnicodeDecodeError):
                 continue
             updated = orig.replace(f"{old_id}:", f"{new_id}:")
@@ -256,7 +312,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             if updated != orig:
                 repo_changed += 1
                 if not dry_run:
-                    p.write_text(updated, encoding="utf-8")
+                    write_exact(p, updated)
     print(f"  updated {repo_changed} cross-repo file(s) (crates/, mods/, scripts/, planning/, issues/, README.md, Makefile)")
 
     # 6. Stamp release brand approval (required by scripts/release_plan.py)

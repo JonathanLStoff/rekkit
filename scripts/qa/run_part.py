@@ -123,6 +123,7 @@ p.add_argument("--headless", action="store_true")
 p.add_argument("--drawn", action="store_true", help="only the scenarios that --headless leaves out, drawn offscreen")
 # Ticks a second: the waits count the server's ticks, so a faster clock changes none of them.
 p.add_argument("--resources", type=Path, help="prepared resources of the build in BINS (default: the harness's own)")
+p.add_argument("--with", dest="others", default="", help="other mods in BINS, comma-separated: loaded too, so that the scenarios \"with\" them play; nothing of theirs is played")
 p.add_argument("--rate", type=int, default=20)
 a = p.parse_args()
 k, n = map(int, a.part.split("/"))
@@ -147,6 +148,8 @@ full = h.build_action_plan
 
 
 def part(spec, plot_index=0):
+    if spec["id"] != a.mod:
+        return []
     steps = full(spec, plot_index=plot_index)
     head = []
     for s in steps:
@@ -180,7 +183,7 @@ def part(spec, plot_index=0):
     for g in mine:
         for s in g:
             if s["stage"] == "10_scenario_loads":
-                s["args"]["ticks"] = 100  # far chunks can take longer than 40
+                s["args"]["ticks"] = 10  # the teleport before it has waited until the ground is there
     # The player waits for far chunks as a spectator: anyone else falls out of a world that is not there yet,
     # dies, and stays dead for every later scenario. Survival in between ends the spectator's flight.
     out = []
@@ -198,6 +201,9 @@ def part(spec, plot_index=0):
                 mode = text.split()[1]
             if st in ("10_scenario_go", "10_scenario_away"):
                 out.append(say("10_scenario_float", "gamemode spectator"))
+            if st == "10_scenario_stand":
+                # Its floor is there: down from the spectator's flight, to the game mode it goes on in.
+                out += [say("10_scenario_land", "gamemode survival"), say("10_scenario_land", f"gamemode {mode}")]
             if st == "10_scenario_back":
                 back = step
             out.append(step)
@@ -221,8 +227,14 @@ def clock(self):
     return int(m[1]) if m else None
 
 
+h.NORMAL_RATE, h.WAITS_MEASURED = a.rate, True
+speed = [20]  # the last /tick rate
+late = [0]  # ticks the waits so far ran over: a busy machine's few ticks each add up over a scenario
+frozen = [False]  # after /tick freeze: the server's clock stands still, so a wait counts the client's ticks
+
+
 def rate_now():
-    return a.rate if len(seen) > 2 else 20
+    return max(20, speed[0])
 
 
 def hung(words):
@@ -238,9 +250,10 @@ def strict(self, *words, timeout=120):
     began = time.time()
     if a.headless and words[0] == "launch":
         words = tuple("--headless" if w == "--offscreen" else w for w in words)
-    if words[0] == "command" and a.rate != 20 and not seen[2:]:
-        seen.append(call(self, "command", f"tick rate {a.rate}", timeout=60))
-        print(seen[2][1])
+    if words[0] == "command" and (to := re.match(r"tick rate (\d+)", str(words[1]))):
+        speed[0] = int(to[1])
+    if words[0] == "command" and str(words[1]) in ("tick freeze", "tick unfreeze"):
+        frozen[0] = words[1] == "tick freeze"
     if a.headless and words[0] == "screenshot":
         return 0, {"ok": True, "skipped": "headless"}
     # The clock below answers in chat: the checks that read it see past those lines.
@@ -252,10 +265,11 @@ def strict(self, *words, timeout=120):
                 r[key] = [m for m in v if "The game time is" not in json.dumps(m)][:int(words[1])]
         return code, r
     # The harness's wait counts the client's ticks; a busy machine's server falls behind them.
-    if words[0] == "wait" and int(words[1]) >= 4 and (t0 := clock(self)) is not None:
+    if words[0] == "wait" and int(words[1]) >= 4 and not frozen[0] and (t0 := clock(self)) is not None:
         now = t0
+        want = int(words[1]) - min(late[0], int(words[1]) // 10)
         for _ in range(200):
-            left = int(words[1]) - (now - t0)
+            left = want - (now - t0)
             if left <= 0:
                 break
             # The client's wait runs at 20 a second whatever the server's rate: scaled, so a fast clock is not overshot.
@@ -264,6 +278,7 @@ def strict(self, *words, timeout=120):
             now = clock(self)
             if now is None:
                 hung(words)
+        late[0] = min(20, max(0, late[0] + now - t0 - int(words[1])))
         with open(QA_OUT / f"trace_{a.name or k}.jsonl", "a", encoding="utf-8") as t:
             t.write(json.dumps([seen[0], [str(w) for w in words], {"ok": True, "server_ticks": now - t0}, round(time.time() - began, 2)]) + "\n")
         return 0, {"ok": True, "server_ticks": now - t0}
@@ -315,12 +330,13 @@ def told(step, shots):
 h.step_words = told
 (QA_OUT / f"trace_{a.name or k}.jsonl").write_text("", encoding="utf-8")
 spec = h.discover_mod_spec(ROOT / "mods" / a.mod)
+others = [h.discover_mod_spec(ROOT / "mods" / m) for m in a.others.split(",") if m]
 if a.dry:
     part(spec)
     raise SystemExit(0)
 res = a.resources or next((ROOT / "target/e2e/source").glob("*/.local/horizon-client/26.*"))
 class Args:
     keep_home = False
-out = h.run_live_session(f"part_{a.name or k}", [spec], a.bins.resolve(), res, Args)
+out = h.run_live_session(f"part_{a.name or k}", [spec, *others], a.bins.resolve(), res, Args)
 (QA_OUT / f"part_{a.name or k}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 print(out.get("status"), len(out.get("errors", [])), "errors")

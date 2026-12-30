@@ -779,6 +779,11 @@ def run_checks(units: set[str]) -> tuple[list[str], str]:
         steps += [(unit, ["cargo", "fmt", "--manifest-path", manifest, "--check"]),
                   (unit, ["cargo", "clippy", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"]),
                   (unit, ["cargo", "test", "--manifest-path", manifest])]
+        hooks = f"{unit}/hooks/Cargo.toml"
+        if kind == "mods" and (ROOT / hooks).is_file():  # a mod on the 26.4.1 API: its glue is a crate of its own
+            steps += [(unit, ["cargo", "fmt", "--manifest-path", hooks, "--check"]),
+                      (unit, ["cargo", "clippy", "--locked", "--manifest-path", hooks, "--all-targets", "--", "-D", "warnings"]),
+                      (unit, ["cargo", "test", "--locked", "--manifest-path", hooks])]
         bundle = ROOT / unit / "native" / "mixins" / name
         if kind == "mods" and bundle.is_dir():
             # The mixin helpers only compile inside Horizon (the harness build); rustfmt still parses them.

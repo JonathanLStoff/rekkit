@@ -257,8 +257,8 @@ def set_status(slug: str, status: str) -> None:
 def close_issue(slug: str, reason: str = "") -> None:
     """Close with issuectl's status for the type (done, or fixed for a bug), the reason kept as a note."""
     args = ["close", slug, "--as", "conductor"]
-    if reason:
-        args += ["--comment", reason[:2000]]
+    if reason.strip():
+        args += ["--comment", reason[:2000].strip()]  # issuectl refuses a value ending in a space
     _run(*args)
     _written()
 
@@ -755,6 +755,29 @@ def progressed(bead: str) -> bool:
 
 
 def inbox() -> str:
+    """File the reports, one run at a time: the dispatcher and the conductor may both start one."""
+    lock = INBOX / "filing" / "lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    for _ in range(300):
+        try:
+            lock.touch(exist_ok=False)
+            break
+        except OSError:
+            try:
+                if time.time() - lock.stat().st_mtime > 600:  # its run died
+                    lock.unlink(missing_ok=True)
+            except OSError:
+                pass
+            time.sleep(1)
+    else:
+        raise TrackerError(f"another run is filing the reports ({lock})")
+    try:
+        return _inbox()
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _inbox() -> str:
     """File every subagent report: a comment, the issue's new status, and follow-ups as new issues. One report
     that cannot be filed never holds up the others: a status the tracker refuses (a story still blocked by its
     step before, a report written too early) is noted on the issue, which keeps its status, and the report

@@ -74,19 +74,22 @@ The summary lists `items`, `entities`, `worldgen` and `recipes` beside `blocks`,
 
 A contract scenario (`"steps"`) runs on its own patch of the mod's scenario row (`"area": [w, d]` for a bigger one; a `walk_speed` gets a 48-block runway), starting in creative with an empty inventory and no effects. Positions are `[dx, dy, dz]` from the patch's origin; the player stands at `[0, 0, -1.5]` facing it. One that needs another mod says so (`"with": ["buildrust"]`): it is skipped, and named, in a session without it.
 
+The test world has hills. A scenario that needs a superflat one says `"world": "flat"`: the harness leaves it out, and `py -3 scripts/qa/flat_world.py <mod> <bins>` plays those (only `command`, `wait`, `ctl` and `expect_value` steps).
+
 | Step | Does |
 | :--- | :--- |
-| `{"setblock": [dx,dy,dz,block]}`, `{"command": text}`, `{"wait": ticks}`, `{"reload_chunk": true}` | the world; the chunk saved, dropped and read back (level 5) |
+| `{"setblock": [dx,dy,dz,block]}`, `{"command": text}`, `{"wait": ticks}`, `{"reload_chunk": true}` | the world (a `wait` is in game ticks at any `tick rate`; one of 60 or more runs at 200 a second by itself, 60 in a scenario that makes new chunks, unless the scenario sets a `tick rate` or has `"real_time": true`; every scenario starts at `tick rate 20`, so one that changes it puts 20 back); the chunk saved, dropped and read back (level 5) |
 | `{"place": "feature"\|"structure"\|"template", "id": id, "at": [..]}` | worldgen, as `/place` |
 | `{"give": item, "count": n}`, `{"hold": item}`, `{"equip": item, "slot": "head\|chest\|legs\|feet\|offhand\|mainhand"}` | the inventory (an item may carry components: `"ic2:quantum_boots[custom_data={charge:1000000}]"`) |
-| `{"use": item, "on": [..]}`, `{"interact": [..]}`, `{"use_item": seconds}` | right-click a block holding item, empty-handed, or in the air (eat, throw, fire). `use` takes the item the test gave or held before, if any. Else the first two clear the inventory before the click, unless the step has `"keep": true` (an item that burns fuel from the inventory) |
+| `{"use": item, "on": [..]}`, `{"interact": [..]}`, `{"use_item": seconds}` | right-click a block holding item, empty-handed, or in the air (eat, throw, fire). `use` takes the item the test gave or held before, if any. Else the first two clear the inventory before the click, unless the step has `"keep": true` (an item that burns fuel from the inventory). `"face": "east"` clicks that side; when the player cannot see it (or, without `face`, any side) they walk round to it, click, and go back unless a screen opened |
 | `{"key": k, "seconds": s}`, `{"tp": [..]}`, `{"look": [yaw, pitch]}` | hold a key (space to fly a jetpack), move, turn |
 | `{"summon": type, "at": [..], "nbt": "{NoAI:1b}"}`, `{"attack": type}`, `{"interact_entity": type}` | entities (attack replies `value`: the health it took) |
-| `{"insert": [dx,dy,dz,item,n]}`, `{"click_slot": id, "right": true, "shift": true}` | a container's items, the open menu (slot ids are the game's: 0-8 hotbar, 9-35 inventory, a container's own slots from 300) |
+| `{"insert": [dx,dy,dz,item,n]}`, `{"click_slot": id, "right": true, "shift": true}` | a container's items, the open menu (slot ids are the game's: 0-8 hotbar, 9-35 inventory, a container's own slots from 300). A new furnace given its first item this way finishes that one at once (no cooking time was set), so count one more |
 | `{"click_at": [x, y], "size": [w, h], "right": true}` | a click at a spot of the open screen, which is `size` big, from its top left (a button, a cell that is no slot) |
 | measurements, each with `"save": "name"`: `{"damage": amount, "type": damage_type}` (health lost, in survival), `{"fall": height}` (fall damage), `{"jump_height": true}` (blocks risen), `{"walk_speed": seconds, "sprint": true}` (blocks a second), `{"attack": type}`, `{"attribute": id, "target": "@s"}`, `{"state": "path.in.reply"}` (`health`, `position.1`, `on_ground`), `{"blocks": [x1,y1,z1,x2,y2,z2, block?]}` (count), and `"save"` on `ctl` / `command` (the number in its reply, or `"save": {"name", "regex"\|"path"}`) | keep a number for `expect_value` |
 | `{"build": {"layers": [...], "key": {...}, "at": [..], "player": "last"\|"all", "rotate": 90}}` (or `{"build": [[dx,dy,dz,block], ...]}`) | a structure of many blocks: layers bottom to top, rows north to south, characters west to east (`" "` air, `"."` untouched); a key value `"mod:x[facing=north]"`, or `{"item": "mod:chalk", "by_player": true}` for a block a player must place (chalk, a ritual's last block, the wither's last skull: `/setblock` never runs placement logic). Cells by `/setblock` first, then by hand with horizon-ctl `place` from a spot in reach |
 | `{"break": [..]}` (a player mines it), `{"remove": [..]}` (`/setblock` air), `{"data": [dx,dy,dz,"Path"], "save": "e"}` / `{"data": {"entity": "@e[type=x,limit=1]", "path": "Health"}, "save": "h"}` | take a structure apart; read a block's or entity's NBT number (energy stored, progress, a mob's health) |
+| `{"photo": "a"}`, `{"expect_photo": {"name": "b", "diff_from": "a", "region": [x1,y1,x2,y2], "min_changed": n, "max_changed": n, "tries": n}}` | a photo kept, and one compared with it in a part of the screen (0 to 1), by how many pixels differ; `tries` takes it again until it is right, for sparks and bolts that come and go. Wait 220 ticks before the first one (the dark edges settle) and put a plain floor or wall behind what is measured: fish and trees count too |
 | `{"expect_value": "$boots >= $bare * 2"}` | arithmetic and comparisons over saved names (`abs`, `min`, `max`, `sqrt`) |
 | `{"expect_item": [item, ">=1"]}`, `{"expect_entity": [type, "==0"], "radius": r}`, `{"expect_container": [dx,dy,dz,item,">=1"]}`, `{"expect_slot": [slot, item_regex, "==1"]}`, `{"expect_blocks": [x1,y1,z1,x2,y2,z2,block,">=3"]}`, `{"expect_effect": regex}` | counts (`5`, `">=3"`, `"<$before"`, `"~2.5"` within 5%) |
 | `{"expect_message": regex}`, `{"expect_block": [dx,dy,dz,regex]}`, `{"expect_data": [dx,dy,dz,regex]}`, `{"ctl": [words], "at": [..], "expect": regex}` | chat, a block's state, its data, any horizon-ctl reply |
@@ -187,3 +190,11 @@ The harness reports each session by level (`levels` in summary.json, a line each
 | 7 | All mods together | phase 2, `make e2e-all-mods` |
 
 `make contract-check` fails while an attribute lacks a scenario of its level; `make fleet-contract` files each failure on the block's or item's bead. It also fails (`[screen]`) when several screens under `textures/gui/` are the same picture: replaced art must still fit each screen's slots and bars (`mods/<id>/art/gui.json`).
+
+## Stock checks that cannot fit a block
+
+Every block, item, entity and feature gets the harness's stock checks (placed by a player on stone, broken with a netherite pickaxe, summoned, placed in the air). Where one cannot fit (an ore vein in the air, a warded block mined by a stranger, a projectile summoned with no speed), name it in `planning/mods/<id>.setup.json`, with the scenario that proves the same thing in the right place:
+
+`"covered": [{"check": "7_break_block", "of": ["arcane_door"], "by": "a survival player cannot break an arcane door, a creative one can"}]`
+
+The harness leaves out exactly those checks and stops if the scenario does not exist. A `9_creative_menu` row counts only while the mod runs alone.

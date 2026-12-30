@@ -150,6 +150,20 @@ def generate(mod: str, names: set[str] | None, check: bool, force: bool) -> Out:
     item_by_id = {e["id"]: e for e in items}
     want = (lambda i: i in names) if names else (lambda i: True)
 
+    def data_of(kind: str, name: str) -> dict | None:
+        path = out.base / f"data/{mod}/horizon/{kind}/{name}.json"
+        try:
+            return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+        except ValueError:
+            return None
+
+    def no_item(name: str) -> bool:  # a block that says it has none (a tunnel, a machine's inner part)
+        return (data_of("block", name) or {}).get("item") is False
+
+    def registered(name: str) -> bool:  # the packer refuses a creative tab that names anything else
+        block = data_of("block", name)
+        return data_of("item", name) is not None or (block is not None and block.get("item") is not False)
+
     for e in blocks:
         name = e["id"]
         if not want(name):
@@ -163,7 +177,7 @@ def generate(mod: str, names: set[str] | None, check: bool, force: bool) -> Out:
                 out.yours.append(f"{name}: {note}")
         out.write(f"assets/{mod}/blockstates/{name}.json", blockstate(mod, e))
         own = item_by_id.get(name)
-        if not (own and own.get("sprite")):  # a block item drawn as its block
+        if not (own and own.get("sprite")) and not no_item(name):  # a block item drawn as its block
             out.write(f"assets/{mod}/items/{name}.json",
                       {"model": {"type": "minecraft:model", "model": f"{mod}:block/{name}"}})
         out.write(f"data/{mod}/loot_table/blocks/{name}.json", loot(mod, name))
@@ -221,10 +235,12 @@ def generate(mod: str, names: set[str] | None, check: bool, force: bool) -> Out:
     listed: set[str] = set()
     for t in tabs:
         try:
-            listed |= set(json.loads(t.read_text(encoding="utf-8")).get("items", []))
+            listed |= {i.get("id") if isinstance(i, dict) else i  # a stack with components counts as its item
+                       for i in json.loads(t.read_text(encoding="utf-8")).get("items", [])}
         except ValueError:
             continue
-    missing = [f"{mod}:{e['id']}" for e in chosen if f"{mod}:{e['id']}" not in listed]
+    missing = [f"{mod}:{e['id']}" for e in chosen if f"{mod}:{e['id']}" not in listed
+               and registered(e["id"])]
     if missing:
         tab = tabs[0].relative_to(out.base).as_posix() if tabs else f"data/{mod}/horizon/creative_tab/{mod}.json"
 
