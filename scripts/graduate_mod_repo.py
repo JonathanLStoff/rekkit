@@ -305,8 +305,8 @@ def set_toml_package_fields(path: Path, authors: list[str], repo_url: str | None
     """Update or insert authors (and optional repository) inside [package] of a Cargo.toml file."""
     if not path.is_file():
         return
-    text = path.read_text(encoding="utf-8")
-    text = re.sub(r'(?m)^((?:repository|authors)\s*=\s*(?:"[^"]*"|\[[^\]]*\]))(\[)', r"\1\n\n\2", text)
+    orig_text = path.read_text(encoding="utf-8")
+    text = re.sub(r'(?m)^((?:repository|authors)\s*=\s*(?:"[^"]*"|\[[^\]]*\]))(\[)', r"\1\n\n\2", orig_text)
     m_pkg = re.search(r"(?m)^\[package\]\s*$", text)
     if not m_pkg:
         return
@@ -334,7 +334,7 @@ def set_toml_package_fields(path: Path, authors: list[str], repo_url: str | None
         section += "\n"
 
     new_text = text[:sec_start] + section + text[sec_end:]
-    if new_text != text:
+    if new_text != orig_text:
         path.write_text(new_text, encoding="utf-8", newline="\n")
 
 
