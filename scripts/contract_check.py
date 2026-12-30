@@ -52,6 +52,7 @@ FACE_DIRS = {"top": ("up",), "bottom": ("down",), "front": ("north",), "back": (
 # Vanilla parents a mod model may use: their faces' texture variables, and their shape.
 CUBE = (0, 0, 0, 16, 16, 16)
 VANILLA_PARENTS = {
+    "block/block": ({}, None),  # draws nothing itself: only how the block lies in the hand
     "block/cube_all": ({d: "#all" for d in DIRS}, CUBE),
     "block/leaves": ({d: "#all" for d in DIRS}, CUBE),
     "block/cube_mirrored_all": ({d: "#all" for d in DIRS}, CUBE),
@@ -336,7 +337,7 @@ def turns(blockstate: dict) -> bool:
     shown = {}  # what each facing shows: a turned model, or a model of its own (a torch on each wall)
     for k, v in variants.items():
         for part in k.split(","):
-            if part.startswith("facing="):
+            if part.startswith(("facing=", "axis=")):
                 v = v[0] if isinstance(v, list) else v
                 shown.setdefault(part, (v.get("y", 0), v.get("model")))
     if len({y for y, _ in shown.values()}) > 1 or 1 < len(shown) == len(set(shown.values())):
@@ -866,7 +867,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     else not same_shape(shape, want_shape):
                 drawn = "a full cube" if shape == CUBE else shape
                 problem(name, "shape", "content-author", f"the original's shape is {list(want_shape) if isinstance(want_shape, tuple) else want_shape}; the model is {drawn}")
-        if entry.get("facing") in ("horizontal", "all") and not turns(blockstate):
+        by_code = isinstance(want_faces, dict) and want_faces and set(want_faces.values()) == {"drawn by the original's code"}
+        if entry.get("facing") in ("horizontal", "all") and not by_code and not turns(blockstate):
             problem(name, "facing", "content-author",
                     "the original turns to face the player; the blockstate does not turn the model (facing=... variants with y/x)")
 

@@ -146,7 +146,7 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 
 ## What no step can check
 
-- Sound: `status` counts under `heard` every sound the player has heard since the world was opened, and under `particles` the particles made by type. Save the count at the start and the end and compare: `{"ctl": ["status"], "save": {"name": "heard0", "regex": "(?:openblocks:x\\.y\\W+|(?![\\s\\S]*openblocks:x\\.y)[\\s\\S]*?\\"user\\"\\W+)(\\d+)"}}` (0 when it was never heard), the same as `heard1`, then `{"expect_value": "$heard1 - $heard0 >= 1"}`. Volume, pitch and how it sounds go into the contract's `use` text for a person.
+- Sound: `status` counts under `heard` every sound the player has heard since the world was opened, and under `particles` the particles made by type. Save the count at the start and the end and compare: `{"ctl": ["status"], "save": {"name": "heard0", "regex": "(?:openblocks:x\\.y\\W+|(?![\\s\\S]*openblocks:x\\.y)[\\s\\S]*?\\"user\\"\\W+)(\\d+)"}}` (0 when it was never heard), the same as `heard1`, then `{"expect_value": "$heard1 - $heard0 >= 1"}`. Particles of the game are counted without `minecraft:` (`"smoke"`), those of a mod not at all: compare photos. Volume, pitch and how it sounds go into the contract's `use` text for a person.
 - Something only `null` or a fake caller reaches: leave it out, say so in the report.
 - An attribute that has several parts, one of them such a part: cover the parts that can be tested. The attribute then counts as covered.
 
