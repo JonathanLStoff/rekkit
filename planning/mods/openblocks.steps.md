@@ -132,6 +132,7 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 - A block's data: `{"ctl": ["command", "data get block {x} {y} {z}"], "at": [0, 0, 0]}`; plain numbers are the world's.
 - An item's kind (elevator, flag, stencil, height map) is `[custom_model_data={floats:[2.0f]}]`, see decision 19.
 - Breaking in creative drops nothing: `{"command": "gamemode survival @s"}` first.
+- An entity of ours that is no mob (orb, projectile, golden eye, mounted block): `summon` needs a UUID, `"nbt": "{UUID:[I;77,1,2,4101]}"`, a new one for each, and its own state stands under `"horizon:attachments"`; NBT the engine does not know is dropped.
 - `py -3 target/fleet/lint_steps.py` finds most of these mistakes in every contract.
 - A block without properties is reported as plain `openblocks:heal`: `openblocks:heal[^a-z]` or `air[^a-z]` never matches; end the pattern with `(?![a-z_])`.
 - Wear on a worn item: `{"equip": "openblocks:x", "slot": "head"}`, `{"damage": 4, "type": "minecraft:mob_attack"}`, then `{"command": "data get entity @s equipment.head"}` as `ctl` with an `expect` on `damage`.

@@ -4402,9 +4402,9 @@ Block entity (`TileEntityXPShower`, `SyncedTileEntity`, no GUI, no energy):
 ## XP orb that does not fly (entity `xp_orb_no_fly`)
 
 - Class `EntityXPOrbNoFly extends EntityXPOrb`: the same orb value, bounds and pickup as the vanilla orb (a player touching it takes its value, the orb's pickup delay counts down first). Constructors: `(world)` and `(world, x, y, z, xp)`.
-- Its tick (`func_70071_h_`) is the vanilla physics without the player search: it runs the base entity update (`super.func_70030_z`, fire and water handling), then `vy -= 0.03`; in lava (Material lava, field_151587_i) it rises at vy 0.2 with random sideways speed and a "random.fizz" sound; it moves and collides; air drag 0.98 per tick, ground drag `blockUnder.slipperiness x 0.98` on the horizontal axes, vy x 0.98; on the ground vy x -0.9 (a bounce). It never sets a follow target, so it does not fly to players.
+- Its tick (`func_70071_h_`) is the vanilla physics without the player search: it runs the base entity update (`super.func_70030_z`, fire and water handling), then `vy -= 0.03`; in lava (Material lava, field_151587_i) it rises at vy 0.2 with random sideways speed and a "random.fizz" sound; it moves and collides; air drag 0.98 per tick, ground drag `blockUnder.slipperiness x 0.98` on the horizontal axes, vy x 0.98; on the ground vy x -0.9, which does nothing, as the collision has just set vy to 0: it does not bounce. It never sets a follow target, so it does not fly to players.
 - Age: the orb's age counter increases each tick; it despawns at 6000 ticks (`func_70106_y`).
-- Ported: the no-fly is the port's `xp_orb_targeting` (`following` set to none, so no player is followed). A vanilla orb that is not this type still follows players.
+- Ported: its own declared entity type with its own tick (`hooks/src/xp/xp_orb_no_fly.rs`, spawned by `spawn(host, level, at, value)`), so nothing of the vanilla orb is changed.
 - Tracking: 64 blocks, updates every tick, velocity sent (registration line 342).
 
 ## Hazards

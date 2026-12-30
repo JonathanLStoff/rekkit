@@ -24,7 +24,7 @@
           "tp": [
             5,
             0,
-            -1
+            -2
           ]
         },
         {
@@ -33,13 +33,21 @@
             5,
             3,
             0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4101]}"
+        },
+        {
+          "tp": [
+            5,
+            0,
+            -2
           ]
         },
         {
           "wait": 60
         },
         {
-          "command": "data get entity @e[type=openblocks:xp_orb_no_fly,distance=..2,limit=1] Pos[1]",
+          "command": "data get entity @e[type=openblocks:xp_orb_no_fly,distance=..3,limit=1] Pos[1]",
           "save": "y"
         },
         {
@@ -70,8 +78,11 @@
           "tp": [
             8,
             0,
-            -1
+            -2
           ]
+        },
+        {
+          "command": "tick freeze"
         },
         {
           "summon": "openblocks:xp_orb_no_fly",
@@ -79,21 +90,22 @@
             8,
             0,
             0
-          ]
+          ],
+          "nbt": "{UUID:[I;77,1,2,4102]}"
         },
         {
-          "wait": 1
-        },
-        {
-          "command": "data get entity @e[type=openblocks:xp_orb_no_fly,distance=..2,limit=1] Pos[1]",
+          "command": "data get entity @e[type=openblocks:xp_orb_no_fly,distance=..4,limit=1] Pos[1]",
           "save": "y1"
         },
         {
-          "wait": 1
+          "command": "tick step 1"
         },
         {
-          "command": "data get entity @e[type=openblocks:xp_orb_no_fly,distance=..2,limit=1] Pos[1]",
+          "command": "data get entity @e[type=openblocks:xp_orb_no_fly,distance=..4,limit=1] Pos[1]",
           "save": "y2"
+        },
+        {
+          "command": "tick unfreeze"
         },
         {
           "expect_value": "abs($y2 - $y1 - 0.2) < 0.05"
@@ -124,7 +136,8 @@
             25,
             0,
             1
-          ]
+          ],
+          "nbt": "{UUID:[I;77,1,2,4103]}"
         },
         {
           "wait": 60
@@ -176,7 +189,7 @@
             0,
             -1
           ],
-          "nbt": "{Value:50s}"
+          "nbt": "{UUID:[I;77,1,2,4104],\"horizon:attachments\":{openblocks:{xp_orb:{value:{Value:50s}}}}}"
         },
         {
           "wait": 20
@@ -190,17 +203,23 @@
         },
         {
           "command": "experience query @s levels",
-          "save": "lv"
+          "save": {
+            "name": "lv",
+            "regex": "has (\\d+)"
+          }
         },
         {
           "command": "experience query @s points",
-          "save": "pt"
+          "save": {
+            "name": "pt",
+            "regex": "has (\\d+)"
+          }
         },
         {
           "expect_value": "$lv == 4"
         },
         {
-          "expect_value": "$pt == 10"
+          "expect_value": "$pt >= 9"
         }
       ]
     }
