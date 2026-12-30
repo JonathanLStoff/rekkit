@@ -87,6 +87,9 @@
           "command": "damage @s 10 minecraft:generic"
         },
         {
+          "wait": 10
+        },
+        {
           "state": "health",
           "save": "hurt"
         },
@@ -108,6 +111,9 @@
           "expect_value": "$outside - $hurt == 0"
         },
         {
+          "command": "tick freeze"
+        },
+        {
           "tp": [
             0,
             1,
@@ -115,14 +121,27 @@
           ]
         },
         {
-          "wait": 100
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "before"
+        },
+        {
+          "command": "tick step 100"
+        },
+        {
+          "wait": 10
         },
         {
           "state": "health",
           "save": "inside"
         },
         {
-          "expect_value": "$inside - $outside == 5"
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$inside - $before == 5"
         },
         {
           "command": "gamerule natural_health_regeneration true"
@@ -154,6 +173,9 @@
           "command": "damage @s 10 minecraft:generic"
         },
         {
+          "wait": 10
+        },
+        {
           "state": "health",
           "save": "hurt"
         },
@@ -179,6 +201,110 @@
         },
         {
           "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "the heal block has no recipe",
+      "level": 1,
+      "covers": [
+        "no recipe (creative only)"
+      ],
+      "steps": [
+        {
+          "command": "recipe give @s *"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s recipeBook.recipes"
+          ],
+          "expect": "openblocks:beam"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s recipeBook.recipes"
+          ],
+          "expect": "^(?![\\s\\S]*openblocks:heal)"
+        }
+      ]
+    },
+    {
+      "name": "a hungry survivor in the box gets food from the saturation",
+      "level": 3,
+      "covers": [
+        "every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:heal"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect give @s minecraft:hunger 10 255"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "foodLevel"
+          },
+          "save": "hungry"
+        },
+        {
+          "expect_value": "$hungry < 18"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "foodLevel"
+          },
+          "save": "fed"
+        },
+        {
+          "expect_value": "$fed > $hungry"
+        },
+        {
+          "command": "difficulty peaceful"
         }
       ]
     }

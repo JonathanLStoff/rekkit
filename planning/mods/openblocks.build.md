@@ -30,7 +30,7 @@ Vanilla names (`func_...`) and "Engine features already found": `planning/mods/o
 
 ## Building and playing
 
-- Only through `bash scripts/qa/native_build.sh openblocks`, `py -3 scripts/qa/try.py openblocks <run name> '<regex of names>'` (no `^`; scenario names have spaces where ids have underscores, so compare its "scenarios match" count with your contracts; `--drawn` for clicks, keys, photos), `suite.sh` and `make hooks-cargo MOD=openblocks`; `cargo test` and `cargo clippy` for the domain crate as the brief says. Never set `REKKIT_GAMES`, never go round the locks, never run the full suites.
+- Only through `bash scripts/qa/native_build.sh openblocks`, `py -3 scripts/qa/try.py openblocks <run name> '<regex of names>'` (no `^`; scenario names have spaces where ids have underscores, so compare its "scenarios match" count with your contracts; `--drawn` for clicks, keys, photos), `suite.sh` and `make hooks-cargo MOD=openblocks`; `cargo test` and `cargo clippy` for the domain crate as the brief says. A tool that takes a mod gets `openblocks` named (`scripts/qa/contracts_visual.py` without one rewrote another mod's contracts). Never set `REKKIT_GAMES`, never go round the locks, never run the full suites.
 - A build takes about a minute. If it fails in a file that is not yours, wait two minutes, try once more, then report it.
 - Play every scenario of your names before the report. For each failure read `py -3 scripts/qa/try.py --why <run name>` and say which it is: your code (fix it), the scenario (a follow_up with the reason), or something another group still has to write (name it).
 - A scenario that passes proves little if the feature could be missing: look at one drawn picture of each new block and screen beside the original's texture.

@@ -58,12 +58,6 @@
             "openblocks:ladder",
             "==1"
           ]
-        },
-        {
-          "ctl": [
-            "creative_tabs"
-          ],
-          "expect": "openblocks:ladder"
         }
       ]
     },
@@ -453,18 +447,237 @@
       ]
     },
     {
-      "name": "ladder destroy speed is its hardness 3.0",
+      "name": "a ladder goes on the side of a block and not on its top",
+      "level": 3,
+      "covers": [
+        "registered, placeable on a face, creative tab"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "openblocks:ladder",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "use": "openblocks:ladder",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "openblocks:ladder.*facing[^a-z]+south"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a ladder drops one item when the block behind it goes",
+      "level": 3,
+      "covers": [
+        "registered, placeable on a face, creative tab"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "openblocks:ladder[facing=south,half=bottom,open=false]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "redstone opens a ladder and its end shuts it",
+      "level": 3,
+      "covers": [
+        "right click toggles open/closed as a trapdoor (inherited from BlockTrapDoor)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "openblocks:ladder[facing=south,half=bottom,open=false]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "open[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "open[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an open ladder lets the light and the view through",
       "level": 3,
       "covers": [
         "hardness 3.0, wood step sound, not opaque, normal render"
       ],
       "steps": [
         {
-          "ctl": [
-            "block_state_destroy_speed",
-            "openblocks:ladder"
-          ],
-          "expect": "3"
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "openblocks:ladder[facing=south,half=bottom,open=false]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "photo": "shut"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "open"
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "diff_from": "shut",
+            "min_changed": 100
+          }
         }
       ]
     }

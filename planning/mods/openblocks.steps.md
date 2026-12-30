@@ -112,6 +112,11 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 ## Worn things, loot, a fresh player
 
 - The player from outside: `{"key": "f5"}` once shows the back, twice the face, three times is first person again; then `photo` / `expect_photo` against a photo taken before.
+- `wait 100` is at least 100 ticks, often some more. For an exact count: `tick freeze`, then `tick step 100` (it waits until they are done), then `tick unfreeze`. After a hit wait 10 before reading the health.
+- `ctl` knows only the game's own commands (`command`, `inventory`, `screen`, `menu`, `mouse`, `state`, `block`...): there is no `creative_tabs` or `block_state_destroy_speed`. Hardness and sounds are facts of the contract, no step.
+- The plot's floor begins 2 blocks before its corner: stand no farther than z -2, or the player falls off and the picture shows a hole.
+- A reply in which the game refuses the command counts as a failure, also when it is expected.
+- `facing` of a trapdoor-like block names the side it leans on.
 - `{"damage": n}` (and `fall`) only measures: right after the hit it heals the player and puts them back in creative. Use it for wear or with `save` for the health lost. When the scenario looks at the player afterwards, hit with `{"command": "damage @s 10 minecraft:generic"}` in survival.
 - Commands are not moved to the scenario's plot: a position in `fill`, `setblock` or `summon` text is the world's. Use `build`, `setblock` and `summon` steps, or `ctl` with `at` and `{x} {y} {z}`.
 - A block without properties is reported as plain `openblocks:heal`: `openblocks:heal[^a-z]` or `air[^a-z]` never matches; end the pattern with `(?![a-z_])`.
