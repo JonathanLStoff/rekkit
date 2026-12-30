@@ -2,7 +2,7 @@
 created: 2026-11-12
 updated: 2026-12-29
 type: epic
-status: in-progress
+status: needs-info
 priority: low
 labels:
 - mod
@@ -173,3 +173,11 @@ All tickets done. 477 mob tests replayed on bundle 6608df074d93, the 5 failures 
 ### 2026-12-29T22:33:51Z · @conductor
 
 Final full run Y1-Y4 on build 241c96ae1f61-faa0a8538623 (since 14:58 on 12-29). Failures so far: 9, tests corrected in the contract, NOT yet replayed: flux (Poison/Plant, Fire events), greatwood_sapling B, node_placement obsidian totem (gold marker was ambiguous: real gold in the world; now barrier), aura_nodes hand mirror, golem_spectacles (leaf decay items), brain_in_a_jar xp, green_warded_stone B, hungry_chest. Next: replay them on that build, then --no-scenarios stock check, flat world, merge_parts, fleet-contract.
+
+### 2026-12-30T03:11:25Z · @conductor
+
+Waiting for a person. Steps 0-8 are closed; the work is committed locally on feat/thaumrust_3 (4 commits on 655db90bc, not pushed, not merged with origin/main, not packed).
+
+origin/main changed AGENTS.md on 2026-12-29 (c59b4bd9): clean-room; no Java names cited in code or comments; for all-rights-reserved originals work only from gameplay behaviour; all replacement textures from scratch. This port was written under the older rule, with the decompiled original read method by method, and cites it (56 files, 365 Class#method names in .rs). The original states no licence. Removing the citations would not change how it was written.
+
+The person decides: keep it private / ask the original's author for permission / rewrite from behaviour / ask the maintainers whether work begun under the old rule may stay. Then step 9: merge origin/main (371 commits, 21 files changed on both sides, some mods are submodules now), run the gate again, pack.
