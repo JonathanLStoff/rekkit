@@ -310,9 +310,19 @@
       "name": "pedometer sneak right-click resets tracking [b]",
       "level": 3,
       "covers": [
-        "right click starts tracking; sneak right click resets; running right click shows the data lines"
+        "right click starts tracking; sneak right click resets; running right click shows the data lines",
+        "the server plays openblocks:pedometer.use at the player; the lines are chat on the client only"
       ],
       "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:openblocks:pedometer\\.use\\W+|(?![\\s\\S]*openblocks:pedometer\\.use)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
         {
           "hold": "openblocks:pedometer"
         },
@@ -351,6 +361,18 @@
         },
         {
           "expect_message": "Tracking reset"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:openblocks:pedometer\\.use\\W+|(?![\\s\\S]*openblocks:pedometer\\.use)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
         }
       ]
     },

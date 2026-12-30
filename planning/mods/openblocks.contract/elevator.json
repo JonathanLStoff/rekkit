@@ -1705,9 +1705,19 @@
       "name": "a jump teleports the player up to the same-colour elevator 4 blocks above and the player stands on it [b]",
       "level": 4,
       "covers": [
-        "a player's jump key press (rising edge, client) sends a payload; the server teleports the player up to the nearest same-colour elevator within elevatorTravelDistance (20); sneak sends down"
+        "a player's jump key press (rising edge, client) sends a payload; the server teleports the player up to the nearest same-colour elevator within elevatorTravelDistance (20); sneak sends down",
+        "plays openblocks:elevator.activate at the player's position (range 16) on teleport"
       ],
       "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:openblocks:elevator\\.activate\\W+|(?![\\s\\S]*openblocks:elevator\\.activate)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
         {
           "setblock": [
             0,
@@ -1754,6 +1764,18 @@
             "data get entity @s Pos"
           ],
           "expect": "5\\.[01]\\d*d"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:openblocks:elevator\\.activate\\W+|(?![\\s\\S]*openblocks:elevator\\.activate)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
         }
       ],
       "area": [

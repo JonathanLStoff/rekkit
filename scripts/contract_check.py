@@ -462,6 +462,9 @@ def vacuous_scenario(sc: dict) -> str:
     for st in steps:
         if isinstance(st.get("setblock"), list):
             placed.add(tuple(st["setblock"][:3]))
+        seen = st.get("expect_block")
+        if isinstance(seen, list) and len(seen) > 3 and "air" not in re.split(r"[:|\[\W]", str(seen[3])):
+            placed.add(tuple(seen[:3]))  # a grave: something else than a step put it there
         if "build" in st or "place" in st or re.search(r"\b(?:fill|setblock|place|clone)\b", f"{st.get('command', '')} {st.get('ctl', '')}"):
             anything = True
         target = st.get("on") if "use" in st else st.get("interact")
