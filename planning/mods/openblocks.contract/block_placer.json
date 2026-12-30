@@ -1,65 +1,61 @@
 {
-  "blocks": [
-    {
-      "id": "block_placer",
-      "name": "Block Placer",
-      "java": "BlockBlockPlacer (SIX_DIRECTIONS, default ENTITY_ANGLE) + TileEntityBlockPlacer. Edge: setRedstoneSignal fires placeBlock only on a change to true with a non-empty inventory; the first non-empty slot is used (sendBlockEvent 2). Target = getOrientation().up(); refused when loaded and not air and not replaceable (line 70). UseItemAction from 2 blocks out; the returned stack replaces the slot. No update method. Title lang openblocks.gui.blockplacer = Block Placer. Hardness 1.0 from OpenBlock (decision 13).",
-      "shape": "full",
-      "facing": "all",
-      "faces": {
-        "top": "openblocks/textures/blocks/blockPlacer.png",
-        "bottom": "openblocks/textures/blocks/blockPlacer_bottom.png",
-        "side": "openblocks/textures/blocks/blockPlacer_side.png"
-      },
-      "gui": {
-        "size": [
-          176,
-          167
-        ],
-        "title": "Block Placer",
-        "gauges": [],
-        "slots": [
-          [
-            62,
-            18
-          ],
-          [
-            80,
-            18
-          ],
-          [
-            98,
-            18
-          ],
-          [
-            62,
-            36
-          ],
-          [
-            80,
-            36
-          ],
-          [
-            98,
-            36
-          ],
-          [
-            62,
-            54
-          ],
-          [
-            80,
-            54
-          ],
-          [
-            98,
-            54
-          ]
-        ]
-      },
-      "energy": null
-    }
-  ],
+  "id": "block_placer",
+  "name": "Block Placer",
+  "java": "BlockBlockPlacer (SIX_DIRECTIONS, default ENTITY_ANGLE) + TileEntityBlockPlacer. Edge: setRedstoneSignal fires placeBlock only on a change to true with a non-empty inventory; the first non-empty slot is used (sendBlockEvent 2). Target = getOrientation().up(); refused when loaded and not air and not replaceable (line 70). UseItemAction from 2 blocks out; the returned stack replaces the slot. No update method. Title lang openblocks.gui.blockplacer = Block Placer. Hardness 1.0 from OpenBlock (decision 13).",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "top": "openblocks/textures/blocks/blockPlacer.png",
+    "bottom": "openblocks/textures/blocks/blockPlacer_bottom.png",
+    "side": "openblocks/textures/blocks/blockPlacer_side.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      167
+    ],
+    "title": "Block Placer",
+    "gauges": [],
+    "slots": [
+      [
+        62,
+        18
+      ],
+      [
+        80,
+        18
+      ],
+      [
+        98,
+        18
+      ],
+      [
+        62,
+        36
+      ],
+      [
+        80,
+        36
+      ],
+      [
+        98,
+        36
+      ],
+      [
+        62,
+        54
+      ],
+      [
+        80,
+        54
+      ],
+      [
+        98,
+        54
+      ]
+    ]
+  },
+  "energy": null,
   "scenarios": [
     {
       "name": "block placer is placed and has nine slots",
@@ -967,6 +963,95 @@
             "name": "placer",
             "min_colors": 8
           }
+        }
+      ]
+    },
+    {
+      "name": "the nine slots keep their stacks through a chunk reload, and nothing leaves without a signal",
+      "level": 5,
+      "covers": [
+        "registered, tile entity with a 9-slot inventory, the mod's creative tab"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 5"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==4"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
         }
       ]
     }

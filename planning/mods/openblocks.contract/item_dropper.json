@@ -1,64 +1,60 @@
 {
-  "blocks": [
-    {
-      "id": "item_dropper",
-      "name": "Item Dropper",
-      "java": "BlockItemDropper (rotation NONE) + TileEntityItemDropper. Edge: setRedstoneSignal drops on a change to true with a non-empty inventory; one item split from the first non-empty slot, dropped DOWN through FakePlayerPool (OpenModsFakePlayer#dropItemAt, library not in this decompile: its zero motion is not checked against Java). canUpdate false. getInventory is @IncludeInterface IInventory with the default validity, so a hopper can fill it (the outline's 'not exposed to pipes' is wrong). Textures: DOWN itemDropper_down; other faces the OpenBlock default, itemDropper.png. Title lang openblocks.gui.itemdropper = Item Dropper.",
-      "shape": "full",
-      "facing": "none",
-      "faces": {
-        "all": "openblocks/textures/blocks/itemDropper.png",
-        "bottom": "openblocks/textures/blocks/itemDropper_down.png"
-      },
-      "gui": {
-        "size": [
-          176,
-          167
-        ],
-        "title": "Item Dropper",
-        "gauges": [],
-        "slots": [
-          [
-            62,
-            18
-          ],
-          [
-            80,
-            18
-          ],
-          [
-            98,
-            18
-          ],
-          [
-            62,
-            36
-          ],
-          [
-            80,
-            36
-          ],
-          [
-            98,
-            36
-          ],
-          [
-            62,
-            54
-          ],
-          [
-            80,
-            54
-          ],
-          [
-            98,
-            54
-          ]
-        ]
-      },
-      "energy": null
-    }
-  ],
+  "id": "item_dropper",
+  "name": "Item Dropper",
+  "java": "BlockItemDropper (rotation NONE) + TileEntityItemDropper. Edge: setRedstoneSignal drops on a change to true with a non-empty inventory; one item split from the first non-empty slot, dropped DOWN through FakePlayerPool (OpenModsFakePlayer#dropItemAt, library not in this decompile: its zero motion is not checked against Java). canUpdate false. getInventory is @IncludeInterface IInventory with the default validity, so a hopper can fill it (the outline's 'not exposed to pipes' is wrong). Textures: DOWN itemDropper_down; other faces the OpenBlock default, itemDropper.png. Title lang openblocks.gui.itemdropper = Item Dropper.",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "openblocks/textures/blocks/itemDropper.png",
+    "bottom": "openblocks/textures/blocks/itemDropper_down.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      167
+    ],
+    "title": "Item Dropper",
+    "gauges": [],
+    "slots": [
+      [
+        62,
+        18
+      ],
+      [
+        80,
+        18
+      ],
+      [
+        98,
+        18
+      ],
+      [
+        62,
+        36
+      ],
+      [
+        80,
+        36
+      ],
+      [
+        98,
+        36
+      ],
+      [
+        62,
+        54
+      ],
+      [
+        80,
+        54
+      ],
+      [
+        98,
+        54
+      ]
+    ]
+  },
+  "energy": null,
   "scenarios": [
     {
       "name": "item dropper is placed and has nine slots",
@@ -746,6 +742,95 @@
             "name": "dropper",
             "min_colors": 8
           }
+        }
+      ]
+    },
+    {
+      "name": "the nine slots keep their stacks through a chunk reload, and nothing leaves without a signal",
+      "level": 5,
+      "covers": [
+        "registered, tile entity with a 9-slot inventory, the mod's creative tab"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 5"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==4"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
         }
       ]
     }
