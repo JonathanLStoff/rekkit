@@ -1,0 +1,705 @@
+{
+  "id": "golem_spectacles",
+  "sprite": "thaumcraft/resources/ss_core.png#230",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click a golem: fitted and used up; it works a fifth further from home (a wood golem fetches items from 12 blocks, not 10); refused and kept when it already wears Spectacles or a Visor",
+  "notes": "ItemGolemDecoration meta 1, saved in the golem's Decoration as G. A wood golem's reach for items is x1.2 cut to a whole number (AIGotoItemEntity:29-32: 10 to 12, 16 to 19 with the perception core); EntityGolemBase#getRange goes 16 to 19.2. The worn look (golem_decoration.png, RenderGolemBase:49) is not tested here.",
+  "scenarios": [
+    {
+      "name": "spectacles let a wood golem fetch an item eleven blocks from home, not one beyond twelve",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives a wider range"
+      ],
+      "java": "AIGotoItemEntity#a:27-83 (10 blocks from the middle of its home, 12 with G), EntityGolemBase#customInteraction:425-428",
+      "area": [
+        5,
+        18
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wood_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wood_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            0,
+            12
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:20},PickupDelay:0s}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            0,
+            15
+          ],
+          "nbt": "{Item:{id:\"minecraft:sand\",count:4},PickupDelay:0s}"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:sand",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==2"
+          ],
+          "radius": 25
+        },
+        {
+          "hold": "thaumrust_3:golem_spectacles"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:wood_golem,limit=1,sort=nearest] Decoration"
+          ],
+          "expect": "\\bG\\b"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==20"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:sand",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 25
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "spectacles stack to 64, do nothing on a block, and a golem takes only one",
+      "level": 2,
+      "covers": [],
+      "java": "ItemGolemDecoration:10-17 (64), EntityGolemBase#addDecoration:388-412 (a second one is refused and kept)",
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wood_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wood_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:golem_spectacles",
+          "count": 64
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_spectacles",
+            "==64"
+          ]
+        },
+        {
+          "use": "thaumrust_3:golem_spectacles",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==64"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            2,
+            "stone"
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:golem_spectacles"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==63"
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==63"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:wood_golem,limit=1,sort=nearest] Decoration"
+          ],
+          "expect": "\\bG\\b"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "Spectacles let a wood golem fetch from 11 blocks what it left lying before, and not from 14 [b]",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives a wider range"
+      ],
+      "area": [
+        18,
+        8
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wood_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wood_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            11,
+            0.2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:5},PickupDelay:0s}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            14,
+            0.2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:gravel\",count:5},PickupDelay:0s}"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:gravel",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==2"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_spectacles 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==1"
+          ]
+        },
+        {
+          "wait": 500
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:gravel",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_spectacles 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:wood_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "Spectacles on an iron guardian bar the Visor [b]",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives a wider range"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_spectacles 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_visor 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_visor",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_spectacles 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:iron_golem_guardian,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click a golem without Spectacles or Visor: fitted, one used up; its work range is 1.2 times as wide (a wood golem's item search 12 blocks, not 10)"
+    }
+  },
+  "name": "Accessory: Spectacles",
+  "java": "ItemGolemDecoration meta 1; EntityGolemBase#customInteraction, #addDecoration (letter G)"
+}

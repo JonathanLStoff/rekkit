@@ -1,0 +1,5651 @@
+{
+  "id": "node_placement",
+  "facts": {
+    "a": {
+      "dimensions": [
+        "minecraft:overworld",
+        "minecraft:the_nether"
+      ],
+      "node_rarity": 23,
+      "special_node_rarity": 75,
+      "special_types_evenly": [
+        "pure",
+        "dark",
+        "unstable"
+      ],
+      "min_distance": 64,
+      "distance_rule": "none when (dx+0.5)^2 + (dy+0.5)^2 + (dz+0.5)^2 < 64^2, d = node - site, same dimension",
+      "level": "random(aura / 2) + aura / 2",
+      "height": {
+        "start": "first y from 5 up with air above it, one up if that is air",
+        "rise": [
+          0,
+          5
+        ],
+        "second_rise": "the same amount again (0-4 when it was 5)",
+        "each_rise": "only if that spot is air"
+      },
+      "biome_aura": {
+        "beach": 400,
+        "desert": 300,
+        "extreme_hills": 500,
+        "extreme_hills_edge": 600,
+        "forest": 700,
+        "frozen_ocean": 400,
+        "frozen_river": 400,
+        "hell": 300,
+        "ice_mountains": 300,
+        "ice_plains": 300,
+        "jungle": 800,
+        "mushroom_island": 1000,
+        "ocean": 500,
+        "plains": 600,
+        "river": 500,
+        "sky": 500,
+        "swampland": 700,
+        "taiga": 700,
+        "taiga_hills": 600,
+        "other": 200
+      },
+      "totem": {
+        "chance_overworld": "1/6",
+        "chance_nether": "1/2",
+        "chance_special_node": "1/2",
+        "ground": [
+          "grass_block",
+          "sand",
+          "dirt",
+          "stone",
+          "netherrack"
+        ],
+        "air_above_ground": 2,
+        "ground_becomes": "thaumrust_3:obsidian_tile",
+        "stack": "thaumrust_3:obsidian_totem",
+        "height": [
+          1,
+          4
+        ],
+        "stop_chance_from_second": "1/4"
+      },
+      "skipped_when_chunk_has": [
+        "burial mound",
+        "hilltop stones",
+        "structure node"
+      ],
+      "structure_node": {
+        "type": "normal",
+        "level": [
+          800,
+          999
+        ],
+        "above_surface": 3
+      }
+    },
+    "b": {
+      "dimensions": {
+        "overworld": "yes, flat worlds too",
+        "nether": "yes",
+        "end": "no"
+      },
+      "order_per_new_chunk": [
+        "mound or hilltop node",
+        "structure node",
+        "random node, only if the chunk has none yet"
+      ],
+      "chance": "1 in node_rarity (23)",
+      "column": "chunk corner + 0-15 on x and on z",
+      "height": {
+        "start": "the first y from 5 up whose upper neighbour is air; one more if that neighbour is air",
+        "rise_1": "0-5, only if air there",
+        "rise_2": "only after rise_1 was air: the same amount, or a new 0-4 when it was 5; only if air there"
+      },
+      "refused": "any node of the dimension with (dx + 0.5)^2 + (dy + 0.5)^2 + (dz + 0.5)^2 < 64^2 (d = that node - the new one)",
+      "level": "random(aura / 2) + aura / 2, integers; it is the base too",
+      "level_examples": {
+        "plains, aura 600": [
+          300,
+          599
+        ],
+        "nether, aura 300": [
+          150,
+          299
+        ],
+        "unlisted biome, aura 200": [
+          100,
+          199
+        ]
+      },
+      "special": {
+        "chance": "1 in special_node_rarity (75)",
+        "types": [
+          "pure",
+          "dark",
+          "unstable"
+        ],
+        "each": "1 in 3"
+      },
+      "totem": {
+        "chance": {
+          "normal": "1 in 6",
+          "normal in the nether": "1 in 2",
+          "pure, dark, unstable": "1 in 2"
+        },
+        "only": "new chunks, not regenerated ones",
+        "top": "overworld: the highest block (heightmap - 1); under leaves down to grass, stopping at y 40; one down from a snow layer or tall grass",
+        "ground": [
+          "grass_block",
+          "sand",
+          "dirt",
+          "stone",
+          "netherrack"
+        ],
+        "needs": "one block of air on the ground block",
+        "tile": "obsidian_tile in place of the ground block",
+        "totems": "1 to 4 obsidian_totem while there is air; the roll to stop (1 in 4) starts after the second, so in the open always 2 to 4",
+        "open_air_heights": {
+          "2": "1/4",
+          "3": "3/16",
+          "4": "9/16"
+        }
+      },
+      "structure_node": {
+        "type": "normal",
+        "level": [
+          800,
+          999
+        ],
+        "y": "surface + 3 at the structure's x, z",
+        "spacing_check": "none",
+        "then": "no random node in that chunk"
+      },
+      "spacing_check_only_for": "the random node"
+    }
+  },
+  "scenarios": [
+    {
+      "name": "new overworld chunks hold a node (4)",
+      "level": 4,
+      "covers": [
+        "new chunks get aura nodes in the overworld and the Nether"
+      ],
+      "steps": [
+        {
+          "command": "execute in minecraft:overworld run forceload add 20128 20400"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "execute in minecraft:overworld run thaumrust_3 node add 20128 70 20400 7 7 dark"
+        },
+        {
+          "command": "execute in minecraft:overworld run forceload add 20000 20000 20255 20255"
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info 20128 70 20128"
+          ],
+          "expect": "(?is)\\b[1-9]\\d\\d\\b.*\\b(normal|pure|dark|unstable)\\b"
+        },
+        {
+          "command": "execute in minecraft:overworld run forceload remove all"
+        }
+      ]
+    },
+    {
+      "name": "new Nether chunks hold a node (4)",
+      "level": 4,
+      "covers": [
+        "new chunks get aura nodes in the overworld and the Nether"
+      ],
+      "steps": [
+        {
+          "command": "execute in minecraft:the_nether run forceload add 20128 20400"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "execute in minecraft:the_nether run thaumrust_3 node add 20128 70 20400 7 7 dark"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload add 20000 20000 20255 20255"
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info 20128 70 20128"
+          ],
+          "expect": "(?is)\\b[1-9]\\d\\d\\b.*\\b(normal|pure|dark|unstable)\\b"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload remove all"
+        }
+      ]
+    },
+    {
+      "name": "no node is generated within 64 blocks of one already there (4)",
+      "level": 4,
+      "covers": [
+        "generated nodes keep 64 blocks apart"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 node add 50000 80 50000 7 7 dark"
+        },
+        {
+          "command": "thaumrust_3 node clear 50000 80 50000"
+        },
+        {
+          "command": "thaumrust_3 node add 50000 80 50000 7 7 dark"
+        },
+        {
+          "command": "forceload add 49920 49920 50079 50079"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 50031 80 50000"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 49969 80 50000"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 50000 80 50031"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 50000 80 49969"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "command": "forceload remove all"
+        },
+        {
+          "command": "thaumrust_3 node add 51008 80 50000 7 7 dark"
+        },
+        {
+          "command": "thaumrust_3 node clear 51008 80 50000"
+        },
+        {
+          "command": "thaumrust_3 node add 51008 80 50000 7 7 dark"
+        },
+        {
+          "command": "forceload add 50928 49920 51087 50079"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 51039 80 50000"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 50977 80 50000"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 51008 80 50031"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 51008 80 49969"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "command": "forceload remove all"
+        },
+        {
+          "command": "thaumrust_3 node add 52000 80 50000 7 7 dark"
+        },
+        {
+          "command": "thaumrust_3 node clear 52000 80 50000"
+        },
+        {
+          "command": "thaumrust_3 node add 52000 80 50000 7 7 dark"
+        },
+        {
+          "command": "forceload add 51920 49920 52079 50079"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 52031 80 50000"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 51969 80 50000"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 52000 80 50031"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info 52000 80 49969"
+          ],
+          "expect": "(?is)\\b7\\b.*\\bdark\\b"
+        },
+        {
+          "command": "forceload remove all"
+        }
+      ]
+    },
+    {
+      "name": "new Nether chunks hold no obsidian totem: the original looks one block under the floor, which the floor covers (4)",
+      "level": 4,
+      "covers": [
+        "an obsidian totem stands under some nodes"
+      ],
+      "steps": [
+        {
+          "command": "gamerule max_block_modifications 20000000"
+        },
+        {
+          "command": "scoreboard objectives add tc_totem dummy"
+        },
+        {
+          "command": "scoreboard players set #tiles tc_totem 0"
+        },
+        {
+          "command": "scoreboard players set #totems tc_totem 0"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload add 40000 40000 40255 40255"
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "command": "scoreboard players set #n tc_totem 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether store result score #n tc_totem run fill 40000 1 40000 40255 125 40255 minecraft:air replace thaumrust_3:obsidian_tile"
+          ],
+          "expect": "."
+        },
+        {
+          "command": "scoreboard players operation #tiles tc_totem += #n tc_totem"
+        },
+        {
+          "command": "scoreboard players set #n tc_totem 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether store result score #n tc_totem run fill 40000 1 40000 40255 125 40255 minecraft:air replace thaumrust_3:obsidian_totem"
+          ],
+          "expect": "."
+        },
+        {
+          "command": "scoreboard players operation #totems tc_totem += #n tc_totem"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload remove all"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload add 41008 40000 41263 40255"
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "command": "scoreboard players set #n tc_totem 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether store result score #n tc_totem run fill 41008 1 40000 41263 125 40255 minecraft:air replace thaumrust_3:obsidian_tile"
+          ],
+          "expect": "."
+        },
+        {
+          "command": "scoreboard players operation #tiles tc_totem += #n tc_totem"
+        },
+        {
+          "command": "scoreboard players set #n tc_totem 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether store result score #n tc_totem run fill 41008 1 40000 41263 125 40255 minecraft:air replace thaumrust_3:obsidian_totem"
+          ],
+          "expect": "."
+        },
+        {
+          "command": "scoreboard players operation #totems tc_totem += #n tc_totem"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload remove all"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload add 42000 40000 42255 40255"
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "command": "scoreboard players set #n tc_totem 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether store result score #n tc_totem run fill 42000 1 40000 42255 125 40255 minecraft:air replace thaumrust_3:obsidian_tile"
+          ],
+          "expect": "."
+        },
+        {
+          "command": "scoreboard players operation #tiles tc_totem += #n tc_totem"
+        },
+        {
+          "command": "scoreboard players set #n tc_totem 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether store result score #n tc_totem run fill 42000 1 40000 42255 125 40255 minecraft:air replace thaumrust_3:obsidian_totem"
+          ],
+          "expect": "."
+        },
+        {
+          "command": "scoreboard players operation #totems tc_totem += #n tc_totem"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload remove all"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload add 43008 40000 43263 40255"
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "command": "scoreboard players set #n tc_totem 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether store result score #n tc_totem run fill 43008 1 40000 43263 125 40255 minecraft:air replace thaumrust_3:obsidian_tile"
+          ],
+          "expect": "."
+        },
+        {
+          "command": "scoreboard players operation #tiles tc_totem += #n tc_totem"
+        },
+        {
+          "command": "scoreboard players set #n tc_totem 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether store result score #n tc_totem run fill 43008 1 40000 43263 125 40255 minecraft:air replace thaumrust_3:obsidian_totem"
+          ],
+          "expect": "."
+        },
+        {
+          "command": "scoreboard players operation #totems tc_totem += #n tc_totem"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload remove all"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get #tiles tc_totem"
+          ],
+          "save": {
+            "name": "tiles",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get #totems tc_totem"
+          ],
+          "save": {
+            "name": "totems",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "command": "scoreboard objectives remove tc_totem"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "expect_value": "$tiles <= 1"
+        },
+        {
+          "expect_value": "$totems <= 4"
+        }
+      ]
+    },
+    {
+      "name": "chunks unloaded and loaded again gain no node (5)",
+      "level": 5,
+      "covers": [
+        "a reloaded chunk makes no second node"
+      ],
+      "steps": [
+        {
+          "command": "forceload add 60000 60000 60255 60255"
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "command": "thaumrust_3 node clear 60064 70 60064"
+        },
+        {
+          "command": "thaumrust_3 node clear 60064 70 60128"
+        },
+        {
+          "command": "thaumrust_3 node clear 60064 70 60192"
+        },
+        {
+          "command": "thaumrust_3 node clear 60128 70 60064"
+        },
+        {
+          "command": "thaumrust_3 node clear 60128 70 60128"
+        },
+        {
+          "command": "thaumrust_3 node clear 60128 70 60192"
+        },
+        {
+          "command": "thaumrust_3 node clear 60192 70 60064"
+        },
+        {
+          "command": "thaumrust_3 node clear 60192 70 60128"
+        },
+        {
+          "command": "thaumrust_3 node clear 60192 70 60192"
+        },
+        {
+          "command": "forceload add 60128 60400"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "thaumrust_3 node add 60128 70 60400 7 7 dark"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60064 70 60064"
+          ],
+          "save": "before0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60064 70 60128"
+          ],
+          "save": "before1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60064 70 60192"
+          ],
+          "save": "before2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60128 70 60064"
+          ],
+          "save": "before3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60128 70 60128"
+          ],
+          "save": "before4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60128 70 60192"
+          ],
+          "save": "before5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60192 70 60064"
+          ],
+          "save": "before6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60192 70 60128"
+          ],
+          "save": "before7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60192 70 60192"
+          ],
+          "save": "before8"
+        },
+        {
+          "command": "forceload remove 60000 60000 60255 60255"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 60128 70 60128"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "forceload add 60000 60000 60255 60255"
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60064 70 60064"
+          ],
+          "save": "after0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60064 70 60128"
+          ],
+          "save": "after1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60064 70 60192"
+          ],
+          "save": "after2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60128 70 60064"
+          ],
+          "save": "after3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60128 70 60128"
+          ],
+          "save": "after4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60128 70 60192"
+          ],
+          "save": "after5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60192 70 60064"
+          ],
+          "save": "after6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60192 70 60128"
+          ],
+          "save": "after7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level 60192 70 60192"
+          ],
+          "save": "after8"
+        },
+        {
+          "expect_value": "$after0 == $before0"
+        },
+        {
+          "expect_value": "$after1 == $before1"
+        },
+        {
+          "expect_value": "$after2 == $before2"
+        },
+        {
+          "expect_value": "$after3 == $before3"
+        },
+        {
+          "expect_value": "$after4 == $before4"
+        },
+        {
+          "expect_value": "$after5 == $before5"
+        },
+        {
+          "expect_value": "$after6 == $before6"
+        },
+        {
+          "expect_value": "$after7 == $before7"
+        },
+        {
+          "expect_value": "$after8 == $before8"
+        },
+        {
+          "command": "forceload remove all"
+        }
+      ]
+    },
+    {
+      "name": "node placement: 225 new overworld chunks hold aura nodes [b]",
+      "level": 4,
+      "covers": [
+        "new chunks get aura nodes in the overworld and the Nether"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            3000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} 64 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            230,
+            0,
+            3230
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info {x} 70 {z}"
+          ],
+          "at": [
+            40,
+            0,
+            3040
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info {x} 70 {z}"
+          ],
+          "at": [
+            40,
+            0,
+            3120
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info {x} 70 {z}"
+          ],
+          "at": [
+            40,
+            0,
+            3200
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info {x} 70 {z}"
+          ],
+          "at": [
+            120,
+            0,
+            3040
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info {x} 70 {z}"
+          ],
+          "at": [
+            120,
+            0,
+            3120
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info {x} 70 {z}"
+          ],
+          "at": [
+            120,
+            0,
+            3200
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info {x} 70 {z}"
+          ],
+          "at": [
+            200,
+            0,
+            3040
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info {x} 70 {z}"
+          ],
+          "at": [
+            200,
+            0,
+            3120
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run thaumrust_3 node info {x} 70 {z}"
+          ],
+          "at": [
+            200,
+            0,
+            3200
+          ]
+        },
+        {
+          "expect_message": "(?i)\\d.*\\b(normal|pure|dark|unstable)\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            3000
+          ]
+        }
+      ]
+    },
+    {
+      "name": "node placement: 225 new Nether chunks hold aura nodes, of 150 to 299 vis [b]",
+      "level": 4,
+      "covers": [
+        "new chunks get aura nodes in the overworld and the Nether"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            3000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 64 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            230,
+            0,
+            3230
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info {x} 32 {z}"
+          ],
+          "at": [
+            40,
+            0,
+            3040
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info {x} 32 {z}"
+          ],
+          "at": [
+            40,
+            0,
+            3120
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info {x} 32 {z}"
+          ],
+          "at": [
+            40,
+            0,
+            3200
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info {x} 32 {z}"
+          ],
+          "at": [
+            120,
+            0,
+            3040
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info {x} 32 {z}"
+          ],
+          "at": [
+            120,
+            0,
+            3120
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info {x} 32 {z}"
+          ],
+          "at": [
+            120,
+            0,
+            3200
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info {x} 32 {z}"
+          ],
+          "at": [
+            200,
+            0,
+            3040
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info {x} 32 {z}"
+          ],
+          "at": [
+            200,
+            0,
+            3120
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node info {x} 32 {z}"
+          ],
+          "at": [
+            200,
+            0,
+            3200
+          ]
+        },
+        {
+          "expect_message": "(?i)\\d.*\\b(normal|pure|dark|unstable)\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            40,
+            0,
+            3040
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            40,
+            0,
+            3120
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            40,
+            0,
+            3200
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            120,
+            0,
+            3040
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            120,
+            0,
+            3120
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            120,
+            0,
+            3200
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            200,
+            0,
+            3040
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            200,
+            0,
+            3120
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            200,
+            0,
+            3200
+          ]
+        },
+        {
+          "expect_message": "^\\D*(1[5-9]\\d|2\\d\\d)\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            3000
+          ]
+        }
+      ]
+    },
+    {
+      "name": "node placement: chunks made around a node get none within 64 blocks of it [b]",
+      "level": 4,
+      "covers": [
+        "generated nodes keep 64 blocks apart"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            300,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            600,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            900,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            1200,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            1500,
+            0,
+            6000
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            6000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            300,
+            0,
+            6000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            600,
+            0,
+            6000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            900,
+            0,
+            6000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            1200,
+            0,
+            6000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            1500,
+            0,
+            6000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            28,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            -28,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            6028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            5972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            20,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            20,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            -20,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            -20,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            0,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            328,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            272,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            6028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            5972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            320,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            320,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            280,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            280,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            300,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            628,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            572,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            6028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            5972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            620,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            620,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            580,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            580,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            600,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            928,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            872,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            6028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            5972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            920,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            920,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            880,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            880,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            900,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1200,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1228,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1172,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1200,
+            0,
+            6028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1200,
+            0,
+            5972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1220,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1220,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1180,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1180,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            1200,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1500,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1528,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1472,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1500,
+            0,
+            6028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1500,
+            0,
+            5972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1520,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1520,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1480,
+            0,
+            6020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1480,
+            0,
+            5980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            1500,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            0,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            300,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            600,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            900,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            1200,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            1500,
+            0,
+            6000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            60,
+            0,
+            6060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            360,
+            0,
+            6060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            660,
+            0,
+            6060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            960,
+            0,
+            6060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            1260,
+            0,
+            6060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            1560,
+            0,
+            6060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            28,
+            0,
+            6000
+          ],
+          "save": "a0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            -28,
+            0,
+            6000
+          ],
+          "save": "a1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            6028
+          ],
+          "save": "a2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            5972
+          ],
+          "save": "a3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            20,
+            0,
+            6020
+          ],
+          "save": "a4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            20,
+            0,
+            5980
+          ],
+          "save": "a5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            -20,
+            0,
+            6020
+          ],
+          "save": "a6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            -20,
+            0,
+            5980
+          ],
+          "save": "a7"
+        },
+        {
+          "expect_value": "$a0 == 7"
+        },
+        {
+          "expect_value": "$a1 == 7"
+        },
+        {
+          "expect_value": "$a2 == 7"
+        },
+        {
+          "expect_value": "$a3 == 7"
+        },
+        {
+          "expect_value": "$a4 == 7"
+        },
+        {
+          "expect_value": "$a5 == 7"
+        },
+        {
+          "expect_value": "$a6 == 7"
+        },
+        {
+          "expect_value": "$a7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            328,
+            0,
+            6000
+          ],
+          "save": "b0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            272,
+            0,
+            6000
+          ],
+          "save": "b1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            6028
+          ],
+          "save": "b2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            5972
+          ],
+          "save": "b3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            320,
+            0,
+            6020
+          ],
+          "save": "b4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            320,
+            0,
+            5980
+          ],
+          "save": "b5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            280,
+            0,
+            6020
+          ],
+          "save": "b6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            280,
+            0,
+            5980
+          ],
+          "save": "b7"
+        },
+        {
+          "expect_value": "$b0 == 7"
+        },
+        {
+          "expect_value": "$b1 == 7"
+        },
+        {
+          "expect_value": "$b2 == 7"
+        },
+        {
+          "expect_value": "$b3 == 7"
+        },
+        {
+          "expect_value": "$b4 == 7"
+        },
+        {
+          "expect_value": "$b5 == 7"
+        },
+        {
+          "expect_value": "$b6 == 7"
+        },
+        {
+          "expect_value": "$b7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            628,
+            0,
+            6000
+          ],
+          "save": "c0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            572,
+            0,
+            6000
+          ],
+          "save": "c1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            6028
+          ],
+          "save": "c2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            5972
+          ],
+          "save": "c3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            620,
+            0,
+            6020
+          ],
+          "save": "c4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            620,
+            0,
+            5980
+          ],
+          "save": "c5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            580,
+            0,
+            6020
+          ],
+          "save": "c6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            580,
+            0,
+            5980
+          ],
+          "save": "c7"
+        },
+        {
+          "expect_value": "$c0 == 7"
+        },
+        {
+          "expect_value": "$c1 == 7"
+        },
+        {
+          "expect_value": "$c2 == 7"
+        },
+        {
+          "expect_value": "$c3 == 7"
+        },
+        {
+          "expect_value": "$c4 == 7"
+        },
+        {
+          "expect_value": "$c5 == 7"
+        },
+        {
+          "expect_value": "$c6 == 7"
+        },
+        {
+          "expect_value": "$c7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            928,
+            0,
+            6000
+          ],
+          "save": "d0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            872,
+            0,
+            6000
+          ],
+          "save": "d1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            6028
+          ],
+          "save": "d2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            5972
+          ],
+          "save": "d3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            920,
+            0,
+            6020
+          ],
+          "save": "d4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            920,
+            0,
+            5980
+          ],
+          "save": "d5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            880,
+            0,
+            6020
+          ],
+          "save": "d6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            880,
+            0,
+            5980
+          ],
+          "save": "d7"
+        },
+        {
+          "expect_value": "$d0 == 7"
+        },
+        {
+          "expect_value": "$d1 == 7"
+        },
+        {
+          "expect_value": "$d2 == 7"
+        },
+        {
+          "expect_value": "$d3 == 7"
+        },
+        {
+          "expect_value": "$d4 == 7"
+        },
+        {
+          "expect_value": "$d5 == 7"
+        },
+        {
+          "expect_value": "$d6 == 7"
+        },
+        {
+          "expect_value": "$d7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1228,
+            0,
+            6000
+          ],
+          "save": "e0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1172,
+            0,
+            6000
+          ],
+          "save": "e1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1200,
+            0,
+            6028
+          ],
+          "save": "e2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1200,
+            0,
+            5972
+          ],
+          "save": "e3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1220,
+            0,
+            6020
+          ],
+          "save": "e4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1220,
+            0,
+            5980
+          ],
+          "save": "e5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1180,
+            0,
+            6020
+          ],
+          "save": "e6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1180,
+            0,
+            5980
+          ],
+          "save": "e7"
+        },
+        {
+          "expect_value": "$e0 == 7"
+        },
+        {
+          "expect_value": "$e1 == 7"
+        },
+        {
+          "expect_value": "$e2 == 7"
+        },
+        {
+          "expect_value": "$e3 == 7"
+        },
+        {
+          "expect_value": "$e4 == 7"
+        },
+        {
+          "expect_value": "$e5 == 7"
+        },
+        {
+          "expect_value": "$e6 == 7"
+        },
+        {
+          "expect_value": "$e7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1528,
+            0,
+            6000
+          ],
+          "save": "f0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1472,
+            0,
+            6000
+          ],
+          "save": "f1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1500,
+            0,
+            6028
+          ],
+          "save": "f2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1500,
+            0,
+            5972
+          ],
+          "save": "f3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1520,
+            0,
+            6020
+          ],
+          "save": "f4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1520,
+            0,
+            5980
+          ],
+          "save": "f5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1480,
+            0,
+            6020
+          ],
+          "save": "f6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            1480,
+            0,
+            5980
+          ],
+          "save": "f7"
+        },
+        {
+          "expect_value": "$f0 == 7"
+        },
+        {
+          "expect_value": "$f1 == 7"
+        },
+        {
+          "expect_value": "$f2 == 7"
+        },
+        {
+          "expect_value": "$f3 == 7"
+        },
+        {
+          "expect_value": "$f4 == 7"
+        },
+        {
+          "expect_value": "$f5 == 7"
+        },
+        {
+          "expect_value": "$f6 == 7"
+        },
+        {
+          "expect_value": "$f7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            0,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            300,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            600,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            900,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1200,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            1200,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            1500,
+            0,
+            6000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            1500,
+            0,
+            6000
+          ]
+        }
+      ]
+    },
+    {
+      "name": "node placement: among 2700 new chunks an obsidian tile carries an obsidian totem [b]",
+      "level": 4,
+      "covers": [
+        "an obsidian totem stands under some nodes"
+      ],
+      "steps": [
+        {
+          "command": "scoreboard objectives add tc3 dummy"
+        },
+        {
+          "command": "gamerule max_block_modifications 2000000"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule max_block_modifications"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "2000000"
+        },
+        {
+          "command": "scoreboard players set #under tc3 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            12000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            0,
+            0,
+            12000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            0,
+            0,
+            12000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            0,
+            0,
+            12000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            0,
+            0,
+            12000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            12000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            1500,
+            0,
+            12000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            1500,
+            0,
+            12000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            1500,
+            0,
+            12000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            1500,
+            0,
+            12000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            1500,
+            0,
+            12000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            1500,
+            0,
+            12000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            3000,
+            0,
+            12000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            3000,
+            0,
+            12000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            3000,
+            0,
+            12000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            3000,
+            0,
+            12000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            3000,
+            0,
+            12000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            3000,
+            0,
+            12000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            4500,
+            0,
+            12000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            4500,
+            0,
+            12000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            4500,
+            0,
+            12000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            4500,
+            0,
+            12000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            4500,
+            0,
+            12000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            4500,
+            0,
+            12000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            13500
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            0,
+            0,
+            13500
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            0,
+            0,
+            13500
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            0,
+            0,
+            13500
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            0,
+            0,
+            13500
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            13500
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            1500,
+            0,
+            13500
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            1500,
+            0,
+            13500
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            1500,
+            0,
+            13500
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            1500,
+            0,
+            13500
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            1500,
+            0,
+            13500
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            1500,
+            0,
+            13500
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            3000,
+            0,
+            13500
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            3000,
+            0,
+            13500
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            3000,
+            0,
+            13500
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            3000,
+            0,
+            13500
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            3000,
+            0,
+            13500
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            3000,
+            0,
+            13500
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            4500,
+            0,
+            13500
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            4500,
+            0,
+            13500
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            4500,
+            0,
+            13500
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            4500,
+            0,
+            13500
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            4500,
+            0,
+            13500
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            4500,
+            0,
+            13500
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            15000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            0,
+            0,
+            15000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            0,
+            0,
+            15000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            0,
+            0,
+            15000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            0,
+            0,
+            15000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            0,
+            0,
+            15000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            1500,
+            0,
+            15000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            1500,
+            0,
+            15000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            1500,
+            0,
+            15000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            1500,
+            0,
+            15000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            1500,
+            0,
+            15000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            1500,
+            0,
+            15000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            3000,
+            0,
+            15000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            3000,
+            0,
+            15000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            3000,
+            0,
+            15000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            3000,
+            0,
+            15000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            3000,
+            0,
+            15000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            3000,
+            0,
+            15000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload add ~ ~ ~239 ~239"
+          ],
+          "at": [
+            4500,
+            0,
+            15000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 64 {z} if loaded ~230 ~ ~230"
+          ],
+          "at": [
+            4500,
+            0,
+            15000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:barrier replace thaumrust_3:obsidian_tile"
+          ],
+          "at": [
+            4500,
+            0,
+            15000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 += #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run clone ~ ~63 ~ ~239 ~84 ~239 ~ ~62 ~ filtered thaumrust_3:obsidian_totem force"
+          ],
+          "at": [
+            4500,
+            0,
+            15000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score #n tc3 positioned {x} 0 {z} run fill ~ ~62 ~ ~239 ~83 ~239 minecraft:stone replace minecraft:barrier"
+          ],
+          "at": [
+            4500,
+            0,
+            15000
+          ]
+        },
+        {
+          "command": "scoreboard players operation #under tc3 -= #n tc3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run forceload remove ~ ~ ~239 ~239"
+          ],
+          "at": [
+            4500,
+            0,
+            15000
+          ]
+        },
+        {
+          "command": "scoreboard players get #under tc3",
+          "save": {
+            "name": "under",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$under >= 1"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        }
+      ]
+    },
+    {
+      "name": "node placement: chunks without a node, dropped and read back twice, still have none [b]",
+      "level": 5,
+      "covers": [
+        "a reloaded chunk makes no second node"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~ ~"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            28,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            -28,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            9028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            8972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            20,
+            0,
+            9020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            20,
+            0,
+            8980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            -20,
+            0,
+            9020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            -20,
+            0,
+            8980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            328,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            272,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            9028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            8972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            320,
+            0,
+            9020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            320,
+            0,
+            8980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            280,
+            0,
+            9020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            280,
+            0,
+            8980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            628,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            572,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            9028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            8972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            620,
+            0,
+            9020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            620,
+            0,
+            8980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            580,
+            0,
+            9020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            580,
+            0,
+            8980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            928,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            872,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            9028
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            8972
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            920,
+            0,
+            9020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            920,
+            0,
+            8980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            880,
+            0,
+            9020
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            880,
+            0,
+            8980
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            60,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            360,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            660,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            960,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            60,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            360,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            660,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            960,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload add ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            60,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            360,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            660,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 32 {z} if loaded ~ ~ ~"
+          ],
+          "at": [
+            960,
+            0,
+            9060
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            28,
+            0,
+            9000
+          ],
+          "save": "a0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            -28,
+            0,
+            9000
+          ],
+          "save": "a1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            9028
+          ],
+          "save": "a2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            8972
+          ],
+          "save": "a3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            20,
+            0,
+            9020
+          ],
+          "save": "a4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            20,
+            0,
+            8980
+          ],
+          "save": "a5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            -20,
+            0,
+            9020
+          ],
+          "save": "a6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            -20,
+            0,
+            8980
+          ],
+          "save": "a7"
+        },
+        {
+          "expect_value": "$a0 == 7"
+        },
+        {
+          "expect_value": "$a1 == 7"
+        },
+        {
+          "expect_value": "$a2 == 7"
+        },
+        {
+          "expect_value": "$a3 == 7"
+        },
+        {
+          "expect_value": "$a4 == 7"
+        },
+        {
+          "expect_value": "$a5 == 7"
+        },
+        {
+          "expect_value": "$a6 == 7"
+        },
+        {
+          "expect_value": "$a7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            328,
+            0,
+            9000
+          ],
+          "save": "b0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            272,
+            0,
+            9000
+          ],
+          "save": "b1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            9028
+          ],
+          "save": "b2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            8972
+          ],
+          "save": "b3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            320,
+            0,
+            9020
+          ],
+          "save": "b4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            320,
+            0,
+            8980
+          ],
+          "save": "b5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            280,
+            0,
+            9020
+          ],
+          "save": "b6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            280,
+            0,
+            8980
+          ],
+          "save": "b7"
+        },
+        {
+          "expect_value": "$b0 == 7"
+        },
+        {
+          "expect_value": "$b1 == 7"
+        },
+        {
+          "expect_value": "$b2 == 7"
+        },
+        {
+          "expect_value": "$b3 == 7"
+        },
+        {
+          "expect_value": "$b4 == 7"
+        },
+        {
+          "expect_value": "$b5 == 7"
+        },
+        {
+          "expect_value": "$b6 == 7"
+        },
+        {
+          "expect_value": "$b7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            628,
+            0,
+            9000
+          ],
+          "save": "c0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            572,
+            0,
+            9000
+          ],
+          "save": "c1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            9028
+          ],
+          "save": "c2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            8972
+          ],
+          "save": "c3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            620,
+            0,
+            9020
+          ],
+          "save": "c4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            620,
+            0,
+            8980
+          ],
+          "save": "c5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            580,
+            0,
+            9020
+          ],
+          "save": "c6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            580,
+            0,
+            8980
+          ],
+          "save": "c7"
+        },
+        {
+          "expect_value": "$c0 == 7"
+        },
+        {
+          "expect_value": "$c1 == 7"
+        },
+        {
+          "expect_value": "$c2 == 7"
+        },
+        {
+          "expect_value": "$c3 == 7"
+        },
+        {
+          "expect_value": "$c4 == 7"
+        },
+        {
+          "expect_value": "$c5 == 7"
+        },
+        {
+          "expect_value": "$c6 == 7"
+        },
+        {
+          "expect_value": "$c7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} 32 {z} 7 7"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            928,
+            0,
+            9000
+          ],
+          "save": "d0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            872,
+            0,
+            9000
+          ],
+          "save": "d1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            9028
+          ],
+          "save": "d2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            8972
+          ],
+          "save": "d3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            920,
+            0,
+            9020
+          ],
+          "save": "d4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            920,
+            0,
+            8980
+          ],
+          "save": "d5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            880,
+            0,
+            9020
+          ],
+          "save": "d6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node level {x} 32 {z}"
+          ],
+          "at": [
+            880,
+            0,
+            8980
+          ],
+          "save": "d7"
+        },
+        {
+          "expect_value": "$d0 == 7"
+        },
+        {
+          "expect_value": "$d1 == 7"
+        },
+        {
+          "expect_value": "$d2 == 7"
+        },
+        {
+          "expect_value": "$d3 == 7"
+        },
+        {
+          "expect_value": "$d4 == 7"
+        },
+        {
+          "expect_value": "$d5 == 7"
+        },
+        {
+          "expect_value": "$d6 == 7"
+        },
+        {
+          "expect_value": "$d7 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            0,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            300,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            600,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} 32 {z}"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} 0 {z} run forceload remove ~-64 ~-64 ~64 ~64"
+          ],
+          "at": [
+            900,
+            0,
+            9000
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The test's marker node is level 7, base 7, dark; a generated one is 100 to 999.",
+    "256 new chunks roll no node at all about 1 time in 90,000: (22/23)^256.",
+    "The totems are counted in the Nether, where hilltop stones never stand, so every tile and totem there is this generator's. The scenario does not see the node over a totem.",
+    "COMMAND NEEDED: a list of the nodes within a range with their positions, to measure the distance between two generated nodes and to see a totem's node above it."
+  ],
+  "name": "Aura node placement",
+  "java": "ThaumcraftWorldGenerator#generateAura:37-124, #generateSurface:167-176, #generateNether:217-222, #worldGeneration:18-35; AuraManager#auraNearby:409-426; Utils#getFirstUncoveredY:662-670"
+}

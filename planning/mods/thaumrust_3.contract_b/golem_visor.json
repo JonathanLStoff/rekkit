@@ -1,0 +1,528 @@
+{
+  "id": "golem_visor",
+  "name": "Accessory: Visor",
+  "java": "ItemGolemDecoration meta 5; EntityGolemWarrior#customInteraction, #aW, #m; EntityGolemBase#addDecoration (letter V)",
+  "sprite": "thaumcraft/resources/ss_core.png#234",
+  "max_stack": 64,
+  "use": "right-click an iron golem guardian: fitted and used up; armour +1 and its melee hits count as a player's; refused and kept when it already wears a Visor or Spectacles; any other golem opens its screen instead (straw does nothing)",
+  "scenarios": [
+    {
+      "name": "Visor gives an iron guardian 1 armour and its kills experience, and bars the Spectacles",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+          "save": "bare"
+        },
+        {
+          "expect_value": "$bare == 8"
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            0,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"vi_bare\"]}"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=vi_bare]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "execute as @e[type=minecraft:experience_orb,distance=..20] run tp @s ~ ~ ~"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "xp query @s points",
+          "save": "xp_vi_bare"
+        },
+        {
+          "expect_value": "$xp_vi_bare == 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_visor 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_visor",
+            "==1"
+          ]
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+          "save": "visor"
+        },
+        {
+          "expect_value": "$visor == 9"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_visor 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_visor",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_spectacles 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            0,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"vi_worn\"]}"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=vi_worn]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "execute as @e[type=minecraft:experience_orb,distance=..20] run tp @s ~ ~ ~"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "xp query @s points",
+          "save": "xp_vi_worn"
+        },
+        {
+          "expect_value": "$xp_vi_worn == 5"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:iron_golem_guardian,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "Spectacles on an iron guardian bar the Visor",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_spectacles 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_spectacles",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_visor 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_visor",
+            "==1"
+          ]
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 8"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:iron_golem_guardian,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "Visor does not fit a straw golem and is not used up",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_visor 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_visor",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click an iron guardian without a Visor or Spectacles: fitted, one used up. Its armour goes from 8 to 9 and its melee hits count as a player's (recentlyHit 60), so what it kills drops experience and player-only loot. Darts do not count. Any other golem refuses it"
+    }
+  },
+  "durability": null
+}

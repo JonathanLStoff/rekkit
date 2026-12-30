@@ -1,0 +1,1523 @@
+{
+  "id": "gold_arcane_key",
+  "sprite": "thaumcraft/resources/ss_core.png#58",
+  "max_stack": 64,
+  "use": "right-click a warded door or plate: unlinked, its owner (or a full-access guest, iron key only) turns one key into a linked one; linked, someone without that access gains it and the key is spent; on any other block it does nothing and the block is not used either",
+  "notes": "Uncommon; glints once linked (ItemKey#e, #f). Tooltip once linked, dark purple italics: 'This key grants access to the' / 'arcane door at' or 'arcane pressure plate at' / 'x X, z Z, y Y', a door's Y being its lower half's (#onItemUseFirst:60, #a:140-155). Messages in the same style. Sound key at pitch 0.9 on linking, 1.1 on gaining access. The stranger is played by replacing the player's own block by one with no owner in the same place. COMMAND NEEDED: read an item's tooltip lines. It adds the player at level 1.",
+  "scenarios": [
+    {
+      "name": "the owner links a gold key to a door by its upper half, and another to a plate (not shown: the tooltip)",
+      "level": 4,
+      "covers": [
+        "links to an owned door or plate and shows where"
+      ],
+      "java": "ItemKey#onItemUseFirst:43-138, #a:140-155",
+      "area": [
+        9,
+        4
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:arcane_door",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:arcane_door",
+                "by_player": true
+              }
+            },
+            "at": [
+              4,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:arcane_pressure_plate",
+                "by_player": true
+              }
+            },
+            "at": [
+              7,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            4,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key is not linked to this\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You already have access\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:gold_arcane_key"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            7,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane pressure plate\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "in creative the unlinked gold key is kept beside the linked one",
+      "level": 2,
+      "covers": [
+        "links to an owned door or plate and shows where"
+      ],
+      "java": "ItemKey#onItemUseFirst:65-74",
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:arcane_door",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a linked gold key lets a stranger open the door and link iron keys to it, not gold ones",
+      "level": 4,
+      "covers": [
+        "gives another player use and the right to share it"
+      ],
+      "java": "ItemKey#onItemUseFirst:64, 90-124",
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:arcane_door",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "give": "thaumrust_3:wand_of_the_apprentice",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:arcane_door[half=lower] strict"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:arcane_door[half=upper] strict"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The door refuses to budge\\."
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You can now open this door\\. You can also grant others access\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==0"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "arcane_door.*open[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "arcane_door.*open[^a-z]+true"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "arcane_door.*open[^a-z]+false"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "give": "thaumrust_3:iron_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a linked gold key lets a stranger change a plate's setting and link iron keys to it",
+      "level": 4,
+      "covers": [
+        "gives another player use and the right to share it"
+      ],
+      "java": "ItemKey#onItemUseFirst:64, 110-114",
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:arcane_pressure_plate",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane pressure plate\\."
+        },
+        {
+          "give": "thaumrust_3:wand_of_the_apprentice",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You will now trigger this pressure plate as if you were its owner\\. You can also grant others access and change its settings\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==0"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on everything except you\\."
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "thaumrust_3:iron_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane pressure plate\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a gold key raises a guest who came in by an iron key",
+      "level": 4,
+      "covers": [
+        "gives another player use and the right to share it"
+      ],
+      "java": "ItemKey#onItemUseFirst:90-94",
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:arcane_door",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:iron_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "give": "thaumrust_3:wand_of_the_apprentice",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:arcane_door[half=lower] strict"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:arcane_door[half=upper] strict"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You can now open this door\\.(?! You can also)"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==0"
+          ]
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You can now open this door\\. You can also grant others access\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gold key links to its owner's door, from either half, and to no other [b]",
+      "level": 4,
+      "covers": [
+        "links to an owned door or plate and shows where"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "B B"
+              ]
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:arcane_door",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key is not linked to this\\."
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You already have access\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "gold key links to its owner's pressure plate and to no other [b]",
+      "level": 4,
+      "covers": [
+        "links to an owned door or plate and shows where"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "B B"
+              ]
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:arcane_pressure_plate",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane pressure plate\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key is not linked to this\\."
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You already have access\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "gold key lets a stranger open the door and link iron keys, but not gold ones [b]",
+      "level": 4,
+      "covers": [
+        "gives another player use and the right to share it"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "B"
+              ]
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:arcane_door",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,open=false]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,open=false]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The door refuses to budge\\."
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open=false"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You can now open this door\\. You can also grant others access\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==0"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open=true"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open=false"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "thaumrust_3:iron_arcane_key"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==2"
+          ]
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gold key lets a stranger change a pressure plate's setting and link iron keys to it [b]",
+      "level": 4,
+      "covers": [
+        "gives another player use and the right to share it"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "B"
+              ]
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:arcane_pressure_plate",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane pressure plate\\."
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You will now trigger this pressure plate as if you were its owner\\. You can also grant others access and change its settings\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==0"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on everything except you\\."
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "thaumrust_3:iron_arcane_key"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==2"
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "As the iron arcane key, but only the block's owner can link it, and the guest it lets in has level 1: may also link iron keys for others and change a pressure plate's setting. Uncommon; once linked it glints and its tooltip reads 'This key grants access to the' / 'arcane door at' or 'arcane pressure plate at' / 'x X, z Z, y Y' (the lower half of a door)."
+    }
+  }
+}

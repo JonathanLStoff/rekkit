@@ -1,0 +1,784 @@
+{
+  "id": "water_shard",
+  "sprite": "thaumcraft/resources/ss_core.png#178",
+  "max_stack": 64,
+  "notes": "ItemShard meta 2. All six shards draw the one sprite, tinted by BlockCustomOreItem.colors[3] = 37119 (#0090FF): ItemShard#b:26-28, #a:30-33. No use of its own.",
+  "scenarios": [
+    {
+      "name": "water shard: rests in a cold crucible, melts into exactly its aspects once it boils, and a stack melts times its size",
+      "level": 4,
+      "covers": [
+        "melts into the aspects of a water shard in a crucible"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "java": "Config:2070-2072, BlockCrucible#a:49-55, TileCrucible#g:94-111, #attemptSmelt:240-262",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            3,
+            1
+          ],
+          "nbt": "{Item:{id:\"thaumrust_3:water_shard\",count:1},PickupDelay:32767s}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "cold_magic"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "cold_water"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} cold"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "cold_cold"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "cold_crystal"
+        },
+        {
+          "expect_value": "$cold_magic == 0"
+        },
+        {
+          "expect_value": "$cold_water == 0"
+        },
+        {
+          "expect_value": "$cold_cold == 0"
+        },
+        {
+          "expect_value": "$cold_crystal == 0"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_magic"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_crystal"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wind"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_wind"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_motion"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_fire"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_power"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_water"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} cold"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_cold"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_earth"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "one_rock"
+        },
+        {
+          "expect_value": "$one_magic == 2"
+        },
+        {
+          "expect_value": "$one_crystal == 2"
+        },
+        {
+          "expect_value": "$one_wind == 0"
+        },
+        {
+          "expect_value": "$one_motion == 0"
+        },
+        {
+          "expect_value": "$one_fire == 0"
+        },
+        {
+          "expect_value": "$one_power == 0"
+        },
+        {
+          "expect_value": "$one_water == 2"
+        },
+        {
+          "expect_value": "$one_cold == 2"
+        },
+        {
+          "expect_value": "$one_earth == 0"
+        },
+        {
+          "expect_value": "$one_rock == 0"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            3,
+            1
+          ],
+          "nbt": "{Item:{id:\"thaumrust_3:water_shard\",count:3},PickupDelay:32767s}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_magic"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_crystal"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wind"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_wind"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_motion"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_fire"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_power"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_water"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} cold"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_cold"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_earth"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "four_rock"
+        },
+        {
+          "expect_value": "$four_magic == 8"
+        },
+        {
+          "expect_value": "$four_crystal == 8"
+        },
+        {
+          "expect_value": "$four_wind == 0"
+        },
+        {
+          "expect_value": "$four_motion == 0"
+        },
+        {
+          "expect_value": "$four_fire == 0"
+        },
+        {
+          "expect_value": "$four_power == 0"
+        },
+        {
+          "expect_value": "$four_water == 8"
+        },
+        {
+          "expect_value": "$four_cold == 8"
+        },
+        {
+          "expect_value": "$four_earth == 0"
+        },
+        {
+          "expect_value": "$four_rock == 0"
+        }
+      ]
+    },
+    {
+      "name": "Water Shard: whole in cold water, dissolves over lava into its own aspects only, three more add three times as much [b]",
+      "level": 4,
+      "covers": [
+        "melts into the aspects of a water shard in a crucible"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "sss",
+                "sss",
+                "sss"
+              ],
+              [
+                "   ",
+                " c ",
+                "   "
+              ]
+            ],
+            "key": {
+              "s": "minecraft:stone",
+              "c": "thaumrust_3:crucible"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"thaumrust_3:water_shard\",count:1},PickupDelay:32767}"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run tp @e[type=minecraft:item,distance=..4] ~0.5 ~ ~0.5"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)magic\\D*0\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)crystal\\D*0\\b"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)magic\\D*2\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)water\\D*2\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} cold"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)cold\\D*2\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)crystal\\D*2\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wind"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)wind\\D*0\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)motion\\D*0\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)fire\\D*0\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)power\\D*0\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)earth\\D*0\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)rock\\D*0\\b"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"thaumrust_3:water_shard\",count:3},PickupDelay:32767}"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run tp @e[type=minecraft:item,distance=..4] ~0.5 ~ ~0.5"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)magic\\D*8\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)water\\D*8\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} cold"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)cold\\D*8\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "(?i)crystal\\D*8\\b"
+        }
+      ]
+    }
+  ],
+  "name": "Water Shard",
+  "java": "ItemShard meta 2"
+}

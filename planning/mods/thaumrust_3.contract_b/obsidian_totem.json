@@ -1,0 +1,427 @@
+{
+  "id": "obsidian_totem",
+  "name": "Obsidian Totem",
+  "java": "BlockCosmeticSolid meta 0",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "thaumcraft/resources/ss_world.png#41",
+    "bottom": "thaumcraft/resources/ss_world.png#41",
+    "side": "thaumcraft/resources/ss_world.png#47"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": [
+    "Sides (BlockCosmeticSolid:40-51): 46 under another totem, whatever is below; 42 + |(side + x%4 + z%4 + y%4) % 4| on top of one; 47 alone. The tile (meta 1) does not count as a totem.",
+    "Two tops side by side differ by one in x, so their north faces never have the same carving.",
+    "Hardness 35 (:26-29), resistance 999 (:31-34)."
+  ],
+  "scenarios": [
+    {
+      "name": "obsidian_totem B: mined with a pickaxe it gives exactly one of itself",
+      "level": 3,
+      "covers": [
+        "drops itself"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:obsidian_totem",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "obsidian_totem B: TNT between it and stone destroys only the stone",
+      "level": 3,
+      "covers": [
+        "withstands a TNT explosion"
+      ],
+      "area": [
+        4,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "obsidian_totem B: plain alone and under an obsidian tile, another side under a totem, carved on top of one, plain again without it",
+      "level": 4,
+      "covers": [
+        "shows a carving only on the top block of a stack"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "ot_lone"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "thaumrust_3:obsidian_tile"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_tile",
+            "diff_from": "ot_lone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_under",
+            "diff_from": "ot_lone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_middle",
+            "diff_from": "ot_under",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_top",
+            "diff_from": "ot_under",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ]
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "ot_top2",
+            "diff_from": "ot_lone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_alone_again",
+            "diff_from": "ot_lone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ],
+            "max_changed": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "obsidian_totem B: the tops of two stacks side by side have different carvings",
+      "level": 4,
+      "covers": [
+        "shows a carving only on the top block of a stack"
+      ],
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "ot_first"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_second",
+            "diff_from": "ot_first",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

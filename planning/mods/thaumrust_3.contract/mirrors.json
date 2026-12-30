@@ -1,0 +1,2543 @@
+{
+  "id": "mirrors",
+  "facts": {
+    "a": {
+      "hand_mirror_vis": "max(1, count / 8), whole numbers, from the node closest to the player",
+      "mirror_vis_needed": "max(1, count / 16), whole numbers, from the node closest to the mirror",
+      "mirror_vis_taken": "1 for each 16 items passed, counted over many stacks",
+      "exit_offset": 0.3,
+      "exit_speed": 0.15,
+      "exit_pickup_delay": 20,
+      "hand_mirror_slot": [
+        80,
+        24
+      ],
+      "messages": [
+        "Link established.",
+        "Destination mirror is missing or misplaced. Link broken."
+      ]
+    },
+    "b": {
+      "hand_mirror_slot": [
+        80,
+        24
+      ],
+      "hand_mirror_vis": "max(1, count / 8), from the node closest to the player",
+      "pair_vis_needed": "max(1, count / 16), from the node closest to the sending mirror",
+      "pair_vis_taken": "1 for each 16 items, counted over the stacks",
+      "arrival": {
+        "offset_from_centre": 0.3,
+        "speed": 0.15,
+        "pickup_delay": 20
+      },
+      "dimension_not_loaded": "nothing passes, the link stays"
+    }
+  },
+  "scenarios": [
+    {
+      "name": "the hand mirror screen sends stacks whole to its mirror for an eighth in vis",
+      "level": 4,
+      "covers": [
+        "an item put in the hand mirror screen arrives at the linked mirror"
+      ],
+      "java": "ContainerHandMirror#a(la):38-51, ItemHandMirror#transport:104-145",
+      "area": [
+        8,
+        5
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            1,
+            "thaumrust_3:magic_mirror[facing=north]"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            5,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 48 40 pure"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with minecraft:cobblestone 5"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,x={x},y={y},z={z},dx=0,dy=1,dz=2,limit=1] Item.count"
+          ],
+          "at": [
+            5,
+            0,
+            -1
+          ],
+          "save": {
+            "name": "five",
+            "regex": "entity data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$five == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ],
+          "save": "one"
+        },
+        {
+          "expect_value": "$one == 47"
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with minecraft:cobblestone 20"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,x={x},y={y},z={z},dx=0,dy=1,dz=2,limit=1] Item.count"
+          ],
+          "at": [
+            5,
+            0,
+            -1
+          ],
+          "save": {
+            "name": "twenty",
+            "regex": "entity data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$twenty == 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ],
+          "save": "two"
+        },
+        {
+          "expect_value": "$two == 45"
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a linked pair passes items to the nether and back",
+      "level": 4,
+      "covers": [
+        "a linked pair passes items between dimensions"
+      ],
+      "java": "TileMirror#transport:118-159",
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 48 40 pure"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:magic_mirror[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z}"
+          ],
+          "at": [
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z}"
+          ],
+          "at": [
+            6,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run fill ~-1 ~ ~-3 ~6 ~5 ~4 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run fill ~-1 ~-1 ~-3 ~6 ~-1 ~4 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node add {x} {y} {z} 48 40 pure"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:magic_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_mirror",
+          "on": [
+            0,
+            1,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_mirror",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @a[limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "use": "thaumrust_3:magic_mirror",
+          "on": [
+            2,
+            1,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_mirror",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether if block {x} {y} {z} thaumrust_3:magic_mirror[facing=north]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @a[limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            6,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:40},PickupDelay:0,NoGravity:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run data get entity @e[type=minecraft:item,x={x},y={y},z={z},dx=0,dy=1,dz=2,limit=1] Item.count"
+          ],
+          "at": [
+            2,
+            0,
+            -1
+          ],
+          "save": {
+            "name": "there",
+            "regex": "entity data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$there == 40"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ],
+          "save": "paid"
+        },
+        {
+          "expect_value": "$paid == 46"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run kill @e[type=minecraft:item,x={x},y={y},z={z},distance=..12]"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            5,
+            2,
+            4
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:7},PickupDelay:0,NoGravity:1b,Tags:[\"tcm_back\"]}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @e[type=minecraft:item,tag=tcm_back,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,x={x},y={y},z={z},dx=0,dy=1,dz=2,limit=1] Item.count"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "save": {
+            "name": "back",
+            "regex": "entity data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$back == 7"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload remove all"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "the hand mirror keeps a stack it lacks the vis for and gives it back on closing",
+      "level": 3,
+      "covers": [
+        "the hand mirror gives back an item it cannot send"
+      ],
+      "java": "ItemHandMirror#transport:118-120, ContainerHandMirror#b(qx):81-91",
+      "area": [
+        8,
+        5
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            1,
+            "thaumrust_3:magic_mirror[facing=north]"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            5,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 1 40 pure"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with minecraft:cobblestone 16"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ],
+          "save": "kept"
+        },
+        {
+          "expect_value": "$kept == 1"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "clear @s minecraft:cobblestone"
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with minecraft:cobblestone 8"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,x={x},y={y},z={z},dx=0,dy=1,dz=2,limit=1] Item.count"
+          ],
+          "at": [
+            5,
+            0,
+            -1
+          ],
+          "save": {
+            "name": "sent",
+            "regex": "entity data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$sent == 8"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the hand mirror put in its own screen closes it and comes back",
+      "level": 3,
+      "covers": [
+        "the hand mirror gives back an item it cannot send"
+      ],
+      "java": "ContainerHandMirror#a(la):39-40, #b(qx,int):56",
+      "area": [
+        8,
+        5
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            1,
+            "thaumrust_3:magic_mirror[facing=north]"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            5,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 48 40 pure"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "open0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "open1"
+        },
+        {
+          "expect_value": "abs($open1 - $open0) < 0.2"
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:magic_hand_mirror",
+            "==0"
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:magic_hand_mirror",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "shut0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 60
+        },
+        {
+          "state": "position.0",
+          "save": "shut1"
+        },
+        {
+          "expect_value": "abs($shut1 - $shut0) > 1"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_hand_mirror",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ],
+          "save": "vis"
+        },
+        {
+          "expect_value": "$vis == 48"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a stack of 64 put in the hand mirror's screen comes out of its mirror whole for 8 vis, and 7 more for 1 [b]",
+      "level": 4,
+      "covers": [
+        "L4: an item put in the hand mirror screen arrives at the linked mirror"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "thaumrust_3:magic_mirror[facing=north]"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            2,
+            1,
+            3
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "tp": [
+            -4,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:cobblestone 64"
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": {
+            "name": "l0",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": {
+            "name": "l1",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:cobblestone\",count:64}}}}]"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_value": "$l0 - $l1 >= 7"
+        },
+        {
+          "expect_value": "$l0 - $l1 <= 8"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:dirt 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": {
+            "name": "l2",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": {
+            "name": "l3",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:dirt\",count:7}}}}]"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_value": "$l2 - $l3 >= 0"
+        },
+        {
+          "expect_value": "$l2 - $l3 <= 1"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "without a node a stack of 5 stays in the hand mirror's slot and comes back on closing [b]",
+      "level": 3,
+      "covers": [
+        "L3: the hand mirror gives back an item it cannot send"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "thaumrust_3:magic_mirror[facing=north]"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            2,
+            1,
+            3
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "tp": [
+            -4,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:cobblestone 5"
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==5"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:cobblestone\",count:5}}}}]"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..6] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==5"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "with 3 vis a stack of 64 stays, costs nothing and comes back, and 16 go through [b]",
+      "level": 3,
+      "covers": [
+        "L3: the hand mirror gives back an item it cannot send"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 3 100 normal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "thaumrust_3:magic_mirror[facing=north]"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            2,
+            1,
+            3
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "tp": [
+            -4,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:cobblestone 64"
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": {
+            "name": "l0",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": {
+            "name": "l1",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$l1 >= $l0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:cobblestone\",count:64}}}}]"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..6] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "command": "clear @s minecraft:cobblestone"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:cobblestone 16"
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:cobblestone\",count:16}}}}]"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "when the mirror goes while the screen is open the link breaks and the stack comes back [b]",
+      "level": 3,
+      "covers": [
+        "L3: the hand mirror gives back an item it cannot send"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "thaumrust_3:magic_mirror[facing=north]"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            2,
+            1,
+            3
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "tp": [
+            -4,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:cobblestone 12"
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        },
+        {
+          "remove": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Destination mirror is missing or misplaced\\. Link broken\\."
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==12"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..6] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==12"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_hand_mirror",
+            "==1"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"slot-)"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "a mirror linked in the nether passes a stack there and another back [b]",
+      "level": 4,
+      "covers": [
+        "L4: a linked pair passes items between dimensions"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "thaumrust_3:magic_mirror[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload add ~ ~"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run forceload add ~ ~"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run fill ~-2 ~-1 ~-3 ~2 ~4 ~4 minecraft:air"
+          ],
+          "at": [
+            2,
+            100,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run fill ~-2 ~-1 ~-3 ~2 ~-1 ~4 minecraft:stone"
+          ],
+          "at": [
+            2,
+            100,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run setblock ~ ~1 ~4 minecraft:stone"
+          ],
+          "at": [
+            2,
+            100,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:magic_mirror"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_mirror",
+          "on": [
+            2,
+            1,
+            3
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_mirror",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            100,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "use": "thaumrust_3:magic_mirror",
+          "on": [
+            2,
+            101,
+            4
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} if block ~ ~ ~ thaumrust_3:magic_mirror"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            2,
+            102,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            -2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:item ~ ~0.5 ~ {{Item:{{id:\"minecraft:cobblestone\",count:40}},PickupDelay:0s}}"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:cobblestone\",count:40}}}}]"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:cobblestone\",count:40}}}}]"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run summon minecraft:item ~ ~0.5 ~ {{Item:{{id:\"minecraft:dirt\",count:23}},PickupDelay:0s}}"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:dirt\",count:23}}}}]"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:dirt\",count:23}}}}]"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ],
+          "expect": "[Ff]ailed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run kill @e[type=minecraft:item,distance=..10]"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            102,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run setblock ~ ~ ~ minecraft:air"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run forceload remove ~ ~"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run forceload remove ~ ~"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    }
+  ],
+  "notes": "Pairing, cost, reload and breaking of placed mirrors are in magic_mirror.json, linking of the hand mirror in magic_hand_mirror.json. The nether half of the pair stands at the patch's own x, y, z. Not tested: an unloaded dimension (nothing passes, the link stays)."
+}

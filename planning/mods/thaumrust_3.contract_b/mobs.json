@@ -1,0 +1,1998 @@
+{
+  "id": "mobs",
+  "name": "Mobs and spawns",
+  "java": "Config#initEntitySpawns:767-788, Config#initialize:454-455, EntityBrainyZombie#bs:59-62, EntityFireBat#bs:278-285; B: Config#initEntitySpawns:767-788; EntityBrainyZombie:59-62; EntityFireBat:278-285",
+  "facts": {
+    "a": {
+      "spawns": [
+        {
+          "entity": "thaumrust_3:angry_zombie",
+          "category": "monster",
+          "weight": 6,
+          "min_group": 1,
+          "max_group": 1,
+          "biomes": "the 12 base biomes, and Extrabiomes ones when present",
+          "not_in": [
+            "the Nether",
+            "mushroom island",
+            "mushroom island shore"
+          ],
+          "switch": "spawn_angry_zombies"
+        },
+        {
+          "entity": "thaumrust_3:firebat",
+          "category": "monster",
+          "weight": 10,
+          "min_group": 1,
+          "max_group": 1,
+          "biomes": "the Nether",
+          "light": "refused when the light is above a random 0-6, then the usual monster check",
+          "switch": "spawn_fire_bats"
+        }
+      ],
+      "switches": [
+        {
+          "section": "Monster_Spawning",
+          "key": "spawn_angry_zombies",
+          "default": true
+        },
+        {
+          "section": "Monster_Spawning",
+          "key": "spawn_fire_bats",
+          "default": true
+        }
+      ],
+      "no_natural_spawn": [
+        "thaumrust_3:wisp",
+        "thaumrust_3:giant_angry_zombie"
+      ]
+    },
+    "b": {
+      "spawns": [
+        {
+          "entity": "thaumrust_3:angry_zombie",
+          "category": "monster",
+          "weight": 6,
+          "min_group": 1,
+          "max_group": 1,
+          "biomes": "the 12 base overworld biomes (and Extrabiomes ones)",
+          "never_in": [
+            "the Nether",
+            "mushroom biomes"
+          ],
+          "config": "spawn_angry_zombies"
+        },
+        {
+          "entity": "thaumrust_3:firebat",
+          "category": "monster",
+          "weight": 10,
+          "min_group": 1,
+          "max_group": 1,
+          "biomes": "the Nether only",
+          "config": "spawn_fire_bats"
+        }
+      ],
+      "config_defaults": {
+        "spawn_angry_zombies": true,
+        "spawn_fire_bats": true
+      },
+      "firebat_light": "refused when the light there is above a random 0-6 (EntityFireBat:282-284)",
+      "no_natural_spawn": [
+        "thaumrust_3:wisp",
+        "thaumrust_3:giant_angry_zombie"
+      ]
+    }
+  },
+  "notes": "COMMAND NEEDED: turn spawn_angry_zombies and spawn_fire_bats off (and on again) in a running game. Until there is one, the level 3 scenario proves only that both switches are on by default; that each switch, off, removes its own spawn and leaves the other is NOT proven in play and needs a unit test. Weights and group sizes are for a unit test of the spawn lists: a count in play is too random.",
+  "scenarios": [
+    {
+      "name": "mobs: at night in the overworld Angry Zombies come by themselves and no Firebat does",
+      "level": 4,
+      "covers": [
+        "Angry Zombies spawn in the overworld and Firebats in the Nether"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "Config.java:782, 786; weight 6 among vanilla's 500 or so, hence the 45 waves",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=thaumrust_3:angry_zombie,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=thaumrust_3:firebat,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        }
+      ]
+    },
+    {
+      "name": "mobs: in the Nether Firebats come by themselves and no Angry Zombie does",
+      "level": 4,
+      "covers": [
+        "Angry Zombies spawn in the overworld and Firebats in the Nether"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "Config.java:782, 786; EntityBrainyZombie.java:61",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 0 129 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=thaumrust_3:firebat,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=thaumrust_3:angry_zombie,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 40
+        }
+      ]
+    },
+    {
+      "name": "mobs: with the config as shipped both switches are on (switching off is not tested: no command does it)",
+      "level": 3,
+      "covers": [
+        "a config switch turns each of the two spawns off"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "Config.java:781, 785",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 0 129 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=thaumrust_3:firebat,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=thaumrust_3:angry_zombie,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4325 @@
+{
+  "id": "firebat",
+  "notes": "EntityFireBat. NBT BatFlags is a byte: 1 hanging, 2 summoned; damBonus a byte. A summoned one bites for 2 + damBonus, burns 4 seconds, looks for no target itself and takes 2 whenever it has none. Always drawn at full brightness, with smoke and flame. Takes no fall damage.",
+  "attributes_values": {
+    "minecraft:max_health": 5,
+    "minecraft:attack_damage": 1
+  },
+  "scenarios": [
+    {
+      "name": "a firebat has 5 health, and lava and an explosion that kill a pig do nothing to it",
+      "level": 3,
+      "covers": [
+        "has 5 health and is immune to fire"
+      ],
+      "java": "EntityFireBat#aT:61-63, #<init>:16, #a:221-231",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            6,
+            12,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            12,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp == 5"
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            4,
+            12,
+            4
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "blast"
+        },
+        {
+          "expect_value": "$blast == 5"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "fill ~0 ~0 ~4 ~6 ~1 ~6 minecraft:stone"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            3,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            1,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "lava"
+        },
+        {
+          "expect_value": "$lava == 5"
+        },
+        {
+          "command": "fill ~0 ~0 ~4 ~6 ~1 ~6 minecraft:air"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "a firebat hangs still while a player is 9 blocks away, lets go within 4 and attacks him",
+      "level": 4,
+      "covers": [
+        "hangs until a player is near, then attacks"
+      ],
+      "java": "EntityFireBat#bn:136-151, #j_:105-107, #j:261-264",
+      "area": [
+        8,
+        16
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "fill ~0 ~0 ~3 ~6 ~5 ~16 minecraft:barrier hollow"
+        },
+        {
+          "command": "fill ~0 ~5 ~3 ~6 ~5 ~16 minecraft:stone"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 200"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            4.1,
+            12
+          ],
+          "nbt": "{BatFlags:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "BatFlags"
+          },
+          "save": "hanging"
+        },
+        {
+          "expect_value": "$hanging == 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($y1 - $y0) < 0.01"
+        },
+        {
+          "expect_value": "abs($z1 - $z0) < 0.01"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == $h0"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            11
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "BatFlags"
+          },
+          "save": "awake"
+        },
+        {
+          "expect_value": "$awake == 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h2 < $h1"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "fill ~0 ~0 ~3 ~6 ~5 ~16 minecraft:air"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "firebats set a player on fire, hurt him and blow themselves up, and the glass room stays whole",
+      "level": 4,
+      "covers": [
+        "bites, burns or blows up without breaking blocks"
+      ],
+      "java": "EntityFireBat#a:233-259 (every 20 ticks: 1 in 10 blows up at 1.5 without fire or block damage, else bite or 2 seconds of fire)",
+      "area": [
+        8,
+        9
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "command": "fill ~0 ~0 ~3 ~6 ~5 ~9 minecraft:glass hollow"
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            6,
+            5,
+            7,
+            "minecraft:glass"
+          ],
+          "save": "glass"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            3,
+            2
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            3,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            6
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            3,
+            6
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            1,
+            2
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            3,
+            2
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            1,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            3,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            1,
+            6
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            3,
+            6
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "burning"
+        },
+        {
+          "expect_value": "$burning > 0"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            "<=8"
+          ],
+          "radius": 40
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            6,
+            5,
+            7,
+            "minecraft:glass"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left == $glass"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            6,
+            5,
+            7,
+            "minecraft:fire",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "fill ~0 ~0 ~3 ~6 ~5 ~9 minecraft:air"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "a firebat in water loses health and dies, a dry one does not",
+      "level": 4,
+      "covers": [
+        "is hurt by water"
+      ],
+      "java": "EntityFireBat#c:95-101",
+      "area": [
+        8,
+        7
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "fill ~0 ~0 ~4 ~2 ~1 ~6 minecraft:glass"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "dry"
+        },
+        {
+          "expect_value": "$dry == 5"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b,Tags:['wet']}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=wet,limit=1]",
+            "path": "Health"
+          },
+          "save": "wet"
+        },
+        {
+          "expect_value": "$wet < 5"
+        },
+        {
+          "expect_value": "$wet >= 1"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "still_dry"
+        },
+        {
+          "expect_value": "$still_dry == 5"
+        },
+        {
+          "command": "fill ~0 ~0 ~4 ~2 ~1 ~6 minecraft:air"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "20 firebats drop about 20 gunpowder; summoned ones without a target fade and drop none",
+      "level": 4,
+      "covers": [
+        "bites, burns or blows up without breaking blocks"
+      ],
+      "java": "EntityFireBat#bb:287-289, #bn:153-156 (2 damage with no target); the default drop is 0 to 2 of the item",
+      "area": [
+        8,
+        9
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            2,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            4,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            4,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:2b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 30
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            6
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            6
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            2,
+            1,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            2,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            2,
+            1,
+            6
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            6
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            4,
+            1,
+            3
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            4,
+            1,
+            4
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            4,
+            1,
+            5
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            4,
+            1,
+            6
+          ],
+          "nbt": "{BatFlags:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            "==20"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..60] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            ">=5"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "<=35"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "firebats spawn by themselves in the dark of a Nether biome",
+      "level": 4,
+      "covers": [
+        "spawns in the Nether"
+      ],
+      "java": "Config#initEntitySpawns:786 (weight 10, groups of 1, hell), EntityFireBat#bs:278-285. Ten one-block-high dark floors 30 blocks up: of the Nether's monsters only magma cubes and firebats fit",
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "fill ~-15 ~26 ~-15 ~15 ~56 ~15 minecraft:stone"
+        },
+        {
+          "command": "fill ~-14 ~27 ~-14 ~14 ~28 ~14 minecraft:air"
+        },
+        {
+          "command": "fill ~-14 ~30 ~-14 ~14 ~31 ~14 minecraft:air"
+        },
+        {
+          "command": "fill ~-14 ~33 ~-14 ~14 ~34 ~14 minecraft:air"
+        },
+        {
+          "command": "fill ~-14 ~36 ~-14 ~14 ~37 ~14 minecraft:air"
+        },
+        {
+          "command": "fill ~-14 ~39 ~-14 ~14 ~40 ~14 minecraft:air"
+        },
+        {
+          "command": "fill ~-14 ~42 ~-14 ~14 ~43 ~14 minecraft:air"
+        },
+        {
+          "command": "fill ~-14 ~45 ~-14 ~14 ~46 ~14 minecraft:air"
+        },
+        {
+          "command": "fill ~-14 ~48 ~-14 ~14 ~49 ~14 minecraft:air"
+        },
+        {
+          "command": "fill ~-14 ~51 ~-14 ~14 ~52 ~14 minecraft:air"
+        },
+        {
+          "command": "fill ~-14 ~54 ~-14 ~14 ~55 ~14 minecraft:air"
+        },
+        {
+          "command": "fillbiome ~-17 ~24 ~-17 ~17 ~41 ~17 minecraft:nether_wastes"
+        },
+        {
+          "command": "fillbiome ~-17 ~42 ~-17 ~17 ~59 ~17 minecraft:nether_wastes"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 62
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,type=!thaumrust_3:angry_zombie,type=!thaumrust_3:wisp,type=!thaumrust_3:giant_angry_zombie,distance=..160]"
+        },
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            ">=1"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:angry_zombie",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wisp",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:giant_angry_zombie",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "fill ~-15 ~26 ~-15 ~15 ~56 ~15 minecraft:air"
+        },
+        {
+          "command": "fillbiome ~-17 ~24 ~-17 ~17 ~41 ~17 minecraft:plains"
+        },
+        {
+          "command": "fillbiome ~-17 ~42 ~-17 ~17 ~59 ~17 minecraft:plains"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: 5 health, unhurt by the fire and the blast that hurt a pig [b]",
+      "level": 3,
+      "covers": [
+        "has 5 health and is immune to fire"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "java": "EntityFireBat.java:16, 61-63, 221-231",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            4,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            4,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            4,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p0"
+        },
+        {
+          "expect_value": "$p0 < 200"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "expect_value": "$h0 == 5"
+        },
+        {
+          "remove": [
+            0,
+            1,
+            4
+          ]
+        },
+        {
+          "remove": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamerule mob_griefing false"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:creeper",
+          "at": [
+            0,
+            1,
+            5
+          ],
+          "nbt": "{NoAI:1b,ignited:1b,Fuse:1s,ExplosionRadius:3b}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p1"
+        },
+        {
+          "expect_value": "$p1 < 200"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == 5"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:firebat,limit=1,sort=nearest] 2 minecraft:generic"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h2 == 3"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: hangs from its block until a player comes within 4, then hurts a survival player [b]",
+      "level": 4,
+      "covers": [
+        "hangs until a player is near, then attacks"
+      ],
+      "area": [
+        8,
+        18
+      ],
+      "java": "EntityFireBat.java:136-201, 261-264",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 8"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            12,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            2,
+            12
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:1b}"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "state": "health",
+          "save": "p0"
+        },
+        {
+          "wait": 160
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "BatFlags"
+          },
+          "save": "f0"
+        },
+        {
+          "expect_value": "$f0 == 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($y1 - $y0) + abs($z1 - $z0) < 0.01"
+        },
+        {
+          "state": "health",
+          "save": "p1"
+        },
+        {
+          "expect_value": "$p1 == $p0"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            10
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "BatFlags"
+          },
+          "save": "f1"
+        },
+        {
+          "expect_value": "$f1 == 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "state": "health",
+          "save": "p2"
+        },
+        {
+          "expect_value": "$p2 < $p1"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: leaves its perch when the block above goes [b]",
+      "level": 4,
+      "covers": [
+        "hangs until a player is near, then attacks"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "java": "EntityFireBat.java:139-141",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            8,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            2,
+            8
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "BatFlags"
+          },
+          "save": "f0"
+        },
+        {
+          "expect_value": "$f0 == 1"
+        },
+        {
+          "remove": [
+            0,
+            3,
+            8
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "BatFlags"
+          },
+          "save": "f1"
+        },
+        {
+          "expect_value": "$f1 == 0"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: bites a survival player for 1 [b]",
+      "level": 4,
+      "covers": [
+        "bites, burns or blows up without breaking blocks"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "java": "EntityFireBat.java:57-59, 244-252 (fire resistance leaves only bites and blasts)",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 8"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "effect give @s minecraft:fire_resistance 600 0 true"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -2,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -1,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "state": "health",
+          "save": "p0"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p2"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p3"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p4"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p6"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p7"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p9"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p10"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p11"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p12"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p13"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p14"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p15"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p16"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p17"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p18"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p19"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p20"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p21"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p22"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "p23"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_value": "$p23 < $p0"
+        },
+        {
+          "expect_value": "min(abs($p22 - $p23 - 1), min(abs($p21 - $p22 - 1), min(abs($p20 - $p21 - 1), min(abs($p19 - $p20 - 1), min(abs($p18 - $p19 - 1), min(abs($p17 - $p18 - 1), min(abs($p16 - $p17 - 1), min(abs($p15 - $p16 - 1), min(abs($p14 - $p15 - 1), min(abs($p13 - $p14 - 1), min(abs($p12 - $p13 - 1), min(abs($p11 - $p12 - 1), min(abs($p10 - $p11 - 1), min(abs($p9 - $p10 - 1), min(abs($p8 - $p9 - 1), min(abs($p7 - $p8 - 1), min(abs($p6 - $p7 - 1), min(abs($p5 - $p6 - 1), min(abs($p4 - $p5 - 1), min(abs($p3 - $p4 - 1), min(abs($p2 - $p3 - 1), min(abs($p1 - $p2 - 1), abs($p0 - $p1 - 1))))))))))))))))))))))) < 0.01"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: sets a survival player on fire, blows up and dies, and breaks and lights nothing [b]",
+      "level": 4,
+      "covers": [
+        "bites, burns or blows up without breaking blocks"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "java": "EntityFireBat.java:233-259: at reach, every 20 ticks, 10% a blast of 1.5 that lights and breaks nothing",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 8"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "#####"
+              ]
+            ],
+            "key": {
+              "#": "minecraft:glass"
+            },
+            "at": [
+              -2,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "blocks": [
+            -2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            "minecraft:glass"
+          ],
+          "save": "g0"
+        },
+        {
+          "expect_value": "$g0 == 5"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -4,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -3,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -2,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -1,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            2,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            2,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            "==8"
+          ],
+          "radius": 32
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b0"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b1"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b2"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b3"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b4"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b5"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b6"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b7"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b8"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Fire"
+          },
+          "save": "b9"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_value": "max($b9, max($b8, max($b7, max($b6, max($b5, max($b4, max($b3, max($b2, max($b1, $b0))))))))) > 0"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            "<8"
+          ],
+          "radius": 32
+        },
+        {
+          "blocks": [
+            -2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            "minecraft:glass"
+          ],
+          "save": "g1"
+        },
+        {
+          "expect_value": "$g1 == 5"
+        },
+        {
+          "expect_blocks": [
+            -4,
+            0,
+            -4,
+            4,
+            3,
+            4,
+            "minecraft:fire",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: a summoned one bites what hurt it for 2 plus damBonus [b]",
+      "level": 4,
+      "covers": [
+        "bites, burns or blows up without breaking blocks"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "java": "EntityFireBat.java:57-59, 78-80, 235-252",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "command": "effect give @e[type=minecraft:cow] minecraft:fire_resistance 600 0 true"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -1,
+            1,
+            5
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b,damBonus:3b,Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 3 minecraft:mob_attack by @e[type=minecraft:cow,limit=1,sort=nearest]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            5
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b,damBonus:3b,Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 3 minecraft:mob_attack by @e[type=minecraft:cow,limit=1,sort=nearest]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            1,
+            5
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b,damBonus:3b,Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 3 minecraft:mob_attack by @e[type=minecraft:cow,limit=1,sort=nearest]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            2,
+            1,
+            5
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b,damBonus:3b,Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 3 minecraft:mob_attack by @e[type=minecraft:cow,limit=1,sort=nearest]"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c0"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c2"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c3"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c4"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c6"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c7"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c9"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c10"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c11"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c12"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c13"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c14"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c15"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c16"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c17"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c18"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c19"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c20"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c21"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c22"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c23"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_value": "$c23 < 200"
+        },
+        {
+          "expect_value": "min(abs($c22 - $c23 - 5), min(abs($c21 - $c22 - 5), min(abs($c20 - $c21 - 5), min(abs($c19 - $c20 - 5), min(abs($c18 - $c19 - 5), min(abs($c17 - $c18 - 5), min(abs($c16 - $c17 - 5), min(abs($c15 - $c16 - 5), min(abs($c14 - $c15 - 5), min(abs($c13 - $c14 - 5), min(abs($c12 - $c13 - 5), min(abs($c11 - $c12 - 5), min(abs($c10 - $c11 - 5), min(abs($c9 - $c10 - 5), min(abs($c8 - $c9 - 5), min(abs($c7 - $c8 - 5), min(abs($c6 - $c7 - 5), min(abs($c5 - $c6 - 5), min(abs($c4 - $c5 - 5), min(abs($c3 - $c4 - 5), min(abs($c2 - $c3 - 5), min(abs($c1 - $c2 - 5), abs($c0 - $c1 - 5))))))))))))))))))))))) < 0.01"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: a summoned one with no target dies by itself and drops nothing [b]",
+      "level": 4,
+      "covers": [],
+      "area": [
+        10,
+        12
+      ],
+      "java": "EntityFireBat.java:154-156, 287-289",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -4,
+            2,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -3,
+            2,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -2,
+            2,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            -1,
+            2,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            2,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            1,
+            2,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            2,
+            2,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            2,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b}"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            ">=1"
+          ],
+          "radius": 32
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            "==0"
+          ],
+          "radius": 32
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 32
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: 64 of them drop 0-2 gunpowder each [b]",
+      "level": 4,
+      "covers": [],
+      "area": [
+        8,
+        10
+      ],
+      "java": "EntityFireBat.java:287-289 (up.M; the base class drops 0 to 2)",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            6
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:firebat,distance=..40] run summon thaumrust_3:firebat ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:firebat,distance=..40] run summon thaumrust_3:firebat ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:firebat,distance=..40] run summon thaumrust_3:firebat ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:firebat,distance=..40] run summon thaumrust_3:firebat ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:firebat,distance=..40] run summon thaumrust_3:firebat ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:firebat,distance=..40] run summon thaumrust_3:firebat ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..40]"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..40] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            ">=35"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "<=93"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: loses 1 health at a time in water, a dry one none [b]",
+      "level": 4,
+      "covers": [
+        "is hurt by water"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "java": "EntityFireBat.java:95-101",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "###",
+                "###",
+                "###"
+              ],
+              [
+                "###",
+                "#~#",
+                "###"
+              ],
+              [
+                "###",
+                "#~#",
+                "###"
+              ]
+            ],
+            "key": {
+              "#": "minecraft:glass",
+              "~": "minecraft:water"
+            },
+            "at": [
+              -1,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "d"
+        },
+        {
+          "expect_value": "$d == 5"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "min(abs($h - 4), min(abs($h - 3), abs($h - 2))) < 0.01"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            "==0"
+          ],
+          "radius": 32
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: dies in the rain [b]",
+      "level": 4,
+      "covers": [
+        "is hurt by water"
+      ],
+      "area": [
+        8,
+        10
+      ],
+      "java": "EntityFireBat.java:96: wet, so rain counts",
+      "steps": [
+        {
+          "command": "fillbiome ~-10 ~-6 ~-10 ~14 ~30 ~14 minecraft:plains"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            1,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,BatFlags:0b}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:firebat,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 5"
+        },
+        {
+          "command": "weather rain"
+        },
+        {
+          "wait": 260
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:firebat",
+            "==0"
+          ],
+          "radius": 32
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "weather clear"
+        }
+      ]
+    },
+    {
+      "for": [
+        "firebat"
+      ],
+      "name": "firebat: spawns by itself in the Nether [b]",
+      "level": 4,
+      "covers": [
+        "spawns in the Nether"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "Config.java:786 (weight 10, groups of 1)",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 0 129 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:firebat,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=thaumrust_3:firebat,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 40
+        }
+      ]
+    },
+    {
+      "name": "a cow killed only by summoned firebats leaves experience, one killed by wild ones none",
+      "level": 4,
+      "covers": [
+        "bites, burns or blows up without breaking blocks"
+      ],
+      "java": "EntityFireBat#a:233-237 (recentlyHit 60 at each attack of a summoned one)",
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcprey]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "tp": [
+            18,
+            0,
+            18
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:4f,Tags:[\"tcprey\"]}"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b,Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 1 minecraft:mob_attack by @e[tag=tcprey,limit=1]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            1,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b,Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 1 minecraft:mob_attack by @e[tag=tcprey,limit=1]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            5
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b,Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 1 minecraft:mob_attack by @e[tag=tcprey,limit=1]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            1,
+            5
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:0b,Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 1 minecraft:mob_attack by @e[tag=tcprey,limit=1]"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[tag=tcprey,distance=..8]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:experience_orb,distance=..8]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcprey]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:4f,Tags:[\"tcprey\"]}"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b,Tags:[\"tcown\"],Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 1 minecraft:mob_attack by @e[tag=tcprey,limit=1]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            1,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b,Tags:[\"tcown\"],Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 1 minecraft:mob_attack by @e[tag=tcprey,limit=1]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            3,
+            1,
+            5
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b,Tags:[\"tcown\"],Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 1 minecraft:mob_attack by @e[tag=tcprey,limit=1]"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            5,
+            1,
+            5
+          ],
+          "nbt": "{PersistenceRequired:1b,BatFlags:2b,Tags:[\"tcown\"],Health:40f,attributes:[{id:\"minecraft:max_health\",base:40d}]}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:firebat] run damage @s 1 minecraft:mob_attack by @e[tag=tcprey,limit=1]"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[tag=tcprey,distance=..8]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:experience_orb,distance=..8]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcprey]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    }
+  ],
+  "name": "Firebat",
+  "java": "EntityFireBat"
+}

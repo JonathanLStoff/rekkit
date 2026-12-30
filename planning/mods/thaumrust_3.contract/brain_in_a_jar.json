@@ -1,0 +1,2922 @@
+{
+  "id": "brain_in_a_jar",
+  "shape": [
+    3,
+    0,
+    3,
+    13,
+    12,
+    13
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/jar.png"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": "Outline 3..13 wide and 12 high (BlockJar#a:192-194); collision is 14 high (#a:196-199). Drawn by TileJarRenderer: the warded jar's ModelJar on jar.png, inside it ModelBrain on brain2.png at 0.4 size, bobbing, and the brine (8x10x8) on jarbrine.png. Hardness 0.3. Saved as the original: XP (int). It eats every orb touching its cell but pulls only the closest one in the cell grown by 6; pull (1 - distance / 7) squared x 0.15 sideways and x 0.33 upwards, none from 7 blocks. Orbs of the engine can merge (Count): all of their xp counts. The scenarios watch as a spectator, so that no player takes or draws the orbs. Not read by a scenario: the brain turning to a player within 6 blocks or an orb, its sigh every 5 to 30 s, the eating sound, wobble (unit tests).",
+  "scenarios": [
+    {
+      "name": "pulls an orb from 5 blocks and eats it, one 9 blocks off stays",
+      "level": 3,
+      "covers": [
+        "pulls in and eats experience orbs within 6 blocks"
+      ],
+      "java": "TileJarBrain#g:39-54 and 112-125, #getClosestXPOrb:127-143",
+      "area": [
+        15,
+        3
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Value:7}"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            14,
+            0,
+            1
+          ],
+          "nbt": "{Value:11}"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": [
+            5,
+            0,
+            1,
+            "XP"
+          ],
+          "save": "got"
+        },
+        {
+          "expect_value": "$got == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:experience_orb,distance=..1.5]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:experience_orb,distance=..1.5]"
+          ],
+          "at": [
+            14,
+            0,
+            1
+          ],
+          "expect": "(?i)test passed"
+        }
+      ]
+    },
+    {
+      "name": "eats three orbs and holds their sum",
+      "level": 3,
+      "covers": [
+        "pulls in and eats experience orbs within 6 blocks"
+      ],
+      "java": "TileJarBrain#g:114-123",
+      "area": [
+        3,
+        3
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:3}"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:17}"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:100}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "sum"
+        },
+        {
+          "expect_value": "$sum == 120"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:experience_orb,distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        }
+      ]
+    },
+    {
+      "name": "stops at 1000, leaves the orbs lying, and eats again once some xp is taken out",
+      "level": 3,
+      "covers": [
+        "stops eating at 1000 xp"
+      ],
+      "java": "TileJarBrain#g:35-39 and 114, BlockJar#a:139-150",
+      "area": [
+        5,
+        3
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:990}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 990"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:50}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "cap"
+        },
+        {
+          "expect_value": "$cap == 1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:experience_orb,distance=..3]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:7}"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "nbt": "{Value:5}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "still"
+        },
+        {
+          "expect_value": "$still == 1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:experience_orb,distance=..1.5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:experience_orb,distance=..1]"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "less"
+        },
+        {
+          "expect_value": "$less < 1000"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:20}"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "more"
+        },
+        {
+          "expect_value": "$more > $less"
+        }
+      ]
+    },
+    {
+      "name": "each right-click gives 0 to 63 xp as orbs and it eats none for 40 ticks",
+      "level": 3,
+      "covers": [
+        "gives back random xp on right-click"
+      ],
+      "java": "BlockJar#a:138-151 (eatDelay 40, nextInt(min(xp + 1, 64))), TileJarBrain#g:112-114. The clicking player catches some of the orbs, the jar the others",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "command": "data get entity @s XpTotal",
+          "save": {
+            "name": "t0",
+            "regex": "data: (\\d+)"
+          }
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:700}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "full"
+        },
+        {
+          "expect_value": "$full == 700"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "one"
+        },
+        {
+          "expect_value": "$one >= 637"
+        },
+        {
+          "expect_value": "$one <= 700"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "ten"
+        },
+        {
+          "expect_value": "$ten < 700"
+        },
+        {
+          "expect_value": "$ten >= 70"
+        },
+        {
+          "command": "scoreboard objectives add jarxp dummy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} store success score #orb jarxp if entity @e[type=minecraft:experience_orb,distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "scoreboard players get #orb jarxp",
+          "save": {
+            "name": "orb",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "command": "data get entity @s XpTotal",
+          "save": {
+            "name": "t9",
+            "regex": "data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$orb + ($t9 - $t0) >= 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "held"
+        },
+        {
+          "expect_value": "$held == $ten"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "again"
+        },
+        {
+          "command": "data get entity @s XpTotal",
+          "save": {
+            "name": "t1",
+            "regex": "data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$again + $t1 - $t0 >= 560"
+        },
+        {
+          "expect_value": "$again >= $ten"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:experience_orb,distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        }
+      ]
+    },
+    {
+      "name": "never gives more than it has, and nothing when empty",
+      "level": 3,
+      "covers": [
+        "gives back random xp on right-click"
+      ],
+      "java": "BlockJar#a:141-143. The clicking player catches some of the orbs, the jar the others: together 3",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:experience_orb,distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "zero"
+        },
+        {
+          "expect_value": "$zero == 0"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:3}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "three"
+        },
+        {
+          "expect_value": "$three == 3"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "low"
+        },
+        {
+          "expect_value": "$low >= 0"
+        },
+        {
+          "expect_value": "$low <= 3"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "all"
+        },
+        {
+          "command": "xp query @s points",
+          "save": {
+            "name": "got",
+            "regex": "has (\\d+) experience"
+          }
+        },
+        {
+          "expect_value": "$all + $got == 3"
+        }
+      ]
+    },
+    {
+      "name": "mined, it drops itself and all its xp, which another brain eats",
+      "level": 3,
+      "covers": [
+        "drops its xp when broken"
+      ],
+      "java": "BlockJar#a:65-76, #getBlockDropped:85-87. The digging player catches some of the orbs, the second jar the others",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "command": "data get entity @s XpTotal",
+          "save": {
+            "name": "t0",
+            "regex": "data: (\\d+)"
+          }
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:500}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "in"
+        },
+        {
+          "expect_value": "$in == 500"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -3
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:brain_in_a_jar",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "eaten"
+        },
+        {
+          "command": "data get entity @s XpTotal",
+          "save": {
+            "name": "t1",
+            "regex": "data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$eaten + $t1 - $t0 == 500"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:experience_orb,distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        }
+      ]
+    },
+    {
+      "name": "removed by a command it still drops all its xp",
+      "level": 3,
+      "covers": [
+        "drops its xp when broken"
+      ],
+      "java": "BlockJar#a:65-76",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~2 ~-2 minecraft:glass"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~2 ~2 ~2 ~2 minecraft:glass"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-1 ~-2 ~2 ~1 minecraft:glass"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~2 ~ ~-1 ~2 ~2 ~1 minecraft:glass"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:500}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "in"
+        },
+        {
+          "expect_value": "$in == 500"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:experience_orb,distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "eaten"
+        },
+        {
+          "expect_value": "$eaten == 500"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:experience_orb,distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~2 ~2 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps its xp through a chunk reload and goes on eating",
+      "level": 5,
+      "covers": [
+        "keeps its xp when its chunk reloads"
+      ],
+      "java": "TileJarBrain#b:21-24",
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:321}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "before"
+        },
+        {
+          "expect_value": "$before == 321"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$after == 321"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:10}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "XP"
+          ],
+          "save": "on"
+        },
+        {
+          "expect_value": "$on == 331"
+        }
+      ]
+    },
+    {
+      "name": "brain in a jar: draws in and eats an orb 5 blocks off, one 8 blocks off does not move [b]",
+      "level": 3,
+      "covers": [
+        "pulls in and eats experience orbs within 6 blocks"
+      ],
+      "area": [
+        23,
+        7
+      ],
+      "java": "TileJarBrain.java:32-54, 112-143",
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~10 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x0"
+        },
+        {
+          "expect_value": "$x0 == 0"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            8,
+            1,
+            0
+          ],
+          "nbt": "{Value:7,Tags:[\"tc_far\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:experience_orb,tag=tc_far,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "p1"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            5,
+            1,
+            0
+          ],
+          "nbt": "{Value:20}"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x1"
+        },
+        {
+          "expect_value": "$x1 == 20"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==1"
+          ],
+          "radius": 14
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:experience_orb,tag=tc_far,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "abs($p2 - $p1) < 0.05"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "brain in a jar: eats three orbs, 20 + 7 + 3 xp [b]",
+      "level": 3,
+      "covers": [
+        "pulls in and eats experience orbs within 6 blocks"
+      ],
+      "area": [
+        23,
+        7
+      ],
+      "java": "TileJarBrain.java:114-123",
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~10 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            5,
+            1,
+            0
+          ],
+          "nbt": "{Value:20}"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            3,
+            1,
+            0
+          ],
+          "nbt": "{Value:7}"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:3}"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x"
+        },
+        {
+          "expect_value": "$x == 30"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "brain in a jar: at 1000 it neither draws nor eats, and eats again once clicked below 1000 [b]",
+      "level": 3,
+      "covers": [
+        "stops eating at 1000 xp"
+      ],
+      "area": [
+        23,
+        7
+      ],
+      "java": "TileJarBrain.java:35-41, 114",
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~10 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:990}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x0"
+        },
+        {
+          "expect_value": "$x0 == 990"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:300}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x1"
+        },
+        {
+          "expect_value": "$x1 == 1000"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            3,
+            1,
+            0
+          ],
+          "nbt": "{Value:40,Tags:[\"tc_rest\"]}"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:2}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:experience_orb,tag=tc_rest,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "p1"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x2"
+        },
+        {
+          "expect_value": "$x2 == 1000"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==2"
+          ],
+          "radius": 14
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:experience_orb,tag=tc_rest,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "abs($p2 - $p1) < 0.05"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b1"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b2"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b3"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "low"
+        },
+        {
+          "expect_value": "$low < 1000"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:1}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x3"
+        },
+        {
+          "expect_value": "$x3 == $low + 1"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "brain in a jar: each click gives 0 to 63 xp at random, and all it loses the player gains [b]",
+      "level": 3,
+      "covers": [
+        "gives back random xp on right-click"
+      ],
+      "area": [
+        23,
+        7
+      ],
+      "java": "BlockJar.java:136-151",
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~10 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:900}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b0"
+        },
+        {
+          "expect_value": "$b0 == 900"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "experience set @s 100 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b2"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b3"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b4"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b6"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b7"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "b8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_value": "min($b0 - $b1, $b1 - $b2, $b2 - $b3, $b3 - $b4, $b4 - $b5, $b5 - $b6, $b6 - $b7, $b7 - $b8) >= 0"
+        },
+        {
+          "expect_value": "max($b0 - $b1, $b1 - $b2, $b2 - $b3, $b3 - $b4, $b4 - $b5, $b5 - $b6, $b6 - $b7, $b7 - $b8) <= 63"
+        },
+        {
+          "expect_value": "max($b0 - $b1, $b1 - $b2, $b2 - $b3, $b3 - $b4, $b4 - $b5, $b5 - $b6, $b6 - $b7, $b7 - $b8) - min($b0 - $b1, $b1 - $b2, $b2 - $b3, $b3 - $b4, $b4 - $b5, $b5 - $b6, $b6 - $b7, $b7 - $b8) > 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "left"
+        },
+        {
+          "command": "experience query @s points",
+          "save": {
+            "name": "got",
+            "regex": "has (\\d+) experience points"
+          }
+        },
+        {
+          "expect_value": "$got > 0"
+        },
+        {
+          "expect_value": "abs($left + $got - 900) <= 1"
+        }
+      ]
+    },
+    {
+      "name": "brain in a jar: with 5 xp it gives 5 in all, then nothing [b]",
+      "level": 3,
+      "covers": [
+        "gives back random xp on right-click"
+      ],
+      "area": [
+        23,
+        7
+      ],
+      "java": "BlockJar.java:141-151",
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~10 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:5}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x0"
+        },
+        {
+          "expect_value": "$x0 == 5"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "experience set @s 100 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left == 0"
+        },
+        {
+          "command": "experience query @s points",
+          "save": {
+            "name": "got",
+            "regex": "has (\\d+) experience points"
+          }
+        },
+        {
+          "expect_value": "abs($got - 5) <= 1"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "brain in a jar: a click, even on an empty one, stops it eating for 40 ticks [b]",
+      "level": 3,
+      "covers": [
+        "gives back random xp on right-click"
+      ],
+      "area": [
+        23,
+        7
+      ],
+      "java": "BlockJar.java:139; TileJarBrain.java:112-114",
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~10 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:20}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x1"
+        },
+        {
+          "expect_value": "$x1 == 0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==1"
+          ],
+          "radius": 14
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x2"
+        },
+        {
+          "expect_value": "$x2 == 20"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "brain in a jar: mined it drops itself and its 300 xp, an empty one no xp [b]",
+      "level": 3,
+      "covers": [
+        "drops its xp when broken"
+      ],
+      "area": [
+        23,
+        7
+      ],
+      "java": "BlockJar.java:65-75, 81-87",
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~10 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "experience set @s 100 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..14] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:brain_in_a_jar",
+            "==1"
+          ]
+        },
+        {
+          "command": "experience query @s points",
+          "save": {
+            "name": "none",
+            "regex": "has (\\d+) experience points"
+          }
+        },
+        {
+          "expect_value": "$none == 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:300}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x0"
+        },
+        {
+          "expect_value": "$x0 == 300"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..14] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:brain_in_a_jar",
+            "==1"
+          ]
+        },
+        {
+          "command": "experience query @s points",
+          "save": {
+            "name": "got",
+            "regex": "has (\\d+) experience points"
+          }
+        },
+        {
+          "expect_value": "abs($got - 300) <= 1"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "brain in a jar: removed by a command it drops all 700 xp and no item; a new brain there eats them [b]",
+      "level": 3,
+      "covers": [
+        "drops its xp when broken"
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "java": "BlockJar.java:65-75",
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-8 ~ ~-8 ~8 ~ ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:700}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x0"
+        },
+        {
+          "expect_value": "$x0 == 700"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            ">=1"
+          ],
+          "radius": 14
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 14
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x1"
+        },
+        {
+          "expect_value": "$x1 == 700"
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "brain in a jar: keeps 700 xp over a reload and goes on eating [b]",
+      "level": 5,
+      "covers": [
+        "keeps its xp when its chunk reloads"
+      ],
+      "area": [
+        23,
+        7
+      ],
+      "java": "TileJarBrain.java:16-24",
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "kill @e[type=experience_orb,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~10 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:700}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x0"
+        },
+        {
+          "expect_value": "$x0 == 700"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x1"
+        },
+        {
+          "expect_value": "$x1 == 700"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Value:20}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "XP"
+          ],
+          "save": "x2"
+        },
+        {
+          "expect_value": "$x2 == 720"
+        }
+      ]
+    }
+  ],
+  "name": "Brain in a Jar",
+  "java": "BlockJar meta 1 (TileJarBrain); TileJarRenderer, ModelJar, ModelBrain"
+}

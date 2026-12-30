@@ -1,0 +1,1002 @@
+{
+  "id": "tallow_golem_worker",
+  "name": "Tallow Golem Worker",
+  "java": "ItemGolemPlacer meta 48-52",
+  "sprite": "thaumcraft/resources/ss_core.png#216",
+  "max_stack": 16,
+  "durability": null,
+  "use": "right-click a block: puts a tallow golem in the block on that side, owned by the player, home there; one used up outside creative; only on a crucible or an alembic, else 'The golem cannot be placed here.'",
+  "scenarios": [
+    {
+      "name": "tallow_golem_worker puts one golem in the block on the clicked side: north and east of the same crucible (ItemGolemPlacer:135-144)",
+      "level": 2,
+      "covers": [
+        "places a tallow golem owned by the player, home where it stands"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "nx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "ny"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "nz"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ex"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "ey"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "ez"
+        },
+        {
+          "expect_value": "abs($ex - $nx - 1) < 0.3"
+        },
+        {
+          "expect_value": "abs($ez - $nz - 1) < 0.3"
+        },
+        {
+          "expect_value": "abs($ey - $ny) < 0.1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem_worker golem walks back to where it was placed when moved 8 blocks away (home, ItemGolemPlacer:193)",
+      "level": 2,
+      "covers": [
+        "places a tallow golem owned by the player, home where it stands"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest] ~ ~ ~9.5"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "$z1 - $z0 > 5"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x2"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z2"
+        },
+        {
+          "expect_value": "abs($x2 - $x0) <= 2"
+        },
+        {
+          "expect_value": "abs($z2 - $z0) <= 2"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem_worker golem is the player's: a Sword of the Zephyr sweep hurts the cow beside it, not the golem (ItemGolemPlacer:203, ItemElementalSword:87)",
+      "level": 2,
+      "covers": [
+        "places a tallow golem owned by the player, home where it stands"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -0.5
+          ]
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:sword_of_the_zephyr 1"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest] run summon minecraft:pig ~ ~ ~-0.9 {NoAI:1b,PersistenceRequired:1b,Tags:[\"gp_pig\"]}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest] run summon minecraft:cow ~0.6 ~ ~-0.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"gp_cow\"]}"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gp_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "c0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "g0"
+        },
+        {
+          "expect_value": "$g0 == 10"
+        },
+        {
+          "attack": "minecraft:pig"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gp_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "c1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "g1"
+        },
+        {
+          "expect_value": "$c1 < $c0"
+        },
+        {
+          "expect_value": "$g1 == $g0"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[tag=gp_pig] run kill @s"
+        },
+        {
+          "command": "execute as @e[tag=gp_cow] run kill @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem_worker is used up one at a time in survival and not in creative (ItemGolemPlacer:144)",
+      "level": 2,
+      "covers": [
+        "is used up outside creative"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:tallow_golem_worker",
+          "count": 3
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:tallow_golem_worker",
+            "==3"
+          ]
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:tallow_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:tallow_golem_worker",
+          "count": 3
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==2"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:tallow_golem_worker",
+            "==3"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem_worker gives the golem its core: a casting wand turns it back into the same item, strength then speed (ItemGolemPlacer:194, ItemWandCasting:101-126)",
+      "level": 2,
+      "covers": [
+        "keeps its core and gives it to the golem"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker[custom_data={core:4}]",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:wand_of_the_apprentice 1"
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:tallow_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:tallow_golem_worker[custom_data~{core:4}] 0",
+          "save": {
+            "name": "four",
+            "regex": "Found ([0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$four == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker[custom_data={core:1}]",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:wand_of_the_apprentice 1"
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:tallow_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:tallow_golem_worker[custom_data~{core:1}] 0",
+          "save": {
+            "name": "one",
+            "regex": "Found ([0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$one == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem_worker goes on a crucible and on an arcane alembic (ItemGolemPlacer:121-125)",
+      "level": 4,
+      "covers": [
+        "is only placed on a crucible or alembic, else says so"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem_worker is refused on stone: the message, no golem, none used (ItemGolemPlacer:122-124)",
+      "level": 4,
+      "covers": [
+        "is only placed on a crucible or alembic, else says so"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:tallow_golem_worker",
+          "count": 2
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The golem cannot be placed here\\."
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:tallow_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem_worker is refused on a chest, which takes the wood, clay and stone golems (ItemGolemPlacer:121-126); a block on the chest keeps its screen shut",
+      "level": 4,
+      "covers": [
+        "is only placed on a crucible or alembic, else says so"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:tallow_golem_worker",
+          "count": 2
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The golem cannot be placed here\\."
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:tallow_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click a crucible or alembic: puts a tallow golem with the item's core in the block on the clicked side, facing at random, owned by the player, home there; one is used outside creative. Any other block: chat 'The golem cannot be placed here.'"
+    }
+  }
+}

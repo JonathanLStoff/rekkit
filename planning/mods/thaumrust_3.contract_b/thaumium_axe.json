@@ -1,0 +1,1014 @@
+{
+  "id": "thaumium_axe",
+  "sprite": "thaumcraft/resources/ss_core.png#152",
+  "max_stack": 1,
+  "durability": 400,
+  "held": {
+    "minecraft:attack_damage": 5
+  },
+  "notes": "Material: ThaumcraftApi:22 toolMatThaumium (harvest 3, 400 uses, speed 7, damage +2, enchantability 22). Attack 3 + 2. 1.4.7 breaks a tool when its wear passes 400, today's rule when it reaches 400: the scenario holds for both. Uncommon rarity (#f), enchantability and the recipe: unit tests.",
+  "scenarios": [
+    {
+      "name": "thaumium_axe: slowed 10 times it takes 86 ticks for oak_log, an iron one 100, a diamond one 75; no faster than a hand on dirt",
+      "level": 2,
+      "covers": [
+        "chops wood at speed 7"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:thaumium_axe"
+        },
+        {
+          "command": "attribute @s minecraft:block_break_speed base set 0.1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "break",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "thaumium",
+            "regex": "\"ticks\": *([0-9]+)"
+          }
+        },
+        {
+          "command": "attribute @s minecraft:block_break_speed base reset"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_axe"
+        },
+        {
+          "command": "attribute @s minecraft:block_break_speed base set 0.1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "break",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "iron",
+            "regex": "\"ticks\": *([0-9]+)"
+          }
+        },
+        {
+          "command": "attribute @s minecraft:block_break_speed base reset"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "hold": "minecraft:diamond_axe"
+        },
+        {
+          "command": "attribute @s minecraft:block_break_speed base set 0.1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "break",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "diamond",
+            "regex": "\"ticks\": *([0-9]+)"
+          }
+        },
+        {
+          "command": "attribute @s minecraft:block_break_speed base reset"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:thaumium_axe"
+        },
+        {
+          "command": "attribute @s minecraft:block_break_speed base set 0.1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "break",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "other",
+            "regex": "\"ticks\": *([0-9]+)"
+          }
+        },
+        {
+          "command": "attribute @s minecraft:block_break_speed base reset"
+        },
+        {
+          "expect_value": "$iron >= 98"
+        },
+        {
+          "expect_value": "$iron <= 104"
+        },
+        {
+          "expect_value": "$thaumium >= 84"
+        },
+        {
+          "expect_value": "$thaumium <= 90"
+        },
+        {
+          "expect_value": "$diamond >= 73"
+        },
+        {
+          "expect_value": "$diamond <= 79"
+        },
+        {
+          "expect_value": "$iron - $thaumium >= 10"
+        },
+        {
+          "expect_value": "$thaumium - $diamond >= 7"
+        },
+        {
+          "expect_value": "$other >= 55"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_axe: 1 wear for a block mined, 2 for a hit",
+      "level": 2,
+      "covers": [
+        "has 400 uses and wears in use"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:thaumium_axe[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "dug"
+        },
+        {
+          "expect_value": "$dug == 101"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_wear\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_wear,limit=1]",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "hit"
+        },
+        {
+          "command": "kill @e[tag=tc3_wear]"
+        },
+        {
+          "expect_value": "$hp < 200"
+        },
+        {
+          "expect_value": "$hit - $dug == 2"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_axe: still whole at 399 wear, gone two blocks later",
+      "level": 2,
+      "covers": [
+        "has 400 uses and wears in use"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:thaumium_axe[damage=398]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_axe",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "last"
+        },
+        {
+          "expect_value": "$last == 399"
+        },
+        {
+          "break": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_axe",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thaumium_axe: on an anvil one thaumium ingot takes 300 wear to 200, two to 100, an iron ingot does nothing",
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "experience add @s 60 levels"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:thaumium_axe[damage=300]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 302,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "iron"
+        },
+        {
+          "expect_value": "$iron == 300"
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:thaumium_axe[damage=300]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with thaumrust_3:thaumium_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 302,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "one"
+        },
+        {
+          "expect_value": "$one == 200"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_ingot",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:thaumium_axe[damage=300]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with thaumrust_3:thaumium_ingot 2"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 302,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "two"
+        },
+        {
+          "expect_value": "$two == 100"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_ingot",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thaumium_axe: carried, not held, Repair I mends 5 in 200 ticks and Repair II 10, and the node loses as much vis",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 80 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_axe[enchantments={\"thaumrust_3:repair\":1},damage=300]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "a1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "v1"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "b1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "u1"
+        },
+        {
+          "expect_value": "$a1 - $b1 >= 4"
+        },
+        {
+          "expect_value": "$a1 - $b1 <= 6"
+        },
+        {
+          "expect_value": "abs(($v1 - $u1) - ($a1 - $b1)) <= 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 80 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_axe[enchantments={\"thaumrust_3:repair\":2},damage=300]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "a2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "v2"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "b2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "u2"
+        },
+        {
+          "expect_value": "$a2 - $b2 >= 9"
+        },
+        {
+          "expect_value": "$a2 - $b2 <= 11"
+        },
+        {
+          "expect_value": "abs(($v2 - $u2) - ($a2 - $b2)) <= 1"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_axe: Repair II mends nothing without a node and 3 from a node of 3 vis; without Repair a full node mends nothing",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_axe[enchantments={\"thaumrust_3:repair\":2},damage=300]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 300"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 3 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_axe[enchantments={\"thaumrust_3:repair\":2},damage=300]"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "three"
+        },
+        {
+          "expect_value": "$three == 297"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 80 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_axe[damage=300]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_axe\"}].components.\"minecraft:damage\""
+          },
+          "save": "plain"
+        },
+        {
+          "expect_value": "$plain == 300"
+        }
+      ]
+    }
+  ],
+  "name": "Thaumium Axe",
+  "java": "ItemThaumiumAxe"
+}

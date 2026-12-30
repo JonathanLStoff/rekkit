@@ -1,0 +1,2860 @@
+{
+  "id": "tallow_golem",
+  "attributes_values": {
+    "minecraft:max_health": 10,
+    "minecraft:armor": 0,
+    "minecraft:step_height": 1
+  },
+  "notes": "EntityGolemTallow. Its slot holds one bucket on a crucible, up to 16 glass phials on an alembic (setup:67-86). Scenarios that need a core or a carried stack set the original's saved keys (EntityGolemBase#b(bq):216-236: GolemType, ItemCarried, Owner) on a golem placed with its placer.",
+  "scenarios": [
+    {
+      "name": "tallow golem fills its crucible from marked water until it boils",
+      "level": 4,
+      "covers": [
+        "fills the crucible it was placed on with water"
+      ],
+      "java": "AIGotoWater:25-96, AIGatherWater#c:64-68 (takes the source block), AIFillCrucible#c:52-69 (one bucket fills it, the bucket stays); TileCrucible: only a full crucible heats and melts",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            2,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            -2,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            -1,
+            3,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            -1,
+            2,
+            "minecraft:water"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:tallow_golem,distance=..3,limit=1,sort=nearest] add tctallow"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "nbt": "{Item:{id:\"minecraft:coal\",count:1},Age:-32768,PickupDelay:32767}"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            5,
+            -1,
+            2,
+            "water"
+          ]
+        },
+        {
+          "give": "minecraft:bucket",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:bucket\\b",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "expect_block": [
+            5,
+            -1,
+            2,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=tctallow,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:bucket\\b",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "tallow golem empties its alembic into a marked jar",
+      "level": 4,
+      "covers": [
+        "empties the alembic it was placed on into jars and phials"
+      ],
+      "java": "AIEmptyAlembic:22-118 (8 a phial), AIGotoJar:27-90, AIPlaceInJar#c:79-96",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 16"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            2,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            3,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:tallow_golem,distance=..3,limit=1,sort=nearest] add tctallow"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:glass_phial\\b",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            5,
+            0,
+            2
+          ],
+          "save": "jar"
+        },
+        {
+          "expect_value": "$jar == 16"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "tallow golem fetches glass phials and brings them back filled",
+      "level": 4,
+      "covers": [
+        "empties the alembic it was placed on into jars and phials"
+      ],
+      "java": "EntityGolemTallow#getMissingItems:119-130, AITakeSupplyInv:24-129, AIPlaceProvideInv#c:63-95 (no jar: a marked container)",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 16"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            3,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            5,
+            0,
+            2,
+            "thaumrust_3:glass_phial",
+            2
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:tallow_golem,distance=..3,limit=1,sort=nearest] add tctallow"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left == 0"
+        },
+        {
+          "expect_container": [
+            5,
+            0,
+            2,
+            "thaumrust_3:essentia_phial",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            5,
+            0,
+            2,
+            "thaumrust_3:glass_phial",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "tallow golem walks home, and is brought home from 48 blocks away",
+      "level": 4,
+      "covers": [
+        "returns home when it has nothing to do"
+      ],
+      "java": "AIReturnHome#a:20-30, EntityGolemBase#c:141-157",
+      "area": [
+        8,
+        10
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:tallow_golem,distance=..3,limit=1,sort=nearest] add tctallow"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=tctallow,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[tag=tctallow,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=tctallow,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=tctallow,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            50,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=tctallow,distance=..3]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "tallow golem keeps its home, job, phials, core and top hat over a reload",
+      "level": 5,
+      "covers": [
+        "keeps its home, core and accessories when its chunk reloads"
+      ],
+      "java": "EntityGolemTallow#b(bq):168-172, #a(bq):175-192, EntityGolemBase#b(bq):216-236, #aT:360-369 (15 with a Top Hat)",
+      "area": [
+        8,
+        10
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:tallow_golem,distance=..3,limit=1,sort=nearest] add tctallow"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:glass_phial\\b",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_top_hat"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "command": "data merge entity @e[tag=tctallow,limit=1] {GolemType:1s}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tctallow,limit=1]",
+            "path": "TallowType"
+          },
+          "save": "job0"
+        },
+        {
+          "expect_value": "$job0 == 1"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[tag=tctallow,limit=1]",
+          "save": "hat"
+        },
+        {
+          "expect_value": "$hat == 15"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tctallow,limit=1]",
+            "path": "GolemType"
+          },
+          "save": "core"
+        },
+        {
+          "expect_value": "$core == 1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tctallow,limit=1]",
+            "path": "TallowType"
+          },
+          "save": "job"
+        },
+        {
+          "expect_value": "$job == 1"
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:glass_phial",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=tctallow,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[tag=tctallow,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=tctallow,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "tallow golem drops its bucket and carried stack once and no experience",
+      "level": 4,
+      "covers": [
+        "drops what it carries once when killed"
+      ],
+      "java": "EntityGolemBase#x:371-383, InventoryMob#dropAllItems:202-209",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:tallow_golem,distance=..3,limit=1,sort=nearest] add tctallow"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "minecraft:bucket",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:bucket\\b",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data merge entity @e[tag=tctallow,limit=1] {ItemCarried:{id:\"minecraft:diamond\",count:3}}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data merge entity @e[tag=tctallow,limit=1] {Health:1f}"
+        },
+        {
+          "hold": "minecraft:diamond_sword"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==2"
+          ],
+          "radius": 12
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:diamond\",count:3}}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed. Count: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:bucket\",count:1}}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed. Count: 1\\b"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem with a bucket takes marked water, fills its crucible, and fills it again when it is dry [b]",
+      "level": 4,
+      "covers": [
+        "fills the crucible it was placed on with water"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            1,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            8,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            7,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            9,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            8,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            7,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            9,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            8,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            8,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            8,
+            "minecraft:water"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            8,
+            1,
+            0,
+            8,
+            "minecraft:water",
+            "==2"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2.2,
+            3
+          ],
+          "nbt": "{Item:{id:\"minecraft:iron_ingot\",count:1},PickupDelay:32767s}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "dry"
+        },
+        {
+          "expect_value": "$dry == 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:bucket 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 900
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            8,
+            1,
+            0,
+            8,
+            "minecraft:water",
+            "==0"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2.2,
+            3
+          ],
+          "nbt": "{Item:{id:\"minecraft:iron_ingot\",count:1},PickupDelay:32767s}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "m1"
+        },
+        {
+          "expect_value": "$m1 > 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "m2"
+        },
+        {
+          "expect_value": "$m2 == 0"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2.2,
+            3
+          ],
+          "nbt": "{Item:{id:\"minecraft:iron_ingot\",count:1},PickupDelay:32767s}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "m3"
+        },
+        {
+          "expect_value": "$m3 > 0"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem with 3 phials moves 24 of 32 metal from both alembics of its crucible to the marked jar, then stops [b]",
+      "level": 4,
+      "covers": [
+        "empties the alembic it was placed on into jars and phials"
+      ],
+      "proves": [
+        "repeat",
+        "stall"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "west"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            2,
+            -1,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            5,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            7,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            7,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 16"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 16"
+          ],
+          "at": [
+            -1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "save": "j0"
+        },
+        {
+          "expect_value": "$j0 == 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:glass_phial 3"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:glass_phial",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 900
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "save": "j"
+        },
+        {
+          "expect_value": "$j == 24"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            3,
+            0,
+            5
+          ],
+          "save": "u"
+        },
+        {
+          "expect_value": "$u == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "save": "a"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$a + $b == 8"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "save": "j2"
+        },
+        {
+          "expect_value": "$j2 == 24"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:glass_phial 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 500
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "save": "j3"
+        },
+        {
+          "expect_value": "$j3 == 32"
+        },
+        {
+          "remove": [
+            1,
+            0,
+            7
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem without a jar fetches phials from the marked chest and brings two back full, leaving under 8 [b]",
+      "level": 4,
+      "covers": [
+        "empties the alembic it was placed on into jars and phials"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "west"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            2,
+            -1,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 16"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 7"
+          ],
+          "at": [
+            -1,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            7,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            7,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            7,
+            "thaumrust_3:glass_phial",
+            5
+          ]
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            7,
+            "thaumrust_3:essentia_phial",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            7,
+            "thaumrust_3:glass_phial",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 7"
+        },
+        {
+          "remove": [
+            1,
+            0,
+            7
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem walks back when moved 8 blocks, and is put beside its home from 50 (EntityGolemBase#c: 48 or more) [b]",
+      "level": 4,
+      "covers": [
+        "returns home when it has nothing to do"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest] ~ ~ ~9.5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest] ~ ~ ~50"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem keeps home, job, strength core (32 phials) and Top Hat over a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "keeps its home, core and accessories when its chunk reloads"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "west"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            2,
+            -1,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker[custom_data={core:4}]",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_top_hat 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_fez 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:cookie 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 15"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest] ~ ~ ~9.5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:glass_phial 64"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:glass_phial",
+            "==32"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 16"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            7,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            7,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "wait": 700
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "save": "j"
+        },
+        {
+          "expect_value": "$j == 16"
+        },
+        {
+          "remove": [
+            1,
+            0,
+            7
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "tallow_golem killed with 2 full and 3 empty phials drops each once, not its hat, and no experience [b]",
+      "level": 4,
+      "covers": [
+        "drops what it carries once when killed"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "west"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            2,
+            -1,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:tallow_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_top_hat 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 16"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:glass_phial 5"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:glass_phial",
+            "==5"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:tallow_golem,limit=1,sort=nearest] 100 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:tallow_golem",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..16] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "command": "tp @e[type=minecraft:experience_orb,distance=..16] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "xp query @s points",
+          "save": {
+            "name": "xp",
+            "regex": "has (\\d+) experience"
+          }
+        },
+        {
+          "expect_value": "$xp == 0"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:tallow_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "java": "EntityGolemTallow"
+}

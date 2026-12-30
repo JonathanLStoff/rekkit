@@ -1,0 +1,289 @@
+{
+  "id": "native_silver_cluster",
+  "sprite": "thaumcraft/resources/ss_world.png#163",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "one silver cluster smelts into two silver ingots",
+      "level": 2,
+      "with": [
+        "thermal_expansion"
+      ],
+      "covers": [
+        "smelts into 2 ingots when the metal exists"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:native_silver_cluster 1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            ":silver_ingot\""
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "Items[{Slot:2b}].count"
+          ],
+          "save": "ingots"
+        },
+        {
+          "expect_value": "$ingots == 2"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:native_silver_cluster",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "taking the ingots of one silver cluster gives 2 experience",
+      "level": 2,
+      "with": [
+        "thermal_expansion"
+      ],
+      "covers": [
+        "smelts into 2 ingots when the metal exists"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "xp set @s 0 levels"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "xp set @s 0 points"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:native_silver_cluster 1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "click_slot": 302,
+          "shift": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "xp query @s points"
+          ],
+          "save": {
+            "name": "xp",
+            "regex": "has (\\d+) experience"
+          }
+        },
+        {
+          "expect_value": "$xp == 2"
+        }
+      ]
+    },
+    {
+      "name": "one silver cluster smelts into exactly two ingots [b]",
+      "level": 2,
+      "covers": [
+        "smelts into 2 ingots when the metal exists"
+      ],
+      "with": [
+        "rustpower_2"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace block ~2 ~ ~ container.0 with thaumrust_3:native_silver_cluster 1"
+        },
+        {
+          "command": "item replace block ~2 ~ ~ container.1 with minecraft:coal 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "thaumrust_3:native_silver_cluster",
+            "==1"
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            1,
+            "\\{(?=[^{}]*\\bcount: ?2\\b)(?=[^{}]*\"[a-z0-9_]+:silver_ingot\")[^{}]*\\}"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "thaumrust_3:native_silver_cluster",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "taking the ingots of one silver cluster gives 2 experience [b]",
+      "level": 2,
+      "covers": [
+        "smelts into 2 ingots when the metal exists"
+      ],
+      "with": [
+        "rustpower_2"
+      ],
+      "steps": [
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace block ~2 ~ ~ container.0 with thaumrust_3:native_silver_cluster 1"
+        },
+        {
+          "command": "item replace block ~2 ~ ~ container.1 with minecraft:coal 1"
+        },
+        {
+          "wait": 235
+        },
+        {
+          "interact": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 302,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "experience query @s points"
+        },
+        {
+          "expect_message": "has 2 experience points"
+        }
+      ]
+    }
+  ]
+}
