@@ -13,8 +13,9 @@ gitdir=$(git rev-parse --git-dir)
 
 case "$1" in
 export)
-  # Mid-merge or mid-rebase the staged board is the resolved one: do not overwrite it.
-  [ -f "$gitdir/MERGE_HEAD" ] || [ -d "$gitdir/rebase-merge" ] || [ -d "$gitdir/rebase-apply" ] && exit 0
+  # Mid-rebase the staged board is the replayed commit's: do not overwrite it. A merge's is written again from
+  # the merged issues (.gitattributes: its merge driver only keeps one side).
+  [ -d "$gitdir/rebase-merge" ] || [ -d "$gitdir/rebase-apply" ] && exit 0
   have_issuectl || exit 0
   "$py" scripts/fleet/tracker.py board >/dev/null 2>&1 || { echo "rekkit hooks: board export failed (commit goes on)" >&2; exit 0; }
   git add -- planning/fleet-board.md

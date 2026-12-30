@@ -60,7 +60,7 @@ your model with its role's thinking level.
 
 # The issue tracker
 The only commands you need (`issuectl` keeps its own help: run `issuectl <command> --help` only when one of these fails):
-- **In a git worktree** every `issuectl` here is `issuectl --root <main checkout> ...` (the first line of `git worktree list`): plain `issuectl` reads and writes the worktree's own stale copy of `issues/`. The make targets already do this.
+- **In a git worktree** on its own branch the tracker is the worktree's: run `issuectl` there, plainly, and commit `issues/` with the mod.
 - A ticket's brief, to read yourself: `scripts/fleet/python.sh` prints the Python to run `scripts/fleet/brief.py <bead> --role <role>` with. Never `make fleet-task`: it takes the ticket, and the hooks then treat you as that role.
 - See: `make fleet-context MOD=<id>`, `issuectl show <slug>`, `issuectl ls --epic <slug> --all` (a mod's tasks), `issuectl ls "label:horizon" --all` (engine gaps).
 - Work: `issuectl update <slug> --status in-progress`; `issuectl close <slug> --as conductor` (`done`, or `fixed` for a bug); `issuectl note <slug> --as conductor --message "<text>"`.
