@@ -3615,7 +3615,7 @@ What one side of a canvas stores: an ordered list (bottom first) of `Layer`s, ea
 - **Layers lost silently:** `removePaint` and `addDrops` keep only the top stencil of a side; lower stencils and colour-only layers vanish. Not a dupe, but the stencils under the top one are lost on squeegee use. Spec decision.
 - **Mixer slot check off by one:** `slotId <= values.length` (`TileEntityPaintMixer` inventory) should be `<`; unreachable with 6 slots but wrong.
 - **Static item stack at class load:** `PAINT_CAN = new ItemStack(OpenBlocks.Blocks.paintCan)` and `MILK_BUCKET` are built when the class loads; a null block gives a null-item crash if the class loads before registration. Port: build them lazily.
-- **Brush never breaks:** a brush that reaches 24 uses is reset to plain (colour removed, damage 0). Classic behaviour; keep (no crash, no dupe).
+- **Brush never breaks:** the 25th change resets a brush to plain (vanilla's damage must exceed the maximum of 24) (colour removed, damage 0). Classic behaviour; keep (no crash, no dupe).
 - **Mixer progress resets on a missing input:** progress is lost (not an item loss); keep.
 - **Random jitter in the mixer render:** `Math.random()` each frame; visual, keep.
 - **Shared block state:** `BlockCanvas.layer` and `renderSide` are set on the shared block object while rendering (client). Port per call, not on the block.
