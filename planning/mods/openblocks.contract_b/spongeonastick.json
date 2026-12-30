@@ -1,0 +1,33 @@
+{
+  "id": "spongeonastick",
+  "name": "Sponge on a Stick",
+  "java": "ItemSpongeOnAStick",
+  "sprite": "openblocks/textures/items/spongeonastick.png",
+  "max_stack": 1,
+  "durability": 256,
+  "use": "right-click a block (use on it) or the air (use_item): soaks up every liquid in the cube of radius spongeStickRange (default 3) around the clicked block or around the player, one damage per liquid; lava among them destroys the stick and sets the player on fire for 6 seconds",
+  "scenarios": [
+    {"name": "one soak in the air loses one use of durability", "level": 2,
+     "covers": ["durability Config.spongeMaxDamage (default 256)"],
+     "area": [8, 8],
+     "steps": [
+      {"setblock": [1, 0, -1, "minecraft:water"]},
+      {"hold": "openblocks:spongeonastick"},
+      {"use_item": 0.5}, {"wait": 2},
+      {"ctl": ["inventory"], "expect": "[Dd]amage[^0-9]+1\\b"},
+      {"expect_block": [1, 0, -1, "air[^a-z]"]}
+    ]},
+    {"name": "lava in the soaked cube destroys the stick and sets the player on fire for 6 seconds (120 ticks)", "level": 3,
+     "covers": ["lava among the removed blocks destroys the stack and sets the player on fire for 6 seconds"],
+     "area": [8, 8],
+     "steps": [
+      {"setblock": [1, 0, -1, "minecraft:lava"]},
+      {"hold": "openblocks:spongeonastick"},
+      {"use_item": 0.5}, {"wait": 2},
+      {"expect_item": ["openblocks:spongeonastick", "==0"]},
+      {"command": "data get entity @s Fire", "save": "fire"},
+      {"expect_value": "$fire > 100"},
+      {"expect_value": "$fire <= 120"}
+    ]}
+  ]
+}
