@@ -4,36 +4,139 @@
   "java": "BlockPath (extends OpenBlock; drawn by BlockPathRenderer, not a cube). Ctor: Material.field_151578_c; selection box func_149676_a(0,0,0,1,0.1,1): 0.1 tall, 1.6 px. Not opaque (func_149662_c false). No collision (func_149668_a returns null): entities walk through. Placeable only where the block below is side-solid on its top (func_149742_c with isValidLocation). Neighbour update func_149695_a (server only): when the block below is not side-solid, drops itself (func_149697_b) and removes itself. Hardness 1.0 and stone sound: the ctor sets neither, so OpenBlock's (decision 13). Drawing BlockPathRenderer.renderWorldBlock: up to 10 tries per block, rnd.setSeed((x ^ 31) * (y ^ 11) * z ^ i * 113) (Java precedence: ((x^31)*(y^11)*z) ^ (i*113)); width and length nextDouble*0.3+0.1, x nextDouble*(1-width), z nextDouble*(1-length); a try is skipped when its x-z rectangle intersects an earlier kept one; a kept box spans y 0 to 0.05*nextDouble+0.02 (0.02 to 0.07).",
   "use": "right-click a face of a block: placed in the cell in front of that face, only where the block below that cell is side-solid; nothing happens otherwise",
   "hardness": 1.0,
-  "shape": [0, 0, 0, 16, 1.6, 16],
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    1.6,
+    16
+  ],
   "facing": "none",
-  "faces": {"all": "openblocks/textures/blocks/path.png"},
+  "faces": {
+    "all": "openblocks/textures/blocks/path.png"
+  },
   "gui": null,
   "energy": null,
   "scenarios": [
-    {"name": "path is placed only where the block below is side-solid", "level": 1,
-     "covers": ["registered, placeable only on a side-solid block below"],
-     "steps": [
-       {"setblock": [0, 0, 0, "minecraft:stone"]},
-       {"hold": "openblocks:path"},
-       {"use": "openblocks:path", "on": [0, 0, 0]},
-       {"wait": 5},
-       {"expect_block": [0, 0, -1, "openblocks:path"]},
-       {"setblock": [1, 0, 0, "minecraft:stone"]},
-       {"setblock": [1, -1, -1, "minecraft:air"]},
-       {"tp": [1, 0, -2]},
-       {"look": [0, 0]},
-       {"use": "openblocks:path", "on": [1, 0, 0]},
-       {"wait": 5},
-       {"expect_block": [1, 0, -1, "minecraft:air"]}
-     ]},
-    {"name": "entities walk through a path block", "level": 3,
-     "covers": ["no collision (entities walk through), thin selection box 0.1 tall"],
-     "steps": [
-       {"setblock": [0, 0, 0, "openblocks:path"]},
-       {"state": "position.2", "save": "z_0"},
-       {"key": "forward", "seconds": 1},
-       {"state": "position.2", "save": "z_1"},
-       {"expect_value": "$z_1 - $z_0 > 1.5"}
-     ]}
+    {
+      "name": "path is placed only where the block below is side-solid",
+      "level": 1,
+      "covers": [
+        "registered, placeable only on a side-solid block below"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:path"
+        },
+        {
+          "use": "openblocks:path",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "openblocks:path"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:path",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "entities walk through a path block",
+      "level": 3,
+      "covers": [
+        "no collision (entities walk through), thin selection box 0.1 tall"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:path"
+          ]
+        },
+        {
+          "state": "position.2",
+          "save": "z_0"
+        },
+        {
+          "key": "w",
+          "seconds": 1
+        },
+        {
+          "state": "position.2",
+          "save": "z_1"
+        },
+        {
+          "expect_value": "$z_1 - $z_0 > 1.5"
+        }
+      ]
+    }
   ]
 }
