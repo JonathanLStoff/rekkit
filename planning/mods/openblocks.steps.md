@@ -52,6 +52,13 @@ One vanilla crafter over a chest; grid slots 0 to 8, row by row. It works for sh
 
 `expect_data` reads `data get block`. The port's own field names do not exist yet: use the original's NBT name (`strength`, `Inventory`) as the contract, and match loosely between name and value (`"active\\W+1"`). The builder makes the save use these names.
 
+## Worn things, loot, a fresh player
+
+- The player from outside: `{"key": "f5"}` once shows the back, twice the face, three times is first person again; then `photo` / `expect_photo` against a photo taken before.
+- Wear on a worn item: `{"equip": "openblocks:x", "slot": "head"}`, `{"damage": 4, "type": "minecraft:mob_attack"}`, then `{"command": "data get entity @s equipment.head"}` as `ctl` with an `expect` on `damage`.
+- Chest loot: `{"command": "loot give @s loot minecraft:chests/simple_dungeon"}` in a repeated step, many times, then `expect_item` with `">=1"`; choose the count so that chance fails less than once in 1000 runs, and write the sum in the name.
+- What a player keeps between sessions (given once): `{"relog": true}`. The first join of the test world happened before the scenario.
+
 ## What no step can check
 
 - Sound: the harness has none. Name the sound, side, volume and pitch in the contract's `use` text; a person listens.
