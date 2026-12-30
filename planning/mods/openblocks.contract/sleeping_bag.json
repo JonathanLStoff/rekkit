@@ -18,6 +18,12 @@
       ],
       "steps": [
         {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
           "attribute": "minecraft:armor",
           "target": "@s",
           "save": "bare"
@@ -27,7 +33,7 @@
           "slot": "chest"
         },
         {
-          "wait": 2
+          "wait": 5
         },
         {
           "attribute": "minecraft:armor",
@@ -36,6 +42,12 @@
         },
         {
           "expect_value": "$worn - $bare == 6"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
         }
       ]
     },
@@ -47,6 +59,9 @@
         "right click stores the hotbar index (0-8) in the bag's Slot tag"
       ],
       "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
         {
           "command": "time set midnight"
         },
@@ -62,8 +77,15 @@
         {
           "expect_item": [
             "openblocks:sleeping_bag",
-            "==0"
+            "==1"
           ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "Found no elements|air|empty"
         },
         {
           "ctl": [
@@ -78,6 +100,12 @@
             "data get entity @s equipment.chest"
           ],
           "expect": "Slot\\W+[0-8]\\b"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
         }
       ]
     },
@@ -89,6 +117,9 @@
         "right click with no chestplate uses the bag up from the hand; with one, the chestplate takes the bag's place in the hand"
       ],
       "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
         {
           "command": "time set midnight"
         },
@@ -114,8 +145,15 @@
         {
           "expect_item": [
             "openblocks:sleeping_bag",
-            "==0"
+            "==1"
           ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "iron_chestplate"
         },
         {
           "ctl": [
@@ -123,6 +161,12 @@
             "data get entity @s equipment.chest"
           ],
           "expect": "sleeping_bag"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
         }
       ]
     },
@@ -272,16 +316,15 @@
     {
       "name": "a mob 10 blocks away does not refuse the sleep",
       "level": 3,
-      "area": [
-        14,
-        6
-      ],
       "covers": [
         "vanilla status order: no sky, daytime, mobs within 8x5x8; first hit wins"
       ],
       "steps": [
         {
           "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 101"
         },
         {
           "command": "time set midnight"
@@ -293,7 +336,7 @@
             1,
             2
           ],
-          "nbt": "{NoAI:1b}"
+          "nbt": "{NoAI:1b,NoGravity:1b}"
         },
         {
           "wait": 5
@@ -308,17 +351,23 @@
           "wait": 5
         },
         {
-          "state": "sleeping",
-          "save": "asleep"
-        },
-        {
-          "expect_value": "$asleep == 1"
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
         },
         {
           "command": "kill @e[type=minecraft:zombie]"
         },
         {
           "command": "difficulty peaceful"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
         }
       ]
     },
@@ -335,7 +384,14 @@
             0,
             0,
             -2,
-            "minecraft:stone"
+            "minecraft:stone_slab"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
           ]
         },
         {
@@ -358,6 +414,16 @@
             "openblocks:sleeping_bag",
             "==1"
           ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "Found no elements|air|empty"
+        },
+        {
+          "command": "time set day"
         }
       ]
     },
@@ -465,6 +531,9 @@
       ],
       "steps": [
         {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
           "command": "time set midnight"
         },
         {
@@ -478,9 +547,10 @@
         },
         {
           "ctl": [
-            "player"
+            "command",
+            "data get entity @s sleeping_pos"
           ],
-          "expect": "\"sleeping\"\\W+true"
+          "expect": "has the following"
         },
         {
           "expect_block": [
@@ -499,7 +569,7 @@
           "save": "z0"
         },
         {
-          "wait": 40
+          "wait": 200
         },
         {
           "state": "position.0",
@@ -515,6 +585,13 @@
         {
           "ctl": [
             "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
+        },
+        {
+          "ctl": [
+            "command",
             "data get entity @s equipment.chest"
           ],
           "expect": "sleeping_bag"
@@ -524,6 +601,13 @@
         },
         {
           "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
         },
         {
           "ctl": [
@@ -544,6 +628,12 @@
             "data get entity @s SelectedItem"
           ],
           "expect": "sleeping_bag"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
         }
       ]
     },
@@ -554,6 +644,9 @@
         "the worn bag keeps the sleeper asleep through can_continue_sleeping (Some(true) while worn; Some(false) at day, when the bag is gone or the ground is gone)"
       ],
       "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
         {
           "command": "time set midnight"
         },
@@ -567,11 +660,11 @@
           "wait": 60
         },
         {
-          "state": "sleeping",
-          "save": "before"
-        },
-        {
-          "expect_value": "$before == 1"
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
         },
         {
           "setblock": [
@@ -585,11 +678,17 @@
           "wait": 20
         },
         {
-          "state": "sleeping",
-          "save": "asleep"
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
         },
         {
-          "expect_value": "$asleep == 0"
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
         }
       ]
     },
@@ -601,7 +700,7 @@
       ],
       "steps": [
         {
-          "command": "gamerule doDaylightCycle true"
+          "command": "gamerule advance_time true"
         },
         {
           "command": "time set midnight"
@@ -613,17 +712,39 @@
           "use_item": true
         },
         {
-          "wait": 300
+          "wait": 20
         },
         {
-          "command": "time query daytime",
-          "save": "t"
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
         },
         {
-          "expect_value": "$t < 1500"
+          "wait": 280
         },
         {
-          "command": "gamerule doDaylightCycle false"
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "only sleep at night"
+        },
+        {
+          "command": "gamerule advance_time false"
+        },
+        {
+          "command": "time set day"
         }
       ]
     },
@@ -634,6 +755,12 @@
         "the chest model and texture are drawn on the worn player; other sleeping players in a bag are drawn at height offset 1.7"
       ],
       "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
         {
           "key": "f5"
         },
@@ -656,12 +783,18 @@
             "diff_from": "bare",
             "region": [
               0.3,
-              0.15,
+              0.4,
               0.7,
-              0.9
+              0.8
             ],
             "min_changed": 300
           }
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
         }
       ]
     },
@@ -1110,6 +1243,9 @@
       ],
       "steps": [
         {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
           "command": "time set midnight"
         },
         {
@@ -1123,18 +1259,20 @@
         },
         {
           "ctl": [
-            "player"
+            "command",
+            "data get entity @s sleeping_pos"
           ],
-          "expect": "\"sleeping\"\\W+true"
+          "expect": "has the following"
         },
         {
           "wait": 200
         },
         {
           "ctl": [
-            "player"
+            "command",
+            "data get entity @s sleeping_pos"
           ],
-          "expect": "\"sleeping\"\\W+true"
+          "expect": "has the following"
         },
         {
           "command": "item replace entity @s armor.chest with minecraft:air"
@@ -1144,9 +1282,13 @@
         },
         {
           "ctl": [
-            "player"
+            "command",
+            "data get entity @s sleeping_pos"
           ],
-          "expect": "\"sleeping\"\\W+false"
+          "expect": "no elements"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
         },
         {
           "command": "time set day"
@@ -1193,6 +1335,783 @@
         },
         {
           "wait": 40
+        }
+      ]
+    },
+    {
+      "name": "a bag still marked as slept in, as after a crash, comes off once and gives the armour back",
+      "level": 3,
+      "covers": [
+        "a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot"
+      ],
+      "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:diamond_chestplate"
+        },
+        {
+          "command": "item replace entity @s armor.chest with openblocks:sleeping_bag[custom_data={Slot:0,Sleeping:1b}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "diamond_chestplate"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond_chestplate",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "diamond_chestplate"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond_chestplate",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a death with keep_inventory while asleep: bag and chestplate are there once",
+      "level": 3,
+      "covers": [
+        "a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot"
+      ],
+      "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule keep_inventory true"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "equip": "minecraft:diamond_chestplate",
+          "slot": "chest"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "diamond_chestplate"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond_chestplate",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "state": "position.0",
+          "save": "x0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.0",
+          "save": "x1"
+        },
+        {
+          "expect_value": "abs($x1 - $x0) < 0.01"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "waking with a full inventory loses neither the bag nor the chestplate",
+      "level": 3,
+      "covers": [
+        "a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot"
+      ],
+      "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "command": "give @s minecraft:cobblestone 2240"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
+        },
+        {
+          "command": "give @s minecraft:cobblestone 64"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==2304"
+          ]
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==2304"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "Found no elements|air|empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"openblocks:sleeping_bag\"}}]"
+          ],
+          "expect": "ount\\W+1(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a bag that breaks while worn gives the chestplate back",
+      "level": 3,
+      "covers": [
+        "a sleeping player stays in place, sleeping flag set, bag worn until the player wakes, then restored to the Slot hotbar slot"
+      ],
+      "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "equip": "minecraft:diamond_chestplate",
+          "slot": "chest"
+        },
+        {
+          "hold": "openblocks:sleeping_bag[damage=239]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
+        },
+        {
+          "command": "damage @s 8 minecraft:mob_attack"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond_chestplate",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "Found no elements|air|empty"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "another dimension while asleep wakes the sleeper with the armour back, and in the Nether the bag comes off again",
+      "level": 3,
+      "covers": [
+        "the worn bag keeps the sleeper asleep through can_continue_sleeping (Some(true) while worn; Some(false) at day, when the bag is gone or the ground is gone)"
+      ],
+      "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "equip": "minecraft:diamond_chestplate",
+          "slot": "chest"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "equip": "minecraft:diamond_chestplate",
+          "slot": "chest"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload add -3 -3 3 3"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "execute in minecraft:the_nether run fill -3 99 -3 3 99 3 minecraft:stone"
+        },
+        {
+          "command": "execute in minecraft:the_nether run fill -3 100 -3 3 103 3 minecraft:air"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 0.5 100 0.5"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "diamond_chestplate"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond_chestplate",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Dimension"
+          ],
+          "expect": "the_nether"
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "expect_value": "abs($y0 - 100) < 0.6"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "diamond_chestplate"
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==2"
+          ]
+        },
+        {
+          "command": "execute in minecraft:overworld run tp @s 0 100 0"
+        },
+        {
+          "command": "execute in minecraft:the_nether run forceload remove -3 -3 3 3"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a block placed where the sleeper lies wakes them",
+      "level": 3,
+      "covers": [
+        "the worn bag keeps the sleeper asleep through can_continue_sleeping (Some(true) while worn; Some(false) at day, when the bag is gone or the ground is gone)"
+      ],
+      "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if block ~ ~ ~ minecraft:air if block ~ ~1.5 ~ minecraft:air"
+          ],
+          "expect": "assed"
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "Leave Bed wakes the sleeper with the armour back, and the bag stays off",
+      "level": 3,
+      "covers": [
+        "the worn bag keeps the sleeper asleep through can_continue_sleeping (Some(true) while worn; Some(false) at day, when the bag is gone or the ground is gone)"
+      ],
+      "steps": [
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "equip": "minecraft:diamond_chestplate",
+          "slot": "chest"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "has the following"
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "diamond_chestplate"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond_chestplate",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:sleeping_bag",
+            "==1"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s sleeping_pos"
+          ],
+          "expect": "no elements"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a night in the bag sets the time since the last rest back",
+      "level": 3,
+      "covers": [
+        "sleepers count for the night skip while asleep in the bag"
+      ],
+      "steps": [
+        {
+          "command": "scoreboard objectives add kkrest minecraft.custom:minecraft.time_since_rest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 101"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "hold": "openblocks:sleeping_bag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get @s kkrest"
+          ],
+          "expect": "has [0-9]{1,2} "
+        },
+        {
+          "command": "scoreboard objectives remove kkrest"
+        },
+        {
+          "command": "gamerule players_sleeping_percentage 100"
+        },
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     }

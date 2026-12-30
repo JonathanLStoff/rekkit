@@ -692,6 +692,116 @@
           "expect_value": "$age == -32768"
         }
       ]
+    },
+    {
+      "name": "a luggage given, placed, picked up and placed again never doubles",
+      "level": 3,
+      "covers": [
+        "the spawned mob is the luggage_mob entity; mob to item and back keeps contents, extra tag, name and special form"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "give @s openblocks:luggage[custom_data={size:54,Note:7}]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest,nbt={\"horizon:attachments\":{openblocks:{luggage:{value:{Items:[{id:\"openblocks:luggage\"}]}}}}}]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==0"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "openblocks:luggage_mob"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:luggage_mob",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==1"
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "openblocks:luggage_mob",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest,nbt={\"horizon:attachments\":{openblocks:{luggage:{value:{Items:[{id:\"openblocks:luggage\"}]}}}}}]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==0"
+          ]
+        }
+      ]
     }
   ]
 }

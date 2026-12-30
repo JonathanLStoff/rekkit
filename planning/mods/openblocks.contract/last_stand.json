@@ -47,6 +47,9 @@
           "command": "enchant @s openblocks:last_stand 2"
         },
         {
+          "wait": 5
+        },
+        {
           "ctl": [
             "inventory"
           ],
@@ -75,10 +78,13 @@
           "hold": "minecraft:iron_chestplate[enchantable={value:1}]"
         },
         {
-          "command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:5,options:\"openblocks:last_stand\"}"
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:5,options:\"openblocks:last_stand\"}"
         },
         {
-          "command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:50,options:\"openblocks:last_stand\"}"
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:50,options:\"openblocks:last_stand\"}"
+        },
+        {
+          "wait": 5
         },
         {
           "ctl": [
@@ -87,7 +93,10 @@
           "expect": "^(?![\\s\\S]*openblocks:last_stand)"
         },
         {
-          "command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:19,options:\"openblocks:last_stand\"}"
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:19,options:\"openblocks:last_stand\"}"
+        },
+        {
+          "wait": 5
         },
         {
           "ctl": [
@@ -102,7 +111,10 @@
           "hold": "minecraft:iron_chestplate[enchantable={value:1}]"
         },
         {
-          "command": "item modify entity @s weapon.mainhand {function:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:last_stand\"}"
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:last_stand\"}"
+        },
+        {
+          "wait": 5
         },
         {
           "ctl": [
@@ -719,6 +731,408 @@
         },
         {
           "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "Last Stand saves before a totem is used",
+      "level": 3,
+      "covers": [
+        "if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "experience add @s 1000 points"
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":2}]",
+          "slot": "chest"
+        },
+        {
+          "equip": "minecraft:totem_of_undying",
+          "slot": "offhand"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 24 minecraft:magic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "expect_value": "abs($h0 - 1) < 0.01"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "totem"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "damage @s 24 minecraft:magic"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "Found no elements|air|empty"
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 > 0"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "/kill kills in spite of Last Stand",
+      "level": 3,
+      "covers": [
+        "if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "experience add @s 200 levels"
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":2}]",
+          "slot": "chest"
+        },
+        {
+          "equip": "minecraft:iron_helmet[enchantments={\"openblocks:last_stand\":2}]",
+          "slot": "head"
+        },
+        {
+          "equip": "minecraft:iron_leggings[enchantments={\"openblocks:last_stand\":2}]",
+          "slot": "legs"
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:last_stand\":2}]",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "Found no elements|air|empty"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "absorption counts as health, and a second hit takes points again",
+      "level": 3,
+      "covers": [
+        "when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "experience add @s 1000 points"
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":2}]",
+          "slot": "chest"
+        },
+        {
+          "command": "effect give @s minecraft:absorption 100 0 true"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 23 minecraft:magic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "expect_value": "abs($h0 - 1) < 0.01"
+        },
+        {
+          "ctl": [
+            "command",
+            "experience query @s levels"
+          ],
+          "expect": "has 26 experience"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "damage @s 2 minecraft:magic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "abs($h1 - 1) < 0.01"
+        },
+        {
+          "ctl": [
+            "command",
+            "experience query @s levels"
+          ],
+          "expect": "has 25 experience"
+        },
+        {
+          "ctl": [
+            "command",
+            "experience query @s points"
+          ],
+          "expect": "has (39|40) experience"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "health",
+          "save": "h2"
+        },
+        {
+          "expect_value": "abs($h2 - 1) < 0.01"
+        },
+        {
+          "ctl": [
+            "command",
+            "experience query @s levels"
+          ],
+          "expect": "has 25 experience"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a save makes no grave, a death without the points does",
+      "level": 3,
+      "covers": [
+        "if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "experience add @s 1000 points"
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:last_stand\":2}]",
+          "slot": "chest"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 24 minecraft:magic"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "expect_value": "abs($h0 - 1) < 0.01"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "damage @s 24 minecraft:magic"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "tp": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -2,
+            "openblocks:grave"
+          ]
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     }

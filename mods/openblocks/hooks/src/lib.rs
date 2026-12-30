@@ -119,11 +119,10 @@ impl mod_api::Hooks for OpenBlocks {
         imaginary::recipes::register(r, ctx);
         imaginary::targeting::register(r, ctx);
         imaginary::walk::register(r, ctx);
-        luggage::damage::register(r, ctx);
-        luggage::drop::register(r, ctx);
-        luggage::footstep::register(r, ctx);
         luggage::interact::register(r, ctx);
-        luggage::lightning::register(r, ctx);
+        luggage::item::register(r, ctx);
+        luggage::mob::register(r, ctx);
+        luggage::screen::register(r, ctx);
         machines::autoanvil::register(r, ctx);
         machines::autoenchantmenttable::register(r, ctx);
         machines::sprinkler::register(r, ctx);
@@ -200,7 +199,54 @@ impl mod_api::Hooks for OpenBlocks {
         logging::write_down(host);
     }
 
+    fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+        enchant::explosive::living_death(host, event);
+        Flow::Continue
+    }
+
+    fn living_fall(&self, context: &dyn LoopContext, event: &mut LivingFallEvent<'_>) -> Flow {
+        enchant::explosive::living_fall(context, event)
+    }
+
+    fn living_incoming_damage(
+        &self,
+        level: &mut dyn LevelRandomHost,
+        event: &mut LivingIncomingDamageEvent<'_>,
+    ) -> Flow {
+        enchant::explosive::living_incoming_damage(level, event);
+        Flow::Continue
+    }
+
+    fn living_damage_pre(
+        &self,
+        level: &mut dyn LevelRandomHost,
+        event: &mut LivingDamagePreEvent<'_>,
+    ) {
+        enchant::last_stand::living_damage_pre(level, event);
+    }
+
+    fn living_jump_power(&self, context: &dyn LoopContext, event: &mut LivingJumpPowerEvent<'_>) {
+        enchant::explosive::living_jump_power(context, event);
+    }
+
+    fn living_jump_velocity(
+        &self,
+        context: &dyn LoopContext,
+        event: &mut LivingJumpVelocityEvent<'_>,
+    ) {
+        enchant::explosive::living_jump_velocity(context, event);
+    }
+
+    fn player_leaving(&self, host: &mut dyn ServerHost, event: &mut PlayerLeavingEvent<'_>) {
+        if let Some(player) = host.player(event.player) {
+            enchant::last_stand::settle(host, player);
+            enchant::explosive::left(player.entity().id());
+        }
+    }
+
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        enchant::explosive::server_stopped();
+        enchant::last_stand::server_stopped();
         simple::later::stopped();
         gadgets::cursor::stopped();
         imaginary::targeting::server_stopped();
@@ -214,6 +260,11 @@ impl mod_api::Hooks for OpenBlocks {
         xp::tank::server_stopped();
         xp::xpdrain::server_stopped();
         paint::canvas::server_stopped();
+        luggage::screen::server_stopped();
+    }
+
+    fn menu_closed(&self, _: &mut dyn ServerHost, event: &mut MenuClosedEvent) {
+        luggage::screen::menu_closed(event.uuid, event.window);
     }
 
     fn level_tick_post(&self, host: HostSide, event: &mut LevelTickPostEvent) {
@@ -226,6 +277,7 @@ impl mod_api::Hooks for OpenBlocks {
             xp::xp_orb_look::level_tick(host, event.level);
             xp::tank::level_tick(host, event.level);
             paint::canvas::level_tick(host, event.level);
+            luggage::screen::level_tick(host, event.level);
         }
     }
 
@@ -242,11 +294,22 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::cursor::player_tick_pre(&host, event.player);
         gadgets::pedometer::player_tick_pre(&host, event.player);
         glider::entity::player_tick_pre(&mut host, event.player);
+        enchant::explosive::player_tick_pre(&mut host, event.player);
         if let HostSide::Server(host) = &mut host {
+            enchant::last_stand::player_tick_pre(&mut **host, event.player);
             imaginary::glasses::player_tick_pre(&mut **host, event.player);
             imaginary::targeting::player_tick_pre(&mut **host, event.player);
+            sleep::sleeping_bag::player_tick_pre(&mut **host, event.player);
         }
         simple::ropeladder::player_tick_pre(host, event.player);
+    }
+
+    fn can_continue_sleeping(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut CanContinueSleepingEvent<'_>,
+    ) -> Option<bool> {
+        sleep::sleeping_bag::can_continue_sleeping(host, event)
     }
 
     fn chunk_sent(&self, _: &mut dyn ServerHost, event: &mut ChunkSentEvent) {
@@ -262,7 +325,53 @@ impl mod_api::Hooks for OpenBlocks {
         host: &mut dyn ServerHost,
         event: &mut EntityJoinLevelEvent<'_>,
     ) -> Flow {
+        luggage::drop::entity_join_level(host, event);
         base::blacklist::entity_join_level(host, event)
+    }
+
+    fn entity_struck_by_lightning(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityStruckByLightningEvent,
+    ) -> Flow {
+        luggage::lightning::entity_struck_by_lightning(host, event)
+    }
+
+    fn entity_invulnerability_check(
+        &self,
+        _: LevelSide<'_>,
+        event: &mut EntityInvulnerabilityCheckEvent<'_>,
+    ) {
+        luggage::damage::entity_invulnerability_check(event);
+    }
+
+    fn client_pick(&self, host: &mut dyn ClientHost, event: &mut ClientPickEvent) -> Flow {
+        luggage::interact::client_pick(host, event)
+    }
+
+    fn register_entity_renderers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterEntityRenderersEvent<'_>,
+    ) {
+        luggage::render::register_entity_renderers(event);
+    }
+
+    fn register_entity_render_state_modifiers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterEntityRenderStateModifiersEvent<'_>,
+    ) {
+        luggage::render::register_entity_render_state_modifiers(event);
+        sleep::sleeping_bag_render::register_entity_render_state_modifiers(event);
+    }
+
+    fn register_entity_layers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterEntityLayersEvent<'_>,
+    ) {
+        sleep::sleeping_bag_render::register_entity_layers(event);
     }
 
     fn hears_projectile_impacts(&self, _: &dyn Host, event: &mut HearsProjectileImpactsEvent) {
@@ -280,9 +389,12 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn entity_interact(
         &self,
-        host: HostSide,
+        mut host: HostSide,
         event: &mut EntityInteractEvent<'_>,
     ) -> Option<InteractionResult> {
+        if let Some(done) = luggage::interact::entity_interact(&mut host, event) {
+            return Some(done);
+        }
         base::radio_villager::entity_interact(host, event);
         None
     }
@@ -402,10 +514,12 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         xp::tank_render::register_special_model_renderer(event);
         gadgets::devnull_screen::register_special_model_renderer(event);
+        luggage::render::register_special_model_renderer(event);
     }
 
-    fn set_player_pose(&self, _: &dyn ClientHost, event: &mut SetPlayerPoseEvent<'_>) {
+    fn set_player_pose(&self, host: &dyn ClientHost, event: &mut SetPlayerPoseEvent<'_>) {
         glider::pose::set_player_pose(event);
+        sleep::sleeping_bag_render::set_player_pose(host, event);
     }
 
     fn render_player_post(&self, _: &dyn ClientHost, event: &mut RenderPlayerPostEvent<'_>) {
@@ -426,6 +540,7 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
         gadgets::bricks::living_drops(host, event);
+        enchant::explosive::living_drops(host, event);
         decor::trophy_drop::living_drops(host, event);
         Flow::Continue
     }
@@ -532,6 +647,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::sound_events::register_render_pipelines(event);
         glider::render::register_render_pipelines(event);
         decor::sky_draw::register_render_pipelines(event);
+        luggage::render::register_render_pipelines(event);
         guide::shape_draw::register_render_pipelines(event);
     }
 
@@ -539,6 +655,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::sound_events::resources_loaded(host);
         glider::render::resources_loaded(host);
         decor::sky_draw::resources_loaded(host);
+        luggage::render::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
@@ -551,6 +668,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::sound_events::resources_loaded(host);
         glider::render::resources_loaded(host);
         decor::sky_draw::resources_loaded(host);
+        luggage::render::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
@@ -562,6 +680,7 @@ impl mod_api::Hooks for OpenBlocks {
     fn render_level_stage(&self, host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
         gadgets::sound_events::render_level_stage(host, event);
         decor::sky_draw::render_level_stage(event);
+        luggage::render::render_level_stage(event);
         world::cannon_render::render_level_stage(event);
         glider::render::render_level_stage(host, event);
         guide::controls::draw_outline(host, event);
@@ -592,6 +711,7 @@ impl mod_api::Hooks for OpenBlocks {
         guide::shape_draw::left_the_world();
         imaginary::draw::left_the_world();
         paint::canvas_draw::left_the_world();
+        luggage::render::left_the_world();
     }
 
     fn register_item_models(
