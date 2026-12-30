@@ -1,15 +1,17 @@
-"""Makes ThaumRust 3's textures that are not 16 by 16: model sheets, the altar's top and the animated strips.
+"""Makes ThaumRust 3's textures that are not 16 by 16: model sheets, skins,
+worn armour, container screens, the altar's top and the animated strips.
 
     py -3 mods/thaumrust_3/art/textures/sheets/bake.py
 
-Each <name>.sheet here is written like a .pixels file, a palette and a grid, of any size.
+Each <folder>/<name>.sheet here is written like a .pixels file, a palette and a grid, of any
+size, and makes textures/<folder>/<name>.png.
 """
 from pathlib import Path
 
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parents[2] / "content/assets/thaumrust_3/textures/block"
+OUT = HERE.parents[2] / "content/assets/thaumrust_3/textures"
 
 
 def bake(path):
@@ -27,9 +29,9 @@ def bake(path):
         raise ValueError(f"{path}: the rows differ in length")
     image = Image.new("RGBA", (len(grid[0]), len(grid)))
     image.putdata([palette[char] for row in grid for char in row])
-    image.save(OUT / f"{path.stem}.png", optimize=True)
+    image.save(OUT / path.relative_to(HERE).with_suffix(".png"), optimize=True)
 
 
 if __name__ == "__main__":
-    for source in sorted(HERE.glob("*.sheet")):
+    for source in sorted(HERE.rglob("*.sheet")):
         bake(source)

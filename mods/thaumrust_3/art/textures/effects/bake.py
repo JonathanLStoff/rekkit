@@ -140,7 +140,7 @@ def wisps():
     for f in range(16):
         s=np.sin(TAU*f/16); n=sample(N[f],.5+.22*np.cos(a)*(1+.5*r),.5+.22*np.sin(a)*(1+.5*r)); q=r*(1-.05*s)+n*.055*step(.1,.6,r)
         v=np.exp(-(q/.40)**2)*.72+.34*np.exp(-(q/.17)**2)*(1+.2*s); v+=.10*np.exp(-((q-.62)/.10)**2)*(1+.5*np.clip(n,-1,1)); v*=step(.98,.62,q)*step(1,.86,r); j,i=f//4*64,f%4*64; W[j:j+64,i:i+64,0]=np.clip(v,0,1)
-    v=W[...,0]; light('block/wisp',(v**1.35)[...,None]*np.ones(3),.12)
+    v=W[...,0]; [light(k,(v**1.35)[...,None]*np.ones(3),.12) for k in ('block/wisp','entity/wisp')]
 def aura(key,seed,shape):
     n=256; x,y,r,a=grid(n); N=[noise((n,n),1,2.6,seed+i,14) for i in range(6)]; u,v=x*.5+.5,y*.5+.5; w=.085
     u1,v1=u+w*N[0],v+w*N[1]; u2,v2=u+w*1.5*sample(N[2],u1,v1),v+w*1.5*sample(N[3],u1,v1)

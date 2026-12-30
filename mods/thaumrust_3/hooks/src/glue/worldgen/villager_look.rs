@@ -17,7 +17,7 @@ mod tests {
     const SKIN_META: &[u8] =
         content!("assets/thaumrust_3/textures/entity/villager/profession/wizard.png.mcmeta");
 
-    const COMPARED_SKIN: u64 = 0x6a32_17e7_cc39_8768;
+    const COMPARED_SKIN: u64 = 0xd073_fdc0_3045_6c7e;
 
     fn fnv1a(bytes: &[u8]) -> u64 {
         bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
@@ -26,11 +26,11 @@ mod tests {
     }
 
     #[test]
-    fn the_skin_is_the_one_compared_with_the_original() {
+    fn the_skin_is_the_one_checked_on_the_villager() {
         assert_eq!(
             fnv1a(SKIN),
             COMPARED_SKIN,
-            "wizard.png changed: compare it with the original again"
+            "wizard.png changed: look at it on a villager again"
         );
     }
 
