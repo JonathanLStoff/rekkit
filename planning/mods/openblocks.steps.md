@@ -27,6 +27,8 @@ No step has a `sneak` option. Hold the key around the click:
 
 The same with `{"use": item, "on": [..]}` or `{"interact": [..]}` in the middle. Always let the key go.
 
+`{"use_item": true}` is one right click in the air. A number holds the button that many seconds: for eating and drinking only (`2`), because the game repeats the click of any other item every four ticks while the button is down. A click on a block is `{"use": item, "on": [..]}`, never `use_item` with `on`.
+
 ## A screen
 
 `{"ctl": ["menu"], "expect": "slots"}` proves that one is open (and its reply lists the slots); `{"ctl": ["close"]}` closes it. The block's own slots start at 300; hotbar 0 to 8, inventory 9 to 35. That no screen opened: `{"ctl": ["menu"]}` with an `expect` that only the closed state gives.
