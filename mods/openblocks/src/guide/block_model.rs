@@ -1,1 +1,190 @@
-//! Stub for `guide::block_model`: no behaviour yet.
+//! How a guide stands: the twelve orientations of the original's `THREE_FOUR_DIRECTIONS`
+//! (`BlockRotationMode` 259-272, `Orientation`), kept in the block state as `facing`, where the
+//! guide's own top points, and `turn`, the place among the four with that top.
+
+pub type Axis = [i32; 3];
+
+const PX: Axis = [1, 0, 0];
+const NX: Axis = [-1, 0, 0];
+const PY: Axis = [0, 1, 0];
+const NY: Axis = [0, -1, 0];
+const PZ: Axis = [0, 0, 1];
+const NZ: Axis = [0, 0, -1];
+
+/// Each top, and where the guide's own east points at the turns 0 to 3.
+const VALID: [(&str, Axis, [Axis; 4]); 3] = [
+    ("up", PY, [PX, NX, PZ, NZ]),
+    ("west", NX, [PY, NY, PZ, NZ]),
+    ("north", NZ, [PX, NX, PY, NY]),
+];
+const TURNS: [&str; 4] = ["0", "1", "2", "3"];
+
+/// Where the guide's own east, top and south point in the world.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Orientation {
+    x: Axis,
+    y: Axis,
+    z: Axis,
+}
+
+impl Default for Orientation {
+    fn default() -> Self {
+        Self::new(PX, PY)
+    }
+}
+
+impl Orientation {
+    fn new(x: Axis, y: Axis) -> Self {
+        let z = [
+            x[1] * y[2] - x[2] * y[1],
+            x[2] * y[0] - x[0] * y[2],
+            x[0] * y[1] - x[1] * y[0],
+        ];
+        Self { x, y, z }
+    }
+
+    /// By the block state's `facing` and `turn`; as a guide on the floor for any other.
+    pub fn of(facing: &str, turn: &str) -> Self {
+        let at = TURNS.iter().position(|name| *name == turn);
+        VALID
+            .iter()
+            .find(|(name, ..)| *name == facing)
+            .zip(at)
+            .map(|((_, top, easts), at)| Self::new(easts[at], *top))
+            .unwrap_or_default()
+    }
+
+    /// `facing` and `turn`; none for an orientation a guide cannot have.
+    pub fn names(&self) -> Option<(&'static str, &'static str)> {
+        let (name, _, easts) = VALID.iter().find(|(_, top, _)| *top == self.y)?;
+        let at = easts.iter().position(|east| *east == self.x)?;
+        Some((name, TURNS[at]))
+    }
+
+    /// As it is placed on this side of a block.
+    pub fn placed_on(side: Axis) -> Self {
+        let top = match side {
+            PX | NX => "west",
+            PZ | NZ => "north",
+            _ => "up",
+        };
+        Self::of(top, "0")
+    }
+
+    /// Turned a quarter around its own top, or the other way round (`Orientation.rotateAround`
+    /// `POS_Y` and `NEG_Y`); none when a guide cannot stand so.
+    pub fn turned(&self, around_top: bool) -> Option<Self> {
+        let east = if around_top {
+            self.z
+        } else {
+            self.z.map(|v| -v)
+        };
+        let turned = Self::new(east, self.y);
+        turned.names().map(|_| turned)
+    }
+
+    /// Where a cell of the guide's own space lies around it in the world.
+    pub fn to_world(&self, [x, y, z]: [i32; 3]) -> [i32; 3] {
+        std::array::from_fn(|i| self.x[i] * x + self.y[i] * y + self.z[i] * z)
+    }
+
+    /// A point of the world's block, 0 to 1, in the guide's own space.
+    pub fn to_local(&self, point: [f64; 3]) -> [f64; 3] {
+        let from_middle = point.map(|v| v - 0.5);
+        [self.x, self.y, self.z].map(|axis| {
+            let along: f64 = (0..3).map(|i| f64::from(axis[i]) * from_middle[i]).sum();
+            along + 0.5
+        })
+    }
+
+    /// A box of the guide's own space, as low and high corner, in the world's block.
+    pub fn box_to_world(&self, corners: [[f64; 3]; 2]) -> [[f64; 3]; 2] {
+        let [a, b] = corners.map(|[x, y, z]| {
+            let (x, y, z) = (x - 0.5, y - 0.5, z - 0.5);
+            let along = |i: usize| {
+                f64::from(self.x[i]) * x + f64::from(self.y[i]) * y + f64::from(self.z[i]) * z
+            };
+            [along(0) + 0.5, along(1) + 0.5, along(2) + 0.5]
+        });
+        [
+            std::array::from_fn(|i| a[i].min(b[i])),
+            std::array::from_fn(|i| a[i].max(b[i])),
+        ]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn all() -> impl Iterator<Item = (&'static str, &'static str)> {
+        ["up", "west", "north"]
+            .into_iter()
+            .flat_map(|facing| TURNS.map(|turn| (facing, turn)))
+    }
+
+    #[test]
+    fn the_twelve_states_keep_their_names() {
+        for (facing, turn) in all() {
+            let stands = Orientation::of(facing, turn);
+            assert_eq!(stands.names(), Some((facing, turn)));
+        }
+        assert_eq!(Orientation::of("up", "0"), Orientation::default());
+        assert_eq!(Orientation::of("south", "9"), Orientation::default());
+    }
+
+    #[test]
+    fn the_guide_on_the_floor_is_not_turned() {
+        let floor = Orientation::default();
+        assert_eq!(floor.to_world([1, 2, 3]), [1, 2, 3]);
+        assert_eq!(floor.to_local([0.125, 0.25, 0.75]), [0.125, 0.25, 0.75]);
+    }
+
+    #[test]
+    fn a_wall_gives_its_facing() {
+        // `directionToOrientation`: YP_XN, XP_ZN and XP_YP.
+        assert_eq!(Orientation::placed_on(PX).names(), Some(("west", "0")));
+        assert_eq!(Orientation::placed_on(NX).names(), Some(("west", "0")));
+        assert_eq!(Orientation::placed_on(NZ).names(), Some(("north", "0")));
+        assert_eq!(Orientation::placed_on(NY).names(), Some(("up", "0")));
+        // Its own top looks north, its own south up.
+        let north = Orientation::placed_on(PZ);
+        assert_eq!(north.to_world([0, 1, 0]), NZ);
+        assert_eq!(north.to_world([0, 0, 1]), PY);
+    }
+
+    #[test]
+    fn four_turns_lead_back_and_the_two_ways_undo_each_other() {
+        for (facing, turn) in all() {
+            let start = Orientation::of(facing, turn);
+            let mut now = start;
+            for _ in 0..4 {
+                let next = now.turned(true).expect("a turn around the top");
+                assert_eq!(next.turned(false), Some(now));
+                assert_eq!(next.names().map(|(facing, _)| facing), Some(facing));
+                now = next;
+            }
+            assert_eq!(now, start);
+        }
+        // `POS_Y`: the new east is the old south.
+        let turned = Orientation::default().turned(true);
+        assert_eq!(turned.and_then(|o| o.names()), Some(("up", "2")));
+    }
+
+    #[test]
+    fn local_and_world_undo_each_other() {
+        for (facing, turn) in all() {
+            let stands = Orientation::of(facing, turn);
+            let corner = [0.125, 0.25, 0.5];
+            let [low, high] = stands.box_to_world([corner, [0.25, 0.375, 0.75]]);
+            assert!((0..3).all(|i| low[i] < high[i]));
+            let back = [stands.to_local(low), stands.to_local(high)];
+            assert_eq!(
+                (0..3)
+                    .map(|i| back[0][i].min(back[1][i]))
+                    .collect::<Vec<_>>(),
+                corner
+            );
+        }
+    }
+}

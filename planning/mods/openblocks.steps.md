@@ -187,3 +187,7 @@ The attribute's text exactly as in `planning/mods/openblocks.features.json`, wit
 - Water carries a dropped item off the test platform within a second: wall the cell in with stone before water flows.
 - The crafter puts remainders into the chest under it, beside the result: read them there, not in the crafter's slots.
 - `use_item` lets go of a held shift: two sneak uses in a row need mouse clicks.
+- `tp` takes a place only: a yaw and pitch in it are ignored and the camera looks straight ahead. Aim with a `look` step after it.
+- A photo comparison can pass on something else that moves (a falling leaf, a flame, smoke). Look at both pictures the first time a comparison passes, and choose a side from which only the tested thing moves.
+- A tooltip: put the item into `inventory.4` (`item replace entity @s inventory.4 with ...`), then in survival `{"key": "e"}`, `wait` 10 and a photo: the mouse rests in the middle of the screen, over that slot.
+- "The game did not start" with `render pipeline ... refused` in `latest.log`: one wrong shader anywhere in the mod stops the whole game, also for the other agent. Read the log's first "failed to load" line; it names the file.

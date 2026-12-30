@@ -2374,7 +2374,7 @@ Vanilla names: `planning/mods/openblocks.names.md`. Names not there are written 
 
 # OpenBlocks: group `guide` (part guide)
 
-Two blocks, one block entity each, one item class, one shape system, two renderers. `builder_guide` extends `guide`. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack); OpenModsLib 1.7.10-0.10.1 for `Orientation`, `RotationHelper`, the shape generators (`openmods.shapes`, `openmods.geometry.GeometryUtils`). Java paths are under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`. Registry in `OpenBlocks.java` 457-460: `guide` with `TileEntityGuide`, `builder_guide` with `TileEntityBuilderGuide` (texture name `guide`). Vanilla names: none used here.
+Two blocks, one block entity each, one item class, one shape system, two renderers. `builder_guide` extends `guide`. Source: OpenBlocks 1.7.10-1.6 (Agrarian Skies 2 pack); OpenModsLib 1.7.10-0.10.1 for `Orientation`, `RotationHelper`, the shape generators (`openmods.shapes`, `openmods.utils.render.GeometryUtils`). Java paths are under `assets/decompiled/OpenBlocks-1.7.10-1.6/openblocks/`. Registry in `OpenBlocks.java` 457-460: `guide` with `TileEntityGuide`, `builder_guide` with `TileEntityBuilderGuide` (texture name `guide`). Vanilla names: none used here.
 
 The features of this group are in `openblocks.parts/guide.features.json`. Items: both blocks use `ItemGuide` as their block item (`ItemOpenBlock`, the tooltip reads the stored values).
 
@@ -2468,7 +2468,7 @@ Texture coordinates in 1/16 units as (left, top, width, height); each side's box
 - Marker: a box 0.05 .. 0.95 on each axis (`renderBlocks.func_147782_a`) drawn with the six faces of the guide block using the marker texture `openblocks:guide`, light value 200 (full bright), at the cell (x + 0.5, y, z + 0.5) block offset -0.5, 0, -0.5 for each cell.
 - Colour: the block's colour times the marker texture (`uColor` from the colour bytes / 255).
 - Scale: the new shape at t, the previous at 1 - t (see Animation).
-- Blend: additive in the original (GL blend 770 / 1, lighting off). The port's world quads are alpha-blended (open question 4).
+- Blend: additive in the original (GL blend 770 / 1, lighting off). The port does the same with a render pipeline of its own (`PipelineBlend::Additive`), so a bright sky behind many markers goes to white, as in the original.
 - Drawn in the translucent pass only while `shouldRender` is true (see Redstone).
 
 ### BlockGuideRenderer (block model)
@@ -2505,7 +2505,7 @@ Cell counts and the symmetry (mirror in each axis) are the unit-test checks of t
 | Block entity tick (server) | `block_entity_tick`, `block_entity_ticks` (block_entity part) | builder_guide (placement; trigger not checked, open question 3) |
 | Client tick (animation) | `block_entity_client_tick`, `block_entity_client_ticks` (set true) | guide, builder_guide |
 | Display particles | `block_animate_tick` (client) | guide, builder_guide |
-| Draw the shape and the builder's cubes | `block_entity_submit` (with `BlockEntityDrawContext`) for the cubes; `render_level_stage` with `WorldDrawContext`, `quads` (alpha-blended, no additive: open question 4) for the shape | guide, builder_guide |
+| Draw the shape and the builder's cubes | `block_entity_submit` (with `BlockEntityDrawContext`) for the cubes; `render_level_stage` with `WorldDrawContext`, a render pipeline of the mod's own (additive) for the shape | guide, builder_guide |
 | Render distance 256 blocks | `block_entity_view_distance` (client) | guide, builder_guide |
 | Selection of a clicked button | `block_highlight` (client; the box drawn as the selection, the add-only form not checked) | guide, builder_guide |
 | Stored values on the dropped item and the tooltip | `custom_data`, `set_custom_data` (bridge); tooltip `tooltip` (item part) | guide, builder_guide |
@@ -2559,7 +2559,7 @@ Shared files that base owns (the data tickets do not edit them):
 1. Turn direction of the rotation buttons: the library's `Orientation.rotateAround` table (`openmods/geometry/Orientation.java`) decides which way each button turns the block. Not transcribed here; the code ticket for the controls reads it.
 2. Item stack size of `ItemGuide` (inherits `ItemOpenBlock`): not checked.
 3. When the builder's placement runs (every server tick while powered, or on a rising edge) and the orbit's axis mapping and centre: not checked in `TileEntityBuilderGuide` and `TileEntityBuilderGuideRenderer`; the tickets read them.
-4. Additive blend for the shape: the original blends additively (GL 770 / 1). The engine's world quads are alpha-blended (`quads`), and `make hook-find TEXT=additive` finds nothing. Port: alpha-blended with the colour; a horizon follow-up `horizon: additive blend for world quads` is needed for the exact look.
+4. Settled: additive blending exists (`PipelineBlend::Additive` in a `RenderPipeline`), and the shape uses it.
 5. The creative path's loaded-chunk check: not checked in the original; the port skips unloaded cells.
 6. The world power read for `active`: which host call (`level_direct_signal_to`, `level_has_neighbor_signal`, or the strongest signal) the original's world check maps to; not checked, the redstone ticket picks one and tests it.
 7. The colour pick when a stack gives several colours is random in the original; the port uses the game's random source at the same place.

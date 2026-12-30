@@ -204,6 +204,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::cursor::stopped();
         imaginary::targeting::server_stopped();
         gadgets::devnull::stopped();
+        guide::builder::server_stopped();
         world::acts::stopped();
         world::cannon::server_stopped();
         world::projectile_look::server_stopped();
@@ -217,6 +218,7 @@ impl mod_api::Hooks for OpenBlocks {
         if let HostSide::Server(host) = host {
             simple::later::level_tick(host, event.level);
             gadgets::devnull::level_tick(host, event.level);
+            guide::builder::level_tick(host, event.level);
             world::acts::level_tick(host, event.level);
             world::projectile_look::level_tick(host, event.level);
             xp::xp_orb_look::level_tick(host, event.level);
@@ -303,7 +305,30 @@ impl mod_api::Hooks for OpenBlocks {
     }
 
     fn block_highlight(&self, host: &dyn ClientHost, event: &mut BlockHighlightEvent) -> Flow {
+        if let Flow::Cancel = guide::controls::block_highlight(host) {
+            return Flow::Cancel;
+        }
         decor::sky::block_highlight(host, event)
+    }
+
+    fn block_animate_tick(&self, host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
+        guide::builder_orbit::block_animate_tick(host, event);
+    }
+
+    fn register_particle_providers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterParticleProvidersEvent<'_>,
+    ) {
+        guide::builder_orbit::register_particle_providers(event);
+    }
+
+    fn register_particle_groups(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterParticleGroupsEvent<'_>,
+    ) {
+        guide::builder_orbit::register_particle_groups(event);
     }
 
     fn use_item_on_block(&self, host: HostSide, event: &mut UseItemOnBlockEvent<'_>) -> Flow {
@@ -312,6 +337,7 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
         decor::flag::right_click_item(&host, event);
+        guide::controls::right_click_item(&host, event);
         Flow::Continue
     }
 
@@ -402,6 +428,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::info_book_screen::close(host);
         gadgets::info_book_screen::client_tick_post(host);
         gadgets::sound_events::client_tick_post(host);
+        guide::shape_draw::client_tick_post();
     }
 
     fn screen_opening(
@@ -456,11 +483,13 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         gadgets::sound_events::register_render_pipelines(event);
         decor::sky_draw::register_render_pipelines(event);
+        guide::shape_draw::register_render_pipelines(event);
     }
 
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {
         gadgets::sound_events::resources_loaded(host);
         decor::sky_draw::resources_loaded(host);
+        guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
 
@@ -471,6 +500,7 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         gadgets::sound_events::resources_loaded(host);
         decor::sky_draw::resources_loaded(host);
+        guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
 
@@ -482,6 +512,8 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::sound_events::render_level_stage(host, event);
         decor::sky_draw::render_level_stage(event);
         world::cannon_render::render_level_stage(event);
+        guide::controls::draw_outline(host, event);
+        guide::shape_draw::render_level_stage(event);
     }
 
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
@@ -502,6 +534,7 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         gadgets::pedometer_tracker::player_replaced();
         gadgets::sound_events::left_the_world();
+        guide::shape_draw::left_the_world();
         imaginary::draw::left_the_world();
         paint::canvas_draw::left_the_world();
     }
