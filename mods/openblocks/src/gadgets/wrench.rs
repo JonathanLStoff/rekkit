@@ -99,7 +99,11 @@ pub fn turn(block: &str, face: Direction, state: impl Fn(&str) -> Option<String>
         return Some(Turn::Set("axis", axis)).map(|turn| {
             let same =
                 matches!(turn, Turn::Set(key, value) if state(key).as_deref() == Some(value));
-            if same { Turn::Nothing } else { turn }
+            if same {
+                Turn::Nothing
+            } else {
+                turn
+            }
         });
     }
     let whole = !matches!(state("type").as_deref(), Some("left" | "right"));

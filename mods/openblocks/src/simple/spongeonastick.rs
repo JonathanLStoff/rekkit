@@ -1,6 +1,6 @@
 //! The sponge on a stick (`ItemSpongeOnAStick`): what soaking does to it.
 
-use super::sponge::{Liquid, soak_until};
+use super::sponge::{soak_until, Liquid};
 
 /// How long lava burns who holds the stick, in ticks.
 pub const BURNS: i32 = 6 * 20;

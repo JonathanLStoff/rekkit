@@ -180,3 +180,7 @@ The attribute's text exactly as in `planning/mods/openblocks.features.json`, wit
 - Several beads in one prompt: one after the other, each with its brief, file, check and report before the next one starts. Short of budget: report the bead you are on as `partial` with what is missing, and the ones not begun as `partial`, "not started".
 - Never commit, never use the issue tracker, never edit `horizon/` or `scripts/`.
 - `expect_slot`, `expect_container` and `expect_item` compare the whole id: always `openblocks:<name>` or `minecraft:<name>`, never the short name (seen in the first game run).
+- A count of item entities within a large radius (over about 14) also finds what earlier scenarios left on their plots: `kill @e[type=item]` and `wait 5` first.
+- `Item`, `PickupDelay` and `Age` of a mod's own entity stand under `horizon:attachments` in its data, not at the top.
+- Two scenarios must not share a name, not even in two contracts: the runner counts them as one.
+- A cooldown of 10 ticks is over before the next step looks: set a longer one by data, or freeze the game and `tick step`.

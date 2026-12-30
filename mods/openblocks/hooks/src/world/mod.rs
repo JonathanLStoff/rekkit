@@ -9,3 +9,4 @@ pub mod cannon_render;
 pub mod item_dropper;
 pub mod item_dropper_screen;
 pub mod projectile;
+pub mod projectile_look;

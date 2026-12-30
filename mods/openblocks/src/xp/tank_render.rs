@@ -224,11 +224,9 @@ mod tests {
         let faces = fluid(&tank(XP, 8000), [3, 4, 5], nothing, 12.5);
         assert_eq!(faces.len(), 4 + 4 + 1);
         let heights = faces.iter().flat_map(|f| f.0).map(|p| p[1]);
-        assert!(
-            heights
-                .clone()
-                .all(|y| y == 0.0 || (y - 0.5).abs() <= 0.011)
-        );
+        assert!(heights
+            .clone()
+            .all(|y| y == 0.0 || (y - 0.5).abs() <= 0.011));
         assert!(faces[4..8].iter().all(|top| up(top) > 0.0));
         assert!(up(&faces[8]) < 0.0);
     }

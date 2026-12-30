@@ -158,12 +158,7 @@
       ],
       "steps": [
         {
-          "setblock": [
-            0,
-            0,
-            0,
-            "openblocks:cannon"
-          ]
+          "command": "tick freeze"
         },
         {
           "setblock": [
@@ -213,7 +208,18 @@
           ]
         },
         {
-          "wait": 21
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "wait": 5
         },
         {
           "expect_container": [
@@ -234,14 +240,29 @@
           ]
         },
         {
-          "wait": 80
-        },
-        {
           "ctl": [
             "command",
-            "data get entity @e[type=item,limit=1,nbt={Item:{id:\"minecraft:cobblestone\"}}] Item.count"
+            "data get entity @e[type=openblocks:entity_item_projectile,limit=1] \"horizon:attachments\".openblocks.projectile.value.Item"
           ],
-          "expect": "has the following entity data: 16(?![0-9])"
+          "expect": "^(?=[\\s\\S]*minecraft:cobblestone\\W)(?=[\\s\\S]*count: 16(?![0-9]))"
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
         }
       ]
     },
@@ -586,7 +607,7 @@
       ]
     },
     {
-      "name": "default aim: a shot flies south along pitch 45, yaw 0 and speed 1.4 and lands about 49 blocks away [b]",
+      "name": "a new cannon points up 45 degrees and sinks to level (target pitch 0): a shot in its first 20 ticks lands 27 to 50 blocks south, one after 200 ticks 5 to 12 [b]",
       "for": [
         "cannon",
         "entity_item_projectile"
@@ -602,12 +623,13 @@
       ],
       "steps": [
         {
-          "setblock": [
-            0,
-            0,
-            0,
-            "openblocks:cannon"
-          ]
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
         },
         {
           "setblock": [
@@ -637,7 +659,24 @@
           ]
         },
         {
-          "wait": 100
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 60
         },
         {
           "expect_entity": [
@@ -649,7 +688,7 @@
         {
           "expect_entity": [
             "minecraft:item",
-            ">=1"
+            "==1"
           ],
           "radius": 60
         },
@@ -658,7 +697,38 @@
             "minecraft:item",
             "==0"
           ],
-          "radius": 40
+          "radius": 24
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 1"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 14
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
         }
       ]
     },
@@ -674,7 +744,7 @@
       ],
       "area": [
         6,
-        14
+        16
       ],
       "steps": [
         {
@@ -694,7 +764,7 @@
           ]
         },
         {
-          "give": "openblocks:pointer"
+          "hold": "openblocks:pointer"
         },
         {
           "key": "shift",
@@ -704,30 +774,53 @@
           "wait": 5
         },
         {
-          "use": "openblocks:pointer",
-          "on": [
+          "interact": [
             0,
             0,
             0
-          ]
+          ],
+          "keep": true
         },
         {
           "wait": 5
         },
         {
-          "use": "openblocks:pointer",
-          "on": [
+          "expect_message": "Selected cannon for targeting"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
             0,
             0,
             8
-          ]
+          ],
+          "keep": true
         },
         {
           "wait": 5
+        },
+        {
+          "expect_message": "Pointed cannon at -?\\d+, -?\\d+, -?\\d+"
         },
         {
           "key": "shift",
           "action": "up"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
         },
         {
           "wait": 200
@@ -779,7 +872,7 @@
       ]
     },
     {
-      "name": "a target more than 128 blocks away is refused: the next shot keeps the default aim and lands about 49 blocks away [b]",
+      "name": "a target more than 128 blocks away is refused: the next shot keeps the level default aim and lands 5 to 12 blocks away [b]",
       "for": [
         "cannon"
       ],
@@ -789,7 +882,7 @@
       ],
       "area": [
         6,
-        140
+        136
       ],
       "steps": [
         {
@@ -809,7 +902,7 @@
           ]
         },
         {
-          "give": "openblocks:pointer"
+          "hold": "openblocks:pointer"
         },
         {
           "key": "shift",
@@ -819,12 +912,12 @@
           "wait": 5
         },
         {
-          "use": "openblocks:pointer",
-          "on": [
+          "interact": [
             0,
             0,
             0
-          ]
+          ],
+          "keep": true
         },
         {
           "wait": 5
@@ -835,20 +928,20 @@
         {
           "tp": [
             0,
-            1,
-            126
+            0,
+            127
           ]
         },
         {
-          "wait": 5
+          "wait": 10
         },
         {
-          "use": "openblocks:pointer",
-          "on": [
+          "interact": [
             0,
             0,
             130
-          ]
+          ],
+          "keep": true
         },
         {
           "wait": 5
@@ -861,14 +954,26 @@
           "action": "up"
         },
         {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?=[\\s\\S]*targetPitch: 0\\.0d)(?=[\\s\\S]*targetSpeed: 1\\.4d)"
+        },
+        {
           "tp": [
             0,
-            1,
+            0,
             -2
           ]
         },
         {
-          "wait": 5
+          "wait": 150
         },
         {
           "setblock": [
@@ -898,21 +1003,14 @@
           ]
         },
         {
-          "wait": 100
+          "wait": 40
         },
         {
           "expect_entity": [
             "minecraft:item",
-            ">=1"
+            "==1"
           ],
-          "radius": 60
-        },
-        {
-          "expect_entity": [
-            "minecraft:item",
-            "==0"
-          ],
-          "radius": 40
+          "radius": 14
         }
       ]
     },

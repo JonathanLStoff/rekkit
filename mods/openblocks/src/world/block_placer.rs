@@ -1,6 +1,6 @@
 //! The block placer (`TileEntityBlockPlacer`): who uses its item, and on what.
 
-use super::six_ways::{Direction, beside};
+use super::six_ways::{beside, Direction};
 
 /// How far beyond the target the player stands who uses the item.
 const AWAY: i32 = 2;

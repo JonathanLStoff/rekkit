@@ -16,8 +16,6 @@ static POINTABLES: RwLock<Pointables<TakesPointer>> = RwLock::new(Pointables::ne
 
 /// Says that `block` (a full id) takes a pointer: the original's `IPointable` on its tile entity.
 /// A group calls it from its own `register`, with an `impl Pointable<Game<'_>>`.
-// The cannon is the only caller and comes with the world group.
-#[allow(dead_code)]
 pub fn takes_pointer(block: &str, takes: impl for<'a> Pointable<Game<'a>> + Send + Sync + 'static) {
     match POINTABLES.write() {
         Ok(mut blocks) => blocks.add(block, Arc::new(takes)),

@@ -200,6 +200,8 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::cursor::stopped();
         gadgets::devnull::stopped();
         world::acts::stopped();
+        world::cannon::server_stopped();
+        world::projectile_look::server_stopped();
         xp::xp_orb_look::server_stopped();
         xp::tank::server_stopped();
         xp::xpdrain::server_stopped();
@@ -210,6 +212,7 @@ impl mod_api::Hooks for OpenBlocks {
             simple::later::level_tick(host, event.level);
             gadgets::devnull::level_tick(host, event.level);
             world::acts::level_tick(host, event.level);
+            world::projectile_look::level_tick(host, event.level);
             xp::xp_orb_look::level_tick(host, event.level);
             xp::tank::level_tick(host, event.level);
         }
@@ -342,6 +345,8 @@ impl mod_api::Hooks for OpenBlocks {
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
         gadgets::brick_key::client_tick_post(host);
         gadgets::cursor::client_tick_post(host);
+        gadgets::info_book_screen::close(host);
+        gadgets::info_book_screen::client_tick_post(host);
         gadgets::sound_events::client_tick_post(host);
     }
 
@@ -359,7 +364,23 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut ScreenKeyPressedPreEvent<'_>,
     ) -> Flow {
         gadgets::brick_key::screen_key_pressed_pre(host, event);
-        Flow::Continue
+        gadgets::info_book_screen::screen_key_pressed_pre(host, event)
+    }
+
+    fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        gadgets::info_book_screen::screen_render_post(host, event);
+    }
+
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
+        gadgets::info_book_screen::screen_mouse_button_pressed_pre(host, event)
+    }
+
+    fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
+        gadgets::info_book_join::player_logged_in(host, event.player);
     }
 
     fn block_interaction_range(
@@ -405,6 +426,7 @@ impl mod_api::Hooks for OpenBlocks {
     fn render_level_stage(&self, host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
         gadgets::sound_events::render_level_stage(host, event);
         decor::sky_draw::render_level_stage(event);
+        world::cannon_render::render_level_stage(event);
     }
 
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
@@ -437,10 +459,10 @@ impl mod_api::Hooks for OpenBlocks {
     fn item_model_update(&self, host: &dyn ClientHost, event: &mut ItemModelUpdateEvent<'_>) {
         gadgets::pedometer::item_model_update(host, event);
         decor::trophy_draw::item_model_update(event);
+    }
 
     fn standalone_models(&self, _: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
         decor::trophy_draw::standalone_models(event);
-    }
     }
 
     fn register_configs(&self, _: HostSide, event: &mut RegisterConfigsEvent<'_>) {

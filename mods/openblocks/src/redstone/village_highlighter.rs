@@ -30,7 +30,11 @@ pub fn unpack(packed: &[i32]) -> Vec<[i32; 3]> {
 
 /// What it gives its neighbours, weak and strong alike.
 pub fn signal(in_village: bool) -> u8 {
-    if in_village { 15 } else { 0 }
+    if in_village {
+        15
+    } else {
+        0
+    }
 }
 
 #[cfg(test)]

@@ -69,7 +69,11 @@ pub fn floor(pos: [i32; 3]) -> Box3 {
 /// The points a player with `points` in their `level` offers in a tick.
 pub fn offered(level: u32, points: u32) -> u32 {
     // Every level is worth more than one tick takes.
-    if level > 0 { MOST } else { points.min(MOST) }
+    if level > 0 {
+        MOST
+    } else {
+        points.min(MOST)
+    }
 }
 
 /// The points today's game asks for to pass `level`.
