@@ -31,6 +31,8 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+import strip_code_comments
+
 ROOT = Path(__file__).resolve().parents[1]
 
 MIT_TEMPLATE = """MIT License
@@ -383,6 +385,22 @@ def render_contributors_md(
     return "\n".join(lines)
 
 
+PORT_PHRASE_RE = re.compile(
+    r"(?im)^[ \t]*(?:Rust|Rekkit)?\s*port\s+(?:of|for)\b.*$"
+)
+
+
+def sanitize_mod_description(desc: str, name: str, summary: str, license_id: str) -> str:
+    """Remove 'Rust port of <mod>' boilerplate from standalone READMEs/descriptions (except MMPL/upstream-required licenses)."""
+    if license_id.upper().startswith("MMPL"):
+        return desc.strip()
+    lines = [ln for ln in desc.splitlines() if not PORT_PHRASE_RE.match(ln)]
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    if not cleaned or cleaned == f"# {name}":
+        return f"# {name}\n\n{summary}".strip()
+    return cleaned
+
+
 def render_standalone_readme(
     mod_id: str,
     meta: dict,
@@ -394,8 +412,8 @@ def render_standalone_readme(
 ) -> str:
     name = str(meta.get("name") or mod_id)
     summary = str(meta.get("summary") or "").strip()
-    desc = str(meta.get("description") or "").strip()
     lic = str(meta.get("license") or "MIT")
+    desc = sanitize_mod_description(str(meta.get("description") or "").strip(), name, summary, lic)
     body = desc if desc else f"# {name}\n\n{summary}"
     if not body.lstrip().startswith("#"):
         body = f"# {name}\n\n{body}"
@@ -424,7 +442,7 @@ def render_standalone_readme(
         + shot_block
         + "\n## Installing\n\n"
         + f"Install `{mod_id}` from the **Horizon Launcher** Mods browser or download the latest `.hmod` release from "
-        + f"[`{rekkit_slug}` releases](https://github.com/{rekkit_slug}/releases/tag/{mod_id}) and place it in `horizon-native-mods/`.\n\n"
+        + f"[Releases]({repo_url}/releases/latest) and place it in `horizon-native-mods/`.\n\n"
         + "## Building from Source\n\n"
         + f"This repository is mounted as a submodule at `mods/{mod_id}` inside [`{rekkit_slug}`](https://github.com/{rekkit_slug}) "
         + "(which provides the shared `rekkit_core`, `rekkit_hooks`, and `horizon` workspace crates):\n\n"
@@ -440,19 +458,59 @@ def render_standalone_readme(
     )
 
 
+MOD_ONLY_FILES = {
+    "Cargo.toml",
+    "Cargo.lock",
+    "LICENSE",
+    "LICENSE.txt",
+    "horizon-registry.toml",
+    "rekkit-release.json",
+}
+MOD_ONLY_DIRS = {"src", "content", "screenshots"}
+
+
 def copy_mod_tree(mod_dir: Path, dest: Path) -> None:
-    """Copy mod files cleanly, skipping build caches and nested .git dirs."""
+    """Copy ONLY files strictly required for the standalone mod (no tickets, planning, generators, tests, or internal metadata)."""
     skip_dirs = {"target", ".git", "__pycache__", ".mypy_cache"}
-    for root_str, dirs, files in os.walk(mod_dir):
-        dirs[:] = [d for d in dirs if d not in skip_dirs]
-        rel_root = Path(root_str).relative_to(mod_dir)
-        for fname in files:
-            if fname.endswith((".tmp", ".bak")):
-                continue
-            src = Path(root_str) / fname
-            out = dest / rel_root / fname
-            out.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, out)
+
+    for fname in MOD_ONLY_FILES:
+        src = mod_dir / fname
+        if src.is_file():
+            shutil.copy2(src, dest / fname)
+
+    for dname in MOD_ONLY_DIRS:
+        src_dir = mod_dir / dname
+        if not src_dir.is_dir():
+            continue
+        for root_str, dirs, files in os.walk(src_dir):
+            dirs[:] = [d for d in dirs if d not in skip_dirs]
+            rel_root = Path(root_str).relative_to(mod_dir)
+            for fname in files:
+                if fname.endswith((".tmp", ".bak")):
+                    continue
+                out = dest / rel_root / fname
+                out.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(Path(root_str) / fname, out)
+
+    hooks_dir = mod_dir / "hooks"
+    if hooks_dir.is_dir():
+        if (hooks_dir / "Cargo.toml").is_file():
+            (dest / "hooks").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(hooks_dir / "Cargo.toml", dest / "hooks" / "Cargo.toml")
+        hooks_src = hooks_dir / "src"
+        if hooks_src.is_dir():
+            for root_str, dirs, files in os.walk(hooks_src):
+                dirs[:] = [d for d in dirs if d not in skip_dirs]
+                rel_root = Path(root_str).relative_to(mod_dir)
+                for fname in files:
+                    if fname.endswith((".tmp", ".bak")):
+                        continue
+                    out = dest / rel_root / fname
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(Path(root_str) / fname, out)
+
+    # Hard rule: zero comments in mod Rust code or Cargo.toml
+    strip_code_comments.strip_tree(dest)
 
 
 def graduate_one(
@@ -554,6 +612,17 @@ def graduate_one(
         set_toml_package_fields(work / "hooks" / "Cargo.toml", authors_list, repo_url=repo_url)
         set_toml_top_authors(work / "content" / "horizon-mod.toml", authors_list)
         set_toml_top_authors(work / "horizon-registry.toml", authors_list)
+        reg_p = work / "horizon-registry.toml"
+        if reg_p.is_file() and not lic.upper().startswith("MMPL"):
+            reg_txt = reg_p.read_text(encoding="utf-8")
+            new_reg = re.sub(
+                r'(?im)^[ \t]*(?:Rust|Rekkit)?\s*port\s+(?:of|for)\b.*\r?\n?',
+                f"{summary}\n" if summary else "",
+                reg_txt,
+            )
+            if new_reg != reg_txt:
+                reg_p.write_text(new_reg, encoding="utf-8", newline="\n")
+        strip_code_comments.strip_tree(work)
 
         # Ensure top-level LICENSE exists (Horizon MOD-POLICY checks repo license)
         if (work / "LICENSE.txt").is_file() and not (work / "LICENSE").is_file():
@@ -628,6 +697,15 @@ def graduate_one(
                 run(["git", "update-index", "--cacheinfo", f"160000,{child_sha},mods/{mod_id}"], cwd=rwork, env=env)
                 sub_commit_msg = f"chore(submodules): sync {mod_id} to {child_sha[:12]} with contributor credits"
             else:
+                # Preserve internal Rekkit-only metadata in planning/mod-meta/<id>/ before converting to submodule
+                meta_dir = rwork / "planning" / "mod-meta" / mod_id
+                preserved_meta = False
+                for meta_name in ("asset-map.json", "build-proof.txt"):
+                    src_meta = rwork / "mods" / mod_id / meta_name
+                    if src_meta.is_file():
+                        meta_dir.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(src_meta, meta_dir / meta_name)
+                        preserved_meta = True
                 # Remove tracked directory and re-add as submodule pointing at child repo
                 run(["git", "rm", "-rf", f"mods/{mod_id}"], cwd=rwork, env=env)
                 sub_dir = rwork / "mods" / mod_id
@@ -637,6 +715,8 @@ def graduate_one(
                 if child_sha:
                     run(["git", "-C", str(sub_dir), "checkout", child_sha], cwd=rwork, env=env)
                     run(["git", "add", ".gitmodules", f"mods/{mod_id}"], cwd=rwork, env=env)
+                if preserved_meta:
+                    run(["git", "add", f"planning/mod-meta/{mod_id}"], cwd=rwork, env=env)
                 sub_commit_msg = f"chore(submodules): graduate {mod_id} to {repo_slug} submodule"
             if trailers:
                 sub_commit_msg += "\n\n" + "\n".join(trailers)

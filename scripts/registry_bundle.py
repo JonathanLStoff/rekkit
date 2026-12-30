@@ -971,7 +971,7 @@ def bundle_mod(
                     tags = clean_tags(parsed["tags"])
 
     if len(description) < DESC_MIN_LEN:
-        description = f"# {name}\n\n{summary}\n\nPort of {name} for the Horizon engine (Minecraft {mc_version})."
+        description = f"# {name}\n\n{summary}\n\nNative Rust mod for the Horizon engine (Minecraft {mc_version})."
     description = description[:DESC_MAX_LEN]
 
     out_dir = OUT_ROOT / mid

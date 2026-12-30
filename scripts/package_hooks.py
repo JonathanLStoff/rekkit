@@ -19,6 +19,7 @@ import urllib.request
 from pathlib import Path
 
 import checkout
+import strip_code_comments
 
 REPO = Path(__file__).resolve().parent.parent
 ID = sys.argv[1] if __name__ == "__main__" else ""  # imported (e2e_harness.py): only the helpers are used
@@ -187,7 +188,8 @@ def copy_code(source: Path, dest: Path) -> None:
     for path in source.rglob("*.rs"):
         target = dest / path.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(inline_bytes(path, path.read_text(encoding="utf-8")), encoding="utf-8")
+        code = inline_bytes(path, path.read_text(encoding="utf-8"))
+        target.write_text(strip_code_comments.strip_rust_comments(code), encoding="utf-8")
 
 
 def code_folders(mod_id: str) -> dict[str, Path]:
@@ -210,7 +212,10 @@ def local_crate(name: str, source: Path, dependencies: str) -> None:
         head = head.replace(f'name = "{name}"', f'name = "{name}_{ID}"', 1)
     dest = OUT / "src" / name
     copy_code(source / "src", dest / "src")
-    (dest / "Cargo.toml").write_text(f"{head}[dependencies]\n{dependencies}", encoding="utf-8")
+    (dest / "Cargo.toml").write_text(
+        strip_code_comments.strip_toml_comments(f"{head}[dependencies]\n{dependencies}"),
+        encoding="utf-8",
+    )
 
 
 def main() -> None:

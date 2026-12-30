@@ -55,8 +55,10 @@ def version_key(version: str) -> tuple | None:
 
 def original_assets(mod_dir: Path) -> list[str]:
     """PNG/OGG/WAV files under content/assets/ that are still copied originals or unaccounted for."""
+    meta_map = ROOT / "planning" / "mod-meta" / mod_dir.name / "asset-map.json"
+    map_path = meta_map if meta_map.is_file() else (mod_dir / "asset-map.json")
     try:
-        amap = json.loads((mod_dir / "asset-map.json").read_text(encoding="utf-8"))
+        amap = json.loads(map_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         amap = {}
     own = {

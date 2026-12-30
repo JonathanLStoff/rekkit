@@ -445,7 +445,8 @@ def main() -> int:
         "No file I/O, no network access, no subprocesses, and no `unsafe` code.",
     )
 
-    proof_path = mod_dir / "build-proof.txt"
+    meta_proof = ROOT / "planning" / "mod-meta" / mod_id / "build-proof.txt"
+    proof_path = meta_proof if meta_proof.is_file() else (mod_dir / "build-proof.txt")
     proof_section = ""
     if proof_path.is_file():
         proof_txt = proof_path.read_text(encoding="utf-8").strip()
