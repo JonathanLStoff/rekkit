@@ -141,8 +141,8 @@ impl FeatureType for Vein {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ::serde_json::Value;
     use rekkit_core::util::XorShift64;
-    use serde_json::Value;
 
     struct Dice(XorShift64);
 
@@ -171,7 +171,7 @@ mod tests {
     }
 
     fn json(text: &str) -> Value {
-        serde_json::from_str(text).unwrap()
+        ::serde_json::from_str(text).unwrap()
     }
 
     #[test]

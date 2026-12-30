@@ -228,10 +228,10 @@ fn wizard_near(host: &dyn ServerHost, level: LevelRef, at: [f64; 3]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::Value;
+    use ::serde_json::Value;
 
     fn json(text: &str) -> Value {
-        serde_json::from_str(text).unwrap()
+        ::serde_json::from_str(text).unwrap()
     }
 
     macro_rules! worldgen {
@@ -255,10 +255,10 @@ mod tests {
     fn the_tower_joins_the_houses_of_every_village_at_weight_1() {
         let villages = ["plains", "savanna", "snowy", "taiga"];
         let houses = villages.map(|kind| format!("minecraft:village/{kind}/houses"));
-        assert_eq!(pool()["horizon:add_to"], serde_json::json!(houses));
+        assert_eq!(pool()["horizon:add_to"], ::serde_json::json!(houses));
         assert_eq!(
             desert_pool()["horizon:add_to"],
-            serde_json::json!(["minecraft:village/desert/houses"])
+            ::serde_json::json!(["minecraft:village/desert/houses"])
         );
         for pool in [pool(), desert_pool()] {
             let elements = pool["elements"].as_array().unwrap();
@@ -279,7 +279,7 @@ mod tests {
 
         let swap = processors.pop().unwrap();
         assert_eq!(swap["processor_type"], "lithostitched:block_swap");
-        let expected = serde_json::json!({
+        let expected = ::serde_json::json!({
             (COBBLESTONE.block): SANDSTONE.block,
             (COBBLESTONE.stairs): SANDSTONE.stairs,
             "minecraft:oak_planks": "minecraft:cut_sandstone",
@@ -314,7 +314,7 @@ mod tests {
         let table = json(include_str!(
             "../../../../content/data/thaumrust_3/loot_table/chests/wizard_tower.json"
         ));
-        let expected = serde_json::json!({"type": "minecraft:uniform", "min": 4, "max": 8});
+        let expected = ::serde_json::json!({"type": "minecraft:uniform", "min": 4, "max": 8});
         assert_eq!(table["pools"][0]["rolls"], expected);
     }
 
@@ -342,7 +342,7 @@ mod tests {
             "../../../../content/data/thaumrust_3/worldgen/placed_feature/wizard_tower_site.json"
         ));
         assert_eq!(placed["feature"], "thaumrust_3:wizard_tower_site");
-        assert_eq!(placed["placement"], serde_json::json!([]));
+        assert_eq!(placed["placement"], ::serde_json::json!([]));
     }
 
     #[test]

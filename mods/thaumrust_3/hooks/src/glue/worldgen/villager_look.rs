@@ -4,7 +4,7 @@ pub fn register(_r: &mut dyn Registrar) {}
 
 #[cfg(test)]
 mod tests {
-    use serde_json::Value;
+    use ::serde_json::Value;
 
     macro_rules! content {
         ($path:literal) => {
@@ -36,7 +36,7 @@ mod tests {
 
     #[test]
     fn the_skin_hides_the_biome_head_and_hat() {
-        let meta: Value = serde_json::from_slice(SKIN_META).unwrap();
+        let meta: Value = ::serde_json::from_slice(SKIN_META).unwrap();
         assert_eq!(meta["villager"]["hat"], "full");
     }
 }

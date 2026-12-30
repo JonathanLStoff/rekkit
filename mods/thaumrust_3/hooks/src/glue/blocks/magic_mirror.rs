@@ -80,12 +80,12 @@ static BROKEN: Saved<Option<Place>> = AttachmentType {
     default: Vec::new,
     codec: Some(AttachmentCodec {
         encode: |broken| {
-            let bytes = serde_json::to_vec(broken).map_err(|_| AttachmentError::Decode)?;
+            let bytes = ::serde_json::to_vec(broken).map_err(|_| AttachmentError::Decode)?;
             Ok([("broken".into(), Tag::ByteArray(bytes))].into())
         },
         decode: |saved| match saved.get(&"broken".into()) {
             Some(Tag::ByteArray(bytes)) => {
-                serde_json::from_slice(bytes).map_err(|_| AttachmentError::Decode)
+                ::serde_json::from_slice(bytes).map_err(|_| AttachmentError::Decode)
             }
             _ => Err(AttachmentError::Decode),
         },

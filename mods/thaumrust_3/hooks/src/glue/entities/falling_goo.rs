@@ -492,7 +492,7 @@ mod tests {
         let model = include_str!(
             "../../../../content/assets/thaumrust_3/models/block/falling_flux_goo.json"
         );
-        let model: serde_json::Value = serde_json::from_str(model).unwrap();
+        let model: ::serde_json::Value = ::serde_json::from_str(model).unwrap();
         let goo = &model["textures"]["goo"];
         assert_eq!(goo["sprite"], "thaumrust_3:block/falling_flux_goo");
         assert_eq!(goo["force_translucent"], true);

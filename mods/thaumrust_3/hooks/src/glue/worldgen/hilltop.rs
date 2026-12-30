@@ -298,12 +298,12 @@ impl FeatureType for Stones {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::Value;
+    use ::serde_json::Value;
 
     const CENTRE: [i32; 3] = [100, 90, -20];
 
     fn json(text: &str) -> Value {
-        serde_json::from_str(text).unwrap()
+        ::serde_json::from_str(text).unwrap()
     }
 
     fn flat([_, y, _]: [i32; 3]) -> Here {

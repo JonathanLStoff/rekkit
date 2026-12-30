@@ -324,7 +324,7 @@ mod tests {
 
     #[test]
     fn the_feature_is_ours() {
-        let feature: serde_json::Value = serde_json::from_str(include_str!(
+        let feature: ::serde_json::Value = ::serde_json::from_str(include_str!(
             "../../../../content/data/thaumrust_3/worldgen/feature/burial_mound.json"
         ))
         .unwrap();

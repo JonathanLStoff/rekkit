@@ -125,13 +125,13 @@ fn encode(sent: &[Sent]) -> Vec<u8> {
         errand: errand.clone(),
         stack: errand.stack().and_then(component_text::write),
     });
-    serde_json::json!(lines.collect::<Vec<_>>())
+    ::serde_json::json!(lines.collect::<Vec<_>>())
         .to_string()
         .into_bytes()
 }
 
 fn decode(bytes: &[u8]) -> Option<Vec<Sent>> {
-    let lines: Vec<Line> = serde_json::from_slice(bytes).ok()?;
+    let lines: Vec<Line> = ::serde_json::from_slice(bytes).ok()?;
     let sent = lines.into_iter().map(|line| {
         let stack = match &line.stack {
             Some(text) => Some(component_text::read(text)?),

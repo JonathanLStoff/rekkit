@@ -779,11 +779,11 @@ mod tests {
         assert_eq!(drawn_size(None), CALM);
     }
 
-    fn entity_type() -> serde_json::Value {
+    fn entity_type() -> ::serde_json::Value {
         let file = include_str!(
             "../../../../../content/data/thaumrust_3/horizon/entity_type/giant_angry_zombie.json"
         );
-        serde_json::from_str(file).unwrap()
+        ::serde_json::from_str(file).unwrap()
     }
 
     #[test]

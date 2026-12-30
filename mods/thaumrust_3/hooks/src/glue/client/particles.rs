@@ -160,7 +160,7 @@ pub mod tests {
         for (id, _) in TYPES {
             let name = id.strip_prefix("thaumrust_3:").unwrap();
             let json = std::fs::read(content.join(format!("particles/{name}.json"))).unwrap();
-            let json: serde_json::Value = serde_json::from_slice(&json).unwrap();
+            let json: ::serde_json::Value = ::serde_json::from_slice(&json).unwrap();
             for sprite in json["textures"].as_array().unwrap() {
                 let sprite = sprite.as_str().unwrap();
 

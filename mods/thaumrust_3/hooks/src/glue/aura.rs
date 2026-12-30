@@ -256,7 +256,7 @@ static AURA: AttachmentType<Shared> = AttachmentType {
 };
 
 fn save(nodes: &AuraNodes) -> Result<Compound, AttachmentError> {
-    let bytes = serde_json::to_vec(nodes).map_err(|error| {
+    let bytes = ::serde_json::to_vec(nodes).map_err(|error| {
         log::error!("the aura nodes were not saved: {error}");
         AttachmentError::Decode
     })?;
@@ -267,7 +267,7 @@ fn load(saved: &Compound) -> Result<AuraNodes, AttachmentError> {
     let Some(Tag::ByteArray(bytes)) = saved.get(&NODES.into()) else {
         return Err(AttachmentError::Decode);
     };
-    serde_json::from_slice(bytes).map_err(|error| {
+    ::serde_json::from_slice(bytes).map_err(|error| {
         log::error!("the aura nodes were not read: {error}");
         AttachmentError::Decode
     })

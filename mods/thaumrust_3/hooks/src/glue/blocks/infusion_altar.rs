@@ -457,8 +457,8 @@ mod tests {
     fn the_menu_file_has_these_slots() {
         let file =
             include_str!("../../../../content/data/thaumrust_3/horizon/menu/infusion_altar.json");
-        let file: serde_json::Value = serde_json::from_str(file).unwrap();
+        let file: ::serde_json::Value = ::serde_json::from_str(file).unwrap();
         assert_eq!(file["slots"], SLOTS);
-        assert_eq!(file["results"], serde_json::json!([OUTPUT]));
+        assert_eq!(file["results"], ::serde_json::json!([OUTPUT]));
     }
 }

@@ -241,11 +241,11 @@ impl FeatureType for Greatwood {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::Value;
+    use ::serde_json::Value;
     use tc::worldgen::biomes::trees_generate;
 
     fn json(text: &str) -> Value {
-        serde_json::from_str(text).unwrap()
+        ::serde_json::from_str(text).unwrap()
     }
 
     #[test]

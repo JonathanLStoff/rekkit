@@ -23,7 +23,7 @@ static RESEARCH: OwnerAttachmentType<Arc<Known>> = OwnerAttachmentType::new(
 .copy_on_death();
 
 fn save(known: &Known) -> Result<Compound, AttachmentError> {
-    let bytes = serde_json::to_vec(known).map_err(|error| {
+    let bytes = ::serde_json::to_vec(known).map_err(|error| {
         log::error!("finished research was not saved: {error}");
         AttachmentError::Decode
     })?;
@@ -34,7 +34,7 @@ fn load(saved: &Compound) -> Result<Known, AttachmentError> {
     let Some(Tag::ByteArray(bytes)) = saved.get(&KEYS.into()) else {
         return Err(AttachmentError::Decode);
     };
-    serde_json::from_slice(bytes).map_err(|error| {
+    ::serde_json::from_slice(bytes).map_err(|error| {
         log::error!("finished research was not read: {error}");
         AttachmentError::Decode
     })

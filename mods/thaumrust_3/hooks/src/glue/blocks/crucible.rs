@@ -266,12 +266,12 @@ static SPILLS: Saved<AspectList> = AttachmentType {
     default: Vec::new,
     codec: Some(AttachmentCodec {
         encode: |spills| {
-            let bytes = serde_json::to_vec(spills).map_err(|_| AttachmentError::Decode)?;
+            let bytes = ::serde_json::to_vec(spills).map_err(|_| AttachmentError::Decode)?;
             Ok([("spills".into(), Tag::ByteArray(bytes))].into())
         },
         decode: |saved| match saved.get(&"spills".into()) {
             Some(Tag::ByteArray(bytes)) => {
-                serde_json::from_slice(bytes).map_err(|_| AttachmentError::Decode)
+                ::serde_json::from_slice(bytes).map_err(|_| AttachmentError::Decode)
             }
             _ => Err(AttachmentError::Decode),
         },

@@ -60,14 +60,14 @@ static SPILLS: Saved<(Aspect, i32)> = AttachmentType {
     codec: Some(AttachmentCodec {
         encode: |spills| {
             let flat = spills.iter().map(|&(pos, (of, much))| (pos, of, much));
-            let bytes = serde_json::to_vec(&flat.collect::<Vec<Spill>>())
+            let bytes = ::serde_json::to_vec(&flat.collect::<Vec<Spill>>())
                 .map_err(|_| AttachmentError::Decode)?;
             Ok([("spills".into(), Tag::ByteArray(bytes))].into())
         },
         decode: |saved| match saved.get(&"spills".into()) {
             Some(Tag::ByteArray(bytes)) => {
                 let flat: Vec<Spill> =
-                    serde_json::from_slice(bytes).map_err(|_| AttachmentError::Decode)?;
+                    ::serde_json::from_slice(bytes).map_err(|_| AttachmentError::Decode)?;
                 let spills = flat.into_iter().map(|(pos, of, much)| (pos, (of, much)));
                 Ok(spills.collect())
             }

@@ -153,7 +153,7 @@ fn parts(jar: Option<Jar>) -> Vec<SpecialModelPart> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::Value;
+    use ::serde_json::Value;
     use tc::aspects::aspect::Aspect;
 
     const ITEM: &str =
@@ -168,7 +168,7 @@ mod tests {
     const LANG: &str = include_str!("../../../../content/assets/thaumrust_3/lang/en_us.json");
 
     fn json(text: &str) -> Value {
-        serde_json::from_str(text).expect("valid JSON")
+        ::serde_json::from_str(text).expect("valid JSON")
     }
 
     fn known() -> Vec<Aspect> {

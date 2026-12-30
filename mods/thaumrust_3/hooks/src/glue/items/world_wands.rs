@@ -721,7 +721,7 @@ mod tests {
         assert_eq!(DIG_SOUND, ("thaumrust_3:rumble", 0.3, 1.0));
         assert_eq!(digging::SOUND_TICKS * 50, 1200);
         let sounds = include_str!("../../../../content/assets/thaumrust_3/sounds.json");
-        let sounds: serde_json::Value = serde_json::from_str(sounds).unwrap();
+        let sounds: ::serde_json::Value = ::serde_json::from_str(sounds).unwrap();
         for (sound, ..) in [TRADE_SOUND, DIG_SOUND] {
             let (_, name) = sound.split_once(':').unwrap();
             assert!(sounds.get(name).is_some(), "{sound}");

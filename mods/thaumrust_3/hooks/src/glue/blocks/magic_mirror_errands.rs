@@ -74,7 +74,7 @@ static SAVED: Saved<Errand> = AttachmentType {
         encode: |errands| {
             let mut all = Compound::default();
             for (n, errand) in errands.iter().enumerate() {
-                let bytes = serde_json::to_vec(errand).map_err(|_| AttachmentError::Decode)?;
+                let bytes = ::serde_json::to_vec(errand).map_err(|_| AttachmentError::Decode)?;
                 let mut one = Compound::default();
                 one.insert("errand".into(), Tag::ByteArray(bytes));
                 if let Some(stack) = &errand.1.stack {
@@ -93,7 +93,7 @@ static SAVED: Saved<Errand> = AttachmentType {
                     return Err(AttachmentError::Decode);
                 };
                 let mut errand: ([i32; 3], Errand) =
-                    serde_json::from_slice(bytes).map_err(|_| AttachmentError::Decode)?;
+                    ::serde_json::from_slice(bytes).map_err(|_| AttachmentError::Decode)?;
                 if let Some(Tag::Compound(stack)) = one.get(&"stack".into()) {
                     errand.1.stack = Some(stack.clone());
                 }
