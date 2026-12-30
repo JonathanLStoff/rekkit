@@ -59,7 +59,7 @@ Config options read by this part (category, key, default):
 
 ## For base
 
-- Display names (en_us): Tank, Tank (filled: "%s filled tank" with the fluid name, from `ItemTankBlock.func_77653_i` key `<unlocalized>.filled.name`), XP Drain, XP Shower, Bucket of Liquid XP (the bucket's display name is not in Java here; `MetaGeneric("xpbucket")`'s name is set by the lang file), XP Juice (fluid name `fluid_type.openblocks.xpjuice`), XP Orb (no fly).
+- Display names (en_us): Tank, Tank (filled: "%s Tank" with the fluid name, from `ItemTankBlock.func_77653_i` key `<unlocalized>.filled.name`), XP Drain, XP Shower, Bucket of Liquid XP (the bucket's display name is not in Java here; `MetaGeneric("xpbucket")`'s name is set by the lang file), XP Juice (fluid name `fluid_type.openblocks.xpjuice`), XP Orb (no fly).
 - Creative tab: tank, xpdrain, xpshower in the block list; filledbucket and the tank's filled variants (one per registered tank fluid, `displayAllFilledTanks`).
 - Textures and sounds (`asset-map.json`): `openblocks:xpjuicestill`, `openblocks:xpjuiceflowing`, `openblocks:tank` (the frame sprite, the tank block's icon; the registry name is the default texture name), `openblocks:xpshower` model texture `textures/models/xpshower.png` (32x32), the xpdrain block texture (default, the registry name), the bucket sprite (`MetaGeneric("xpbucket")`, the texture name is set by the meta item, not in these files; the sprite is for base to map), sounds `random.orb` (XP drain, vanilla), `random.fizz` (orb in lava, vanilla).
 - Tags: `c:glass_panes`, `c:ingots/iron`, `minecraft:obsidian`, `minecraft:iron_bars` (recipe matches only). `minecraft:bucket` is vanilla.
