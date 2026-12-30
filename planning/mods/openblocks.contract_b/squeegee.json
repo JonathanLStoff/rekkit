@@ -1,0 +1,38 @@
+{
+  "id": "squeegee",
+  "name": "Squeegee",
+  "java": "ItemSqueegee (Item, tab tabOpenBlocks, setMaxStackSize(1) at ItemSqueegee.java line 17, so the stack is ONE; no metadata, no setMaxDamage). func_77648_a (line 20-35): when the block is a TileEntityCanvas: sneak removes the paint from TileEntityCanvas.ALL_SIDES (six sides), else removePaint(clicked side); then openblocks:squeegee.use at volume 1.0 and pitch 1.0, returns true; any other block returns false (default behaviour). TileEntityCanvas.removePaint (150-171): per side, a top stencil that is the last layer drops as an openblocks:stencil item with the stencil's ordinal as damage, the layers are cleared and the side's base colour becomes 16777215; when every side is clean and the canvas has a painted block, the block becomes that block. Crafting (Config.java 754-760, ShapedOreRecipe): sss / ' w ' / ' w ', s = sponge, w = c:rods/wooden; slimeball (c:slime_balls) instead when no sponge is registered (vanilla always has the sponge, so that branch is not reachable in the test world).",
+  "sprite": "openblocks/textures/items/squeegee.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click a canvas side with it: the paint on the clicked side is removed (a stencil on top drops as an openblocks:stencil item with the stencil's pattern as damage, and the side's base colour becomes white 16777215); sneak right-click removes the paint on all six sides the same way; the sound openblocks:squeegee.use, volume 1.0, pitch 1.0 (a person listens); on any other block nothing happens. The stack loses nothing. A canvas with a painted block returns to it once every side is clean.",
+  "scenarios": [
+    {
+      "name": "a squeegee on a canvas side with no stencil turns that side's colour white and drops nothing: the other five colours stay",
+      "level": 2,
+      "covers": ["use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use"],
+      "steps": [
+        {"setblock": [0, 1, 0, "openblocks:canvas"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {baseColors:[I;16711680,65280,255,16776960,65535,16711935]}"], "at": [0, 1, 0]},
+        {"hold": "openblocks:squeegee"},
+        {"use": "openblocks:squeegee", "on": [0, 1, 0]},
+        {"wait": 5},
+        {"expect_data": [0, 1, 0, "baseColors[\\s\\S]*16711680\\W+65280\\W+16777215\\W+16776960\\W+65535\\W+16711935"]},
+        {"expect_entity": ["minecraft:item", "==0"], "radius": 3}
+      ]
+    },
+    {
+      "name": "a squeegee on an oak stairs block does nothing: the stairs keep their facing and the squeegee stays",
+      "level": 3,
+      "covers": ["use on any other block does nothing (default behaviour)"],
+      "steps": [
+        {"setblock": [0, 1, 0, "minecraft:oak_stairs[facing=north]"]},
+        {"hold": "openblocks:squeegee"},
+        {"use": "openblocks:squeegee", "on": [0, 1, 0]},
+        {"wait": 5},
+        {"expect_block": [0, 1, 0, "facing[^a-z]+north"]},
+        {"expect_item": ["openblocks:squeegee", "==1"]}
+      ]
+    }
+  ]
+}

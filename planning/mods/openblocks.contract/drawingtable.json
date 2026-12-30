@@ -1,0 +1,106 @@
+{
+  "id": "drawingtable",
+  "name": "Drawing Table",
+  "java": "BlockDrawingTable (OpenBlock, material wood Material.field_151575_d, setRotationMode FOUR_DIRECTIONS; a full cube, no setBlockBounds; hardness 1.0 and stone sound from OpenBlock, which sets them for every block that sets none, decision 13). Faces (func_149651_a, line 23-33): UP drawingtable_top, SOUTH (the front, the side turned to the placer) drawingtable_front, DOWN/EAST/WEST/NORTH the block's default icon drawingtable (field_149761_L). Block entity TileEntityDrawingTable (OpenTileEntity, IHasGui, canUpdate false): one inventory slot 'drawingtable' (TileEntityInventory, index 0) accepting only an empty stack or an unprepared stencil (MetasGeneric.unpreparedStencil, the base's item); saved by the inventory's name. GUI GuiDrawingTable (176 x 172, title openblocks.gui.drawingtable = 'Drawing Table'; GuiDrawingTable.java 23-63): left button GuiComponentIconButton at (47, 32) 16 x 16 (steps the pattern index down, wraps from 0 to 14); right button at (108, 32) 16 x 16 (up, wraps from 14 to 0); Draw button GuiComponentTextButton at (68, 57) 40 x 13 text 'Draw' calls craft(Stencil.VALUES[index]); a GuiComponentSprite preview at (80, 34), enabled only while slot 0 holds an item (checked each tick). Container ContainerDrawingTable: RestrictedSlot(inventory, 0, 80, 34), player inventory at y 90. craft(Stencil) (TileEntityDrawingTable 59-66): if slot 0 holds an unprepared stencil, slot 0 becomes new ItemStack(stencil item, damage = pattern ordinal) with the SAME count. Crafting (Config.java 613-630, ShapedOreRecipe): sks / pcp / ppp, p = planks, c = crafting table, s = unprepared stencil, k = sketching pencil.",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "top": "openblocks/textures/blocks/drawingtable_top.png",
+    "front": "openblocks/textures/blocks/drawingtable_front.png",
+    "side": "openblocks/textures/blocks/drawingtable.png"
+  },
+  "gui": {
+    "size": [176, 172],
+    "title": "Drawing Table",
+    "slots": [[80, 34]],
+    "gauges": []
+  },
+  "energy": null,
+  "use": "right click opens the Drawing Table screen (176 x 172, title Drawing Table): one slot at (80, 34) that takes an empty slot or an unprepared stencil; a pattern preview sprite sits at (80, 34), shown only while the slot holds an item it accepts; the icon buttons at (47, 32) and (108, 32), 16 x 16, step the pattern index down and up through the 15 stencils, wrapping at both ends; the Draw button at (68, 57), 40 x 13, text Draw, turns the slot's unprepared stencil into a stencil item of the chosen pattern (damage = pattern ordinal) with the same count; with an empty or non-stencil slot Draw does nothing. The front faces the player who places it (north when placed by a player looking south).",
+  "scenarios": [
+    {
+      "name": "placed with setblock in four directions: each keeps the facing it is set to (north, east, south, west)",
+      "level": 1,
+      "covers": ["registered, wood material, placeable in four directions, top and front textures drawn"],
+      "steps": [
+        {"setblock": [0, 1, 0, "openblocks:drawingtable[facing=north]"]},
+        {"setblock": [1, 1, 0, "openblocks:drawingtable[facing=east]"]},
+        {"setblock": [2, 1, 0, "openblocks:drawingtable[facing=south]"]},
+        {"setblock": [-1, 1, 0, "openblocks:drawingtable[facing=west]"]},
+        {"wait": 2},
+        {"expect_block": [0, 1, 0, "facing[^a-z]+north"]},
+        {"expect_block": [1, 1, 0, "facing[^a-z]+east"]},
+        {"expect_block": [2, 1, 0, "facing[^a-z]+south"]},
+        {"expect_block": [-1, 1, 0, "facing[^a-z]+west"]}
+      ]
+    },
+    {
+      "name": "placed by a player on the stone floor: its front faces the player (north, the player stands at z -1.5)",
+      "level": 1,
+      "covers": ["registered, wood material, placeable in four directions, top and front textures drawn"],
+      "steps": [
+        {"hold": "openblocks:drawingtable"},
+        {"use": "openblocks:drawingtable", "on": [0, -1, 0]},
+        {"expect_block": [0, 0, 0, "facing[^a-z]+north"]}
+      ]
+    },
+    {
+      "name": "crafted in sks / pcp / ppp: unprepared stencil, sketching pencil, unprepared stencil over planks, crafting table, planks",
+      "level": 1,
+      "covers": ["crafted from planks, a crafting table, an unprepared stencil and a sketching pencil (sks / pcp / ppp)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with openblocks:unprepared_stencil 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with openblocks:sketching_pencil 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with openblocks:unprepared_stencil 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:crafting_table 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.8 with minecraft:oak_planks 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:drawingtable", "==1"]}
+      ]
+    },
+    {
+      "name": "the screen opens on right click, and the slot takes an unprepared stencil from the hand: one is in the slot after the click",
+      "level": 3,
+      "covers": ["one slot accepts an empty slot or an unprepared stencil"],
+      "steps": [
+        {"setblock": [0, 1, 0, "openblocks:drawingtable[facing=north]"]},
+        {"hold": "openblocks:unprepared_stencil"},
+        {"interact": [0, 1, 0], "keep": true},
+        {"wait": 5},
+        {"ctl": ["screen"], "expect": "\"screen\"\\W+(container|station|mod|book)\\b"},
+        {"click_slot": 300},
+        {"ctl": ["close"]},
+        {"expect_container": [0, 1, 0, "openblocks:unprepared_stencil", "==1"]}
+      ]
+    },
+    {
+      "name": "the table's slot refuses a stencil: a plain openblocks:stencil (pattern 0) inserted leaves the slot empty",
+      "level": 3,
+      "for": ["drawingtable", "stencil"],
+      "covers": ["one slot accepts an empty slot or an unprepared stencil"],
+      "steps": [
+        {"setblock": [1, 1, 0, "openblocks:drawingtable[facing=north]"]},
+        {"insert": [1, 1, 0, "openblocks:stencil", 1]},
+        {"expect_container": [1, 1, 0, "openblocks:stencil", "==0"]}
+      ]
+    },
+    {
+      "name": "persistence: two unprepared stencils in the slot survive a chunk reload",
+      "level": 5,
+      "covers": ["one slot accepts an empty slot or an unprepared stencil"],
+      "steps": [
+        {"setblock": [0, 1, 0, "openblocks:drawingtable[facing=north]"]},
+        {"insert": [0, 1, 0, "openblocks:unprepared_stencil", 2]},
+        {"wait": 5},
+        {"reload_chunk": true},
+        {"expect_container": [0, 1, 0, "openblocks:unprepared_stencil", "==2"]}
+      ]
+    }
+  ]
+}

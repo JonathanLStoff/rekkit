@@ -1,0 +1,304 @@
+{
+  "id": "stencil",
+  "name": "Stencil",
+  "java": "ItemStencil (Item; func_77627_a(true) = hasSubtypes; tab tabOpenBlocks; no setMaxStackSize, so the stack is 64; no setMaxDamage). damage = Stencil ordinal; 15 patterns in this order: 0 CREEPER_FACE (creeperface), 1 BORDER, 2 STRIPES, 3 CORNER, 4 CORNER2, 5 CORNER3, 6 HOLE, 7 SPIRAL, 8 THICKSTRIPES, 9 SPLAT, 10 STORAGE, 11 HEART, 12 HEART2, 13 MUSIC, 14 BALLOON (Stencil.java). func_77617_a (line 31-33): Stencil.values()[dmg].getCoverBlockIcon(), firstNonNull with the item's default icon; the Java has no bounds check there (a crash for a damage outside 0 to 14: the port shows the default icon stencilcover_full.png). The covers are blocks/stencilcover_<name>.png; the blocks are stencil_<name>.png (not items). func_150895_a: one stack per pattern in the creative list. func_77648_a (line 41-66): if PaintUtils allows the block (stone, cobblestone, planks, dirt, glass, logs and the rest of its list; not stairs, not bedrock; openmods PaintUtils constructor), BlockCanvas.replaceBlock; if the block is a TileEntityCanvas: pattern = Stencil.VALUES[damage] (out of range: return false), then if canvas.useStencil(side, pattern) the stack loses one; returns true (also when nothing changed); a block that is not a canvas: false. useStencil (TileEntityCanvas 173-193): the side's top layer already this pattern: false; a stencil on top: the old one drops as an item of its own damage at the side and the new one replaces it; else the new one is pushed as a layer. Crafting: none (the drawing table makes it, a canvas drops it, stencilLoot gives it in two chests, off by default: Config.java 320-321, 746-752).",
+  "sprite": [
+    "openblocks/textures/blocks/stencilcover_creeperface.png",
+    "openblocks/textures/blocks/stencilcover_border.png",
+    "openblocks/textures/blocks/stencilcover_stripes.png",
+    "openblocks/textures/blocks/stencilcover_corner.png",
+    "openblocks/textures/blocks/stencilcover_corner2.png",
+    "openblocks/textures/blocks/stencilcover_corner3.png",
+    "openblocks/textures/blocks/stencilcover_hole.png",
+    "openblocks/textures/blocks/stencilcover_spiral.png",
+    "openblocks/textures/blocks/stencilcover_thickstripes.png",
+    "openblocks/textures/blocks/stencilcover_splat.png",
+    "openblocks/textures/blocks/stencilcover_storage.png",
+    "openblocks/textures/blocks/stencilcover_heart.png",
+    "openblocks/textures/blocks/stencilcover_heart2.png",
+    "openblocks/textures/blocks/stencilcover_music.png",
+    "openblocks/textures/blocks/stencilcover_balloon.png"
+  ],
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click a canvas side with a stencil: the side gets that pattern as its cover (a different stencil already on top drops as an item of its own damage and is replaced); the stack loses one, except when the side already shows that pattern, when nothing changes and the stack keeps its count. Right-click a block that PaintUtils allows (stone, cobblestone, planks, dirt, glass, logs and the rest of its list) turns it into a canvas first, then covers the clicked side. Right-click on any other block: nothing. A damage outside 0 to 14: the item is never used up and puts nothing on a side (a stone is still turned into a canvas first, as the original does); the icon is the default stencilcover_full.png.",
+  "scenarios": [
+    {
+      "name": "65 stencils of pattern 2 given make a stack of 64 and one more: the stack size is 64 and the pattern is kept as damage 2",
+      "level": 1,
+      "covers": [
+        "registered, creative tab, one id with the pattern as a component; the creative list shows 15 stacks, one per pattern"
+      ],
+      "steps": [
+        {
+          "command": "give @s openblocks:stencil[damage=2] 65"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?i)count\"?\\W+64\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?i)count\"?\\W+1\\b"
+        }
+      ]
+    },
+    {
+      "name": "item use: a stencil held and used on a canvas side is used up (the stack loses one) and the side's size goes to 1",
+      "level": 2,
+      "covers": [
+        "use on a canvas side puts the pattern on that side (replacing the same pattern returns false); the stack loses one; a use on a canvas returns true even when nothing changed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:stencil[damage=4]"
+        },
+        {
+          "use": "openblocks:stencil[damage=4]",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "stencilsNorth[\\s\\S]*size[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:stencil",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the same pattern again on the north side changes nothing: the side keeps size 1 and the second stencil stays in the stack",
+      "level": 3,
+      "covers": [
+        "use on a canvas side puts the pattern on that side (replacing the same pattern returns false); the stack loses one; a use on a canvas returns true even when nothing changed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:stencil[damage=1]"
+        },
+        {
+          "use": "openblocks:stencil[damage=1]",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "stencilsNorth[\\s\\S]*size[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:stencil",
+            "==0"
+          ]
+        },
+        {
+          "hold": "openblocks:stencil[damage=1]"
+        },
+        {
+          "use": "openblocks:stencil[damage=1]",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "stencilsNorth[\\s\\S]*size[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:stencil",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a stencil of pattern 2 used on a side that holds pattern 1 replaces it: STRIPES is the layer, BORDER drops as openblocks:stencil with damage 1",
+      "level": 3,
+      "covers": [
+        "use on a canvas side puts the pattern on that side (replacing the same pattern returns false); the stack loses one; a use on a canvas returns true even when nothing changed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:stencil[damage=1]"
+        },
+        {
+          "use": "openblocks:stencil[damage=1]",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:stencil[damage=2]"
+        },
+        {
+          "use": "openblocks:stencil[damage=2]",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "stencilsNorth[\\s\\S]*stencil[^A-Za-z]+STRIPES"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:stencil",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,distance=..6] Item"
+          ],
+          "expect": "openblocks:stencil[\\s\\S]*damage[^0-9]+1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a canvas breaks and drops the stencil on its covered side as an openblocks:stencil with the pattern as damage (pattern 2)",
+      "level": 4,
+      "covers": [
+        "not crafted: the drawing table makes it, a canvas drops it, optional loot in two chests (stencilLoot, off by default)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:stencil[damage=2]"
+        },
+        {
+          "use": "openblocks:stencil[damage=2]",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,distance=..6] Item"
+          ],
+          "expect": "openblocks:stencil[\\s\\S]*damage[^0-9]+2(?![0-9])"
+        }
+      ]
+    }
+  ]
+}
