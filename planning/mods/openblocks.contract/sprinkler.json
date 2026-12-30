@@ -1,0 +1,206 @@
+{
+  "id": "sprinkler",
+  "name": "Sprinkler",
+  "java": "BlockSprinkler (extends OpenBlock, material water, not opaque, not replaceable, placeable on top of a solid block; TESR_ONLY render; TWO_DIRECTIONS rotation); TileEntitySprinkler; GuiSprinkler 176x167; ContainerSprinkler. Rendered by the tile entity only (ModelSprinkler, texture openblocks/textures/models/sprinkler.png), no block model. Box 0.3 to 0.7 across, 0 to 0.3 tall, 0 to 1 long, mapped by the block's orientation (BlockSprinkler#func_149719_a). Metadata 0 is ZN_YP, the first valid orientation of TWO_DIRECTIONS (BlockRotationMode constructor), whose block z maps to world x: the box is long along x, so the default state is axis=x and the shape above is that state. A player placing it looks east or west to get ZN_YP (axis=x), north or south for XP_YP (axis=z) (TWO_DIRECTIONS#getPlacementOrientationFromEntity). Tank (TileEntitySprinkler#createSyncedFields): one SyncableTank of Config.sprinklerInternalTank (50 mB), fluids water and xpJuice, the first one put in sets the fluid, canDrain false. Each server tick (TileEntitySprinkler#func_145845_h): if the tank is empty it fills from below (fillFromSide DOWN) first; then when ticks % 600 == 0 one bonemeal is taken from the inventory; when ticks % 20 == 0 it drains 1 mB and sets enabled to whether something was drained; then ticks goes up by one. ticks starts at 0 when the block entity is created, so the bonemeal check runs at 0, 600, 1200 and the drain at 0, 20, 40. Inventory: 9 slots (TileEntityInventory 'sprinkler'); only bonemeal (item damage 15) is valid in a slot (isItemValidForSlot). Fertilise (server, while enabled): each tick a chance of 1 in 500 (1 in 200 while hasBonemeal); x and z are drawn from -4 to 4 (selectFromRange(4)) and y from y-1 to y+1 with ItemDye.applyBonemeal, stopping at the first cell that takes it. Recipe (Config): shaped 'ifi', 'iri', 'ifi': i iron ingot, f iron bars, r redstone torch. Settings (base table): sprinkler/fertilizeChance 500, bonemealFertilizeChance 200, effectiveRange 4, bonemealConsumeRate 600, waterConsumeRate 20.",
+  "use": "client only, a person looks: while enabled and holding fluid, particle setting 0 draws the spray every tick, 1 on ticks divisible by 5, 2 on ticks divisible by 20 (jet spacing 0.2, 0.25, 0.5 blocks; the sprite is the tank's fluid; FXLiquidSpray, scale 0.3, gravity 0.7); setting 3 draws nothing. The nozzle swings by sin(ticks x 0.02) x 30 degrees while enabled. No sound. No step sees particles or the swing.",
+  "shape": [0, 0, 4.8, 16, 4.8, 11.2],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/models/sprinkler.png"
+  },
+  "gui": {
+    "size": [176, 167],
+    "title": "Sprinkler",
+    "slots": [[62, 18], [80, 18], [98, 18], [62, 36], [80, 36], [98, 36], [62, 54], [80, 54], [98, 54]],
+    "gauges": []
+  },
+  "energy": null,
+  "attributes": [
+    "L1: registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material",
+    "L3: 9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar",
+    "L4: fills its 50 mB tank from the block below (water or xpJuice) when empty",
+    "L4: drains 1 mB every 20 ticks while watered; the spray runs while enabled and the nozzle swings by sin(ticks x 0.02) x 30 degrees",
+    "L4: every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1",
+    "L3: client spray particles FXLiquidSpray, spacing and fill by particle setting 0 to 2",
+    "L5: saves the 9-slot inventory; tank, enabled flag and counter must be saved too",
+    "L3: recipe shaped iron, iron bars, redstone torch"
+  ],
+  "scenarios": [
+    {
+      "name": "placed on the floor by a player looking south, so it is turned along the z axis",
+      "level": 1,
+      "covers": ["registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"],
+      "steps": [
+        {"hold": "openblocks:sprinkler"},
+        {"use": "openblocks:sprinkler", "on": [0, -1, 0]}, {"wait": 5},
+        {"expect_block": [0, 0, 0, "sprinkler"]},
+        {"expect_block": [0, 0, 0, "axis[^a-z]+z"]}
+      ]
+    },
+    {
+      "name": "bonemeal grid takes one bonemeal into its last cell (slot 8 of 9)",
+      "level": 3,
+      "covers": ["9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar"],
+      "steps": [
+        {"tp": [2, 1, 0]},
+        {"setblock": [2, 0, 2, "openblocks:sprinkler[axis=x]"]},
+        {"hold": "minecraft:bone_meal"},
+        {"interact": [2, 0, 2], "keep": true}, {"wait": 5},
+        {"ctl": ["screen"], "expect": "\"screen\"\\W+(container|station|mod|book)\\b"},
+        {"click_slot": 0}, {"click_slot": 308}, {"wait": 5},
+        {"expect_slot": [308, "bone_meal", "==1"]}
+      ]
+    },
+    {
+      "name": "bonemeal grid refuses a stick: it stays on the cursor and no stick enters the block",
+      "level": 3,
+      "covers": ["9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar"],
+      "steps": [
+        {"tp": [2, 1, 0]},
+        {"setblock": [2, 0, 2, "openblocks:sprinkler[axis=x]"]},
+        {"hold": "minecraft:stick"},
+        {"interact": [2, 0, 2], "keep": true}, {"wait": 5},
+        {"ctl": ["screen"], "expect": "\"screen\"\\W+(container|station|mod|book)\\b"},
+        {"click_slot": 0}, {"click_slot": 308}, {"wait": 5},
+        {"ctl": ["close"]},
+        {"expect_container": [2, 0, 2, "minecraft:stick", "==0"]}
+      ]
+    },
+    {
+      "name": "one bonemeal is taken at tick 600 and none before it (5 in at tick 2, still 5 at tick 402, 4 at tick 622)",
+      "level": 4,
+      "covers": ["every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1"],
+      "steps": [
+        {"tp": [2, 1, 0]},
+        {"setblock": [2, 0, 2, "openblocks:sprinkler[axis=x]"]}, {"wait": 2},
+        {"insert": [2, 0, 2, "minecraft:bone_meal", 5]}, {"wait": 400},
+        {"expect_container": [2, 0, 2, "minecraft:bone_meal", "==5"]},
+        {"wait": 220},
+        {"expect_container": [2, 0, 2, "minecraft:bone_meal", "==4"]}
+      ]
+    },
+    {
+      "name": "watered sprinkler fertilises grass with bonemeal",
+      "level": 4,
+      "area": [10, 10],
+      "covers": [
+        "fills its 50 mB tank from the block below (water or xpJuice) when empty",
+        "every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1"
+      ],
+      "steps": [
+        {"build": {"layers": [[
+          "GGGGGGGGG", "GGGGGGGGG", "GGGGGGGGG", "GGGGGGGGG",
+          "GGGGTGGGG",
+          "GGGGGGGGG", "GGGGGGGGG", "GGGGGGGGG", "GGGGGGGGG"
+        ]], "key": {"G": "minecraft:grass_block", "T": "openblocks:tank"}, "at": [-2, -1, -2]}},
+        {"tp": [2, 1, 0]},
+        {"hold": "minecraft:water_bucket"},
+        {"use": "minecraft:water_bucket", "on": [2, -1, 2]}, {"wait": 10},
+        {"setblock": [2, 0, 2, "openblocks:sprinkler[axis=x]"]},
+        {"insert": [2, 0, 2, "minecraft:bone_meal", 5]},
+        {"wait": 2500},
+        {"expect_blocks": [-2, 0, -2, 6, 0, 6, "minecraft:short_grass", ">=1"]}
+      ]
+    },
+    {
+      "name": "dry sprinkler (an empty tank below it) fertilises no grass in 2500 ticks",
+      "level": 4,
+      "area": [10, 10],
+      "covers": [],
+      "steps": [
+        {"build": {"layers": [[
+          "GGGGGGGGG", "GGGGGGGGG", "GGGGGGGGG", "GGGGGGGGG",
+          "GGGGTGGGG",
+          "GGGGGGGGG", "GGGGGGGGG", "GGGGGGGGG", "GGGGGGGGG"
+        ]], "key": {"G": "minecraft:grass_block", "T": "openblocks:tank"}, "at": [-2, -1, -2]}},
+        {"tp": [2, 1, 0]},
+        {"setblock": [2, 0, 2, "openblocks:sprinkler[axis=x]"]},
+        {"insert": [2, 0, 2, "minecraft:bone_meal", 5]},
+        {"wait": 2500},
+        {"expect_blocks": [-2, 0, -2, 6, 0, 6, "minecraft:short_grass", "==0"]}
+      ]
+    },
+    {
+      "name": "a filled water tank below fills the sprinkler's own 50 mB tank (49 after the tick-0 drain)",
+      "level": 4,
+      "covers": ["fills its 50 mB tank from the block below (water or xpJuice) when empty"],
+      "steps": [
+        {"setblock": [0, -1, 0, "openblocks:tank"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:1000}}"], "at": [0, -1, 0]},
+        {"setblock": [0, 0, 0, "openblocks:sprinkler[axis=x]"]}, {"wait": 5},
+        {"expect_data": [0, 0, 0, "[Tt]ank.*Amount\\W+(49|50)\\b"]},
+        {"expect_data": [0, 0, 0, "[Tt]ank.*FluidName\\W+water"]}
+      ]
+    },
+    {
+      "name": "a filled xpJuice tank below fills the sprinkler's own tank with xpjuice",
+      "level": 4,
+      "covers": ["fills its 50 mB tank from the block below (water or xpJuice) when empty"],
+      "steps": [
+        {"setblock": [0, -1, 0, "openblocks:tank"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1000}}"], "at": [0, -1, 0]},
+        {"setblock": [0, 0, 0, "openblocks:sprinkler[axis=x]"]}, {"wait": 5},
+        {"expect_data": [0, 0, 0, "[Tt]ank.*Amount\\W+(49|50)\\b"]},
+        {"expect_data": [0, 0, 0, "[Tt]ank.*FluidName\\W+xpjuice"]}
+      ]
+    },
+    {
+      "name": "fills from below only when empty: 10 mB of water is not topped up to 50 by a full water tank below",
+      "level": 4,
+      "covers": ["fills its 50 mB tank from the block below (water or xpJuice) when empty"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:sprinkler[axis=x]"]}, {"wait": 2},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:10}}"], "at": [0, 0, 0]},
+        {"setblock": [0, -1, 0, "openblocks:tank"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:1000}}"], "at": [0, -1, 0]},
+        {"wait": 10},
+        {"expect_data": [0, 0, 0, "[Tt]ank.*Amount\\W+(9|10)\\b"]}
+      ]
+    },
+    {
+      "name": "drains 1 mB every 20 ticks while watered: 50 mB becomes 40 mB after 200 ticks",
+      "level": 4,
+      "covers": ["drains 1 mB every 20 ticks while watered; the spray runs while enabled and the nozzle swings by sin(ticks x 0.02) x 30 degrees"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:sprinkler[axis=x]"]}, {"wait": 2},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:50}}"], "at": [0, 0, 0]},
+        {"wait": 200},
+        {"expect_data": [0, 0, 0, "[Tt]ank.*Amount\\W+(39|40|41)\\b"]}
+      ]
+    },
+    {
+      "name": "bonemeal and tank kept through a chunk reload (tank 30 mB, 28 to 30 after the reload)",
+      "level": 5,
+      "covers": ["saves the 9-slot inventory; tank, enabled flag and counter must be saved too"],
+      "steps": [
+        {"tp": [2, 1, 0]},
+        {"setblock": [2, 0, 2, "openblocks:sprinkler[axis=x]"]}, {"wait": 2},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:30}}"], "at": [2, 0, 2]},
+        {"insert": [2, 0, 2, "minecraft:bone_meal", 3]}, {"wait": 5},
+        {"reload_chunk": true}, {"wait": 10},
+        {"expect_container": [2, 0, 2, "minecraft:bone_meal", "==3"]},
+        {"expect_data": [2, 0, 2, "[Tt]ank.*Amount\\W+(28|29|30)\\b"]}
+      ]
+    },
+    {
+      "name": "crafter with iron, iron bars and a redstone torch makes a sprinkler",
+      "level": 3,
+      "covers": ["recipe shaped iron, iron bars, redstone torch"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:iron_bars 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:redstone_torch 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:iron_bars 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.8 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:sprinkler", "==1"]}
+      ]
+    }
+  ]
+}
