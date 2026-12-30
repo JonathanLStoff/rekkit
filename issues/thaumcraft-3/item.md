@@ -2,7 +2,7 @@
 created: 2026-11-12
 updated: 2026-12-29
 type: epic
-status: needs-info
+status: in-progress
 priority: low
 labels:
 - mod
@@ -181,3 +181,7 @@ Waiting for a person. Steps 0-8 are closed; the work is committed locally on fea
 origin/main changed AGENTS.md on 2026-12-29 (c59b4bd9): clean-room; no Java names cited in code or comments; for all-rights-reserved originals work only from gameplay behaviour; all replacement textures from scratch. This port was written under the older rule, with the decompiled original read method by method, and cites it (56 files, 365 Class#method names in .rs). The original states no licence. Removing the citations would not change how it was written.
 
 The person decides: keep it private / ask the original's author for permission / rewrite from behaviour / ask the maintainers whether work begun under the old rule may stay. Then step 9: merge origin/main (371 commits, 21 files changed on both sides, some mods are submodules now), run the gate again, pack.
+
+### 2026-12-30T03:42:32Z · @conductor
+
+The user, 2026-12-29: option 1 is cleared with Jonathan (maintainer): this port, begun under the older rule, may stay. Going on with step 9: merge origin/main, gate, pack. Pushing and the PR stay with a person.
