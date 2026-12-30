@@ -73,6 +73,9 @@ ComputerCraft turtles and adapters (`integration`), the changelog pages and the 
 6. A coloured block (elevator, canvas ...) keeps its colour as block state or item component, one id; the item list shows every colour the original shows.
 7. The pointer's stored point is never cleared, as in the original.
 8. Display names are the original's own (`assets/openblocks/lang/en_US.lang` in the jar); `base-content` copies them. No name is made up.
+9. The rope ladder's column and its chain break stop where the original's do, one cell above the world's lowest cell (`y > min_y` for the original's `y > 0`). The world's height is the only depth bound; no other cap.
+10. The target's strength is neither saved nor sent (the Java does neither); only its enabled state and rotation are. "Bluewire" in its outline means any redstone component beside it. A non-arrow projectile was only ever Flan's Mod's bullet: left out.
+11. `/dev/null` takes the whole picked-up stack whenever a matching one is held and destroys what does not fit, as `ItemDevNull#onItemPickUp` does.
 
 ## How a part is written
 
