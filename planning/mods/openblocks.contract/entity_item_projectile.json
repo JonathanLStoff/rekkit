@@ -1,0 +1,129 @@
+{
+  "id": "entity_item_projectile",
+  "scenarios": [
+    {
+      "name": "projectile entity is registered and summons as one entity",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 1,
+      "covers": [
+        "registered as entity_item_projectile, a flying item that is an EntityItem subclass (3 constructors: world, world and position, world and position and stack)"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            5,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==1"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "projectile falls 10 blocks in 22 ticks: still in the air at 20, landed by 23",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 3,
+      "covers": [
+        "gravity 0.04 a tick downwards; moves with collision; a lava cell (field_151587_i; water does nothing) bounces it up at 0.2 with a fizz sound and random sideways motion"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            10,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "projectile landing becomes one item entity with the same tag, and the projectile is gone",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 4,
+      "covers": [
+        "on ground on the server, it becomes a normal item entity with the same tag, then removes itself (the item is not duplicated: one of each)"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            10,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1,components:{\"minecraft:custom_data\":{mark:1}}}}"
+        },
+        {
+          "wait": 26
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..6,nbt={Item:{components:{\"minecraft:custom_data\":{mark:1}}}}]"
+          ],
+          "expect": "\\b1\\b"
+        }
+      ]
+    }
+  ]
+}

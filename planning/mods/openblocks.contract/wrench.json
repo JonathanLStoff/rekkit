@@ -1,0 +1,592 @@
+{
+  "id": "wrench",
+  "name": "Big Metal Bar",
+  "not_shared": "buildrust's wrench is a different item with the same name; this is OpenBlocks' 'Big Metal Bar' (ItemWrench: its own sneak-only set and iron recipe, turns blocks through OpenModsLib's rotation modes)",
+  "java": "ItemWrench (openblocks.common.item, extends Item), registry 'wrench': setMaxStackSize 1, tab tabOpenBlocks, no setMaxDamage (no durability), held full 3D (isFull3D true), no icon set in the class (the texture is the registry's wrench.png). sneakOnly = BlockLever, BlockButton, BlockChest (vanilla classes). doesSneakBypassUse always true. onItemUseFirst: no block -> false; a sneakOnly block and not sneaking -> false; else the clicked side is the rotation axis when block.getValidRotations contains it and block.rotateBlock(axis) succeeds: the player swings the arm and the method returns !isRemote (consumed on the server only). OpenBlock.rotateBlock (OpenModsLib) returns false unless the block's rotation mode is not NONE. Six directions (SIX_DIRECTIONS, e.g. blockbreaker, blockplacer, flag): calculateToolRotation = directionToOrientation(clicked side), so the clicked side becomes the facing. Four directions (FOUR_DIRECTIONS): a horizontal clicked side sets the facing to that side; UP and DOWN turn about the vertical axis. Recipe (Config.java 833-835): shaped 'iii' / 'iii' with 'ingotIron' (minecraft:iron_ingot), one wrench.",
+  "sprite": "openblocks/textures/items/wrench.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click a block with the wrench: when the block has a rotation mode and the clicked side is one of its rotations, it turns so its facing is that side (blockbreaker: facing=east after a click on its east face), the player swings the arm, and the click is consumed on the server. A lever, button or chest is left to its own right-click without sneaking (the lever toggles, the button presses, the chest opens). Sneaking with the wrench bypasses the block's own right-click, so a sneaking click reaches the wrench first and leaves a lever, button or chest switched and closed as it was. Name: 'Big Metal Bar'.",
+  "scenarios": [
+    {
+      "name": "wrench stacks one per slot, two wrenches in two slots",
+      "for": [
+        "wrench"
+      ],
+      "level": 1,
+      "covers": [
+        "registered, max stack 1, held full 3D, creative tab OpenBlocks"
+      ],
+      "steps": [
+        {
+          "command": "give @s openblocks:wrench 2"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:wrench",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:wrench[\\s\\S]*openblocks:wrench"
+        }
+      ]
+    },
+    {
+      "name": "wrench click turns a blockbreaker to the clicked east face",
+      "for": [
+        "wrench",
+        "blockbreaker"
+      ],
+      "level": 2,
+      "covers": [
+        "right click on a block turns it by the clicked face when the block allows that rotation (a six- or four-direction block then faces the clicked side); the player swings"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wrench click on blockbreaker north face (player side) turns it north, not east",
+      "for": [
+        "wrench",
+        "blockbreaker"
+      ],
+      "level": 3,
+      "covers": [
+        "right click on a block turns it by the clicked face when the block allows that rotation (a six- or four-direction block then faces the clicked side); the player swings"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sneaking wrench click still reaches the wrench and turns the blockbreaker",
+      "for": [
+        "wrench",
+        "blockbreaker"
+      ],
+      "level": 3,
+      "covers": [
+        "sneaking bypasses the block's own use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plain wrench click on a lever leaves it to the lever (powered toggles, facing kept)",
+      "for": [
+        "wrench"
+      ],
+      "level": 3,
+      "covers": [
+        "lever, button and chest need sneaking to be turned by the wrench"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:lever[face=floor,facing=north,powered=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sneaking wrench click neither switches nor turns a lever",
+      "for": [
+        "wrench"
+      ],
+      "level": 3,
+      "covers": [
+        "lever, button and chest need sneaking to be turned by the wrench",
+        "sneaking bypasses the block's own use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:lever[face=floor,facing=north,powered=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "face[^a-z]+floor"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plain wrench click on a stone button presses it (powered true)",
+      "for": [
+        "wrench"
+      ],
+      "level": 3,
+      "covers": [
+        "lever, button and chest need sneaking to be turned by the wrench"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone_button[face=floor,facing=north,powered=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plain wrench click on a chest opens the chest screen, facing kept",
+      "for": [
+        "wrench"
+      ],
+      "level": 3,
+      "covers": [
+        "lever, button and chest need sneaking to be turned by the wrench"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north,type=single,waterlogged=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "iron ingots in the top and bottom rows with the middle row empty make no wrench",
+      "for": [
+        "wrench"
+      ],
+      "level": 5,
+      "covers": [
+        "recipe iii / iii with ingotIron"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:wrench",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

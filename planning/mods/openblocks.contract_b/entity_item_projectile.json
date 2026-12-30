@@ -1,0 +1,255 @@
+{
+  "id": "entity_item_projectile",
+  "scenarios": [
+    {
+      "name": "cannon fires the projectile with pickup delay 20 (delay plus age is at least 20)",
+      "for": [
+        "entity_item_projectile",
+        "cannon"
+      ],
+      "level": 3,
+      "covers": [
+        "its pickup delay is set to 20 by the cannon at fire time (not by the entity itself)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 21
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "command": "data get entity @e[type=openblocks:entity_item_projectile,limit=1] PickupDelay",
+          "save": "delay"
+        },
+        {
+          "command": "data get entity @e[type=openblocks:entity_item_projectile,limit=1] Age",
+          "save": "age"
+        },
+        {
+          "expect_value": "$delay + $age >= 20"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "a projectile whose stack is set to size 0 removes itself and drops nothing",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 3,
+      "covers": [
+        "lifespan from the item entity's base lifespan (not checked here); an item expire event may extend it; a stack at size 0 or below removes it"
+      ],
+      "area": [
+        6,
+        60
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "data modify entity @e[type=openblocks:entity_item_projectile,limit=1] Item.count set value 0"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..100,nbt={Item:{id:\"minecraft:stone\"}}]"
+          ],
+          "expect": "Test failed|No entity was found"
+        }
+      ]
+    },
+    {
+      "name": "a projectile above an item of the same stack merges into it (one entity, two stones)",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 3,
+      "covers": [
+        "merges with other item entities within 0.5 horizontally (searchForOtherItemsNearby, server only)"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            4,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            4,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[nbt={Item:{id:\"minecraft:stone\"}}] Item.count"
+          ],
+          "expect": "has the following entity data: 2\\b"
+        }
+      ]
+    },
+    {
+      "name": "gravity pulls the projectile down and a lava cell holds it up instead of landing",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 3,
+      "covers": [
+        "gravity 0.04 a tick downwards; moves with collision; a lava cell (field_151587_i; water does nothing) bounces it up at 0.2 with a fizz sound and random sideways motion"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "llllllllll",
+                "llllllllll",
+                "llllllllll",
+                "llllllllll",
+                "llllllllll",
+                "llllllllll",
+                "llllllllll",
+                "llllllllll",
+                "llllllllll",
+                "llllllllll"
+              ]
+            ],
+            "key": {
+              "l": "minecraft:lava"
+            },
+            "at": [
+              -2,
+              0,
+              -2
+            ]
+          }
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:netherite_ingot\",count:1}}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        }
+      ]
+    }
+  ]
+}

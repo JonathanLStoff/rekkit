@@ -1,0 +1,50 @@
+{
+  "id": "tasty_clay",
+  "name": "Tasty Clay",
+  "java": "ItemTastyClay (openblocks.common.item, extends ItemFood): super(1, 0.1F, false) = food 1, saturation 0.1, not wolf food; setAlwaysEdible; tab tabOpenBlocks; stack size 64 and food time 32 ticks are the item defaults (the class sets neither). The eaten hook (no side check) adds one to BrickManager.BowelContents.brickCount of the player's 'Bowels' property (BrickManager.getProperty). Recipe (Config.java 789-792): shapeless clay_ball + milk_bucket + brown dye (ColorMeta.BROWN of dye, minecraft:brown_dye), yields 2. Registry 'tasty_clay', texture 'yum_yum'.",
+  "sprite": "openblocks/textures/items/yum_yum.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click and hold to eat (32 ticks, the item's default); always edible, even at full food; one is consumed; food 1, saturation 0.1, not wolf food; eating adds one to the player's brick count (BrickManager's brickCount, NBT 'Bricks' in the 'Bowels' property), and each brick is dropped on death, up to 16",
+  "scenarios": [
+    {
+      "name": "tasty clay is registered and can be eaten at full hunger",
+      "level": 1,
+      "covers": ["registered, food 1 with saturation 0.1, not wolf food, always edible, texture yum_yum"],
+      "steps": [
+        {"hold": "openblocks:tasty_clay"},
+        {"use_item": 2},
+        {"wait": 5},
+        {"expect_item": ["openblocks:tasty_clay", "==0"]}
+      ]
+    },
+    {
+      "name": "right-clicking tasty clay eats it up",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {"hold": "openblocks:tasty_clay"},
+        {"use_item": 2},
+        {"wait": 5},
+        {"expect_item": ["openblocks:tasty_clay", "==0"]}
+      ]
+    },
+    {
+      "name": "dying after two eaten tasty clay drops two bricks",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {"hold": "openblocks:tasty_clay"},
+        {"use_item": 2},
+        {"wait": 5},
+        {"hold": "openblocks:tasty_clay"},
+        {"use_item": 2},
+        {"wait": 5},
+        {"expect_item": ["openblocks:tasty_clay", "==0"]},
+        {"command": "kill @s"},
+        {"wait": 20},
+        {"expect_entity": ["minecraft:item", "==2"], "radius": 6}
+      ]
+    }
+  ]
+}

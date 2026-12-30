@@ -1,0 +1,495 @@
+{
+  "id": "cannon",
+  "name": "Item Cannon",
+  "java": "BlockCannon (extends OpenBlock), material rock, not opaque, render mode TESR only (no block model; TileEntityCannonRenderer draws it from openblocks/textures/models/cannon.png). setBlockBounds(0.3, 0.0, 0.3, 0.6, 0.7, 0.7) is the selection box only (x 4.8 to 9.6, y 0 to 11.2, z 4.8 to 11.2 in pixels): getCollisionBoundingBox (func_149668_a) returns null. Tile entity TileEntityCannon (SyncedTileEntity, IPointable, ISurfaceAttachment, ITriggerable), surface direction DOWN. canPlaceBlockOnSide = isOnTopOfSolidBlock. Redstone: every 20 game ticks (getGameTime % 20 == 0) while powered (func_72864_z), findStack takes the whole first stack of the first non-empty neighbour inventory (ForgeDirection.VALID_DIRECTIONS) and fireStack creates an EntityItemProjectile at (x+0.5, y+0.5, z+0.5) with pickupDelay 20 and getMotion(), plays openblocks:cannon.activate (0.2, 1.0) at the centre and triggers the client smoke (20 smoke, 4 large). Pointing: MetaPointer (sneak, 10-block ray from eye y+1.62) calls onPointingStart (openblocks.misc.selected_cannon) and onPointingEnd (openblocks.misc.pointed_cannon %s, %s, %s; setTarget). setTarget: origin (x+0.5, y, z+0.5), target (x+0.5, y+1, z+0.5) of the pointed block, lobScale clamp(5 + horizontal + 4 x vertical, 20, 75), velocity from TileEntityCannonLogic.calculateTrajectory. The Java has no distance check in setTarget and no speed clamp: the 128-block limit and the speed clamp are port guards. Defaults: currentPitch 45, currentYaw 0, currentSpeed 1.4, targetPitch 0, targetYaw 0, targetSpeed 1.4. Recipe (Config.java 450-457): shaped ' d ', ' f ', 'iri' (d dispenser, f iron bars, i iron ingot, r block of redstone). Settings: none.",
+  "shape": [
+    4.8,
+    0,
+    4.8,
+    9.6,
+    11.2,
+    11.2
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "openblocks/textures/models/cannon.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "cannon is placed on the top of a solid block",
+      "level": 1,
+      "covers": [
+        "registered, placed only on top of a solid block (canPlaceBlockOnSide = on top of a solid block), not opaque, rock material, tile entity renders through TESR only (no block model)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            -2
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -2,
+            "openblocks:cannon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cannon is refused on the side of a block",
+      "level": 1,
+      "covers": [
+        "registered, placed only on top of a solid block (canPlaceBlockOnSide = on top of a solid block), not opaque, rock material, tile entity renders through TESR only (no block model)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cannon has no collision: the player walks into and through it",
+      "level": 3,
+      "covers": [
+        "no collision box (getCollisionBoundingBox returns null); its own selection bounds 0.3..0.6 x 0.0..0.7 x 0.3..0.7"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "key": "w",
+          "seconds": 1
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "$z1 > 1"
+        }
+      ]
+    },
+    {
+      "name": "cannon fires the whole first stack of a neighbour chest every 20 ticks with redstone",
+      "level": 4,
+      "covers": [
+        "every 20 game ticks while it has a redstone signal, takes the whole first stack of the first neighbour inventory (all six sides) that has one and fires it",
+        "fires an EntityItemProjectile (entity_item_projectile) at block centre (+0.5, +0.5, +0.5) with pickup delay 20 and the motion from pitch, yaw and speed",
+        "fire plays sound openblocks:cannon.activate (volume 0.2, pitch 1.0) at the block centre and sends 20 smoke particles (4 are large) to the client, sets the recoil timer to 0"
+      ],
+      "area": [
+        6,
+        60
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 16"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:dirt 8"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 21
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:dirt",
+            "==8"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,nbt={Item:{id:\"minecraft:cobblestone\"}}] Item.count"
+          ],
+          "expect": "has the following entity data: 16\\b"
+        }
+      ]
+    },
+    {
+      "name": "cannon fires nothing without a redstone signal",
+      "level": 4,
+      "covers": [
+        "every 20 game ticks while it has a redstone signal, takes the whole first stack of the first neighbour inventory (all six sides) that has one and fires it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 16"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pointer selects the cannon, then points at a block: both messages",
+      "level": 3,
+      "covers": [
+        "pointer start message openblocks.misc.selected_cannon, end message openblocks.misc.pointed_cannon",
+        "pointing: the pointer item (base's) calls onPointingStart and onPointingEnd; the end sets the target: the lob scale is 5 + horizontal + 4 x vertical distance clamped to 20..75; pitch, yaw and speed come from the trajectory"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:pointer"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Selected cannon for targeting"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Pointed cannon at 0, 1, 2"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        }
+      ]
+    },
+    {
+      "name": "cannon model is drawn after its chunk reloads",
+      "level": 5,
+      "covers": [
+        "model and aim line: four parts drawn with texture openblocks:textures/models/cannon.png (body, shooter, base, wheel; the wheel draws six times with 30 and 180 degree turns); recoil over 12 ticks with keyframes 0.0, 0.5, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0; the shooter moves back 3 x ease and pitches by ease/2; the model turns to 180 - yaw; the aim line is the cannon's trajectory (200 points)"
+      ],
+      "steps": [
+        {
+          "photo": "empty"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "cannon"
+        },
+        {
+          "expect_photo": "cannon",
+          "diff_from": "empty",
+          "min_changed": 100
+        }
+      ]
+    },
+    {
+      "name": "cannon recipe: dispenser, iron bars, iron ingots and redstone block in its pattern make one cannon",
+      "level": 1,
+      "covers": [
+        "recipe shaped ' d ', ' f ', 'iri': d dispenser (field_150367_z), f iron bars (field_150411_aY), i ingot iron, r block of redstone"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:dispenser 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:iron_bars 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:redstone_block 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:cannon",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}
