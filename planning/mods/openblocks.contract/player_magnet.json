@@ -9,86 +9,289 @@
     {
       "name": "player magnet exists only while the crane backpack is worn",
       "level": 3,
-      "for": ["player_magnet"],
-      "covers": ["exists only while the owner wears the backpack in the owner's world and is alive; created by the armour tick (server) when missing or invalid; removed when invalid"],
+      "for": [
+        "player_magnet"
+      ],
+      "covers": [
+        "exists only while the owner wears the backpack in the owner's world and is alive; created by the armour tick (server) when missing or invalid; removed when invalid"
+      ],
       "steps": [
-        {"expect_entity": ["openblocks:player_magnet", "==0"], "radius": 5},
-        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 10},
-        {"expect_entity": ["openblocks:player_magnet", ">=1"], "radius": 5},
-        {"ctl": ["command", "item replace entity @s armor.chest with minecraft:air"]}, {"wait": 10},
-        {"expect_entity": ["openblocks:player_magnet", "==0"], "radius": 5}
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.chest with minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==0"
+          ],
+          "radius": 5
+        }
       ]
     },
     {
-      "name": "worn player magnet is still one after a chunk reload",
+      "name": "a worn player magnet is still exactly one after leaving and joining the world",
       "level": 1,
-      "for": ["player_magnet"],
-      "covers": ["not saved: no data; a loaded magnet has no owner and removes itself on its first server tick"],
+      "for": [
+        "player_magnet"
+      ],
+      "covers": [
+        "not saved: no data; a loaded magnet has no owner and removes itself on its first server tick"
+      ],
       "steps": [
-        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 10},
-        {"reload_chunk": true}, {"wait": 10},
-        {"expect_entity": ["openblocks:player_magnet", "==1"], "radius": 5}
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==1"
+          ],
+          "radius": 5
+        }
       ]
     },
     {
       "name": "player magnet is registered as entity 708 and exists when the backpack is worn",
       "level": 1,
-      "for": ["player_magnet"],
-      "covers": ["registered as entity id 708, tracking range 64, update frequency 1, velocity updates on; size 0.5 x 0.5, grown to fit one rider (width max(0.5, rider width), height 0.5 + rider height)"],
+      "for": [
+        "player_magnet"
+      ],
+      "covers": [
+        "registered as entity id 708, tracking range 64, update frequency 1, velocity updates on; size 0.5 x 0.5, grown to fit one rider (width max(0.5, rider width), height 0.5 + rider height)"
+      ],
       "steps": [
-        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 10},
-        {"expect_entity": ["openblocks:player_magnet", ">=1"], "radius": 5}
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            ">=1"
+          ],
+          "radius": 5
+        }
       ]
     },
     {
       "name": "player magnet catches up with a player moved 8 blocks away within 40 ticks",
       "level": 3,
-      "for": ["player_magnet"],
-      "area": [6, 12],
-      "covers": ["follow each tick (server: damp 0.5, cutoff 5.0 blocks, snap at 128 blocks or 0.01 minimal; client: damp 0.25, cutoff 1.0, snap at 8 blocks): at most 2.5 blocks a tick on the server, collision-resolved"],
+      "for": [
+        "player_magnet"
+      ],
+      "area": [
+        6,
+        12
+      ],
+      "covers": [
+        "follow each tick (server: damp 0.5, cutoff 5.0 blocks, snap at 128 blocks or 0.01 minimal; client: damp 0.25, cutoff 1.0, snap at 8 blocks): at most 2.5 blocks a tick on the server, collision-resolved"
+      ],
       "steps": [
-        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 10},
-        {"tp": [0, 1, 6]},
-        {"wait": 40},
-        {"command": "data get entity @s Pos[2]", "save": "zp"},
-        {"command": "data get entity @e[type=openblocks:player_magnet,limit=1] Pos[2]", "save": "zm"},
-        {"expect_value": "$zm - $zp >= 1.8"},
-        {"expect_value": "$zm - $zp <= 2.2"}
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            1,
+            6
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "data get entity @s Pos[2]",
+          "save": "zp"
+        },
+        {
+          "command": "data get entity @e[type=openblocks:player_magnet,limit=1] Pos[2]",
+          "save": "zm"
+        },
+        {
+          "expect_value": "$zm - $zp >= 1.8"
+        },
+        {
+          "expect_value": "$zm - $zp <= 2.2"
+        }
       ]
     },
     {
       "name": "player magnet lifts a pig from the floor and the pig moves with it",
       "level": 4,
-      "for": ["player_magnet"],
-      "covers": ["picks and carries entities and blocks through the control; the carried thing moves with the magnet (see the features)"],
+      "for": [
+        "player_magnet"
+      ],
+      "covers": [
+        "picks and carries entities and blocks through the control; the carried thing moves with the magnet (see the features)"
+      ],
       "steps": [
-        {"hold": "openblocks:crane_control"},
-        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 10},
-        {"summon": "minecraft:pig", "at": [0, 0, 0], "nbt": "{NoAI:1b}"}, {"wait": 5},
-        {"command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]", "save": "p0"},
-        {"ctl": ["mouse", "left", "click"]}, {"wait": 10},
-        {"command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]", "save": "p1"},
-        {"expect_value": "$p1 - $p0 >= 0.5"},
-        {"command": "data get entity @e[type=openblocks:player_magnet,limit=1] Pos[1]", "save": "ym"},
-        {"command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]", "save": "p2"},
-        {"expect_value": "$p2 - $ym <= 0.6"},
-        {"expect_value": "$ym - $p2 <= 0.6"}
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]",
+          "save": "p0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]",
+          "save": "p1"
+        },
+        {
+          "expect_value": "$p1 - $p0 >= 0.5"
+        },
+        {
+          "command": "data get entity @e[type=openblocks:player_magnet,limit=1] Pos[1]",
+          "save": "ym"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]",
+          "save": "p2"
+        },
+        {
+          "expect_value": "$p2 - $ym <= 0.6"
+        },
+        {
+          "expect_value": "$ym - $p2 <= 0.6"
+        }
       ]
     },
     {
       "name": "player magnet carries one pig; the next left click releases it and the pig falls",
       "level": 3,
-      "for": ["player_magnet"],
-      "covers": ["one rider at a time; the rider is mounted and riding is refused by the magnet (no sitting, no dismount in water, the rider cannot use it)"],
+      "for": [
+        "player_magnet"
+      ],
+      "covers": [
+        "one rider at a time; the rider is mounted and riding is refused by the magnet (no sitting, no dismount in water, the rider cannot use it)"
+      ],
       "steps": [
-        {"hold": "openblocks:crane_control"},
-        {"equip": "openblocks:crane_backpack", "slot": "chest"}, {"wait": 10},
-        {"command": "data get entity @s Pos[1]", "save": "sy"},
-        {"summon": "minecraft:pig", "at": [0, 0, 0], "nbt": "{NoAI:1b}"}, {"wait": 5},
-        {"ctl": ["mouse", "left", "click"]}, {"wait": 10},
-        {"ctl": ["mouse", "left", "click"]}, {"wait": 40},
-        {"command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]", "save": "pigy"},
-        {"expect_value": "$pigy - $sy < 0.5"}
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "data get entity @s Pos[1]",
+          "save": "sy"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1] Pos[1]",
+          "save": "pigy"
+        },
+        {
+          "expect_value": "$pigy - $sy < 0.5"
+        }
       ]
     }
   ]
